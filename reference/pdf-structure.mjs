@@ -252,87 +252,14 @@ export async function verifyPDF(input) {
       currentRevisionCovered: a[2] + a[3] === raw.length,
     });
   }
-  const modifications = [];
-  for (const result of results) {
-    if (result.currentRevisionCovered) {
-      modifications.push('UNCHANGED');
-      continue;
-    }
-    const prior = await PDFDocument.load(raw.subarray(0, result.signedRevisionLength), {
-      updateMetadata: false,
-    });
-    modifications.push(classifyAppend(prior, doc));
-  }
+  // This container adapter does not classify later revisions: its object scan does not
+  // follow the cross-reference table, so it cannot tell what an xref-driven reader shows.
+  // Revision policy belongs to the strict PAdES preservation adapter (pades-structure.mjs).
+  const modifications = results.map((r) => (r.currentRevisionCovered ? 'UNCHANGED' : 'NOT_EVALUATED'));
   return {
     signatures: results,
     currentRevisionCovered: results.some((r) => r.currentRevisionCovered),
-    modificationPolicy: modifications.every((x) => ['UNCHANGED', 'SIGNATURES_ONLY'].includes(x))
-      ? 'ACCEPTED_SIGNATURE_APPEND'
-      : 'REJECTED',
+    modificationPolicy: modifications.every((x) => x === 'UNCHANGED') ? 'UNCHANGED' : 'NOT_EVALUATED',
     modifications,
   };
-}
-function dictionaryView(dict, exclude = []) {
-  return dict
-    .entries()
-    .filter(([k]) => !exclude.includes(k.toString()))
-    .map(([k, v]) => `${k}:${v}`)
-    .sort()
-    .join('\n');
-}
-function classifyAppend(prior, current) {
-  if (
-    lookup(prior.context, prior.catalog, 'Perms') ||
-    collectSignatures(prior).some((s) => s.has(PDFName.of('Reference')))
-  )
-    return 'RESTRICTED_REVISION_POLICY';
-  if (
-    dictionaryView(prior.catalog, ['/AcroForm']) !== dictionaryView(current.catalog, ['/AcroForm'])
-  )
-    return 'CATALOG_CHANGED';
-  const oldFields = fieldList(prior),
-    newFields = fieldList(current);
-  if (
-    newFields.length < oldFields.length ||
-    oldFields.some((f, i) => f.toString() !== newFields[i].toString())
-  )
-    return 'FIELDS_CHANGED';
-  const oldForm = lookup(prior.context, prior.catalog, 'AcroForm'),
-    newForm = lookup(current.context, current.catalog, 'AcroForm');
-  if (
-    (oldForm ? dictionaryView(oldForm, ['/Fields', '/SigFlags']) : '') !==
-    (newForm ? dictionaryView(newForm, ['/Fields', '/SigFlags']) : '')
-  )
-    return 'FORM_CHANGED';
-  const allowed = new Set([
-    current.context.trailerInfo.Root.toString(),
-    current.catalog.get(PDFName.of('AcroForm')).toString(),
-  ]);
-  for (const f of newFields.slice(oldFields.length)) {
-    const field = current.context.lookup(f);
-    if (
-      !(field instanceof PDFDict) ||
-      field.get(PDFName.of('FT'))?.toString() !== '/Sig' ||
-      field.entries().some(([k]) => !['/FT', '/T', '/V'].includes(k.toString()))
-    )
-      return 'NON_SIGNATURE_FIELD_ADDED';
-    allowed.add(f.toString());
-    const v = field.get(PDFName.of('V'));
-    if (!(v instanceof PDFRef)) return 'DIRECT_SIGNATURE_ADDED';
-    allowed.add(v.toString());
-  }
-  const originals = new Map(
-    prior.context.enumerateIndirectObjects().map(([ref, obj]) => [ref.toString(), obj]),
-  );
-  for (const [ref, obj] of current.context.enumerateIndirectObjects()) {
-    const id = ref.toString(),
-      old = originals.get(id);
-    if (old) {
-      if (id !== prior.context.trailerInfo.Root.toString() && old.toString() !== obj.toString())
-        return 'EXISTING_OBJECT_CHANGED';
-      originals.delete(id);
-    } else if (!allowed.has(id)) return 'UNAPPROVED_OBJECT_ADDED';
-  }
-  if (originals.size) return 'OBJECT_REMOVED';
-  return 'SIGNATURES_ONLY';
 }
