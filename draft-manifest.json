@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 53127,
-      "sha256": "96f3e5d2010efd50b170ce05964018ce3b0b2b38b714d23c7b04767c49371475"
+      "bytes": 53194,
+      "sha256": "ef54513a4b01b1a7f03272e5691937e7fa4c06a0c592678ff62fcc815ccce520"
     },
     {
       "path": "docs/apple-identity.md",
@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 306655,
-      "sha256": "be02333e55052445b79f44464dc36f0aa27a653e844e2b55b9c85607167670b0"
+      "bytes": 306700,
+      "sha256": "3641236bc520f5f4e6861db21727d47dfa81aabab3f98e35191a10ca305d927f"
     },
     {
       "path": "reference/README.md",
@@ -380,8 +380,8 @@
     },
     {
       "path": "reference/adapter-lock.json",
-      "bytes": 49975,
-      "sha256": "c49a8e19bf9d94f79d0e8e13fee51ee38afef1f4c8fa673008a7ba1bb3b653b7"
+      "bytes": 50042,
+      "sha256": "c0c400c120062143914ccce8fdcf1250fc04e04f54d23bf9d520381d7d5c49ae"
     },
     {
       "path": "reference/adapters-network.test.mjs",
@@ -1824,9 +1824,14 @@
       "sha256": "bd36985a28703cad339c000adb3b5893b234f9872f814454a9e609afd6705174"
     },
     {
+      "path": "reference/pdf-legacy-revisions.test.mjs",
+      "bytes": 5251,
+      "sha256": "2854662b6267eeaa76ce026dbd9fab840479d35574d30acd0113af8eafd26295"
+    },
+    {
       "path": "reference/pdf-structure.mjs",
-      "bytes": 12514,
-      "sha256": "e07b753edef380e45f4587e3c3d089dd6878c128d11bfddb13c75aff15b5baea"
+      "bytes": 10152,
+      "sha256": "7b7f476c714bdb86de54b90c1052d80160307f59c34cee2bf6b2926d8614050d"
     },
     {
       "path": "reference/pdf-worker.mjs",
