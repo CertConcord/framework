@@ -43,7 +43,11 @@ export function issuanceRequestID(request) {
   );
 }
 
-export function requireIssuanceAuthority(request, configuration, at = now()) {
+/**
+ * `committedAt` (default `at`) is when the approval was consumed: reconciliation of a
+ * stored commitment checks the freshness window there, while authority knowledge stays `at`.
+ */
+export function requireIssuanceAuthority(request, configuration, at = now(), { committedAt = at } = {}) {
   const { issuanceScope, privateKey, raCertificate, issuerCertificate, authorityResolver } =
     configuration;
   requireThat(
@@ -67,8 +71,10 @@ export function requireIssuanceAuthority(request, configuration, at = now()) {
       Number.isSafeInteger(request.issuedAt) &&
       request.issuedAt >= 0 &&
       Number.isSafeInteger(request.expiresAt) &&
-      request.issuedAt <= at &&
-      request.expiresAt > at &&
+      Number.isSafeInteger(committedAt) &&
+      committedAt <= at &&
+      request.issuedAt <= committedAt &&
+      request.expiresAt > committedAt &&
       request.expiresAt > request.issuedAt &&
       request.expiresAt - request.issuedAt <= 300,
     'ISSUANCE_AUTHORIZATION',
