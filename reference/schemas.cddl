@@ -40,6 +40,17 @@ execution-receipt = {
   ? enforcement: "PREAUTHORIZED_EVIDENCE", ? bindingHash: hash64,
   ? rawProofHash: hash64, ? dispatchedAt: time
 }
+; Governed terminal resolution of a possibly dispatched operation (EBP section 6,
+; PSCP section 10). issuedAt is no earlier than the retained dispatch time and the
+; lifetime is at most 300 seconds. It is not evidence that signing did not occur.
+execution-resolution = {
+  schemaVersion: 1, operationID: id32, trustDomainID: id32, providerID: tstr,
+  keyID: hash64, outcome: "ABANDON", issuedAt: time, expiresAt: time
+}
+passkey-operation-resolution = {
+  schemaVersion: 1, operationID: id32, trustDomainID: id32, bindingID: bstr,
+  outcome: "ABANDON", issuedAt: time, expiresAt: time
+}
 registration-authorization = {
   schemaVersion: 2, requestID: id32, subjectID: id32, profileID: tstr,
   issuanceScope: issuance-scope,

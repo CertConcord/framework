@@ -160,8 +160,8 @@
     },
     {
       "path": "docs/composition-review.md",
-      "bytes": 26125,
-      "sha256": "fb36281be37625ac4542a9110e86a37dee288f4a16e9689e41b0a78d46da694d"
+      "bytes": 26240,
+      "sha256": "212fec11d97489f47ed35bd30859ce99cc09629d9d3b2f9a0ed4219f28879347"
     },
     {
       "path": "docs/conformance-marks.md",
@@ -220,8 +220,8 @@
     },
     {
       "path": "docs/implementation.md",
-      "bytes": 28297,
-      "sha256": "86f5ad79e4e9ccbb92ea75d6667173e6359cf78df65d73db346c904cfead9933"
+      "bytes": 29364,
+      "sha256": "de0bc11385c5d7c588801648a0a51d32129ab40593f90550820c14c27227c7e8"
     },
     {
       "path": "docs/jose-p256-admission.md",
@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 306396,
-      "sha256": "1c5f20c5289ac0927acb6db51b69a3e88036ab466108efa9d205217a93102a03"
+      "bytes": 306550,
+      "sha256": "31c7908249c41a624f141bb41e068b57732c0c7c17c47b695845cc603b45eaee"
     },
     {
       "path": "reference/README.md",
@@ -759,6 +759,11 @@
       "sha256": "cdb65d82bf6ba38ccde2ecbcb8cce2db8e8129719651ddb20730cbe99756fec2"
     },
     {
+      "path": "reference/crl-duplicate-extension.test.mjs",
+      "bytes": 2028,
+      "sha256": "a3b77ef54094cc21ab6f3470446555e4f8ca13f2cf470990192afb77c808970a"
+    },
+    {
       "path": "reference/crl-extension-admission.test.mjs",
       "bytes": 29535,
       "sha256": "f6056c3bf08ca25143e9ff5efb02c1bd4bbbf8fdc956f39fb297aa1adb347989"
@@ -960,13 +965,18 @@
     },
     {
       "path": "reference/execution-binding.mjs",
-      "bytes": 39176,
-      "sha256": "112bae7e1d403caac19ae00962033330385877166bddcfd4ead2c407b58ffa77"
+      "bytes": 46000,
+      "sha256": "48673a4c24e9a7140e79c645699dede654186d23c101c9e1c4144cd29c3acb61"
     },
     {
       "path": "reference/execution-binding.test.mjs",
       "bytes": 33370,
       "sha256": "6afbd5bf37a74d730de7629e0ddf009facc6729832edeaa329aa31d8c8a91bbc"
+    },
+    {
+      "path": "reference/execution-outcome-resolution.test.mjs",
+      "bytes": 14608,
+      "sha256": "3b367a8c6fed4247ff0b4d761b601819f5bfcaf5d6d40c12e67b7071ba7d2fc6"
     },
     {
       "path": "reference/external-cms-attribute-types.test.mjs",
@@ -1785,13 +1795,18 @@
     },
     {
       "path": "reference/passkey-credentials.mjs",
-      "bytes": 32564,
-      "sha256": "0c64bbe19611a90dbf6ec0aea609ec499768852698af40212eb9bdb77cc6e421"
+      "bytes": 36154,
+      "sha256": "d7430149d5bf20ad25515163364f1d7de48c551b20420b42625b53abe1d48d5d"
     },
     {
       "path": "reference/passkey-demo.mjs",
       "bytes": 14710,
       "sha256": "c6a72b71ac438d9b0f6bd4f34485e2392c883dc776484667d055c41f3e480bd9"
+    },
+    {
+      "path": "reference/passkey-operation-resolution.test.mjs",
+      "bytes": 10903,
+      "sha256": "33192166da58431c9e7fc7758740f05db3fc526457b51e3363a237197d73ee94"
     },
     {
       "path": "reference/passkey.test.mjs",
@@ -1985,8 +2000,8 @@
     },
     {
       "path": "reference/schemas.cddl",
-      "bytes": 20072,
-      "sha256": "03aa86f7fd73132a2171e11399d30404bfcd78c43d0cfe4a30fbed60e900650f"
+      "bytes": 20659,
+      "sha256": "c31d713771a9be070112dbe3cfc2bff24e76885f97b5a191045392c181990798"
     },
     {
       "path": "reference/sd-jwt-hash-contract.test.mjs",
@@ -2415,8 +2430,8 @@
     },
     {
       "path": "reference/transport.mjs",
-      "bytes": 2155,
-      "sha256": "1eeb98546166c375b9ba375392c2c62febbbc5818178238835a9323f977368cc"
+      "bytes": 3373,
+      "sha256": "c8f711835740e58ebc7bf1251fcbd09e83f3362064e17f909d9d93fd8315cc0e"
     },
     {
       "path": "reference/vector-corpus.mjs",
@@ -13655,8 +13670,8 @@
     },
     {
       "path": "reference/xmlers-contract.test.mjs",
-      "bytes": 25380,
-      "sha256": "eb388ca1fc7d7d27f958d6252d71ce17c8776a072e30c53469e2986392e90ff8"
+      "bytes": 26343,
+      "sha256": "032c0353c45a2e1bfef23c62d765cefed1a95bc54239b49d6a72a63864a056fe"
     },
     {
       "path": "spec/applications.md",
@@ -13670,8 +13685,8 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 32685,
-      "sha256": "f2adf811e03b5e63e1c2d38d572fec3e75b64c4428ce7d15e13de31232a5b15e"
+      "bytes": 33173,
+      "sha256": "6c07d9c16126b24bfb1e55d2f7285abaa17ce6407abc8b4b8c73ab20e27210ef"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",
@@ -13695,13 +13710,13 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 60597,
-      "sha256": "d30c70ce5ec6a2ccecd968c736178eda2e6de7d686b6baeed62b348c2475fe58"
+      "bytes": 61265,
+      "sha256": "62a80002b7ac1ec8a57d29cb9d6c97cfb9ef7a27d23ca36d9ed1f3d7f4c77b58"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
-      "bytes": 23282,
-      "sha256": "51dc0591e8fa946a9a2c359a16f4559f57720416f40e8d3a3a490c1e26ce3662"
+      "bytes": 24988,
+      "sha256": "477f8bfd16fee9b1d57c54e026ff7ec50df50f1e0cd11c5675e10224011bbdd2"
     },
     {
       "path": "spec/bindings/FRAMEWORK-draft-03.md",
@@ -13715,8 +13730,8 @@
     },
     {
       "path": "spec/bindings/PSCP-draft-03.md",
-      "bytes": 26569,
-      "sha256": "f36b846d8d7ae0b0f8d767008b64e8f4a18db9bfcf59a397474d01a4eca6dea8"
+      "bytes": 27515,
+      "sha256": "5941988e3a3aae59b959a9b1d26d3a2d3926001f293e48e002beb9fe0eca1a71"
     },
     {
       "path": "spec/bindings/SEP-draft-03.md",
