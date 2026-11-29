@@ -128,6 +128,25 @@ test('a late valid signature beyond the permit is resolved by governed abandonme
   }
 });
 
+test('a governed resolution is refused while the provider call is still in flight', async () => {
+  let release;
+  const f = fixture(() => new Promise((resolve, reject) => { release = reject; }));
+  try {
+    const first = f.request('first document');
+    const pending = f.gateway.execute(first.input);
+    while (!release) await new Promise((resolve) => setImmediate(resolve));
+    await assert.rejects(f.gateway.abandon(f.resolution(first.operationID)), /EXECUTION_RESOLUTION_IN_FLIGHT/);
+    await assert.rejects(f.gateway.execute(f.request('second document').input), /EXECUTION_KEY_PENDING/);
+    assert.equal(f.state.calls, 1);
+    release(Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }));
+    await assert.rejects(pending, /socket hang up/);
+    // Once the outcome is recorded as UNKNOWN_EXECUTION, governed abandonment applies.
+    assert.equal((await f.gateway.abandon(f.resolution(first.operationID))).outcome, 'ABANDONED');
+  } finally {
+    f.journal.close();
+  }
+});
+
 const refusedURL = 'http://127.0.0.1:59999/sign';
 const post = (url, dispatch) => requestBytes(url, { method: 'POST', body: 'tbs', allowLoopback: true, dispatch });
 

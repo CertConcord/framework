@@ -75,6 +75,14 @@ function refuseLateSignature(journal, id, signature, at) {
 export function lateSignature(journal, operationID) {
   return journal.get('execution-late-signature', b64u(operationID))?.value ?? null;
 }
+// Record UNKNOWN_EXECUTION in the operation journal and in a key-value row that a later
+// governed abandonment requires; the row survives journals that map DISPATCHED to unknown.
+function markUncertain(journal, id, at) {
+  journal.uncertain(id);
+  journal.transaction(() => {
+    if (!journal.get('execution-uncertain', id)) journal.put('execution-uncertain', id, { at });
+  });
+}
 // Authenticate a governed ExecutionResolution (outcome ABANDON) for this binding's key.
 function readResolution(envelope, certificate, binding, trustDomainID, at) {
   const r = readControl(envelope, 'ExecutionResolution', certificate);
@@ -292,6 +300,7 @@ function requestBinding(
 // Its signed admission describes a governed broker; it is not hardware attestation.
 export class ExecutionBindingGateway {
   #organization;
+  #inFlight = new Set();
   constructor({
     journal,
     binding,
@@ -431,6 +440,7 @@ export class ExecutionBindingGateway {
     });
     if (prior) return prior;
     let signature;
+    this.#inFlight.add(id);
     try {
       signature = Buffer.from(
         await this.backend.sign({
@@ -441,7 +451,8 @@ export class ExecutionBindingGateway {
         }),
       );
     } catch (error) {
-      this.journal.uncertain(id);
+      this.#inFlight.delete(id);
+      markUncertain(this.journal, id, this.clock());
       // Only an adapter can know that no request left the process. Its own
       // notDispatched claim makes the operation terminal and releases the key.
       if (notDispatched(error)) {
@@ -450,10 +461,11 @@ export class ExecutionBindingGateway {
       }
       throw error;
     }
+    this.#inFlight.delete(id);
     try {
       return await this.finish(id, signature, capabilities.publicKey);
     } catch (error) {
-      this.journal.uncertain(id);
+      markUncertain(this.journal, id, this.clock());
       throw error;
     }
   }
@@ -471,6 +483,12 @@ export class ExecutionBindingGateway {
     const id = b64u(r.operationID),
       dispatch = this.journal.get('execution-dispatch', id)?.value;
     requireThat(dispatch && r.issuedAt >= dispatch.dispatchedAt, 'EXECUTION_RESOLUTION_DISPATCH');
+    // Only an operation already recorded as UNKNOWN_EXECUTION can be abandoned; a call
+    // still in flight here (or not yet given an outcome) keeps its lock.
+    requireThat(
+      !this.#inFlight.has(id) && this.journal.get('execution-uncertain', id),
+      'EXECUTION_RESOLUTION_IN_FLIGHT',
+    );
     return resolveOperation(this.journal, id, b64u(b.keyID), 'ABANDONED', at, sha512(envelope));
   }
   async finish(id, signature, publicKey) {
@@ -553,7 +571,7 @@ export class ExecutionBindingGateway {
     try {
       return await this.finish(id, frozenSignature, capabilities.publicKey);
     } catch (error) {
-      this.journal.uncertain(id);
+      markUncertain(this.journal, id, this.clock());
       throw error;
     }
   }

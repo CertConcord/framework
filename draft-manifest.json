@@ -965,8 +965,8 @@
     },
     {
       "path": "reference/execution-binding.mjs",
-      "bytes": 45139,
-      "sha256": "84db0a1c3947fc4a485030de340a9373ee60a06bf388c8603ccb6ed639adb7e5"
+      "bytes": 46000,
+      "sha256": "48673a4c24e9a7140e79c645699dede654186d23c101c9e1c4144cd29c3acb61"
     },
     {
       "path": "reference/execution-binding.test.mjs",
@@ -975,8 +975,8 @@
     },
     {
       "path": "reference/execution-outcome-resolution.test.mjs",
-      "bytes": 13607,
-      "sha256": "4d157e49ef67f318d69d39761b0924a2c0eebcac04c09f11e6e7af966106d95a"
+      "bytes": 14608,
+      "sha256": "3b367a8c6fed4247ff0b4d761b601819f5bfcaf5d6d40c12e67b7071ba7d2fc6"
     },
     {
       "path": "reference/external-cms-attribute-types.test.mjs",
@@ -13645,8 +13645,8 @@
     },
     {
       "path": "reference/xmlers-contract.test.mjs",
-      "bytes": 25380,
-      "sha256": "eb388ca1fc7d7d27f958d6252d71ce17c8776a072e30c53469e2986392e90ff8"
+      "bytes": 26343,
+      "sha256": "032c0353c45a2e1bfef23c62d765cefed1a95bc54239b49d6a72a63864a056fe"
     },
     {
       "path": "spec/applications.md",
@@ -13690,8 +13690,8 @@
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
-      "bytes": 24881,
-      "sha256": "c891cba72e7f646ff5557fd2fdf8cfa03f38eb223f08f7b12306fc98e5e1230b"
+      "bytes": 24996,
+      "sha256": "068ff2721b19cf75a6cc0bfd05131af0dd29aa4db11b15611943150ef699bf14"
     },
     {
       "path": "spec/bindings/FRAMEWORK-draft-03.md",
