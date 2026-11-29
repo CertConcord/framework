@@ -21,7 +21,7 @@
     {
       "path": ".github/workflows/codeql.yml",
       "bytes": 2194,
-      "sha256": "2669cce0fb0124194cba8a5a9765d768255f4e4bcd7d63fda83ea3f91cc28482"
+      "sha256": "dca2362333fc4ced4e8f57a108f516182de8831a623d7cec99a5ed852ec1ce82"
     },
     {
       "path": ".github/workflows/contributions.yml",
@@ -1356,7 +1356,7 @@
     {
       "path": "reference/native/android/build.gradle.kts",
       "bytes": 70,
-      "sha256": "fb01eec6f637f8935019344e044de9c65d1b5b8325a64c55289bc601ee619d98"
+      "sha256": "63677346cc04d1a65f91e31ec3762e7683391815db7f824fcbac334d79ae8421"
     },
     {
       "path": "reference/native/android/settings.gradle.kts",
