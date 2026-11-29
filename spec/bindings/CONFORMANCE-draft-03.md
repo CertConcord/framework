@@ -63,7 +63,7 @@ Key Assurance Level (KAL) and Signature Activation Level (SAL) MUST remain separ
 
 ## 4. Verification results
 
-A verifier MUST report cryptographic validity, issuer trust, identity qualification, authorization, time, status, content coverage and evidence closure separately. Its overall result follows [COMMON section 11](COMMON-draft-03.md#11-results-time-and-incidents):
+A verifier MUST report the fixed [trust-core](../trust-core.md) dimensions `integrity`, `issuerTrust`, `qualification`, `keyBinding`, `authorization`, `status`, `time` and `transparency` separately, and MUST report content coverage and evidence closure as the `coverage` and `closure` result facts. Its overall result follows [COMMON section 11](COMMON-draft-03.md#11-results-time-and-incidents):
 
 | Result          | Meaning                                                                       |
 | --------------- | ----------------------------------------------------------------------------- |
