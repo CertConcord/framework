@@ -32,7 +32,7 @@ export {
   cmsTimestampAttribute,
   verifyExternalTimestampToken,
 } from './timestamp.mjs';
-import { verifyTimestampToken, parseTSTInfo } from './timestamp.mjs';
+import { verifyTimestampToken, parseTSTInfo, timestampTokenInfo } from './timestamp.mjs';
 
 function parseERS(raw) {
   const root = parseDER(raw),
@@ -201,11 +201,20 @@ export function verifyERSOriginalProof(
   const parsed = parseERS(raw),
     first = parsed.chains[0].children[0],
     parts = atsParts(first);
+  const resolve = (token) => {
+    try {
+      return resolveTimestamp(Buffer.from(token));
+    } catch {
+      throw new VerificationError('ERS_TSA_TRUST_UNAVAILABLE', 'INDETERMINATE', 'time');
+    }
+  };
   // This candidate only selects the evaluation instant. It is never exposed until
   // the selected TSA, original imprint, complete interval and status all pass.
-  const candidate = parseTSTInfo(
-    verifyCMS(parts.token, { expectedContentType: OID.tstInfo }).content,
-  );
+  // Read it under the selected TSA so certReq=false and external profiles work.
+  const selected = resolve(parts.token);
+  if (!Buffer.isBuffer(selected?.certificate))
+    throw new VerificationError('ERS_TSA_TRUST_REQUIRED', 'INDETERMINATE', 'time');
+  const candidate = timestampTokenInfo(parts.token, selected);
   if (!Number.isFinite(candidate.poeUpperBound) || !Number.isFinite(candidate.accuracy))
     throw new VerificationError('ERS_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
   const P = candidate.poeUpperBound,
@@ -214,12 +223,7 @@ export function verifyERSOriginalProof(
     ersEncode(parsed.algorithms, [seq(first.raw)]),
     data,
     (token, binding) => {
-      let trust;
-      try {
-        trust = resolveTimestamp(Buffer.from(token));
-      } catch {
-        throw new VerificationError('ERS_TSA_TRUST_UNAVAILABLE', 'INDETERMINATE', 'time');
-      }
+      const trust = resolve(token);
       if (!(
         trust?.certificate &&
         trust.issuerKey &&
@@ -497,8 +501,14 @@ function walkXMLERS(xml, data, verifyToken) {
       if (j > 0) expected = h(canonical(child(stamps[j - 1], 'TimeStamp')));
       else if (i === 0) expected = h(data);
       else {
+        // Profile rule: the renewal input is the sequence holding every child node,
+        // character data included, that precedes this chain in document order. The
+        // renewer appends after the last existing node, so this is the sequence it hashed.
         const preceding = sequence.cloneNode(false);
-        for (const c of chains.slice(0, i)) preceding.appendChild(c.cloneNode(true));
+        for (const node of Array.from(sequence.childNodes)) {
+          if (node === chain) break;
+          preceding.appendChild(node.cloneNode(true));
+        }
         required = [h(data), h(canonical(preceding))].sort(Buffer.compare);
         expected = h(Buffer.concat(required));
       }

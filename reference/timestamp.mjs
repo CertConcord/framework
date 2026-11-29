@@ -289,6 +289,22 @@ function verifyRevocationInterval(info, revokedAt) {
   requireThat(info.poeUpperBound < revokedAt, 'TSA_TIME_OR_REVOCATION');
 }
 
+/**
+ * Read TSTInfo under the selected TSA certificate and signature profile, as
+ * verifyTimestampToken does before its binding checks. The result only selects an
+ * evaluation instant; callers must still verify the token with verifyTimestampToken.
+ */
+export function timestampTokenInfo(token, { certificate, signatureProfile = 'CERTCONCORD-PQ' }) {
+  if (signatureProfile === 'EXTERNAL-RFC3161')
+    return parseTSTInfo(verifyExternalCMS(token, { certificate, expectedContentType: OID.tstInfo }).content);
+  requireThat(signatureProfile === 'CERTCONCORD-PQ', 'TSA_SIGNATURE_PROFILE');
+  return parseTSTInfo(verifyCMS(token, {
+    expectedCertificate: certificate,
+    allowExternalCertificate: true,
+    expectedContentType: OID.tstInfo,
+  }).content);
+}
+
 export function verifyTimestampToken(
   token,
   {

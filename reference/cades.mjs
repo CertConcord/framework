@@ -612,6 +612,14 @@ export function verifyCAdES(
       !candidateTimestamp,
     );
     materials.push(signerMaterial);
+    // Without a POE the caller's validationTime is not evidence that the signature
+    // predates a revocation already known at knowledgeTime (EN 319 102-1 REVOKED_NO_POE).
+    if (!candidateTimestamp && signerMaterial?.overall === 'VALID' && validationTime < knowledgeTime) {
+      const known = materialFor(signer, 'SIGNER', knowledgeTime, currentParsed, policy, times, [], undefined);
+      if (known?.checks?.some((item) => item.reason === 'CADES_CERTIFICATE_REVOKED') ||
+          known?.reason === 'CADES_CERTIFICATE_REVOKED')
+        failures.push(result('INDETERMINATE', 'CADES_SIGNER_REVOKED_NO_POE'));
+    }
     // Every carried signature timestamp must meet baseline timing requirements,
     // even when another, earlier timestamp already establishes a stronger POE.
     for (const item of timestamps) {
