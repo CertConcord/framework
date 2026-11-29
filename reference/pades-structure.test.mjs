@@ -39,6 +39,12 @@ for (const [name, transformByteRange] of [
   ['unsigned end-of-revision byte', ([a, b, d, e]) => [a, b, d, e - 1]],
   ['negative offset', ([a, b, d, e]) => [-1, b, d, e]],
   ['non-integer length', ([a, b, d, e]) => [a, b - 0.5, d, e]],
+  // The second segment still begins after a '>' but leaves unsigned bytes after /Contents.
+  ['second segment after an unsigned gap', ([a, b, d, e], output) => {
+    let k = 1;
+    while (output[d + k - 1] !== 0x3e && k < 8) k++;
+    return [a, b, d + k, e - k];
+  }],
 ])
   test(`an independently signed ${name} ByteRange is rejected`, selected, async () => {
     await verify(independentApproval(f, { transformByteRange }).pdf);
@@ -311,3 +317,53 @@ test(
     assert.deepEqual(input, f.pdf);
   },
 );
+
+// A revision appended after a signature comes from a known incremental writer. Lexical
+// forms such writers never produce let xref-rebuilding readers find objects the verifier
+// never reads, so they fail even when the xref-driven view is an allowed append.
+function appendedRevision(pdf, { entries = [], gap = '', header, between = '', trailerComment = '',
+  prev, tail = '' } = {}) {
+  const s = fixtureState(pdf), latin = (text) => Buffer.from(text, 'latin1'), rows = [];
+  let output = Buffer.concat([pdf, latin('\n' + gap)]);
+  for (const e of entries) {
+    rows.push({ n: e.number, at: output.length });
+    output = Buffer.concat([output, latin(`${header?.(e.number) ?? `${e.number} 0 obj`}\n${e.body}\nendobj\n`)]);
+  }
+  const table = rows.length
+    ? rows.map((r) => `${r.n} 1\n${String(r.at).padStart(10, '0')} 00000 n \n${between}`).join('')
+    : `0 1\n0000000000 65535 f \n${between}`;
+  return Buffer.concat([output, latin(`xref\n${table}trailer\n<< /Size ${s.size} /Root ${s.root} 0 R ` +
+    `/Prev ${trailerComment}${prev ?? s.xref} >>\nstartxref\n${output.length}\n%%EOF\n${tail}`)]);
+}
+for (const [name, options, reason] of [
+  ['padding after the final %%EOF', { tail: ' '.repeat(1100) }, 'PADES_APPEND_LEXICAL_FORM'],
+  ['a comment line before the xref', { gap: '% hidden object text\n' }, 'PADES_APPEND_LEXICAL_FORM'],
+  ['NUL and form feed between xref sections', { between: '\x00\x00\x0c' }, 'PADES_APPEND_LEXICAL_FORM'],
+  ['a comment inside the trailer', { trailerComment: '%x\n' }, 'PADES_APPEND_LEXICAL_FORM'],
+  ['a comment inside an object header', { restate: true, header: (n) => `${n} %x\n0 %y\nobj` },
+    'PADES_APPEND_LEXICAL_FORM'],
+  ['a real-number /Prev token', { prev: '.0', realPrev: true }, 'PADES_PREV'],
+  ['a comment line after an object body', { restate: true,
+    body: (text) => `${text}\n% 99 0 obj << /Type /Page >> endobj` }, 'PADES_APPEND_LEXICAL_FORM'],
+  ['a comment inside an object dictionary', { restate: true,
+    body: (text) => text.replace('<<', '<< % 98 0 obj << >> endobj\n') }, 'PADES_APPEND_LEXICAL_FORM'],
+])
+  test(`an append after a signature with ${name} is rejected`, selected, async () => {
+    const s = fixtureState(b);
+    const restated = options.restate ? [{ number: s.root, body: s.objects.get(s.root).body }] : [];
+    const control = appendedRevision(b, { entries: restated });
+    const controlDecision = await decision(api, f, control);
+    assert.equal(controlDecision.overall, 'VALID', JSON.stringify(controlDecision));
+    const edited = options.body
+      ? restated.map((e) => {
+        const body = options.body(e.body);
+        assert.notEqual(body, e.body);
+        return { ...e, body };
+      })
+      : restated;
+    const variant = appendedRevision(b, { ...options, entries: edited,
+      ...(options.realPrev ? { prev: `${s.xref}.0` } : {}) });
+    const result = await decision(api, f, variant);
+    assert.equal(result.overall, 'INVALID', JSON.stringify(result));
+    assert.equal(result.reason, reason);
+  });
