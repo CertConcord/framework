@@ -1,5 +1,17 @@
 import { requireThat } from './core.mjs';
 import { parseJSON } from './json.mjs';
+// Connection establishment failures: no request byte can have reached the server.
+// A reset or timeout on an established or reused connection is not included.
+const CONNECT_FAILURES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EAI_NONAME']);
+/** A record shared by all attempts of one provider request; see requestBytes. */
+export function dispatchRecord() {
+  return { attempts: 0 };
+}
+function markNotDispatched(error) {
+  if (error && typeof error === 'object')
+    Object.defineProperty(error, 'notDispatched', { value: true, enumerable: false });
+  return error;
+}
 export async function readBody(stream, { maxBytes = 8 * 1024 * 1024 } = {}) {
   if (!stream) return Buffer.alloc(0);
   const chunks = [];
@@ -33,16 +45,32 @@ export async function requestBytes(
     maxBytes = 8 * 1024 * 1024,
     timeout = 15000,
     allowLoopback = false,
+    dispatch,
   } = {},
 ) {
-  endpoint(url, { allowLoopback });
-  const response = await fetch(url, {
-    method,
-    headers,
-    body,
-    redirect: 'error',
-    signal: AbortSignal.timeout(timeout),
-  });
+  // A caller that retries passes the same dispatch record to every attempt. Once one
+  // attempt has been started, no later failure can prove that nothing was sent.
+  const earlier = dispatch ? dispatch.attempts : 0;
+  try {
+    endpoint(url, { allowLoopback });
+  } catch (error) {
+    throw earlier === 0 ? markNotDispatched(error) : error;
+  }
+  if (dispatch) dispatch.attempts = earlier + 1;
+  let response;
+  try {
+    response = await fetch(url, {
+      method,
+      headers,
+      body,
+      redirect: 'error',
+      signal: AbortSignal.timeout(timeout),
+    });
+  } catch (error) {
+    // Only failures that precede any connection are known not to have sent the request.
+    if (earlier === 0 && CONNECT_FAILURES.has(error?.cause?.code)) throw markNotDispatched(error);
+    throw error;
+  }
   const bytes = await readBody(response.body, { maxBytes });
   return { status: response.status, headers: response.headers, body: bytes };
 }

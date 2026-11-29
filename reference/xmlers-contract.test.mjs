@@ -396,6 +396,23 @@ for (const [boundary, bounds] of [
   });
 }
 
+test('a proof-of-existence upper bound equal to TSA notAfter is refused; one second earlier is admitted', async (t) => {
+  // CertConcord rule (DTI draft-03): the upper bound must be strictly earlier than notAfter.
+  for (const [notAfter, expected] of [[start + 2, 'INVALID'], [start + 3, 'VALID']]) {
+    const f = fixture(t, { notAfter }),
+      data = Buffer.from('TSA notAfter boundary');
+    f.accuracy(2);
+    const record = await a.createXMLERS(data, { tsa: f.tsa });
+    // Validate at the upper bound itself, while the certificate is still current.
+    const policy = { ...preservation(f.trust), at: start + 2 };
+    if (expected === 'VALID') {
+      const result = a.verifyXMLERSPreservation(record, data, policy);
+      assert.equal(result.proofOfExistenceUpperBound, start + 2);
+      assert.equal(result.preservation, 'VALID');
+    } else rejects(() => a.verifyXMLERSPreservation(record, data, policy), 'INVALID', 'ERS_TIMESTAMP_INTERVAL');
+  }
+});
+
 test('XMLERS preservation retains typed TSA status and current-knowledge decisions', async (t) => {
   const f = await lifecycle(t);
   for (const [overall, reason] of [
