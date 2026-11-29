@@ -1,7 +1,9 @@
 import { requireOperationAuthorities } from './control-authority.mjs';
+import { requireAuthority } from './authority-history.mjs';
 import {
   D,
   H,
+  fields,
   b64u,
   random,
   now,
@@ -673,6 +675,23 @@ export class PasskeySigningService {
     }
     const dispatch = this.journal.get('passkey-dispatch', id)?.value;
     requireThat(dispatch, 'PASSKEY_DISPATCH_REQUIRED');
+    // A governed abandonment is terminal: a late response cannot complete the operation.
+    // Its first observation is kept as evidence (original bytes and observation time);
+    // it is not a receipt.
+    const resolution = this.journal.get('passkey-resolution', id);
+    if (resolution) {
+      const response = dcbor({ assertion, signature });
+      if (response.length <= 262144)
+        this.journal.transaction(() => {
+          if (!this.journal.get('passkey-late-response', id))
+            this.journal.put('passkey-late-response', id, {
+              response,
+              observedAt: now(),
+              resolution: resolution.value.outcome,
+            });
+        });
+      requireThat(false, 'PASSKEY_OPERATION_RESOLVED');
+    }
     try {
       const { r, p, activationHash } = await this.check(dispatch);
       const proof = verifyRawSigningAssertion(
@@ -692,6 +711,7 @@ export class PasskeySigningService {
           requireThat(equal(again.value.responseHash, responseHash), 'IDEMPOTENCY_CONFLICT');
           return again.value.result;
         }
+        requireThat(!this.journal.get('passkey-resolution', id), 'PASSKEY_OPERATION_RESOLVED');
         this.registry.active(dispatch.bindingID);
         requireThat(p.expiresAt > now(), 'PASSKEY_PREAUTHORIZATION');
         storeParentCounter(this.journal, restoredParent(dispatch.registration), proof);
@@ -736,11 +756,65 @@ export class PasskeySigningService {
       throw e;
     }
   }
+  /**
+   * PSCP section 10 reconciliation: the registration authority that admitted the binding
+   * signs a PasskeyOperationResolution (outcome ABANDON). The operation becomes terminal,
+   * a later response cannot complete it, and the binding's operation lock is released.
+   */
+  abandon(envelope) {
+    envelope = Buffer.from(envelope);
+    const at = now(),
+      certificate = this.registry.registrationAuthorityCertificate,
+      r = readControl(envelope, 'PasskeyOperationResolution', certificate);
+    fields(r, ['schemaVersion', 'operationID', 'trustDomainID', 'bindingID', 'outcome', 'issuedAt', 'expiresAt']);
+    requireThat(
+      r.schemaVersion === 1 &&
+        r.outcome === 'ABANDON' &&
+        Buffer.isBuffer(r.operationID) && r.operationID.length === 32 &&
+        Buffer.isBuffer(r.bindingID) &&
+        Number.isSafeInteger(r.issuedAt) && Number.isSafeInteger(r.expiresAt) &&
+        r.issuedAt <= at && r.expiresAt > at && r.expiresAt - r.issuedAt <= 300,
+      'PASSKEY_RESOLUTION',
+    );
+    requireAuthority(this.authorityResolver, {
+      certificate,
+      role: 'REGISTRATION_AUTHORITY',
+      scope: { trustDomainID: r.trustDomainID, profileID: PASSKEY_SIGN_PROFILE },
+      stateTime: at,
+      knowledgeTime: at,
+    });
+    const id = b64u(r.operationID),
+      dispatch = this.journal.get('passkey-dispatch', id)?.value;
+    requireThat(
+      dispatch && equal(dispatch.bindingID, r.bindingID) && r.issuedAt >= dispatch.dispatchedAt &&
+        equal(readControl(dispatch.permit, 'OperationPermit', this.permitCertificate).activation.trustDomainID,
+          r.trustDomainID),
+      'PASSKEY_RESOLUTION_DISPATCH',
+    );
+    return this.journal.transaction(() => {
+      requireThat(!this.journal.get('passkey-result', id), 'PASSKEY_RESULT_ALREADY_AVAILABLE');
+      const old = this.journal.get('passkey-resolution', id);
+      if (old) return old.value;
+      const value = { outcome: 'ABANDONED', at, evidence: sha512(envelope) };
+      this.journal.put('passkey-resolution', id, value);
+      const lockID = b64u(dispatch.bindingID),
+        lock = this.journal.get('passkey-operation-lock', lockID);
+      if (lock?.value.operationID === id)
+        this.journal.put('passkey-operation-lock', lockID, { operationID: null }, lock.revision);
+      return value;
+    });
+  }
+  // Evidence of a response observed after a governed resolution; never a receipt.
+  lateResponse(operationID) {
+    return this.journal.get('passkey-late-response', idText(operationID))?.value ?? null;
+  }
   getOperationResult(operationID) {
-    const result = this.journal.result(idText(operationID));
+    const result = this.journal.result(idText(operationID)),
+      resolution = this.journal.get('passkey-resolution', idText(operationID))?.value;
     return (
       result && {
         status: result.status,
+        ...(resolution ? { resolution: resolution.outcome } : {}),
         ...(result.result ? { result: decodeCBOR(result.result) } : {}),
       }
     );
