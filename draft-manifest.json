@@ -1180,8 +1180,8 @@
     },
     {
       "path": "reference/jose.mjs",
-      "bytes": 18643,
-      "sha256": "f96c4933875bc95f0ca8ac05fa7afa52b5a2a68c65de8cd8f2ea56563bd28a3d"
+      "bytes": 18824,
+      "sha256": "ec715da9f971e9804513831c6509137b7a53d166b69db01789658f56329153d0"
     },
     {
       "path": "reference/json.mjs",

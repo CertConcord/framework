@@ -387,7 +387,7 @@ export function verifySDJWT(
               !Object.hasOwn(out, d[1]),
             'SD_OVERWRITE',
           );
-          requireThat(depth !== 0 || !nonDisclosableClaims.includes(d[1]), 'SD_DISCLOSURE_NAMES');
+          if (depth === 0) disclosedTopLevel.push(d[1]);
           out[d[1]] = resolve(d[2], depth + 1);
         }
       }
@@ -404,11 +404,14 @@ export function verifySDJWT(
     }
     return d;
   }
+  const disclosedTopLevel = [];
   const claims = resolve(r.claims);
   requireThat(
     !Object.hasOwn(claims, 'aka_vcts') || Object.hasOwn(r.claims, 'aka_vcts'),
     'SD_FORMAT',
   );
+  // Registered SD-JWT VC claims must not arrive through a top-level disclosure.
+  requireThat(!disclosedTopLevel.some((name) => nonDisclosableClaims.includes(name)), 'SD_DISCLOSURE_NAMES');
   requireThat(used.size === pending.size, 'SD_UNREFERENCED_DISCLOSURE');
   if (requireKeyBinding || kb) {
     requireThat(kb && audience && nonce, 'KEY_BINDING_REQUIRED');
