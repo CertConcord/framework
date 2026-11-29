@@ -66,6 +66,9 @@ export function authorizeWebAuthnBatch({
       typeof authorizeItem === 'function',
     'BATCH_POLICY',
   );
+  // Organizational endorsement and capability proofs are defined per activation; this
+  // batch adapter has no per-item form of either, so it refuses rather than skip them.
+  requireThat(!policy.orpRequired && !policy.capabilityRequired, 'BATCH_ENDORSEMENT_UNSUPPORTED');
   const batch = makeBatch(manifest.contexts);
   requireThat(
     items.length === batch.contexts.length && items.length <= policy.maxBatchSize,

@@ -272,7 +272,7 @@ export function issueSDJWT(
       disclose.every(
         (k) =>
           Object.hasOwn(claims, k) &&
-          !['_sd', '_sd_alg', 'cnf', 'iss', 'iat', 'exp', 'vct', 'aka_vcts', 'status'].includes(k),
+          !nonDisclosableClaims.includes(k),
       ),
     'SD_DISCLOSURE_NAMES',
   );
@@ -313,6 +313,11 @@ export function issueSDJWT(
     disclosures,
   };
 }
+// SD-JWT VC registered claims that must not be selectively disclosed. A disclosed copy
+// would also escape the signed-claim checks (nbf, exp, status) made before resolution.
+const nonDisclosableClaims = Object.freeze(['_sd', '_sd_alg', 'cnf', 'iss', 'nbf', 'iat', 'exp', 'vct',
+  'vct#integrity', 'aka_vcts', 'status']);
+
 export function verifySDJWT(
   credential,
   issuerKey,
@@ -382,6 +387,7 @@ export function verifySDJWT(
               !Object.hasOwn(out, d[1]),
             'SD_OVERWRITE',
           );
+          requireThat(depth !== 0 || !nonDisclosableClaims.includes(d[1]), 'SD_DISCLOSURE_NAMES');
           out[d[1]] = resolve(d[2], depth + 1);
         }
       }

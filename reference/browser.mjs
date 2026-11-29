@@ -178,9 +178,30 @@ export async function wrapRoot(prf, root, header, { subtle = globalThis.crypto.s
     );
   return { schemaVersion: 1, header, nonce, ciphertext: out.slice(0, -16), tag: out.slice(-16) };
 }
+// PRF-KPP draft-03 sections 10 and 13, mirrored from the Node reference wrapper checks.
+const wrapperPurposes = ['ACCOUNT_WRAP', 'SIGNING_VAULT_WRAP', 'ENCRYPTION_VAULT_WRAP', 'RECEIPT_WRAP',
+  'TRANSACTION_SECRET', 'LOCAL_VAULT', 'RECOVERY_STATE', 'KEY_TRANSITION', 'PRIVATE_EVIDENCE'];
+const wrapperHeaderFields = ['schemaVersion', 'trustDomainID', 'subjectID', 'credentialIDHash', 'rpID',
+  'purpose', 'epoch', 'contextID', 'prfSalt', 'wrapperID', 'kdfSalt', 'kdf', 'aead', 'amkVersion'];
+const exactKeys = (value, keys) => value && typeof value === 'object' && !Array.isArray(value) &&
+  Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+function admittedWrapper(wrapper) {
+  const h = wrapper?.header;
+  const bytes32 = (v) => v instanceof Uint8Array && v.byteLength === 32;
+  if (!exactKeys(wrapper, ['schemaVersion', 'header', 'nonce', 'ciphertext', 'tag']) ||
+      wrapper.schemaVersion !== 1 || !exactKeys(h, wrapperHeaderFields) ||
+      h.schemaVersion !== 1 || h.kdf !== 'HKDF-SHA-256' || h.aead !== 'AES-256-GCM' ||
+      !wrapperPurposes.includes(h.purpose) || typeof h.rpID !== 'string' || !h.rpID.length ||
+      !Number.isSafeInteger(h.epoch) || h.epoch < 0 ||
+      !Number.isSafeInteger(h.amkVersion) || h.amkVersion <= 0 ||
+      !['trustDomainID', 'subjectID', 'credentialIDHash', 'contextID', 'prfSalt', 'wrapperID', 'kdfSalt']
+        .every((k) => bytes32(h[k])))
+    throw Error('WRAPPER_PARAMETERS');
+  return h;
+}
 export async function unwrapRoot(prf, wrapper, { subtle = globalThis.crypto.subtle } = {}) {
-  const h = wrapper.header;
-  if (h.aead !== 'AES-256-GCM' || prf.byteLength !== 32) throw Error('WRAPPER_PARAMETERS');
+  const h = admittedWrapper(wrapper);
+  if (prf.byteLength !== 32) throw Error('WRAPPER_PARAMETERS');
   const material = await subtle.importKey('raw', prf, 'HKDF', false, ['deriveKey']),
     key = await subtle.deriveKey(
       { name: 'HKDF', hash: 'SHA-256', salt: h.kdfSalt, info: domain('WrapperKDF', h) },
@@ -189,7 +210,7 @@ export async function unwrapRoot(prf, wrapper, { subtle = globalThis.crypto.subt
       false,
       ['decrypt'],
     );
-  return u8(
+  const root = u8(
     await subtle.decrypt(
       {
         name: 'AES-GCM',
@@ -201,6 +222,11 @@ export async function unwrapRoot(prf, wrapper, { subtle = globalThis.crypto.subt
       concat(wrapper.ciphertext, wrapper.tag),
     ),
   );
+  if (root.byteLength !== 32) {
+    root.fill(0);
+    throw Error('ROOT_LENGTH');
+  }
+  return root;
 }
 export async function createRawSigningKey(
   publicKeyOptions,
