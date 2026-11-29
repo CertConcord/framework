@@ -332,6 +332,8 @@ export async function createIndependentDurableHistoryMaterials() {
     }
     const result = {
       configuration: copy(f.publicSourceConfiguration),
+      // Explicit verifier appointment of the publication TSA, outside the configuration.
+      publicationAuthority: copy(f.publicationAuthority),
       first: copy(f.input),
       second,
       missingSIM,
@@ -408,6 +410,7 @@ export async function createIndependentDurableCapacityMaterials() {
     };
     const result = {
       configuration: copy(f.publicSourceConfiguration),
+      publicationAuthority: copy(f.publicationAuthority),
       first: copy(f.input),
       firstKnowledge,
       initial: { ...copy(f.knowledge), authorityHistory: rawHistory(f.history) },

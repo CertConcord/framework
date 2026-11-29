@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createIndependentOrganizationHistoryFixture } from './fixtures-history-independent.mjs';
 import {
   createOrganizationHistorySource,
@@ -26,7 +29,7 @@ function descriptor(f = fixture) {
   const publicationCertificate = p.verifyCMS(f.history[0].publicationProof, {
     expectedContentType: p.OID.tstInfo,
   }).certificate;
-  return copy({
+  const value = copy({
     configuration: {
       schemaVersion: 1,
       trust: f.trust,
@@ -69,11 +72,15 @@ function descriptor(f = fixture) {
       })),
     },
   });
+  // Verifier configuration outside the published history: the publication TSA appointment.
+  value.publicationAuthorityResolver = f.publicationAuthorityResolver;
+  return value;
 }
 function sourceFor(value = descriptor()) {
   return createOrganizationHistorySource({
     configuration: value.configuration,
     readKnowledge: () => value.knowledge,
+    publicationAuthorityResolver: value.publicationAuthorityResolver,
   });
 }
 function verify(value = descriptor(), input = fixture.input) {
@@ -109,6 +116,55 @@ test('declarative source verifies the saved original using only declared public 
     assert.equal(fixture.source.calls.sign, 1);
   } finally {
     globalThis.fetch = fetch;
+  }
+});
+
+test('only the external resolver admits the TSA that publishes the retained history', () => {
+  const value = descriptor();
+  assert.equal(verify(value).overall, 'VALID');
+  // The same configuration pin and history, without the external appointment.
+  value.publicationAuthorityResolver = undefined;
+  const unresolved = verify(value);
+  assert.equal(unresolved.overall, 'INDETERMINATE');
+  assert.equal(unresolved.reason, 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED');
+  assert.equal(unresolved.proofOfExistenceUpperBound, null);
+  value.publicationAuthorityResolver = () => ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
+  const revoked = verify(value);
+  assert.equal(revoked.overall, 'INVALID', JSON.stringify(revoked));
+  assert.equal(revoked.reason, 'AUTHORITY_REVOKED');
+});
+
+test('a durable source names the unresolved publication TSA as the top-level reason', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'publication-authority-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const value = descriptor();
+  const source = createOrganizationHistorySource({
+    configuration: value.configuration,
+    readKnowledge: () => value.knowledge,
+    databasePath: join(directory, 'history.sqlite'),
+  });
+  try {
+    const verifier = createOrganizationHistoryVerifier({ source });
+    const unresolved = verifier.verify(fixture.input);
+    assert.equal(unresolved.overall, 'INDETERMINATE', JSON.stringify(unresolved));
+    assert.equal(unresolved.reason, 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED');
+    assert.equal(unresolved.knowledgeReceipt.state, 'COMMITTED');
+    assert(
+      unresolved.checks.some(
+        (row) =>
+          row.check === 'durable-knowledge' &&
+          row.reason === 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED',
+      ),
+    );
+    // An established INVALID input keeps precedence over the unresolved history.
+    const invalid = verifier.verify({
+      originalBytes: Buffer.from([0xff]),
+      evidenceRecord: Buffer.from([0xff]),
+    });
+    assert.equal(invalid.overall, 'INVALID');
+    assert.notEqual(invalid.reason, 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED');
+  } finally {
+    source.close();
   }
 });
 
@@ -171,6 +227,7 @@ test('one reader snapshot per verification preserves equality and rejects K roll
       reads++;
       return value.knowledge;
     },
+    publicationAuthorityResolver: value.publicationAuthorityResolver,
   });
   try {
     const first = createOrganizationHistoryVerifier({ source });
@@ -483,6 +540,7 @@ test('async and throwing readers cannot choose the verification outcome', async 
     const source = createOrganizationHistorySource({
       configuration: value.configuration,
       readKnowledge,
+      publicationAuthorityResolver: value.publicationAuthorityResolver,
     });
     try {
       const result = createOrganizationHistoryVerifier({ source }).verify(fixture.input);

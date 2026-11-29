@@ -311,14 +311,24 @@ function publicationProof(proof, imprint, at, knowledgeTime, selected) {
     );
     need(knowledgeTime < (pin.revokedAt ?? Infinity), 'ORG_HISTORY_PUBLICATION_REVOKED');
   }
-  return { overall: 'VALID', ...info };
+  return { overall: 'VALID', certificate: Buffer.from(pin.certificate), ...info };
 }
 
 /** Public-data source for the existing offline organization history verifier. */
 export function createOrganizationHistorySource(options) {
-  record(options, ['configuration', 'readKnowledge'], ['databasePath']);
+  record(options, ['configuration', 'readKnowledge'], ['databasePath', 'publicationAuthorityResolver']);
   need(typeof options.readKnowledge === 'function', 'ORG_HISTORY_SOURCE_READER');
-  const selected = configuration(options.configuration),
+  need(
+    options.publicationAuthorityResolver === undefined ||
+      typeof options.publicationAuthorityResolver === 'function',
+    'ORG_HISTORY_SOURCE_PUBLICATION_AUTHORITY',
+  );
+  const selected = {
+      ...configuration(options.configuration),
+      // External trust input for the TSA that publishes the RTM history. Publication pins
+      // only select the token's certificate; they never admit its authority.
+      publicationAuthorityResolver: options.publicationAuthorityResolver,
+    },
     read = options.readKnowledge;
   if (Object.hasOwn(options, 'databasePath'))
     need(
@@ -414,6 +424,7 @@ function verifierOptions(state, readKnowledge) {
             return verificationOutcome(error);
           }
         },
+        publicationAuthorityResolver: selected.publicationAuthorityResolver,
       })(query);
     } catch (error) {
       return verificationOutcome(error);
@@ -475,6 +486,7 @@ class RetainedHistory {
           strictRecords: true,
           verifyPublication: ({ proof, imprint, at }) =>
             publicationProof(proof, imprint, at, K, this.selected),
+          publicationAuthorityResolver: this.selected.publicationAuthorityResolver,
         });
         if (!checkpoint) continue;
         const id = checkpoint.hash.toString('hex'),
@@ -584,7 +596,14 @@ function collector() {
 }
 function addFailure(result, decision) {
   const order = ['VALID', 'INDETERMINATE', 'UNSUPPORTED', 'INVALID'];
-  const stronger = order.indexOf(decision.overall) > order.indexOf(result.overall);
+  // A rejected RTM entry whose publication TSA has no external decision is the cause of
+  // the resulting missing history, as in a memory source. Established failures still rank first.
+  const cause =
+    decision.overall === 'INDETERMINATE' &&
+    decision.reason === 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' &&
+    result.overall === 'INDETERMINATE' &&
+    result.reason === 'HISTORY_MISSING';
+  const stronger = cause || order.indexOf(decision.overall) > order.indexOf(result.overall);
   const old = result.dimensions.status;
   return verificationResult({
     ...result,

@@ -11,7 +11,9 @@ node reference/verify-organization-vectors.mjs
 node --test reference/organization-history-vectors.test.mjs reference/organization-vector-loader.test.mjs
 ```
 
-The CLI reads exact saved bytes. It does not generate keys, sign, issue or renew timestamps, repair evidence, import the authoring fixtures or contact a network service. Declared relying-party K determines knowledge time; the machine's current date does not. It exits nonzero on malformed corpus data or any difference in a complete actual result.
+The CLI reads exact saved bytes. It does not generate keys, sign, issue or renew timestamps, repair evidence, import the authoring fixtures or contact a network service. Declared relying-party K determines knowledge time; the machine's current date does not. It exits nonzero on malformed corpus data or on a complete actual result that differs from the expectation below.
+
+The TSA that publishes the retained RTM history is admitted only by a TIMESTAMP_AUTHORITY resolver configured outside that history. This corpus configures none, and its publication pins only select each token's certificate. Every case whose frozen result depends on the retained history therefore replays as INDETERMINATE `HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`: 33 cases at the top level, while 16 cases that fail earlier keep their frozen overall decision with their history-dependent parts unresolved. Three cases that fail before the history keep their complete frozen results. The expected-result files are unchanged; the runner applies this rule when it compares them.
 
 Each case independently selects five inventoried references: original ECP bytes, EvidenceRecord, external policy configuration, external knowledge snapshot and expected result. Policy contains the initial governance roots, original credential/control trust, public timestamp pins and finite protection/coverage bounds. Knowledge contains K, exact canonical-CBOR signed RTM bodies with their original signatures and publication proofs, and current CMS status material. Original positive evidence cannot be supplied by a current replacement.
 
@@ -21,6 +23,10 @@ The adapter is deliberately small:
 const source = createOrganizationHistorySource({
   configuration,
   readKnowledge: () => knowledge,
+  // Omitted for this corpus: the relying party's own TIMESTAMP_AUTHORITY resolver
+  // for the RTM publication TSA. Without it, actual.reason is
+  // 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' wherever the history is needed.
+  // publicationAuthorityResolver,
 });
 const verifier = createOrganizationHistoryVerifier({ source });
 const actual = verifier.verify({ originalBytes, evidenceRecord });

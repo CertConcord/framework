@@ -11,6 +11,8 @@ import {
 const source = createOrganizationHistorySource({
   configuration,
   readKnowledge: () => latestKnowledge,
+  // Relying-party TIMESTAMP_AUTHORITY resolver for the TSA that publishes the RTM history.
+  publicationAuthorityResolver,
 });
 try {
   const verifier = createOrganizationHistoryVerifier({ source });
@@ -20,7 +22,7 @@ try {
 }
 ```
 
-The reader returns material, never authority decisions or verification outcomes. The implementation copies the configuration at construction and the reader's snapshot on each verification. Functions, accessors, proxy objects, private key fields, KeyObject values and unknown fields are not accepted in the descriptor. Shared organization record and snapshot admission rejects proxies before type inspection or reflection, including nested proxies, without invoking their traps. The verifier input cannot replace K or its selected source. An asynchronous or throwing reader produces a typed non-VALID result.
+The reader returns material, never authority decisions or verification outcomes. `publicationAuthorityResolver` is the one decision callback the source accepts, and it answers only for the RTM publication TSA. The implementation copies the configuration at construction and the reader's snapshot on each verification. Functions, accessors, proxy objects, private key fields, KeyObject values and unknown fields are not accepted in the descriptor. Shared organization record and snapshot admission rejects proxies before type inspection or reflection, including nested proxies, without invoking their traps. The verifier input cannot replace K or its selected source. An asynchronous or throwing reader produces a typed non-VALID result.
 
 Native Promise results remain asynchronous failures even when their constructor or species hooks throw during rejection observation. Observation uses the native Promise method and does not read an own `then` accessor. Custom hooks can prevent observation of a rejected Promise; this synchronous contract does not isolate arbitrary caller JavaScript or guarantee handling of such rejections.
 
@@ -50,7 +52,7 @@ preservation:
 
 Each timestamp pin contains exact X.509 DER `certificate`, canonical public SPKI DER `issuerPublicKeyDER`, explicit policy OID `policy`, finite exclusive `validUntil`, explicit `signatureProfile` (`CERTCONCORD-PQ` or `EXTERNAL-RFC3161`), and optional `revokedAt`. An `EXTERNAL-RFC3161` pin also requires the exact DER `trustedIssuerName` paired with its trusted issuer key; the name must match the pinned TSA certificate's issuer. Publication pins additionally require `validFrom` and finite exclusive `knowledgeValidUntil`. Duplicate roots and duplicate timestamp certificate pins are rejected.
 
-Publication pins are externally selected bootstrap trust, independent of the RTM they authenticate. The adapter verifies the actual RFC 3161 signature, certificate, issuer, policy, manifest-publication imprint and complete accuracy interval. It also checks the selected appointment, protection, hash and knowledge-coverage bounds. It never substitutes an unconditional positive timestamp status. Direct publication proofs become non-VALID after their selected protection/coverage bounds; this adapter does not invent an archival renewal for them.
+A publication pin only selects the certificate and verification parameters for an RTM publication token; it is not authority. The TSA that publishes the retained history is admitted only by the optional `publicationAuthorityResolver`, a TIMESTAMP_AUTHORITY resolver configured outside that history, at the token's proof-of-existence upper bound and not known revoked at the knowledge time. The history cannot appoint, extend or replace that TSA. Without a decision the history is INDETERMINATE `HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`, and a durable source that rejects its retained entries for that reason reports it as the top-level reason; an established revocation from the resolver is INVALID, and an established INVALID input result keeps precedence. The adapter verifies the actual RFC 3161 signature, certificate, issuer, policy, manifest-publication imprint and complete accuracy interval. It also checks the selected appointment, protection, hash and knowledge-coverage bounds. It never substitutes an unconditional positive timestamp status. Direct publication proofs become non-VALID after their selected protection/coverage bounds; this adapter does not invent an archival renewal for them.
 
 Archive timestamp authority roles and status come from the authenticated RTM history. The token certificate only selects a candidate pin; it does not establish trust. Existing original-proof and complete-ERS verification still authenticate every required signature, imprint and preservation interval. `dataValidUntil` can only tighten the earliest deadline derived from the original signatures, keys and hashes.
 

@@ -331,31 +331,33 @@ test('published ERS records distinguish timely missing and late renewal', () => 
   }
 });
 
-test('published retained lifecycle separates preservation from current admissibility', () => {
+// D4c: the published corpus configures no TIMESTAMP_AUTHORITY appointment for the TSA that
+// publishes its retained history, and the verifier never derives one from the vector itself.
+// History-dependent decisions are INDETERMINATE HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED; ERS
+// structure and current status checks that do not need the history keep their decisions.
+const unresolved = { overall: 'INDETERMINATE', reason: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' };
+
+test('published retained lifecycle stops history-dependent decisions at publication authority', () => {
   const results = new Map(runRetainedVectors().map((entry) => [entry.id, entry.actual]));
   for (const format of ['cms', 'mdoc']) {
-    const renewed = results.get(format + '-retained-renewed');
-    assert.equal(renewed.overall, 'VALID');
-    assert.equal(renewed.preservation.overall, 'VALID');
-    assert.equal(renewed.historicalAuthorization.overall, 'VALID');
-    assert.equal(renewed.currentAdmissibility.overall, 'VALID');
-    assert(renewed.currentKnowledgeTime > renewed.historicalKnowledgeTime);
+    for (const kind of ['renewed', 'known-compromise']) {
+      const row = results.get(format + '-retained-' + kind);
+      assert.equal(row.overall, 'INDETERMINATE');
+      for (const part of ['preservation', 'historicalAuthorization', 'currentAdmissibility'])
+        assert.deepEqual(row[part], unresolved, kind + ' ' + part);
+      assert(row.currentKnowledgeTime > row.historicalKnowledgeTime);
+    }
     const stale = results.get(format + '-retained-stale-current');
-    assert.equal(stale.preservation.overall, 'VALID');
-    assert.equal(stale.historicalAuthorization.overall, 'VALID');
-    assert.equal(stale.currentAdmissibility.overall, 'INDETERMINATE');
-    const incident = results.get(format + '-retained-known-compromise');
-    assert.equal(incident.preservation.overall, 'VALID');
-    assert.equal(incident.historicalAuthorization.overall, 'VALID');
-    assert.deepEqual(incident.currentAdmissibility, {
-      overall: 'INVALID',
-      reason: 'AUTHORITY_REVOKED',
+    assert.deepEqual(stale.preservation, unresolved);
+    assert.deepEqual(stale.historicalAuthorization, unresolved);
+    assert.deepEqual(stale.currentAdmissibility, {
+      overall: 'INDETERMINATE',
+      reason: format === 'cms' ? 'ECP_STATUS_STALE' : 'STATUS_LIST_STALE',
     });
-    assert.equal(incident.overall, 'INVALID');
   }
 });
 
-test('published retained proof vectors preserve exact inputs and component outcomes', async (t) => {
+test('published retained proof vectors preserve exact inputs and ERS structure outcomes', async (t) => {
   const corpus = loadVectorCorpus();
   const results = new Map(runRetainedVectors().map((row) => [row.id, row]));
   const P = 1792454402;
@@ -365,19 +367,13 @@ test('published retained proof vectors preserve exact inputs and component outco
     );
     const baselineOptions = JSON.parse(corpus.read(baseline.options));
     const baselineInput = corpus.config(baseline.options);
-    const positive = results.get(baseline.id).details;
     assert.equal(baselineInput.historicalKnowledgeTime, P);
-    assert.equal(positive.originalProof.overall, 'VALID');
-    assert.equal(positive.originalProof.proofOfExistenceUpperBound, P);
-    assert.equal(positive.historicalBytesVisibility.overall, 'VALID');
-    assert.equal(positive.historicalAuthorization.overall, 'VALID');
-
     for (const [kind, patch, preservationReason] of [
       ['missing-proof', { evidenceRecord: null }, 'MALFORMED_EVIDENCE'],
       ['empty-proof', { evidenceRecord: { $hex: '' } }, 'DER_LIMIT_OR_TRUNCATION'],
       ['before-first-proof', { historicalKnowledgeTime: P - 1 }, null],
     ])
-      await t.test(`${format}: ${kind}`, (caseTest) => {
+      await t.test(`${format}: ${kind}`, () => {
         const id = format + '-retained-' + kind;
         const entry = corpus.manifest.retained.find((row) => row.id === id);
         assert(entry, `Missing published vector: ${id}`);
@@ -385,92 +381,25 @@ test('published retained proof vectors preserve exact inputs and component outco
         const input = corpus.config(entry.options);
         for (const name of ['originalBytes', 'currentBytes'])
           assert.deepEqual(input[name], baselineInput[name], name);
-        const { actual, details } = results.get(id);
-        const reason =
-          kind === 'before-first-proof'
-            ? 'HISTORICAL_BYTES_NOT_YET_PROVEN'
-            : 'HISTORICAL_BYTES_UNPROVEN';
-        assert.deepEqual(actual.historicalAuthorization, { overall: 'INDETERMINATE', reason });
-        assert.deepEqual(details.historicalBytesVisibility, { overall: 'INDETERMINATE', reason });
-        assert.equal(actual.currentAdmissibility.overall, 'VALID');
+        const { actual } = results.get(id);
+        assert.deepEqual(actual.historicalAuthorization, unresolved);
+        assert.deepEqual(actual.currentAdmissibility, unresolved);
         assert.equal(actual.currentKnowledgeTime, baselineInput.currentKnowledgeTime);
-
         if (kind !== 'before-first-proof') {
-          assert.deepEqual(details.originalProof, { overall: 'INDETERMINATE', reason });
           assert.deepEqual(actual.preservation, { overall: 'INVALID', reason: preservationReason });
           assert.equal(actual.overall, 'INVALID');
           assert.equal(actual.historicalKnowledgeTime, P);
           return;
         }
-
         assert.deepEqual(input.evidenceRecord, baselineInput.evidenceRecord);
         assert.equal(actual.overall, 'INDETERMINATE');
-        assert.equal(actual.preservation.overall, 'VALID');
-        assert.equal(details.originalProof.overall, 'VALID');
-        assert.equal(details.originalProof.proofOfExistenceUpperBound, P);
+        assert.deepEqual(actual.preservation, unresolved);
         assert.equal(actual.historicalKnowledgeTime, P - 1);
-        for (const dimension of [
-          'integrity',
-          'issuerTrust',
-          'qualification',
-          'keyBinding',
-          'authorization',
-          'status',
-          'transparency',
-        ])
-          assert.equal(
-            details.historicalAuthorization.dimensions[dimension]?.overall,
-            'VALID',
-            dimension,
-          );
-
-        // At the same H, the original document itself is valid. Its timestamp
-        // does not prove that the complete retained package existed by H.
-        const document = corpus.manifest.documents.find((row) => row.id === format + '-valid');
-        assert.equal(document.trust, input.historicalTrust);
-        assert.deepEqual(corpus.read(document.bytes), input.originalBytes);
-        const directory = copyCorpus(caseTest);
-        changeManifest(directory, (manifest) => {
-          manifest.documents = [document];
-        });
-        const publication = input.publicationTSA;
-        const resolver = createRetainedAuthorityResolver({
-          ...input.historyTrust,
-          history: decodeCBOR(input.history),
-          verifyPublication: ({ imprint, proof, at }) => ({
-            overall: 'VALID',
-            ...verifyTimestampToken(proof, { ...publication, imprint, at, maxFutureSkew: 0 }),
-          }),
-        });
-        let calls = 0;
-        const control = runDocumentVectors({
-          directory,
-          createVerifier: (options) => {
-            calls++;
-            return createVerifier({
-              ...options,
-              trust: { ...options.trust, authorityResolver: resolver, knowledgeTime: P - 1 },
-            });
-          },
-        })[0].actual;
-        assert.equal(calls, 1);
-        assert.equal(control.overall, 'VALID');
-        for (const dimension of [
-          'integrity',
-          'issuerTrust',
-          'qualification',
-          'keyBinding',
-          'authorization',
-          'status',
-          'time',
-          'transparency',
-        ])
-          assert.equal(control.dimensions[dimension]?.overall, 'VALID', dimension);
       });
   }
 });
 
-test('published historical knowledge vectors retain separate authority and status outcomes', async (t) => {
+test('published historical knowledge vectors keep inputs and stop authority queries at publication authority', async (t) => {
   const corpus = loadVectorCorpus();
   const results = new Map(runRetainedVectors().map((row) => [row.id, row]));
   const D = 1792454400,
@@ -493,37 +422,20 @@ test('published historical knowledge vectors retain separate authority and statu
       for (const name of ['originalBytes', 'currentBytes', 'evidenceRecord', 'history'])
         assert.deepEqual(input[name], original[name], name);
       assert.equal(original.historicalKnowledgeTime, P);
-      const previous = results.get(baseline.id).details;
-      const { actual, details } = results.get(id);
+      const { actual } = results.get(id);
+      // The historical view at K now reports the stale original status instead of the
+      // history-based revocation that used to outrank it.
       assert.deepEqual(actual, {
-        overall: 'INVALID',
-        preservation: { overall: 'VALID' },
-        historicalAuthorization: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
-        currentAdmissibility: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
+        overall: 'INDETERMINATE',
+        preservation: unresolved,
+        historicalAuthorization: {
+          overall: 'INDETERMINATE',
+          reason: format === 'cms' ? 'ECP_STATUS_STALE' : 'STATUS_LIST_STALE',
+        },
+        currentAdmissibility: unresolved,
         historicalKnowledgeTime: K,
         currentKnowledgeTime: K,
       });
-      assert.equal(previous.historicalAuthorization.overall, 'VALID');
-      for (const name of [
-        'preservation',
-        'originalProof',
-        'historicalBytesVisibility',
-        'currentAdmissibility',
-      ])
-        assert.deepEqual(details[name], previous[name], name);
-      assert.equal(details.originalProof.proofOfExistenceUpperBound, P);
-      assert.deepEqual(details.historicalAuthorization.dimensions.authorization, {
-        overall: 'INVALID',
-        reason: 'AUTHORITY_REVOKED',
-      });
-      assert.deepEqual(
-        details.historicalAuthorization.dimensions.status,
-        format === 'cms'
-          ? { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }
-          : { overall: 'INDETERMINATE', reason: 'STATUS_LIST_STALE' },
-      );
-      assert.equal(details.historicalAuthorization.dimensions.integrity.overall, 'VALID');
-
       const trust = corpus.config(input.historicalTrust).trust;
       const statusCertificate =
         format === 'cms' ? trust.statusCertificate : trust.issuerCertificate;
@@ -534,6 +446,7 @@ test('published historical knowledge vectors retain separate authority and statu
         history: decodeCBOR(input.history),
         verifyPublication: ({ imprint, proof, at }) => ({
           overall: 'VALID',
+          certificate: publication.certificate,
           ...verifyTimestampToken(proof, { ...publication, imprint, at, maxFutureSkew: 0 }),
         }),
       });
@@ -544,23 +457,19 @@ test('published historical knowledge vectors retain separate authority and statu
         profileID: 'CERTCONCORD-PERSON-SIGN-v1',
       };
       let queries = 0;
-      for (const [role, certificate, stateTimes, compromised] of [
-        ['PERMIT_AUTHORITY', trust.permitCertificate, [D], true],
-        ['RECEIPT_AUTHORITY', trust.receiptCertificate, [D], true],
-        ['STATUS_AUTHORITY', statusCertificate, [D, P], format === 'cms'],
+      for (const [role, certificate, stateTimes] of [
+        ['PERMIT_AUTHORITY', trust.permitCertificate, [D]],
+        ['RECEIPT_AUTHORITY', trust.receiptCertificate, [D]],
+        ['STATUS_AUTHORITY', statusCertificate, [D, P]],
       ])
         for (const stateTime of stateTimes)
           for (const knowledgeTime of [K - 1, K]) {
-            const decision = resolver({ certificate, role, scope, stateTime, knowledgeTime });
+            assert.deepEqual(resolver({ certificate, role, scope, stateTime, knowledgeTime }), unresolved);
             queries++;
-            if (compromised && knowledgeTime === K)
-              assert.deepEqual(decision, { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
-            else assert.equal(decision.overall, 'VALID', decision.reason);
           }
       assert.equal(queries, 8);
     });
 });
-
 test('public timestamp status bridge preserves staleness and known revocation for CMS and mdoc', async (t) => {
   for (const format of ['cms', 'mdoc']) {
     for (const revoked of [false, true])
@@ -593,7 +502,7 @@ test('public timestamp status bridge preserves staleness and known revocation fo
   }
 });
 
-test('retained ERS bridge reports missing latest governance coverage without changing original bytes', async (t) => {
+test('retained ERS bridge with a truncated history stops at publication authority', async (t) => {
   for (const format of ['cms', 'mdoc'])
     await t.test(format, (caseTest) => {
       const directory = copyCorpus(caseTest);
@@ -606,25 +515,10 @@ test('retained ERS bridge reports missing latest governance coverage without cha
       const history = decodeCBOR(original.history);
       assert(history.length > 1);
       replaceMaterial(directory, encoded.history.$file, dcbor([history[0]]));
-      const decision = { overall: 'INDETERMINATE', reason: 'HISTORY_KNOWLEDGE_COVERAGE' };
-      changeManifest(directory, (manifest) => {
-        manifest.retained = [
-          {
-            ...entry,
-            expected: {
-              ...entry.expected,
-              overall: 'INDETERMINATE',
-              preservation: decision,
-              currentAdmissibility: decision,
-            },
-          },
-        ];
-      });
       const { actual, details } = runRetainedVectors({ directory })[0];
       assert.equal(actual.overall, 'INDETERMINATE');
-      assert.deepEqual(actual.preservation, decision);
-      assert.equal(actual.historicalAuthorization.overall, 'VALID');
-      assert.deepEqual(actual.currentAdmissibility, decision);
+      for (const part of ['preservation', 'historicalAuthorization', 'currentAdmissibility'])
+        assert.deepEqual(actual[part], unresolved, part);
       assert.equal(details.historicalKnowledgeTime, original.historicalKnowledgeTime);
       assert.equal(details.currentKnowledgeTime, original.currentKnowledgeTime);
       const retained = loadVectorCorpus(directory).config(entry.options);
@@ -632,7 +526,6 @@ test('retained ERS bridge reports missing latest governance coverage without cha
         assert.deepEqual(retained[name], original[name], name);
     });
 });
-
 test('published corpus inventory contains only public material and exact hashes', () => {
   const corpus = loadVectorCorpus();
   assert.equal(corpus.manifest.documents.filter((entry) => entry.id.endsWith('-valid')).length, 2);

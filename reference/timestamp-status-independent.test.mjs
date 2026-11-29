@@ -364,8 +364,9 @@ for (const format of ['CMS', 'MDOC']) {
     const entry = corpus.manifest.retained.find((item) => item.id === format.toLowerCase() + '-retained-renewed');
     const input = corpus.config(entry.options), history = c.decodeCBOR(input.history), decisions = [];
     const authorityResolver = createRetainedAuthorityResolver({ ...input.historyTrust, history: [history[0]],
-      verifyPublication: ({ imprint, proof, at }) => ({ overall: 'VALID', ...verifyTimestampToken(proof,
-        { ...input.publicationTSA, imprint, at, maxFutureSkew: 0 }) }),
+      verifyPublication: ({ imprint, proof, at }) => ({ overall: 'VALID',
+        certificate: input.publicationTSA.certificate, ...verifyTimestampToken(proof,
+          { ...input.publicationTSA, imprint, at, maxFutureSkew: 0 }) }),
     });
     const trust = (name) => {
       const configured = corpus.config(name);
@@ -383,7 +384,9 @@ for (const format of ['CMS', 'MDOC']) {
         } };
       } }, historicalTrust: trust(input.historicalTrust), currentTrust: trust(input.currentTrust),
     });
-    assert.equal(decisions[0].overall, 'INDETERMINATE');
+    // D4c: the published corpus appoints no publication TSA, so the history stays unresolved.
+    assert.deepEqual(decisions[0], { overall: 'INDETERMINATE',
+      reason: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' });
     assert.equal(result.preservation.overall, 'INDETERMINATE', JSON.stringify(result));
     assert.equal(result.preservation.reason, decisions[0].reason);
     assert.equal(result.overall, 'INDETERMINATE');

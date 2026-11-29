@@ -19,6 +19,7 @@ import {
   createIndependentDurableCapacityMaterials,
   assertPublicHistoryData,
 } from './fixtures-history-durable-independent.mjs';
+import { explicitPublicationAuthorityResolver } from './verify-vectors.mjs';
 
 const childPath = fileURLToPath(
   new URL('./organization-history-durable-independent-child.mjs', import.meta.url),
@@ -57,7 +58,13 @@ function area(t) {
   return { directory, databasePath: join(directory, 'knowledge.sqlite'), children, paths };
 }
 function request(f, knowledge, input = f.first, extra = {}) {
-  const value = { configuration: f.configuration, knowledge, input, ...extra };
+  const value = {
+    configuration: f.configuration,
+    publicationAuthority: f.publicationAuthority,
+    knowledge,
+    input,
+    ...extra,
+  };
   assertPublicHistoryData(value);
   return value;
 }
@@ -90,6 +97,7 @@ function memory(f, steps) {
   const source = createOrganizationHistorySource({
     configuration: f.configuration,
     readKnowledge: () => current,
+    publicationAuthorityResolver: explicitPublicationAuthorityResolver(f.publicationAuthority),
   });
   const verifier = createOrganizationHistoryVerifier({ source });
   try {
@@ -727,6 +735,7 @@ test('independent durable same-epoch conflict survives either concurrent writer 
       const a = area(t);
       const empty = createOrganizationHistorySource({
         configuration: f.configuration,
+        publicationAuthorityResolver: explicitPublicationAuthorityResolver(f.publicationAuthority),
         databasePath: a.databasePath,
         readKnowledge: () => assert.fail('Opening an empty source must not admit knowledge'),
       });

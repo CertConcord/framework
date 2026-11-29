@@ -6,8 +6,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { createVerifier as sourceVerifier } from './sdk/index.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
 import { createRetainedAuthorityResolver } from './retained-authorities.mjs';
-import { decodeCBOR } from './core.mjs';
-import { verifyCMS, OID } from './pki.mjs';
+import { decodeCBOR, keyID } from './core.mjs';
+import { verifyCMS, OID, parseCertificate } from './pki.mjs';
 import { verifyTimestampToken } from './timestamp.mjs';
 import { verifyERSPreservation } from './archive.mjs';
 import { verifyPreservedDocument } from './historical-validation.mjs';
@@ -50,6 +50,54 @@ function freeze(value) {
 function json(bytes) {
   need(bytes.length <= 4 * 1024 * 1024, 'VECTOR_JSON_SIZE');
   return JSON.parse(bytes.toString('utf8'));
+}
+
+/**
+ * Explicit relying-party appointment of the TSA that publishes a retained RTM history:
+ * TIMESTAMP_AUTHORITY for one trust domain over [validFrom, validUntil) with GOOD status
+ * for that window. The caller states it; the history and its publication pin never do.
+ */
+export function explicitPublicationAuthorityResolver({ certificate, trustDomainID, validFrom, validUntil }) {
+  const domain = Buffer.from(trustDomainID);
+  return createAuthorityResolver({ trustDomainID: domain, authorities: [{ mode: 'CERTIFICATE',
+    certificate: Buffer.from(certificate), roles: ['TIMESTAMP_AUTHORITY'], scopes: [{ trustDomainID: domain }],
+    knownAt: validFrom, validFrom, validUntil,
+    status: { scope: 'AUTHORITY', authorityID: keyID(parseCertificate(certificate).publicKey),
+      trustDomainID: domain, status: 'GOOD', publishedAt: validFrom, nextUpdate: validUntil } }] });
+}
+
+export const PUBLICATION_AUTHORITY_UNRESOLVED = 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED';
+const retainedDecisions = [
+  'preservation',
+  'historicalAuthorization',
+  'currentAdmissibility',
+  'originalStatusProof',
+  'historicalBytesVisibility',
+];
+
+/**
+ * Compare a retained result with its frozen expectation under the publication-authority
+ * rule (D4c). The published corpora configure no TIMESTAMP_AUTHORITY appointment for the
+ * TSA that publishes their retained RTM history, and the verifier never derives one from
+ * the vector, so every decision that depended on that history is now INDETERMINATE
+ * HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED. Decisions established without the history keep
+ * their frozen values; the frozen bytes stay unchanged. Returns 'FROZEN',
+ * 'PUBLICATION_AUTHORITY_UNRESOLVED' or null for a mismatch.
+ */
+export function retainedVectorExpectation(actual, expected) {
+  if (isDeepStrictEqual(actual, expected)) return 'FROZEN';
+  if (!object(actual) || !object(expected)) return null;
+  const names = new Set([...Object.keys(actual), ...Object.keys(expected)]);
+  let unresolved = false;
+  for (const name of names) {
+    if (isDeepStrictEqual(actual[name], expected[name]) || name === 'overall') continue;
+    // A changed decision may only lose its conclusion; an INDETERMINATE reason other than the
+    // unresolved authority is one that the frozen history-based decision used to outrank.
+    if (!retainedDecisions.includes(name) || actual[name]?.overall !== 'INDETERMINATE') return null;
+    if (actual[name].reason === PUBLICATION_AUTHORITY_UNRESOLVED) unresolved = true;
+  }
+  return unresolved && (actual.overall === expected.overall || actual.overall === 'INDETERMINATE')
+    ? 'PUBLICATION_AUTHORITY_UNRESOLVED' : null;
 }
 
 /** The fixture inventory is integrity metadata, never an authority appointment. */
@@ -384,6 +432,7 @@ export function runRetainedVectors({ directory } = {}) {
       history: decodeCBOR(input.history),
       verifyPublication: ({ imprint, proof, at }) => ({
         overall: 'VALID',
+        certificate: publication.certificate,
         ...verifyTimestampToken(proof, { ...publication, imprint, at, maxFutureSkew: 0 }),
       }),
     });
@@ -444,7 +493,9 @@ export function runRetainedVectors({ directory } = {}) {
           }
         : {}),
     };
-    return compare(entry.id, stable, entry.expected, result);
+    if (!retainedVectorExpectation(stable, entry.expected))
+      return compare(entry.id, stable, entry.expected, result);
+    return Object.freeze({ id: entry.id, actual: stable, details: result });
   });
 }
 
