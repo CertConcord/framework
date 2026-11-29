@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 306550,
-      "sha256": "31c7908249c41a624f141bb41e068b57732c0c7c17c47b695845cc603b45eaee"
+      "bytes": 306602,
+      "sha256": "69a5de518f9f1bb2f3b6ecf7920f12c3da68205c64b6b50c2565e9c34421f37b"
     },
     {
       "path": "reference/README.md",
@@ -2025,8 +2025,8 @@
     },
     {
       "path": "reference/sdk-conformance.test.mjs",
-      "bytes": 47220,
-      "sha256": "aa2e3a398246ee78717286f5dc7c783eeba77681be45b68b3adbe1d440f6c5ec"
+      "bytes": 47389,
+      "sha256": "cee250df8625a26e1a53160e681105134a908ed5a38af8780f349595e3847d9f"
     },
     {
       "path": "reference/sdk-results.test.mjs",
@@ -2055,13 +2055,13 @@
     },
     {
       "path": "reference/sdk/index.d.ts",
-      "bytes": 10860,
-      "sha256": "d3ec43feefd7dfa31c4e1633409d0f242332461a317af05a752e222049d413c1"
+      "bytes": 11102,
+      "sha256": "42ae32994d4da0e45a37e9b07da03992463295a918c146ea41dd013fdee8de3b"
     },
     {
       "path": "reference/sdk/index.mjs",
-      "bytes": 20636,
-      "sha256": "116ae283bcd5dcdb3fe2e9b8cb35d3fd73c832e3b9d0967b3a27b998706f9da7"
+      "bytes": 20878,
+      "sha256": "b7e36dd0fc06e98a06e5a8d65228e8cfd2c9790d9712e056faa15c0b96d0e216"
     },
     {
       "path": "reference/sdk/organization-consumer.mjs",
@@ -13604,9 +13604,14 @@
       "sha256": "506eba5beb17b08a656cf9492079f67b588a1069c3bf8732a69a587642448383"
     },
     {
+      "path": "reference/verification-not-applicable.test.mjs",
+      "bytes": 1964,
+      "sha256": "dd82552a879630cc11ee9220df2ada2f2043247145aff763d682c20c0e6a83b2"
+    },
+    {
       "path": "reference/verification-result.mjs",
-      "bytes": 7624,
-      "sha256": "7725cf8921c20a0b7f0194f72ba8fc44913e39b4d6277af581c63b54e3b1038e"
+      "bytes": 8281,
+      "sha256": "631b1c3294f4c2ecf680643dfc757bda72641f91c90c2f3fdf76c567c0e8b248"
     },
     {
       "path": "reference/verify-organization-vectors.mjs",
@@ -13945,8 +13950,8 @@
     },
     {
       "path": "spec/trust-core.md",
-      "bytes": 11666,
-      "sha256": "8c042ed4a7c10dfd327182f61e09d0a6d830d9a32a84a6101a98ea8a9bf39828"
+      "bytes": 11905,
+      "sha256": "4dcdef1cae753521b15436d0e691bb42a65cb12620e34dc8df5e1358e736f162"
     },
     {
       "path": "tools/check.mjs",

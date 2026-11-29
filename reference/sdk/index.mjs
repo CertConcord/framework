@@ -483,6 +483,9 @@ export function createVerifier({ format, trust: suppliedTrust, maxBytes = 16 * 1
           result.reason === 'TRUSTED_TIME_EVIDENCE_REQUIRED' ? 'INDETERMINATE' : 'VALID',
           result.reason === 'TRUSTED_TIME_EVIDENCE_REQUIRED' ? result.reason : result.time,
         );
+        // A completed path without a transparency credential (an X.509 certificate)
+        // does not produce that dimension; it is reported as not applicable.
+        evaluation.notApplicable('transparency', 'TRANSPARENCY_NOT_SELECTED');
         return verificationResult({
           ...result,
           overall: result.overall === 'VALID_UNDER_POLICY' ? 'VALID' : result.overall,

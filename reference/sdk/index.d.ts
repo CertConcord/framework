@@ -126,8 +126,10 @@ export type VerificationDimension =
   | 'status'
   | 'time'
   | 'transparency';
+/** A dimension the selected path does not produce; it never enters overall. */
+export type VerificationDimensionOutcome = VerificationOutcome | 'NOT_APPLICABLE';
 export interface VerificationDimensionResult {
-  readonly overall: VerificationOutcome;
+  readonly overall: VerificationDimensionOutcome;
   readonly reason: string;
 }
 export interface VerificationResult {
@@ -136,7 +138,7 @@ export interface VerificationResult {
   /** The parsed candidate plan label; this field does not imply acceptance. */
   readonly profile: string | null;
   readonly reason: string;
-  /** Omitted dimensions were not established by the checks that completed. */
+  /** NOT_APPLICABLE marks a dimension the completed path does not produce; omitted dimensions were not established by the checks that completed. */
   readonly dimensions: Readonly<
     Partial<Record<VerificationDimension, VerificationDimensionResult>>
   >;
