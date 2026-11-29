@@ -64,7 +64,7 @@
       "id": "mtc-draft07",
       "name": "MTC standalone with CertConcord policy",
       "version": "2.0.0",
-      "wireProfile": "IETF MTC draft-07 assigned certificate OIDs, subtree and cosigner bytes; old placeholder and mixed identifiers rejected; CertConcord adds RA-authorized allocation and operator/quorum policy; C2SP transport is separately selected",
+      "wireProfile": "IETF MTC draft-07/-08 compatible assigned certificate OIDs, subtree and cosigner bytes; old placeholder and mixed identifiers rejected; CertConcord adds RA-authorized allocation and operator/quorum policy; C2SP transport is separately selected",
       "modules": [
         "mtc.mjs",
         "issuance.mjs"
@@ -75,7 +75,8 @@
         "mtc-version.test.mjs"
       ],
       "sources": [
-        "mtc"
+        "mtc",
+        "trustAnchorIds"
       ],
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",

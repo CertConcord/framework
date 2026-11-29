@@ -307,6 +307,27 @@ export function decodeProof(input) {
   validatedExtensions(extensions);
   return { extensions, start, end, inclusion, signatures };
 }
+/**
+ * MTC -08 section 5.4: a CA MUST NOT sign a subtree containing an entry whose type or
+ * extension_type it does not recognize. This CA recognizes null_entry and
+ * tbs_cert_entry with well-formed DER fields, and no entry extension types.
+ */
+export function requireRecognizedLogEntry(entry) {
+  requireThat(Buffer.isBuffer(entry) && entry.length >= 4 && entry.length <= 65535, 'MTC_ENTRY_UNRECOGNIZED');
+  requireThat(entry.readUInt16BE(0) === 0, 'MTC_ENTRY_UNRECOGNIZED');
+  const type = entry.readUInt16BE(2),
+    data = entry.subarray(4);
+  if (type === 0) requireThat(data.length === 0, 'MTC_ENTRY_UNRECOGNIZED');
+  else {
+    requireThat(type === 1 && data.length > 0, 'MTC_ENTRY_UNRECOGNIZED');
+    try {
+      parseDER(seq(data));
+    } catch {
+      requireThat(false, 'MTC_ENTRY_UNRECOGNIZED');
+    }
+  }
+  return entry;
+}
 export function logEntryFromTBS(tbs, extensions = Buffer.alloc(0)) {
   const t = parseDER(tbs).children;
   requireThat(equal(t[2].raw, algID(OID.mtc)), 'MTC_ALGORITHM');
@@ -349,6 +370,7 @@ export function issueMTC(
   mtcLogID(caID, logNumber);
   for (const cosigner of cosigners) trustAnchorID(cosigner.id);
   requireThat(equal(logEntryFromTBS(tbs), entries[index]), 'MTC_ENTRY_BINDING');
+  entries.slice(start, end).forEach(requireRecognizedLogEntry);
   const root = treeHash(entries.slice(start, end)),
     inclusion = inclusionProof(entries, index, start, end);
   const signatures = cosigners.map((c) => ({
