@@ -1091,9 +1091,17 @@ function statuses(e, retained) {
       const body = statusBody(e, member),
         rawHash = sha512(member.cms),
         k = hex(rawHash);
-      // A future statement cannot establish a current epoch, conflict or key incident.
-      if (body.publishedAt > e.K) return;
       const candidates = [...e.targets, ...e.state.targets].filter((t) => sameTarget(t, body));
+      // A future statement cannot establish a current epoch, conflict or key incident. A
+      // verified withdrawal of a selected object that claims a later publication time is not
+      // yet known, as for certificate status: the result is INDETERMINATE, not a skip.
+      if (body.publishedAt > e.K) {
+        const bound = candidates.some(
+          (t) => equal(t.objectHash, body.objectHash) && equal(t.subjectKeyID, body.subjectKeyID),
+        );
+        need(!(bound && body.status === 'REVOKED'), 'ORG_STATUS_NOT_YET_KNOWN', 'INDETERMINATE');
+        return;
+      }
       need(candidates.length, 'ORG_STATUS_TARGET_UNAVAILABLE', 'INDETERMINATE');
       const target = candidates.find((t) => equal(t.objectHash, body.objectHash));
       need(target && equal(target.subjectKeyID, body.subjectKeyID), 'ORG_STATUS_TARGET_BINDING');

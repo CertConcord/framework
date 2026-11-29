@@ -242,8 +242,16 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       const incident = incidents.get(b64u(keyID(requestedKey)));
       if (incident && Math.min(incident.effectiveTime, incident.compromiseStart ?? Infinity) <= query.stateTime)
         fail('INVALID', 'AUTHORITY_REVOKED');
-      if (!atState) fail('INVALID', 'HISTORY_AUTHORITY_NOT_YET_ADMITTED');
+      // No authenticated history covers the operation time: the evidence is incomplete.
+      if (!atState) fail('INDETERMINATE', 'HISTORY_NOT_COVERING_STATE_TIME');
       const requestedID = keyID(requestedKey);
+      const recordKeyID = (record) => keyID(record.mode === 'CERTIFICATE'
+        ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER));
+      // Covering history that admits the key only in a later checkpoint establishes that
+      // it was not yet admitted at the operation time.
+      if (!atState.records.some((record) => equal(recordKeyID(record), requestedID)) &&
+        selected.records.some((record) => equal(recordKeyID(record), requestedID)))
+        fail('INVALID', 'HISTORY_AUTHORITY_NOT_YET_ADMITTED');
       const identityKnownAtState = atState.records.some((record) => {
         const publicKey = record.mode === 'CERTIFICATE'
           ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER);
