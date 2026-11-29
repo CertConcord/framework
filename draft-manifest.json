@@ -80,8 +80,8 @@
     },
     {
       "path": "NOTICE",
-      "bytes": 619,
-      "sha256": "e9ab548d51c4860abb3a2c6290cce7e74b7734e89775809c754009f83d9415ac"
+      "bytes": 683,
+      "sha256": "7e2ce2d077eacbe7d438f65162b857e7faa6c1483b3eb142b6edda3c2c674c3e"
     },
     {
       "path": "PATENTS.md",
@@ -13660,13 +13660,13 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 31948,
-      "sha256": "b284227a86219db76e596acc3599ba07c5ca83bffc28f683efc420311c61c683"
+      "bytes": 32685,
+      "sha256": "f2adf811e03b5e63e1c2d38d572fec3e75b64c4428ce7d15e13de31232a5b15e"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",
-      "bytes": 17941,
-      "sha256": "762e76df7db6dfa5ebfbd3fcf33a7980e2da67ba2fcf4715f383c40ef43a0a66"
+      "bytes": 18076,
+      "sha256": "be3ecedde6d3d5f43ff98d37afba60ea69655c0a45782dcca50c206cc3626aa1"
     },
     {
       "path": "spec/bindings/DCP-draft-03.md",
@@ -13675,23 +13675,23 @@
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
-      "bytes": 30099,
-      "sha256": "62da434044b8023a3b925e1c435c33398d769848fff7843c75045fcbb5eaa6d2"
+      "bytes": 30450,
+      "sha256": "b5216803457ff93a14e032dcde94cbd0ad91adca9074f35a81a95c3fb5d3999f"
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",
-      "bytes": 22380,
-      "sha256": "4d35ae25bc77a7510fcd354af80e425d8dcae5480ab4846fd1e6529213f6cf03"
+      "bytes": 22503,
+      "sha256": "602bcd794796e74af991f1ba26f4e7f0363971dcc6810045d1f4e4c25f459e0a"
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 60495,
-      "sha256": "047387f1dd546eed03d4f99ecb1daa6bbf7a21e55b2b7572eb55da27c13f089d"
+      "bytes": 60597,
+      "sha256": "d30c70ce5ec6a2ccecd968c736178eda2e6de7d686b6baeed62b348c2475fe58"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
-      "bytes": 23290,
-      "sha256": "34d1208fdd5116adc84b8115e0214cfbf33dfa5e4f0bfc1a61bf55da7efbeb57"
+      "bytes": 23282,
+      "sha256": "51dc0591e8fa946a9a2c359a16f4559f57720416f40e8d3a3a490c1e26ce3662"
     },
     {
       "path": "spec/bindings/FRAMEWORK-draft-03.md",
@@ -13705,8 +13705,8 @@
     },
     {
       "path": "spec/bindings/PSCP-draft-03.md",
-      "bytes": 26552,
-      "sha256": "f79f86973400125e60ee1384e8f9b53fa23ffc05d5219bd3435f3747c4c811f4"
+      "bytes": 26569,
+      "sha256": "f36b846d8d7ae0b0f8d767008b64e8f4a18db9bfcf59a397474d01a4eca6dea8"
     },
     {
       "path": "spec/bindings/SEP-draft-03.md",
