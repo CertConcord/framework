@@ -13660,8 +13660,8 @@
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
-      "bytes": 30099,
-      "sha256": "62da434044b8023a3b925e1c435c33398d769848fff7843c75045fcbb5eaa6d2"
+      "bytes": 37059,
+      "sha256": "03d49bf4d4c46bf15be7b0548a99098bc25ce041055cfca35589de576a2f8238"
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",
