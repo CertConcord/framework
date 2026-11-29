@@ -145,8 +145,8 @@
     },
     {
       "path": "docs/cades-preservation.md",
-      "bytes": 43027,
-      "sha256": "630d069c0acf8e11e070b7b813abe3c0ce09f10af3ec25433f11d4e7dda36b44"
+      "bytes": 43210,
+      "sha256": "1794cfd18459a7b4c420f0399ff64cde21b0994e901eb64a22d73c2ef219ac3f"
     },
     {
       "path": "docs/certificate-name-admission.md",
@@ -625,8 +625,8 @@
     },
     {
       "path": "reference/cades.mjs",
-      "bytes": 30560,
-      "sha256": "18f8c3b99b8527e8f469a2fe048fa3feb9f515af2bbb3946f21dff87f93c0ab3"
+      "bytes": 30878,
+      "sha256": "fafb2e68806aa583721fe10407d62d3c8ee3e1e75d308b750f6879de159f34ef"
     },
     {
       "path": "reference/cades.test.mjs",
@@ -1785,8 +1785,8 @@
     },
     {
       "path": "reference/pades.mjs",
-      "bytes": 27842,
-      "sha256": "44546fc9b15aa1ab51c21f8bb7a263c1b4e59725061661c3ce7bcff41c5f6c36"
+      "bytes": 28160,
+      "sha256": "868a551414703c1c5833c29be119db53547a8f4882ddfd682333ae3e534a1516"
     },
     {
       "path": "reference/pades.test.mjs",
@@ -1905,8 +1905,8 @@
     },
     {
       "path": "reference/proof-time-regressions.test.mjs",
-      "bytes": 7554,
-      "sha256": "624da0ffa4e8c9b417b1973f9d952a8f1b105743a34ad50df624dbe6229cc1d4"
+      "bytes": 9469,
+      "sha256": "4af0d20c4f8f9ecd6b2a04843c0bf1f2c30467904ca3ca1e49bcd56911344bc9"
     },
     {
       "path": "reference/protection.mjs",
