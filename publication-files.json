@@ -2720,6 +2720,7 @@
   "reference/vendor/tlog-cosignature-ml-dsa/extension.mjs",
   "reference/vendor/tlog-cosignature-ml-dsa/transport.mjs",
   "reference/verification-envelope.test.mjs",
+  "reference/verification-not-applicable.test.mjs",
   "reference/verification-result.mjs",
   "reference/verify-organization-vectors.mjs",
   "reference/verify-vectors.mjs",

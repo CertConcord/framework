@@ -986,10 +986,11 @@ test('unused MTC configuration does not claim transparency for an X509 signature
   const f = x509Fixture(await fixture('CMS'));
   const original = verdict('CMS', f);
   assert.equal(original.overall, 'VALID', original.reason);
-  assert.equal(original.dimensions.transparency, undefined);
+  // The X.509 path does not produce transparency: explicit NOT_APPLICABLE, outside overall.
+  assert.deepEqual(original.dimensions.transparency, { overall: 'NOT_APPLICABLE', reason: 'TRANSPARENCY_NOT_SELECTED' });
   const extra = verdict('CMS', f, f.bundle, { ...f.trust, mtc: {} });
   assert.equal(extra.overall, 'VALID', extra.reason);
-  assert.equal(extra.dimensions.transparency, undefined);
+  assert.equal(extra.dimensions.transparency.overall, 'NOT_APPLICABLE');
 });
 
 for (const format of ['CMS', 'MDOC']) {

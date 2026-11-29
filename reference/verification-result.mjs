@@ -13,6 +13,9 @@ export const verificationDimensions = Object.freeze([
   'transparency',
 ]);
 const outcomes = ['VALID', 'INDETERMINATE', 'UNSUPPORTED', 'INVALID'];
+// A dimension the selected path does not produce. It is reported, never folded into overall.
+export const NOT_APPLICABLE = 'NOT_APPLICABLE';
+const dimensionValues = [...outcomes, NOT_APPLICABLE];
 export const coreRevision = 'draft-03';
 
 /** Fixed result identity shared by independently selected verification operations. */
@@ -34,7 +37,7 @@ export function verificationResult({
   for (const [name, value] of Object.entries(dimensions)) {
     if (
       !verificationDimensions.includes(name) ||
-      !outcomes.includes(value?.overall) ||
+      !dimensionValues.includes(value?.overall) ||
       typeof value.reason !== 'string' ||
       !value.reason.length
     )
@@ -143,7 +146,11 @@ export class VerificationEvaluation {
     )
       return;
     const previous = this.#dimensions.get(dimension);
-    if (!previous || outcomes.indexOf(overall) > outcomes.indexOf(previous.overall))
+    if (
+      !previous ||
+      previous.overall === NOT_APPLICABLE ||
+      outcomes.indexOf(overall) > outcomes.indexOf(previous.overall)
+    )
       this.#dimensions.set(dimension, Object.freeze({ overall, reason }));
   }
   failure(error, dimension = this.#phase) {
@@ -197,6 +204,16 @@ export class VerificationEvaluation {
         this.observe(authorityDimension[role], decision.overall, decision.reason);
       return decision;
     };
+  }
+  // After a completed path: mark a dimension it did not produce. Any observed outcome wins.
+  notApplicable(dimension, reason) {
+    if (
+      verificationDimensions.includes(dimension) &&
+      typeof reason === 'string' &&
+      reason.length &&
+      !this.#dimensions.has(dimension)
+    )
+      this.#dimensions.set(dimension, Object.freeze({ overall: NOT_APPLICABLE, reason }));
   }
   result() {
     return Object.freeze(Object.fromEntries(this.#dimensions));
