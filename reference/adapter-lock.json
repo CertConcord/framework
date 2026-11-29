@@ -31,6 +31,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -58,6 +59,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -81,6 +83,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -101,6 +104,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -127,6 +131,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -147,6 +152,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -170,6 +176,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -189,6 +196,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -211,6 +219,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -247,6 +256,7 @@
       "inputSemantics": "Bare standard CMS; exact signed core retained; signature-value timestamp and standard archive-index inputs; external role/status policy at unchanged knowledgeTime; authenticated TSU revocation reasons and independent exact-token proof before key-risk cutoffs",
       "environment": "Node.js 24.15+; OpenSSL 3.6.5 differential fixtures; external admitted roots, role resolver, finite signature/hash/key cutoffs and current status",
       "limits": "docs/cades-preservation.md; direct root/full CRL only; no OCSP/intermediates/legacy ER attributes or complete ETSI algorithm/process claim; no production or PQ preservation assurance",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -266,6 +276,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -306,6 +317,7 @@
       "inputSemantics": "Exact signed PDF revision and Contents span; cumulative DSS material at each revision; original object roles and byte prefixes retained; external authority/status policy at actual knowledgeTime; authenticated TSU revocation reasons and independent exact-token proof before key-risk cutoffs",
       "environment": "Node.js 24.15+; isolated bounded pdf-lib worker; OpenSSL 3.6.5 fixture differentials; pyHanko 0.37.0 independent primitive/path/modification review; no implicit trust or network fallback",
       "limits": "docs/pades-preservation.md; direct root/full CRL only; no general PDF rendering, object/xref streams, OCSP/VRI, multiple approvals or complete independent PAdES preservation assurance; pyHanko complete LTA procedure has a CMS signature-timestamp constraint",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -328,6 +340,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -349,6 +362,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -375,6 +389,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+ verifier; secure-context browser API for native calls",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -396,6 +411,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -419,6 +435,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+ verifier; secure-context browser API for native calls",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -440,6 +457,7 @@
       "inputSemantics": "Exact message; selected mechanism and registered SPKI; no implicit prehash substitution",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -460,6 +478,7 @@
       "inputSemantics": "Exact message; selected mechanism and registered SPKI; no implicit prehash substitution",
       "environment": "Platform/device/vendor prerequisites in native/README.md",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -480,6 +499,7 @@
       "inputSemantics": "SHA-256 digest at provider API; exact original message retained and signature verified",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -497,6 +517,7 @@
       "inputSemantics": "SHA-256 digest at provider API; exact original message retained and signature verified",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -519,6 +540,7 @@
       "inputSemantics": "Exact message; selected mechanism and registered SPKI; no implicit prehash substitution",
       "environment": "Platform/device/vendor prerequisites in native/README.md",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -538,6 +560,7 @@
       "inputSemantics": "Exact message; selected mechanism and registered SPKI; no implicit prehash substitution",
       "environment": "Platform/device/vendor prerequisites in native/README.md",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -556,6 +579,7 @@
       "inputSemantics": "Exact message; selected mechanism and registered SPKI; no implicit prehash substitution",
       "environment": "Platform/device/vendor prerequisites in native/README.md",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -581,6 +605,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -604,6 +629,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {
@@ -630,6 +656,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -651,6 +678,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -672,6 +700,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -689,6 +718,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -710,6 +740,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -768,6 +799,7 @@
       "inputSemantics": "Complete immutable RFC5322 message bytes; exact finalized SignedData MIME content; explicit sender and recipients; constructor-fixed synchronous context, roots and resolver identities; current certificate/key/mailbox/purpose admission before private use and release",
       "environment": "Node.js 24.15+; explicit OpenSSL 3.6.5 executable/configuration and fixed local key map; POSIX private-file isolation for sign/decrypt; mailsplit 5.4.30, libmime 5.6.4 and Nodemailer 10.5.0; direct-root/full-CRL trust and finite cryptographic deadlines",
       "limits": "docs/smime-application.md; 32 MiB input, separate 16 MiB complete CMS DER and canonical/decoded MIME ceilings, 128 nodes, depth16, 128 headers/64 KiB per entity, 32 certificates/CRLs/recipients, two security layers; 10-second workers and OpenSSL operations; no SMTP, historical preservation, durable replay service or full S/MIME receiving claim",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -800,6 +832,7 @@
       "inputSemantics": "Exact standard request and response bytes; externally fixed trust/clock context; actual knowledge time and TIMESTAMP_APPLICATION purpose; immutable durable operation reservations and explicit reconciliation",
       "environment": "Node.js 24.15+; SQLite or compatible synchronous Journal; explicit admitted signer, clock, root, authority/status policy and finite cryptographic deadlines; OpenSSL 3.6.5 fixture exchange",
       "limits": "docs/timestamp-application.md; 64 KiB requests, 1 MiB responses, direct-root/full-CRL profile, 60-second maximum uncertainty; no implicit historical proof, production time/custody assurance or automatic network retry",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -823,6 +856,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -850,6 +884,7 @@
       "inputSemantics": "Exact original bytes and encoding-specific prior chains; no signed archive wrapper. ERS and XMLERS preservation require per-token external TSA/status selection and finite security lifetimes.",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "Bounded SHA-256/SHA-512 subset; XMLERS uses Canonical XML 1.0 without comments and at most 64 chains with 64 timestamps each. Selected retained authority history and atomic archive succession remain DER ERS composition services. Distributed operations and container-specific LT/LTA are outside this adapter.",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -874,6 +909,7 @@
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -896,6 +932,7 @@
       "inputSemantics": "Original signed platform evidence; exact SPKI and UTF-8 challenge binding; no assurance fallback",
       "environment": "Node.js 24.15+; explicitly configured manufacturer or AK trust and status",
       "limits": "DCP section 2.2; 120-second challenge; bounded platform parsers",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -916,6 +953,7 @@
       "inputSemantics": "Original signed platform evidence; exact SPKI and UTF-8 challenge binding; no assurance fallback",
       "environment": "Node.js 24.15+; explicitly configured manufacturer or AK trust and status",
       "limits": "DCP section 2.2; 120-second challenge; bounded platform parsers",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -939,6 +977,7 @@
       "inputSemantics": "Original signed platform evidence; exact SPKI and UTF-8 challenge binding; no assurance fallback",
       "environment": "Node.js 24.15+; explicitly configured manufacturer or AK trust and status",
       "limits": "DCP section 2.2; 120-second challenge; bounded platform parsers",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -962,6 +1001,7 @@
       "inputSemantics": "Original signed platform evidence; exact SPKI and UTF-8 challenge binding; no assurance fallback",
       "environment": "Node.js 24.15+; explicitly configured manufacturer or AK trust and status",
       "limits": "DCP section 2.2; 120-second challenge; bounded platform parsers",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -969,7 +1009,6 @@
       "inputSemantics": "PSCP exact message, selected algorithm, original signed evidence and one-use authorization",
       "environment": "Node.js 24.15+ verifier; the selected browser or SDK capability and admitted authenticator for device operation",
       "limits": "PSCP sections 3-6 and 9-10; explicit size and lifetime bounds",
-      "downgradeForbidden": true,
       "id": "webauthn-previewSign5",
       "name": "WebAuthn previewSign5 signing",
       "wireProfile": "5-SNAPSHOT-2026-09-09T13:45; create/get generation, packed exact-key attestation, fixed UV, parent and raw-signature verification",
@@ -987,14 +1026,15 @@
         "coseSplitSigning",
         "webauthn",
         "webauthn4"
-      ]
+      ],
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "version": "1.1.0",
       "inputSemantics": "PSCP exact message, selected algorithm, original signed evidence and one-use authorization",
       "environment": "Node.js 24.15+ verifier; the selected browser or SDK capability and admitted authenticator for device operation",
       "limits": "PSCP sections 3-6 and 9-10; explicit size and lifetime bounds",
-      "downgradeForbidden": true,
       "id": "webauthn-previewSign4",
       "name": "WebAuthn previewSign version 4",
       "wireProfile": "Published version 4; registration-only generation, explicit previewSign wire, packed child attestation and dual proof",
@@ -1010,14 +1050,15 @@
         "coseSplitSigning",
         "webauthn",
         "webauthn4"
-      ]
+      ],
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "version": "1.1.0",
       "inputSemantics": "PSCP exact message, selected algorithm, original signed evidence and one-use authorization",
       "environment": "Node.js 24.15+ verifier; the selected browser or SDK capability and admitted authenticator for device operation",
       "limits": "PSCP sections 3-6 and 9-10; explicit size and lifetime bounds",
-      "downgradeForbidden": true,
       "id": "certconcord-passkey-signing-v1",
       "name": "Passkey signing credentials",
       "wireProfile": "PSCP 1.0; RA and CA/MTC/mdoc key binding, real CSR possession, preauthorized evidence, durable execution, signed lifecycle and status publication",
@@ -1036,14 +1077,15 @@
         "rawSigningV4",
         "rawSigningV5",
         "rfc2986"
-      ]
+      ],
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "version": "1.1.0",
       "inputSemantics": "PSCP exact message, selected algorithm, original signed evidence and one-use authorization",
       "environment": "Node.js 24.15+ verifier; the selected browser or SDK capability and admitted authenticator for device operation",
       "limits": "PSCP sections 3-6 and 9-10; explicit size and lifetime bounds",
-      "downgradeForbidden": true,
       "id": "certconcord-arkg-p256-preview-v1",
       "name": "ARKG-P256 signing-key derivation",
       "wireProfile": "ARKG draft-11 P-256 derivation plus Yubico -65539/-65700 preview arguments; individual derived-key CSR possession and certification",
@@ -1061,14 +1103,15 @@
         "coseSplitSigning",
         "yubicoARKGPreview",
         "nobleCurves24"
-      ]
+      ],
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "version": "1.1.0",
       "inputSemantics": "PSCP exact message, selected algorithm, original signed evidence and one-use authorization",
       "environment": "Node.js 24.15+ verifier; the selected browser or SDK capability and admitted authenticator for device operation",
       "limits": "PSCP sections 3-6 and 9-10; explicit size and lifetime bounds",
-      "downgradeForbidden": true,
       "id": "certconcord-cms-passkey-v1",
       "name": "Passkey ECDSA CMS",
       "wireProfile": "P-256 ECDSA/SHA-256, DER signatures, SHA-256 content digest, SHA-512 ESS and critical Passkey binding extension",
@@ -1085,14 +1128,15 @@
         "rfc5652",
         "rfc2986",
         "rfc5035"
-      ]
+      ],
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "version": "1.1.0",
       "inputSemantics": "PSCP exact message, selected algorithm, original signed evidence and one-use authorization",
       "environment": "Node.js 24.15+ verifier; the selected browser or SDK capability and admitted authenticator for device operation",
       "limits": "PSCP section 14; browser API adapter with separate mandatory admission and provider authorization",
-      "downgradeForbidden": true,
       "id": "webkit-remote-cryptokey-6ce73fa",
       "name": "WebKit Remote CryptoKeys API",
       "wireProfile": "Pinned getRemoteKey and subtle.sign proposal; sign-only nonextractable handle, selected keyId and exact admitted SPKI verification",
@@ -1104,12 +1148,13 @@
       ],
       "sources": [
         "webKitRemoteKeys"
-      ]
+      ],
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "version": "1.2.0",
       "inputSemantics": "Exact immutable entries, explicit transaction boundaries, preserved idempotency and historical roots",
-      "downgradeForbidden": true,
       "id": "certconcord-postgres-journal-v1",
       "name": "PostgreSQL durable journal",
       "wireProfile": "SEP 1.0 transaction and unknown-execution semantics; PostgreSQL 18 schema version 1",
@@ -1125,12 +1170,13 @@
         "postgres18"
       ],
       "environment": "PostgreSQL 18 and Node.js 24.15+; TLS except explicitly enabled literal loopback test endpoints",
-      "limits": "16 MiB RPC response; bounded lock and statement timeouts; tenant-wide serialization"
+      "limits": "16 MiB RPC response; bounded lock and statement timeouts; tenant-wide serialization",
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "version": "1.2.0",
       "inputSemantics": "Exact immutable entries, explicit transaction boundaries, preserved idempotency and historical roots",
-      "downgradeForbidden": true,
       "id": "certconcord-indexed-merkle-v1",
       "name": "Indexed append-only Merkle storage",
       "wireProfile": "Existing MTC and C2SP proof bytes; immutable entries and complete subtree nodes",
@@ -1148,7 +1194,9 @@
         "mtc"
       ],
       "environment": "SQLite or PostgreSQL journal; separate operator failure domains for quorum",
-      "limits": "65535-byte entries; 256-entry pages; configured entry and byte capacity"
+      "limits": "65535-byte entries; 256-entry pages; configured entry and byte capacity",
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "id": "certconcord-execution-binding-draft-03",
@@ -1158,7 +1206,6 @@
       "inputSemantics": "Exact SIM, original signed permit and message bytes; externally pinned provider, key, control authorities and policy",
       "environment": "Node.js 24.15+; exclusively controlled message-signing backend and shared durable SQLite or PostgreSQL journal",
       "limits": "65536-byte binding, 1 MiB permit, 16 MiB message; 30-second permit and policy-bounded lease up to 86400 seconds",
-      "downgradeForbidden": true,
       "modules": [
         "execution-binding.mjs",
         "evidence.mjs",
@@ -1174,7 +1221,9 @@
         "webauthn",
         "rawSigningV4",
         "webKitRemoteKeys"
-      ]
+      ],
+      "maturity": "selected",
+      "downgradeForbidden": true
     },
     {
       "id": "certconcord-document-evidence-draft-03",
@@ -1199,6 +1248,7 @@
       "inputSemantics": "Exact signed and encrypted bytes defined in DOCUMENT-draft-03",
       "environment": "Node.js 24.15+; independent CMS KEM exchange requires OpenSSL 3.6+",
       "limits": "Attested plans; documents at most 16 MiB; 100 recipients; direct organizational delegation",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -1225,6 +1275,7 @@
       "inputSemantics": "Exact signed and encrypted bytes defined in DOCUMENT-draft-03",
       "environment": "Node.js 24.15+; independent CMS KEM exchange requires OpenSSL 3.6+",
       "limits": "Attested plans; documents at most 16 MiB; 100 recipients; direct organizational delegation",
+      "maturity": "selected",
       "downgradeForbidden": true
     },
     {
@@ -1235,7 +1286,6 @@
       "inputSemantics": "Original grant, registration, assertion and status bytes; constructor-bound organization, policy, workload, authorities and actual current knowledge time; no plan downgrade",
       "environment": "Node.js 24.15+; one shared durable SQLite journal; local synchronous control keys and a governed document-signing backend",
       "limits": "CURRENT_STATE_ONLY; WORKLOAD and X509 CMS; 8 grants, 16 people, 64 status statements; 120-second activation/request and 30-second authorization/permit; no historical delegation proof",
-      "downgradeForbidden": true,
       "modules": [
         "organization-delegation.mjs",
         "organization-delegation-state.mjs",
@@ -1257,7 +1307,9 @@
         "rfc5035",
         "rfc5280",
         "webauthn"
-      ]
+      ],
+      "maturity": "selected",
+      "downgradeForbidden": true
     }
   ]
 }

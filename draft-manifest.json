@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 53194,
-      "sha256": "ef54513a4b01b1a7f03272e5691937e7fa4c06a0c592678ff62fcc815ccce520"
+      "bytes": 53656,
+      "sha256": "3371bfd0184c532aaaee855fbc94e4f05c5f5ba3a2c497e424d29660e98c37e1"
     },
     {
       "path": "docs/apple-identity.md",
@@ -380,8 +380,8 @@
     },
     {
       "path": "reference/adapter-lock.json",
-      "bytes": 50042,
-      "sha256": "c0c400c120062143914ccce8fdcf1250fc04e04f54d23bf9d520381d7d5c49ae"
+      "bytes": 51638,
+      "sha256": "d64d28b88672dbc697f4211c10676bae2ad0b08ef342bc571577951cbbdb9148"
     },
     {
       "path": "reference/adapters-network.test.mjs",
@@ -13965,8 +13965,8 @@
     },
     {
       "path": "tools/check.mjs",
-      "bytes": 7633,
-      "sha256": "f667bc498d8e5c498d36e10c3acd3c8a921f108690c9d11487574fc677363978"
+      "bytes": 7732,
+      "sha256": "8025894cd5c7d3d0bfcd45deca99f16fef8125bf19b4305cf669ff75a01c2a87"
     },
     {
       "path": "tools/create-acme-dns-ia5-vectors.mjs",
