@@ -18,7 +18,7 @@ import { readControl, validateActivation, evaluateStatus } from './state.mjs';
 import { evidenceLeaf, createEvidencePackage, verifyEvidencePackage } from './evidence-plan.mjs';
 import { verifyMTC } from './mtc.mjs';
 import { snapshotIssuanceScope } from './enrollment-scope.mjs';
-import { AuthorityError } from './authority-history.mjs';
+import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
 import {
   operationAuthorityQueries,
   requireAuthorities,
@@ -134,6 +134,7 @@ export function verifySignaturePackage(
     expectedPolicy,
     trustDomainID,
     knowledgeTime = now(),
+    statusExistenceUpperBound = knowledgeTime,
     passkeyStatus,
     executionBindingCertificate,
     executionStatus,
@@ -376,17 +377,8 @@ export function verifySignaturePackage(
         stateTime: issuedAt,
         knowledgeTime,
       },
-      ...(status.publishedAt <= knowledgeTime
-        ? [
-            {
-              certificate: statusCertificate,
-              role: 'STATUS_AUTHORITY',
-              scope,
-              stateTime: status.publishedAt,
-              knowledgeTime,
-            },
-          ]
-        : []),
+      ...statusAuthorityQueries(statusCertificate, scope, status.publishedAt, knowledgeTime,
+        statusExistenceUpperBound),
     );
   };
   verifyState(at);
@@ -469,7 +461,7 @@ export function verifySignaturePackage(
           knowledgeTime,
           verifyState,
         },
-        { ...documentTrust, issuanceScope, authorityResolver },
+        { ...documentTrust, issuanceScope, authorityResolver, statusExistenceUpperBound },
         evaluation,
       ),
     authorityFailures,

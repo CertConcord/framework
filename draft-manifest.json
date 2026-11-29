@@ -135,8 +135,8 @@
     },
     {
       "path": "docs/authority-validation.md",
-      "bytes": 10889,
-      "sha256": "e37fa08771af596cae8dd87918a0d5090f7af4e8fd412014523a93e6572faa8c"
+      "bytes": 11758,
+      "sha256": "9df5c287b8f4d7309899c58d50e7a2bc2400a81127c776a98f47f862c9b35cc8"
     },
     {
       "path": "docs/benchmarks.md",
@@ -145,8 +145,8 @@
     },
     {
       "path": "docs/cades-preservation.md",
-      "bytes": 42520,
-      "sha256": "4f9fef9229685514d0c28cf5b106d5f537ca959c4265363a3ebf5e4a43f852ad"
+      "bytes": 42804,
+      "sha256": "d8dc27d2433de85fdd87e8bcb9f11fa1530a1f6dfa1a9cbde255107615613e68"
     },
     {
       "path": "docs/certificate-name-admission.md",
@@ -185,8 +185,8 @@
     },
     {
       "path": "docs/document-preservation.md",
-      "bytes": 18893,
-      "sha256": "581130baefec3d87f8e981d2bee44fdf55c77b957e570aaba092f66b78bb1771"
+      "bytes": 19720,
+      "sha256": "29e64653147e84191b5c05ac3c227b25d05ad53cb7e706ef4f08f02ec50dbffa"
     },
     {
       "path": "docs/draft-acceptance.md",
@@ -215,8 +215,8 @@
     },
     {
       "path": "docs/historical-validation.md",
-      "bytes": 19703,
-      "sha256": "bba48ae8923e5f06a1ea77284362236b467610e6b56453f040d83904b9fce9c4"
+      "bytes": 19934,
+      "sha256": "bb5615a418a61fc65764f141d2154a22602a02e6d0686de3af0c51f2b3809068"
     },
     {
       "path": "docs/implementation.md",
@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 306157,
-      "sha256": "4d23091ff9a0f527004bb492105842157da2aeddd5c78a7c754f43c07aab58b5"
+      "bytes": 306256,
+      "sha256": "5e0d6428a79de02a259c44a4273de637e378d78241e88be047d4ce15ceb66764"
     },
     {
       "path": "reference/README.md",
@@ -420,8 +420,8 @@
     },
     {
       "path": "reference/archive.mjs",
-      "bytes": 21664,
-      "sha256": "6a737a8f709007c7480ca6fecd74cfde5963c811dd569564193963c59223b61e"
+      "bytes": 22270,
+      "sha256": "97e2289b89e229ba594d7dfef0704bbc41f02b947c6a5b71cd2473218d08e264"
     },
     {
       "path": "reference/arkg.mjs",
@@ -455,13 +455,13 @@
     },
     {
       "path": "reference/authority-history.mjs",
-      "bytes": 12694,
-      "sha256": "e55c8cda6a3c96e33f2362400847ab6136273a23bc631319ba060a9bcbdb3350"
+      "bytes": 15047,
+      "sha256": "d0d8d1a07ca56f386e8a787c58aede135ea28bfa123d84ec31b91de4490e2a30"
     },
     {
       "path": "reference/authority-history.test.mjs",
-      "bytes": 12002,
-      "sha256": "080b58c932aa228cf89e7f88d3792cc2803022a38c178f010b7792b4018047bd"
+      "bytes": 13295,
+      "sha256": "e7f6b233397169887bb8b869e8de6e74f7426267a90a052b77f4077eca439d58"
     },
     {
       "path": "reference/authority-rsa-equivalence.test.mjs",
@@ -620,8 +620,8 @@
     },
     {
       "path": "reference/cades.mjs",
-      "bytes": 29940,
-      "sha256": "87f872222f1f83413c78b26e675704cd7b1b48b1d62c2fb600dc218bcaa193e0"
+      "bytes": 30560,
+      "sha256": "18f8c3b99b8527e8f469a2fe048fa3feb9f515af2bbb3946f21dff87f93c0ab3"
     },
     {
       "path": "reference/cades.test.mjs",
@@ -855,13 +855,13 @@
     },
     {
       "path": "reference/document-encryption.mjs",
-      "bytes": 9701,
-      "sha256": "684c76bbf0c450e9d74295c22cefd22202d7d165bbd6f1a34cedbb1abe0de618"
+      "bytes": 9579,
+      "sha256": "e2dbd2d8fb700dae1da6ea6195361eeea09591b5e4ecf7c870c638aa6ac88b82"
     },
     {
       "path": "reference/document-evidence.mjs",
-      "bytes": 17091,
-      "sha256": "a002efb13c211ff6efbc3fa0c285b8630d6ec2759d0edc1fdb57beffe877c21a"
+      "bytes": 16972,
+      "sha256": "99db25d9ab7df0970d9a419b0643dc32bdf8e6508705f308e9c71244f082d1c1"
     },
     {
       "path": "reference/document-evidence.test.mjs",
@@ -920,8 +920,8 @@
     },
     {
       "path": "reference/evidence.mjs",
-      "bytes": 16694,
-      "sha256": "6c0f4d2ec60ecc435f60f8aafb71364e3b6fa8ba38f729bf1c81b6d278f9ba62"
+      "bytes": 16626,
+      "sha256": "33195bade124b764b714c31dda9a1a2a4b9140676df0a01e6735db413053d1cd"
     },
     {
       "path": "reference/evidence.test.mjs",
@@ -1115,8 +1115,8 @@
     },
     {
       "path": "reference/historical-validation.mjs",
-      "bytes": 9308,
-      "sha256": "1e5d7c402fd1d60eefa95508baebbdeadc423d304fa447f2925848e2eab48efd"
+      "bytes": 10051,
+      "sha256": "2d80a0307d7cc8eaf402e771840866a1088950bcecf0ad9dea82bbe7d948815b"
     },
     {
       "path": "reference/http.mjs",
@@ -1545,8 +1545,8 @@
     },
     {
       "path": "reference/original-status-proof.test.mjs",
-      "bytes": 30869,
-      "sha256": "3d44b21d50aa5f1e3ccc6b62ca6c1efa1ba438cdd127259e10bbd96c0f3104d6"
+      "bytes": 31053,
+      "sha256": "e206dae9b62b21650c2a8b40fd5be4221ac229dc9189044e60c351f06718397e"
     },
     {
       "path": "reference/original-status-vectors.test.mjs",
@@ -1755,8 +1755,8 @@
     },
     {
       "path": "reference/pades.mjs",
-      "bytes": 27234,
-      "sha256": "d08b72ab9db1ff30a856f8721f11b1c56686dcf54170f8159cbb0f82e8af4177"
+      "bytes": 27842,
+      "sha256": "44546fc9b15aa1ab51c21f8bb7a263c1b4e59725061661c3ce7bcff41c5f6c36"
     },
     {
       "path": "reference/pades.test.mjs",
@@ -1864,6 +1864,11 @@
       "sha256": "c2e7e99ee03316f736dd73671d5d2a76d871fcd100baff73e3fb1d7c1e311c7f"
     },
     {
+      "path": "reference/proof-time-regressions.test.mjs",
+      "bytes": 7554,
+      "sha256": "624da0ffa4e8c9b417b1973f9d952a8f1b105743a34ad50df624dbe6229cc1d4"
+    },
+    {
       "path": "reference/protection.mjs",
       "bytes": 14205,
       "sha256": "689aa5d15c4d4245d39c9ccd00faa0766c94246b8b270f64258e2ff711904ca8"
@@ -1925,8 +1930,8 @@
     },
     {
       "path": "reference/retained-authorities.mjs",
-      "bytes": 22864,
-      "sha256": "567d5a3a6ba336345054c901c4812bdbe9e8cc0975be7d06c4e30ba4003b6d39"
+      "bytes": 22908,
+      "sha256": "5d5bc27631f29089507c1699474bf2c76b8c0c70fed7703e7a754b9b25665e82"
     },
     {
       "path": "reference/retained-authorities.test.mjs",
@@ -2025,8 +2030,8 @@
     },
     {
       "path": "reference/sdk/index.mjs",
-      "bytes": 20337,
-      "sha256": "d756994a4baea3e254411cabc3822bce4ec90c0e9959c668b8bad04cbc2f3a15"
+      "bytes": 20464,
+      "sha256": "56b463f3b39a3dbb84d55913685ac46267e9de832aeebd47dc0e732b210895b5"
     },
     {
       "path": "reference/sdk/organization-consumer.mjs",
@@ -2070,8 +2075,8 @@
     },
     {
       "path": "reference/signer-mdoc.mjs",
-      "bytes": 35320,
-      "sha256": "85cb22e727dcda2d9780edc34c054eb0dda91fab1f7d80a51b236c5b8918255e"
+      "bytes": 35310,
+      "sha256": "bd59c1ce344fb11ad363eab2d3b238879912800a75bfa5a693dba94c719b7be5"
     },
     {
       "path": "reference/smime-adapter-common.mjs",
@@ -2187,6 +2192,11 @@
       "path": "reference/state.mjs",
       "bytes": 16908,
       "sha256": "73a5fba99277fc34472f6e673c6e360767a62b1176accd88271580f99c985f98"
+    },
+    {
+      "path": "reference/status-authority-backdating.test.mjs",
+      "bytes": 7467,
+      "sha256": "dd025635539f3b82b3a4a6bb72d89efd92829851104ea5a2fb7834b27a15a806"
     },
     {
       "path": "reference/status-calendar.test.mjs",
@@ -2355,8 +2365,8 @@
     },
     {
       "path": "reference/timestamp.mjs",
-      "bytes": 15903,
-      "sha256": "ba62bc11ac68aa29ea68691f1f28612e72d6a6016c37f4b2f04199d33d844b97"
+      "bytes": 16662,
+      "sha256": "91a711741de0e72506c1bac46f198627d8aaa54e3b6daef3b1f27f4d09195e2e"
     },
     {
       "path": "reference/tlog-key-discovery-integration.test.mjs",
@@ -2845,8 +2855,8 @@
     },
     {
       "path": "reference/vectors/crl-issuer-entry-admission.json",
-      "bytes": 1064,
-      "sha256": "81b3b0861c2b6524497e35cc993e2962c2b2f7d19f96afe41b5184df4f152850"
+      "bytes": 1256,
+      "sha256": "b66476d2eb58acdc094b249c9d9352f9ee008b31c5d86e777eda916c8c4cd187"
     },
     {
       "path": "reference/vectors/crl-reason-codes.json",
@@ -13660,8 +13670,8 @@
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
-      "bytes": 30099,
-      "sha256": "62da434044b8023a3b925e1c435c33398d769848fff7843c75045fcbb5eaa6d2"
+      "bytes": 30339,
+      "sha256": "a6f965234b0d163d85090188b1083d68e207d26d3d39fec25b03c04ee29fab30"
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",

@@ -161,7 +161,8 @@ test('original CMS status proof derives its identity and preserves historical bo
               base.queries
                 .filter((q) => q.role === 'STATUS_AUTHORITY' && q.knowledgeTime === H)
                 .map((q) => q.stateTime),
-              [S, P, S, P],
+              // Claimed time, proven bound, and the revocation probe at that bound.
+              [S, P, P, S, P, P],
             );
           },
         );
@@ -179,7 +180,8 @@ test('original CMS status proof derives its identity and preserves historical bo
               good.queries
                 .filter((q) => q.role === 'STATUS_AUTHORITY' && q.knowledgeTime === H)
                 .map((q) => q.stateTime),
-              [S, Ps, S, Ps],
+              // Claimed time, proven bound, and the revocation probe at that bound.
+              [S, Ps, Ps, S, Ps, Ps],
             );
             for (const query of good.queries.filter(
               (q) => q.role === 'STATUS_AUTHORITY' && q.knowledgeTime === H,

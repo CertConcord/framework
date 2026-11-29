@@ -29,7 +29,10 @@ The initial TSA is checked under both P and H knowledge. The result exposes
 `originalProof` and `historicalBytesVisibility` separately from preservation
 through the current knowledge time. A later renewal signature failure does not
 erase an independently authenticated initial proof. Later status remains eligible
-for the separate current-admissibility decision.
+for the separate current-admissibility decision. That decision has no proof for the
+refreshable status leaf, so its status signer must also not be known revoked at the
+current knowledge time; an unrefreshed original status from a since-compromised
+signer is not current evidence.
 
 The original evidence bytes are preserved by RFC 4998 ERS using RFC 3161
 timestamps. Status and other refreshable evidence may be supplied separately for

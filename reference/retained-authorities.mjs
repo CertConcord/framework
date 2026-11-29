@@ -3,7 +3,9 @@ import {
   requireThat, fields, b64u,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
-import { createAuthorityResolver, authorityStatus, AuthorityError, requireAuthority } from './authority-history.mjs';
+import {
+  createAuthorityResolver, authorityStatus, AuthorityError, requireAuthority, equivalentPublicKey,
+} from './authority-history.mjs';
 import { parseTimestampRequest, verifyTimestampToken } from './timestamp.mjs';
 import { isPromise, isProxy, isUint8Array, isSharedArrayBuffer } from 'node:util/types';
 
@@ -248,9 +250,9 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
         return record.knownAt <= query.knowledgeTime && equal(keyID(publicKey), requestedID) &&
           (record.mode === 'RAW_KEY' || equal(record.certificate, query.certificate));
       });
+      // Same key-wide negative evidence as the direct resolver, including the RSA family.
       if (identityKnownAtState && [...incidents].some(([id, status]) =>
-        incidentKeys.get(id).asymmetricKeyType === requestedKey.asymmetricKeyType &&
-        incidentKeys.get(id).equals(requestedKey) &&
+        equivalentPublicKey(incidentKeys.get(id), requestedKey) &&
         Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime))
         fail('INVALID', 'AUTHORITY_REVOKED');
       const historicalRecords = atState.records.map((record) => {

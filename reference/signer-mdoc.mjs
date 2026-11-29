@@ -31,7 +31,7 @@ import {
   issuanceRequestID,
   requireIssuanceAuthority,
 } from './enrollment-scope.mjs';
-import { requireAuthority, AuthorityError } from './authority-history.mjs';
+import { requireAuthority, AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
 import {
   operationAuthorityQueries,
   requireAuthorities,
@@ -416,6 +416,7 @@ function inspectPersonalMdoc(
     certificateProfile = 'ISO_MDOC',
     knowledgeTime,
     at = knowledgeTime,
+    statusExistenceUpperBound = knowledgeTime,
   },
   evaluation,
 ) {
@@ -584,14 +585,8 @@ function inspectPersonalMdoc(
   ];
   if (statusToken !== undefined && statusToken !== null) {
     const publishedAt = parseJSON(decodeJWS(statusToken).payload.toString('utf8')).iat;
-    if (publishedAt <= knowledgeTime)
-      authorityQueries.push({
-        certificate: issuerCertificate,
-        role: 'STATUS_AUTHORITY',
-        scope,
-        stateTime: publishedAt,
-        knowledgeTime,
-      });
+    authorityQueries.push(...statusAuthorityQueries(issuerCertificate, scope, publishedAt,
+      knowledgeTime, statusExistenceUpperBound));
   }
   return {
     ...v,

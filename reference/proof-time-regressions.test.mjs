@@ -1,0 +1,122 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as c from './core.mjs';
+import * as p from './pki.mjs';
+import * as fx from './cades-fixtures.mjs';
+import * as cades from './cades.mjs';
+import { padesFixture } from './pades-fixtures.mjs';
+import * as pades from './pades.mjs';
+import { Journal } from './state.mjs';
+import { TimestampAuthority, timestampRequest, tokenFromResponse } from './timestamp.mjs';
+import {
+  createERS, verifyERSOriginalProof, createXMLERS, renewXMLERS, verifyXMLERSPreservation,
+} from './archive.mjs';
+import { applicationFixture, O } from './timestamp-application-fixtures.mjs';
+
+const { epoch } = fx;
+
+test('CAdES-B without POE cannot choose a validation time before a known revocation', () => {
+  const f = fx.fixture({ signerNotAfter: epoch + 50000, tsaNotAfter: epoch + 50000 });
+  try {
+    const b = f.baseCMS(cades);
+    const revoked = f.crl({ number: 2, thisUpdate: epoch + 50, nextUpdate: epoch + 1000,
+      entries: [{ revokedAt: epoch + 30, reason: 1 }] });
+    const policy = f.policy({ currentMaterial: { certificates: [], crls: [revoked] } });
+    const verify = (validationTime) => cades.verifyCAdES(b, { content: f.content, minimumLevel: 'B',
+      validationTime, knowledgeTime: epoch + 60, policy });
+    assert.equal(verify(epoch + 60).reason, 'CADES_CERTIFICATE_REVOKED');
+    for (const validationTime of [epoch + 29, epoch + 10]) {
+      const result = verify(validationTime);
+      assert.equal(result.overall, 'INDETERMINATE');
+      assert.equal(result.reason, 'CADES_SIGNER_REVOKED_NO_POE');
+    }
+    // Without a known revocation the probe adds nothing to the caller's validation time.
+    const fresh = f.crl({ number: 2, thisUpdate: epoch + 50, nextUpdate: epoch + 1000, entries: [] });
+    const clean = f.policy({ currentMaterial: { certificates: [], crls: [fresh] } });
+    assert.notEqual(cades.verifyCAdES(b, { content: f.content, minimumLevel: 'B', validationTime: epoch + 29,
+      knowledgeTime: epoch + 60, policy: clean }).reason, 'CADES_SIGNER_REVOKED_NO_POE');
+  } finally { f.close(); }
+});
+
+test('PAdES-B without POE cannot choose a validation time before a known revocation', async () => {
+  const pf = padesFixture({ signerNotAfter: epoch + 50000, tsaNotAfter: epoch + 50000 });
+  try {
+    const b = await pf.sign(pades);
+    const revoked = pf.crl({ number: 2, thisUpdate: epoch + 50, nextUpdate: epoch + 1000,
+      entries: [{ revokedAt: epoch + 30, reason: 1 }] });
+    const policy = pf.policy({ currentMaterial: { certificates: [], crls: [revoked] } });
+    const verify = (t) => pades.verifyPAdES(b, { minimumLevel: 'B', validationTime: epoch + t,
+      knowledgeTime: epoch + 60, policy });
+    assert.equal((await verify(60)).reason, 'CADES_CERTIFICATE_REVOKED');
+    const early = await verify(29);
+    assert.equal(early.overall, 'INDETERMINATE');
+    assert.equal(early.reason, 'PADES_SIGNER_REVOKED_NO_POE');
+  } finally { pf.close(); }
+});
+
+test('ERS original proof accepts certReq=false and external RFC 3161 first tokens', async () => {
+  const f = applicationFixture();
+  const journal = new Journal();
+  try {
+    const U = 1_800_000_000, bytes = Buffer.from('preserved original bytes');
+    let clock = U + 5;
+    const root = c.generate('ml-dsa-87'), key = c.generate('ml-dsa-87'), policy = '1.3.6.1.4.1.32473.90.2';
+    const certificate = p.issueCertificate({ publicKey: key.publicKey, serial: 1, issuer: p.name('Archive Root'),
+      subject: p.name('Archive TSA'), profileID: 'CERTCONCORD-TSA-v1', notBefore: U - 60, notAfter: U + 3600 },
+    root.privateKey);
+    const tsa = new TimestampAuthority({ certificate, privateKey: key.privateKey, policy, journal,
+      clock: () => clock, accuracySeconds: 0 });
+    const pqTrust = { certificate, issuerKey: root.publicKey, policy, validUntil: U + 3600, status: () => true };
+    const pqIssue = (certReq) => async (imprint, hashOID) =>
+      tokenFromResponse(tsa.issue(timestampRequest(imprint, { hashOID, policy, certReq }).der));
+    const externalTrust = { certificate: Buffer.from(f.tsa.der), issuerKey: f.root.publicKey,
+      trustedIssuerName: Buffer.from(p.parseCertificate(Buffer.from(f.root.der)).subject),
+      policy: O.policy, validUntil: U + 900, status: () => true, signatureProfile: 'EXTERNAL-RFC3161' };
+    const externalIssue = async (imprint, hashOID) => f.token(f.request({ imprint,
+      hashAlgorithm: hashOID === p.OID.sha512 ? 'sha512' : 'sha256', certReq: true }), { genTime: clock, accuracyMicros: 0 });
+    for (const [issue, trust] of [[pqIssue(true), pqTrust], [pqIssue(false), pqTrust], [externalIssue, externalTrust]]) {
+      clock = U + 5;
+      const record = await createERS(bytes, { tsa: issue });
+      const proof = verifyERSOriginalProof(record, bytes, { dataValidUntil: U + 600,
+        hashValidUntil: { [p.OID.sha512]: U + 600 }, resolveTimestamp: () => trust });
+      assert.equal(proof.integrity, 'VALID');
+      assert.equal(proof.proofOfExistenceUpperBound, U + 5);
+      // The candidate time is never accepted without the selected TSA.
+      assert.throws(() => verifyERSOriginalProof(record, bytes, { dataValidUntil: U + 600,
+        hashValidUntil: { [p.OID.sha512]: U + 600 }, resolveTimestamp: () => { throw Error('offline'); } }),
+      (error) => error.code === 'ERS_TSA_TRUST_UNAVAILABLE');
+    }
+  } finally { journal.close(); f.close(); }
+});
+
+test('XMLERS hash renewal of a whitespace-formatted record verifies under the sequence profile rule', async () => {
+  const start = 1800000000, journal = new Journal();
+  try {
+    const root = c.generate('ml-dsa-87'), key = c.generate('ml-dsa-87'), policy = '1.3.6.1.4.1.32473.90.2';
+    const certificate = p.issueCertificate({ publicKey: key.publicKey, serial: 1, issuer: p.name('Test root'),
+      subject: p.name('TSA'), profileID: 'CERTCONCORD-TSA-v1', notBefore: start - 10, notAfter: start + 100000 },
+    root.privateKey);
+    let clock = start;
+    const authority = new TimestampAuthority({ certificate, privateKey: key.privateKey, policy, journal,
+      clock: () => clock, accuracySeconds: 0 });
+    const tsa = async (imprint, hashOID) =>
+      tokenFromResponse(authority.issue(timestampRequest(imprint, { hashOID, policy }).der));
+    const preservation = (at) => ({ at, dataValidUntil: start + 50,
+      hashValidUntil: { [p.OID.sha256]: start + 600, [p.OID.sha512]: start + 5000 },
+      resolveTimestamp: () => ({ certificate, issuerKey: root.publicKey, policy, validUntil: start + 5000, status: () => true }) });
+    const data = Buffer.from('original bytes');
+    const compact = await createXMLERS(data, { tsa, hashOID: p.OID.sha256 });
+    const pretty = compact
+      .replace('<ArchiveTimeStampSequence>', '<ArchiveTimeStampSequence>\n  ')
+      .replace('</ArchiveTimeStampSequence>', '\n</ArchiveTimeStampSequence>');
+    clock = start + 200;
+    for (const xml of [compact, pretty]) {
+      const renewed = await renewXMLERS(xml, data, { tsa, hashRenewal: true, hashOID: p.OID.sha512 });
+      assert.equal(verifyXMLERSPreservation(renewed, data, preservation(start + 1000)).preservation, 'VALID');
+    }
+    // Changing character data that the renewal covered breaks the renewal binding.
+    const renewed = await renewXMLERS(pretty, data, { tsa, hashRenewal: true, hashOID: p.OID.sha512 });
+    const reformatted = renewed.replace('<ArchiveTimeStampSequence>\n  ', '<ArchiveTimeStampSequence>\n    ');
+    assert.throws(() => verifyXMLERSPreservation(reformatted, data, preservation(start + 1000)));
+  } finally { journal.close(); }
+});
