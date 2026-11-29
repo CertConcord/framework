@@ -168,7 +168,7 @@ Root, RA, issuing CA, CA cosigner, each mirror, status responder, activation aut
 
 ## 20. Standalone MTC
 
-A standalone certificate contains its exact TBS and draft-08 proof. Verification reconstructs the leaf, verifies subtree inclusion, CA cosignature and mirror quorum under the applicable policy. Unknown cosigners do not count. Repeated operators, duplicate public keys, a mirror using the CA key, malformed TLS vectors and unrecognized required extensions cause rejection.
+A standalone certificate contains its exact TBS and draft-08 proof. Verification reconstructs the leaf, verifies subtree inclusion, CA cosignature and mirror quorum under the applicable policy. Unknown cosigners do not count. Repeated operators, duplicate public keys, a mirror using the CA key, malformed TLS vectors and unrecognized required extensions cause rejection. A recognized cosigner's signature that fails verification is not counted: when the valid signatures, including the CA cosignature, still satisfy the policy, verification succeeds and reports `invalidCarriedCosigners`; otherwise it fails. `LandmarkStore` applies the same rule to each landmark subtree.
 
 ## 21. Landmark-relative MTC
 
@@ -176,7 +176,7 @@ A landmark-relative certificate may omit proof signatures only when its subtree 
 
 ## 22. Landmark distribution
 
-The distribution service publishes immutable landmark objects and source-to-target consistency material. A mutable `current` pointer is only discovery. Number, interval, root, CA/mirror authorization, policy and sequence continuity must be validated. Distribution responses are bounded and content addressed. An object cannot be replaced at an immutable identity; conflicting content is a fork incident.
+The distribution service publishes immutable landmark objects and source-to-target consistency material. A mutable `current` pointer is only discovery. Number, interval, root, CA/mirror authorization, policy and sequence continuity must be validated. Distribution responses are bounded and content addressed. An object cannot be replaced at an immutable identity; conflicting content is a fork incident. A consumer processes a landmark sequence only up to its first expired landmark and ignores subtrees of landmarks that expired after publication. A signed distribution expires no later than its earliest active landmark.
 
 ## 23. Document signatures
 

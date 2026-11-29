@@ -488,7 +488,9 @@ export function verifyMTC(
     requireThat(equal(cache.root, root), 'MTC_CACHED_ROOT');
     return { certificate: c, root, mode: 'LANDMARK' };
   }
-  let ca = false;
+  let ca = false,
+    invalidCarriedCosigners = 0,
+    keyViolation = false;
   const operators = new Set(),
     keys = new Set(),
     verifiedCosigners = [];
@@ -498,8 +500,10 @@ export function verifyMTC(
         ? { publicKey: caPublicKey, operatorID: 'CA' }
         : members.find((m) => m.id === s.cosignerID);
     if (!member) continue;
-    requireThat(
-      verify(
+    // -08 section 7.2 step 12 needs a sufficient set of valid signatures. A recognized
+    // cosigner's failing signature is not counted and cannot veto that set (COMMON 135).
+    if (
+      !verify(
         cosignedMessage({
           cosignerID: s.cosignerID,
           caID,
@@ -510,20 +514,27 @@ export function verifyMTC(
         }),
         s.signature,
         member.publicKey,
-      ),
-      'MTC_COSIGNATURE',
-    );
+      )
+    ) {
+      invalidCarriedCosigners++;
+      continue;
+    }
     if (s.cosignerID === caID) ca = true;
     else {
       const key = b64u(sha512(member.publicKey.export({ type: 'spki', format: 'der' })));
-      requireThat(
-        !keys.has(key) &&
-          !equal(
-            member.publicKey.export({ type: 'spki', format: 'der' }),
-            caPublicKey.export({ type: 'spki', format: 'der' }),
-          ),
-        'MTC_DUPLICATE_KEY',
-      );
+      if (
+        keys.has(key) ||
+        equal(
+          member.publicKey.export({ type: 'spki', format: 'der' }),
+          caPublicKey.export({ type: 'spki', format: 'der' }),
+        )
+      ) {
+        // A duplicate or CA-held key always rejects. Reported in signature order, so an
+        // earlier failing signature keeps its reason when no sufficient set remains.
+        requireThat(invalidCarriedCosigners > 0, 'MTC_DUPLICATE_KEY');
+        keyViolation = true;
+        continue;
+      }
       keys.add(key);
       operators.add(member.operatorID);
       verifiedCosigners.push({
@@ -533,8 +544,13 @@ export function verifyMTC(
       });
     }
   }
-  requireThat(ca && operators.size >= threshold, 'MTC_QUORUM');
-  return { certificate: c, root, mode: 'STANDALONE', verifiedCosigners };
+  // Without a sufficient valid set, a failing carried signature remains the reported cause.
+  requireThat(
+    ca && operators.size >= threshold,
+    invalidCarriedCosigners ? 'MTC_COSIGNATURE' : 'MTC_QUORUM',
+  );
+  requireThat(!keyViolation, 'MTC_DUPLICATE_KEY');
+  return { certificate: c, root, mode: 'STANDALONE', verifiedCosigners, invalidCarriedCosigners };
 }
 export class Mirror {
   constructor({ journal, id, privateKey }) {

@@ -35,6 +35,11 @@ const deny = (name) => () => {
   forbiddenCalls.push(name);
   throw Error('SDK_OFFLINE_FORBIDDEN: ' + name);
 };
+// The selected ML-DSA cosignature module generates one throwaway Ed25519 key while it
+// loads, to identify native KeyObject prototypes. Only that call is allowed, only during
+// the public entry import; key generation stays denied for the replay itself.
+const nativeGenerateKeyPairSync = crypto.generateKeyPairSync;
+let loadingPublicEntry = false;
 globalThis.fetch = deny('fetch');
 net.Socket.prototype.connect = deny('socket.connect');
 for (const [module, names] of [
@@ -42,10 +47,14 @@ for (const [module, names] of [
   [http, ['get', 'request']],
   [https, ['get', 'request']],
   [dgram, ['createSocket']],
-  [crypto, ['generateKey', 'generateKeySync', 'generateKeyPair', 'generateKeyPairSync', 'sign']],
+  [crypto, ['generateKey', 'generateKeySync', 'generateKeyPair', 'sign']],
   [childProcess, ['exec', 'execSync', 'execFile', 'execFileSync', 'fork', 'spawn', 'spawnSync']],
 ])
   for (const name of names) module[name] = deny(name);
+crypto.generateKeyPairSync = (...args) =>
+  loadingPublicEntry && args.length === 1 && args[0] === 'ed25519'
+    ? nativeGenerateKeyPairSync(...args)
+    : deny('generateKeyPairSync')();
 crypto.Sign.prototype.sign = deny('Sign.sign');
 crypto.webcrypto.subtle.generateKey = deny('subtle.generateKey');
 crypto.webcrypto.subtle.sign = deny('subtle.sign');
@@ -65,7 +74,8 @@ registerHooks({
   },
 });
 
-const sdk = await import(pathToFileURL(publicEntry));
+loadingPublicEntry = true;
+const sdk = await import(pathToFileURL(publicEntry)).finally(() => (loadingPublicEntry = false));
 const { runOrganizationHistoryVectors } = await import('../verify-organization-vectors.mjs');
 const sources = new WeakSet();
 const calls = { source: 0, verifier: 0, verify: 0 };

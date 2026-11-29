@@ -214,7 +214,9 @@ export function parseTSTInfo(raw) {
     imprint,
     serial: intValue(a[3]),
     genTime,
+    genTimeMicros: timeMicros.toString(),
     accuracy: accuracyMicros === undefined ? undefined : Number(accuracyMicros + 'e-6'),
+    accuracyMicros: accuracyMicros?.toString(),
     nonce,
     poeLowerBound:
       accuracyMicros === undefined ? undefined : intervalBound(timeMicros - accuracyMicros, -1),

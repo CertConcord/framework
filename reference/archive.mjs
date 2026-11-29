@@ -1,4 +1,12 @@
-import { assertPreservationLifetimes } from './preservation-lifetimes.mjs';
+import { assertPreservationLifetimesMicros } from './vendor/mtc-document-validation/lifetimes.mjs';
+// Unix seconds to decimal microseconds for an exclusive deadline. A fractional cutoff rounds
+// down, never extending protection; anything else is left for the lifetime rules to reject.
+const untilMicros = (seconds) =>
+  Number.isSafeInteger(seconds)
+    ? (BigInt(seconds) * 1000000n).toString()
+    : Number.isFinite(seconds) && seconds > 0
+      ? BigInt(Math.floor(seconds * 1e6)).toString()
+      : null;
 import { DOMParser } from '@xmldom/xmldom';
 import { C14nCanonicalization } from 'xml-crypto';
 import {
@@ -349,8 +357,28 @@ function verifyPreservation(
       requireThat(info.poeUpperBound < validUntil, 'ERS_TIMESTAMP_LIFETIME');
       return { ...info, validUntil };
     });
-    assertPreservationLifetimes(verified.records, { at, dataValidUntil, hashValidUntil }, (code) =>
-      requireThat(false, code),
+    // The selected component's rules take exact signed microseconds, not rounded bounds.
+    assertPreservationLifetimesMicros(
+      verified.records.map((r) => ({
+        chain: r.chain,
+        hashOID: r.hashOID,
+        genTimeMicros: r.genTimeMicros,
+        accuracyMicros: r.accuracyMicros,
+        poeUpperBoundMicros: (BigInt(r.genTimeMicros) + BigInt(r.accuracyMicros)).toString(),
+        validUntilMicros: untilMicros(r.validUntil),
+      })),
+      {
+        atMicros: untilMicros(at),
+        dataValidUntilMicros: untilMicros(dataValidUntil),
+        // Only own deadlines are policy; a non-record value reaches the component unchanged.
+        hashValidUntilMicros:
+          typeof hashValidUntil === 'object' && !Array.isArray(hashValidUntil)
+            ? Object.fromEntries(
+                Object.entries(hashValidUntil).map(([oid, until]) => [oid, untilMicros(until)]),
+              )
+            : hashValidUntil,
+      },
+      (code) => requireThat(false, code),
     );
   } catch (error) {
     const missing =

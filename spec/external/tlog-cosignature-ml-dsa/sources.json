@@ -1,5 +1,5 @@
 {
-  "reviewDate": "2026-10-20",
+  "reviewDate": "2026-11-27",
   "sources": [
     {
       "id": "mtc",
@@ -14,6 +14,13 @@
       "sha256": "b778cb1f9c325b64bba9f177c78f5edc6b790b1695dd5cce27941fe26a5569cb",
       "bytes": 192184,
       "retrievedAt": "2026-10-06T02:05:12.059Z"
+    },
+    {
+      "id": "rfc6962MerkleHash",
+      "url": "https://www.rfc-editor.org/rfc/rfc6962.txt",
+      "sha256": "08fdf31c10b9f20872a65c027a9fe8cee27280f930120784241a57de744752af",
+      "bytes": 55048,
+      "retrievedAt": "2026-11-27T15:22:08Z"
     },
     {
       "id": "c2spCosignature",
@@ -59,11 +66,34 @@
       "revision": "a29318317776ae8a0e65ff45cfe450fd935a1aca",
       "status": "editor-copy",
       "license": "CC-BY-4.0"
+    },
+    {
+      "id": "c2spMtcTlog",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/mtc-tlog.md",
+      "sha256": "d4cb827114feb7e5bdf5a5083eddc8805afcf135ee102543319711e607abf978",
+      "bytes": 8019,
+      "revision": "b2dd9892338af7009733a4575a6da05811ffae6c",
+      "tag": "mtc-tlog/v0.1.0",
+      "retrievedAt": "2026-11-29T08:00:23Z",
+      "status": "tagged-release",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "id": "unicodeWhiteSpace",
+      "url": "https://www.unicode.org/Public/18.0.0/ucd/PropList.txt",
+      "sha256": "f438f532e8737bb8a2702126cdf9c4af5e357c58c7acf9d9eb2fc7c1a1d955d6",
+      "bytes": 149040,
+      "retrievedAt": "2026-11-27T23:04:37Z",
+      "status": "official-property-table"
     }
   ],
   "reviewNotes": [
     "MTC revision 07 was published on 7 October 2026 as an active Internet-Draft, not an RFC. Its assigned OIDs change certificate bytes; preserved evidence requires its original exact verifier.",
+    "The independently compared official MTC draft-08 text has SHA-256 fe50c3576e3f6f6891e43324a0dc16aa6ca56869ae5a6b9c94051ebd0895b9d1. Its subtree and cosignature wire semantics are compatible with the selected draft-07; it moves the trust-anchor-ID definition to a separate draft. Retain the evaluated draft-07 source pin.",
     "The retained mtcEditor snapshot is a historical comparison, not the latest published baseline.",
-    "C2SP published signed-note, tlog-checkpoint, tlog-cosignature and tlog-witness v1.1.0 on 7 October 2026. Comparison a29318317776ae8a0e65ff45cfe450fd935a1aca...b2dd9892338af7009733a4575a6da05811ffae6c changes links and references only; retain the evaluated source bytes and unchanged ML-DSA-87 contract."
+    "C2SP published signed-note, tlog-checkpoint, tlog-cosignature and tlog-witness v1.1.0 on 7 October 2026. Comparison a29318317776ae8a0e65ff45cfe450fd935a1aca...b2dd9892338af7009733a4575a6da05811ffae6c changes links and references only; retain the evaluated source bytes and unchanged ML-DSA-87 contract.",
+    "The selected C2SP checkpoint uses the RFC 6962 SHA-256 Merkle tree hash. RFC 6962 Section 2.1 supplies the empty and internal-node hash operations for the new standalone subtree consistency verifier; the source was fetched from the official RFC Editor text endpoint.",
+    "Unicode 18.0 PropList.txt pins the 25 White_Space code points used to interpret C2SP's Unicode-space exclusion for cosigner names and log origins.",
+    "C2SP mtc-tlog v0.1.0 requires ML-DSA-44 for MTC cosigners. draft.md Section 1 places the experimental ML-DSA-87 cosigner outside that profile."
   ]
 }

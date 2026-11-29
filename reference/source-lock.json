@@ -988,6 +988,160 @@
       "sha256": "e69cbc8c05097736c5296575e7a2e0cb2a2a09c522640eb40ecc4a9dca56076d",
       "bytes": 19280,
       "retrievedAt": "2026-10-19T15:28:30.722Z"
+    },
+    {
+      "id": "rfc10070",
+      "url": "https://www.rfc-editor.org/rfc/rfc10070.txt",
+      "sha256": "bca193c44b10f864396706e29192a091256d9c15a66c1549b01e75866165e163",
+      "bytes": 33185,
+      "retrievedAt": "2026-11-22T21:05:26.000Z"
+    },
+    {
+      "id": "scittMMR01",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-scitt-receipts-mmr-profile-01.txt",
+      "sha256": "5d8e56915bc1598adae6104cda7346871afe1a0eea352e56275a37c3638f0116",
+      "bytes": 64083,
+      "retrievedAt": "2026-11-29T18:13:49.000Z"
+    },
+    {
+      "id": "mtcLDP00",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-ldp-00.txt",
+      "sha256": "672428026af35a880d526c85b642c9ff3198e5db590c08bbc1ec18c6fab25d87",
+      "bytes": 27730,
+      "retrievedAt": "2026-11-27T13:31:53.000Z"
+    },
+    {
+      "id": "csrAttestation34",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-lamps-csr-attestation-34.txt",
+      "sha256": "2063f32d96c72c1b7ddbc1e740f25b8db860ec7426abae32e9e09e965164ad09",
+      "bytes": 51164,
+      "retrievedAt": "2026-11-26T13:08:56.000Z"
+    },
+    {
+      "id": "josePQComposite07",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.txt",
+      "sha256": "a107fdac2cd2bf4e819daaa37604ed5ef418c29663b20059e74e2441a837d563",
+      "bytes": 231501,
+      "retrievedAt": "2026-11-24T17:51:54.000Z"
+    },
+    {
+      "id": "cosePQCKEM01",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-cose-pqc-kem-01.txt",
+      "sha256": "8a6ee7bafd8911f998a861c7dfa98d5630b1a86aeb16b21e5eb53084e61a2ab8",
+      "bytes": 35370,
+      "retrievedAt": "2026-11-24T17:51:54.000Z"
+    },
+    {
+      "id": "digitalCredentialsWD20261128",
+      "url": "https://www.w3.org/TR/2026/WD-digital-credentials-20261128/",
+      "sha256": "b2826d2455a59ca0d439574aaeaa13797f12b8d0371a1e2c3f00829ad2812a9b",
+      "bytes": 829014,
+      "retrievedAt": "2026-11-28T13:05:54.000Z"
+    },
+    {
+      "id": "idempotencyKey09",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.txt",
+      "sha256": "475394a0f46c04e544e1ec73816425ebb6148dfd82a87d3a6421fd789aadd643",
+      "bytes": 26656,
+      "retrievedAt": "2026-11-22T21:09:06.000Z"
+    },
+    {
+      "id": "coseDeterministic04",
+      "url": "https://www.ietf.org/archive/id/draft-mih-sokolov-cose-deterministic-encodings-04.txt",
+      "sha256": "2fd58fc3318c838c8a6b693e497ad71cec83f81eb1756d248a6b0206b3883e7e",
+      "bytes": 45200,
+      "retrievedAt": "2026-11-24T17:51:54.000Z"
+    },
+    {
+      "id": "mtcEnterprise02",
+      "url": "https://www.ietf.org/archive/id/draft-elkins-plants-enterprise-mtc-deployment-02.txt",
+      "sha256": "3689ab196c7f7fa02c0f20ba3894c5ffb9d87142f9221c2e2448f838588ac6d7",
+      "bytes": 75340,
+      "retrievedAt": "2026-11-24T17:51:54.000Z"
+    },
+    {
+      "id": "lakeMTC00",
+      "url": "https://www.ietf.org/archive/id/draft-kwiatkowski-lake-mtc-00.txt",
+      "sha256": "604d6a24fdacaf3b655a4f19f834ee69154e40b3066a48b90dfceb94eff609cb",
+      "bytes": 30596,
+      "retrievedAt": "2026-11-24T17:51:54.000Z"
+    },
+    {
+      "id": "ratsEAR07",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-rats-ear-07.txt",
+      "sha256": "62ffb8e172dbe599417f591ba54d7f0ea66cd79d51ab823260b4eebfa90b117c",
+      "bytes": 99378,
+      "retrievedAt": "2026-11-27T13:31:53.000Z"
+    },
+    {
+      "id": "ratsAttestationTransition00",
+      "url": "https://www.ietf.org/archive/id/draft-elekula-rats-attestation-transition-00.txt",
+      "sha256": "a78a350767e60afefc613eb245316cfc0dd18f283dd1510740bd6fa8f8541be2",
+      "bytes": 47260,
+      "retrievedAt": "2026-11-28T13:06:10.000Z"
+    },
+    {
+      "id": "ratsPQCAttestation01",
+      "url": "https://www.ietf.org/archive/id/draft-elekula-rats-pqc-attestation-01.txt",
+      "sha256": "45c3e1f4a6c0d74b94f525e7c4aca2d299397ba4b6bd372d9faaf2d0a7f47349",
+      "bytes": 49172,
+      "retrievedAt": "2026-11-26T13:08:56.000Z"
+    },
+    {
+      "id": "spiceVDCArch02",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-spice-vdcarch-02.txt",
+      "sha256": "da631d8594f08e606bef072726fbc20d05fba6e5042cfa1425a8e4ea10fb8baa",
+      "bytes": 30492,
+      "retrievedAt": "2026-11-21T18:29:05.000Z"
+    },
+    {
+      "id": "tacra03",
+      "url": "https://www.ietf.org/archive/id/draft-novak-rats-tacra-03.txt",
+      "sha256": "7475d4b72eb3c2ce82144c74f91df89235b165a10dbfb212628b50b07911432c",
+      "bytes": 87011,
+      "retrievedAt": "2026-11-21T18:29:05.000Z"
+    },
+    {
+      "id": "turducken01",
+      "url": "https://www.ietf.org/archive/id/draft-davidben-lamps-turducken-certs-01.txt",
+      "sha256": "e0eebe6a9d452bec743577610f0ed81fb3ea22d6aafe7d4943798bf23b1ea708",
+      "bytes": 69292,
+      "retrievedAt": "2026-11-26T13:08:56.000Z"
+    },
+    {
+      "id": "aer1Attribution01",
+      "url": "https://www.ietf.org/archive/id/draft-zambo-aer1-attribution-profile-01.txt",
+      "sha256": "7d1ab6a460c7008d8be06581b4cd51de92946de19683c700510ee826bc1aa2fa",
+      "bytes": 50648,
+      "retrievedAt": "2026-11-24T17:51:54.000Z"
+    },
+    {
+      "id": "rfc10073",
+      "url": "https://www.rfc-editor.org/rfc/rfc10073.txt",
+      "sha256": "f3c1a1e2499eec60c54a6334281b3341307214c41938230a65dbb711dafb43c0",
+      "bytes": 661708,
+      "retrievedAt": "2026-11-08T03:08:25.000Z"
+    },
+    {
+      "id": "yubicoExplainerV6",
+      "url": "https://raw.githubusercontent.com/YubicoLabs/webauthn-sign-extension/7dcd66cb9a4a75c9f2a654ba90cfdbcf8e22e24f/explainers/raw-signing-extension.md",
+      "sha256": "1a238c521c126f853bb92d8c41ef98418a468c45d621d5982f03b6c9ad922236",
+      "bytes": 25063,
+      "retrievedAt": "2026-11-29T19:14:35.717Z"
+    },
+    {
+      "id": "rawSigningV6",
+      "url": "https://raw.githubusercontent.com/YubicoLabs/webauthn-sign-extension/7dcd66cb9a4a75c9f2a654ba90cfdbcf8e22e24f/index.bs",
+      "sha256": "b7245023b9bb17fc7092de5d5958bfeed4a14ce91da53a5d990b5f9f56ba7e2c",
+      "bytes": 757213,
+      "retrievedAt": "2026-11-29T19:14:35.717Z"
+    },
+    {
+      "id": "webauthnPR2078Supplemental",
+      "url": "https://raw.githubusercontent.com/w3c/webauthn/f2a5c86f6a093964d1cf471abadc1ab6ee4bc90d/index.bs",
+      "sha256": "60801523aafa52809fff1842a01c6519e8436ad2bbf436ea0f7e93cf2b026dfe",
+      "bytes": 763696,
+      "retrievedAt": "2026-11-29T19:14:35.717Z"
     }
   ]
 }

@@ -103,6 +103,12 @@ export const sources = {
     'https://raw.githubusercontent.com/w3c/webauthn/28e878d6b31130a3621c0eb793529a65bf3dc162/index.bs',
   rawSigningV5:
     'https://raw.githubusercontent.com/yubicolabs/webauthn-sign-extension/812b911a2a5d737d2ebdb91ead8bfd78f8277710/index.bs',
+  yubicoExplainerV6:
+    'https://raw.githubusercontent.com/YubicoLabs/webauthn-sign-extension/7dcd66cb9a4a75c9f2a654ba90cfdbcf8e22e24f/explainers/raw-signing-extension.md',
+  rawSigningV6:
+    'https://raw.githubusercontent.com/YubicoLabs/webauthn-sign-extension/7dcd66cb9a4a75c9f2a654ba90cfdbcf8e22e24f/index.bs',
+  webauthnPR2078Supplemental:
+    'https://raw.githubusercontent.com/w3c/webauthn/f2a5c86f6a093964d1cf471abadc1ab6ee4bc90d/index.bs',
   rawSigningV4: 'https://yubicolabs.github.io/webauthn-sign-extension/4/',
   mtc: 'https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-08.txt',
   trustAnchorIds: 'https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-07.txt',
@@ -186,11 +192,32 @@ export const sources = {
     'https://developer.apple.com/documentation/identitydocumentservices/identitydocumentwebpresentmentrawrequest/requesttype-swift.enum.md',
   appleDigitalID:
     'https://developer.apple.com/documentation/identitydocumentservices/verifying-a-mobile-document-from-a-passport.md',
+  scittMMR01: 'https://www.ietf.org/archive/id/draft-ietf-scitt-receipts-mmr-profile-01.txt',
+  mtcLDP00: 'https://www.ietf.org/archive/id/draft-ietf-plants-mtc-ldp-00.txt',
+  csrAttestation34: 'https://www.ietf.org/archive/id/draft-ietf-lamps-csr-attestation-34.txt',
+  josePQComposite07: 'https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.txt',
+  cosePQCKEM01: 'https://www.ietf.org/archive/id/draft-ietf-cose-pqc-kem-01.txt',
+  digitalCredentialsWD20261128: 'https://www.w3.org/TR/2026/WD-digital-credentials-20261128/',
+  idempotencyKey09:
+    'https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.txt',
+  coseDeterministic04:
+    'https://www.ietf.org/archive/id/draft-mih-sokolov-cose-deterministic-encodings-04.txt',
+  mtcEnterprise02:
+    'https://www.ietf.org/archive/id/draft-elkins-plants-enterprise-mtc-deployment-02.txt',
+  lakeMTC00: 'https://www.ietf.org/archive/id/draft-kwiatkowski-lake-mtc-00.txt',
+  ratsEAR07: 'https://www.ietf.org/archive/id/draft-ietf-rats-ear-07.txt',
+  ratsAttestationTransition00:
+    'https://www.ietf.org/archive/id/draft-elekula-rats-attestation-transition-00.txt',
+  ratsPQCAttestation01: 'https://www.ietf.org/archive/id/draft-elekula-rats-pqc-attestation-01.txt',
+  spiceVDCArch02: 'https://www.ietf.org/archive/id/draft-ietf-spice-vdcarch-02.txt',
+  tacra03: 'https://www.ietf.org/archive/id/draft-novak-rats-tacra-03.txt',
+  turducken01: 'https://www.ietf.org/archive/id/draft-davidben-lamps-turducken-certs-01.txt',
+  aer1Attribution01: 'https://www.ietf.org/archive/id/draft-zambo-aer1-attribution-profile-01.txt',
   ...Object.fromEntries(
     [
       5280, 5652, 5869, 3394, 5649, 8949, 9052, 9629, 9881, 9882, 9883, 9935, 9936, 3161, 5816,
       5035, 4998, 6283, 8555, 9901, 9449, 9964, 9180, 6960, 2986, 9810, 7797, 7515, 7516, 7518,
-      7638, 6211, 10007,
+      7638, 6211, 10007, 10070, 10073,
     ].map((n) => ['rfc' + n, `https://www.rfc-editor.org/rfc/rfc${n}.txt`]),
   ),
 };

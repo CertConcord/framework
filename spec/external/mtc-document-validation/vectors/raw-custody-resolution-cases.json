@@ -1,0 +1,32 @@
+{
+  "format": "original-custody-resolution-cases-v1",
+  "defaults": {"head": "base", "evaluatedAt": 1795910600, "profileId": "documents:v1",
+    "custodians": ["mtc-issuer", "archive-A", "archive-B"],
+    "premises": {"sourceRoster": ["mtc-issuer", "archive-A", "archive-B"], "rosterComplete": true,
+      "noBypass": true, "publicationDeadlineSeconds": 2, "headObservedAt": 1795910413}},
+  "cases": [
+    {"id":"custody-first-handoff-resolves","expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795910411,"facts":1,"history":[{"stateAt":1795910410,"knownAt":1795910411,"expected":"SATISFIED"},{"stateAt":1795910481,"knownAt":1795910481,"expected":"INDETERMINATE"}]},
+    {"id":"custody-cutoff-equals-acceptance","premises":{"publicationDeadlineSeconds":4},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795910409,"facts":1,"history":[{"stateAt":1795910409,"knownAt":1795910409,"expected":"SATISFIED"}]},
+    {"id":"custody-cutoff-before-acceptance","premises":{"publicationDeadlineSeconds":5},"expected":"BOUNDED","reason":"HISTORY_CUTOFF_BEFORE_RECORD"},
+    {"id":"custody-two-handoffs-resolve","head":"full","premises":{"headObservedAt":1795910473},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795910471,"facts":2,"history":[{"stateAt":1795910420,"knownAt":1795910471,"expected":"SATISFIED"},{"stateAt":1795910470,"knownAt":1795910471,"expected":"SATISFIED"}]},
+    {"id":"custody-cutoff-capped-by-responsibility","head":"full","premises":{"headObservedAt":1795910540,"publicationDeadlineSeconds":5},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795910530,"facts":2,"history":[{"stateAt":1795910530,"knownAt":1795910530,"expected":"SATISFIED"},{"stateAt":1795910531,"knownAt":1795910531,"expected":"INDETERMINATE"}]},
+    {"id":"custody-later-handoff-after-cutoff","laterHeads":["later-second"],"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795910411,"facts":1,"history":[{"stateAt":1795910410,"knownAt":1795910411,"expected":"SATISFIED"}]},
+    {"id":"custody-later-handoff-at-cutoff-fails","laterHeads":["later-second"],"premises":{"headObservedAt":1795910472},"expected":"HISTORY_BACKDATED_RECORD"},
+    {"id":"custody-later-fork-fails","head":"full","premises":{"headObservedAt":1795910473},"laterHeads":["later-fork"],"expected":"HISTORY_FORK"},
+    {"id":"custody-later-second-root-fails","head":"full","premises":{"headObservedAt":1795910473},"laterHeads":["later-second-root"],"expected":"HISTORY_FORK"},
+    {"id":"custody-later-broken-link-fails","head":"full","premises":{"headObservedAt":1795910473},"laterHeads":["later-wrong-previous"],"expected":"HISTORY_SEQUENCE_GAP"},
+    {"id":"custody-later-observation-conflict","head":"full","premises":{"headObservedAt":1795910473},"laterHeads":["later-observation-conflict"],"expected":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"custody-later-head-not-extending","laterHeads":["full"],"expected":"HISTORY_LATER_HEAD_NOT_EXTENDING"},
+    {"id":"custody-observation-not-logged","head":"first-only","expected":"BOUNDED","reason":"HISTORY_CLAIMS_NOT_BOUND"},
+    {"id":"custody-other-set-entry-ignored","head":"other-set","expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795910411,"facts":1,"history":[{"stateAt":1795910410,"knownAt":1795910411,"expected":"SATISFIED"}]},
+    {"id":"custody-successor-outside-roster-in-head","head":"full","custodians":["mtc-issuer","archive-A"],"premises":{"sourceRoster":["mtc-issuer","archive-A"],"headObservedAt":1795910473},"expected":"HISTORY_ROSTER_MISMATCH"},
+    {"id":"custody-roster-missing-custodian","premises":{"sourceRoster":["mtc-issuer","archive-A"]},"expected":"BOUNDED","reason":"HISTORY_ROSTER_INCOMPLETE"},
+    {"id":"custody-roster-extra-custodian","premises":{"sourceRoster":["mtc-issuer","archive-A","archive-B","archive-X"]},"expected":"BOUNDED","reason":"HISTORY_ROSTER_MISMATCH"},
+    {"id":"custody-successor-set-policy-bounded","successorSet":true,"expected":"BOUNDED","reason":"HISTORY_SUCCESSOR_SET_UNSUPPORTED"},
+    {"id":"custody-premises-absent","premises":null,"expected":"BOUNDED","reason":"HISTORY_PREMISES_NOT_ADMITTED"},
+    {"id":"custody-observation-before-head-issue","premises":{"headObservedAt":1795910411},"expected":"HISTORY_OBSERVATION_CLOCK"},
+    {"id":"custody-observation-after-evaluation","premises":{"headObservedAt":1795910601},"expected":"HISTORY_OBSERVATION_CLOCK"},
+    {"id":"custody-supplied-original-mismatch","substitute":"authority-history","expected":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"custody-mutated-logged-record","mutateEntry":0,"expected":"PUBLICATION_HEAD"}
+  ]
+}
