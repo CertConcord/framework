@@ -1,7 +1,7 @@
 import { H, sha512, spki, parseDER, equal, requireThat, fields, dcbor } from './core.mjs';
 import { snapshotIssuanceScope, issuanceAuthorityScope } from './enrollment-scope.mjs';
 import { requireAuthorities } from './control-authority.mjs';
-import { AuthorityError } from './authority-history.mjs';
+import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
 import { parseCertificate, RRA } from './pki.mjs';
 import { readControl, evaluateStatus } from './state.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
@@ -414,17 +414,8 @@ export function verifyDocumentEvidence(
         stateTime,
         knowledgeTime,
       },
-      ...(status.publishedAt <= knowledgeTime
-        ? [
-            {
-              certificate: authority.statusCertificate,
-              role: 'STATUS_AUTHORITY',
-              scope,
-              stateTime: status.publishedAt,
-              knowledgeTime,
-            },
-          ]
-        : []),
+      ...statusAuthorityQueries(authority.statusCertificate, scope, status.publishedAt, knowledgeTime,
+        trust.statusExistenceUpperBound ?? knowledgeTime),
     );
     requireThat(
       equal(status.authorizationID, authorization.authorizationID) &&

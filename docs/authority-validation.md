@@ -105,7 +105,9 @@ PSS hash, mask-generation and salt restrictions remain attached to the original
 key object; equivalence never replaces that key for signature verification.
 The additional RSA-family fallback treats native-imported nonpositive modulus
 or exponent values as non-equivalent. Existing same-type native key equality,
-key-import policy, and governed signing profiles are unchanged.
+key-import policy, and governed signing profiles are unchanged. The retained
+resolver applies the same key-wide equivalence to incidents published in its
+signed history.
 The [synthetic RSA/PSS vectors](../reference/vectors/authority-rsa-equivalence.json)
 cover both propagation directions, original status bindings, time and appointment
 limits, unrelated material and retained native PSS signature restrictions. Their
@@ -114,8 +116,18 @@ signed governance directory or an operational RSA authority profile.
 
 Online issuance and execution and offline CMS/mdoc verification use the same
 resolver contract. Registration decisions are evaluated when issued, issuer roles
-when the credential is issued, status roles when status is published, and permit
-and receipt roles at execution and the trusted proof-of-existence bound. Native
+when the credential is issued, and permit and receipt roles at execution and the
+trusted proof-of-existence bound. Status roles are evaluated at the statement's
+claimed publication time and again, as a revocation probe, at its existence upper
+bound: the knowledge time for a refreshable status leaf, or an earlier
+authenticated bound such as the preserved original bytes' first proof. A
+self-declared `publishedAt` therefore cannot place a statement before a signer
+compromise already known at that bound, whatever `nextUpdate` it claims. The probe
+rejects only a known key revocation (`AUTHORITY_REVOKED`); ordinary appointment or
+certificate expiry after the claimed time does not by itself reject the statement.
+A current view that still carries an original status signed by a key now known to
+be compromised is rejected; it needs a fresh status from an admissible signer.
+Native
 mdoc document evidence retains the independent registration decision. The SDK
 requires explicit scope and resolver inputs; evidence cannot appoint its own
 authorities.

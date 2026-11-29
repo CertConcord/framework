@@ -19,7 +19,7 @@ import { verifyRegistrationBinding } from './document-evidence.mjs';
 import { encryptCMS, decryptCMS } from './protection.mjs';
 import { snapshotIssuanceScope, issuanceAuthorityScope } from './enrollment-scope.mjs';
 import { requireAuthorities } from './control-authority.mjs';
-import { AuthorityError } from './authority-history.mjs';
+import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
 
 export const DOCUMENT_ENCRYPTION_PROFILE = 'certconcord-document-encryption-draft-03';
 const suite = 'ML-KEM-HKDF-SHA256-AES256KW-AES256GCM';
@@ -126,17 +126,8 @@ export function admitDocumentRecipient({ certificate, rar, status }, trust, at =
         stateTime: authorization.issuedAt,
         knowledgeTime,
       },
-      ...(statement.publishedAt <= knowledgeTime
-        ? [
-            {
-              certificate: trust.statusCertificate,
-              role: 'STATUS_AUTHORITY',
-              scope,
-              stateTime: statement.publishedAt,
-              knowledgeTime,
-            },
-          ]
-        : []),
+      ...statusAuthorityQueries(trust.statusCertificate, scope, statement.publishedAt, knowledgeTime,
+        trust.statusExistenceUpperBound ?? knowledgeTime),
     ],
     statusAssessment.overall === 'INDETERMINATE'
       ? ['DOCUMENT_RECIPIENT_' + statusAssessment.reason]
