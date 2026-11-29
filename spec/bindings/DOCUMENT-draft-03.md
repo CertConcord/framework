@@ -131,3 +131,58 @@ Certificate issuance transparency MUST NOT be reported as a log of every documen
 A deployment claiming document preservation MUST declare a validation horizon, dependency custodians, renewal policy and an authenticated archive succession process. Required evidence MUST remain retrievable across issuer retirement for that horizon. Retention MUST NOT be truncated solely to the leaf certificate's validity period. Preservation MUST include the original bytes and the trust/status/time dependencies of every required proof, with restricted access to qualification records. It MUST NOT require signing-key recovery.
 
 The selected detached RFC 4998 path includes an authenticated retained-authority resolver, dual-quorum root succession, explicit algorithm deadlines, and atomic publication of renewal and governance/custodian history. Original bytes remain unchanged; historical authorization and current admissibility are separate decisions. Missing knowledge coverage is INDETERMINATE; backdating, late renewal and known applicable compromise cannot manufacture acceptance. [Retained validation](../../docs/historical-validation.md) states the external trust and publication-validator contract. Replication, emergency recovery, operational custody and container-specific LT/LTA augmentation remain outside this implementation. The [MTC document analysis](../../docs/mtc-document-validation.md) defines the format mappings and role obligations. An ECP timestamp or generic evidence record MUST NOT alone be labeled PAdES/CAdES/JAdES B-T, B-LT or B-LTA. Each such claim requires its own selected container profile and conformance evidence.
+
+## 9. CMS evidence plan registry (normative)
+
+This section fixes the identifiers and encodings an independent CMS verifier needs. The CDDL shapes in [`reference/schemas.cddl`](../../reference/schemas.cddl) and the OID registry in [`reference/registry.json`](../../reference/registry.json) are normative for draft 03. The governance register `reference/governance/registry.json` is a different file and carries no protocol identifiers.
+
+### 9.1 Plans and leaves
+
+An evidence package is the `evidence-package` of the CDDL: a plan profile and a list of `evidence-leaf` objects, each a leaf type name and its payload bytes. The CMS plans are `certconcord-ecp-cms-attested-draft-03`, `certconcord-ecp-cms-passkey-draft-03`, `certconcord-ecp-cms-execution-draft-03` and, when the signature policy selects document evidence, `certconcord-ecp-cms-document-draft-03` (whose base is the attested plan). Every CMS plan contains these leaves, each exactly once:
+
+| Leaf type | Payload |
+| --- | --- |
+| `Document` | The exact signed content bytes. |
+| `Certificate` | The DER X.509 or MTC certificate of the document signer. |
+| `RegistrationAuthorization` | The signed control envelope (section 9.4). |
+| `SIM` | Deterministic CBOR of the `signing-intent` map, without a domain prefix. |
+| `SignaturePolicy` | Deterministic CBOR of the signature policy map, without a domain prefix. |
+| `OperationPermit` | The signed control envelope. |
+| `ExecutionReceipt` | The signed control envelope. |
+| `CertificateStatus` | The signed control envelope (section 9.3). |
+| `CMS` | The DER CMS SignedData of the document signature. |
+
+The passkey plan adds `PasskeySigningBinding` and `PasskeyRawEvidence`, and the execution plan adds `ExecutionBindingEvidence`, each as deterministic CBOR. The document plan adds `OrganizationAuthorization` and `OrganizationAuthorizationStatus` when the policy's `documentEvidence.organizationAuthorization` is true, and `DocumentTimestamp` (an RFC 3161 token) when `requireTrustedTime` is true. `CertificateStatus`, `OrganizationAuthorizationStatus` and `DocumentTimestamp` are refreshable and are excluded from the `DocumentTimeProof` imprint of section 4. The document signer's `SIM.adapterID` is `certconcord-cms-v1`, or `certconcord-cms-passkey-v1` for the passkey plan.
+
+### 9.2 Signature policy
+
+The signature policy is a deterministic-CBOR map. `H("SignaturePolicy", policy)` is committed in `SIM.policyHash` and in the CMS signed attribute `id-aa-certconcordSignaturePolicy`. A verifier MUST compare that hash with the hash of the relying party's expected policy and MUST NOT accept a package carrying a different policy, including one that differs only in fields it does not interpret. The fields with defined meaning are `allowedProfiles` (admitted `SIM.profileID` values), `allowedOrigins`, `audience`, `activationMode` (the required `OperationPermit.proofMode`), `maxActivationLifetime`, and the optional selectors `documentEvidence` (`profile` `certconcord-document-evidence-draft-03` and boolean `organizationAuthorization`), `requireTrustedTime`, `executionBinding` and `organizationDelegation`, each of which selects the corresponding plan and evidence.
+
+### 9.3 Certificate status statement
+
+`CertificateStatus` is a signed control whose payload is a map with `schemaVersion` 1, `trustDomainID`, `certificateID`, `scope` `"CERTIFICATE"`, `status` (`"GOOD"` or `"REVOKED"`), integer `publishedAt` and `nextUpdate` with `nextUpdate > publishedAt`, and optionally `effectiveTime`, `compromiseStart` and `critical` (a list of field names). A `REVOKED` statement MUST carry `effectiveTime`. At state time `t` and knowledge time `K`: a statement with `publishedAt > K` is not yet known; a revocation applies when `min(effectiveTime, compromiseStart) <= t`; a non-empty `critical` list is UNSUPPORTED; a statement with `nextUpdate <= K` is stale; any other `status` value is UNKNOWN. The status signer's admission is specified in section 4.
+
+### 9.4 Signed control envelope
+
+Signed controls (COMMON section 4) and CertConcord document signatures use this CMS profile: a ContentInfo of SignedData; SignedData version 1 for id-data content; exactly one digest algorithm, equal to the SignerInfo's; encapsulated id-data content, or detached content supplied by the verifier; exactly one embedded certificate, unless the verifier supplies the expected certificate externally; exactly one SignerInfo, version 1, identified by issuerAndSerialNumber of that certificate; signed attributes present, each attribute type at most once and with exactly one value, including `contentType`, `messageDigest` and `signingCertificateV2` holding exactly one `ESSCertIDv2` whose hash algorithm is SHA-512 over the full certificate and which omits `issuerSerial`. The digest and signature algorithms are those of the certificate's key; an unknown algorithm is UNSUPPORTED rather than INVALID. Document signatures additionally carry the attributes of section 9.5 that their plan binds.
+
+### 9.5 RRA object identifiers
+
+These UUID-derived OIDs under ITU-T X.667 are RRA assignments, not IETF or IANA registrations. They are reproduced from `reference/registry.json`, which remains the authoritative copy.
+
+| Name | OID | Status |
+| --- | --- | --- |
+| `id-aa-certconcordSignatureContext` | `2.25.43665819381632101883451524414537163796` | CERTCONCORD_DEFINED |
+| `id-aa-certconcordSigningIntent` | `2.25.130247923154957363064964121504810401337` | CERTCONCORD_DEFINED |
+| `id-aa-certconcordSignaturePolicy` | `2.25.3036324351646102106248683104202568478` | CERTCONCORD_DEFINED |
+| `id-aa-certconcordActivationEvidence` | `2.25.306241989781183368700792204497935981726` | CERTCONCORD_DEFINED |
+| `id-pe-certconcordAuthorizationID` | `2.25.88517716012860974494699872813281004879` | CERTCONCORD_DEFINED |
+| `id-pe-certconcordKeyAssurance` | `2.25.286026539569658904545944844401011134441` | CERTCONCORD_DEFINED |
+| `id-kp-certconcordDocumentSigning` | `2.25.194210630946043567986588520971235829030` | CERTCONCORD_DEFINED |
+| `id-kp-certconcordOrganizationSeal` | `2.25.336652678910152027792758632754937276636` | CERTCONCORD_DEFINED |
+| `id-kp-certconcordDocumentEncryption` | `2.25.130832698813632486198904565142066416305` | CERTCONCORD_DEFINED |
+| `id-kp-certconcordServiceSigning` | `2.25.302029721032753681190327261094457953518` | CERTCONCORD_DEFINED |
+| `id-kp-certconcordEvidenceSigning` | `2.25.285069820670495598854860104383310093720` | CERTCONCORD_DEFINED |
+| `id-pe-certconcordPasskeyBinding` | `2.25.218478255492366100347295023697519495997` | CERTCONCORD_DEFINED |
+
+The `id-aa-certconcordSignatureContext` attribute value is `D("SignatureContext", context)`, the `id-aa-certconcordSigningIntent` value is `H("SIM", sim)` and the `id-aa-certconcordSignaturePolicy` value is `H("SignaturePolicy", policy)`, each as an OCTET STRING. The `id-pe-certconcordAuthorizationID` certificate extension holds `H("RegistrationAuthorization", rar)` as an OCTET STRING.
