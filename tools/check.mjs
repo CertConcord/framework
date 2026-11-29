@@ -62,6 +62,7 @@ assert.equal(adapters.release, pkg.version);
 assert.equal(new Set(adapters.adapters.map((a) => a.id)).size, adapters.adapters.length);
 for (const a of adapters.adapters) {
   assert(a.downgradeForbidden && a.wireProfile && a.inputSemantics && a.environment);
+  assert(['selected', 'experimental'].includes(a.maturity), 'Adapter maturity required: ' + a.id);
   for (const f of [...a.modules, ...a.tests])
     assert(existsSync(join(root, 'reference', f)), 'Missing adapter file ' + f);
   for (const id of a.sources) assert(sourceIDs.has(id), 'Missing source ' + id);
