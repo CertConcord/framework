@@ -192,7 +192,15 @@ function skipIgnored(raw, start, end = raw.length) {
 function ignored(raw, start, end) {
   return skipIgnored(raw, start, end) === end;
 }
-function indirectHeader(raw, start) {
+// Appended revisions come from known incremental writers. They carry no comments,
+// so a gap or object header in them admits whitespace only (a reader that rebuilds
+// its xref could otherwise find objects the xref-driven verifier never reads).
+const writerWhitespace = (byte) => byte === 9 || byte === 10 || byte === 13 || byte === 32;
+function whitespaceOnly(raw, start, end) {
+  for (let offset = start; offset < end; offset++) if (!writerWhitespace(raw[offset])) return false;
+  return true;
+}
+function indirectHeader(raw, start, { strict = false } = {}) {
   let at = start;
   const integerToken = () => {
     const begin = at;
@@ -202,7 +210,9 @@ function indirectHeader(raw, start) {
     return Number.isSafeInteger(value) ? value : undefined;
   };
   const separator = () => {
-    const next = skipIgnored(raw, at);
+    let next = at;
+    if (strict) while (writerWhitespace(raw[next])) next++;
+    else next = skipIgnored(raw, at);
     if (next === at) return false;
     at = next;
     return true;
@@ -346,8 +356,13 @@ function parseDocument(input) {
     }
     check(line() === 'xref', 'PADES_XREF_TOKEN');
     const entries = new Map();
+    let lexicalExtra = false;
     while (true) {
-      while (whitespace(raw[at])) at++;
+      while (whitespace(raw[at])) {
+        // Writers put only space and end-of-line bytes between xref sections.
+        if (!writerWhitespace(raw[at])) lexicalExtra = true;
+        at++;
+      }
       if (text.startsWith('trailer', at)) break;
       const section = /^(\d+) (\d+)[ \t]*$/.exec(line());
       check(section, 'PADES_XREF_SUBSECTION');
@@ -391,7 +406,7 @@ function parseDocument(input) {
     const markerEnd = p.bytes.offset() + tail[0].indexOf('%%EOF') + 5;
     if (get(trailer, 'Encrypt')) throw failure('PADES_ENCRYPTION_UNSUPPORTED', 'UNSUPPORTED');
     if (get(trailer, 'XRefStm')) throw failure('PADES_HYBRID_XREF_UNSUPPORTED', 'UNSUPPORTED');
-    const size = integer(get(trailer, 'Size'), 'PADES_TRAILER_SIZE');
+    const size = sourceInteger(get(trailer, 'Size'), 'PADES_TRAILER_SIZE', integerObjects);
     check(
       size > 0 && size <= MAX_OBJECTS && [...entries.keys()].every((id) => id < size),
       'PADES_TRAILER_SIZE',
@@ -400,15 +415,19 @@ function parseDocument(input) {
     for (const key of trailer.keys())
       if (!['Size', 'Root', 'Info', 'ID', 'Prev'].includes(key.decodeText()))
         diagnostic('PADES_TRAILER_EXTENSION_UNSUPPORTED');
-    revisions.push({ xrefOffset, length, markerEnd, trailer, entries, size });
+    // A comment anywhere in the trailer through startxref is not a writer form.
+    if (raw.subarray(at, markerEnd - 5).includes(37)) lexicalExtra = true;
+    revisions.push({ xrefOffset, length, markerEnd, trailer, entries, size, lexicalExtra });
     const previous = get(trailer, 'Prev');
     if (previous === undefined) break;
-    const prev = integer(previous, 'PADES_PREV');
+    const prev = sourceInteger(previous, 'PADES_PREV', integerObjects);
     check(prev > 0 && prev < xrefOffset, 'PADES_PREV_ORDER');
     xrefOffset = prev;
   }
   revisions.reverse();
   check(ignored(raw, revisions.at(-1).length, raw.length), 'PADES_TRAILING_DATA');
+  // Beyond the single end-of-line after the final %%EOF, a writer appends nothing.
+  if (revisions.at(-1).length !== raw.length) revisions.at(-1).lexicalExtra = true;
   revisions.at(-1).length = raw.length;
   let active = new Map();
   for (let i = 0; i < revisions.length; i++) {
@@ -427,6 +446,7 @@ function parseDocument(input) {
         let def = definitions.get(entry.offset);
         if (!def) {
           const header = indirectHeader(raw, entry.offset);
+          if (header && !indirectHeader(raw, entry.offset, { strict: true })) rev.lexicalExtra = true;
           check(
             header && header.id === entry.id && header.generation === entry.generation,
             'PADES_XREF_OBJECT_HEADER',
@@ -462,9 +482,11 @@ function parseDocument(input) {
         def.offset >= end && ignored(raw, end, def.offset),
         'PADES_UNINDEXED_OR_OVERLAPPING_OBJECT',
       );
+      if (!whitespaceOnly(raw, end, def.offset)) rev.lexicalExtra = true;
       end = def.end;
     }
     check(ignored(raw, end, rev.xrefOffset), 'PADES_UNINDEXED_OBJECT');
+    if (!whitespaceOnly(raw, end, rev.xrefOffset)) rev.lexicalExtra = true;
     rev.active = new Map(active);
     rev.resolve = (value) => {
       if (!(value instanceof PDFRef)) return value;
@@ -520,6 +542,10 @@ function parseDocument(input) {
     }
     if (i && revisions[i - 1].signatures.length) {
       try {
+        // A revision appended after a signature comes from a known writer. Lexical
+        // forms such writers never emit (comments, NUL/FF, padding after %%EOF)
+        // let xref-rebuilding readers see objects this verifier never reads.
+        check(!rev.lexicalExtra, 'PADES_APPEND_LEXICAL_FORM');
         enforceAppend(revisions[i - 1], rev, raw);
       } catch (error) {
         modificationPolicy = report(error.overall ?? 'INVALID', error.code ?? 'PADES_MODIFICATION');

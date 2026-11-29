@@ -255,8 +255,8 @@
     },
     {
       "path": "docs/pades-preservation.md",
-      "bytes": 23250,
-      "sha256": "ddddbe71b0c07342516d524419464b2572032fc286d6a99b4e85cce3ee451cae"
+      "bytes": 23905,
+      "sha256": "f74b4005130a340e0b666b15dbe13b1053f8c06fed736964f7b5368a142dc2f1"
     },
     {
       "path": "docs/passkey-signing.md",
@@ -1720,13 +1720,13 @@
     },
     {
       "path": "reference/pades-structure.mjs",
-      "bytes": 87519,
-      "sha256": "f6ef86b96102364c529396a16f157111306674d1818e5390d2f0728550422f79"
+      "bytes": 89251,
+      "sha256": "4391128c21f35db1a9a9858c008f4ce963aa86cf58e43c258c54bbcf9c6d1b4e"
     },
     {
       "path": "reference/pades-structure.test.mjs",
-      "bytes": 10651,
-      "sha256": "296ce1fe1eecd0e145e555d2f666d4be2b5647c1d92e3f27ec231fcc06084985"
+      "bytes": 13410,
+      "sha256": "678d3ab2d3778de7a1e943645a98dd67a98988ed3d007f553cf0437431f5bf6f"
     },
     {
       "path": "reference/pades-time-boundaries.test.mjs",
