@@ -492,11 +492,10 @@ export function createVerifier({ format, trust: suppliedTrust, maxBytes = 16 * 1
       } catch (error) {
         evaluation.failure(error);
         let failure = error;
-        if (
-          verificationOutcome(error).overall !== 'INVALID' &&
-          inspected?.supportedSchema &&
-          plans[format].includes(profile)
-        ) {
+        if (verificationOutcome(error).overall !== 'INVALID' && inspected?.supportedSchema) {
+          // Established failures in the available commitments enter their dimensions and
+          // the overall result even when the plan itself is not supported.
+          const selectedPlan = plans[format].includes(profile);
           const failures = availableChecks(
             format,
             inspected.values,
@@ -506,7 +505,7 @@ export function createVerifier({ format, trust: suppliedTrust, maxBytes = 16 * 1
           );
           failure =
             failures.find((value) => verificationOutcome(value).overall === 'INVALID') ??
-            (verificationOutcome(error).overall === 'UNSUPPORTED'
+            (verificationOutcome(error).overall === 'UNSUPPORTED' || !selectedPlan
               ? error
               : failures.find((value) => verificationOutcome(value).overall === 'UNSUPPORTED')) ??
             error;

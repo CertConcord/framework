@@ -177,7 +177,10 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
         ? result('VALID', 'AUTHORITY_ADMITTED', { role, mode: record.mode, coverageUntil: outcome.coverageUntil })
         : outcome;
     });
+    // Several active appointments conflict, but an established INVALID or a required
+    // UNSUPPORTED capability among them still takes precedence (trust-core).
     return outcomes.find((outcome) => outcome.overall === 'INVALID') ??
+      outcomes.find((outcome) => outcome.overall === 'UNSUPPORTED') ??
       (active.length > 1 ? result('INDETERMINATE', 'AUTHORITY_CONFLICT') : outcomes[0]);
   });
 }
