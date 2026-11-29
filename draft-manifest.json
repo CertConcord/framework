@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 53043,
-      "sha256": "b445b42debd20a05eb371cfc2c8d8a11eb756f1ce3d367ffe3a4da3c59bb53fc"
+      "bytes": 53127,
+      "sha256": "96f3e5d2010efd50b170ce05964018ce3b0b2b38b714d23c7b04767c49371475"
     },
     {
       "path": "docs/apple-identity.md",
@@ -210,8 +210,8 @@
     },
     {
       "path": "docs/evolution.md",
-      "bytes": 8667,
-      "sha256": "9e344d5d853bf0548a55ab7d8584b2f34071b83e83db0d585f008fdb1315be03"
+      "bytes": 9388,
+      "sha256": "cfc9d48c87f646ca9232414897faecb1c961c28e1cc7b4f2af7751e3124497a7"
     },
     {
       "path": "docs/historical-validation.md",
@@ -305,8 +305,8 @@
     },
     {
       "path": "docs/upstream-baseline.md",
-      "bytes": 40563,
-      "sha256": "ad1b35b9d7fa933e9e31f647ef750997fdc2d41f3bad986d8138fa32b0d600b5"
+      "bytes": 40690,
+      "sha256": "274610937ad2585317a26e72ec10a35b3a8bef6616bbbdfb5c0752c60fa690cf"
     },
     {
       "path": "docs/webauthn-authenticator-extensions.md",
@@ -13685,8 +13685,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 60436,
-      "sha256": "300a3688dca22d19e2a8f610d12b7ac1a4e2b3d0bc64c21b0387e91e8c638530"
+      "bytes": 60495,
+      "sha256": "047387f1dd546eed03d4f99ecb1daa6bbf7a21e55b2b7572eb55da27c13f089d"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
