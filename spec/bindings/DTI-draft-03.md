@@ -20,7 +20,7 @@ BCP 14 applies. Cryptographic validity, authority, subject identity, user intent
 
 ## 3. Standards baseline
 
-The baseline includes RFC 5280, CMS, ML-DSA RFC 9881/9882, ML-KEM RFC 9935/9936, RFC 9629, MTC draft-07, WebAuthn Level 3, OpenID4VCI/VP 1.0 and the declared timestamp/archive adapters. Raw-signing proposals, C2SP extensions, Remote CryptoKey and enrollment profiles use explicitly versioned adapters. Each adapter identifies its source revision, wire semantics and compatibility requirements.
+The baseline includes RFC 5280, CMS, ML-DSA RFC 9881/9882, ML-KEM RFC 9935/9936, RFC 9629, MTC draft-08, WebAuthn Level 3, OpenID4VCI/VP 1.0 and the declared timestamp/archive adapters. Raw-signing proposals, C2SP extensions, Remote CryptoKey and enrollment profiles use explicitly versioned adapters. Each adapter identifies its source revision, wire semantics and compatibility requirements.
 
 ## 4. Architecture
 
@@ -116,13 +116,13 @@ After SubjectPublicKeyInfo, the v3 reader admits only issuerUniqueID [1], subjec
 
 The CAID is a valid Trust Anchor ID within a legitimately controlled namespace. The selected MTC draft defines log, landmark and landmark-group names as `{caID 0 N}`, `{caID 1 N L}` and `{caID 2 N L}`. Display strings are not substitutes for the prescribed RELATIVE-OID bytes. Log numbers range from 1 through 65535 and are not reused under the same CA identity.
 
-The selected [Trust Anchor IDs draft-06, section 4](https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-06.html#section-4) bounds the binary identity to 1 through 32 DER RELATIVE-OID content octets, excluding the tag and length. The reference admits canonical dotted-decimal configuration for the CA, every configured cosigner, and the actual derived log ID before standalone or trusted-subtree acceptance. A 32-octet CA ID can therefore still be unsuitable for a log when appending `0.N` exceeds the identity limit. Namespace control remains a separate provisioning requirement.
+The selected [Trust Anchor IDs draft-07, section 4](https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-07.html#section-4) bounds the binary identity to 1 through 32 DER RELATIVE-OID content octets, excluding the tag and length. The reference admits canonical dotted-decimal configuration for the CA, every configured cosigner, and the actual derived log ID before standalone or trusted-subtree acceptance. A 32-octet CA ID can therefore still be unsuitable for a log when appending `0.N` exceeds the identity limit. Namespace control remains a separate provisioning requirement.
 
-Real signers and stateful MTC issuer/mirror operations validate these identities before signing or journal access, at each operation entry, including configuration changes made before the call. The general OID codec and the selected MTC draft-07 proof wire capacity are unchanged: unknown proof identities remain noncounting entries and cannot supply the required CA signature or cosigner quorum. Such opaque entries are not assertions that an overlong identity is a conforming allocated trust anchor. Existing exact signed bytes, retained log entries, signature/key separation, revocation and cache scope/freshness/root checks remain applicable.
+Real signers and stateful MTC issuer/mirror operations validate these identities before signing or journal access, at each operation entry, including configuration changes made before the call. The general OID codec and the selected MTC draft-08 proof wire capacity are unchanged: unknown proof identities remain noncounting entries and cannot supply the required CA signature or cosigner quorum. Such opaque entries are not assertions that an overlong identity is a conforming allocated trust anchor. Existing exact signed bytes, retained log entries, signature/key separation, revocation and cache scope/freshness/root checks remain applicable.
 
 ## 9. Certificate serial number
 
-`serial = (logNumber << 48) | leafIndex`. Both arithmetic and DER INTEGER encoding preserve the complete value without floating-point conversion. Leaf indices and exclusive proof endpoints obey draft-07's 48-bit bounds. Overflow, invalid log number, negative serial and ambiguous encodings are rejected. Serial reuse under an issuer is forbidden.
+`serial = (logNumber << 48) | leafIndex`. Both arithmetic and DER INTEGER encoding preserve the complete value without floating-point conversion. Leaf indices and exclusive proof endpoints obey the selected MTC draft's 48-bit bounds. Overflow, invalid log number, negative serial and ambiguous encodings are rejected. Serial reuse under an issuer is forbidden.
 
 ## 10. Cryptographic suites
 
@@ -148,11 +148,11 @@ The direct KEM challenge adapter encapsulates to the requested SPKI. The respons
 
 ## 15. Issuance log
 
-Native personal mdoc issuance follows DCP section 12 and its separate entry domain. The following draft-07 rules apply to the X.509/MTC representation. Log entries use exact draft-07 MTCLogEntry/TBSCertificateLogEntry encoding. The serial/signature fields and SPKI commitment are reconstructed exactly as prescribed. RRA metadata uses registered extensions or committed private evidence references; it MUST NOT alter the Merkle leaf construction. Public log commitments are minimized, but authorized monitors can obtain the underlying issuance approval evidence.
+Native personal mdoc issuance follows DCP section 12 and its separate entry domain. The following MTC draft-08 rules apply to the X.509/MTC representation; their bytes are unchanged from draft-07. Log entries use exact draft-08 MTCLogEntry/TBSCertificateLogEntry encoding. The serial/signature fields and SPKI commitment are reconstructed exactly as prescribed. RRA metadata uses registered extensions or committed private evidence references; it MUST NOT alter the Merkle leaf construction. Public log commitments are minimized, but authorized monitors can obtain the underlying issuance approval evidence.
 
 ## 16. Issuance transaction
 
-The durable transaction binds RAR, profile, subject, exact TBS, allocated serial and log index. The CA persists authorization consumption and allocation, appends the exact entry, collects required signatures, assembles the certificate and stores its original representation before delivery. It cannot reassign a consumed index after a crash. An incomplete transaction is reconciled by stored commitments; a conflicting retry is rejected.
+The durable transaction binds RAR, profile, subject, exact TBS, allocated serial and log index. The CA persists authorization consumption and allocation, appends the exact entry, collects required signatures, assembles the certificate and stores its original representation before delivery. It cannot reassign a consumed index after a crash. An incomplete transaction is reconciled by stored commitments; a conflicting retry is rejected. A retry presenting the exact stored RAR evaluates the approval's freshness at its consumption time and the authorities at current knowledge, so an appended entry can be completed after the approval window. The CA may instead void it; the voided leaf remains in the log and its index MUST be distributed as a revoked range, because a later CA-signed subtree still covers it.
 
 ## 17. Batching
 
@@ -168,7 +168,7 @@ Root, RA, issuing CA, CA cosigner, each mirror, status responder, activation aut
 
 ## 20. Standalone MTC
 
-A standalone certificate contains its exact TBS and draft-07 proof. Verification reconstructs the leaf, verifies subtree inclusion, CA cosignature and mirror quorum under the applicable policy. Unknown cosigners do not count. Repeated operators, duplicate public keys, a mirror using the CA key, malformed TLS vectors and unrecognized required extensions cause rejection.
+A standalone certificate contains its exact TBS and draft-08 proof. Verification reconstructs the leaf, verifies subtree inclusion, CA cosignature and mirror quorum under the applicable policy. Unknown cosigners do not count. Repeated operators, duplicate public keys, a mirror using the CA key, malformed TLS vectors and unrecognized required extensions cause rejection.
 
 ## 21. Landmark-relative MTC
 
@@ -327,7 +327,7 @@ Classes identify trust governance, MTC standalone, landmark, document signing, e
 
 ## 50. Mandatory composition services
 
-A complete trust-domain deployment MUST provide offline root governance, a signed RTM, scoped RA/RAR/PoP, transparent issuance with independent mirrors and explicit MQ23 or MQ34 policy, current key/authority status, DSCP SIM/ACB enforcement and semantic evidence validation. MTC issuance MUST implement the selected draft-07 certificate profile, durable allocation and complete CRLs. Personal native credentials MUST additionally implement DCP issuance/presentation, PQ credential seals, native issuance transparency, current DeviceBinding/admission status and QTB when HUMAN_MDOC is used.
+A complete trust-domain deployment MUST provide offline root governance, a signed RTM, scoped RA/RAR/PoP, transparent issuance with independent mirrors and explicit MQ23 or MQ34 policy, current key/authority status, DSCP SIM/ACB enforcement and semantic evidence validation. MTC issuance MUST implement the selected draft-08 certificate profile, durable allocation and complete CRLs. Personal native credentials MUST additionally implement DCP issuance/presentation, PQ credential seals, native issuance transparency, current DeviceBinding/admission status and QTB when HUMAN_MDOC is used.
 
 Personal signing MUST support the independent ML-DSA profile. DEVICE_KEY and PASSKEY_KEY are additional explicitly selected ES256 profiles; PASSKEY_KEY MUST satisfy PSCP. HUMAN_WEBAUTHN activation MUST satisfy DSCP section 18; HUMAN_MDOC MUST satisfy DCP section 8. A deployment supporting PRF-protected roots or local keys MUST implement PRF-KPP, including wrapper integrity, rotation and recovery evaluation. Document encryption MUST use separate enrollment, keys and recovery authority. A policy promising long-term historical validity MUST additionally require validated trusted time and retained archive evidence.
 

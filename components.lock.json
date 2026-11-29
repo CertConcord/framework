@@ -4,7 +4,7 @@
     {
       "name": "mtc-document-validation",
       "repository": "https://github.com/CertConcord/mtc-document-validation",
-      "commit": "e7569638793e3800d55fa1ef9d5f45e87b546925",
+      "commit": "ee99321a2cb266a678533d117d04987a4e6eaab0",
       "edition": "draft-01",
       "role": "selected-draft",
       "files": [

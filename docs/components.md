@@ -4,7 +4,7 @@ Each component repository owns its draft. The framework selects the immutable co
 
 | Component               | Canonical source                                                                                                 | Framework role     |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------ |
-| mtc-document-validation | [e7569638](https://github.com/CertConcord/mtc-document-validation/tree/e7569638793e3800d55fa1ef9d5f45e87b546925) | selected-draft     |
+| mtc-document-validation | [ee99321a](https://github.com/CertConcord/mtc-document-validation/tree/ee99321a2cb266a678533d117d04987a4e6eaab0) | selected-draft     |
 | mdoc-signing            | [c4905d70](https://github.com/CertConcord/mdoc-signing/tree/c4905d70ce0033457c439b405b82e71d4c914bf8)            | selected draft-03  |
 | tlog-cosignature-ml-dsa | [fae98db0](https://github.com/CertConcord/tlog-cosignature-ml-dsa/tree/fae98db0560a0676a0a7781ef56cb116643919e1) | selected draft-02  |
 | signing-context         | [a1e23354](https://github.com/CertConcord/signing-context/tree/a1e233542e927a878ceb8eacf78f4d443cb2f19a)         | proposed-amendment |

@@ -2,7 +2,7 @@ import { createPublicKey } from 'node:crypto';
 import { requireThat, now, equal, H, D, sign, verify, b64u, keyID } from './core.mjs';
 import { signCMS } from './pki.mjs';
 import { readControl } from './state.mjs';
-import { coverInterval, treeHash, cosignedMessage } from './mtc.mjs';
+import { coverInterval, treeHash, cosignedMessage, requireRecognizedLogEntry } from './mtc.mjs';
 import { landmarkRelativeCertificate } from './transparency.mjs';
 
 export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
@@ -31,9 +31,14 @@ export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
     if (v.number === 0n) requireThat(v.size === 0n && v.expiry === 0n, 'LANDMARK_GENESIS');
     if (next) requireThat(v.size > next.size && v.expiry >= next.expiry, 'LANDMARK_ORDER');
   }
-  requireThat(values.at(-1).expiry <= BigInt(at), 'LANDMARK_EXPIRED_PREDECESSOR');
+  // MTC -08 section 6.4.3: exactly num_active + 1 lines, ending in one landmark whose
+  // expiration time is before the current time. An expiry equal to `at` is still active.
+  requireThat(values.at(-1).expiry < BigInt(at), 'LANDMARK_EXPIRED_PREDECESSOR');
+  requireThat(values.slice(0, -1).every((v) => active(v.expiry, at)), 'LANDMARK_COUNT');
   return values;
 }
+// A landmark is active until its expiration time has passed (-08 sections 6.4.1, 6.4.3).
+const active = (expiry, at) => BigInt(expiry) >= BigInt(at);
 
 export class LandmarkPublisher {
   constructor({
@@ -84,22 +89,26 @@ export class LandmarkPublisher {
       sequence?.length > 1 && sequence.at(-1).size <= entries.length,
       'LANDMARK_SEQUENCE',
     );
-    const active = sequence.filter((s) => s.expiry > now()),
-      first = active[0]?.number ?? sequence.length - 1,
+    const at = now(),
+      live = sequence.filter((s) => s.number > 0 && active(s.expiry, at)),
+      // The active landmarks plus the one expired landmark before them; with none
+      // active, only the latest (expired) landmark.
+      first = live[0]?.number ?? sequence.length,
       published = sequence.slice(Math.max(0, first - 1)).reverse(),
       text =
         sequence.at(-1).number +
         '\n' +
         published.map((s) => s.size + ' ' + s.expiry + '\n').join(''),
       subtrees = [];
-    parseLandmarks(text);
-    for (const l of active) {
+    parseLandmarks(text, { at });
+    for (const l of live) {
       const previous = sequence[l.number - 1];
       for (const [s, e] of coverInterval(previous.size, l.size)) {
         if (s === e) continue;
         const start = Number(s),
-          end = Number(e),
-          root = treeHash(entries.slice(start, end)),
+          end = Number(e);
+        entries.slice(start, end).forEach(requireRecognizedLogEntry);
+        const root = treeHash(entries.slice(start, end)),
           context = { caID: this.caID, logNumber: this.logNumber, start, end, root },
           signatures = [
             {
@@ -130,9 +139,11 @@ export class LandmarkPublisher {
     );
   }
   relative(tbs, { entries, index }) {
+    // The covering landmark is the first whose tree size exceeds the index; only that
+    // landmark's subtrees contain it, so an expired one leaves no relative certificate.
     const seq = this.journal.get('landmarks', this.id)?.value.sequence,
-      l = seq?.find((s) => s.size > index && s.expiry > now());
-    requireThat(l && l.number > 0, 'LANDMARK_UNAVAILABLE');
+      l = seq?.find((s) => s.size > index);
+    requireThat(l && l.number > 0 && active(l.expiry, now()), 'LANDMARK_UNAVAILABLE');
     const range = coverInterval(seq[l.number - 1].size, l.size).find(
       ([s, e]) => BigInt(index) >= s && BigInt(index) < e,
     );
@@ -189,7 +200,7 @@ export class LandmarkStore {
     const sequence = parseLandmarks(s.sequence, { at }),
       ranges = [];
     for (let i = 0; i < sequence.length - 1; i++)
-      if (sequence[i].expiry > BigInt(at)) {
+      if (active(sequence[i].expiry, at)) {
         for (const [start, end] of coverInterval(sequence[i + 1].size, sequence[i].size))
           if (start !== end)
             ranges.push({

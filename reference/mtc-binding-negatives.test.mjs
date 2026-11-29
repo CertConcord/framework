@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as c from './core.mjs';
+import * as p from './pki.mjs';
+import { Journal } from './state.mjs';
+import { consistencyProof, treeHash, verifyConsistency, createMTCTBS, issueMTC, logEntryFromTBS,
+  verifyMTC } from './mtc.mjs';
+import { TlogWitness, witnessRequest, signedCheckpoint } from './transparency.mjs';
+
+test('a consistency proof binds the old root when the old size is not a complete subtree', () => {
+  const entries = Array.from({ length: 7 }, (_, i) => Buffer.from('entry ' + i));
+  const proof = consistencyProof(entries, 0, 3);
+  const check = (node) => verifyConsistency({ start: 0, end: 3, size: 7, node, root: treeHash(entries), proof });
+  check(treeHash(entries.slice(0, 3)));
+  assert.throws(() => check(c.random(32)), /CONSISTENCY_HASH/);
+  // A witness that saw size 3 must not cosign size 7 over a rewritten prefix.
+  const journal = new Journal();
+  try {
+    const log = { ...c.generate('ed25519'), name: 'log.example/fork', scheme: 'ed25519-log' };
+    const witness = { ...c.generate('ed25519'), name: 'witness.example/fork', scheme: 'ed25519-cosign' };
+    const w = new TlogWitness({ journal, signer: witness, logs: new Map([[log.name, log]]) });
+    w.addCheckpoint(witnessRequest(0, [], signedCheckpoint({ origin: log.name, entries: entries.slice(0, 3), signer: log })));
+    const forked = entries.map((e, i) => (i < 3 ? Buffer.from('rewritten ' + i) : e));
+    assert.throws(() => w.addCheckpoint(witnessRequest(3, consistencyProof(forked, 0, 3),
+      signedCheckpoint({ origin: log.name, entries: forked, signer: log }))));
+  } finally {
+    journal.close();
+  }
+});
+
+test('the MTC cosigner threshold counts distinct operators, not distinct keys', () => {
+  const profileID = 'CERTCONCORD-PERSON-SIGN-v1', caID = '32473.10';
+  const ca = c.generate('ml-dsa-87'), key = c.generate('ml-dsa-87');
+  const run = (sameOperator) => {
+    const members = [0, 1].map((i) => ({ id: '32473.2' + i,
+      operatorID: sameOperator ? 'one-operator' : 'operator-' + i, ...c.generate('ml-dsa-87') }));
+    const tbs = createMTCTBS({ publicKey: key.publicKey, subject: p.name('Synthetic subject'), profileID },
+      { caID, logNumber: 1, index: 0 });
+    const cert = issueMTC(tbs, { entries: [logEntryFromTBS(tbs)], index: 0, caID, logNumber: 1,
+      cosigners: [{ id: caID, ...ca }, ...members] });
+    return () => verifyMTC(cert, { caID, caPublicKey: ca.publicKey, members, threshold: 2,
+      policyHash: c.random(64), membershipEpoch: 1, rtmHash: c.random(64), profileID });
+  };
+  assert.equal(run(false)().verifiedCosigners.length, 2);
+  assert.throws(run(true), /MTC_QUORUM/);
+});
