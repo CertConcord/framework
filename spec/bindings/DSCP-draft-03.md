@@ -137,7 +137,7 @@ The signature time, TSA proof-of-existence interval, certificate validity, crede
 
 ## 27. Evidence modes
 
-DIRECT_ACTIVATION preserves original proof, registration and authorization evidence. ATTESTED_ACTIVATION relies on an explicitly trusted validation authority and its committed statement. A verifier cannot treat missing direct evidence as attested evidence merely because a server generated a receipt. Both modes retain exact TBS and signature commitments.
+DIRECT_ACTIVATION preserves original proof, registration and authorization evidence. ATTESTED_ACTIVATION relies on an explicitly trusted validation authority and its committed statement. A verifier cannot treat missing direct evidence as attested evidence merely because a server generated a receipt. Both modes retain exact TBS and signature commitments. Draft 03 selects verification plans only for ATTESTED_ACTIVATION; DIRECT_ACTIVATION has no selected plan in this revision.
 
 ## 28. Remote fallback
 
