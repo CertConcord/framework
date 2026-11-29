@@ -127,7 +127,7 @@ rejects only a known key revocation (`AUTHORITY_REVOKED`); ordinary appointment 
 certificate expiry after the claimed time does not by itself reject the statement.
 A current view that still carries an original status signed by a key now known to
 be compromised is rejected; it needs a fresh status from an admissible signer.
-This rule sets no status-lifetime limit. Native
+Native
 mdoc document evidence retains the independent registration decision. The SDK
 requires explicit scope and resolver inputs; evidence cannot appoint its own
 authorities.

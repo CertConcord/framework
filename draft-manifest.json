@@ -135,8 +135,8 @@
     },
     {
       "path": "docs/authority-validation.md",
-      "bytes": 11758,
-      "sha256": "9df5c287b8f4d7309899c58d50e7a2bc2400a81127c776a98f47f862c9b35cc8"
+      "bytes": 11717,
+      "sha256": "ac2e4ad1fb5d5289beb30d38d64c614068a440e55305f844a31e93a093bfa495"
     },
     {
       "path": "docs/benchmarks.md",
@@ -186,7 +186,7 @@
     {
       "path": "docs/document-preservation.md",
       "bytes": 19720,
-      "sha256": "29e64653147e84191b5c05ac3c227b25d05ad53cb7e706ef4f08f02ec50dbffa"
+      "sha256": "726c1721fcac55b1df0d389fd45a24fe97332d81b670ebd542621f159af9bef3"
     },
     {
       "path": "docs/draft-acceptance.md",
