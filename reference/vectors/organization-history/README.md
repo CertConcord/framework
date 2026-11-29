@@ -19,11 +19,17 @@ The adapter is deliberately small:
 const source = createOrganizationHistorySource({
   configuration,
   readKnowledge: () => knowledge,
+  // The relying party's own TIMESTAMP_AUTHORITY resolver for the RTM publication TSA.
+  // This corpus configures none; without it the current source returns
+  // INDETERMINATE 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' wherever the history is needed.
+  // publicationAuthorityResolver,
 });
 const verifier = createOrganizationHistoryVerifier({ source });
 const actual = verifier.verify({ originalBytes, evidenceRecord });
 source.close();
 ```
+
+The current source admits the TSA that publishes the retained RTM history only through a TIMESTAMP_AUTHORITY resolver configured outside that history; the publication pins in this corpus only select each token's certificate.
 
 The shared public source authenticates authority history and selects timestamp trust. The loader makes no authority, revocation or compromise decision. Expected results are read for comparison after verification; changing them cannot change the actual verdict. Complete result objects include all scopes, times, checks, partial dimensions, preservation details, protection ledger and limitations. No projection or rounding is used.
 

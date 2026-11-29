@@ -22,8 +22,9 @@ const clone = (value) => c.decodeCBOR(c.dcbor(value));
 function configuration(fixture) {
   return { trustDomainID: fixture.trustDomainID, governance: fixture.governance,
     algorithmDeadlines: fixture.algorithmDeadlines, validationTime: fixture.validationTime,
-    verifyPublication: ({ proof, imprint, at }) => ({ overall: 'VALID', ...verifyTimestampToken(proof,
-      { certificate: fixture.tsaCertificate, issuerKey: c.publicFromDER(fixture.governance.roots[0].publicKeyDER),
+    verifyPublication: ({ proof, imprint, at }) => ({ overall: 'VALID', certificate: fixture.tsaCertificate,
+      ...verifyTimestampToken(proof, { certificate: fixture.tsaCertificate,
+        issuerKey: c.publicFromDER(fixture.governance.roots[0].publicKeyDER),
         policy: fixture.tsaPolicy, imprint, at, maxFutureSkew: 0 }) }) };
 }
 
@@ -52,15 +53,15 @@ test('equivalent authority points keep distinct wire IDs and verify the same sig
   assert.equal(c.publicFromDER(others.mldsa87).equals(c.publicFromDER(others.mldsa87)), true);
 });
 
-test('direct authority vectors authenticate their frozen selected policy publications', () => {
+// D4c: the frozen vectors configure no TIMESTAMP_AUTHORITY appointment for the TSA that
+// publishes their selected policies, and the verifier never derives one from the vector.
+test('direct authority selected policy publications stop at the unresolved TSA authority', () => {
   for (const f of materials.values()) {
     for (const entry of Object.values(f.policies).filter((entry) => entry.manifest)) {
       const before = c.dcbor(entry);
-      const admitted = authenticateRetainedAuthorityEntry({ ...configuration(f), entry,
-        knowledgeTime: f.validationTime, strictRecords: true });
-      assert.equal(admitted.serial, 0);
-      assert.deepEqual(admitted.hash, c.H('RootTrustManifest', entry.manifest));
-      assert.equal(admitted.published, entry.manifest.issuedAt);
+      assert.throws(() => authenticateRetainedAuthorityEntry({ ...configuration(f), entry,
+        knowledgeTime: f.validationTime, strictRecords: true }),
+      { overall: 'INDETERMINATE', code: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' });
       assert.deepEqual(c.dcbor(entry), before);
     }
   }

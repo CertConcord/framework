@@ -20,24 +20,25 @@ function configuration(fixture, observe = () => {}) {
         policy: fixture.tsaPolicy, imprint, at, maxFutureSkew: 0 });
       observe({ published: checked.poeUpperBound, at, proofSHA256: digest(proof),
         imprintSHA256: digest(imprint) });
-      return { overall: 'VALID', ...checked };
+      return { overall: 'VALID', certificate: fixture.tsaCertificate, ...checked };
     } };
 }
+// D4c: the frozen vector configures no TIMESTAMP_AUTHORITY appointment for the TSA that
+// publishes its history, and the verifier never derives one from the vector itself.
+const unresolved = { overall: 'INDETERMINATE', reason: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' };
 
-test('retained query vectors authenticate every frozen publication and raw hash binding', () => {
-  const fixture = c.decodeCBOR(raw); let previous;
+test('retained query vectors bind every frozen publication and stop at the unresolved TSA authority', () => {
+  const fixture = c.decodeCBOR(raw);
   assert.equal(fixture.history.length, vectors.publications.length);
   for (const [serial, entry] of fixture.history.entries()) {
     const declared = vectors.publications[serial];
     assert.equal(digest(c.dcbor(entry.manifest)), declared.manifestSHA256);
     assert.equal(digest(c.dcbor(entry.signatures)), declared.signaturesSHA256);
     assert.equal(digest(entry.publicationProof), declared.proofSHA256);
-    const accepted = authenticateRetainedAuthorityEntry({ ...configuration(fixture), entry, previous,
-      knowledgeTime: fixture.validationTime, strictRecords: true });
-    assert.equal(accepted.serial, serial);
-    assert.equal(accepted.published, declared.published);
-    assert.deepEqual(accepted.hash, c.H('RootTrustManifest', entry.manifest));
-    previous = accepted;
+    assert.equal(entry.manifest.issuedAt, declared.published);
+    assert.throws(() => authenticateRetainedAuthorityEntry({ ...configuration(fixture), entry,
+      knowledgeTime: fixture.validationTime, strictRecords: true }),
+    { overall: 'INDETERMINATE', code: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' });
   }
   assert.deepEqual(c.dcbor(fixture), raw);
 });
@@ -78,15 +79,20 @@ for (const row of vectors.cases) {
         default: assert.fail('Unknown local callback action: ' + row.action);
       }
     }), history: fixture.history });
-    assert.deepEqual(resolve(query), row.expected);
-    assert.deepEqual(calls, row.published.map((published) => {
+    // Only the first publication is verified before its TSA authority stops the traversal.
+    const stopped = row.published.length > 0 &&
+      !['HISTORY_QUERY', 'HISTORY_TIME'].includes(row.expected.reason);
+    assert.deepEqual(resolve(query), stopped ? unresolved : row.expected);
+    assert.deepEqual(calls, row.published.slice(0, stopped ? 1 : undefined).map((published) => {
       const entry = fixture.history.find((entry) => entry.manifest.issuedAt === published);
       return { published, at: fixture.validationTime, proofSHA256: digest(entry.publicationProof),
         imprintSHA256: digest(c.H('RootTrustManifestPublication', {
           manifest: entry.manifest, signatures: entry.signatures })) };
     }));
     assert.equal(hooks, row.hooks ?? 0);
-    if (before) assert.deepEqual(c.dcbor(query), before);
+    // The knowledge-window adapter restores the caller's value only on a second callback.
+    if (stopped && row.action === 'knowledge-window') assert.equal(query.knowledgeTime, 1800000080);
+    else if (before) assert.deepEqual(c.dcbor(query), before);
     assert.deepEqual(c.dcbor(fixture.history), historyBefore);
   });
 }

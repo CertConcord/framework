@@ -5,6 +5,7 @@ import {
 import { parseCertificate } from './pki.mjs';
 import {
   createAuthorityResolver, authorityStatus, AuthorityError, requireAuthority, equivalentPublicKey,
+  revocationProbe,
 } from './authority-history.mjs';
 import { parseTimestampRequest, verifyTimestampToken } from './timestamp.mjs';
 import { isPromise, isProxy, isUint8Array, isSharedArrayBuffer } from 'node:util/types';
@@ -132,16 +133,39 @@ function publicationUpperBound(publication) {
   return bound.value;
 }
 
+// The TSA that published an RTM entry is admitted only by a resolver configured outside the
+// history it publishes: TIMESTAMP_AUTHORITY at the token's upper bound and not known revoked
+// at K. A pin, a missing resolver or no decision leaves the publication unresolved.
+function publicationAuthority(resolver, publication, trustDomainID, published, knowledgeTime) {
+  const unresolved = () => fail('INDETERMINATE', 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED');
+  if (typeof resolver !== 'function') unresolved();
+  const certificate = Object.getOwnPropertyDescriptor(publication, 'certificate');
+  if (!certificate || !Object.hasOwn(certificate, 'value') || !isUint8Array(certificate.value)) unresolved();
+  const query = { certificate: Buffer.from(certificate.value), role: 'TIMESTAMP_AUTHORITY',
+    scope: { trustDomainID: Buffer.from(trustDomainID) }, stateTime: published, knowledgeTime };
+  for (const selected of published < knowledgeTime ? [query, revocationProbe(query, knowledgeTime)] : [query]) {
+    try { requireAuthority(resolver, selected); }
+    catch (error) {
+      const decision = outcome(error);
+      // Established failures (revocation, role) stay INVALID; anything incomplete is unresolved.
+      if (decision.overall === 'INVALID' && decision.reason !== 'HISTORY_INVALID') fail('INVALID', decision.reason);
+      unresolved();
+    }
+  }
+}
+
 // Shared raw-entry authentication. The durable source replays this function at
 // each entry's recorded admission time; no serialized appointment is imported.
 export function authenticateRetainedAuthorityEntry({ trustDomainID, governance, algorithmDeadlines,
-  entry, previous, validationTime, knowledgeTime, verifyPublication, strictRecords = false }) {
+  entry, previous, validationTime, knowledgeTime, verifyPublication, publicationAuthorityResolver,
+  strictRecords = false }) {
   fields(entry, ['manifest', 'signatures', 'publicationProof']);
   const { manifest, signatures } = entry;
   const publication = verifyPublication({ imprint: manifestPublicationImprint(entry),
     proof: Buffer.from(entry.publicationProof), at: validationTime });
   const published = publicationUpperBound(publication);
   if (published > knowledgeTime) return null;
+  publicationAuthority(publicationAuthorityResolver, publication, trustDomainID, published, knowledgeTime);
   fields(manifest, ['schemaVersion', 'trustDomainID', 'serial', 'previousHash', 'issuedAt',
     'notBefore', 'notAfter', 'coverageUntil', 'authorities'], ['successor']);
   requireThat(manifest.schemaVersion === 2 && equal(manifest.trustDomainID, trustDomainID) &&
@@ -180,7 +204,8 @@ export function authenticateRetainedAuthorityEntry({ trustDomainID, governance, 
  * root succession. verifyPublication verifies an existing RFC 3161/ERS proof;
  * it must return its conservative proof-of-existence upper bound, never a claimed date.
  */
-export function createRetainedAuthorityResolver({ trustDomainID, governance, history, algorithmDeadlines, verifyPublication, validationTime }) {
+export function createRetainedAuthorityResolver({ trustDomainID, governance, history, algorithmDeadlines, verifyPublication,
+  publicationAuthorityResolver, validationTime }) {
   requireThat(Buffer.isBuffer(trustDomainID) && trustDomainID.length === 32 &&
     Array.isArray(history) && typeof verifyPublication === 'function' && algorithmDeadlines && validTime(validationTime),
   'HISTORY_CONFIGURATION');
@@ -199,7 +224,7 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       for (const entry of retained) {
         const checkpoint = authenticateRetainedAuthorityEntry({ trustDomainID: domain,
           governance: initial, algorithmDeadlines: deadlines, entry, previous, validationTime,
-          knowledgeTime: query.knowledgeTime, verifyPublication });
+          knowledgeTime: query.knowledgeTime, verifyPublication, publicationAuthorityResolver });
         if (!checkpoint) break;
         const { manifest } = entry, { published } = checkpoint;
         const records = manifest.authorities.map((record) => {

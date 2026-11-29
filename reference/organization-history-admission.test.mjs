@@ -10,6 +10,7 @@ import * as c from './core.mjs';
 import { createIndependentOrganizationHistoryFixture } from './fixtures-history-independent.mjs';
 import { TimestampAuthority, timestampRequest, tokenFromResponse } from './timestamp.mjs';
 import { manifestPublicationImprint } from './retained-authorities.mjs';
+import { explicitPublicationAuthorityResolver } from './verify-vectors.mjs';
 import {
   createOrganizationHistorySource,
   createOrganizationHistoryVerifier,
@@ -34,6 +35,7 @@ function harness(t, value = valid()) {
       configuration: value.configuration,
       readKnowledge: () => value.knowledge,
       databasePath,
+      publicationAuthorityResolver: value.publicationAuthorityResolver,
     });
     sources.push(source);
     return { source, verifier: createOrganizationHistoryVerifier({ source }) };
@@ -51,6 +53,29 @@ function harness(t, value = valid()) {
     rmSync(directory, { recursive: true, force: true });
   });
   return { value, open, head };
+}
+// These cases republish the fixture history with the renewal TSA, so the verifier appoints
+// that TSA explicitly; the configuration pin alone admits no publication authority.
+const renewalPublicationAuthority = (f) =>
+  explicitPublicationAuthorityResolver({
+    certificate: f.renewalTSA.certificate,
+    trustDomainID: f.source.trustDomainID,
+    validFrom: f.A - 60,
+    validUntil: f.end,
+  });
+// D4c: the saved configuration appoints no publication TSA outside its history, so a durable
+// source admits none of its RTM entries and names the unresolved publication authority.
+function publicationUnresolved(result) {
+  assert.equal(result.overall, 'INDETERMINATE', JSON.stringify(result));
+  assert.equal(result.reason, 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED');
+  assert(
+    result.checks.some(
+      (row) =>
+        row.check === 'durable-knowledge' &&
+        row.overall === 'INDETERMINATE' &&
+        row.reason === 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED',
+    ),
+  );
 }
 function retained(head) {
   const { selectedKnowledge, ...material } = head.value;
@@ -92,13 +117,9 @@ test('unauthenticated originals advance only K without exhausting durable eviden
       originalBytes: value.originalBytes,
       evidenceRecord: value.evidenceRecord,
     });
-  assert.equal(restored.overall, 'VALID', JSON.stringify(restored));
+  publicationUnresolved(restored);
   assert.equal(restored.knowledgeReceipt.state, 'COMMITTED');
-  assert.match(restored.knowledgeReceipt.evidenceID, /^[a-f0-9]{64}$/);
-  const raw = reopened.source.readEvidence(restored.knowledgeReceipt.evidenceID);
-  assert.equal(raw.classification, 'UNVERIFIED_BYTES');
-  assert.deepEqual(raw.originalBytes, value.originalBytes);
-  assert.deepEqual(raw.evidenceRecord, value.evidenceRecord);
+  assert.equal(restored.knowledgeReceipt.evidenceID, null);
   value.knowledge.knowledgeTime = K;
   const rollback = reopened.verifier.verify({
     originalBytes: value.originalBytes,
@@ -119,11 +140,12 @@ test('repeated authenticated knowledge does not retain each malformed pair or cr
   assert.equal(learned.reason, 'CBOR_SIMPLE');
   assert.equal(learned.knowledgeReceipt.state, 'COMMITTED');
   const before = h.head();
-  assert.equal(before.value.frames.length, 1);
+  // D4c: no saved RTM entry or observation is admitted without the publication authority.
+  assert.equal(before.value.frames.length, 0);
   assert.equal(before.value.artifacts.length, 0);
   assert.equal(learned.knowledgeReceipt.evidenceID, null);
-  assert.equal(before.value.historySemantics.length, 2);
-  assert.equal(before.value.observations.length, 1);
+  assert.equal(before.value.historySemantics.length, 0);
+  assert.equal(before.value.observations.length, 0);
   const identical = first.verifier.verify(original);
   assert.deepEqual(identical.knowledgeReceipt, learned.knowledgeReceipt);
   for (const input of [malformed(1), malformed(2, 4 * 1024 * 1024)]) {
@@ -145,9 +167,9 @@ test('repeated authenticated knowledge does not retain each malformed pair or cr
     originalBytes: h.value.originalBytes,
     evidenceRecord: h.value.evidenceRecord,
   });
-  assert.equal(result.overall, 'VALID', JSON.stringify(result));
+  publicationUnresolved(result);
   assert.equal(result.knowledgeReceipt.state, 'COMMITTED');
-  assert.equal(h.head().value.frames.length, 2);
+  assert.equal(h.head().value.frames.length, 0);
   assert.equal(h.head().value.overflow, false);
   const replay = reopened.verifier.verify({
     originalBytes: h.value.originalBytes,
@@ -174,17 +196,16 @@ test('new authenticated certificate compromise on an invalid original remains st
       originalBytes: good.originalBytes,
       evidenceRecord: good.evidenceRecord,
     });
-  assert.equal(result.overall, 'INVALID', JSON.stringify(result));
-  assert.equal(result.currentAdmissibility.overall, 'INVALID');
-  assert.equal(result.historicalAuthorization.overall, 'VALID');
+  // D4c: without the publication authority the saved incident is never admitted.
+  publicationUnresolved(result);
+  assert.equal(result.currentAdmissibility.overall, 'INDETERMINATE');
+  assert.equal(result.historicalAuthorization.overall, 'INDETERMINATE');
   assert.equal(result.knowledgeReceipt.state, 'COMMITTED');
   const clean = harness(t, { ...good, knowledge: h.value.knowledge });
-  assert.equal(
+  publicationUnresolved(
     clean
       .open()
-      .verifier.verify({ originalBytes: good.originalBytes, evidenceRecord: good.evidenceRecord })
-      .overall,
-    'VALID',
+      .verifier.verify({ originalBytes: good.originalBytes, evidenceRecord: good.evidenceRecord }),
   );
 });
 
@@ -230,7 +251,8 @@ test('earlier authenticated RTM publication is retained while later duplicate pr
   const later = proof(genesis, f.A - 23);
   genesis.publicationProof = proof(genesis, f.A - 20);
   knowledge.authorityHistory[1].publicationProof = proof(knowledge.authorityHistory[1], f.K - 1);
-  const h = harness(t, { configuration, knowledge, ...f.input }),
+  const h = harness(t, { configuration, knowledge, ...f.input,
+      publicationAuthorityResolver: renewalPublicationAuthority(f) }),
     first = h.open();
   const initial = first.verifier.verify(malformed(0));
   assert.equal(initial.overall, 'INVALID');
@@ -308,7 +330,8 @@ test('same-time replay retains new observations after an earlier publication upd
     statusMaterial: [],
     certificateStatusMaterial: [],
   };
-  const h = harness(t, { configuration, knowledge, ...f.input }),
+  const h = harness(t, { configuration, knowledge, ...f.input,
+      publicationAuthorityResolver: renewalPublicationAuthority(f) }),
     first = h.open();
   const bootstrap = first.verifier.verify(malformed(0));
   assert.equal(bootstrap.knowledgeReceipt.state, 'COMMITTED');
@@ -367,9 +390,10 @@ test('independent certificate status replay uses selected K without reading the 
     assert.equal(clockReads, 0);
     return result;
   }
+  // D4c: both saved cases are INDETERMINATE without the publication authority.
   for (const [id, expected] of [
-    ['expired-issuer-scoped-successor', 'VALID'],
-    ['credential-compromise', 'INVALID'],
+    ['expired-issuer-scoped-successor', 'INDETERMINATE'],
+    ['credential-compromise', 'INDETERMINATE'],
   ])
     await t.test(id, (t) => {
       const value = saved(id),
@@ -380,7 +404,7 @@ test('independent certificate status replay uses selected K without reading the 
       assert.equal(learned.knowledgeReceipt.evidenceID, null);
       const retainedHead = h.head();
       assert.equal(retainedHead.value.artifacts.length, 0);
-      assert.equal(retainedHead.value.frames.length, 1);
+      assert.equal(retainedHead.value.frames.length, 0);
       first.source.close();
       const good = valid();
       value.knowledge = {
@@ -400,7 +424,8 @@ test('independent certificate status replay uses selected K without reading the 
         evidenceRecord: good.evidenceRecord,
       });
       assert.equal(assessed.overall, expected);
-      assert.equal(assessed.historicalAuthorization.overall, 'VALID');
+      publicationUnresolved(assessed);
+      assert.equal(assessed.historicalAuthorization.overall, 'INDETERMINATE');
       assert.equal(assessed.currentAdmissibility.overall, expected);
       assert.equal(assessed.knowledgeReceipt.state, 'COMMITTED');
     });
