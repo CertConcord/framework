@@ -425,8 +425,8 @@
     },
     {
       "path": "reference/archive.mjs",
-      "bytes": 23564,
-      "sha256": "b4e9908c9abefc58f21fba841a8c63f1ac21d984720faeaa1c3ace0da07afa6c"
+      "bytes": 23640,
+      "sha256": "a9309628a3d3f9b693264db7aa8d630385ac4fe049bed6f793ac53b6462432a5"
     },
     {
       "path": "reference/arkg.mjs",
@@ -13745,8 +13745,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 61786,
-      "sha256": "5cb897fd4376718f62a14e6a3d8b60715e3eae218e1125cb0f96a84d899f9868"
+      "bytes": 61941,
+      "sha256": "2894f1821a1480e268a8ca52d4057b4007a00aefacbcbacc8481632bd96ed107"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",

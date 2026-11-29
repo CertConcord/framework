@@ -168,7 +168,7 @@ Root, RA, issuing CA, CA cosigner, each mirror, status responder, activation aut
 
 ## 20. Standalone MTC
 
-A standalone certificate contains its exact TBS and draft-08 proof. Verification reconstructs the leaf, verifies subtree inclusion, CA cosignature and mirror quorum under the applicable policy. Unknown cosigners do not count. Repeated operators, duplicate public keys, a mirror using the CA key, malformed TLS vectors and unrecognized required extensions cause rejection. A recognized cosigner's signature that fails verification is not counted: when the valid signatures, including the CA cosignature, still satisfy the policy, verification succeeds and reports `invalidCarriedCosigners`; otherwise it fails. `LandmarkStore` applies the same rule to each landmark subtree.
+A standalone certificate contains its exact TBS and draft-08 proof. Verification reconstructs the leaf, verifies subtree inclusion, CA cosignature and mirror quorum under the applicable policy. Unknown cosigners do not count. Recognized cosigners run by the same operator count as one vote toward the mirror quorum and do not veto an otherwise sufficient quorum. The same cosigner ID appearing twice, duplicate public keys, a mirror using the CA key, malformed TLS vectors and unrecognized required extensions cause rejection. A recognized cosigner's signature that fails verification is not counted: when the valid signatures, including the CA cosignature, still satisfy the policy, verification succeeds and reports `invalidCarriedCosigners`; otherwise it fails. `LandmarkStore` applies the same rule to each landmark subtree.
 
 ## 21. Landmark-relative MTC
 

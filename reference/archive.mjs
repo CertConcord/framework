@@ -1,6 +1,7 @@
 import { assertPreservationLifetimesMicros } from './vendor/mtc-document-validation/lifetimes.mjs';
-// Unix seconds to decimal microseconds for an exclusive deadline. A fractional cutoff rounds
-// down, never extending protection; anything else is left for the lifetime rules to reject.
+// Unix seconds to decimal microseconds for an exclusive deadline. A fractional cutoff, such as
+// a revocation time, rounds down to the microsecond, so it never moves later and never extends
+// protection; anything else is left for the lifetime rules to reject.
 const untilMicros = (seconds) =>
   Number.isSafeInteger(seconds)
     ? (BigInt(seconds) * 1000000n).toString()
