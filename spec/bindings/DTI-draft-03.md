@@ -92,7 +92,7 @@ Root governance has independent administrative custody and a defined signing thr
 
 ## 6. Root Trust Manifest
 
-The RTM fixes authority and policy object commitments, validity, serial and update locations. Every referenced object is fetched with size/origin restrictions and verified against its commitment. LIVE high-water marks and HISTORICAL reads follow COMMON TSC. Missing policy objects cannot be replaced by whatever currently occupies their URLs. Root, CA, mirror and emergency transitions retain both old and new authorizations.
+The RTM fixes authority and policy object commitments, validity, serial and update locations. Every referenced object is fetched with size/origin restrictions and verified against its commitment. LIVE high-water marks and HISTORICAL reads follow COMMON section 7 (trust state continuity). Missing policy objects cannot be replaced by whatever currently occupies their URLs. Root, CA, mirror and emergency transitions retain both old and new authorizations.
 
 ## 7. MTC CA model
 
@@ -263,7 +263,7 @@ RFC 4998 ERS and RFC 6283 XMLERS support timestamp and hash renewal. Hash renewa
 
 ## 35. Encryption recovery
 
-KRA escrow is restricted to explicitly recoverable encryption material. Approval signatures, cryptographic shares, provider access and wrapping roots are modeled in an RCG. An account or KRA path must not recover or activate an intentional signing key. Recovery releases bind requester, target key/root, purpose, recipient key, expiry and audit evidence. Data recovery and identity continuity are separate outcomes.
+Key recovery authority (KRA) escrow is restricted to explicitly recoverable encryption material. Approval signatures, cryptographic shares, provider access and wrapping roots are modeled in a recovery capability graph (RCG, COMMON section 10). An account or KRA path must not recover or activate an intentional signing key. Recovery releases bind requester, target key/root, purpose, recipient key, expiry and audit evidence. Data recovery and identity continuity are separate outcomes.
 
 ## 36. Certificate directory
 
