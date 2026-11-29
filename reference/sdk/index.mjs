@@ -19,7 +19,9 @@ import { verifyCMS, parseCertificate, OID } from '../pki.mjs';
 import { inspectIssuerSigned, verifyIssuerSigned } from '../mdoc.mjs';
 import { verifyExternalCMS } from '../external-cms.mjs';
 import { verifyTimestampToken } from '../timestamp.mjs';
-import { requireAuthority, AuthorityError } from '../authority-history.mjs';
+import {
+  requireAuthority, AuthorityError, statusAuthorityQueries, copyRevocationProbe,
+} from '../authority-history.mjs';
 import { snapshotIssuanceScope } from '../enrollment-scope.mjs';
 import {
   VerificationEvaluation,
@@ -34,7 +36,9 @@ export const profiles = Object.freeze(['CMS', 'MDOC']);
 export { createOrganizationHistoryVerifier } from '../organization-history.mjs';
 export { createOrganizationHistorySource } from '../organization-history-source.mjs';
 function protectedAuthorityResolver(resolver) {
-  return typeof resolver === 'function' ? (query) => resolver(snapshotTrust(query)) : resolver;
+  return typeof resolver === 'function'
+    ? (query) => resolver(copyRevocationProbe(query, snapshotTrust(query)))
+    : resolver;
 }
 const plans = Object.freeze({
   CMS: [
@@ -316,15 +320,11 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
       check('status', () => {
         binding();
         // Only authenticated, presently known authority statements may establish
-        // revocation. A pin or self-declared status signer is not admission.
-        if (statement.publishedAt <= knowledgeTime)
-          requireAuthority(evaluation.authority(authorityResolver), {
-            certificate,
-            role: 'STATUS_AUTHORITY',
-            scope,
-            stateTime: statement.publishedAt,
-            knowledgeTime,
-          });
+        // revocation. A pin or self-declared status signer is not admission, and a
+        // self-declared publication time does not bound the signer's compromise.
+        for (const query of statusAuthorityQueries(certificate, scope, statement.publishedAt,
+          knowledgeTime, trust.statusExistenceUpperBound ?? knowledgeTime))
+          requireAuthority(evaluation.authority(authorityResolver), query);
         const result = evaluateStatus(statement, {
           stateTime: receipt.executedAt,
           knowledgeTime,

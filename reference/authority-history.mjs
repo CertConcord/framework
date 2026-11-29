@@ -36,7 +36,7 @@ function rsaPublicMaterial(key) {
 
 // Only key-wide negative evidence uses mathematical equivalence. Keep the
 // original SPKI, KeyID and algorithm restrictions for every positive decision.
-function equivalentPublicKey(left, right) {
+export function equivalentPublicKey(left, right) {
   if (left.asymmetricKeyType === right.asymmetricKeyType && left.equals(right)) return true;
   const isRSA = key => key.asymmetricKeyType === 'rsa' || key.asymmetricKeyType === 'rsa-pss';
   if (!isRSA(left) || !isRSA(right)) return false;
@@ -133,8 +133,10 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
       if (statusCache.has(record)) return statusCache.get(record);
       let status, decision;
       try {
+        // Times stay plain numbers: RFC 3161 accuracy can make them fractional,
+        // and deterministic CBOR carries only integers.
         status = typeof record.status === 'function'
-          ? record.status(copy({ authorityID: record.keyID, role, scope, stateTime, knowledgeTime }))
+          ? record.status({ ...copy({ authorityID: record.keyID, role, scope }), stateTime, knowledgeTime })
           : record.status;
       } catch { decision = result('INDETERMINATE', 'AUTHORITY_STATUS_UNAVAILABLE'); }
       if (!decision && status?.then) decision = result('INDETERMINATE', 'AUTHORITY_STATUS_UNAVAILABLE');
@@ -185,6 +187,36 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
   });
 }
 
+/**
+ * Status-signer queries for an authenticated status statement. publishedAt is
+ * self-declared, so the signer is admitted at that claim and again at the statement's
+ * existence upper bound: knowledgeTime for a refreshable leaf, or an earlier
+ * authenticated proof-of-existence bound the caller selected. A key known to be
+ * compromised by that bound cannot backdate a statement.
+ */
+export function statusAuthorityQueries(certificate, scope, publishedAt, knowledgeTime,
+  existenceUpperBound = knowledgeTime) {
+  requireThat(instant(existenceUpperBound) && existenceUpperBound <= knowledgeTime,
+    'STATUS_EXISTENCE_BOUND');
+  if (!(publishedAt <= knowledgeTime)) return [];
+  const query = { certificate, role: 'STATUS_AUTHORITY', scope, stateTime: publishedAt, knowledgeTime };
+  if (publishedAt === existenceUpperBound) return [query];
+  const probe = { ...query, stateTime: existenceUpperBound };
+  revocationProbes.add(probe);
+  return [query, probe];
+}
+
+// A revocation probe asks only whether the key is known compromised at its stateTime.
+// Ordinary appointment or certificate expiry after the claimed time is not evidence
+// of backdating, so only AUTHORITY_REVOKED from a probe rejects.
+const revocationProbes = new WeakSet();
+export const isRevocationProbe = (query) => revocationProbes.has(query);
+/** Keep the probe role on a defensive copy of a probe query. */
+export function copyRevocationProbe(query, copy) {
+  if (revocationProbes.has(query) && copy && typeof copy === 'object') revocationProbes.add(copy);
+  return copy;
+}
+
 function validateRecordFields(record) {
   fields(record, ['mode', 'knownAt', 'validFrom', 'validUntil', 'roles', 'scopes'],
     ['certificate', 'publicKeyDER', 'algorithmValidUntil']);
@@ -209,12 +241,29 @@ export function requireAuthority(resolver, query) {
     catch { /* Custom constructors/species can prevent rejection observation. */ }
     missing();
   }
-  if (!outcome || typeof outcome !== 'object' || isProxy(outcome)) missing();
+  const probe = revocationProbes.has(query);
+  if (!outcome || typeof outcome !== 'object' || isProxy(outcome)) {
+    if (probe) return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+    missing();
+  }
   const prototype = Object.getPrototypeOf(outcome);
-  if ((prototype !== Object.prototype && prototype !== null) || 'then' in outcome) missing();
+  if ((prototype !== Object.prototype && prototype !== null) || 'then' in outcome) {
+    if (probe) return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+    missing();
+  }
   const decision = Object.getOwnPropertyDescriptor(outcome, 'overall');
   if (!decision || !Object.hasOwn(decision, 'value') ||
-    !['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(decision.value)) missing();
+    !['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(decision.value)) {
+    if (probe) return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+    missing();
+  }
+  if (probe) {
+    const reason = Object.getOwnPropertyDescriptor(outcome, 'reason');
+    if (decision.value === 'INVALID' && reason && Object.hasOwn(reason, 'value') &&
+        reason.value === 'AUTHORITY_REVOKED')
+      throw new AuthorityError(result('INVALID', 'AUTHORITY_REVOKED'));
+    return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+  }
   if (decision.value !== 'VALID') {
     const reason = Object.getOwnPropertyDescriptor(outcome, 'reason');
     throw new AuthorityError(result(decision.value,

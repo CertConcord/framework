@@ -4,6 +4,7 @@ import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
 import { createVerifier } from './sdk/index.mjs';
 import { documentTimestampImprint } from './document-evidence.mjs';
 import { requireAuthorities } from './control-authority.mjs';
+import { isRevocationProbe } from './authority-history.mjs';
 import { requireStatusDecision } from './status-result.mjs';
 import {
   VerificationError,
@@ -134,7 +135,20 @@ export function verifyPreservedDocument({
       trust: {
         ...historicalTrust,
         knowledgeTime: historicalKnowledgeTime,
+        // The preserved original bytes, or a selected earlier status proof, bound the
+        // original status statement's existence.
+        ...(originalProof.overall === 'VALID' && P <= historicalKnowledgeTime
+          ? {
+              statusExistenceUpperBound:
+                statusProof?.overall === 'VALID'
+                  ? Math.min(P, statusProof.proofOfExistenceUpperBound)
+                  : P,
+            }
+          : {}),
         authorityResolver(query) {
+          // A revocation probe at that bound asks the selected authorities directly;
+          // the claimed-time admission below keeps its own proof-time rules.
+          if (isRevocationProbe(query)) return authorityResolver(query);
           if (
             statusContext?.overall === 'VALID' &&
             statusContext.matches(query, historicalKnowledgeTime)

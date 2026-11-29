@@ -71,6 +71,29 @@ test('key compromise survives role changes and subsequent appointments', () => {
   assert.equal(f.resolver([{ ...f.record, status: { ...f.record.status, critical: ['futureConstraint'] } }])(f.query).overall, 'UNSUPPORTED');
 });
 
+test('status callbacks receive fractional proof times and key compromise does not depend on them', () => {
+  const f = fixture(), seen = [];
+  const good = (query) => { seen.push(query); return f.record.status; };
+  const compromised = (query) => { seen.push(query);
+    return { ...f.record.status, status: 'REVOKED', effectiveTime: 1800000005 }; };
+  const resolve = f.resolver([{ ...f.record, status: good },
+    { ...f.record, roles: ['ISSUER'], status: compromised }]);
+  for (const stateTime of [1800000010, 1800000010.5]) {
+    seen.length = 0;
+    const decision = resolve({ ...f.query, stateTime, knowledgeTime: stateTime + 1 });
+    assert.equal(decision.reason, 'AUTHORITY_REVOKED', `stateTime ${stateTime}`);
+    assert.equal(seen.length, 2);
+    assert.ok(seen.every((query) => query.stateTime === stateTime && query.knowledgeTime === stateTime + 1));
+  }
+  seen.length = 0;
+  const callback = f.resolver([{ ...f.record, status: good }]);
+  assert.equal(callback({ ...f.query, stateTime: 1800000010.5, knowledgeTime: 1800000011.25 }).overall, 'VALID');
+  assert.equal(seen.length, 1);
+  // The callback cannot reach the resolver's own configuration through its query.
+  seen[0].scope.profileID = 'CERTCONCORD-ORG-SEAL-v1';
+  assert.equal(callback(f.query).overall, 'VALID');
+});
+
 test('raw key admission has an explicit lifecycle independent of a wrapping certificate', () => {
   const f = fixture(), raw = { ...f.record, mode: 'RAW_KEY', publicKeyDER: c.spki(f.key.publicKey) };
   delete raw.certificate;
