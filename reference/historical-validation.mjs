@@ -254,6 +254,8 @@ export function verifyPreservedDocument({
     historicalAuthorization,
     currentAdmissibility,
     ...(selectedStatusProof ? [statusProof] : []),
+    // An established original status-authority failure is part of the decision itself.
+    ...(selectedStatusProof ? statusAdmission.map((row) => row.authority) : []),
   ];
   const overall =
     ['INVALID', 'UNSUPPORTED', 'INDETERMINATE'].find((value) =>

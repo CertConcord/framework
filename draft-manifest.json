@@ -240,8 +240,8 @@
     },
     {
       "path": "docs/organization-delegation.md",
-      "bytes": 26980,
-      "sha256": "ad0ae5580a5c9a97d1be8f633bdd43bc9a601ade2cc084f912bb9cbec80d8d3e"
+      "bytes": 27169,
+      "sha256": "e8e0a4198e6877ee0f00cd61763c540cf80ebd8e2d3beff38206d98a03a2db03"
     },
     {
       "path": "docs/organization-history-source.md",
@@ -460,13 +460,13 @@
     },
     {
       "path": "reference/authority-history.mjs",
-      "bytes": 15047,
-      "sha256": "d0d8d1a07ca56f386e8a787c58aede135ea28bfa123d84ec31b91de4490e2a30"
+      "bytes": 15282,
+      "sha256": "4700ed18c7e6300a1c51bb829cb566e780855419ca122916c13a1bd2b0656ef7"
     },
     {
       "path": "reference/authority-history.test.mjs",
-      "bytes": 13295,
-      "sha256": "e7f6b233397169887bb8b869e8de6e74f7426267a90a052b77f4077eca439d58"
+      "bytes": 13645,
+      "sha256": "eef8d89c1449799a551ad71849b5e6dd5660ec2df334e372848f9118a57de5c0"
     },
     {
       "path": "reference/authority-rsa-equivalence.test.mjs",
@@ -1130,8 +1130,8 @@
     },
     {
       "path": "reference/historical-validation.mjs",
-      "bytes": 10051,
-      "sha256": "2d80a0307d7cc8eaf402e771840866a1088950bcecf0ad9dea82bbe7d948815b"
+      "bytes": 10220,
+      "sha256": "95acfac76b0a9729d6e19ca7b64bd6f8245c2cb78a2568d9564b45d1bb9fb119"
     },
     {
       "path": "reference/http.mjs",
@@ -1450,13 +1450,13 @@
     },
     {
       "path": "reference/organization-delegation-evidence.mjs",
-      "bytes": 81681,
-      "sha256": "51348c8655ca72725779dd876245ce8a37339e7baa8967d1fd0bd6a3e1641c52"
+      "bytes": 82130,
+      "sha256": "11fa3dc1ca1ee4b400f1daab5600b762bd92df23ff58ccc7d0b02d11330b5ad2"
     },
     {
       "path": "reference/organization-delegation-evidence.test.mjs",
-      "bytes": 28563,
-      "sha256": "e36008dcacf0ed4a94c2700aefd4c8eda008501cfce1a800e7d75e669e8ffe5a"
+      "bytes": 29461,
+      "sha256": "6030102543881adb0d9a5aaada336d59b64873ed2f916146af7f2ab9888a3330"
     },
     {
       "path": "reference/organization-delegation-fixtures.mjs",
@@ -1515,8 +1515,8 @@
     },
     {
       "path": "reference/organization-history-knowledge.test.mjs",
-      "bytes": 58528,
-      "sha256": "5333c466ee5980b84dd7fdeeded638eeab39141ac69c3f1a1736b7adf00592b1"
+      "bytes": 58631,
+      "sha256": "be886c6b9714363b8c336a484f9ebe9d6ccc3b4cd575c2d621409605695161d5"
     },
     {
       "path": "reference/organization-history-source.mjs",
@@ -1525,8 +1525,8 @@
     },
     {
       "path": "reference/organization-history-source.test.mjs",
-      "bytes": 18998,
-      "sha256": "c40cf8422647cce4281a0c7e0106e9212b366780b60f6cc8ea283870ccbf96c4"
+      "bytes": 19023,
+      "sha256": "fdf2361f7f8c5188ece277e1fc41965b0340315d7ec120bfb7256fffef1bd13a"
     },
     {
       "path": "reference/organization-history-vector-semantics.mjs",
@@ -1540,8 +1540,8 @@
     },
     {
       "path": "reference/organization-history.mjs",
-      "bytes": 38531,
-      "sha256": "2e47fea1ea595b6af2b7d023651ad9c926c18a881422d2837ad1b8d1cb828203"
+      "bytes": 38797,
+      "sha256": "6599da10074cd09d4c654c974c2f8a5730357dc510c5a7a44e3bc67c08049fb2"
     },
     {
       "path": "reference/organization-vector-corpus.mjs",
@@ -1950,13 +1950,13 @@
     },
     {
       "path": "reference/retained-authorities.mjs",
-      "bytes": 22908,
-      "sha256": "5d5bc27631f29089507c1699474bf2c76b8c0c70fed7703e7a754b9b25665e82"
+      "bytes": 23551,
+      "sha256": "7237e4b0e339b675624e7673e235e8592651a243cce807cf58d9bfa76a78d441"
     },
     {
       "path": "reference/retained-authorities.test.mjs",
-      "bytes": 58045,
-      "sha256": "8e50230eb4121656b2db0d2e7114ba7a279e3836e147525548f968779adf7220"
+      "bytes": 59304,
+      "sha256": "d279bddf3483547d5c38e89b750e56e9e4a4a3a36505272b3ade67123b58eba8"
     },
     {
       "path": "reference/retained-authority-key-incidents.test.mjs",
@@ -2015,8 +2015,8 @@
     },
     {
       "path": "reference/sdk-conformance.test.mjs",
-      "bytes": 46594,
-      "sha256": "9fe347b0e32add0138b39548538318b68421d3a6a4173b9208e62c6a95159206"
+      "bytes": 47220,
+      "sha256": "aa2e3a398246ee78717286f5dc7c783eeba77681be45b68b3adbe1d440f6c5ec"
     },
     {
       "path": "reference/sdk-results.test.mjs",
@@ -2050,8 +2050,8 @@
     },
     {
       "path": "reference/sdk/index.mjs",
-      "bytes": 20464,
-      "sha256": "56b463f3b39a3dbb84d55913685ac46267e9de832aeebd47dc0e732b210895b5"
+      "bytes": 20636,
+      "sha256": "116ae283bcd5dcdb3fe2e9b8cb35d3fd73c832e3b9d0967b3a27b998706f9da7"
     },
     {
       "path": "reference/sdk/organization-consumer.mjs",
@@ -13465,8 +13465,8 @@
     },
     {
       "path": "reference/vectors/retained-authority-key-incidents.json",
-      "bytes": 899740,
-      "sha256": "6249a5f2dafd3fbe676e36c66353b3d134dac916525fe588cf661a4cf23d231e"
+      "bytes": 899754,
+      "sha256": "97c86b651ea49554ada560d4d03022a9e5e1347beeb4fd2662f4f2539a9507ed"
     },
     {
       "path": "reference/vectors/retained-query-snapshot.json",
@@ -13935,8 +13935,8 @@
     },
     {
       "path": "spec/trust-core.md",
-      "bytes": 10906,
-      "sha256": "1ea14098edddb3ab3ac72ea0e2b5a1d41b104423fe53ff94940c1c3b7dc45375"
+      "bytes": 11666,
+      "sha256": "8c042ed4a7c10dfd327182f61e09d0a6d830d9a32a84a6101a98ea8a9bf39828"
     },
     {
       "path": "tools/check.mjs",

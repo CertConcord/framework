@@ -126,6 +126,10 @@ test('missing, conflicting, unavailable and unsupported authority decisions prev
   const f = fixture();
   assert.equal(f.resolver([])(f.query).overall, 'INDETERMINATE');
   assert.equal(f.resolver([f.record, f.record])(f.query).reason, 'AUTHORITY_CONFLICT');
+  // An unsupported status among active appointments is not hidden by the conflict.
+  const unsupported = { ...f.record, status: { ...f.record.status, critical: ['urn:example:unknown'] } };
+  assert.equal(f.resolver([unsupported])(f.query).overall, 'UNSUPPORTED');
+  assert.equal(f.resolver([f.record, unsupported])(f.query).overall, 'UNSUPPORTED');
   assert.equal(f.resolver([{ ...f.record, status: () => { throw Error('offline'); } }])(f.query).overall, 'INDETERMINATE');
   assert.equal(f.resolver([{ ...f.record, status: { overall: 'VALID' } }])(f.query).overall, 'INVALID');
   assert.equal(f.resolver()( { ...f.query, role: 'UNKNOWN' }).overall, 'UNSUPPORTED');

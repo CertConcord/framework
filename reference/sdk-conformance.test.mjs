@@ -135,7 +135,8 @@ for (const format of ['CMS', 'MDOC']) {
     });
     assert.equal(unsupported.overall, 'UNSUPPORTED');
     assert.equal(unsupported.profile, 'urn:example:unknown-plan');
-    assert.deepEqual(unsupported.dimensions, {});
+    // Available commitments are still checked; none of them is an established failure here.
+    assert.equal(Object.values(unsupported.dimensions).some((d) => d.overall === 'INVALID'), false);
     const malformed = createVerifier({ format, trust: f.trust }).verify(Buffer.from('not CBOR'));
     assert.equal(malformed.overall, 'INVALID');
     assert.equal(malformed.profile, null);
@@ -180,6 +181,15 @@ for (const format of ['CMS', 'MDOC']) {
       assert.equal(result.reason, 'CMS_SIGNATURE');
       assert.equal(result.dimensions.integrity.overall, 'INVALID');
     }
+  });
+
+  test(`${format} an unsupported plan cannot hide an established invalid permit signature`, async () => {
+    const f = await fixture(format, true);
+    const bad = corrupt(f.bundle, 'OperationPermit');
+    const result = verdict(format, f, { ...bad, plan: { ...bad.plan, profile: 'urn:example:unknown-plan' } });
+    assert.equal(result.overall, 'INVALID');
+    assert.equal(result.reason, 'CMS_SIGNATURE');
+    assert.equal(result.dimensions.integrity.overall, 'INVALID');
   });
 
   test(`${format} stale status does not erase completed document integrity`, async () => {
