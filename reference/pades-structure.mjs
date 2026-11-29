@@ -62,7 +62,14 @@ class StrictObjectParser extends PDFObjectParser {
     this.integerObjects = integerObjects;
     this.budget = budget;
     this.depth = 0;
+    // Comments skipped between tokens; literal strings and stream data are not scanned.
+    this.comments = 0;
     this.bytes.moveTo(offset);
+  }
+  skipComment() {
+    const skipped = super.skipComment();
+    if (skipped) this.comments++;
+    return skipped;
   }
   parseObject() {
     check(++this.budget.nodes <= 200000 && ++this.depth <= 64, 'PADES_OBJECT_LIMIT', 'UNSUPPORTED');
@@ -462,6 +469,7 @@ function parseDocument(input) {
             end: end + 6,
             id: entry.id,
             generation: entry.generation,
+            comments: p.comments > 0,
           };
           definitions.set(entry.offset, def);
         }
@@ -469,7 +477,11 @@ function parseDocument(input) {
           def.id === entry.id && def.generation === entry.generation && def.end <= rev.xrefOffset,
           'PADES_OBJECT_OVERLAP',
         );
-        if (entry.offset >= start) objects.push(def);
+        if (entry.offset >= start) {
+          objects.push(def);
+          // Writers emit no comments inside object bodies either.
+          if (def.comments) rev.lexicalExtra = true;
+        }
         entry.def = def;
       }
       active.set(entry.id, entry);

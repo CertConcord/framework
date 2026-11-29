@@ -343,6 +343,10 @@ for (const [name, options, reason] of [
   ['a comment inside an object header', { restate: true, header: (n) => `${n} %x\n0 %y\nobj` },
     'PADES_APPEND_LEXICAL_FORM'],
   ['a real-number /Prev token', { prev: '.0', realPrev: true }, 'PADES_PREV'],
+  ['a comment line after an object body', { restate: true,
+    body: (text) => `${text}\n% 99 0 obj << /Type /Page >> endobj` }, 'PADES_APPEND_LEXICAL_FORM'],
+  ['a comment inside an object dictionary', { restate: true,
+    body: (text) => text.replace('<<', '<< % 98 0 obj << >> endobj\n') }, 'PADES_APPEND_LEXICAL_FORM'],
 ])
   test(`an append after a signature with ${name} is rejected`, selected, async () => {
     const s = fixtureState(b);
@@ -350,7 +354,14 @@ for (const [name, options, reason] of [
     const control = appendedRevision(b, { entries: restated });
     const controlDecision = await decision(api, f, control);
     assert.equal(controlDecision.overall, 'VALID', JSON.stringify(controlDecision));
-    const variant = appendedRevision(b, { ...options, entries: restated,
+    const edited = options.body
+      ? restated.map((e) => {
+        const body = options.body(e.body);
+        assert.notEqual(body, e.body);
+        return { ...e, body };
+      })
+      : restated;
+    const variant = appendedRevision(b, { ...options, entries: edited,
       ...(options.realPrev ? { prev: `${s.xref}.0` } : {}) });
     const result = await decision(api, f, variant);
     assert.equal(result.overall, 'INVALID', JSON.stringify(result));
