@@ -492,6 +492,8 @@ export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
   let cek;
   try {
     cek = unwrapAES(k, encryptedKey.value);
+    // The selected content algorithm is aes256-GCM; a 16-byte CEK would select AES-128.
+    requireThat(cek.length === 32, 'CEK_LENGTH');
     const e = a[2].children;
     requireThat(
       e.length === 3 &&
