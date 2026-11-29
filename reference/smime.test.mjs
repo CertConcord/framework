@@ -1,4 +1,11 @@
-import test, { before, after } from 'node:test';
+import nodeTest, { before, after } from 'node:test';
+
+// smime-cms.mjs refuses win32 (SMIME_PRIVATE_FILE_ISOLATION_UNSUPPORTED); its backend tests run on POSIX.
+const platformSkip = process.platform === 'win32' && 'SMIME_PRIVATE_FILE_ISOLATION_UNSUPPORTED on win32';
+const test = (name, options, fn) =>
+  typeof options === 'function'
+    ? nodeTest(name, { skip: platformSkip }, options)
+    : nodeTest(name, { ...options, skip: options?.skip || platformSkip }, fn);
 import assert from 'node:assert/strict';
 import { SmimeApplication } from './smime.mjs';
 import { createSmimeBackend } from './smime-backend.mjs';

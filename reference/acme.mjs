@@ -593,8 +593,12 @@ export class ACMEService {
       const csr = unb64u(p.csr),
         parsed = verifyCSR(csr),
         extensions = parsed.attributes.get('1.2.840.113549.1.9.14'),
+        extensionIDs = (extensions?.children ?? []).map((e) => oidText(e.children[0])),
         san = extensions?.children.find((e) => oidText(e.children[0]) === '2.5.29.17'),
         names = san ? parseDER(san.children.at(-1).value).children : [];
+      // RFC 5280 section 4.2: one instance per extension. A second subjectAltName would
+      // otherwise bypass the identifier comparison below.
+      requireThat(new Set(extensionIDs).size === extensionIDs.length, 'ACME_CSR_IDENTIFIERS');
       requireThat(!this.#accountForKey(parsed.publicKey), 'urn:ietf:params:acme:error:badCSR');
       const deviceProofs = authorizations.filter((a) => a.attestation).map((a) => a.attestation);
       if (deviceProofs.length)

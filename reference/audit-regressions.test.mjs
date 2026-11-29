@@ -394,6 +394,8 @@ async function documentFixture(t, { expiredPermitAuthority = false } = {}) {
     certificate = await issuer.issue({ csr, rar }),
     cert = p.parseCertificate(certificate),
     document = Buffer.from('Synthetic document authority lifecycle regression'),
+    // One clock read: SIM and activation windows must not straddle a second boundary.
+    issuedAt = c.now(),
     sim = {
       schemaVersion: 1,
       trustDomainID,
@@ -418,8 +420,8 @@ async function documentFixture(t, { expiredPermitAuthority = false } = {}) {
       purpose: 'DOCUMENT_SIGN',
       origin: 'https://document.example',
       policyHash,
-      issuedAt: c.now(),
-      expiresAt: c.now() + 120,
+      issuedAt,
+      expiresAt: issuedAt + 120,
       nonce: c.random(),
       displayText: 'Approve synthetic document',
     },
@@ -450,6 +452,7 @@ async function documentFixture(t, { expiredPermitAuthority = false } = {}) {
       origin: sim.origin,
       rpID: policy.rpID,
       audience: policy.audience,
+      issuedAt,
       serverNonce: c.unb64u(journal.issueNonce('activation')),
     }),
     proof = exampleAssertion({

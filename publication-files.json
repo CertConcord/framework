@@ -73,6 +73,7 @@
   "reference/acme-revocation-reason.test.mjs",
   "reference/acme.mjs",
   "reference/acme.test.mjs",
+  "reference/adapter-boundary-regressions.test.mjs",
   "reference/adapter-lock.json",
   "reference/adapters-network.test.mjs",
   "reference/ades-cms.mjs",

@@ -272,7 +272,7 @@ export function issueSDJWT(
       disclose.every(
         (k) =>
           Object.hasOwn(claims, k) &&
-          !['_sd', '_sd_alg', 'cnf', 'iss', 'iat', 'exp', 'vct', 'aka_vcts', 'status'].includes(k),
+          !nonDisclosableClaims.includes(k),
       ),
     'SD_DISCLOSURE_NAMES',
   );
@@ -313,6 +313,11 @@ export function issueSDJWT(
     disclosures,
   };
 }
+// SD-JWT VC registered claims that must not be selectively disclosed. A disclosed copy
+// would also escape the signed-claim checks (nbf, exp, status) made before resolution.
+const nonDisclosableClaims = Object.freeze(['_sd', '_sd_alg', 'cnf', 'iss', 'nbf', 'iat', 'exp', 'vct',
+  'vct#integrity', 'aka_vcts', 'status']);
+
 export function verifySDJWT(
   credential,
   issuerKey,
@@ -382,6 +387,7 @@ export function verifySDJWT(
               !Object.hasOwn(out, d[1]),
             'SD_OVERWRITE',
           );
+          if (depth === 0) disclosedTopLevel.push(d[1]);
           out[d[1]] = resolve(d[2], depth + 1);
         }
       }
@@ -398,11 +404,14 @@ export function verifySDJWT(
     }
     return d;
   }
+  const disclosedTopLevel = [];
   const claims = resolve(r.claims);
   requireThat(
     !Object.hasOwn(claims, 'aka_vcts') || Object.hasOwn(r.claims, 'aka_vcts'),
     'SD_FORMAT',
   );
+  // Registered SD-JWT VC claims must not arrive through a top-level disclosure.
+  requireThat(!disclosedTopLevel.some((name) => nonDisclosableClaims.includes(name)), 'SD_DISCLOSURE_NAMES');
   requireThat(used.size === pending.size, 'SD_UNREFERENCED_DISCLOSURE');
   if (requireKeyBinding || kb) {
     requireThat(kb && audience && nonce, 'KEY_BINDING_REQUIRED');
