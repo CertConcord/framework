@@ -9,6 +9,7 @@ import { createAuthorityResolver } from './authority-history.mjs';
 import { createRetainedAuthorityResolver } from './retained-authorities.mjs';
 import { createEvidencePackage, evidenceLeaf } from './evidence-plan.mjs';
 import { readControl } from './state.mjs';
+import { explicitPublicationAuthorityResolver } from './verify-vectors.mjs';
 
 // A refreshable status leaf's publishedAt is self-declared. A status key that the relying
 // party already knows to be compromised must not be able to backdate a GOOD statement
@@ -95,7 +96,14 @@ test('retained authority incidents propagate across rsaEncryption and RSASSA-PSS
     });
     return history;
   };
-  const verifyPublication = ({ proof }) => ({ overall: 'VALID', poeUpperBound: Number(proof.toString()) });
+  const tsa = c.generate('ml-dsa-87');
+  const tsaCertificate = p.issueCertificate({ publicKey: tsa.publicKey, serial: 9,
+    issuer: p.name('Synthetic root'), subject: p.name('Synthetic publication TSA'),
+    profileID: 'CERTCONCORD-TSA-v1', notBefore: 0, notAfter: 9000 }, root.privateKey);
+  const publicationAuthorityResolver = explicitPublicationAuthorityResolver({
+    certificate: tsaCertificate, trustDomainID, validFrom: 0, validUntil: 9000 });
+  const verifyPublication = ({ proof }) => ({ overall: 'VALID', certificate: tsaCertificate,
+    poeUpperBound: Number(proof.toString()) });
   const revoked = { status: 'REVOKED', effectiveTime: 2000, compromiseStart: 1010 };
   const query = { publicKeyDER: selected, role: 'PERMIT_AUTHORITY', scope, stateTime: 1500, knowledgeTime: 2500 };
   const histories = [
@@ -106,7 +114,7 @@ test('retained authority incidents propagate across rsaEncryption and RSASSA-PSS
   ];
   for (const history of histories) {
     const resolve = createRetainedAuthorityResolver({ trustDomainID, governance, history, algorithmDeadlines,
-      verifyPublication, validationTime: 3000 });
+      verifyPublication, publicationAuthorityResolver, validationTime: 3000 });
     assert.equal(resolve(query).reason, 'AUTHORITY_REVOKED');
     // An incident after the operation does not reach back.
     assert.notEqual(resolve({ ...query, stateTime: 1005 }).reason, 'AUTHORITY_REVOKED');

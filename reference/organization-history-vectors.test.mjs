@@ -9,9 +9,12 @@ import { setImmediate as immediate } from 'node:timers/promises';
 import { createOrganizationHistorySource, createOrganizationHistoryVerifier } from './sdk/index.mjs';
 import { connectOrganizationHistorySource } from './organization-history-source.mjs';
 import { VerificationError } from './verification-result.mjs';
+import { dcbor } from './core.mjs';
+import { createIndependentOrganizationHistoryFixture } from './fixtures-history-independent.mjs';
 import {
   defaultOrganizationHistoryVectorDirectory,
   loadOrganizationHistoryVectorCorpus,
+  organizationVectorExpectation,
   runOrganizationHistoryVectors,
 } from './verify-organization-vectors.mjs';
 import { vectorHash, canonicalVectorJSON } from './organization-vector-corpus.mjs';
@@ -28,15 +31,25 @@ for (const [slot, reason] of [
   ['authorityResolver', 'ORG_AUTHORITY_UNAVAILABLE'],
   ['resolveTimestamp', 'ORG_TIMESTAMP_TRUST_UNAVAILABLE'],
 ]) {
-  test(`saved history ${slot} Promise results retain typed uncertainty and recover`, async (t) => {
-    const corpus = loadOrganizationHistoryVectorCorpus();
-    const entry = corpus.manifest.cases.find((value) => value.id === 'expired-issuer-scoped-successor');
-    const fixture = corpus.input(entry);
-    const input = { originalBytes: fixture.originalBytes, evidenceRecord: fixture.evidenceRecord };
+  test(`history source ${slot} Promise results retain typed uncertainty and recover`, async (t) => {
+    // D4c: the saved corpus appoints no publication TSA, so its history never reaches these
+    // callbacks. The independent fixture supplies that appointment as verifier configuration.
+    const f = await createIndependentOrganizationHistoryFixture();
+    t.after(() => f.close());
+    const knowledge = {
+      ...f.knowledge,
+      authorityHistory: f.history.map((entry) => ({
+        manifest: dcbor(entry.manifest),
+        signatures: entry.signatures,
+        publicationProof: entry.publicationProof,
+      })),
+    };
+    const input = { originalBytes: f.input.originalBytes, evidenceRecord: f.input.evidenceRecord };
     const original = { originalBytes: Buffer.from(input.originalBytes), evidenceRecord: Buffer.from(input.evidenceRecord) };
     const source = createOrganizationHistorySource({
-      configuration: fixture.configuration,
-      readKnowledge: () => fixture.knowledge,
+      configuration: f.publicSourceConfiguration,
+      readKnowledge: () => knowledge,
+      publicationAuthorityResolver: f.publicationAuthorityResolver,
     });
     t.after(() => source.close());
     let options;
@@ -68,8 +81,8 @@ for (const [slot, reason] of [
       : { ...options, [slot]: selected };
     const verifier = createOrganizationHistoryVerifier(configured);
     const baseline = verifier.verify(input);
-    assert.equal(baseline.overall, 'VALID');
-    assert.deepEqual(baseline, corpus.expected(entry));
+    assert.equal(baseline.overall, 'VALID', JSON.stringify(baseline));
+    assert.deepEqual(baseline, createOrganizationHistoryVerifier(f.options).verify(f.input));
     mode = 'fulfilled';
     const unavailable = verifier.verify(input);
     assert.equal(unavailable.overall, 'INDETERMINATE');
@@ -121,7 +134,36 @@ function copiedCorpus(t, ids) {
   return { directory, corpus, manifest, save };
 }
 
-test('saved organization history cases satisfy independently frozen semantics and complete results', async (t) => {
+// D4c: the saved configuration appoints no publication TSA outside its history. Cases that
+// fail before the retained history keep their frozen result or decision; every other case is
+// INDETERMINATE HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED.
+const frozenOrganizationCases = [
+  'missing-original-certificate',
+  'early-raw-key-cutoff',
+  'wrong-original-binding',
+];
+const keptOrganizationDecisions = [
+  ...[
+    'document',
+    'registration-authorization',
+    'sim',
+    'signature-policy',
+    'operation-permit',
+    'execution-receipt',
+    'certificate-status',
+    'cms',
+    'execution-binding-evidence',
+    'organization-authorization',
+    'organization-delegation-path',
+    'organization-approval-set',
+    'organization-delegation-status',
+  ].map((name) => 'missing-original-' + name),
+  'corrupt-approval',
+  'corrupt-approval-missing-sim',
+  'late-renewal',
+];
+
+test('saved organization history cases keep frozen semantics or become publication-unresolved', async (t) => {
   const corpus = loadOrganizationHistoryVectorCorpus();
   assert.equal(corpus.manifest.cases.length, organizationHistorySemantics.length);
   const results = runOrganizationHistoryVectors();
@@ -132,8 +174,21 @@ test('saved organization history cases satisfy independently frozen semantics an
       result = results[index];
     await t.test(input.id, () => {
       assert.equal(result.id, input.id);
-      assertOrganizationHistoryOutcome(input, result.actual);
-      assert.deepEqual(result.actual, corpus.expected(corpus.manifest.cases[index]));
+      const expected = corpus.expected(corpus.manifest.cases[index]);
+      const kind = organizationVectorExpectation(result.actual, expected);
+      if (frozenOrganizationCases.includes(input.id)) {
+        assert.equal(kind, 'FROZEN');
+        assertOrganizationHistoryOutcome(input, result.actual);
+        return;
+      }
+      assert.equal(kind, 'PUBLICATION_AUTHORITY_UNRESOLVED');
+      assert.equal(result.actual.proofOfExistenceUpperBound, null);
+      assert.deepEqual(
+        [result.actual.overall, result.actual.reason],
+        keptOrganizationDecisions.includes(input.id)
+          ? [expected.overall, expected.reason]
+          : ['INDETERMINATE', 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED'],
+      );
     });
   }
 });
@@ -271,8 +326,9 @@ console.log(JSON.stringify(actual));
 });
 
 test('saved organization CLI separates result mismatch from malformed corpus data', async (t) => {
-  await t.test('changed expected does not change actual VALID', (t) => {
-    const f = copiedCorpus(t, ['expired-issuer-scoped-successor']);
+  await t.test('changed expected does not change the actual frozen result', (t) => {
+    // A case that fails before the retained history keeps its complete frozen result.
+    const f = copiedCorpus(t, ['wrong-original-binding']);
     const expected = JSON.parse(fs.readFileSync(join(f.corpus, f.manifest.cases[0].expected)));
     expected.currentAdmissibility.knowledgeTime--;
     const bytes = canonicalVectorJSON(expected),
@@ -297,7 +353,8 @@ test('saved organization CLI separates result mismatch from malformed corpus dat
     assert.equal(child.status, 1);
     const error = JSON.parse(child.stderr);
     assert.equal(error.error, 'ORG_VECTOR_EXPECTATION_MISMATCH');
-    assert.equal(error.actual.overall, 'VALID');
+    assert.equal(error.actual.overall, 'INVALID');
+    assert.equal(error.actual.reason, 'CMS_CONTENT_DIGEST');
     assert.equal(
       error.actual.currentAdmissibility.knowledgeTime,
       error.expected.currentAdmissibility.knowledgeTime + 1,

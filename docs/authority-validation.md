@@ -96,6 +96,10 @@ and trust domain. Existing exact-KeyID negative decisions retain their precedenc
 The [fixed generic-policy vectors](../reference/vectors/direct-authority-key-incidents.json)
 use explicit synthetic P-256 selections; they do not change the governed
 pure ML-DSA-87 profile or authorize an alternative encoding by themselves.
+Their selected-policy RTM publications carry no external TIMESTAMP_AUTHORITY
+appointment for the publishing TSA, so retained authentication of those entries
+is `INDETERMINATE/HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; the direct resolver
+cases do not depend on them.
 
 For explicitly selected RSA identities, this negative comparison also recognizes
 the same positive modulus and public exponent in `rsaEncryption` and

@@ -44,8 +44,12 @@ function fixture(t) {
   };
   const configuration = { trustDomainID, governance: policy(root), algorithmDeadlines: { 'ml-dsa-87': start + 1500 },
     validationTime: start + 1000,
-    verifyPublication: ({ imprint, proof, at }) => ({ overall: 'VALID', ...verifyTimestampToken(proof,
-      { certificate: tsaCertificate, issuerKey: root.publicKey, policy: tsa.policy, imprint, at, maxFutureSkew: 0 }) }) };
+    verifyPublication: ({ imprint, proof, at }) => ({ overall: 'VALID', certificate: tsaCertificate, ...verifyTimestampToken(proof,
+      { certificate: tsaCertificate, issuerKey: root.publicKey, policy: tsa.policy, imprint, at, maxFutureSkew: 0 }) }),
+    // External verifier configuration: the publication TSA's own appointment and status.
+    publicationAuthorityResolver: createAuthorityResolver({ trustDomainID, authorities: [{ ...record,
+      certificate: tsaCertificate, roles: ['TIMESTAMP_AUTHORITY'],
+      status: { ...record.status, authorityID: c.keyID(tsaKey.publicKey), nextUpdate: start + 1000 } }] }) };
   const query = { certificate, role: 'PERMIT_AUTHORITY', scope: { trustDomainID }, stateTime: start + 10, knowledgeTime: start + 20 };
   return { start, root, successor, key, record, certificate, trustDomainID, policy, snapshot, configuration, query,
     tsa, setTime: (value) => { clock = value; },
@@ -220,12 +224,44 @@ test('retained publication normalizes thrown getters proxies and nonstring reaso
 
 test('retained publication data decisions still require signed manifest authorization', (t) => {
   const f = fixture(t), entry = f.snapshot();
-  const verifyPublication = () => ({ overall: 'VALID', poeUpperBound: f.start });
+  const verifyPublication = () => ({ overall: 'VALID', certificate: f.tsaTrust.certificate, poeUpperBound: f.start });
   entry.signatures[0].signature[0] ^= 1;
   assert.equal(f.resolver([entry], { verifyPublication })(f.query).reason, 'HISTORY_ROOT_AUTHORIZATION');
   assert.throws(() => authenticateRetainedAuthorityEntry({ ...f.configuration, entry,
     knowledgeTime: f.query.knowledgeTime, verifyPublication, strictRecords: true }),
   { code: 'HISTORY_ROOT_AUTHORIZATION' });
+});
+
+test('the publication TSA needs an external authority decision, not a pin', (t) => {
+  const f = fixture(t), entry = f.snapshot();
+  const unresolved = { overall: 'INDETERMINATE', reason: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' };
+  assert.equal(f.resolver([entry])(f.query).overall, 'VALID');
+  // A verified token from a pinned certificate, with no resolver or no decision for it.
+  assert.deepEqual(f.resolver([entry], { publicationAuthorityResolver: undefined })(f.query), unresolved);
+  assert.deepEqual(f.resolver([entry], { publicationAuthorityResolver: () => undefined })(f.query), unresolved);
+  assert.deepEqual(f.resolver([entry], { verifyPublication: (input) => {
+    const { certificate: omitted, ...rest } = f.configuration.verifyPublication(input);
+    return rest;
+  } })(f.query), unresolved);
+  // An established revocation from that resolver rejects the history.
+  assert.deepEqual(f.resolver([entry], { publicationAuthorityResolver: () => ({ overall: 'INVALID',
+    reason: 'AUTHORITY_REVOKED' }) })(f.query), { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
+  // The TSA's own status follows the existence bound: admitted at the token's upper bound,
+  // and a compromise known at K before that bound rejects even a GOOD claimed-time decision.
+  const probed = [];
+  const compromisedLater = (query) => {
+    probed.push(query.stateTime);
+    return query.stateTime > f.start ? { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }
+      : f.configuration.publicationAuthorityResolver(query);
+  };
+  assert.deepEqual(f.resolver([entry], { publicationAuthorityResolver: compromisedLater })(f.query),
+    { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
+  assert.deepEqual(probed, [f.start, f.query.knowledgeTime]);
+  // The published history cannot appoint its own publication TSA.
+  const selfAppointed = f.snapshot({ records: [f.record, { ...f.record, certificate: f.tsaTrust.certificate,
+    roles: ['TIMESTAMP_AUTHORITY'], status: { ...f.record.status,
+      authorityID: c.keyID(p.parseCertificate(f.tsaTrust.certificate).publicKey) } }] });
+  assert.deepEqual(f.resolver([selfAppointed], { publicationAuthorityResolver: undefined })(f.query), unresolved);
 });
 
 test('retained RTM and RFC3161 evidence support offline role history and late compromise', (t) => {

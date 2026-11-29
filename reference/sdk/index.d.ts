@@ -298,6 +298,12 @@ export function createOrganizationHistorySource(options: {
   readKnowledge: () => OrganizationHistorySourceKnowledge;
   /** Dedicated immutable-configuration SQLite store; ':memory:' is not durable. */
   databasePath?: string;
+  /**
+   * Relying-party TIMESTAMP_AUTHORITY resolver for the TSA that publishes the retained RTM
+   * history, configured outside that history. Without a decision the history is
+   * INDETERMINATE HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED.
+   */
+  publicationAuthorityResolver?: (query: AuthorityQuery) => AuthorityDecision;
 }): OrganizationHistorySource;
 export function createOrganizationHistoryVerifier(options: {
   source: OrganizationHistorySource;

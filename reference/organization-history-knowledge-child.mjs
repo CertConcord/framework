@@ -6,6 +6,7 @@ import {
   createOrganizationHistorySource,
   createOrganizationHistoryVerifier,
 } from './sdk/index.mjs';
+import { explicitPublicationAuthorityResolver } from './verify-vectors.mjs';
 
 const [dataPath, databasePath, output, seam = 'none'] = process.argv.slice(2);
 const data = decodeCBOR(readFileSync(dataPath));
@@ -13,6 +14,10 @@ const source = createOrganizationHistorySource({
   configuration: data.configuration,
   readKnowledge: () => data.knowledge,
   databasePath,
+  // The parent sends the explicit publication TSA appointment as data.
+  ...(data.publicationAuthority
+    ? { publicationAuthorityResolver: explicitPublicationAuthorityResolver(data.publicationAuthority) }
+    : {}),
 });
 const pause = () => {
   writeFileSync(output + '.ready', JSON.stringify({ pid: process.pid, seam }));
