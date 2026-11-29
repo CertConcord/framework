@@ -57,6 +57,8 @@ import { decode as decodeISO, get as isoGet } from './cose.mjs';
 export const VC_TYPE = 'https://github.com/CertConcord/framework/credentials/trust-qualification/v1';
 export const CONFIG_ID = 'certconcord_trust_qualification';
 const PRE_AUTH = 'urn:ietf:params:oauth:grant-type:pre-authorized_code';
+export const TX_CODE_MAX_ATTEMPTS = 5;
+const commitBeforeThrow = new WeakSet();
 export function verifyX5C(header, roots, { at = now(), expectedLeaf } = {}) {
   requireThat(
     Array.isArray(header.x5c) && header.x5c.length > 0 && header.x5c.length <= 8,
@@ -285,7 +287,21 @@ export class CredentialIssuer {
     this.status = new StatusList({ journal, uri: statusURI, privateKey, certificate });
     for (const name of ['par', 'authorize', 'token', 'credential', 'deferred', 'notification']) {
       const method = this[name].bind(this);
-      this[name] = (...args) => journal.transaction(() => method(...args));
+      this[name] = (...args) => {
+        let committed;
+        const value = journal.transaction(() => {
+          try {
+            return method(...args);
+          } catch (error) {
+            // A rejection that must still record state (an attempt counter) commits first.
+            if (!commitBeforeThrow.has(error)) throw error;
+            committed = error;
+            return undefined;
+          }
+        });
+        if (committed) throw committed;
+        return value;
+      };
     }
   }
   metadata() {
@@ -536,13 +552,18 @@ export class CredentialIssuer {
       namespace = 'offers';
       id = params['pre-authorized_code'];
       grantRow = this.journal.get(namespace, id);
-      requireThat(
-        grantRow &&
-          grantRow.value.grantType === PRE_AUTH &&
-          (!grantRow.value.txCodeHash.length ||
-            equal(grantRow.value.txCodeHash, sha256(Buffer.from(params.tx_code ?? '')))),
-        'invalid_grant',
-      );
+      requireThat(grantRow && grantRow.value.grantType === PRE_AUTH, 'invalid_grant');
+      if (grantRow.value.txCodeHash.length &&
+          !equal(grantRow.value.txCodeHash, sha256(Buffer.from(params.tx_code ?? '')))) {
+        // DCP draft-03: transaction codes have an attempt limit. Each failure is
+        // recorded before the rejection; the limit consumes the grant.
+        const failures = (grantRow.value.txCodeFailures ?? 0) + 1;
+        this.journal.put(namespace, id, { ...grantRow.value, txCodeFailures: failures,
+          ...(failures >= TX_CODE_MAX_ATTEMPTS ? { used: true } : {}) }, grantRow.revision);
+        const rejection = new ProtocolError('invalid_grant');
+        commitBeforeThrow.add(rejection);
+        throw rejection;
+      }
       offerID = id;
     } else if (params.grant_type === 'refresh_token') {
       namespace = 'refresh';
