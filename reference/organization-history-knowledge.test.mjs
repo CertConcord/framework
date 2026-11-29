@@ -270,7 +270,7 @@ test('valid admitted revocation persists while a forged sibling is excluded from
   assert.equal(result.knowledgeReceipt.state, 'COMMITTED');
 });
 
-test('a future negative is excluded and cannot poison a later GOOD-only verification', (t) => {
+test('a future negative is not yet known and cannot poison a later GOOD-only verification', (t) => {
   const h = harness(t),
     future = fixture.organizationStatus(fixture.originalStatusMembers[0], {
       epoch: 10,
@@ -281,7 +281,8 @@ test('a future negative is excluded and cannot poison a later GOOD-only verifica
     });
   h.value.knowledge.statusMaterial.push(future);
   const first = h.open();
-  assert.equal(first.verifier.verify(fixture.input).overall, 'VALID');
+  // A verified withdrawal published after K is INDETERMINATE, as for certificate status.
+  assert.equal(first.verifier.verify(fixture.input).overall, 'INDETERMINATE');
   first.source.close();
   const db = new Journal(h.databasePath);
   try {

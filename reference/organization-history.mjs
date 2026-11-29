@@ -489,6 +489,9 @@ class HistoricalKnowledge {
           scope: 'CERTIFICATE',
         });
         if (decision.overall === 'INVALID') throw new VerificationError(decision.reason, 'INVALID');
+        // A retained revocation that claims a publication after K is not yet known.
+        if (body.status === 'REVOKED' && decision.reason === 'STATUS_NOT_YET_KNOWN')
+          throw new VerificationError('ORG_CERTIFICATE_STATUS_NOT_YET_KNOWN', 'INDETERMINATE');
       }
     });
     if (this.full)

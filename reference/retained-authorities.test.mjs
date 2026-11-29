@@ -614,12 +614,30 @@ test('root succession needs both quorums, retained links and explicit algorithm 
 test('publication time and authority admission cannot be supplied by backdated content', (t) => {
   const f = fixture(t);
   const late = f.snapshot({ published: f.start + 100 });
-  assert.equal(f.resolver([late])({ ...f.query, knowledgeTime: f.start + 120 }).overall, 'INVALID');
+  // History that begins after the operation time cannot cover it: incomplete, not admitted.
+  assert.deepEqual(f.resolver([late])({ ...f.query, knowledgeTime: f.start + 120 }),
+    { overall: 'INDETERMINATE', reason: 'HISTORY_NOT_COVERING_STATE_TIME' });
   const first = f.snapshot();
   const tampered = c.decodeCBOR(c.dcbor(first));
   tampered.manifest.coverageUntil += 10000;
   assert.equal(f.resolver([tampered])(f.query).overall, 'INVALID');
   assert.equal(f.resolver([first], { verifyPublication: () => ({ overall: 'INDETERMINATE' }) })(f.query).overall, 'INDETERMINATE');
+});
+
+test('covering history that admits a key only later establishes that it was not yet admitted', (t) => {
+  const f = fixture(t), first = f.snapshot();
+  const laterKey = c.generate('ml-dsa-87');
+  const later = { mode: 'RAW_KEY', publicKeyDER: c.spki(laterKey.publicKey), knownAt: f.start + 50,
+    validFrom: f.start + 50, validUntil: f.start + 1000,
+    roles: ['PERMIT_AUTHORITY'], scopes: [{ trustDomainID: f.trustDomainID }],
+    status: { ...f.record.status, authorityID: c.keyID(laterKey.publicKey),
+      publishedAt: f.start + 50, nextUpdate: f.start + 250 } };
+  const rotation = f.snapshot({ previous: first, published: f.start + 50, records: [f.record, later] });
+  const query = { role: 'PERMIT_AUTHORITY', scope: { trustDomainID: f.trustDomainID },
+    publicKeyDER: c.spki(laterKey.publicKey), stateTime: f.start + 10, knowledgeTime: f.start + 60 };
+  assert.deepEqual(f.resolver([first, rotation])(query),
+    { overall: 'INVALID', reason: 'HISTORY_AUTHORITY_NOT_YET_ADMITTED' });
+  assert.equal(f.resolver([first, rotation])({ ...query, stateTime: f.start + 55 }).overall, 'VALID');
 });
 
 test('later authority rotation retains the earlier appointment and requires fresh old-key status', (t) => {

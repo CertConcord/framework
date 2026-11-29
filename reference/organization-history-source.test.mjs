@@ -533,7 +533,7 @@ for (const [name, mutate] of [
     assert.notEqual(result.historicalAuthorization.overall, 'VALID');
   });
 
-test('future delegation publication excludes its proof and cannot retain an incident', () => {
+test('future delegation withdrawal is not yet known, excludes its proof and cannot retain an incident', () => {
   const value = descriptor(),
     f = fixture,
     future = f.organizationStatus(f.originalStatusMembers[0], {
@@ -549,7 +549,7 @@ test('future delegation publication excludes its proof and cannot retain an inci
   const source = sourceFor(value);
   try {
     const verifier = createOrganizationHistoryVerifier({ source });
-    assert.equal(verifier.verify(f.input).overall, 'VALID');
+    assert.equal(verifier.verify(f.input).overall, 'INDETERMINATE');
     value.knowledge.statusMaterial.pop();
     assert.equal(verifier.verify(f.input).overall, 'VALID');
   } finally {

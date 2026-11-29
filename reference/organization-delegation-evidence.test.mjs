@@ -562,6 +562,26 @@ test('organization future status cannot poison epoch or key-incident knowledge',
   }
 });
 
+test('organization verified withdrawal published after knowledge time is INDETERMINATE, not skipped', () => {
+  const f = createOrganizationFixture();
+  try {
+    verdict(evaluate(f), 'VALID');
+    const later = (changes) => f.status('GRANT', f.grants[0], { epoch: 90, publishedAt: f.at + 1,
+      nextUpdate: f.at + 100, ...changes });
+    // A future GOOD statement still supplies nothing and changes nothing.
+    f.context.statusMaterial.push(later({ status: 'GOOD' }));
+    verdict(evaluate(f), 'VALID');
+    f.context.statusMaterial.pop();
+    f.context.statusMaterial.push(later({ status: 'REVOKED', effectiveTime: f.at - 10 }));
+    const result = evaluate(f);
+    assert.equal(result.overall, 'INDETERMINATE');
+    assert.equal(result.reason, 'ORG_STATUS_NOT_YET_KNOWN');
+    assert.equal(result.statusObservations.some((v) => v.epoch === 90), false);
+  } finally {
+    f.close();
+  }
+});
+
 test('organization unknown off-path target cannot install an incident for a selected key', () => {
   const f = createOrganizationFixture();
   try {
