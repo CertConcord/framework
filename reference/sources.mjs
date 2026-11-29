@@ -34,7 +34,7 @@ export const sources = {
   wg10WorkingDraft:
     'https://raw.githubusercontent.com/ISOWG10/ISO-18013/b250e7a64f99e22ceed10d2a5799bed38ee89f85/Working%20Documents/Working%20Draft%20ISO_IEC_18013-5_second-edition_CD_ballot_resolution_v4.pdf',
   mtcDeploymentUseCases:
-    'https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-00.txt',
+    'https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-01.txt',
   cades:
     'https://www.etsi.org/deliver/etsi_EN/319100_319199/31912201/01.03.01_60/en_31912201v010301p.pdf',
   cadesERS:
@@ -104,7 +104,8 @@ export const sources = {
   rawSigningV5:
     'https://raw.githubusercontent.com/yubicolabs/webauthn-sign-extension/812b911a2a5d737d2ebdb91ead8bfd78f8277710/index.bs',
   rawSigningV4: 'https://yubicolabs.github.io/webauthn-sign-extension/4/',
-  mtc: 'https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-07.txt',
+  mtc: 'https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-08.txt',
+  trustAnchorIds: 'https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-07.txt',
   mtcEditor:
     'https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/44b1c0b8c54669a35e8d9e96f0e55bb3cab67757/draft-ietf-plants-merkle-tree-certs.md',
   webauthn: 'https://www.w3.org/TR/2026/REC-webauthn-3-20260825/',

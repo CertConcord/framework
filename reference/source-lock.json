@@ -4,10 +4,17 @@
   "sources": [
     {
       "id": "mtc",
-      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-07.txt",
-      "sha256": "adb411d371dc3474d7cd8c6fc3555bba3e4d6f7b1333cbaa7b0bf86c8925ca74",
-      "bytes": 234288,
-      "retrievedAt": "2026-10-20T21:12:29.223Z"
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-08.txt",
+      "sha256": "fe50c3576e3f6f6891e43324a0dc16aa6ca56869ae5a6b9c94051ebd0895b9d1",
+      "bytes": 232748,
+      "retrievedAt": "2026-11-27T23:26:19.261Z"
+    },
+    {
+      "id": "trustAnchorIds",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-07.txt",
+      "sha256": "624df5bf7afc1c950fc0c5489c5bc5ffdef8c30488efb108c6c9d10b434caaaf",
+      "bytes": 98587,
+      "retrievedAt": "2026-11-27T23:26:19.261Z"
     },
     {
       "id": "webauthn",
@@ -681,10 +688,10 @@
     },
     {
       "id": "mtcDeploymentUseCases",
-      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-00.txt",
-      "sha256": "031f5603786593ab12a3ba1e1c039ce00c20e105751f76e4e4b5bcd4b219e177",
-      "bytes": 60331,
-      "retrievedAt": "2026-10-25T05:24:08.9594438Z"
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-01.txt",
+      "sha256": "cd81178e04afeb4e64d26c4523d840c9d29f5ec2564b7c99fc72d859fd858bd3",
+      "bytes": 37977,
+      "retrievedAt": "2026-11-29T08:46:47.267Z"
     },
     {
       "id": "cades",

@@ -33,6 +33,7 @@ import { IndexedMerkleLog } from './storage/merkle.mjs';
 import {
   createMTCTBS,
   logEntryFromTBS,
+  requireRecognizedLogEntry,
   cosignedMessage,
   encodeProof,
   verifyMTC,
@@ -106,11 +107,18 @@ export class MTCIssuer {
       q = verifyCSR(csr, { validatePossessionCertificate: this.validatePossessionCertificate }),
       id = issuanceRequestID(a),
       origin = this.caID + '.0.' + this.logNumber;
-    requireIssuanceAuthority(a, this);
+    // DTI section 16: an incomplete transaction is reconciled by its stored commitments.
+    // A retry of the exact stored request checks approval freshness when it was consumed;
+    // a new allocation still needs a fresh approval. Authority uses current knowledge.
+    const stored = this.journal.get('mtc-issuance', id)?.value,
+      reconciling = Boolean(stored && equal(stored.rarHash, sha512(rar)));
+    requireThat(stored?.state !== 'VOIDED' || !reconciling, 'MTC_ISSUANCE_VOIDED');
+    const committed = reconciling ? { committedAt: stored.appendedAt ?? a.issuedAt } : {};
+    requireIssuanceAuthority(a, this, now(), committed);
     requireThat(
       a.schemaVersion === 2 &&
         a.issuedAt <= now() &&
-        a.expiresAt > now() &&
+        (reconciling || a.expiresAt > now()) &&
         equal(a.policyHash, this.policyHash) &&
         this.allowedProfiles.includes(a.profileID) &&
         equal(a.csrHash, sha512(csr)) &&
@@ -163,9 +171,11 @@ export class MTCIssuer {
           },
           { caID: this.caID, logNumber: this.logNumber, index },
         ),
-        entry = logEntryFromTBS(tbs);
+        entry = requireRecognizedLogEntry(logEntryFromTBS(tbs));
+      // The CA later signs every logged entry; it logs only entries it recognizes (-08 5.4).
       requireThat(this.log.append(entry, id) === index, 'MTC_LOG_INDEX');
-      const value = { state: 'APPENDED', tbs, index, rarHash: sha512(rar), profileID: a.profileID };
+      const value = { state: 'APPENDED', tbs, index, rarHash: sha512(rar), profileID: a.profileID,
+        appendedAt: now() };
       this.journal.put('mtc-issuance', id, value);
       return value;
     });
@@ -222,10 +232,11 @@ export class MTCIssuer {
     );
     verifyCosigners(certificate);
     return this.journal.transaction(() => {
-      requireIssuanceAuthority(a, this);
+      requireIssuanceAuthority(a, this, now(), committed);
       if (admission) this.keyBindings.forIssuance(a.keyBindingID, { ...a, csr });
       const old = this.journal.get('mtc-issuance', id);
       if (old.value.state === 'CERTIFIED') return old.value.certificate;
+      requireThat(old.value.state === 'APPENDED', 'MTC_ISSUANCE_VOIDED');
       this.journal.put(
         'mtc-issuance',
         id,
@@ -234,5 +245,36 @@ export class MTCIssuer {
       );
       return certificate;
     });
+  }
+  /**
+   * Converge an appended, uncertified request to VOIDED instead of completing it. Its
+   * leaf stays in the log, so any later CA-signed subtree still covers it; the
+   * revocation range keeps such an assembled certificate from verifying.
+   */
+  voidIssuance(id, { reason = 'UNCOMPLETED' } = {}) {
+    requireThat(typeof id === 'string' && typeof reason === 'string', 'MTC_ISSUANCE_ID');
+    return this.journal.transaction(() => {
+      const old = this.journal.get('mtc-issuance', id);
+      requireThat(old, 'MTC_ISSUANCE_MISSING');
+      if (old.value.state === 'VOIDED') return old.value;
+      requireThat(old.value.state === 'APPENDED', 'MTC_ISSUANCE_STATE');
+      requireThat(
+        old.value.index < this.log.head().size &&
+          equal(this.log.entry(old.value.index), logEntryFromTBS(old.value.tbs)),
+        'MTC_ISSUANCE_LOG',
+      );
+      const value = { ...old.value, state: 'VOIDED', reason, voidedAt: now(), logNumber: this.logNumber };
+      this.journal.put('mtc-issuance', id, value, old.revision);
+      return value;
+    });
+  }
+  /** Leaf ranges of voided requests, for verifier revokedRanges distribution. */
+  revokedRanges() {
+    return this.journal
+      .list('mtc-issuance')
+      .map((row) => this.journal.get('mtc-issuance', row.id).value)
+      .filter((value) => value.state === 'VOIDED' && value.logNumber === this.logNumber)
+      .map((value) => ({ logNumber: this.logNumber, start: value.index, end: value.index + 1 }))
+      .sort((a, b) => a.start - b.start);
   }
 }
