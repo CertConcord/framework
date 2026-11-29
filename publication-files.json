@@ -363,6 +363,7 @@
   "reference/passkey-operation-resolution.test.mjs",
   "reference/passkey.test.mjs",
   "reference/pdf-isolation.mjs",
+  "reference/pdf-legacy-revisions.test.mjs",
   "reference/pdf-structure.mjs",
   "reference/pdf-worker.mjs",
   "reference/pdf.mjs",

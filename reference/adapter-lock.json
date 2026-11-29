@@ -263,7 +263,7 @@
       "id": "certconcord-pdf-v1",
       "name": "PDF / PAdES container",
       "version": "1.0.0",
-      "wireProfile": "Actual detached CMS ByteRange, classic-xref incremental revisions, multiple signature fields; signature-only later revisions",
+      "wireProfile": "Actual detached CMS ByteRange, classic-xref incremental revisions, multiple signature fields; later revisions are reported as not evaluated, and the PAdES preservation adapter classifies them",
       "modules": [
         "pdf.mjs"
       ],
