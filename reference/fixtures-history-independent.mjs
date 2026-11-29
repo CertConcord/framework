@@ -8,6 +8,7 @@ import { createEvidencePackage, evidenceLeaf } from './evidence-plan.mjs';
 import { TimestampAuthority, timestampRequest, tokenFromResponse, verifyTimestampToken } from './timestamp.mjs';
 import { createERS, renewERS } from './archive.mjs';
 import { createRetainedAuthorityResolver, manifestPublicationImprint } from './retained-authorities.mjs';
+import { createAuthorityResolver } from './authority-history.mjs';
 
 export const HISTORY_FIXTURE_TIME = 1_800_000_000;
 
@@ -70,6 +71,17 @@ export async function createIndependentOrganizationHistoryFixture({
   const publicationTSA = tsa('Independent publication TSA', end);
   const initialTSA = tsa('Independent initial TSA', at + 80);
   const renewalTSA = tsa('Independent renewal TSA', end);
+  // External verifier configuration for the TSA that publishes the RTM history; the history
+  // itself cannot appoint it.
+  const publicationAuthorityResolver = createAuthorityResolver({ trustDomainID: source.trustDomainID,
+    authorities: [{ mode: 'CERTIFICATE', certificate: publicationTSA.certificate, roles: ['TIMESTAMP_AUTHORITY'],
+      scopes: [{ trustDomainID: source.trustDomainID }], knownAt: at - 60, validFrom: at - 60, validUntil: end,
+      status: { authorityID: c.keyID(p.parseCertificate(publicationTSA.certificate).publicKey),
+        trustDomainID: source.trustDomainID, scope: 'AUTHORITY', status: 'GOOD', publishedAt: at - 60,
+        nextUpdate: end } }] });
+  // The same appointment as public data, for child processes that rebuild the resolver.
+  const publicationAuthority = { certificate: Buffer.from(publicationTSA.certificate),
+    trustDomainID: Buffer.from(source.trustDomainID), validFrom: at - 60, validUntil: end };
   const statusSuccessor = authority('Independent organization status successor', at + 60, end);
   const certificateStatusSuccessor = authority('Independent credential status successor', at + 60, end);
   const rootPolicy = (key) => ({ roots: [{ publicKeyDER: c.spki(key.publicKey),
@@ -116,7 +128,9 @@ export async function createIndependentOrganizationHistoryFixture({
     const underlying = createRetainedAuthorityResolver({ trustDomainID: source.trustDomainID,
       governance: rootPolicy(root), history: selected, algorithmDeadlines: { 'ml-dsa-65': end, 'ml-dsa-87': end, ec: end },
       validationTime, verifyPublication: ({ imprint, proof, at }) => ({ overall: 'VALID',
+        certificate: publicationTSA.certificate,
         ...verifyTimestampToken(proof, { ...publicationTSA, imprint, at, maxFutureSkew: 0 }) }),
+      publicationAuthorityResolver,
     });
     return (query) => { queries.push(copy(query)); return underlying(query); };
   }
@@ -186,7 +200,7 @@ export async function createIndependentOrganizationHistoryFixture({
     trust, knowledge, history, firstManifest, latestManifest, initialAuthorities, currentAuthorities,
     root, successorRoot, statusSuccessor, certificateStatusSuccessor, initialTSA, renewalTSA,
     queries, resolver, manifest, preserve, organizationStatus, certificateStatus, originalStatusMembers,
-    publicSourceConfiguration,
+    publicSourceConfiguration, publicationAuthorityResolver, publicationAuthority,
     options: { trust, authorityResolver, readKnowledge: () => copy(knowledge), preservationPolicy },
     input: { originalBytes, evidenceRecord },
     replaceLeaf(type, payload) {

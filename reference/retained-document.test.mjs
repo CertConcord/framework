@@ -12,6 +12,7 @@ import { TimestampAuthority, timestampRequest, tokenFromResponse, verifyTimestam
 import { createERS, renewERS, verifyERSPreservation } from './archive.mjs';
 import { createRetainedAuthorityResolver, manifestPublicationImprint, ArchivePublicationStore } from './retained-authorities.mjs';
 import { verifyPreservedDocument } from './historical-validation.mjs';
+import { explicitPublicationAuthorityResolver } from './verify-vectors.mjs';
 
 function replaceLeaf(bundle, type, payload) {
   const objects = bundle.objects.map((o) => o.type === type ? evidenceLeaf(type, payload) : o);
@@ -92,8 +93,11 @@ async function fixture(r, format) {
   const history = [initialHistory, finalHistory];
   const historyTrust = { trustDomainID: domain, governance: rootPolicy(governance),
     validationTime: currentTime, algorithmDeadlines: { 'ml-dsa-87': end, 'ml-dsa-65': end, ec: end, ed25519: end },
-    verifyPublication: ({ imprint, proof, at }) => ({ overall: 'VALID', ...verifyTimestampToken(proof,
-      { ...publicationTSA, imprint, at, maxFutureSkew: 0 }) }) };
+    verifyPublication: ({ imprint, proof, at }) => ({ overall: 'VALID', certificate: publicationTSA.certificate,
+      ...verifyTimestampToken(proof, { ...publicationTSA, imprint, at, maxFutureSkew: 0 }) }) };
+  // This test creates its own publication TSA, so it states that TSA's appointment directly.
+  historyTrust.publicationAuthorityResolver = explicitPublicationAuthorityResolver({
+    certificate: publicationTSA.certificate, trustDomainID: domain, validFrom: firstPublication - 60, validUntil: end });
   const authorityResolver = createRetainedAuthorityResolver({ ...historyTrust, history });
   const bytes = c.dcbor(r.bundle);
   clock = historicalTime;

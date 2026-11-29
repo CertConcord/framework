@@ -61,8 +61,16 @@ const blocked = (name) => {
   const wait = new Int32Array(new SharedArrayBuffer(4));
   while (!request.releasePath || !fs.existsSync(request.releasePath)) Atomics.wait(wait, 0, 0, 20);
 };
+// The parent sends an explicit publication TSA appointment as data; a published
+// configuration alone carries none.
+const publicationAuthorityResolver = request.publicationAuthority
+  ? (await import('./verify-vectors.mjs')).explicitPublicationAuthorityResolver(
+      request.publicationAuthority,
+    )
+  : undefined;
 try {
   source = createOrganizationHistorySource({
+    ...(publicationAuthorityResolver ? { publicationAuthorityResolver } : {}),
     configuration: request.configuration,
     readKnowledge() {
       reads++;

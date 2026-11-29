@@ -21,4 +21,6 @@ node reference/verify-vectors.mjs reference/vectors/cms-retirement-mtc07-rar2
 node --test reference/cms-retirement-vectors.test.mjs
 ```
 
+The TSA that publishes each authenticated history is admitted only by a TIMESTAMP_AUTHORITY resolver configured outside that history. This corpus configures none, and its publication pin only selects the token's certificate, so the retained decisions that depend on the history replay as INDETERMINATE `HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; ERS structure failures and current status checks made without the history keep their saved decisions. The expected results are unchanged; the runner applies this rule when it compares them.
+
 The manifest records encoded and decoded lengths and SHA-256 hashes. Its 53 files contain public keys, certificates, signed inputs and closed data-only configuration. The original package, original trust configuration and archive records are byte-identical to the matching entries in [the document acceptance corpus](../document-acceptance-mtc07-rar2-mdoc2/README.md). Supplemental current status and authenticated histories are separately signed fixtures; they neither rewrite the archived original nor repair an expired preservation interval.

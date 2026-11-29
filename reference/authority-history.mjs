@@ -211,6 +211,12 @@ export function statusAuthorityQueries(certificate, scope, publishedAt, knowledg
 // of backdating, so only AUTHORITY_REVOKED from a probe rejects.
 const revocationProbes = new WeakSet();
 export const isRevocationProbe = (query) => revocationProbes.has(query);
+/** A revocation probe for the same authority at a later existence bound. */
+export function revocationProbe(query, stateTime) {
+  const probe = { ...query, stateTime };
+  revocationProbes.add(probe);
+  return probe;
+}
 /** Keep the probe role on a defensive copy of a probe query. */
 export function copyRevocationProbe(query, copy) {
   if (revocationProbes.has(query) && copy && typeof copy === 'object') revocationProbes.add(copy);

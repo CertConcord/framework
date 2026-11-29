@@ -40,7 +40,7 @@ function descriptor(f = fixture) {
   const publicationCertificate = p.verifyCMS(f.history[0].publicationProof, {
     expectedContentType: p.OID.tstInfo,
   }).certificate;
-  return copy({
+  const value = copy({
     configuration: {
       schemaVersion: 1,
       trust: f.trust,
@@ -83,6 +83,11 @@ function descriptor(f = fixture) {
       })),
     },
   });
+  // Verifier configuration outside the published history. Child processes receive the
+  // same explicit appointment as data and rebuild the resolver.
+  value.publicationAuthorityResolver = f.publicationAuthorityResolver;
+  value.publicationAuthority = f.publicationAuthority;
+  return value;
 }
 
 function harness(t, value = descriptor()) {
@@ -94,6 +99,7 @@ function harness(t, value = descriptor()) {
       configuration: value.configuration,
       readKnowledge: () => value.knowledge,
       databasePath,
+      publicationAuthorityResolver: value.publicationAuthorityResolver,
     });
     sources.push(source);
     return { source, verifier: createOrganizationHistoryVerifier({ source }) };
@@ -154,6 +160,7 @@ test('INVALID admitted organization revocation survives close and reopen', (t) =
   const memorySource = createOrganizationHistorySource({
     configuration: h.value.configuration,
     readKnowledge: () => h.value.knowledge,
+    publicationAuthorityResolver: h.value.publicationAuthorityResolver,
   });
   const memory = createOrganizationHistoryVerifier({ source: memorySource });
   t.after(() => memorySource.close());
@@ -1255,6 +1262,7 @@ function childRun(h, knowledge, { seam = 'none', evidenceID } = {}) {
     prefix + '.cbor',
     c.dcbor({
       configuration: h.value.configuration,
+      publicationAuthority: h.value.publicationAuthority,
       knowledge,
       ...(evidenceID ? { evidenceID } : { input: fixture.input }),
     }),

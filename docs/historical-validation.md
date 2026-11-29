@@ -179,10 +179,27 @@ withdrawal, later GOOD snapshots, admission timing, unrelated keys and incident
 ordering. The EC encodings exercise a generic selected-policy resolver; they do
 not widen governed document algorithm profiles.
 
+Neither fixed vector set configures a TIMESTAMP_AUTHORITY appointment for the
+TSA that publishes its history. Their well-formed queries therefore verify the
+first publication and return
+`INDETERMINATE/HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; malformed queries and
+times still fail before any publication callback. The saved expected decisions
+are unchanged; the tests apply this rule when they compare them.
+
 `verifyPublication` is synchronous. It must return a non-Proxy plain or
 null-prototype object with its own `overall` data property. A `VALID` decision
 also requires an own finite numeric `poeUpperBound` data property; fractional
-seconds are preserved. Missing or malformed decisions, accessors, inherited
+seconds are preserved. It also returns the TSA certificate DER the token was
+verified with as `certificate`. Authority for that TSA comes only from
+`publicationAuthorityResolver`, a TIMESTAMP_AUTHORITY resolver configured outside
+the retained history: the resolver must admit the certificate in the trust
+domain at `poeUpperBound`, and a revocation probe at the knowledge time must not
+report it revoked. The history cannot appoint, extend or replace that TSA, and a
+publication pin only selects the token's certificate. A missing resolver,
+certificate or decision, or any incomplete decision, produces
+`INDETERMINATE/HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; an established
+`INVALID` decision such as `AUTHORITY_REVOKED` is `INVALID` with that reason.
+Missing or malformed `verifyPublication` decisions, accessors, inherited
 verdicts, proxies, promises and thenables produce
 `INDETERMINATE/HISTORY_PUBLICATION_PROOF_REQUIRED`. Explicit `INVALID`,
 `INDETERMINATE` and `UNSUPPORTED` decisions retain their classification and own

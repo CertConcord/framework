@@ -24,25 +24,27 @@ function configuration(fixture, calls = []) {
         issuerKey: c.publicFromDER(fixture.governance.roots[0].publicKeyDER),
         policy: fixture.tsaPolicy, imprint, at, maxFutureSkew: 0 });
       calls.push({ proof: Buffer.from(proof), imprint: Buffer.from(imprint), at, published: result.poeUpperBound });
-      return { overall: 'VALID', ...result };
+      return { overall: 'VALID', certificate: fixture.tsaCertificate, ...result };
     } };
 }
+// D4c: these frozen vectors configure no TIMESTAMP_AUTHORITY appointment for the TSA that
+// publishes their history, and the verifier never derives one from the vector itself.
+const unresolved = { overall: 'INDETERMINATE', reason: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' };
+const publicationExpected = (expected, history, query) =>
+  ['HISTORY_QUERY', 'HISTORY_TIME'].includes(expected.reason) ||
+  history[0].manifest.issuedAt > query.knowledgeTime ? expected : unresolved;
 
-test('retained authority vectors authenticate every frozen publication and hash chain', () => {
+test('retained authority vectors stop every frozen publication at the unresolved TSA authority', () => {
   for (const fixture of materials.values()) {
     for (const history of Object.values(fixture.histories)) {
       const before = c.dcbor(history);
-      let previous;
-      for (const [serial, entry] of history.entries()) {
-        const admitted = authenticateRetainedAuthorityEntry({ ...configuration(fixture), entry,
-          previous, knowledgeTime: fixture.validationTime, strictRecords: true });
-        assert.equal(admitted.serial, serial);
-        assert.deepEqual(admitted.hash, c.H('RootTrustManifest', entry.manifest));
-        assert.equal(admitted.published, entry.manifest.issuedAt);
+      for (const entry of history) {
+        assert.throws(() => authenticateRetainedAuthorityEntry({ ...configuration(fixture), entry,
+          previous: undefined, knowledgeTime: fixture.validationTime, strictRecords: true }),
+        { overall: 'INDETERMINATE', code: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' });
         for (const record of entry.manifest.authorities.filter((record) => record.mode === 'CERTIFICATE'))
           assert.equal(new X509Certificate(record.certificate).verify(
             c.publicFromDER(fixture.governance.roots[0].publicKeyDER)), true);
-        previous = admitted;
       }
       assert.deepEqual(c.dcbor(history), before);
     }
@@ -56,11 +58,13 @@ for (const row of vectors.cases) {
     const encoded = row.checkPrivateKeyImport
       ? c.generate('ml-dsa-87').privateKey.export({ type: 'pkcs8', format: 'der' }) : undefined;
     const resolve = createRetainedAuthorityResolver({ ...configuration(fixture, calls), history });
-    assert.deepEqual(resolve(query), row.expected);
+    const expected = publicationExpected(row.expected, history, query);
+    assert.deepEqual(resolve(query), expected);
     if (encoded)
       assert.equal(createPrivateKey({ key: encoded, type: 'pkcs8', format: 'der' }).asymmetricKeyType, 'ml-dsa-87');
     const unseen = history.findIndex((entry) => entry.manifest.issuedAt > query.knowledgeTime);
-    const traversed = history.slice(0, unseen === -1 ? history.length : unseen + 1);
+    const traversed = expected === unresolved ? history.slice(0, 1)
+      : history.slice(0, unseen === -1 ? history.length : unseen + 1);
     assert.deepEqual(calls, traversed.map((entry) => ({ proof: entry.publicationProof,
       imprint: c.H('RootTrustManifestPublication', { manifest: entry.manifest, signatures: entry.signatures }),
       at: fixture.validationTime, published: entry.manifest.issuedAt })));
