@@ -1295,8 +1295,8 @@
     },
     {
       "path": "reference/mtc-range-contract.test.mjs",
-      "bytes": 10376,
-      "sha256": "6f65ffeefa9a9a7d9a0b19e3f76c178611f9861f547bab4a1be7d14f92baabac"
+      "bytes": 10496,
+      "sha256": "fe407f3fd33294578733d4a20001eb9a2650c825022a77fdd265690456372d73"
     },
     {
       "path": "reference/mtc-validity-replay.test.mjs",

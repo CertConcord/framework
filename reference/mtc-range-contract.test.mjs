@@ -81,7 +81,9 @@ for (const mode of ['STANDALONE', 'LANDMARK']) {
         { publicKey: leaf.publicKey, subject: p.name('Range contract') },
         { caID: ca.id, logNumber: 1, index: 0 },
       ),
-      entries = [m.logEntryFromTBS(tbs), Buffer.from('b'), Buffer.from('c')],
+      // A CA signs only recognized entries (draft-08 section 5.4); the null entry fills the tree.
+      nullEntry = Buffer.alloc(4),
+      entries = [m.logEntryFromTBS(tbs), nullEntry, nullEntry],
       certificate = m.issueMTC(tbs, {
         entries,
         index: 0,
