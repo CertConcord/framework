@@ -54,6 +54,40 @@ test('PAdES-B without POE cannot choose a validation time before a known revocat
   } finally { pf.close(); }
 });
 
+// A certificateHold at +30 released by a later complete CRL at +55: at knowledgeTime the
+// profile decides UNSUPPORTED, and an earlier caller-selected time cannot turn that into VALID.
+const heldThenReleased = (f) => [
+  f.crl({ number: 2, thisUpdate: epoch + 50, nextUpdate: epoch + 1000, entries: [{ revokedAt: epoch + 30, reason: 6 }] }),
+  f.crl({ number: 3, thisUpdate: epoch + 55, nextUpdate: epoch + 1000, entries: [] })];
+
+test('CAdES-B without POE keeps a released hold UNSUPPORTED at a caller-selected time', () => {
+  const f = fx.fixture({ signerNotAfter: epoch + 50000, tsaNotAfter: epoch + 50000 });
+  try {
+    const b = f.baseCMS(cades);
+    const policy = f.policy({ currentMaterial: { certificates: [], crls: heldThenReleased(f) } });
+    const verify = (t) => cades.verifyCAdES(b, { content: f.content, minimumLevel: 'B',
+      validationTime: epoch + t, knowledgeTime: epoch + 60, policy });
+    assert.equal(verify(60).reason, 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED');
+    const early = verify(29);
+    assert.equal(early.overall, 'UNSUPPORTED');
+    assert.equal(early.reason, 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED');
+  } finally { f.close(); }
+});
+
+test('PAdES-B without POE keeps a released hold UNSUPPORTED at a caller-selected time', async () => {
+  const pf = padesFixture({ signerNotAfter: epoch + 50000, tsaNotAfter: epoch + 50000 });
+  try {
+    const b = await pf.sign(pades);
+    const policy = pf.policy({ currentMaterial: { certificates: [], crls: heldThenReleased(pf) } });
+    const verify = (t) => pades.verifyPAdES(b, { minimumLevel: 'B', validationTime: epoch + t,
+      knowledgeTime: epoch + 60, policy });
+    assert.equal((await verify(60)).reason, 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED');
+    const early = await verify(29);
+    assert.equal(early.overall, 'UNSUPPORTED');
+    assert.equal(early.reason, 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED');
+  } finally { pf.close(); }
+});
+
 test('ERS original proof accepts certReq=false and external RFC 3161 first tokens', async () => {
   const f = applicationFixture();
   const journal = new Journal();

@@ -556,9 +556,13 @@ export async function verifyPAdES(
     // predates a revocation already known at knowledgeTime (EN 319 102-1 REVOKED_NO_POE).
     if (!trusted && signerMaterial?.overall === 'VALID' && validationTime < knowledgeTime) {
       const known = materialFor(approval.signature, 'SIGNER', knowledgeTime, current, policy, times, [], []);
-      if (known?.checks?.some((item) => item.reason === 'CADES_CERTIFICATE_REVOKED') ||
-          known?.reason === 'CADES_CERTIFICATE_REVOKED')
+      const knownReasons = [known?.reason, ...(known?.checks ?? []).map((item) => item.reason)];
+      if (knownReasons.includes('CADES_CERTIFICATE_REVOKED'))
         failures.push(result('INDETERMINATE', 'PADES_SIGNER_REVOKED_NO_POE'));
+      // A hold released by knowledgeTime stays the profile's unsupported decision; an earlier
+      // caller-selected time does not avoid it.
+      else if (knownReasons.includes('CADES_CRL_HOLD_RELEASE_UNSUPPORTED'))
+        failures.push(result('UNSUPPORTED', 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED'));
     }
     const signerDeadline = protection(approval.signature, policy, failures);
     const signerHorizons = [
