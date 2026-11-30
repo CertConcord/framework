@@ -18,6 +18,8 @@ import {
   CURRENT_MDOC_DOCUMENT_EXPECTATIONS,
   CURRENT_MDOC_RETAINED_EXPECTATIONS,
   retainedHistoryResolver,
+  ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS,
+  ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS,
 } from './verify-vectors.mjs';
 
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -125,7 +127,9 @@ test('public SDK rejects malformed authority results for fixed CMS and mdoc docu
     await t.test(entry.id, () => {
       const options = optionsByID.get(entry.id);
       const baseline = controls.find(({ id }) => id === entry.id).actual;
-      assert.equal(baseline.overall, 'VALID');
+      // The fixed originals predate the retained activation body; every other check passes.
+      assert.equal(baseline.overall, 'INDETERMINATE');
+      assert.equal(baseline.reason, 'ECP_MISSING_OBJECT');
       const bytes = corpus.read(entry.bytes),
         original = Buffer.from(bytes);
       // Only the locally configured resolver changes. The signed corpus inputs
@@ -236,9 +240,10 @@ test('public SDK rejects malformed authority results for fixed CMS and mdoc docu
     });
 });
 
-test('published CMS and native mdoc originals verify through the public SDK', () => {
+test('published CMS and native mdoc originals lack only their retained activation body', () => {
+  // The current entry refuses the v2 mdoc original before its missing body is reported; the
+  // named legacy replay reaches the activation step for it.
   const current = new Map(runDocumentVectors().map(({ id, actual }) => [id, actual]));
-  assert.equal(current.get('cms-valid').overall, 'VALID');
   assert.deepEqual(
     { overall: current.get('mdoc-valid').overall, reason: current.get('mdoc-valid').reason },
     { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
@@ -246,22 +251,15 @@ test('published CMS and native mdoc originals verify through the public SDK', ()
   const results = runDocumentVectors({ legacyMdocReplay: true });
   for (const format of ['cms', 'mdoc']) {
     const value = results.find(({ id }) => id === format + '-valid').actual;
-    assert.equal(value.overall, 'VALID');
+    assert.equal(value.overall, 'INDETERMINATE');
+    assert.equal(value.reason, 'ECP_MISSING_OBJECT');
     assert.equal(value.coreRevision, 'draft-03');
-    assert.equal(typeof value.reason, 'string');
     assert(value.profile.includes(format));
-    for (const dimension of [
-      'integrity',
-      'issuerTrust',
-      'qualification',
-      'keyBinding',
-      'authorization',
-      'status',
-      'time',
-      'transparency',
-    ]) {
-      assert.equal(value.dimensions[dimension]?.overall, 'VALID', dimension);
-    }
+    assert.deepEqual(value.dimensions, {
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+      transparency: { overall: 'VALID', reason: 'SELECTED_TRANSPARENCY_VALID' },
+    });
   }
 });
 
@@ -278,8 +276,16 @@ test('historical v2 mdoc originals: current refusal per vector and a named legac
   const legacy = new Map(
     runDocumentVectors({ legacyMdocReplay: true }).map(({ id, actual }) => [id, actual]),
   );
+  // The legacy replay reaches the activation step: a vector whose frozen result changed
+  // without its ActivationEvidence leaf states its current result in the activation table.
   for (const entry of mdoc)
-    assert.deepEqual(stableDocumentResult(legacy.get(entry.id)), entry.expected, entry.id);
+    assert.deepEqual(
+      stableDocumentResult(legacy.get(entry.id)),
+      Object.hasOwn(ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS, entry.id)
+        ? ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS[entry.id]
+        : entry.expected,
+      entry.id,
+    );
   assert.deepEqual(
     corpus.manifest.retained.filter((entry) => entry.id.startsWith('mdoc-')).map((entry) => entry.id).sort(),
     Object.keys(CURRENT_MDOC_RETAINED_EXPECTATIONS).sort(),
@@ -414,6 +420,9 @@ test('published ERS records distinguish timely missing and late renewal', () => 
   }
 });
 
+// The retained packages carry no ActivationEvidence leaf: an authorization decision that
+// would otherwise be VALID is INDETERMINATE, while established failures keep their verdicts.
+const missingBody = { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' };
 test('published retained lifecycle separates preservation from current admissibility', () => {
   // The mdoc originals are historical v2 credentials; they run in the named legacy replay.
   const results = new Map(
@@ -421,18 +430,21 @@ test('published retained lifecycle separates preservation from current admissibi
   );
   for (const format of ['cms', 'mdoc']) {
     const renewed = results.get(format + '-retained-renewed');
-    assert.equal(renewed.overall, 'VALID');
+    assert.equal(renewed.overall, 'INDETERMINATE');
     assert.equal(renewed.preservation.overall, 'VALID');
-    assert.equal(renewed.historicalAuthorization.overall, 'VALID');
-    assert.equal(renewed.currentAdmissibility.overall, 'VALID');
+    assert.deepEqual(renewed.historicalAuthorization, missingBody);
+    assert.deepEqual(renewed.currentAdmissibility, missingBody);
     assert(renewed.currentKnowledgeTime > renewed.historicalKnowledgeTime);
     const stale = results.get(format + '-retained-stale-current');
     assert.equal(stale.preservation.overall, 'VALID');
-    assert.equal(stale.historicalAuthorization.overall, 'VALID');
-    assert.equal(stale.currentAdmissibility.overall, 'INDETERMINATE');
+    assert.deepEqual(stale.historicalAuthorization, missingBody);
+    assert.deepEqual(stale.currentAdmissibility, {
+      overall: 'INDETERMINATE',
+      reason: format === 'cms' ? 'ECP_STATUS_STALE' : 'STATUS_LIST_STALE',
+    });
     const incident = results.get(format + '-retained-known-compromise');
     assert.equal(incident.preservation.overall, 'VALID');
-    assert.equal(incident.historicalAuthorization.overall, 'VALID');
+    assert.deepEqual(incident.historicalAuthorization, missingBody);
     assert.deepEqual(incident.currentAdmissibility, {
       overall: 'INVALID',
       reason: 'AUTHORITY_REVOKED',
@@ -458,7 +470,8 @@ test('published retained proof vectors preserve exact inputs and component outco
     assert.equal(positive.originalProof.overall, 'VALID');
     assert.equal(positive.originalProof.proofOfExistenceUpperBound, P);
     assert.equal(positive.historicalBytesVisibility.overall, 'VALID');
-    assert.equal(positive.historicalAuthorization.overall, 'VALID');
+    assert.equal(positive.historicalAuthorization.overall, 'INDETERMINATE');
+    assert.equal(positive.historicalAuthorization.reason, 'ECP_MISSING_OBJECT');
 
     for (const [kind, patch, preservationReason] of [
       ['missing-proof', { evidenceRecord: null }, 'MALFORMED_EVIDENCE'],
@@ -478,9 +491,14 @@ test('published retained proof vectors preserve exact inputs and component outco
           kind === 'before-first-proof'
             ? 'HISTORICAL_BYTES_NOT_YET_PROVEN'
             : 'HISTORICAL_BYTES_UNPROVEN';
-        assert.deepEqual(actual.historicalAuthorization, { overall: 'INDETERMINATE', reason });
+        // The unproven bytes remain the time decision; the missing body is the reason.
+        assert.deepEqual(actual.historicalAuthorization, missingBody);
+        assert.deepEqual(details.historicalAuthorization.dimensions.time, {
+          overall: 'INDETERMINATE',
+          reason,
+        });
         assert.deepEqual(details.historicalBytesVisibility, { overall: 'INDETERMINATE', reason });
-        assert.equal(actual.currentAdmissibility.overall, 'VALID');
+        assert.deepEqual(actual.currentAdmissibility, missingBody);
         assert.equal(actual.currentKnowledgeTime, baselineInput.currentKnowledgeTime);
 
         if (kind !== 'before-first-proof') {
@@ -497,20 +515,12 @@ test('published retained proof vectors preserve exact inputs and component outco
         assert.equal(details.originalProof.overall, 'VALID');
         assert.equal(details.originalProof.proofOfExistenceUpperBound, P);
         assert.equal(actual.historicalKnowledgeTime, P - 1);
-        for (const dimension of [
-          'integrity',
-          'issuerTrust',
-          'qualification',
-          'keyBinding',
-          'authorization',
-          'status',
-          'transparency',
-        ])
-          assert.equal(
-            details.historicalAuthorization.dimensions[dimension]?.overall,
-            'VALID',
-            dimension,
-          );
+        assert.deepEqual(details.historicalAuthorization.dimensions, {
+          authorization: missingBody,
+          integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+          transparency: { overall: 'VALID', reason: 'SELECTED_TRANSPARENCY_VALID' },
+          time: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_NOT_YET_PROVEN' },
+        });
 
         // At the same H, the original document itself is valid. Its timestamp
         // does not prove that the complete retained package existed by H.
@@ -535,18 +545,13 @@ test('published retained proof vectors preserve exact inputs and component outco
           },
         })[0].actual;
         assert.equal(calls, 1);
-        assert.equal(control.overall, 'VALID');
-        for (const dimension of [
-          'integrity',
-          'issuerTrust',
-          'qualification',
-          'keyBinding',
-          'authorization',
-          'status',
-          'time',
-          'transparency',
-        ])
-          assert.equal(control.dimensions[dimension]?.overall, 'VALID', dimension);
+        assert.equal(control.overall, 'INDETERMINATE');
+        assert.equal(control.reason, 'ECP_MISSING_OBJECT');
+        assert.deepEqual(control.dimensions, {
+          authorization: missingBody,
+          integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+          transparency: { overall: 'VALID', reason: 'SELECTED_TRANSPARENCY_VALID' },
+        });
       });
   }
 });
@@ -586,7 +591,7 @@ test('published historical knowledge vectors retain separate authority and statu
         historicalKnowledgeTime: K,
         currentKnowledgeTime: K,
       });
-      assert.equal(previous.historicalAuthorization.overall, 'VALID');
+      assert.equal(previous.historicalAuthorization.reason, 'ECP_MISSING_OBJECT');
       for (const name of [
         'preservation',
         'originalProof',
@@ -654,13 +659,16 @@ test('public timestamp status bridge preserves staleness and known revocation fo
           ...entry.expected,
           overall,
           reason,
-          dimensions: { time: { overall, reason } },
+          dimensions: { authorization: missingBody, time: { overall, reason } },
         };
         changeManifest(directory, (manifest) => {
           manifest.documents = [{ ...entry, expected }];
         });
-        const actual = runDocumentVectors({ directory, legacyMdocReplay: format === 'mdoc' })[0]
-          .actual;
+        const actual = runDocumentVectors({
+          directory,
+          legacyMdocReplay: format === 'mdoc',
+          manifestExpectations: true,
+        })[0].actual;
         assert.equal(actual.overall, overall);
         assert.equal(actual.reason, reason);
         assert.deepEqual(actual.dimensions.time, { overall, reason });
@@ -691,6 +699,7 @@ test('retained ERS bridge reports missing latest governance coverage without cha
               ...entry.expected,
               overall: 'INDETERMINATE',
               preservation: decision,
+              historicalAuthorization: missingBody,
               currentAdmissibility: decision,
             },
           },
@@ -699,10 +708,11 @@ test('retained ERS bridge reports missing latest governance coverage without cha
       const { actual, details } = runRetainedVectors({
         directory,
         legacyMdocReplay: format === 'mdoc',
+        manifestExpectations: true,
       })[0];
       assert.equal(actual.overall, 'INDETERMINATE');
       assert.deepEqual(actual.preservation, decision);
-      assert.equal(actual.historicalAuthorization.overall, 'VALID');
+      assert.deepEqual(actual.historicalAuthorization, missingBody);
       assert.deepEqual(actual.currentAdmissibility, decision);
       assert.equal(details.historicalKnowledgeTime, original.historicalKnowledgeTime);
       assert.equal(details.currentKnowledgeTime, original.currentKnowledgeTime);
@@ -807,10 +817,10 @@ test('vector runner rejects an incorrect expected verdict', (t) => {
     manifest.documents[0].expected.overall = 'INVALID';
   });
   assert.throws(
-    () => runDocumentVectors({ directory }),
+    () => runDocumentVectors({ directory, manifestExpectations: true }),
     (error) => {
       assert.equal(error.code, 'VECTOR_EXPECTATION_MISMATCH');
-      assert.equal(error.actual.overall, 'VALID');
+      assert.equal(error.actual.overall, 'INDETERMINATE');
       assert.equal(error.expected.overall, 'INVALID');
       return true;
     },
@@ -1018,4 +1028,29 @@ test('vector loader closes descriptors after successful loading', (t) => {
   assert.deepEqual(loadVectorCorpus(fixture.directory).read(fixture.name), fixture.decoded);
   assert.equal(boundary.opened.size, 1);
   assert.deepEqual(boundary.closed, boundary.opened);
+});
+
+test('activation evidence expectation tables list exactly the changed frozen vectors', () => {
+  const corpora = ['document-acceptance-mtc07-rar2-mdoc2', 'cms-retirement-mtc07-rar2', 'original-status-proof-mtc07-rar2']
+    .map((name) => loadVectorCorpus(resolve(defaultVectorDirectory, '..', name)));
+  const seen = { documents: new Set(), retained: new Set() };
+  for (const corpus of corpora)
+    for (const [group, table] of [
+      ['documents', ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS],
+      ['retained', ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS],
+    ])
+      for (const entry of corpus.manifest[group]) {
+        if (!Object.hasOwn(table, entry.id)) continue;
+        seen[group].add(entry.id);
+        // A listed vector differs from its frozen manifest expectation.
+        assert.notDeepStrictEqual(table[entry.id], entry.expected, entry.id);
+      }
+  assert.deepEqual([...seen.documents].sort(), Object.keys(ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS).sort());
+  assert.deepEqual([...seen.retained].sort(), Object.keys(ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS).sort());
+  assert.equal(seen.documents.size, 8);
+  assert.equal(seen.retained.size, 43);
+  // The frozen manifests are unchanged, so a manifest-only replay reports the difference.
+  assert.throws(() => runDocumentVectors({ manifestExpectations: true }), {
+    code: 'VECTOR_EXPECTATION_MISMATCH',
+  });
 });

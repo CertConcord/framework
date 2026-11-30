@@ -69,7 +69,9 @@ test('fixed original status corpus retains exact public CMS and ERS with a three
       );
     else assert.equal(entry.id, 'original-status-without-status-proof');
   }
-  assert.equal(runDocumentVectors({ directory })[0].actual.overall, 'VALID');
+  // The original predates the retained activation body; every other selected check passes.
+  const document = runDocumentVectors({ directory })[0].actual;
+  assert.deepEqual([document.overall, document.reason], ['INDETERMINATE', 'ECP_MISSING_OBJECT']);
 });
 
 test('signed history admits S and Ps before exclusive R=P retirement without changing other old-key roles', () => {
@@ -109,13 +111,22 @@ test('fixed status proof replay is offline and independent of the current wall c
   assert.equal(rows.size, 21);
   const positive = rows.get('early-status-proof'),
     baseline = rows.get('without-status-proof');
-  assert.equal(positive.overall, 'VALID');
+  // Without the activation body the positive case cannot become VALID; the status proof,
+  // preservation and byte visibility decisions are unchanged.
+  assert.equal(positive.overall, 'INDETERMINATE');
+  assert.deepEqual(decision(positive.historicalAuthorization), {
+    overall: 'INDETERMINATE',
+    reason: 'ECP_MISSING_OBJECT',
+  });
+  assert.equal(positive.originalStatusProof.overall, 'VALID');
   assert.deepEqual(positive.preservation, baseline.preservation);
   assert.deepEqual(positive.currentAdmissibility, baseline.currentAdmissibility);
   assert.equal(baseline.historicalAuthorization.reason, 'AUTHORITY_EXPIRED');
   assert.equal(Object.hasOwn(baseline, 'originalStatusProof'), false);
   assert.equal(Object.hasOwn(baseline, 'originalStatusAdmission'), false);
-  assert.equal(positive.originalStatusAdmission.length, 2);
+  // The incomplete package is checked again by the public verifier's available-evidence
+  // pass, which admits the same status authority once more under the same bounds.
+  assert.equal(positive.originalStatusAdmission.length, 3);
   for (const admission of positive.originalStatusAdmission) {
     assert.deepEqual([admission.S, admission.B, admission.H], [S, Ps, H]);
     assert.deepEqual(admission.authority, {
@@ -183,7 +194,11 @@ test('fixed status proof replay is offline and independent of the current wall c
     reason: 'ECP_STATUS_BINDING',
   });
   for (const name of ['stale-current-status', 'wrong-current-target'])
-    assert.equal(rows.get(name).historicalAuthorization.overall, 'VALID', name);
+    assert.deepEqual(
+      decision(rows.get(name).historicalAuthorization),
+      { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      name,
+    );
 });
 
 test('retained initial status TSA has distinct Ps, H and K evidence cutoffs', () => {

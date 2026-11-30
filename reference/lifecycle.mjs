@@ -24,7 +24,7 @@ import {
   validateActivation,
   assertRecoverySeparation,
 } from './state.mjs';
-import { verifyAssertion } from './webauthn.mjs';
+import { verifyAssertion, webauthnActivationEvidence } from './webauthn.mjs';
 import { encryptCMS } from './protection.mjs';
 
 export function makeBatch(contexts) {
@@ -126,8 +126,15 @@ export function authorizeWebAuthnBatch({
       'SIGN_COUNT_CONCURRENT_REPLAY',
     );
     journal.put('credential-counter', id, { counter: proof.counter }, old?.revision ?? -1);
-    return batch.contexts.map((a) =>
-      issuePermit(a, {
+    // Every permit of the batch retains the same body. Its manifest discloses the
+    // other operations' activation contexts (hashes and identifiers) to each verifier.
+    const activationEvidence = webauthnActivationEvidence({
+      assertion,
+      registration,
+      manifest: batch.manifest,
+    });
+    return batch.contexts.map((a) => ({
+      permit: issuePermit(a, {
         certificate: permitCertificate,
         privateKey: permitKey,
         proofMode: 'HUMAN_WEBAUTHN',
@@ -136,7 +143,8 @@ export function authorizeWebAuthnBatch({
           assertionHash: proof.assertionHash,
         }),
       }),
-    );
+      activationEvidence,
+    }));
   });
 }
 

@@ -3,17 +3,26 @@ import assert from 'node:assert/strict';
 import { runDemo } from './demo.mjs';
 import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
 import { decodeCBOR, random } from './core.mjs';
-test('PAR/PKCE VCI HTTP -> Annex C holder proof -> MTC document signature -> semantic ECP', async () => {
-  const { verification } = await runDemo({
+test('PAR/PKCE VCI HTTP -> Annex C activation -> package without a retained presentation body', async () => {
+  const { bundle, verification } = await runDemo({
     presentationTransport: 'annex-c',
     grantType: 'authorization-code',
+    activationMode: 'HUMAN_MDOC',
   });
-  assert.equal(verification.overall, 'VALID_UNDER_POLICY');
+  // HUMAN_MDOC presentation bodies are not retained in draft 03 packages yet.
+  assert.equal(bundle.objects.some((o) => o.type === 'ActivationEvidence'), false);
+  assert.equal(verification.overall, 'INDETERMINATE');
+  assert.equal(verification.reason, 'ECP_MISSING_OBJECT');
+  assert.deepEqual(verification.dimensions.authorization, {
+    overall: 'INDETERMINATE',
+    reason: 'ECP_MISSING_OBJECT',
+  });
 });
-test('RA -> native-holder contract -> VCI HTTP -> VP -> document permit -> CMS -> semantic ECP', async () => {
+test('RA -> native-holder contract -> VCI HTTP -> WebAuthn permit -> CMS -> semantic ECP', async () => {
   const { bundle, trust, verification } = await runDemo();
   assert.equal(verification.overall, 'VALID_UNDER_POLICY');
-  assert.equal(verification.activation, 'ATTESTED_VALID');
+  assert.equal(verification.activation, 'EVIDENCE_VERIFIED');
+  assert.equal(verification.activationCredential, 'PERMIT_AUTHORITY_ATTESTED');
   const data = Object.fromEntries(bundle.objects.map((o) => [o.type, o.payload])),
     sim = decodeCBOR(data.SIM);
   sim.documents[0].digest = random(64);
@@ -27,6 +36,7 @@ test('RA -> native-holder contract -> VCI HTTP -> VP -> document permit -> CMS -
     status: data.CertificateStatus,
     cms: data.CMS,
     registrationAuthorization: data.RegistrationAuthorization,
+    activationEvidence: data.ActivationEvidence,
   });
   assert.throws(() => verifySignaturePackage(forged, trust), /SIGNED_BINDING/);
   assert.throws(

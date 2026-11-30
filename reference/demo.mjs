@@ -13,6 +13,7 @@ import { OpenIDWallet } from './wallet.mjs';
 import { createProtocolHandler } from './http.mjs';
 import { SoftwareProvider } from './providers.mjs';
 import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
+import { createVerifier } from './sdk/index.mjs';
 import { createCSR, RegistrationAuthority } from './enrollment.mjs';
 import { MTCIssuer } from './issuance.mjs';
 import { Mirror } from './mtc.mjs';
@@ -29,7 +30,7 @@ export async function runDemo({
   outputDirectory,
   presentationTransport = 'openid4vp',
   grantType = 'pre-authorized',
-  activationMode = 'HUMAN_MDOC',
+  activationMode = 'HUMAN_WEBAUTHN',
   executionBinding = false,
   trustedTime = false,
   journalFactory = () => new Journal(),
@@ -387,7 +388,7 @@ export async function runDemo({
         expiresAt: sim.expiresAt,
         serverNonce: c.unb64u(journal.issueNonce('activation')),
       });
-    let permit;
+    let permit, activationEvidence;
     if (activationMode === 'HUMAN_MDOC') {
       const sessionID = c.b64u(c.random()),
         request = verifier.request({
@@ -449,7 +450,7 @@ export async function runDemo({
         subjectID,
       });
       bindings.active(binding.bindingID);
-      permit = authorizeHumanActivation({
+      ({ permit, activationEvidence } = authorizeHumanActivation({
         ...approval,
         activation,
         sim,
@@ -457,7 +458,7 @@ export async function runDemo({
         journal,
         permitCertificate: authorityCertificate,
         permitKey: authorityKey.privateKey,
-      });
+      }));
     }
     const backend = new SoftwareProvider(new Map([['document-key', documentKey]])),
       gatewayOptions = {
@@ -520,6 +521,7 @@ export async function runDemo({
         status,
         cms,
         executionEvidence: result.executionEvidence,
+        activationEvidence,
         ...(timestamp
           ? {
               documentEvidence: {
@@ -543,7 +545,11 @@ export async function runDemo({
           ? { executionBindingCertificate: authorityCertificate, executionStatus: () => true }
           : {}),
       },
-      verification = verifySignaturePackage(bundle, trust);
+      // A HUMAN_MDOC permit has no retained presentation body yet, so its package is
+      // incomplete. The public verifier reports that outcome instead of failing the run.
+      verification = activationEvidence
+        ? verifySignaturePackage(bundle, trust)
+        : createVerifier({ format: 'CMS', trust }).verify(c.dcbor(bundle));
     if (onComplete)
       await onComplete({
         bundle,
@@ -600,11 +606,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     outputDirectory: '.runtime/demo',
     executionBinding: process.argv.includes('--execution-binding'),
     trustedTime: process.argv.includes('--trusted-time'),
-    activationMode: process.argv.includes('--passkey') ? 'HUMAN_WEBAUTHN' : 'HUMAN_MDOC',
+    // HUMAN_WEBAUTHN is the activation whose retained body is verified; `--passkey` names it.
+    activationMode: 'HUMAN_WEBAUTHN',
     presentationTransport: process.argv.includes('--annex-c') ? 'annex-c' : 'openid4vp',
     grantType: process.argv.includes('--authorization-code')
       ? 'authorization-code'
       : 'pre-authorized',
   });
   console.log(JSON.stringify(r.summary, null, 2));
+  if (r.summary.overall !== 'VALID_UNDER_POLICY') process.exitCode = 1;
 }

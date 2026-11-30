@@ -462,7 +462,7 @@ async function documentFixture(t, { expiredPermitAuthority = false } = {}) {
       keyID: sim.keyID,
       subjectID,
     }),
-    permit = authorizeHumanActivation({
+    { permit, activationEvidence } = authorizeHumanActivation({
       ...proof,
       activation,
       policy,
@@ -509,6 +509,7 @@ async function documentFixture(t, { expiredPermitAuthority = false } = {}) {
         status,
         cms: prepared.finish(executed.signature),
         registrationAuthorization: rar,
+        activationEvidence,
         documentEvidence: { DocumentTimestamp: tsa.issue },
       }),
       trust = {
@@ -569,7 +570,8 @@ test('MTC WebAuthn document accepts a current permit authority and trusted times
     result = createVerifier({ format: 'CMS', trust }).verify(c.dcbor(bundle));
   assert.equal(result.overall, 'VALID');
   assert.equal(result.certificateTrust, 'VALID');
-  assert.equal(result.activation, 'ATTESTED_VALID');
+  assert.equal(result.activation, 'EVIDENCE_VERIFIED');
+  assert.equal(result.activationCredential, 'PERMIT_AUTHORITY_ATTESTED');
   assert.equal(result.time, 'TRUSTED_PROOF_OF_EXISTENCE');
   assert.equal(
     verifyMTC(bundle.objects.find((o) => o.type === 'Certificate').payload, trust.mtc).mode,

@@ -30,6 +30,7 @@ import {
 } from './raw-signing.mjs';
 import { deriveARKG, ARKG_OPERATION } from './arkg.mjs';
 import { issueCRL } from './revocation.mjs';
+import { verifyActivationEvidence, requireParentCounterOrder } from './activation-evidence.mjs';
 
 const savedParent = (r) => ({
   credentialID: r.credentialID,
@@ -827,6 +828,7 @@ export function verifyPasskeyOperation(
     tbs,
     signature,
     assertion,
+    activationEvidence,
     receipt,
     binding,
     registration,
@@ -844,6 +846,8 @@ export function verifyPasskeyOperation(
     knowledgeTime = at,
     authorityResolver,
     status,
+    // A package verifier that reports a missing body after its other checks sets this.
+    deferMissingActivation = false,
   },
 ) {
   requireThat(
@@ -890,6 +894,15 @@ export function verifyPasskeyOperation(
       equal(sha512(spki(registration.publicKey)), binding.parentSPKIHash),
     'PASSKEY_EVIDENCE_BINDING',
   );
+  // Both assertions of the parent credential are retained and verified: the activation
+  // assertion that produced the permit, then the raw-signing assertion over the permit.
+  const activated =
+    activationEvidence === undefined && deferMissingActivation
+      ? undefined
+      : verifyActivationEvidence(activationEvidence, {
+          permit: p,
+          parent: { registration, binding },
+        });
   const proof = verifyRawSigningAssertion({ assertion, signature }, registration, {
     challenge: rawOperationChallenge(permit, binding),
     version: binding.version,
@@ -899,6 +912,7 @@ export function verifyPasskeyOperation(
     publicKey: cert.publicKey,
     tbs,
   });
+  if (activated) requireParentCounterOrder(activated.counter, proof.counter);
   const r = readControl(receipt, 'ExecutionReceipt', receiptCertificate);
   requireThat(
     r.provider === 'certconcord-passkey-signing-v1' &&
@@ -922,6 +936,14 @@ export function verifyPasskeyOperation(
   return {
     cryptographicValidity: 'VALID',
     authorization: 'PREAUTHORIZED_EVIDENCE',
+    ...(activated
+      ? {
+          activation: activated.activation,
+          activationCredential: activated.activationCredential,
+          // Asserted signature counters of the parent credential, for a stateful caller.
+          signatureCounters: { activation: activated.counter, rawSigning: proof.counter },
+        }
+      : {}),
     keyAssurance: binding.keyAssurance,
     quantumResistance: 'CLASSICAL',
     proof,

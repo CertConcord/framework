@@ -25,6 +25,11 @@ import {
 } from '../authority-history.mjs';
 import { snapshotIssuanceScope } from '../enrollment-scope.mjs';
 import {
+  organizationActivationBody,
+  verifyActivationEvidence,
+} from '../activation-evidence.mjs';
+import {
+  VerificationError,
   VerificationEvaluation,
   verificationOutcome,
   verificationResult,
@@ -273,6 +278,28 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
         format === 'CMS' ? 'ECP_EXECUTION_RECEIPT' : 'MDOC_ECP_RECEIPT',
       );
       return true;
+    });
+  // The activation body is checked whenever the permit is authenticated, so a broken or
+  // undefined body is reported even while another selected leaf is missing.
+  if (permit && policy)
+    check('authorization', () => {
+      const organization = organizationActivationBody(trust.expectedPolicy);
+      if (organization) {
+        if (values.ActivationEvidence)
+          throw new VerificationError('ACTIVATION_EVIDENCE_DUPLICATE', 'INVALID', 'authorization');
+      } else if (permit.proofMode === 'HUMAN_SESSION' || permit.proofMode === 'WORKLOAD')
+        throw new VerificationError('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED', 'authorization');
+      else if (values.ActivationEvidence) {
+        const raw = values.PasskeyRawEvidence && decodeCBOR(values.PasskeyRawEvidence);
+        const parent =
+          raw && values.PasskeySigningBinding
+            ? {
+                registration: { ...raw.registration, publicKey: publicFromDER(raw.registration.publicKeyDER) },
+                binding: decodeCBOR(values.PasskeySigningBinding),
+              }
+            : undefined;
+        if (!raw || parent) verifyActivationEvidence(values.ActivationEvidence, { permit, parent });
+      }
     });
   if (boundReceipt && format === 'MDOC')
     check('integrity', () =>

@@ -329,7 +329,8 @@ for (const format of ['CMS', 'MDOC']) {
   test(`${format} public document rejects a forged timestamp status proxy without executing traps`, () => {
     const forged = forgedStatusProxy();
     for (const [status, overall, reason] of [
-      [() => ({ overall: 'VALID', reason: 'AUTHORITY_ADMITTED' }), 'VALID', null],
+      // The fixed originals lack their retained activation body; an admitted TSA leaves only that.
+      [() => ({ overall: 'VALID', reason: 'AUTHORITY_ADMITTED' }), 'INDETERMINATE', null],
       [() => forged.target, 'INVALID', 'AUTHORITY_REVOKED'],
       [() => forged.decision, 'INVALID', 'DOCUMENT_TIMESTAMP_STATUS_DECISION'],
     ]) {
@@ -339,7 +340,7 @@ for (const format of ['CMS', 'MDOC']) {
       if (reason) {
         assert.equal(result.reason, reason);
         assert.deepEqual(result.dimensions.time, { overall, reason });
-      }
+      } else assert.equal(result.reason, 'ECP_MISSING_OBJECT');
     }
     assert.deepEqual(forged.calls, []);
   });
@@ -361,7 +362,7 @@ for (const format of ['CMS', 'MDOC']) {
       [() => ({ overall: 'VALID' }), 'INVALID', 'DOCUMENT_TIMESTAMP_STATUS_DECISION'],
       [() => { throw { overall: 'VALID', code: 'FORGED' }; }, 'INDETERMINATE', 'DOCUMENT_TIMESTAMP_STATUS_UNAVAILABLE'],
       [() => false, 'INVALID', 'DOCUMENT_TIMESTAMP_STATUS'],
-      [() => true, 'VALID', null],
+      [() => true, 'INDETERMINATE', 'ECP_MISSING_OBJECT'],
     ]) {
       const input = documentInput(format, callback);
       const result = createVerifier({ format, trust: input.trust }).verify(input.bytes);

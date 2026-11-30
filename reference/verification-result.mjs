@@ -65,7 +65,11 @@ const unavailable = new Set([
   'DOCUMENT_TIMESTAMP_ACCURACY_REQUIRED',
   'DETACHED_CONTENT_MISSING',
 ]);
-const unsupported = new Set(['SDK_UNSUPPORTED_PROFILE', 'ECP_UNSUPPORTED_SCHEMA']);
+const unsupported = new Set([
+  'SDK_UNSUPPORTED_PROFILE',
+  'ECP_UNSUPPORTED_SCHEMA',
+  'ACTIVATION_EVIDENCE_UNSUPPORTED',
+]);
 
 /** A capability outcome chosen by a verification boundary, never by evidence text. */
 export class VerificationError extends ProtocolError {
@@ -122,6 +126,7 @@ const missingDimension = Object.freeze({
   OrganizationAuthorizationStatus: 'status',
   OperationPermit: 'authorization',
   ExecutionReceipt: 'authorization',
+  ActivationEvidence: 'authorization',
 });
 // A fixed eight-slot record for this verifier. It is not an evidence graph and
 // cannot schedule checks or turn partial facts into an acceptance decision.

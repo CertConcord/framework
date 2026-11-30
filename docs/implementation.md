@@ -29,10 +29,10 @@ npm run demo
 1. Present a synthetic custom identity mdoc to the registration authority and validate it under the selected issuer and typed identity-source policy.
 2. Approve the subject and document key, establish the holder binding and issue a personal signer mdoc with its PQ seal and issuance quorum.
 3. Deliver the credential through an HTTP OpenID4VCI exchange.
-4. Present the credential through OpenID4VP with Qualification Transaction Binding to the requested document operation.
+4. Activate the requested document operation with a transaction-bound WebAuthn assertion.
 5. Consume a one-use permit, create an ML-DSA COSE document signature and verify its Evidence Closure Package.
 
-The command prints a summary of the credential, document-key mode, algorithm and verification assertions. Its policy accepts the configured activation attestor and reports the execution receipt's declared time. To require trusted time, select a policy and verification plan that validate the necessary timestamp or archive evidence.
+The command prints a summary of the credential, document-key mode, algorithm and verification assertions. Its policy accepts the configured activation authority and reports the execution receipt's declared time. The package retains the WebAuthn activation assertion and the verifier verifies it again; the command exits with an error unless the result is `VALID_UNDER_POLICY`. The command line selects WebAuthn activation, so `--passkey` names the default. Activation by a qualification presentation with Qualification Transaction Binding (HUMAN_MDOC) remains available to `runFoundationDemo`; its packages do not retain the presentation body yet and verify as `INDETERMINATE` with `ECP_MISSING_OBJECT` in `authorization`. To require trusted time, select a policy and verification plan that validate the necessary timestamp or archive evidence.
 
 ### Select a different issuance or signing path
 
@@ -70,7 +70,7 @@ node demo.mjs --passkey
 node demo.mjs --authorization-code --annex-c
 ```
 
-`demo.mjs` composes RA approval, MTC certificate issuance, document authorization, ML-DSA CMS signing and evidence verification. `--passkey` selects HUMAN_WEBAUTHN document activation. The other activation path uses an auxiliary qualification credential and native-holder proof; `--authorization-code --annex-c` selects the authorization-code issuance flow and Annex C presentation. The document certificate and container follow the MTC and CMS adapters in every case.
+`demo.mjs` composes RA approval, MTC certificate issuance, document authorization, ML-DSA CMS signing and evidence verification. The command line uses HUMAN_WEBAUTHN document activation, whose retained assertion the verifier verifies again; `--passkey` names that default. `--authorization-code` selects the authorization-code issuance flow. The activation path through an auxiliary qualification credential and native-holder proof (`--annex-c` selects its Annex C presentation) remains available to `runDemo`; its packages verify as `INDETERMINATE` with `ECP_MISSING_OBJECT` until they retain that presentation body. The document certificate and container follow the MTC and CMS adapters in every case.
 
 ## Passkey-associated certificate example
 
@@ -100,7 +100,7 @@ The browser interfaces are exported from [browser.mjs](../reference/browser.mjs)
 | `rawSign(request)`                                            | Sign exact message or prehash bytes through the selected extension, including required ARKG arguments; return public parent assertion and raw signature. |
 | `getRemoteSigningKey(params)` / `remoteCryptoSign(request)`   | Call the locked WebKit proposal and verify its P1363 signature under the admitted SPKI; the platform supplies the protected provider.                    |
 
-For HUMAN_WEBAUTHN signing, freeze the SIM and exact document input, obtain the corresponding activation challenge, and request a fresh assertion with the selected credential. The service calls `authorizeHumanActivation` in [webauthn.mjs](../reference/webauthn.mjs) with the current registered credential and authority binding. Successful verification and one-use consumption produce the permit checked by `SigningGateway`. The same authorization path applies to MTC/CMS and signer-mdoc/COSE documents.
+For HUMAN_WEBAUTHN signing, freeze the SIM and exact document input, obtain the corresponding activation challenge, and request a fresh assertion with the selected credential. The service calls `authorizeHumanActivation` in [webauthn.mjs](../reference/webauthn.mjs) with the current registered credential and authority binding. Successful verification and one-use consumption return `{permit, activationEvidence}`: the permit checked by `SigningGateway` and the retained assertion body that the evidence package builder stores as its `ActivationEvidence` leaf. The same authorization path applies to MTC/CMS and signer-mdoc/COSE documents. `authorizeWebAuthnBatch` in [lifecycle.mjs](../reference/lifecycle.mjs) returns one `{permit, activationEvidence}` per operation; every operation of a batch retains the same body, which contains the batch manifest. A verifier of one document therefore sees the activation contexts of the other operations of that batch (hashes, identifiers, origin and times, not their documents). Use single activations when operations must not reveal each other.
 
 PRF evaluation has a separate purpose: derive a local wrapper key from the actual authenticator output. Send only its public assertion through the authenticated server channel; keep PRF outputs, unwrapped roots and capability private keys local. Apply the complete PRF-KPP wrapper and rotation rules before persisting or changing a protector. Unlocking a software signing vault does not bypass the document's activation or provider controls. Native non-exportable keys remain in their platform provider.
 

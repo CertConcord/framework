@@ -149,6 +149,62 @@ export function verifyRegistration(
     origin,
   };
 }
+/** The exact bytes committed by H("WebAuthnAssertion", ...) and retained as activation evidence. */
+export function webauthnAssertionBody(response, credentialID) {
+  return {
+    credentialID: Buffer.from(credentialID),
+    clientDataJSON: unb64u(response.response.clientDataJSON),
+    authenticatorData: unb64u(response.response.authenticatorData),
+    signature: unb64u(response.response.signature),
+  };
+}
+/**
+ * Verify retained assertion bytes against a credential key. It reads no server state,
+ * so it applies no signature-counter rule; the stateful wrapper below applies that rule.
+ */
+export function verifyAssertionBytes(
+  { credentialID, clientDataJSON, authenticatorData: auth, signature },
+  { publicKey, backupEligible },
+  { challenge, origin, rpID, uv = true },
+) {
+  clientData(clientDataJSON, { type: 'webauthn.get', challenge, origin });
+  const data = authenticatorData(auth, { rpID, uv });
+  requireThat(
+    !(data.flags & 64) && (data.flags & 128 || auth.length === 37),
+    'ASSERTION_AUTH_DATA',
+  );
+  if (data.flags & 128) authenticatorExtensions(decoder.decode(auth.subarray(37)));
+  requireThat(
+    verify(Buffer.concat([auth, sha256(clientDataJSON)]), signature, publicKey),
+    'ASSERTION_SIGNATURE',
+  );
+  requireThat(data.backupEligible === backupEligible, 'BACKUP_ELIGIBILITY_CHANGED');
+  return {
+    ...data,
+    assertionHash: H('WebAuthnAssertion', {
+      credentialID,
+      clientDataJSON,
+      authenticatorData: auth,
+      signature,
+    }),
+  };
+}
+/**
+ * Retained activation body for one assertion, or for a batch when its manifest is given.
+ * The credential carries the registered public key and backup eligibility the verifier uses.
+ */
+export function webauthnActivationEvidence({ assertion, registration, manifest }) {
+  return {
+    schemaVersion: 1,
+    kind: manifest ? 'WEBAUTHN_BATCH_ASSERTION' : 'WEBAUTHN_ASSERTION',
+    ...(manifest ? { manifest: { schemaVersion: 1, contexts: manifest.contexts } } : {}),
+    assertion: webauthnAssertionBody(assertion, registration.credentialID),
+    credential: {
+      publicKeyDER: spki(registration.publicKey),
+      backupEligible: registration.backupEligible,
+    },
+  };
+}
 export function verifyAssertion(
   response,
   registration,
@@ -160,35 +216,14 @@ export function verifyAssertion(
       equal(unb64u(response.rawId), registration.credentialID),
     'CREDENTIAL_BINDING',
   );
-  const client = unb64u(response.response.clientDataJSON),
-    auth = unb64u(response.response.authenticatorData);
-  clientData(client, { type: 'webauthn.get', challenge, origin });
-  const data = authenticatorData(auth, { rpID, uv });
-  requireThat(
-    !(data.flags & 64) && (data.flags & 128 || auth.length === 37),
-    'ASSERTION_AUTH_DATA',
+  const proof = verifyAssertionBytes(
+    webauthnAssertionBody(response, registration.credentialID),
+    registration,
+    { challenge, origin, rpID, uv },
   );
-  if (data.flags & 128) authenticatorExtensions(decoder.decode(auth.subarray(37)));
-  requireThat(
-    verify(
-      Buffer.concat([auth, sha256(client)]),
-      unb64u(response.response.signature),
-      registration.publicKey,
-    ),
-    'ASSERTION_SIGNATURE',
-  );
-  requireThat(data.backupEligible === registration.backupEligible, 'BACKUP_ELIGIBILITY_CHANGED');
-  if (data.counter !== 0 || registration.counter !== 0)
-    requireThat(data.counter > registration.counter, 'SIGN_COUNT_ROLLBACK');
-  return {
-    ...data,
-    assertionHash: H('WebAuthnAssertion', {
-      credentialID: registration.credentialID,
-      clientDataJSON: client,
-      authenticatorData: auth,
-      signature: unb64u(response.response.signature),
-    }),
-  };
+  if (proof.counter !== 0 || registration.counter !== 0)
+    requireThat(proof.counter > registration.counter, 'SIGN_COUNT_ROLLBACK');
+  return proof;
 }
 export function authorizeHumanActivation({
   activation,
@@ -286,11 +321,14 @@ export function authorizeHumanActivation({
       'SIGN_COUNT_CONCURRENT_REPLAY',
     );
     journal.put('credential-counter', id, { counter: proof.counter }, old?.revision ?? -1);
-    return issuePermit(activation, {
-      certificate: permitCertificate,
-      privateKey: permitKey,
-      activationEvidenceHash: proof.assertionHash,
-      proofMode: 'HUMAN_WEBAUTHN',
-    });
+    return {
+      permit: issuePermit(activation, {
+        certificate: permitCertificate,
+        privateKey: permitKey,
+        activationEvidenceHash: proof.assertionHash,
+        proofMode: 'HUMAN_WEBAUTHN',
+      }),
+      activationEvidence: webauthnActivationEvidence({ assertion, registration }),
+    };
   });
 }

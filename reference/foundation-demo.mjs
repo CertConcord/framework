@@ -40,6 +40,7 @@ import {
   createMdocSignaturePackage,
   verifyMdocSignaturePackage,
 } from './signer-mdoc.mjs';
+import { createVerifier } from './sdk/index.mjs';
 
 import { exampleExecutionGateway, exampleExecutionPolicy } from './example-execution.mjs';
 import { exampleTimestamp } from './example-timestamp.mjs';
@@ -53,7 +54,7 @@ export async function runFoundationDemo({
   issuerModel = 'delegated',
   documentKeyMode = 'INDEPENDENT_PQ',
   identityType = 'custom',
-  activationMode = 'HUMAN_MDOC',
+  activationMode = 'HUMAN_WEBAUTHN',
   attestationFactory,
   passkeyVersion = 'previewSign5-2026-09-09',
   passkeyAlgorithm = -9,
@@ -723,7 +724,7 @@ export async function runFoundationDemo({
         expiresAt: sim.expiresAt,
         serverNonce: c.unb64u(journal.issueNonce('activation')),
       });
-    let permit;
+    let permit, activationEvidence;
     if (activationMode === 'HUMAN_MDOC') {
       const request = verifier.request({
           sessionID,
@@ -785,7 +786,7 @@ export async function runFoundationDemo({
           });
       const { registration, assertion } = example;
       bindings.active(binding.bindingID);
-      permit = authorizeHumanActivation({
+      ({ permit, activationEvidence } = authorizeHumanActivation({
         activation,
         assertion,
         registration,
@@ -794,7 +795,7 @@ export async function runFoundationDemo({
         journal,
         permitCertificate: activationAuthority.certificate,
         permitKey: activationAuthority.privateKey,
-      });
+      }));
     }
     let passkeyEvidence;
     const gatewayOptions = {
@@ -884,6 +885,7 @@ export async function runFoundationDemo({
         signature,
         passkeyEvidence,
         executionEvidence: result.executionEvidence,
+        activationEvidence,
         ...(timestamp ? { documentEvidence: { DocumentTimestamp: timestamp.issue } } : {}),
       }),
       trust = {
@@ -900,7 +902,11 @@ export async function runFoundationDemo({
             }
           : {}),
       },
-      verification = verifyMdocSignaturePackage(bundle, trust);
+      // A HUMAN_MDOC permit has no retained presentation body yet, so its package is
+      // incomplete. The public verifier reports that outcome instead of failing the run.
+      verification = activationEvidence
+        ? verifyMdocSignaturePackage(bundle, trust)
+        : createVerifier({ format: 'MDOC', trust }).verify(c.dcbor(bundle));
     if (onComplete)
       await onComplete({
         bundle,
@@ -967,37 +973,29 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     !(process.argv.includes('--raw-passkey') && process.argv.includes('--device-key')),
     'CONFLICTING_KEY_MODE_OPTIONS',
   );
-  console.log(
-    JSON.stringify(
-      (
-        await runFoundationDemo({
-          executionBinding: process.argv.includes('--execution-binding'),
-          trustedTime: process.argv.includes('--trusted-time'),
-          identityTransport: process.argv.includes('--annex-c') ? 'annex-c' : 'openid4vp',
-          issuerModel: process.argv.includes('--direct') ? 'direct' : 'delegated',
-          documentKeyMode: process.argv.includes('--raw-passkey')
-            ? 'PASSKEY_KEY'
-            : process.argv.includes('--device-key')
-              ? 'DEVICE_KEY'
-              : 'INDEPENDENT_PQ',
-          passkeyVersion: process.argv.includes('--v4')
-            ? 'previewSign-4'
-            : 'previewSign5-2026-09-09',
-          passkeyAlgorithm: process.argv.includes('--arkg')
-            ? -65539
-            : process.argv.includes('--split')
-              ? -300
-              : -9,
-          identityType:
-            process.argv.find((arg) => arg.startsWith('--identity='))?.split('=')[1] ?? 'custom',
-          activationMode:
-            process.argv.includes('--passkey') || process.argv.includes('--raw-passkey')
-              ? 'HUMAN_WEBAUTHN'
-              : 'HUMAN_MDOC',
-        })
-      ).summary,
-      null,
-      2,
-    ),
-  );
+  const { summary } = await runFoundationDemo({
+    executionBinding: process.argv.includes('--execution-binding'),
+    trustedTime: process.argv.includes('--trusted-time'),
+    identityTransport: process.argv.includes('--annex-c') ? 'annex-c' : 'openid4vp',
+    issuerModel: process.argv.includes('--direct') ? 'direct' : 'delegated',
+    documentKeyMode: process.argv.includes('--raw-passkey')
+      ? 'PASSKEY_KEY'
+      : process.argv.includes('--device-key')
+        ? 'DEVICE_KEY'
+        : 'INDEPENDENT_PQ',
+    passkeyVersion: process.argv.includes('--v4')
+      ? 'previewSign-4'
+      : 'previewSign5-2026-09-09',
+    passkeyAlgorithm: process.argv.includes('--arkg')
+      ? -65539
+      : process.argv.includes('--split')
+        ? -300
+        : -9,
+    identityType:
+      process.argv.find((arg) => arg.startsWith('--identity='))?.split('=')[1] ?? 'custom',
+    // HUMAN_WEBAUTHN is the activation whose retained body is verified; `--passkey` names it.
+    activationMode: 'HUMAN_WEBAUTHN',
+  });
+  console.log(JSON.stringify(summary, null, 2));
+  if (summary.overall !== 'VALID_UNDER_POLICY') process.exitCode = 1;
 }

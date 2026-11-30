@@ -340,9 +340,10 @@ const legacyTrust = (trust) => ({
 // Current exact expectations for the native mdoc vectors of the published mdoc2 corpus.
 // Their frozen bytes keep ES256 issuerAuth, a historical v2 profile. The current entry
 // runs every other check first and reports UNSUPPORTED MDOC_PROFILE_UNSUPPORTED only when
-// nothing established an INVALID; it outranks INDETERMINATE. Each vector states its exact
-// current expectation; the frozen manifest expectation is checked only by the named
-// legacy replay.
+// nothing established an INVALID; it outranks INDETERMINATE, including the missing
+// ActivationEvidence leaf, which these packages also lack and which appears as INDETERMINATE
+// ECP_MISSING_OBJECT in authorization. Each vector states its exact current expectation;
+// the named legacy replay uses the activation evidence table below, then the manifest.
 export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
   'mdoc-valid': {
     overall: 'UNSUPPORTED',
@@ -351,6 +352,7 @@ export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
     profile: 'certconcord-ecp-mdoc-document-draft-03',
     dimensions: {
       issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
       integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' }
     }
   },
@@ -396,6 +398,7 @@ export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
     profile: 'certconcord-ecp-mdoc-document-draft-03',
     dimensions: {
       issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
       qualification: { overall: 'INVALID', reason: 'AUTHORITY_ROLE' },
       integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' }
     }
@@ -408,6 +411,7 @@ export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
     dimensions: {
       status: { overall: 'INDETERMINATE', reason: 'STATUS_LIST_STALE' },
       issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
       integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' }
     }
   },
@@ -498,17 +502,541 @@ export const CURRENT_MDOC_RETAINED_EXPECTATIONS = Object.freeze({
   },
 });
 
+// Current exact expectations for the vectors of the published document-acceptance,
+// CMS retirement and original status proof corpora whose result changed when the selected
+// CMS and mdoc plans began to require the ActivationEvidence leaf. No package in these
+// corpora carries that leaf. The verifier completes every other selected check and reports
+// the missing body last: a decision that would otherwise be VALID is
+// INDETERMINATE/ECP_MISSING_OBJECT, and an established failure keeps its own outcome. The
+// current mdoc profile refusal above applies first; for native mdoc vectors this table
+// governs the named legacy replay. The frozen manifests keep their original expectations.
+export const ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS = Object.freeze({
+  'cms-valid': {
+    overall: 'INDETERMINATE',
+    reason: 'ECP_MISSING_OBJECT',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-cms-document-draft-03',
+    dimensions: {
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+      transparency: { overall: 'VALID', reason: 'SELECTED_TRANSPARENCY_VALID' },
+    },
+  },
+  'cms-wrong-role': {
+    overall: 'INVALID',
+    reason: 'AUTHORITY_ROLE',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-cms-document-draft-03',
+    dimensions: {
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      qualification: { overall: 'INVALID', reason: 'AUTHORITY_ROLE' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+    },
+  },
+  'cms-stale-status': {
+    overall: 'INDETERMINATE',
+    reason: 'ECP_STATUS_STALE',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-cms-document-draft-03',
+    dimensions: {
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      status: { overall: 'INDETERMINATE', reason: 'ECP_STATUS_STALE' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+    },
+  },
+  'cms-known-compromise': {
+    overall: 'INVALID',
+    reason: 'ECP_STATUS_REVOKED',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-cms-document-draft-03',
+    dimensions: {
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      status: { overall: 'INVALID', reason: 'ECP_STATUS_REVOKED' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+    },
+  },
+  'mdoc-valid': {
+    overall: 'INDETERMINATE',
+    reason: 'ECP_MISSING_OBJECT',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-mdoc-document-draft-03',
+    dimensions: {
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+      transparency: { overall: 'VALID', reason: 'SELECTED_TRANSPARENCY_VALID' },
+    },
+  },
+  'mdoc-wrong-role': {
+    overall: 'INVALID',
+    reason: 'AUTHORITY_ROLE',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-mdoc-document-draft-03',
+    dimensions: {
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      qualification: { overall: 'INVALID', reason: 'AUTHORITY_ROLE' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+    },
+  },
+  'mdoc-stale-status': {
+    overall: 'INDETERMINATE',
+    reason: 'STATUS_LIST_STALE',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-mdoc-document-draft-03',
+    dimensions: {
+      status: { overall: 'INDETERMINATE', reason: 'STATUS_LIST_STALE' },
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+    },
+  },
+  'original-status-document': {
+    overall: 'INDETERMINATE',
+    reason: 'ECP_MISSING_OBJECT',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-cms-document-draft-03',
+    dimensions: {
+      authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+      transparency: { overall: 'VALID', reason: 'SELECTED_TRANSPARENCY_VALID' },
+    },
+  },
+});
+
+export const ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS = Object.freeze({
+  'cms-retained-renewed': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retained-stale-current': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_STATUS_STALE' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retained-known-compromise': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'mdoc-retained-renewed': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'mdoc-retained-stale-current': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'STATUS_LIST_STALE' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'mdoc-retained-known-compromise': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retained-missing-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retained-empty-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'DER_LIMIT_OR_TRUNCATION' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retained-before-first-proof': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454401,
+    currentKnowledgeTime: 1792627202,
+  },
+  'mdoc-retained-missing-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'mdoc-retained-empty-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'DER_LIMIT_OR_TRUNCATION' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'mdoc-retained-before-first-proof': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454401,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-successor': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-missing': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'AUTHORITY_MISSING' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-wrong-role': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'AUTHORITY_ROLE' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-wrong-scope': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'AUTHORITY_SCOPE' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-stale-current': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_STATUS_STALE' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-missing-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-before-first-proof': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454401,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-missing-renewal': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'ERS_FINAL_PROTECTION_EXPIRED' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-late-renewal': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'ERS_HASH_RENEWAL_LATE' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-later-compromise': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-history-conflict': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'HISTORY_MANIFEST_CHAIN' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'HISTORY_MANIFEST_CHAIN' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-wrong-target': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'ECP_STATUS_BINDING' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'cms-retirement-changed-operation': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'HISTORICAL_OPERATION_CHANGED' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'original-status-without-status-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INVALID', reason: 'AUTHORITY_EXPIRED' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+  },
+  'original-status-early-status-proof': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_PROOF_BOUND',
+      proofOfExistenceUpperBound: 1792454401,
+    },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-expired-status-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INVALID', reason: 'ERS_FINAL_PROTECTION_EXPIRED' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INVALID', reason: 'ERS_FINAL_PROTECTION_EXPIRED' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-late-status-renewal': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INVALID', reason: 'ERS_RENEWAL_LATE' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INVALID', reason: 'ERS_RENEWAL_LATE' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-status-proof-after-h': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ORIGINAL_STATUS_PROOF_NOT_YET_VISIBLE' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INDETERMINATE', reason: 'ORIGINAL_STATUS_PROOF_NOT_YET_VISIBLE' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-missing-status-proof': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ORIGINAL_STATUS_EVIDENCE_UNAVAILABLE' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INDETERMINATE', reason: 'ORIGINAL_STATUS_EVIDENCE_UNAVAILABLE' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-empty-status-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INVALID', reason: 'ORIGINAL_STATUS_PROOF' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INVALID', reason: 'ORIGINAL_STATUS_PROOF' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-missing-status-policy': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ORIGINAL_STATUS_PROOF_POLICY' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INDETERMINATE', reason: 'ORIGINAL_STATUS_PROOF_POLICY' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-wrong-role-missing-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INVALID', reason: 'AUTHORITY_ROLE' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INDETERMINATE', reason: 'ORIGINAL_STATUS_EVIDENCE_UNAVAILABLE' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-wrong-scope-missing-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INVALID', reason: 'AUTHORITY_SCOPE' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INDETERMINATE', reason: 'ORIGINAL_STATUS_EVIDENCE_UNAVAILABLE' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-original-proof-after-h': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454401,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_PROOF_BOUND',
+      proofOfExistenceUpperBound: 1792454401,
+    },
+    historicalBytesVisibility: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_NOT_YET_PROVEN' },
+  },
+  'original-status-missing-original-proof': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'MALFORMED_EVIDENCE' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_PROOF_BOUND',
+      proofOfExistenceUpperBound: 1792454401,
+    },
+    historicalBytesVisibility: { overall: 'INDETERMINATE', reason: 'HISTORICAL_BYTES_UNPROVEN' },
+  },
+  'original-status-stale-current-status': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_STATUS_STALE' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_PROOF_BOUND',
+      proofOfExistenceUpperBound: 1792454401,
+    },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-wrong-current-target': {
+    overall: 'INVALID',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'ECP_STATUS_BINDING' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_PROOF_BOUND',
+      proofOfExistenceUpperBound: 1792454401,
+    },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-original-tsa-h-covered': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454403,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_PROOF_BOUND',
+      proofOfExistenceUpperBound: 1792454401,
+    },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-original-tsa-revoked-at-h': {
+    overall: 'INVALID',
+    preservation: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
+    historicalAuthorization: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454403,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_PROOF_BOUND',
+      proofOfExistenceUpperBound: 1792454401,
+    },
+    historicalBytesVisibility: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
+  },
+  'original-status-status-tsa-h-covered': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_PROOF_BOUND',
+      proofOfExistenceUpperBound: 1792454401,
+    },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+  'original-status-status-tsa-stale-at-h': {
+    overall: 'INDETERMINATE',
+    preservation: { overall: 'VALID' },
+    historicalAuthorization: { overall: 'INDETERMINATE', reason: 'AUTHORITY_STATUS_STALE' },
+    currentAdmissibility: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    historicalKnowledgeTime: 1792454402,
+    currentKnowledgeTime: 1792627202,
+    originalStatusProof: { overall: 'INDETERMINATE', reason: 'AUTHORITY_STATUS_STALE' },
+    historicalBytesVisibility: { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' },
+  },
+});
+
+// The current entry selects the mdoc profile table, then the activation evidence table,
+// then the manifest; the legacy replay skips the profile table.
+function selectedExpectation(entry, profileTable, activationTable, legacyMdocReplay) {
+  if (!legacyMdocReplay && Object.hasOwn(profileTable, entry.id)) return profileTable[entry.id];
+  if (Object.hasOwn(activationTable, entry.id)) return activationTable[entry.id];
+  return entry.expected;
+}
+
 /**
  * Inject only the installed SDK's public createVerifier export for package-consumer replay.
  * `legacyMdocReplay: true` runs the named historical v2 replay instead of the current entry.
+ * `manifestExpectations: true` compares with the manifest only; a caller that authors its
+ * own expectations in a copied corpus selects it.
  */
 export function runDocumentVectors({
   directory,
   createVerifier = sourceVerifier,
   legacyMdocReplay = false,
+  manifestExpectations = false,
 } = {}) {
   need(typeof createVerifier === 'function', 'VECTOR_VERIFIER_FACTORY');
   need(typeof legacyMdocReplay === 'boolean', 'VECTOR_REPLAY_SELECTION');
+  need(typeof manifestExpectations === 'boolean', 'VECTOR_EXPECTATION_SELECTION');
   const corpus = loadVectorCorpus(directory);
   return corpus.manifest.documents.map((entry) => {
     const trust = loadTrust(corpus, entry.trust);
@@ -516,10 +1044,14 @@ export function runDocumentVectors({
       format: entry.format,
       trust: legacyMdocReplay && entry.format === 'MDOC' ? legacyTrust(trust) : trust,
     }).verify(corpus.read(entry.bytes));
-    const expected =
-      !legacyMdocReplay && Object.hasOwn(CURRENT_MDOC_DOCUMENT_EXPECTATIONS, entry.id)
-        ? CURRENT_MDOC_DOCUMENT_EXPECTATIONS[entry.id]
-        : entry.expected;
+    const expected = manifestExpectations
+      ? entry.expected
+      : selectedExpectation(
+          entry,
+          CURRENT_MDOC_DOCUMENT_EXPECTATIONS,
+          ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS,
+          legacyMdocReplay,
+        );
     return compare(entry.id, stableDocumentResult(result), expected, result);
   });
 }
@@ -608,9 +1140,17 @@ export function retainedHistoryResolver(corpus, input) {
   });
 }
 
-/** `legacyMdocReplay: true` runs the named historical v2 replay for the native mdoc cases. */
-export function runRetainedVectors({ directory, legacyMdocReplay = false } = {}) {
+/**
+ * `legacyMdocReplay: true` runs the named historical v2 replay for the native mdoc cases.
+ * `manifestExpectations: true` compares with the manifest only, as for the document cases.
+ */
+export function runRetainedVectors({
+  directory,
+  legacyMdocReplay = false,
+  manifestExpectations = false,
+} = {}) {
   need(typeof legacyMdocReplay === 'boolean', 'VECTOR_REPLAY_SELECTION');
+  need(typeof manifestExpectations === 'boolean', 'VECTOR_EXPECTATION_SELECTION');
   const corpus = loadVectorCorpus(directory);
   return corpus.manifest.retained.map((entry) => {
     const input = corpus.config(entry.options);
@@ -694,10 +1234,14 @@ export function runRetainedVectors({ directory, legacyMdocReplay = false } = {})
           }
         : {}),
     };
-    const expected =
-      !legacyMdocReplay && Object.hasOwn(CURRENT_MDOC_RETAINED_EXPECTATIONS, entry.id)
-        ? CURRENT_MDOC_RETAINED_EXPECTATIONS[entry.id]
-        : entry.expected;
+    const expected = manifestExpectations
+      ? entry.expected
+      : selectedExpectation(
+          entry,
+          CURRENT_MDOC_RETAINED_EXPECTATIONS,
+          ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS,
+          legacyMdocReplay,
+        );
     return compare(entry.id, stable, expected, result);
   });
 }

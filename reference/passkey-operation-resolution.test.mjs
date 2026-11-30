@@ -84,7 +84,7 @@ test('a governed resolution releases a binding locked by a late passkey response
         serverNonce: c.unb64u(journal.issueNonce('activation')) });
       const proof = br.publicAssertion(await authenticator.credentials.get({ publicKey: { challenge: c.H('ActivationContext', activation),
         rpId: rpID, userVerification: 'required', allowCredentials: [{ type: 'public-key', id: authenticator.credentialID }] } }));
-      const permit = wa.authorizeHumanActivation({ activation, assertion: proof, registration: registry.registration(bindingID),
+      const { permit } = wa.authorizeHumanActivation({ activation, assertion: proof, registration: registry.registration(bindingID),
         policy, sim, journal, permitCertificate: permitControl.certificate, permitKey: permitControl.privateKey });
       return { permit, tbs: prepared.tbs };
     };

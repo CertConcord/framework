@@ -151,6 +151,13 @@ function inspectOriginal(raw, trust, checks) {
       'UNSUPPORTED',
     );
     need(inspected.plan?.profile === ORGANIZATION_PLAN, 'ORG_HISTORY_PROFILE', 'UNSUPPORTED');
+    // OrganizationAuthorization is this plan's activation body; a second body is refused.
+    need(
+      !Object.hasOwn(values, 'ActivationEvidence'),
+      'ACTIVATION_EVIDENCE_DUPLICATE',
+      'INVALID',
+      'authorization',
+    );
     need(
       Object.keys(values).every((name) => requiredTypes.includes(name)),
       'ECP_PLAN',

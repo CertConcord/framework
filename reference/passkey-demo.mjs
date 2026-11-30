@@ -274,7 +274,7 @@ export async function runPasskeyDemo({
         },
       }),
     );
-    const permit = authorizeHumanActivation({
+    const { permit, activationEvidence } = authorizeHumanActivation({
       activation,
       assertion: activationProof,
       registration: activationRegistration,
@@ -319,6 +319,7 @@ export async function runPasskeyDemo({
     const evidence = {
       permit,
       tbs: prepared.tbs,
+      activationEvidence: c.dcbor({ ...activationEvidence, credential: 'PASSKEY_PARENT' }),
       ...result,
       binding: admitted.binding,
       registration,
@@ -358,6 +359,7 @@ export async function runPasskeyDemo({
       receipt: result.receipt,
       status,
       cms,
+      activationEvidence,
       passkeyEvidence: {
         binding: admitted.binding,
         assertion: result.assertion,

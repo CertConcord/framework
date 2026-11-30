@@ -109,7 +109,7 @@ A separately generated capability signing key may be encrypted in a dedicated PR
 
 ## 20. OperationPermit
 
-The authorized activation service signs a short-lived permit containing the complete context and activation evidence commitment. Providers check the permitted proofMode and assurance against policy. Expiry, purpose, audience, key and message are checked immediately before dispatch. An authentic permit for another message is invalid for the current invocation.
+The authorized activation service signs a short-lived permit containing the complete context and the commitment to the retained activation evidence; the evidence package retains that body for later verification. Providers check the permitted proofMode and assurance against policy. Expiry, purpose, audience, key and message are checked immediately before dispatch. An authentic permit for another message is invalid for the current invocation.
 
 ## 21. Execution state
 

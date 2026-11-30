@@ -25,7 +25,8 @@
       "name": "id-aa-certconcordActivationEvidence",
       "uuid": "e6640fd4-6851-4cf1-af6d-88aa0360dc9e",
       "oid": "2.25.306241989781183368700792204497935981726",
-      "status": "CERTCONCORD_DEFINED"
+      "status": "CERTCONCORD_DEFINED",
+      "note": "Not used by draft 03. The ECP ActivationEvidence leaf carries the activation evidence body."
     },
     {
       "name": "id-pe-certconcordAuthorizationID",

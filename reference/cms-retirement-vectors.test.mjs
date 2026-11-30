@@ -55,19 +55,15 @@ test('fixed CMS retirement corpus preserves the original and limits current chan
       entry.id,
     );
   }
+  // The original predates the retained activation body; every other selected check passes.
   const result = runDocumentVectors({ directory })[0].actual;
-  assert.equal(result.overall, 'VALID');
-  for (const name of [
-    'integrity',
-    'issuerTrust',
-    'qualification',
-    'keyBinding',
-    'authorization',
-    'status',
-    'time',
-    'transparency',
-  ])
-    assert.equal(result.dimensions[name].overall, 'VALID', name);
+  assert.equal(result.overall, 'INDETERMINATE');
+  assert.equal(result.reason, 'ECP_MISSING_OBJECT');
+  assert.deepEqual(result.dimensions, {
+    authorization: { overall: 'INDETERMINATE', reason: 'ECP_MISSING_OBJECT' },
+    integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+    transparency: { overall: 'VALID', reason: 'SELECTED_TRANSPARENCY_VALID' },
+  });
 });
 
 test('fixed successor and wrong-target status have valid signatures from the same distinct key', () => {
@@ -172,12 +168,22 @@ test('fixed retirement replay separates all three decisions offline at explicit 
     ]),
   );
   const cases = [
-    ['successor', 'VALID', 'VALID', 'VALID', 'VALID'],
+    // The retained original lacks its activation body: an authorization decision that would
+    // otherwise be VALID is INDETERMINATE/ECP_MISSING_OBJECT; established failures are kept.
+    [
+      'successor',
+      'INDETERMINATE',
+      'VALID',
+      'INDETERMINATE',
+      'INDETERMINATE',
+      'currentAdmissibility',
+      'ECP_MISSING_OBJECT',
+    ],
     [
       'missing',
       'INDETERMINATE',
       'VALID',
-      'VALID',
+      'INDETERMINATE',
       'INDETERMINATE',
       'currentAdmissibility',
       'AUTHORITY_MISSING',
@@ -186,7 +192,7 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'wrong-role',
       'INVALID',
       'VALID',
-      'VALID',
+      'INDETERMINATE',
       'INVALID',
       'currentAdmissibility',
       'AUTHORITY_ROLE',
@@ -195,7 +201,7 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'wrong-scope',
       'INVALID',
       'VALID',
-      'VALID',
+      'INDETERMINATE',
       'INVALID',
       'currentAdmissibility',
       'AUTHORITY_SCOPE',
@@ -204,7 +210,7 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'stale-current',
       'INDETERMINATE',
       'VALID',
-      'VALID',
+      'INDETERMINATE',
       'INDETERMINATE',
       'currentAdmissibility',
       'ECP_STATUS_STALE',
@@ -214,25 +220,25 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'INVALID',
       'INVALID',
       'INDETERMINATE',
-      'VALID',
+      'INDETERMINATE',
       'historicalAuthorization',
-      'HISTORICAL_BYTES_UNPROVEN',
+      'ECP_MISSING_OBJECT',
     ],
     [
       'before-first-proof',
       'INDETERMINATE',
       'VALID',
       'INDETERMINATE',
-      'VALID',
+      'INDETERMINATE',
       'historicalAuthorization',
-      'HISTORICAL_BYTES_NOT_YET_PROVEN',
+      'ECP_MISSING_OBJECT',
     ],
     [
       'missing-renewal',
       'INVALID',
       'INVALID',
-      'VALID',
-      'VALID',
+      'INDETERMINATE',
+      'INDETERMINATE',
       'preservation',
       'ERS_FINAL_PROTECTION_EXPIRED',
     ],
@@ -240,8 +246,8 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'late-renewal',
       'INVALID',
       'INVALID',
-      'VALID',
-      'VALID',
+      'INDETERMINATE',
+      'INDETERMINATE',
       'preservation',
       'ERS_HASH_RENEWAL_LATE',
     ],
@@ -249,7 +255,7 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'later-compromise',
       'INVALID',
       'VALID',
-      'VALID',
+      'INDETERMINATE',
       'INVALID',
       'currentAdmissibility',
       'AUTHORITY_REVOKED',
@@ -267,7 +273,7 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'history-conflict',
       'INVALID',
       'INVALID',
-      'VALID',
+      'INDETERMINATE',
       'INVALID',
       'preservation',
       'HISTORY_MANIFEST_CHAIN',
@@ -276,7 +282,7 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'wrong-target',
       'INVALID',
       'VALID',
-      'VALID',
+      'INDETERMINATE',
       'INVALID',
       'currentAdmissibility',
       'ECP_STATUS_BINDING',
@@ -285,7 +291,7 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       'changed-operation',
       'INVALID',
       'VALID',
-      'VALID',
+      'INDETERMINATE',
       'INVALID',
       'currentAdmissibility',
       'HISTORICAL_OPERATION_CHANGED',
@@ -337,7 +343,9 @@ test('fixed retirement replay separates all three decisions offline at explicit 
   assert.equal(positive.preservation.chains, 2);
   assert.equal(positive.preservation.timestamps, 3);
   assert.equal(positive.preservation.latestRenewalUpperBound, 1792456402);
-  assert.equal(positive.historicalAuthorization.proofOfExistenceUpperBound, S);
+  // An INDETERMINATE historical decision states no document proof-of-existence bound.
+  assert.equal(positive.historicalAuthorization.reason, 'ECP_MISSING_OBJECT');
+  assert.equal(Object.hasOwn(positive.historicalAuthorization, 'proofOfExistenceUpperBound'), false);
   assert.equal(positive.originalProof.proofOfExistenceUpperBound, P);
   assert.equal(rows.get('missing-proof').actual.preservation.reason, 'MALFORMED_EVIDENCE');
   assert.equal(
