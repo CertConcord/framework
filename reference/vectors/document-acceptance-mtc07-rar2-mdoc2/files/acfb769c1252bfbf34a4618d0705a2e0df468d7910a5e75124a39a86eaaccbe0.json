@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "authorities": [
+    {
+      "mode": "CERTIFICATE",
+      "certificate": {
+        "$file": "files/89fb624174fb799d7826dc57bf47f0595d6a6b1f686421f3ae1484b917ffe942.der.b64",
+        "type": "bytes"
+      },
+      "roles": [
+        "TIMESTAMP_AUTHORITY"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$hex": "5bf22b30faee384a486520ef9ea958ba409bca839574b0ea1eeb13ad6a3a6eba"
+          }
+        }
+      ],
+      "knownAt": 1792454310,
+      "validFrom": 1792454310,
+      "validUntil": 1793491202,
+      "status": {
+        "authorityID": {
+          "$hex": "cf1f89b2632f4c5c78a9ee5b01ab641aa5ded3a4d477512fee0de8d432fb24fe59e32bd002f5c6a32420beecf6456bea43e8656c8c811f35a699fed299c9708d"
+        },
+        "trustDomainID": {
+          "$hex": "5bf22b30faee384a486520ef9ea958ba409bca839574b0ea1eeb13ad6a3a6eba"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1792454310,
+        "nextUpdate": 1793059110
+      }
+    }
+  ]
+}

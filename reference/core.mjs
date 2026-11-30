@@ -10,6 +10,11 @@ export class ProtocolError extends Error {
 export function requireThat(condition, code) {
   if (!condition) throw new ProtocolError(code);
 }
+// CertConcord rule for its own signed status controls (authority, certificate and
+// organization delegation status): nextUpdate - publishedAt is at most seven days.
+export const STATUS_MAX_LIFETIME = 604800;
+export const statusLifetimeAdmitted = (publishedAt, nextUpdate) =>
+  nextUpdate - publishedAt <= STATUS_MAX_LIFETIME;
 export const bytes = (value) => Buffer.from(value);
 export const random = (size = 32) => crypto.randomBytes(size);
 export const sha256 = (value) => crypto.createHash('sha256').update(value).digest();

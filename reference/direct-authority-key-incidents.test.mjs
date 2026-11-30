@@ -4,7 +4,10 @@ import { createPrivateKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import * as c from './core.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
-import { authenticateRetainedAuthorityEntry } from './retained-authorities.mjs';
+import {
+  authenticateRetainedAuthorityEntry,
+  createPublicationAuthorityResolver,
+} from './retained-authorities.mjs';
 import { verifyTimestampToken } from './timestamp.mjs';
 
 const vectors = JSON.parse(readFileSync(new URL('./vectors/direct-authority-key-incidents.json', import.meta.url)));
@@ -16,12 +19,28 @@ const raw = (entry) => {
   assert.deepEqual(c.dcbor(value), bytes);
   return value;
 };
-const materials = new Map(vectors.materials.map((entry) => [entry.id, raw(entry)]));
+
+// Each material carries a separate public appointment of the TSA that publishes its history.
+const appointment = (entry, trustDomainID) => {
+  const bytes = Buffer.from(entry.publicationAuthority.cbor, 'base64');
+  assert.equal(bytes.length, entry.publicationAuthority.bytes);
+  assert.equal(c.sha256(bytes).toString('hex'), entry.publicationAuthority.sha256);
+  const { schemaVersion, authorities } = c.decodeCBOR(bytes);
+  assert.equal(schemaVersion, 1);
+  return createPublicationAuthorityResolver({ trustDomainID, authorities });
+};
+const publicationAuthority = new WeakMap();
+const materials = new Map(vectors.materials.map((entry) => {
+  const value = raw(entry);
+  publicationAuthority.set(value, appointment(entry, value.trustDomainID));
+  return [entry.id, value];
+}));
 const clone = (value) => c.decodeCBOR(c.dcbor(value));
 
 function configuration(fixture) {
   return { trustDomainID: fixture.trustDomainID, governance: fixture.governance,
     algorithmDeadlines: fixture.algorithmDeadlines, validationTime: fixture.validationTime,
+    publicationAuthorityResolver: publicationAuthority.get(fixture),
     verifyPublication: ({ proof, imprint, at }) => ({ overall: 'VALID', certificate: fixture.tsaCertificate,
       ...verifyTimestampToken(proof, { certificate: fixture.tsaCertificate,
         issuerKey: c.publicFromDER(fixture.governance.roots[0].publicKeyDER),
@@ -53,15 +72,15 @@ test('equivalent authority points keep distinct wire IDs and verify the same sig
   assert.equal(c.publicFromDER(others.mldsa87).equals(c.publicFromDER(others.mldsa87)), true);
 });
 
-// D4c: the frozen vectors configure no TIMESTAMP_AUTHORITY appointment for the TSA that
-// publishes their selected policies, and the verifier never derives one from the vector.
-test('direct authority selected policy publications stop at the unresolved TSA authority', () => {
+test('direct authority vectors authenticate their frozen selected policy publications', () => {
   for (const f of materials.values()) {
     for (const entry of Object.values(f.policies).filter((entry) => entry.manifest)) {
       const before = c.dcbor(entry);
-      assert.throws(() => authenticateRetainedAuthorityEntry({ ...configuration(f), entry,
-        knowledgeTime: f.validationTime, strictRecords: true }),
-      { overall: 'INDETERMINATE', code: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' });
+      const admitted = authenticateRetainedAuthorityEntry({ ...configuration(f), entry,
+        knowledgeTime: f.validationTime, strictRecords: true });
+      assert.equal(admitted.serial, 0);
+      assert.deepEqual(admitted.hash, c.H('RootTrustManifest', entry.manifest));
+      assert.equal(admitted.published, entry.manifest.issuedAt);
       assert.deepEqual(c.dcbor(entry), before);
     }
   }

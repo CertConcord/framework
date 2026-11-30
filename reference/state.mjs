@@ -14,6 +14,7 @@ import {
   keyID,
   verify,
   random,
+  statusLifetimeAdmitted,
 } from './core.mjs';
 import { signCMS, verifyCMS } from './pki.mjs';
 
@@ -505,6 +506,7 @@ function classifyStatus(statement, { stateTime = now(), knowledgeTime = now(), s
       statement.nextUpdate > statement.publishedAt,
     'STATUS_SCOPE_OR_KNOWLEDGE',
   );
+  requireThat(statusLifetimeAdmitted(statement.publishedAt, statement.nextUpdate), 'STATUS_LIFETIME');
   if (statement.status === 'REVOKED')
     requireThat(
       Number.isSafeInteger(statement.effectiveTime) &&

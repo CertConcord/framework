@@ -146,12 +146,29 @@ function publicationAuthority(resolver, publication, trustDomainID, published, k
   for (const selected of published < knowledgeTime ? [query, revocationProbe(query, knowledgeTime)] : [query]) {
     try { requireAuthority(resolver, selected); }
     catch (error) {
+      // An established failure returned by the resolver (revocation, role, or a history that
+      // fails its signature or structure) stays INVALID. A thrown resolver exception or any
+      // incomplete decision leaves the publication unresolved.
+      if (!(error instanceof AuthorityError)) unresolved();
       const decision = outcome(error);
-      // Established failures (revocation, role) stay INVALID; anything incomplete is unresolved.
-      if (decision.overall === 'INVALID' && decision.reason !== 'HISTORY_INVALID') fail('INVALID', decision.reason);
+      if (decision.overall === 'INVALID') fail('INVALID', decision.reason);
       unresolved();
     }
   }
+}
+
+/**
+ * Build the resolver for the TSA that publishes a retained RTM history from a relying-party
+ * appointment given as public data outside that history. Every record is a TIMESTAMP_AUTHORITY
+ * appointment with its own status for the history's trust domain; nothing else is admitted.
+ */
+export function createPublicationAuthorityResolver({ trustDomainID, authorities }) {
+  requireThat(Buffer.isBuffer(trustDomainID) && trustDomainID.length === 32 && Array.isArray(authorities) &&
+    authorities.length > 0 && authorities.length <= 16 && authorities.every((record) =>
+      record !== null && typeof record === 'object' && Array.isArray(record.roles) &&
+      record.roles.length === 1 && record.roles[0] === 'TIMESTAMP_AUTHORITY'),
+  'HISTORY_PUBLICATION_AUTHORITY_CONFIGURATION');
+  return createAuthorityResolver({ trustDomainID, authorities });
 }
 
 // Shared raw-entry authentication. The durable source replays this function at
@@ -264,8 +281,13 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       }
       if (!selected) fail('INDETERMINATE', 'HISTORY_MISSING');
       const requestedKey = query.certificate ? parseCertificate(query.certificate).publicKey : publicFromDER(query.publicKeyDER);
-      const incident = incidents.get(b64u(keyID(requestedKey)));
-      if (incident && Math.min(incident.effectiveTime, incident.compromiseStart ?? Infinity) <= query.stateTime)
+      // A compromise of the queried key, under this or any equivalent encoding (including the
+      // RSA family and EC point encodings), authenticated by K and effective by stateTime is an
+      // established failure for every query. It is decided before coverage, admission and
+      // appointment, and as negative evidence it never admits an unselected encoding.
+      if ([...incidents].some(([id, status]) =>
+        equivalentPublicKey(incidentKeys.get(id), requestedKey) &&
+        Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime))
         fail('INVALID', 'AUTHORITY_REVOKED');
       // No authenticated history covers the operation time: the evidence is incomplete.
       if (!atState) fail('INDETERMINATE', 'HISTORY_NOT_COVERING_STATE_TIME');
@@ -277,17 +299,6 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       if (!atState.records.some((record) => equal(recordKeyID(record), requestedID)) &&
         selected.records.some((record) => equal(recordKeyID(record), requestedID)))
         fail('INVALID', 'HISTORY_AUTHORITY_NOT_YET_ADMITTED');
-      const identityKnownAtState = atState.records.some((record) => {
-        const publicKey = record.mode === 'CERTIFICATE'
-          ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER);
-        return record.knownAt <= query.knowledgeTime && equal(keyID(publicKey), requestedID) &&
-          (record.mode === 'RAW_KEY' || equal(record.certificate, query.certificate));
-      });
-      // Same key-wide negative evidence as the direct resolver, including the RSA family.
-      if (identityKnownAtState && [...incidents].some(([id, status]) =>
-        equivalentPublicKey(incidentKeys.get(id), requestedKey) &&
-        Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime))
-        fail('INVALID', 'AUTHORITY_REVOKED');
       const historicalRecords = atState.records.map((record) => {
         const publicKey = record.mode === 'CERTIFICATE'
           ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER);
@@ -297,7 +308,9 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       });
       const resolve = createAuthorityResolver({ trustDomainID: domain, authorities: historicalRecords });
       const result = resolve(query);
-      if (result.overall === 'INVALID') return result;
+      // An established INVALID, then a required UNSUPPORTED capability, outranks missing
+      // knowledge coverage (trust-core).
+      if (result.overall === 'INVALID' || result.overall === 'UNSUPPORTED') return result;
       if (query.knowledgeTime >= selected.manifest.coverageUntil)
         fail('INDETERMINATE', 'HISTORY_KNOWLEDGE_COVERAGE');
       return result;

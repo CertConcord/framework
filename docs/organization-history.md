@@ -12,7 +12,7 @@
 
 The verifier requires `A <= P <= K`. SIM, activation, request, authorization, permit and original execution-lease windows must contain both A and P, with exclusive expiry boundaries. Original grants and registrations must permit the operation at those instants. A timestamp interval does not establish a creation not-before time. A later renewal does not replace P.
 
-The result contains the fixed `coreRevision: 'draft-03'`, selected profile, four-state `overall`, nonempty `reason` and partial eight-dimension `dimensions`. Omitted dimensions are unevaluated. Known invalid mathematics or an applicable policy failure takes precedence over unsupported processing, which takes precedence over unavailable evidence.
+The result contains the fixed `coreRevision: 'draft-03'`, selected profile, four-state `overall`, nonempty `reason` and partial eight-dimension `dimensions`. `transparency` is `NOT_APPLICABLE` because the organization seal plan has no transparency credential; other omitted dimensions are unevaluated. Known invalid mathematics or an applicable policy failure takes precedence over unsupported processing, which takes precedence over unavailable evidence.
 
 | Result                    | State time             | Knowledge time | Scope                                                 |
 | ------------------------- | ---------------------- | -------------- | ----------------------------------------------------- |

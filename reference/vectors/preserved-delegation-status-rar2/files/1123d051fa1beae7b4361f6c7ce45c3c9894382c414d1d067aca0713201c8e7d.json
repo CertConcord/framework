@@ -1,0 +1,335 @@
+{
+  "trust": {
+    "policy": {
+      "rpID": "organization.example",
+      "audience": "organization-seal",
+      "schemaVersion": 1,
+      "activationMode": "WORKLOAD",
+      "allowedOrigins": [
+        "https://organization.example"
+      ],
+      "allowedProfiles": [
+        "CERTCONCORD-ORG-SEAL-v1"
+      ],
+      "executionBinding": {
+        "profile": "certconcord-execution-binding-draft-03",
+        "providerID": "organization-fixture-backend",
+        "maxLeaseSeconds": 300
+      },
+      "requireTrustedTime": false,
+      "maxActivationLifetime": 120,
+      "organizationDelegation": {
+        "mode": "CURRENT_STATE_ONLY",
+        "profile": "certconcord-organization-delegation-v1",
+        "minimumApprovers": 2,
+        "identityNamespace": "fixture-personnel-v1"
+      }
+    },
+    "issuerID": "fixture-organization",
+    "controlTrust": [
+      {
+        "purpose": "ORGANIZATION_DELEGATION_ROOT",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/f7b5bfc2467c8df308b4057240355cd3863c70d7a6c75355726e2d288fb75df0.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_DELEGATION_ISSUE",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/31385f60d7d78f585074cdd73de6649eae9720bcba535a3d74925c3aa16fb72c.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_FINAL_AUTHORIZATION",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/9acc707d7da7194b207c740ea4ea9895bc2b052d5fa0303c1c9c757b7ae0f9c4.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_APPROVER_REGISTRATION",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/b22331ccd49ebf4a6319fbdbde344f4395977588256167878075269cc3785667.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_DELEGATION_STATUS",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/60b61208aad8d6704f702434bc2669352cd6dab174caa7905d472c63875460a7.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [
+          "GRANT",
+          "APPROVER_REGISTRATION",
+          "FINAL_AUTHORIZATION"
+        ],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_DELEGATION_PERMIT",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/2b795f55d9f6ee1a236e0593e625c9f7ac678cb46705195786466c839f49bf02.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_DELEGATION_RECEIPT",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/5d292c612e0cd68fc779b11a194d74a1167c12c82b9e03b57fe08e753636240a.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_DELEGATION_EXECUTION_BINDING",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/bf0868677a1d0fca131b035f42cde20e2e0033a2027b76e769bca36cad4eea18.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_DELEGATION_STATUS",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/181c317f78698120741135cddf7f490bb5e613d880a50bb68f29ddab94818c73.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [
+          "GRANT",
+          "APPROVER_REGISTRATION",
+          "FINAL_AUTHORIZATION"
+        ],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      },
+      {
+        "purpose": "ORGANIZATION_DELEGATION_STATUS",
+        "issuerID": "fixture-organization",
+        "certificate": {
+          "$file": "files/3231f0e54e418496cd78edde0bf20e4bbc6a0e47442e7206b165cf3f9125f982.bin.b64",
+          "type": "bytes"
+        },
+        "objectTypes": [
+          "GRANT",
+          "APPROVER_REGISTRATION",
+          "FINAL_AUTHORIZATION"
+        ],
+        "organizationID": {
+          "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+          "type": "bytes"
+        },
+        "identityNamespace": "fixture-personnel-v1"
+      }
+    ],
+    "keyDeadlines": {
+      "2d7f7df24de3942f645f4c7f03bcd5f8e7d14828825b589541f009896bf322df8cb86114730adf84739f280f7a2b676824d737b7e35ba710a24830ae2536dd4f": 1800010000,
+      "4afb4c4deceabfaa67325948fe3547fffaa84f71747d7f1033e4074da70bb9a17f587201aafcce103111def86ccef20a5a47d8efb8b61f1a9e7576b18d8a7046": 1800010000,
+      "4fda8a0f39b7f9e582c7fb869273d9b526c70ffed8ba34da4814cc8fceea266fe197ececa0fe15f4d2d1392d7d4c45ff8ab62e1fd55bc0b33b1bd754b38c209d": 1800010000,
+      "5f624eb361c92e540eedf5fe69709e50e42ae54addd688f423d36149aa98f26d1927de6803fa4b31cc8494b0b6ef689da5b3bcb3795466e9a179eb8de574c33d": 1800010000,
+      "76d9437603bb92238d9806a2aaa8502e4a76bd63b4a841f88ca267ecea9c7f29a2a4067bf73052b1eca6d56ecc5d5845f50fccca8965798b58139e9762e20ec2": 1800010000,
+      "7d119ed2ee1a266a85f32c579096e287c795b6c48afe7b84518c30b1ea2a946211a281deac506cf090f802651bba043b51769569b41676ac16dfa4e82a02d52b": 1800000040,
+      "7e80a969b52245525fb61e38590a758278f8494f3fa948de8d2f8e64fafd3b20cf4073710a3b4279632f05869b690f27d71f86420680d00454f38a7d744711e5": 1800010000,
+      "a84c1a3728accc2a051712a34745f2400769756fea57a4c356e347206363c3acd541d4a42d6efc997e9695e861bf66aff5202956d719ae957add1dd8a348525c": 1800010000,
+      "a940878b77c8a914e3ae27797ca9e20116716d81520c00e684db017b2f016cd75fec6ef1d022f873d39a1b324581bfb53e96b2157634d9d4ac4223e174ee16fe": 1800010000,
+      "b4e76a394b315408113772ee0e8e8b9bf3994cc4667cf1c163f4b58dd5f2d0218092da87ab3cf4e7f54030d832247665134d5b042342b39dda38c977b71fb2fb": 1800010000,
+      "dee9508c420941fe8f8fcce7a1443241fdabe2875d55a4d81ac3e70673e060a6ad2672c32b57bf27947099e52530a1f5adbed5e06c0b83c8544d62a40bb0ec1a": 1800010000,
+      "e5a5fcffcdbd0373c475fdad1959b90b670fd52103e055eb9c2ccc0e9d4dd3e4f5f6e0b3f57ca9cc9ac4fdfff431e8977c17948788ac03bab2f46b5b7706bdf2": 1800010000,
+      "e83db77990081f77a3caa075f7e070891362de54c92e740e78fac223250f687be06b54d3b7c115c67d3160c9103fb0265f38d905154f6c93b0bca6d79b4ea7c2": 1800010000,
+      "ee9bb1218394ab7949b3599182343567e8cd2f0643ae78d9947a343be02198a79d9200e43ec2e4099de42411460996653b1f55fbdf5e2a9b7ce0b314e2ca7de5": 1800010000,
+      "fa914327e56daf5e903632ba83d0ec478f39a7c81a08ceb23ada32560b778552162635f9a4d580192e88e872f4ae978c5bb9e6fe4dcaf7cee1b5a8d3159eadcf": 1800010000,
+      "fb09e79c1151ac563c0ef42edfb4f92fe3f4bc78c088d9db187466db709c7187596c36972d8f8bf83cb8168939b41b41bb877efbfd71dcaae6d970ea143718eb": 1800010000,
+      "fd3ca81ae6739b4b6d857c58ff7f0f8c8dd7d9d65220803f27160e64f43aaa3fc15bd19047a892f3efc5bf3fdb0a20d5c3267e610356462f9d4dbd62077e42af": 1800010000
+    },
+    "hashDeadlines": {
+      "2.16.840.1.101.3.4.2.1": 1800010000,
+      "2.16.840.1.101.3.4.2.3": 1800010000
+    },
+    "trustDomainID": {
+      "$file": "files/dd10cff6f9bedc8436c1201c845347652b00135e28ff30f79a99d7db7bc3c2c5.bin.b64",
+      "type": "bytes"
+    },
+    "organizationID": {
+      "$file": "files/cb85311405c3c6fea3469aadf0e2e4450e240b2b7fe4ad26a919f964633aa728.bin.b64",
+      "type": "bytes"
+    },
+    "credentialTrust": {
+      "certificate": {
+        "$file": "files/9cb912e5ad678480f343e1127f9791112ffdcfb4aced8504484f6a8b96754f22.bin.b64",
+        "type": "bytes"
+      },
+      "issuanceScope": {
+        "issuerID": "fixture-certificate-issuer",
+        "issuerKeyID": {
+          "$file": "files/dfc376030ebb79abc2b376243ec847690e0a1d0e7bab3607c22d48b18a9575d2.bin.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/dd10cff6f9bedc8436c1201c845347652b00135e28ff30f79a99d7db7bc3c2c5.bin.b64",
+          "type": "bytes"
+        },
+        "representation": "X509"
+      },
+      "raCertificate": {
+        "$file": "files/7bd40f81640f7d1337c95fde2992ef0e9b25bc48f307c88e7b606998db233805.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/05a3d0e396b92dee6e129c44d3267c484c929528fb01b03274089401c76d2da0.bin.b64",
+        "type": "bytes"
+      },
+      "statusCertificate": {
+        "$file": "files/d58828f981b989a1236fb254a9c685beff19581f54d4316c13f43dfb496325da.bin.b64",
+        "type": "bytes"
+      },
+      "registrationAuthorization": {
+        "$file": "files/e4c39492180ee521531de9bc00a21cf323b04067a5dc6251d25afc9e65439d03.bin.b64",
+        "type": "bytes"
+      }
+    },
+    "identityNamespace": "fixture-personnel-v1",
+    "algorithmDeadlines": {
+      "1.2.840.10045.4.3.2": 1800010000,
+      "2.16.840.1.101.3.4.3.18": 1800010000,
+      "2.16.840.1.101.3.4.3.19": 1800010000
+    }
+  },
+  "preservation": {
+    "dataValidUntil": 1800000600,
+    "hashValidUntil": {
+      "2.16.840.1.101.3.4.2.1": 1800000070,
+      "2.16.840.1.101.3.4.2.3": 1800010000
+    },
+    "timestampAuthorities": [
+      {
+        "policy": "1.3.6.1.4.1.32473.77.3",
+        "validUntil": 1800000080,
+        "certificate": {
+          "$file": "files/ade7bc3e5b4609c67308138dac6855a9747f7d73e9f4894af5bac978fc06bff4.bin.b64",
+          "type": "bytes"
+        },
+        "signatureProfile": "CERTCONCORD-PQ",
+        "issuerPublicKeyDER": {
+          "$file": "files/1508d14ef9d05bd140090c0d65caf0b3c1456ef76356023ffb3761c77ea3b7b8.spki.b64",
+          "type": "spki"
+        }
+      },
+      {
+        "policy": "1.3.6.1.4.1.32473.77.3",
+        "validUntil": 1800010000,
+        "certificate": {
+          "$file": "files/5eb00b5fa0c43e71235e367390db11c955b59011fe657c410976cc6a1464aca3.bin.b64",
+          "type": "bytes"
+        },
+        "signatureProfile": "CERTCONCORD-PQ",
+        "issuerPublicKeyDER": {
+          "$file": "files/1508d14ef9d05bd140090c0d65caf0b3c1456ef76356023ffb3761c77ea3b7b8.spki.b64",
+          "type": "spki"
+        }
+      }
+    ]
+  },
+  "schemaVersion": 1,
+  "retainedAuthorities": {
+    "governance": {
+      "roots": [
+        {
+          "validFrom": 1799999940,
+          "validUntil": 1800010000,
+          "publicKeyDER": {
+            "$file": "files/1508d14ef9d05bd140090c0d65caf0b3c1456ef76356023ffb3761c77ea3b7b8.spki.b64",
+            "type": "spki"
+          }
+        }
+      ],
+      "threshold": 1
+    },
+    "publication": {
+      "format": "RFC3161",
+      "hashValidUntil": {
+        "2.16.840.1.101.3.4.2.1": 1800010000,
+        "2.16.840.1.101.3.4.2.3": 1800010000
+      },
+      "timestampAuthorities": [
+        {
+          "policy": "1.3.6.1.4.1.32473.77.3",
+          "validFrom": 1799999940,
+          "validUntil": 1800010000,
+          "certificate": {
+            "$file": "files/50fd246359d071508de39354e09ea8e9aa2dd6ab3e259246adf33c554f7c7b7b.bin.b64",
+            "type": "bytes"
+          },
+          "signatureProfile": "CERTCONCORD-PQ",
+          "issuerPublicKeyDER": {
+            "$file": "files/1508d14ef9d05bd140090c0d65caf0b3c1456ef76356023ffb3761c77ea3b7b8.spki.b64",
+            "type": "spki"
+          },
+          "knowledgeValidUntil": 1800010000
+        }
+      ]
+    },
+    "algorithmDeadlines": {
+      "ec": 1800010000,
+      "ml-dsa-65": 1800010000,
+      "ml-dsa-87": 1800010000
+    }
+  }
+}

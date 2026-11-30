@@ -304,6 +304,12 @@ export function createOrganizationHistorySource(options: {
    * INDETERMINATE HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED.
    */
   publicationAuthorityResolver?: (query: AuthorityQuery) => AuthorityDecision;
+  /**
+   * The same appointment as public data, exclusive with publicationAuthorityResolver: one to
+   * 16 TIMESTAMP_AUTHORITY records for the configuration's trust domain, each with its own
+   * status. The source builds the publication resolver from them.
+   */
+  publicationAuthority?: { authorities: ReadonlyArray<Readonly<Record<string, unknown>>> };
 }): OrganizationHistorySource;
 export function createOrganizationHistoryVerifier(options: {
   source: OrganizationHistorySource;

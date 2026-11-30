@@ -250,6 +250,19 @@ export function loadOrganizationHistoryVectorCorpus(
     );
   };
   const config = (name) => materialize(readJSON(name));
+  // A separate public appointment of the TSA that publishes the case's RTM history.
+  const publicationAuthority = (entry) => {
+    const value = config(entry.publicationAuthority);
+    keys(value, ['schemaVersion', 'authorities']);
+    need(
+      value.schemaVersion === 1 &&
+        Array.isArray(value.authorities) &&
+        value.authorities.length > 0 &&
+        value.authorities.length <= 16,
+      'ORG_VECTOR_PUBLICATION_AUTHORITY',
+    );
+    return { authorities: value.authorities };
+  };
   const ids = new Set();
   for (const entry of manifest.cases) {
     keys(entry, [
@@ -260,7 +273,7 @@ export function loadOrganizationHistoryVectorCorpus(
       'policy',
       'knowledge',
       'expected',
-    ]);
+    ], ['publicationAuthority']);
     need(
       typeof entry.id === 'string' &&
         /^[a-z][a-z0-9-]{0,95}$/.test(entry.id) &&
@@ -275,6 +288,7 @@ export function loadOrganizationHistoryVectorCorpus(
     const policy = config(entry.policy),
       knowledge = config(entry.knowledge);
     keys(policy, ['schemaVersion', 'trust', 'retainedAuthorities', 'preservation']);
+    if (Object.hasOwn(entry, 'publicationAuthority')) publicationAuthority(entry);
     need(policy.schemaVersion === 1, 'ORG_VECTOR_VERSION');
     keys(knowledge, [
       'knowledgeTime',
@@ -327,6 +341,9 @@ export function loadOrganizationHistoryVectorCorpus(
     input: (entry) => ({
       id: entry.id,
       configuration: config(entry.policy),
+      ...(Object.hasOwn(entry, 'publicationAuthority')
+        ? { publicationAuthority: publicationAuthority(entry) }
+        : {}),
       knowledge: config(entry.knowledge),
       originalBytes: read(entry.originalBytes),
       evidenceRecord: read(entry.evidenceRecord),

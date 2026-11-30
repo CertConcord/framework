@@ -261,6 +261,7 @@ export async function createOrganizationHistoryVectorInputs() {
         id: spec.id,
         description: spec.description,
         configuration,
+        publicationAuthority: copy(fixture.publicationAppointment),
         knowledge,
         originalBytes,
         evidenceRecord,
@@ -298,6 +299,7 @@ export async function freezeOrganizationHistoryVectors({
   for (const entry of entries) {
     const source = selectedSDK.createOrganizationHistorySource({
       configuration: entry.configuration,
+      publicationAuthority: entry.publicationAuthority,
       readKnowledge: () => entry.knowledge,
     });
     try {
@@ -363,6 +365,7 @@ export async function freezeOrganizationHistoryVectors({
     originalBytes: add(entry.originalBytes, 'cbor.b64', 'application/cbor'),
     evidenceRecord: add(entry.evidenceRecord, 'ers.b64', 'application/evidence-record'),
     policy: json(materialize(entry.configuration)),
+    publicationAuthority: json(materialize({ schemaVersion: 1, ...entry.publicationAuthority })),
     knowledge: json(materialize(entry.knowledge)),
     expected: add(outcomes[index], 'json', 'application/json', 'utf8'),
   }));
@@ -391,8 +394,8 @@ export async function freezeOrganizationHistoryVectors({
   ];
   const provenance = json({
     schemaVersion: 1,
-    baselineCommit: 'ac43db6dfd52acbac57a091cb2c9b5cc71e06244',
-    baselineTree: '11c0a93e9d9cbc1e52c3fca530cc263ab6260273',
+    baselineCommit: '986ae4d3aa4d2b0423bf92948e7cecba3ff98dbd',
+    baselineTree: '14f5bd41b6d7f9dc575c59e7e8e05d4361d8ba75',
     description:
       'Synthetic public bytes authored from the named baseline plus the separately hashed reviewed sources. These declarations and inventory hashes are not authority signatures or executing-code attestation.',
     runtime: { node: process.version, openssl: process.versions.openssl },
