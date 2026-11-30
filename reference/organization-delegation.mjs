@@ -1421,7 +1421,10 @@ function retainedLeaves(current, bundle) {
     putFailure(current, orgError('ECP_UNSUPPORTED_SCHEMA', 'UNSUPPORTED'), 'evidence-schema');
   if (checked.plan && checked.plan.profile !== ORGANIZATION_PLAN)
     putFailure(current, orgError('ORG_PLAN_DOWNGRADE'), 'evidence-plan');
-  if (Object.keys(checked.values).some((type) => !TYPES.includes(type)))
+  // OrganizationAuthorization is this plan's activation body; a second body is refused.
+  if (Object.hasOwn(checked.values, 'ActivationEvidence'))
+    putFailure(current, orgError('ACTIVATION_EVIDENCE_DUPLICATE'), 'evidence-plan');
+  else if (Object.keys(checked.values).some((type) => !TYPES.includes(type)))
     putFailure(current, orgError('ECP_PLAN'), 'evidence-plan');
   for (const type of TYPES)
     if (!Object.hasOwn(checked.values, type))

@@ -14,6 +14,10 @@ import {
   EncryptionRecoveryService,
 } from './lifecycle.mjs';
 import { decryptCMS } from './protection.mjs';
+import {
+  activationEvidenceCommitment,
+  verifyActivationEvidence,
+} from './activation-evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 
 const control = () => {
@@ -246,7 +250,20 @@ test('batch consent authenticates exact complete ordered contexts and consumes e
       () => authorizeWebAuthnBatch({ ...options, items: [...items].reverse() }),
       /MEMBERSHIP/,
     );
-    assert.equal(authorizeWebAuthnBatch(options).length, 2);
+    const authorized = authorizeWebAuthnBatch(options);
+    assert.equal(authorized.length, 2);
+    // Every permit retains the same batch body, and each verifies against its own permit.
+    assert.equal(authorized[0].activationEvidence, authorized[1].activationEvidence);
+    for (const [i, { permit, activationEvidence }] of authorized.entries()) {
+      const body = readControl(permit, 'OperationPermit', auth.certificate);
+      assert.equal(activationEvidence.kind, 'WEBAUTHN_BATCH_ASSERTION');
+      assert(c.equal(activationEvidenceCommitment(activationEvidence), body.activationEvidenceHash));
+      assert(c.equal(c.dcbor(body.activation), c.dcbor(batch.contexts[i])));
+      assert.equal(
+        verifyActivationEvidence(c.dcbor(activationEvidence), { permit: body }).activationCredential,
+        'PERMIT_AUTHORITY_ATTESTED',
+      );
+    }
     assert.throws(() => authorizeWebAuthnBatch(options), /REPLAY/);
     assert.throws(
       () => makeBatch([batch.manifest.contexts[0], batch.manifest.contexts[0]]),

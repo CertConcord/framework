@@ -921,7 +921,7 @@
       "tests": [
         {
           "file": "reference/document-vectors.test.mjs",
-          "name": "published CMS and native mdoc originals verify through the public SDK"
+          "name": "published CMS and native mdoc originals lack only their retained activation body"
         },
         {
           "file": "reference/document-vectors.test.mjs",
@@ -988,7 +988,7 @@
           "name": "pre-contract RAR2 corpus keeps its original profile and bytes"
         }
       ],
-      "gap": "The public original-byte corpus, external trust schema, fixed knowledge times and offline runner reproduce selected CMS/MTC and native mdoc document results, ERS renewal and separate historical/current decisions. The installed SDK replays the document cases through its public export. This is draft acceptance evidence; a second independently developed complete implementation and recorded interoperability remain later stability requirements."
+      "gap": "The public original-byte corpus, external trust schema, fixed knowledge times and offline runner reproduce selected CMS/MTC and native mdoc document results, ERS renewal and separate historical/current decisions. The installed SDK replays the document cases through its public export. The published originals predate the retained ActivationEvidence leaf, so its positive cases are INDETERMINATE/ECP_MISSING_OBJECT until a corpus revision with activation bodies; generated tests cover the verified WebAuthn bodies meanwhile. This is draft acceptance evidence; a second independently developed complete implementation and recorded interoperability remain later stability requirements."
     },
     {
       "id": "CC-MDOC-01",

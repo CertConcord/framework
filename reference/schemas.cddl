@@ -137,6 +137,8 @@ verification-plan = {
 ; type. ActivationContext and VerificationPlan are forbidden leaf types. Missing
 ; required leaves are INDETERMINATE; unknown layout revisions are UNSUPPORTED.
 ; The activation context is read only from the independently verified permit.
+; Selected CMS and mdoc plans retain ActivationEvidence unless an OrganizationAuthorization
+; leaf is the activation body.
 
 authority-scope = {
   trustDomainID: id32, ? profileID: tstr, ? issuerID: tstr,
@@ -393,6 +395,34 @@ passkey-raw-evidence = {
   assertion: webauthn-public-assertion,
   registration: {credentialID: bstr, publicKeyDER: bstr, counter: uint,
     backupEligible: false, origin: tstr, rpID: tstr}
+}
+; ActivationEvidence leaf payload. Exact original bytes; base64url is not used, so no
+; textual alternative of the same bytes can produce a second leaf for one commitment.
+; With assertionHash = H("WebAuthnAssertion", assertion) and credentialHash =
+; H("WebAuthnActivationCredential", {publicKeyDER, backupEligible}) of the verifying
+; credential, WEBAUTHN_ASSERTION commits as H("WebAuthnActivationEvidence", {assertionHash,
+; credentialHash}). The batch form commits as H("BatchActivationEvidence", {batchHash:
+; H("ActivationBatch", manifest), assertionHash, credentialHash}). "PASSKEY_PARENT" takes
+; the key and backup eligibility from the retained PasskeyRawEvidence registration; it is
+; required in passkey plans and forbidden elsewhere. HUMAN_MDOC, HUMAN_SESSION and WORKLOAD
+; have no body here.
+webauthn-assertion-body = {
+  credentialID: bstr .size (1..1023), clientDataJSON: bstr .size (1..8192),
+  authenticatorData: bstr .size (37..65536), signature: bstr .size (1..1024)
+}
+webauthn-activation-credential = {
+  publicKeyDER: bstr .size (1..1024), backupEligible: bool
+}
+activation-batch-manifest = {schemaVersion: 1, contexts: [1*100 activation-context]}
+activation-evidence = webauthn-activation-evidence / webauthn-batch-activation-evidence
+webauthn-activation-evidence = {
+  schemaVersion: 1, kind: "WEBAUTHN_ASSERTION", assertion: webauthn-assertion-body,
+  credential: webauthn-activation-credential / "PASSKEY_PARENT"
+}
+webauthn-batch-activation-evidence = {
+  schemaVersion: 1, kind: "WEBAUTHN_BATCH_ASSERTION", manifest: activation-batch-manifest,
+  assertion: webauthn-assertion-body,
+  credential: webauthn-activation-credential / "PASSKEY_PARENT"
 }
 
 execution-profile = "certconcord-execution-binding-draft-03"

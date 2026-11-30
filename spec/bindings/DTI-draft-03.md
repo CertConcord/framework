@@ -255,7 +255,7 @@ The historical result states both the time being evaluated and the knowledge cut
 
 ## 33. Long-term evidence
 
-ECP packages preserve exact original certificate representations, proofs, container bytes, intent/activation evidence, policy, trust state, status and time evidence. An immutable artifact may gain later sidecar evidence without changing its signed bytes. Public packages disclose only the evidence necessary for their validation scope; private registration evidence remains access controlled.
+ECP packages preserve exact original certificate representations, proofs, container bytes, intent/activation evidence (the `ActivationEvidence` leaf or the organization authorization), policy, trust state, status and time evidence. An immutable artifact may gain later sidecar evidence without changing its signed bytes. Public packages disclose only the evidence necessary for their validation scope; private registration evidence remains access controlled.
 
 ## 34. Evidence renewal
 

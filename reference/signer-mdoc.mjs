@@ -799,6 +799,12 @@ import {
   documentEvidenceTypes,
   verifyDocumentEvidence,
 } from './document-evidence.mjs';
+import {
+  ACTIVATION_EVIDENCE,
+  activationEvidenceLeaves,
+  deferredActivationOutcome,
+  verifyActivationEvidence,
+} from './activation-evidence.mjs';
 
 const types = [
   'Document',
@@ -826,6 +832,7 @@ export function createMdocSignaturePackage({
   passkeyEvidence,
   executionEvidence,
   documentEvidence,
+  activationEvidence,
   ...unknown
 }) {
   requireThat(!Object.hasOwn(unknown, 'activation'), 'ECP_DUPLICATE_ACTIVATION');
@@ -853,6 +860,10 @@ export function createMdocSignaturePackage({
       ...(executionEvidence
         ? [evidenceLeaf('ExecutionBindingEvidence', dcbor(executionEvidence))]
         : []),
+      ...activationEvidenceLeaves(activationEvidence, {
+        policy,
+        passkeyRegistration: passkeyEvidence?.registration,
+      }),
     ];
   appendDocumentEvidence(objects, { policy, format: 'MDOC', evidence: documentEvidence });
   return createEvidencePackage(
@@ -880,6 +891,7 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
           ? [...types, 'PasskeyRawEvidence']
           : types),
       ...(document ? documentEvidenceTypes(trust.expectedPolicy, 'MDOC') : []),
+      ACTIVATION_EVIDENCE,
     ];
   requireThat(
     execution ||
@@ -888,11 +900,17 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
       documentPlans[plan.profile] === 'certconcord-ecp-mdoc-attested-draft-03',
     'MDOC_ECP_PLAN',
   );
-  evaluationMissing(
-    evaluation,
-    selectedTypes.filter((type) => !Object.hasOwn(preliminaryValues, type)),
-  );
-  const { values: value } = verifyEvidencePackage(bundle, { requiredTypes: selectedTypes });
+  const missingTypes = selectedTypes.filter((type) => !Object.hasOwn(preliminaryValues, type));
+  // Result contract: a package that lacks only its activation body runs every other selected
+  // check first. The missing body (or an undefined body for the proofMode) is reported last,
+  // so an established INVALID or UNSUPPORTED result keeps its outcome.
+  const activationMissing = missingTypes.length === 1 && missingTypes[0] === ACTIVATION_EVIDENCE;
+  if (!activationMissing) evaluationMissing(evaluation, missingTypes);
+  const { values: value } = verifyEvidencePackage(bundle, {
+    requiredTypes: activationMissing
+      ? selectedTypes.filter((type) => type !== ACTIVATION_EVIDENCE)
+      : selectedTypes,
+  });
   const sim = decodeCBOR(value.SIM),
     policy = decodeCBOR(value.SignaturePolicy),
     permit = readControl(value.OperationPermit, 'OperationPermit', trust.permitCertificate),
@@ -1053,6 +1071,21 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
       permit.expiresAt <= activation.expiresAt,
     'MDOC_ECP_PERMIT',
   );
+  // verifyPasskeyOperation verifies the PSCP body against the certified parent credential.
+  // A missing body, or a body under a proofMode without a defined body, is deferred.
+  const activationGap =
+    activationMissing || !passkey
+      ? deferredActivationOutcome(permit, { present: !activationMissing })
+      : undefined;
+  if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
+  // A retained assertion has no live counter state: the result reports the asserted
+  // signature counters so a stateful caller can apply its counter rule.
+  const activated =
+    passkey || activationGap
+      ? undefined
+      : verifyActivationEvidence(value.ActivationEvidence, { permit });
+  let signatureCounters = activated && { activation: activated.counter };
+  const activationCredential = passkey ? 'CERTIFIED_BINDING' : activated?.activationCredential;
   requireThat(
     equal(receipt.operationID, activation.operationID) &&
       equal(receipt.activationHash, activationHash) &&
@@ -1065,7 +1098,7 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
   requireThat(passkey === (v.documentKeyMode === 'PASSKEY_KEY'), 'MDOC_ECP_PASSKEY_PROFILE');
   if (passkey) {
     const evidence = decodeCBOR(value.PasskeyRawEvidence);
-    collectAuthorityFailure(
+    const operation = collectAuthorityFailure(
       () =>
         verifyPasskeyOperation(
           {
@@ -1073,6 +1106,7 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
             tbs: signed.tbs,
             signature: signed.signature,
             assertion: evidence.assertion,
+            activationEvidence: value.ActivationEvidence,
             receipt: value.ExecutionReceipt,
             binding: v.claims.passkey_binding,
             registration: {
@@ -1088,6 +1122,7 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
             permitCertificate: trust.permitCertificate,
             receiptCertificate: trust.receiptCertificate,
             mdocVerifier: () => v,
+            deferMissingActivation: activationMissing,
             audience: policy.audience,
             at,
             status: ({ binding }) =>
@@ -1097,6 +1132,7 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
         ),
       authorityFailures,
     );
+    signatureCounters = operation?.signatureCounters;
   }
   const executionResult = execution
     ? collectAuthorityFailure(
@@ -1148,6 +1184,9 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
   );
   evaluated(evaluation, 'integrity', 'VALID', 'SELECTED_SIGNATURES_AND_BINDINGS_VALID');
   evaluationPhase(evaluation, undefined);
+  // An undefined body for the proofMode ranks with the other UNSUPPORTED outcomes: after every
+  // INVALID and before INDETERMINATE. A missing body is INDETERMINATE and is raised last.
+  if (activationGap?.overall === 'UNSUPPORTED') authorityFailures.push(activationGap);
   requireAuthorities(
     trust.authorityResolver,
     authorityQueries,
@@ -1159,6 +1198,7 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
   evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   requireThat(v.statusAssessment.overall === 'VALID', v.statusAssessment.reason);
+  if (activationGap) throw activationGap;
   return {
     ...(executionResult ? { execution: executionResult } : {}),
     profile: plan.profile,
@@ -1183,7 +1223,9 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
           : 'KAL1',
     cryptographicValidity: 'VALID',
     credentialTrust: 'VALID',
-    activation: 'ATTESTED_VALID',
+    activation: 'EVIDENCE_VERIFIED',
+    activationCredential,
+    ...(signatureCounters ? { signatureCounters } : {}),
     status: 'GOOD',
     time: 'DECLARED_EXECUTION_TIME',
     coverage: 'COSE_PAYLOAD',

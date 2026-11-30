@@ -17,7 +17,7 @@ import {
 import { OID } from './pki.mjs';
 import { encode, decode, get, embedded, unembed } from './cose.mjs';
 import { verifyIssuerSigned } from './mdoc.mjs';
-import { SIGNER_DOCTYPE } from './signer-mdoc.mjs';
+import { SIGNER_DOCTYPE, verifyMdocSignaturePackage } from './signer-mdoc.mjs';
 import { createEvidencePackage, evidenceLeaf } from './evidence-plan.mjs';
 import { runDemo } from './demo.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
@@ -26,8 +26,11 @@ import { createVerifier } from './sdk/index.mjs';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { readControl, activationContext, issuePermit } from './state.mjs';
-import { createSignaturePackage } from './evidence.mjs';
+import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
+import { exampleAssertion } from './example-authenticator.mjs';
+import { webauthnActivationEvidence } from './webauthn.mjs';
+import { activationEvidenceCommitment } from './activation-evidence.mjs';
 import { AuthorityError, requireAuthority } from './authority-history.mjs';
 import { VerificationEvaluation } from './verification-result.mjs';
 
@@ -720,11 +723,15 @@ test('missing registration preserves only authenticated subject-bound certificat
   assert.notEqual(unavailable.dimensions.status?.reason, 'ECP_STATUS_REVOKED');
 });
 
-function x509Fixture(f, at = now()) {
+// `activationMode` selects another signed policy mode; a mode without a WebAuthn body
+// produces a package without an ActivationEvidence leaf.
+function x509Fixture(f, at = now(), { activationMode } = {}) {
   const ca = c.generate('ml-dsa-87'),
     key = c.generate('ml-dsa-87'),
     control = c.generate('ml-dsa-87');
-  const policy = f.trust.expectedPolicy,
+  const policy = activationMode
+      ? { ...f.trust.expectedPolicy, activationMode }
+      : f.trust.expectedPolicy,
     trustDomainID = f.trust.trustDomainID;
   const controlCertificate = p.issueCertificate(
     {
@@ -749,6 +756,7 @@ function x509Fixture(f, at = now()) {
   );
   const authorization = {
     ...original,
+    policyHash: c.H('SignaturePolicy', policy),
     issuanceScope,
     spkiHash: c.sha512(c.spki(key.publicKey)),
     issuedAt: at,
@@ -778,6 +786,7 @@ function x509Fixture(f, at = now()) {
     document = payload(f.bundle, 'Document');
   const sim = {
     ...decodeCBOR(payload(f.bundle, 'SIM')),
+    policyHash: c.H('SignaturePolicy', policy),
     keyID: c.keyID(key.publicKey),
     certificateID: cert.certificateID,
     certificateRepresentationHash: cert.representationHash,
@@ -813,10 +822,23 @@ function x509Fixture(f, at = now()) {
     audience: policy.audience,
     issuedAt: at,
   });
+  const activationEvidence =
+    policy.activationMode === 'HUMAN_WEBAUTHN' &&
+    webauthnActivationEvidence(
+    exampleAssertion({
+      challenge: c.H('ActivationContext', activation),
+      origin: sim.origin,
+      rpID: policy.rpID,
+      keyID: sim.keyID,
+      subjectID: sim.subjectID,
+    }),
+  );
   const permit = issuePermit(activation, {
     certificate: controlCertificate,
     privateKey: control.privateKey,
-    activationEvidenceHash: c.random(64),
+    activationEvidenceHash: activationEvidence
+      ? activationEvidenceCommitment(activationEvidence)
+      : c.H('SessionActivationFixture', activation),
     proofMode: policy.activationMode,
   });
   const signature = c.sign(prepared.tbs, key.privateKey);
@@ -862,6 +884,7 @@ function x509Fixture(f, at = now()) {
     receipt,
     status,
     cms: prepared.finish(signature),
+    activationEvidence: activationEvidence || undefined,
   });
   const trust = {
     expectedPolicy: policy,
@@ -994,6 +1017,144 @@ test('unused MTC configuration does not claim transparency for an X509 signature
   const extra = verdict('CMS', f, f.bundle, { ...f.trust, mtc: {} });
   assert.equal(extra.overall, 'VALID', extra.reason);
   assert.equal(extra.dimensions.transparency.overall, 'NOT_APPLICABLE');
+});
+
+// HUMAN_SESSION has no draft 03 body. Its UNSUPPORTED outcome ranks with the other
+// UNSUPPORTED authority outcomes: after an established INVALID, before an INDETERMINATE.
+test('HUMAN_SESSION without a body is UNSUPPORTED over stale status and INVALID under a revoked authority', async () => {
+  const base = await fixture('CMS'),
+    at = now();
+  const f = x509Fixture(base, at, { activationMode: 'HUMAN_SESSION' });
+  assert.equal(f.bundle.objects.some((object) => object.type === 'ActivationEvidence'), false);
+  assert.equal(readControl(payload(f.bundle, 'OperationPermit'), 'OperationPermit', f.trust.permitCertificate).proofMode, 'HUMAN_SESSION');
+  const statusBody = readControl(payload(f.bundle, 'CertificateStatus'), 'CertificateStatus', f.trust.statusCertificate);
+  const stale = replace(
+    f.bundle,
+    'CertificateStatus',
+    f.signControl('CertificateStatus', { ...statusBody, publishedAt: at, nextUpdate: at + 1 }),
+  );
+  const unsupported = (error) => {
+    assert.equal(error.code, 'ACTIVATION_EVIDENCE_UNSUPPORTED');
+    assert.equal(error.overall, 'UNSUPPORTED');
+    return true;
+  };
+  // The status expires one second after publication; the verifier knows it five seconds later.
+  const later = { ...f.trust, knowledgeTime: at + 5 };
+  // The fixture itself is complete apart from the body.
+  assert.throws(() => verifySignaturePackage(f.bundle, f.trust), unsupported);
+  // (a) Stale status is INDETERMINATE; the undefined body still decides UNSUPPORTED.
+  assert.throws(() => verifySignaturePackage(stale, later), unsupported);
+  const staleResult = verdict('CMS', f, stale, later);
+  assert.deepEqual([staleResult.overall, staleResult.reason], ['UNSUPPORTED', 'ACTIVATION_EVIDENCE_UNSUPPORTED']);
+  assert.equal(staleResult.dimensions.status.overall, 'INDETERMINATE');
+  // (b) An established INVALID authority decision outranks the undefined body.
+  const revoked = {
+    ...later,
+    authorityResolver: (query) =>
+      query.role === 'PERMIT_AUTHORITY'
+        ? { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }
+        : f.trust.authorityResolver(query),
+  };
+  assert.throws(() => verifySignaturePackage(stale, revoked), (error) => {
+    assert.equal(error.code, 'AUTHORITY_REVOKED');
+    assert.equal(error.overall, 'INVALID');
+    return true;
+  });
+  const revokedResult = verdict('CMS', f, stale, revoked);
+  assert.deepEqual([revokedResult.overall, revokedResult.reason], ['INVALID', 'AUTHORITY_REVOKED']);
+});
+
+// The mdoc package path applies the same result contract. HUMAN_MDOC has no
+// retained draft 03 body, so its missing body is reported last.
+test('MDOC HUMAN_MDOC without a body is INDETERMINATE, and a revoked authority still decides INVALID', async () => {
+  const f = await runFoundationDemo({ activationMode: 'HUMAN_MDOC' });
+  assert.equal(f.bundle.objects.some((object) => object.type === 'ActivationEvidence'), false);
+  const missing = verdict('MDOC', f);
+  assert.deepEqual([missing.overall, missing.reason], ['INDETERMINATE', 'ECP_MISSING_OBJECT']);
+  assert.equal(missing.dimensions.authorization.overall, 'INDETERMINATE');
+  const revoked = {
+    ...f.trust,
+    authorityResolver: (query) =>
+      query.role === 'PERMIT_AUTHORITY'
+        ? { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }
+        : f.trust.authorityResolver(query),
+  };
+  const revokedResult = verdict('MDOC', f, f.bundle, revoked);
+  assert.deepEqual([revokedResult.overall, revokedResult.reason], ['INVALID', 'AUTHORITY_REVOKED']);
+});
+
+// Anyone can attach a well-formed WebAuthn body to a package whose proofMode defines none.
+// The undefined body is deferred like a missing one, so it cannot hide an established INVALID.
+const withActivationLeaf = (bundle, leaf) =>
+  createEvidencePackage(bundle.plan.profile, [
+    ...bundle.objects,
+    evidenceLeaf('ActivationEvidence', leaf),
+  ]);
+const revokedPermitAuthority = (trust) => ({
+  ...trust,
+  authorityResolver: (query) =>
+    query.role === 'PERMIT_AUTHORITY'
+      ? { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }
+      : trust.authorityResolver(query),
+});
+const failsWith = (code, overall) => (error) => {
+  assert.equal(error.code, code);
+  assert.equal(error.overall, overall);
+  return true;
+};
+
+for (const activationMode of ['HUMAN_SESSION', 'WORKLOAD'])
+  test(`${activationMode} with an attached WebAuthn body is UNSUPPORTED, and INVALID under a revoked authority`, async () => {
+    const base = await fixture('CMS');
+    const f = x509Fixture(base, now(), { activationMode });
+    const attached = withActivationLeaf(f.bundle, payload(base.bundle, 'ActivationEvidence'));
+    const revoked = revokedPermitAuthority(f.trust);
+    for (const bundle of [f.bundle, attached]) {
+      assert.throws(
+        () => verifySignaturePackage(bundle, f.trust),
+        failsWith('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED'),
+      );
+      const unsupported = verdict('CMS', f, bundle);
+      assert.deepEqual(
+        [unsupported.overall, unsupported.reason],
+        ['UNSUPPORTED', 'ACTIVATION_EVIDENCE_UNSUPPORTED'],
+      );
+      assert.throws(
+        () => verifySignaturePackage(bundle, revoked),
+        failsWith('AUTHORITY_REVOKED', 'INVALID'),
+      );
+      const invalid = verdict('CMS', f, bundle, revoked);
+      assert.deepEqual([invalid.overall, invalid.reason], ['INVALID', 'AUTHORITY_REVOKED']);
+    }
+  });
+
+test('MDOC HUMAN_MDOC with an attached WebAuthn body is UNSUPPORTED, and INVALID under a revoked authority', async () => {
+  const base = await fixture('MDOC');
+  const f = await runFoundationDemo({ activationMode: 'HUMAN_MDOC' });
+  const attached = withActivationLeaf(f.bundle, payload(base.bundle, 'ActivationEvidence'));
+  const revoked = revokedPermitAuthority(f.trust);
+  assert.throws(
+    () => verifyMdocSignaturePackage(f.bundle, f.trust),
+    failsWith('ECP_MISSING_OBJECT', 'INDETERMINATE'),
+  );
+  assert.throws(
+    () => verifyMdocSignaturePackage(attached, f.trust),
+    failsWith('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED'),
+  );
+  const unsupported = verdict('MDOC', f, attached);
+  assert.deepEqual(
+    [unsupported.overall, unsupported.reason],
+    ['UNSUPPORTED', 'ACTIVATION_EVIDENCE_UNSUPPORTED'],
+  );
+  assert.equal(unsupported.dimensions.authorization.overall, 'UNSUPPORTED');
+  for (const bundle of [f.bundle, attached]) {
+    assert.throws(
+      () => verifyMdocSignaturePackage(bundle, revoked),
+      failsWith('AUTHORITY_REVOKED', 'INVALID'),
+    );
+    const invalid = verdict('MDOC', f, bundle, revoked);
+    assert.deepEqual([invalid.overall, invalid.reason], ['INVALID', 'AUTHORITY_REVOKED']);
+  }
 });
 
 for (const format of ['CMS', 'MDOC']) {

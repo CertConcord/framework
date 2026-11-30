@@ -35,6 +35,15 @@ import {
 } from './document-evidence.mjs';
 import { ORGANIZATION_PLAN, orgError } from './organization-delegation-state.mjs';
 import {
+  ACTIVATION_EVIDENCE,
+  activationEvidenceLeaves,
+  activationEvidenceTypes,
+  deferredActivationOutcome,
+  organizationActivationBody,
+  verifyActivationEvidence,
+} from './activation-evidence.mjs';
+import {
+  VerificationError,
   evaluationPhase,
   evaluationMissing,
   evaluated,
@@ -66,6 +75,7 @@ export function createSignaturePackage({
   executionEvidence,
   documentEvidence,
   organizationEvidence,
+  activationEvidence,
   ...unknown
 }) {
   requireThat(!Object.hasOwn(unknown, 'activation'), 'ECP_DUPLICATE_ACTIVATION');
@@ -98,6 +108,12 @@ export function createSignaturePackage({
   }
   if (executionEvidence)
     objects.push(evidenceLeaf('ExecutionBindingEvidence', dcbor(executionEvidence)));
+  objects.push(
+    ...activationEvidenceLeaves(activationEvidence, {
+      policy,
+      passkeyRegistration: passkeyEvidence?.registration,
+    }),
+  );
   if (organizationTypes.length) {
     requireThat(executionEvidence && !passkeyEvidence && !documentEvidence, 'ORG_PLAN_DOWNGRADE');
     fields(organizationEvidence, organizationTypes);
@@ -161,12 +177,25 @@ export function verifySignaturePackage(
         ? [...types, 'PasskeySigningBinding', 'PasskeyRawEvidence']
         : types),
     ...(document ? documentEvidenceTypes(expectedPolicy, 'CMS') : []),
+    ...activationEvidenceTypes(document ? expectedPolicy : undefined),
   ];
-  evaluationMissing(
-    evaluation,
-    selectedTypes.filter((type) => !Object.hasOwn(preliminaryValues, type)),
-  );
-  const { values } = verifyEvidencePackage(bundle, { requiredTypes: selectedTypes });
+  // An OrganizationAuthorization leaf is the activation body; a second body is refused.
+  if (
+    !selectedTypes.includes(ACTIVATION_EVIDENCE) &&
+    Object.hasOwn(preliminaryValues, ACTIVATION_EVIDENCE)
+  )
+    throw new VerificationError('ACTIVATION_EVIDENCE_DUPLICATE', 'INVALID', 'authorization');
+  const missingTypes = selectedTypes.filter((type) => !Object.hasOwn(preliminaryValues, type));
+  // Result contract: a package that lacks only its activation body runs every other selected
+  // check first. The missing body (or an undefined body for the proofMode) is reported last,
+  // so an established INVALID or UNSUPPORTED result keeps its outcome.
+  const activationMissing = missingTypes.length === 1 && missingTypes[0] === ACTIVATION_EVIDENCE;
+  if (!activationMissing) evaluationMissing(evaluation, missingTypes);
+  const { values } = verifyEvidencePackage(bundle, {
+    requiredTypes: activationMissing
+      ? selectedTypes.filter((type) => type !== ACTIVATION_EVIDENCE)
+      : selectedTypes,
+  });
   requireThat(
     execution ||
       passkey ||
@@ -272,6 +301,26 @@ export function verifySignaturePackage(
       permit.activationEvidenceHash.length === 64,
     'ECP_PERMIT',
   );
+  // The PSCP parent credential is anchored by the certified binding; verifyPasskeyOperation
+  // verifies that body below together with the raw-signing assertion of the same credential.
+  // A missing body, or a body under a proofMode without a defined body, is deferred.
+  const activationGap =
+    activationMissing || !(organizationActivationBody(policy) || passkey)
+      ? deferredActivationOutcome(permit, { present: !activationMissing })
+      : undefined;
+  if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
+  // A retained assertion has no live counter state: the result reports the asserted
+  // signature counters so a stateful caller can apply its counter rule.
+  const activated =
+    organizationActivationBody(policy) || passkey || activationGap
+      ? undefined
+      : verifyActivationEvidence(values.ActivationEvidence, { permit });
+  let signatureCounters = activated && { activation: activated.counter };
+  const activationCredential = organizationActivationBody(policy)
+    ? 'ORGANIZATION_AUTHORIZATION'
+    : passkey
+      ? 'CERTIFIED_BINDING'
+      : activated?.activationCredential;
   requireThat(
     equal(receipt.operationID, activation.operationID) &&
       equal(receipt.activationHash, activationHash) &&
@@ -387,7 +436,7 @@ export function verifySignaturePackage(
     const binding = decodeCBOR(values.PasskeySigningBinding),
       raw = decodeCBOR(values.PasskeyRawEvidence);
     requireThat(equal(sim.subjectID, binding.subjectID), 'ECP_PASSKEY_SUBJECT');
-    collectAuthorityFailure(
+    const operation = collectAuthorityFailure(
       () =>
         verifyPasskeyOperation(
           {
@@ -395,6 +444,7 @@ export function verifySignaturePackage(
             tbs: v.tbs,
             signature: v.signature,
             assertion: raw.assertion,
+            activationEvidence: values.ActivationEvidence,
             receipt: values.ExecutionReceipt,
             binding,
             registration: {
@@ -409,6 +459,7 @@ export function verifySignaturePackage(
             permitCertificate,
             receiptCertificate,
             certificateVerifier: () => true,
+            deferMissingActivation: activationMissing,
             audience: policy.audience,
             at,
             status: ({ binding: b }) =>
@@ -418,6 +469,7 @@ export function verifySignaturePackage(
         ),
       authorityFailures,
     );
+    signatureCounters = operation?.signatureCounters;
   }
   const executionResult = execution
     ? collectAuthorityFailure(
@@ -470,6 +522,9 @@ export function verifySignaturePackage(
   // document, credential and control signature/binding above has completed.
   evaluated(evaluation, 'integrity', 'VALID', 'SELECTED_SIGNATURES_AND_BINDINGS_VALID');
   evaluationPhase(evaluation, undefined);
+  // An undefined body for the proofMode ranks with the other UNSUPPORTED outcomes: after every
+  // INVALID and before INDETERMINATE. A missing body is INDETERMINATE and is raised last.
+  if (activationGap?.overall === 'UNSUPPORTED') authorityFailures.push(activationGap);
   requireAuthorities(
     authorityResolver,
     authorityQueries,
@@ -480,6 +535,7 @@ export function verifySignaturePackage(
   );
   if (cert.algorithm === OID.mtc)
     evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');
+  if (activationGap) throw activationGap;
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   return {
     ...(executionResult ? { execution: executionResult } : {}),
@@ -488,7 +544,9 @@ export function verifySignaturePackage(
     semanticValidation: 'PLAN_VALIDATED',
     cryptographicValidity: 'VALID',
     certificateTrust: 'VALID',
-    activation: 'ATTESTED_VALID',
+    activation: 'EVIDENCE_VERIFIED',
+    activationCredential,
+    ...(signatureCounters ? { signatureCounters } : {}),
     status: 'GOOD',
     time: 'DECLARED_EXECUTION_TIME',
     coverage: 'CMS_CONTENT',

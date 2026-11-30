@@ -99,7 +99,7 @@ Before dispatch the broker MUST:
 5. Apply the deployment's current subject, key, certificate, credential and provider authority checks. The authorizer MUST return boolean true. False, absent values, objects and exceptions deny the operation. An authorization callback is not a substitute for cryptographic checks or an authoritative identity/credential registry.
 6. Recheck times and the current admission epoch after asynchronous authorization, inside the reservation transaction immediately before dispatch.
 
-The existing DSCP authorizer remains responsible for the certified subject/key/purpose relationship, exact container/SIM relationship and verified user authorization. EBP cannot turn a signed permit from an unauthorized service into authority. Implementations MUST configure the activation pin and authorization callback from governed policy.
+The existing DSCP authorizer remains responsible for the certified subject/key/purpose relationship, exact container/SIM relationship and verified user authorization. EBP cannot turn a signed permit from an unauthorized service into authority. Implementations MUST configure the activation pin and authorization callback from governed policy. The broker relies on the authenticated permit at execution time; evidence package verification later verifies the retained activation evidence body again.
 
 ### 5.1 Selected organization-delegation admission
 
