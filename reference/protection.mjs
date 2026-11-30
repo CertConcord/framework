@@ -1,3 +1,4 @@
+import { createPrivateKey, KeyObject } from 'node:crypto';
 import {
   D,
   H,
@@ -215,6 +216,54 @@ export class EpochTransition {
   }
 }
 
+const expandedKeyLength = { 'ml-kem-768': 2400, 'ml-kem-1024': 3168 };
+
+// RFC 9935 section 6 defines three ML-KEM private key forms. The decryption
+// key and the vault object accept seed and both; expandedKey alone carries no
+// seed, so it cannot be checked against the public key and is rejected. A
+// KeyObject is checked through its PKCS#8 export, which keeps a seed only when
+// the key was created from one. The exported form differs between OpenSSL 3.5
+// releases (both on 3.5.5, seed on 3.5.9) but the decision does not: a key made
+// from seed or both exports a seed-bearing form and is accepted, and a key made
+// from expandedKey alone exports expandedKey alone and is rejected.
+export function documentDecryptionKey(input) {
+  let key, encoded;
+  try {
+    if (input instanceof KeyObject) {
+      key = input;
+      encoded = key.export({ format: 'der', type: 'pkcs8' });
+    } else {
+      requireThat(Buffer.isBuffer(input), 'DOCUMENT_DECRYPTION_KEY');
+      encoded = input;
+      key = createPrivateKey({ key: encoded, format: 'der', type: 'pkcs8' });
+    }
+  } catch (error) {
+    if (error?.code === 'DOCUMENT_DECRYPTION_KEY') throw error;
+    requireThat(false, 'DOCUMENT_DECRYPTION_KEY');
+  }
+  const length = expandedKeyLength[key.asymmetricKeyType];
+  requireThat(key.type === 'private' && length, 'DOCUMENT_DECRYPTION_KEY');
+  const info = parseDER(encoded);
+  requireThat(
+    info.tag === 0x30 && info.children.length >= 3 && info.children[2].tag === 4,
+    'DOCUMENT_DECRYPTION_KEY',
+  );
+  const form = parseDER(info.children[2].value);
+  const seed = (node) => node.tag === 0x80 && node.value.length === 64;
+  const both =
+    form.tag === 0x30 &&
+    form.children.length === 2 &&
+    form.children[0].tag === 4 &&
+    form.children[0].value.length === 64 &&
+    form.children[1].tag === 4 &&
+    form.children[1].value.length === length;
+  requireThat(seed(form) || both, 'DOCUMENT_DECRYPTION_KEY_FORM');
+  return key;
+}
+// A vault object with this purpose holds a recoverable PKCS#8 encryption key. Its form
+// is checked when it is stored and again when it is restored.
+const ENCRYPTION_PRIVATE_KEY = 'ENCRYPTION_PRIVATE_KEY';
+
 export function encryptVault(
   root,
   plaintext,
@@ -235,6 +284,7 @@ export function encryptVault(
       plaintext.length <= 1024 * 1024 * 1024,
     'VAULT_LIMIT',
   );
+  if (purpose === ENCRYPTION_PRIVATE_KEY) documentDecryptionKey(plaintext);
   const h = {
     schemaVersion: 1,
     objectID,
@@ -316,7 +366,15 @@ export function decryptVault(
         'VAULT_CHUNK_LENGTH',
       );
     }
-    return Buffer.concat(decoded);
+    const plaintext = Buffer.concat(decoded);
+    if (h.purpose === ENCRYPTION_PRIVATE_KEY)
+      try {
+        documentDecryptionKey(plaintext);
+      } catch (error) {
+        plaintext.fill(0);
+        throw error;
+      }
+    return plaintext;
   } finally {
     k.fill(0);
     dek?.fill(0);

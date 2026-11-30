@@ -4,22 +4,22 @@
   "description": "Synthetic fixed CMS lifecycle under an explicitly selected new governance root; original document and archive bytes preserved.",
   "files": [
     {
-      "path": "files/021f0a255567c94906745f6703ade6e0079850c1fe0b693dd3638b98af0c9506.json",
+      "path": "files/026cf00cd343f64788e704514c19d4ca2d1baf9c55bb11b13e5356af0e759d06.json",
+      "bytes": 3333,
+      "sha256": "026cf00cd343f64788e704514c19d4ca2d1baf9c55bb11b13e5356af0e759d06",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "026cf00cd343f64788e704514c19d4ca2d1baf9c55bb11b13e5356af0e759d06"
+    },
+    {
+      "path": "files/039079d256ab479840b09d4f3e2e879efa202c38041e086e4ea7bef24852a348.json",
       "bytes": 3228,
-      "sha256": "021f0a255567c94906745f6703ade6e0079850c1fe0b693dd3638b98af0c9506",
+      "sha256": "039079d256ab479840b09d4f3e2e879efa202c38041e086e4ea7bef24852a348",
       "mediaType": "application/json",
       "encoding": "utf8",
       "decodedBytes": 3228,
-      "decodedSHA256": "021f0a255567c94906745f6703ade6e0079850c1fe0b693dd3638b98af0c9506"
-    },
-    {
-      "path": "files/029903d1978b2c9ac5f389357fd772e36ccd57ecf49eadd81abc0c06fee8b931.json",
-      "bytes": 10852,
-      "sha256": "029903d1978b2c9ac5f389357fd772e36ccd57ecf49eadd81abc0c06fee8b931",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 10852,
-      "decodedSHA256": "029903d1978b2c9ac5f389357fd772e36ccd57ecf49eadd81abc0c06fee8b931"
+      "decodedSHA256": "039079d256ab479840b09d4f3e2e879efa202c38041e086e4ea7bef24852a348"
     },
     {
       "path": "files/09e93450939c93b3dce9daa2ab8f278a357701b46d2d93f0c4fba3c9a0839133.cbor.b64",
@@ -67,15 +67,6 @@
       "mediaType": "application/octet-stream"
     },
     {
-      "path": "files/2ad3964d5beb9dfe8b7ec8a5374d6943987239fb64c85974d1861a6c1c2b8e4f.json",
-      "bytes": 3228,
-      "sha256": "2ad3964d5beb9dfe8b7ec8a5374d6943987239fb64c85974d1861a6c1c2b8e4f",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "2ad3964d5beb9dfe8b7ec8a5374d6943987239fb64c85974d1861a6c1c2b8e4f"
-    },
-    {
       "path": "files/2becf7d97d41149ec658a051f06c737154962f6b7f6383759ac3ed5d95f5ff32.der.b64",
       "bytes": 212805,
       "sha256": "4683eecb8a671ab5880e37f7f37a84cf6ac7caeeb460a332648d20a9b11dbd0c",
@@ -103,6 +94,24 @@
       "decodedSHA256": "3546a977e2f7e83fa4fb8e2df876f380b900f8fbfde3dcfe735b25db86b1edeb"
     },
     {
+      "path": "files/3aaf8110b1a10303aa79f5ec5868decb91397d96555f7982564c608e1a77ed90.json",
+      "bytes": 3333,
+      "sha256": "3aaf8110b1a10303aa79f5ec5868decb91397d96555f7982564c608e1a77ed90",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "3aaf8110b1a10303aa79f5ec5868decb91397d96555f7982564c608e1a77ed90"
+    },
+    {
+      "path": "files/3ddd73cb3f5b2eb541bb17561c79d62b53106ca0e844480a07fbdf698bcc633c.json",
+      "bytes": 10852,
+      "sha256": "3ddd73cb3f5b2eb541bb17561c79d62b53106ca0e844480a07fbdf698bcc633c",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 10852,
+      "decodedSHA256": "3ddd73cb3f5b2eb541bb17561c79d62b53106ca0e844480a07fbdf698bcc633c"
+    },
+    {
       "path": "files/456167c872b5e60e7ed55e199924cf460bea3dd4fb6e91cca80c8f009b219040.der.b64",
       "bytes": 16885,
       "sha256": "dff8d0c5dc71ab3fea686a9bf6cc03cb6320ca36335b0964b4ca8c7c723ece4f",
@@ -110,15 +119,6 @@
       "decodedBytes": 12662,
       "decodedSHA256": "456167c872b5e60e7ed55e199924cf460bea3dd4fb6e91cca80c8f009b219040",
       "mediaType": "application/octet-stream"
-    },
-    {
-      "path": "files/468eebe81e07899d118bdfd063abd48d91a5ef51e7b4fdb1c867deeb05a958c2.json",
-      "bytes": 10852,
-      "sha256": "468eebe81e07899d118bdfd063abd48d91a5ef51e7b4fdb1c867deeb05a958c2",
-      "encoding": "utf8",
-      "decodedBytes": 10852,
-      "decodedSHA256": "468eebe81e07899d118bdfd063abd48d91a5ef51e7b4fdb1c867deeb05a958c2",
-      "mediaType": "application/json"
     },
     {
       "path": "files/4c6eabfc7a5d5fa555e3fc39b3c36ea9061a9a49a37f2fdfb32fe93a6c2c1ec3.der.b64",
@@ -139,15 +139,6 @@
       "mediaType": "application/octet-stream"
     },
     {
-      "path": "files/4cec1fb82b4f2bb5172a0f14a6a6ebbde59af3cb07af1e6f4ca052ffd6bcc036.json",
-      "bytes": 10852,
-      "sha256": "4cec1fb82b4f2bb5172a0f14a6a6ebbde59af3cb07af1e6f4ca052ffd6bcc036",
-      "encoding": "utf8",
-      "decodedBytes": 10852,
-      "decodedSHA256": "4cec1fb82b4f2bb5172a0f14a6a6ebbde59af3cb07af1e6f4ca052ffd6bcc036",
-      "mediaType": "application/json"
-    },
-    {
       "path": "files/4cefa8f4652f2c9d500e7b5f772e618a36e34d239a2a181e5c1d42d3619043b3.der.b64",
       "bytes": 141845,
       "sha256": "7ebe2afcef062b2852640454fec8c0ebaf4e3f4af5736da0babf725aed523889",
@@ -157,13 +148,40 @@
       "decodedSHA256": "4cefa8f4652f2c9d500e7b5f772e618a36e34d239a2a181e5c1d42d3619043b3"
     },
     {
-      "path": "files/50ad4ee7356e27d21f240486dbfc72ac3f9e4840b761b12549189acc4d043373.json",
-      "bytes": 3228,
-      "sha256": "50ad4ee7356e27d21f240486dbfc72ac3f9e4840b761b12549189acc4d043373",
+      "path": "files/50fe1217abcfb1ee96ac9fa2e379391240566798b3e40d1261970d5979808e96.json",
+      "bytes": 3333,
+      "sha256": "50fe1217abcfb1ee96ac9fa2e379391240566798b3e40d1261970d5979808e96",
       "mediaType": "application/json",
       "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "50ad4ee7356e27d21f240486dbfc72ac3f9e4840b761b12549189acc4d043373"
+      "decodedBytes": 3333,
+      "decodedSHA256": "50fe1217abcfb1ee96ac9fa2e379391240566798b3e40d1261970d5979808e96"
+    },
+    {
+      "path": "files/511015baac32ecb8e483f358bb762e07db032f9816c4736251f3a2bb9e5f3cf0.json",
+      "bytes": 3333,
+      "sha256": "511015baac32ecb8e483f358bb762e07db032f9816c4736251f3a2bb9e5f3cf0",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "511015baac32ecb8e483f358bb762e07db032f9816c4736251f3a2bb9e5f3cf0"
+    },
+    {
+      "path": "files/517a9158c6460954941752552bece24837c2eed4f3bacbbf7805a259f44360a4.json",
+      "bytes": 3333,
+      "sha256": "517a9158c6460954941752552bece24837c2eed4f3bacbbf7805a259f44360a4",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "517a9158c6460954941752552bece24837c2eed4f3bacbbf7805a259f44360a4"
+    },
+    {
+      "path": "files/53bb2b70ea4f740e1b36a2cdebe6439de7a7230586b28c6c257b17ec4602851a.json",
+      "bytes": 1026,
+      "sha256": "53bb2b70ea4f740e1b36a2cdebe6439de7a7230586b28c6c257b17ec4602851a",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 1026,
+      "decodedSHA256": "53bb2b70ea4f740e1b36a2cdebe6439de7a7230586b28c6c257b17ec4602851a"
     },
     {
       "path": "files/58fead7449d75a0b0c185e22e39dd7c4656b9412793ed8f3b86ca210e85265ff.der.b64",
@@ -173,6 +191,24 @@
       "encoding": "base64",
       "decodedBytes": 114459,
       "decodedSHA256": "58fead7449d75a0b0c185e22e39dd7c4656b9412793ed8f3b86ca210e85265ff"
+    },
+    {
+      "path": "files/5a7094bf299817f5191abb370b18cdf38a826c3e7369961d4fb04c75b6a04f68.json",
+      "bytes": 3333,
+      "sha256": "5a7094bf299817f5191abb370b18cdf38a826c3e7369961d4fb04c75b6a04f68",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "5a7094bf299817f5191abb370b18cdf38a826c3e7369961d4fb04c75b6a04f68"
+    },
+    {
+      "path": "files/5d702891e97f8041da4c0568ad7b1b5add00a9183c0b24d36befebb2f4bf5ff4.json",
+      "bytes": 3333,
+      "sha256": "5d702891e97f8041da4c0568ad7b1b5add00a9183c0b24d36befebb2f4bf5ff4",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "5d702891e97f8041da4c0568ad7b1b5add00a9183c0b24d36befebb2f4bf5ff4"
     },
     {
       "path": "files/5f7339946ae53ee86245ad0b11f1f264b136be746886cf2e9cea733f6d82b8fd.der.b64",
@@ -220,15 +256,6 @@
       "mediaType": "application/octet-stream"
     },
     {
-      "path": "files/6e134cdba70e30c135f043d61a8825a9f8b3713c0878d01dfb48bcbcb99006fb.json",
-      "bytes": 3228,
-      "sha256": "6e134cdba70e30c135f043d61a8825a9f8b3713c0878d01dfb48bcbcb99006fb",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "6e134cdba70e30c135f043d61a8825a9f8b3713c0878d01dfb48bcbcb99006fb"
-    },
-    {
       "path": "files/75544c63516d4090b94439f8e559ca2233ee1fe1912043e0882d81eedb1b312d.der.b64",
       "bytes": 141841,
       "sha256": "419bd920ceef8608744ed7d08466a104ad7fe875ce7f8e9390cea01607f63f11",
@@ -236,51 +263,6 @@
       "encoding": "base64",
       "decodedBytes": 106380,
       "decodedSHA256": "75544c63516d4090b94439f8e559ca2233ee1fe1912043e0882d81eedb1b312d"
-    },
-    {
-      "path": "files/75552058db62d99f637237ac1af1deb859e69b214dc1766575873d65ef84c64c.json",
-      "bytes": 3228,
-      "sha256": "75552058db62d99f637237ac1af1deb859e69b214dc1766575873d65ef84c64c",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "75552058db62d99f637237ac1af1deb859e69b214dc1766575873d65ef84c64c"
-    },
-    {
-      "path": "files/7d93cf9bb08c6b3eefcb22e729d82481bd5ac9dd52fe09ae6e33745cea532c12.json",
-      "bytes": 3228,
-      "sha256": "7d93cf9bb08c6b3eefcb22e729d82481bd5ac9dd52fe09ae6e33745cea532c12",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "7d93cf9bb08c6b3eefcb22e729d82481bd5ac9dd52fe09ae6e33745cea532c12"
-    },
-    {
-      "path": "files/7df405641a4f94b0ff57ae418f3a5ddc98d2599d5c1c9990bbff4aa20a51e4b1.json",
-      "bytes": 3112,
-      "sha256": "7df405641a4f94b0ff57ae418f3a5ddc98d2599d5c1c9990bbff4aa20a51e4b1",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3112,
-      "decodedSHA256": "7df405641a4f94b0ff57ae418f3a5ddc98d2599d5c1c9990bbff4aa20a51e4b1"
-    },
-    {
-      "path": "files/835c20941079ff7a11c229024680d67bea757ea88735212e086bb74f9de766ce.json",
-      "bytes": 3228,
-      "sha256": "835c20941079ff7a11c229024680d67bea757ea88735212e086bb74f9de766ce",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "835c20941079ff7a11c229024680d67bea757ea88735212e086bb74f9de766ce"
-    },
-    {
-      "path": "files/852c523a56a264b3fe53392de13aef4796a41a78433802f8d2dcf7a4393ab2f0.json",
-      "bytes": 3228,
-      "sha256": "852c523a56a264b3fe53392de13aef4796a41a78433802f8d2dcf7a4393ab2f0",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "852c523a56a264b3fe53392de13aef4796a41a78433802f8d2dcf7a4393ab2f0"
     },
     {
       "path": "files/85d4be1c53d85c47563614f727ffcf2eeb57490a64fb42790dde958352446bd2.der.b64",
@@ -292,24 +274,6 @@
       "decodedSHA256": "85d4be1c53d85c47563614f727ffcf2eeb57490a64fb42790dde958352446bd2"
     },
     {
-      "path": "files/860a8e83a821110b9df4e699e27bc49975319bf7d94e656f30bd750f0bd811ea.json",
-      "bytes": 3228,
-      "sha256": "860a8e83a821110b9df4e699e27bc49975319bf7d94e656f30bd750f0bd811ea",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "860a8e83a821110b9df4e699e27bc49975319bf7d94e656f30bd750f0bd811ea"
-    },
-    {
-      "path": "files/88bca216d164e55cb21af084f87bc9224d3ba07531fdcd536853f84c09bc42b1.json",
-      "bytes": 3228,
-      "sha256": "88bca216d164e55cb21af084f87bc9224d3ba07531fdcd536853f84c09bc42b1",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "88bca216d164e55cb21af084f87bc9224d3ba07531fdcd536853f84c09bc42b1"
-    },
-    {
       "path": "files/94107017a894f3f410fcced8c15d6516733fd8db696be59dbbd7bc2e5ea0e90a.der.b64",
       "bytes": 10029,
       "sha256": "e6c63d83f7207d5f26205a5c66167d0f58785b83e33aa7317cf037414d4d839a",
@@ -317,6 +281,24 @@
       "encoding": "base64",
       "decodedBytes": 7520,
       "decodedSHA256": "94107017a894f3f410fcced8c15d6516733fd8db696be59dbbd7bc2e5ea0e90a"
+    },
+    {
+      "path": "files/947e28cded41c7915ae736880265bfd4a42775ac8f6c35a2ead3f0933c0bc68a.json",
+      "bytes": 10852,
+      "sha256": "947e28cded41c7915ae736880265bfd4a42775ac8f6c35a2ead3f0933c0bc68a",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 10852,
+      "decodedSHA256": "947e28cded41c7915ae736880265bfd4a42775ac8f6c35a2ead3f0933c0bc68a"
+    },
+    {
+      "path": "files/94d222de48a5522b6946b52c4ecab7c1bd226f5d03207fa4cb5b00b8fbccb7a3.json",
+      "bytes": 3333,
+      "sha256": "94d222de48a5522b6946b52c4ecab7c1bd226f5d03207fa4cb5b00b8fbccb7a3",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "94d222de48a5522b6946b52c4ecab7c1bd226f5d03207fa4cb5b00b8fbccb7a3"
     },
     {
       "path": "files/9870966e260b9588279101184ece8ef1d77466fc8bcc066e3691a5773afff0ac.der.b64",
@@ -355,6 +337,24 @@
       "mediaType": "application/octet-stream"
     },
     {
+      "path": "files/b6506595564f64d600c735adfed17c33c4fb1aa1179e81c0360fb94698b39b3a.json",
+      "bytes": 3333,
+      "sha256": "b6506595564f64d600c735adfed17c33c4fb1aa1179e81c0360fb94698b39b3a",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "b6506595564f64d600c735adfed17c33c4fb1aa1179e81c0360fb94698b39b3a"
+    },
+    {
+      "path": "files/bc2331138d63ba8f0b328258e1340208ef96b02a2823ebd72a519f43a4dcfc4b.json",
+      "bytes": 3333,
+      "sha256": "bc2331138d63ba8f0b328258e1340208ef96b02a2823ebd72a519f43a4dcfc4b",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "bc2331138d63ba8f0b328258e1340208ef96b02a2823ebd72a519f43a4dcfc4b"
+    },
+    {
       "path": "files/be09a053f70acba4433702ee2c70c7d2084f372f6ec71fb4646707da440e6fba.der.b64",
       "bytes": 9993,
       "sha256": "875cc3a15753d81c09ba585ab119268aff28aa6421204dbcb431904ddab83717",
@@ -364,22 +364,31 @@
       "mediaType": "application/octet-stream"
     },
     {
-      "path": "files/bf12069fb9906e6fd636fe0cb57961ad6130520c3291c12286b3409d8cacbbe0.json",
-      "bytes": 3228,
-      "sha256": "bf12069fb9906e6fd636fe0cb57961ad6130520c3291c12286b3409d8cacbbe0",
+      "path": "files/c021b6c33736c2c2295c4df22a678ed5ac3a7d4189ed5fdaceb97a2419c7ca0c.json",
+      "bytes": 3333,
+      "sha256": "c021b6c33736c2c2295c4df22a678ed5ac3a7d4189ed5fdaceb97a2419c7ca0c",
       "mediaType": "application/json",
       "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "bf12069fb9906e6fd636fe0cb57961ad6130520c3291c12286b3409d8cacbbe0"
+      "decodedBytes": 3333,
+      "decodedSHA256": "c021b6c33736c2c2295c4df22a678ed5ac3a7d4189ed5fdaceb97a2419c7ca0c"
     },
     {
-      "path": "files/c3fb1f4a3adb23a2dbab9e6000f07c2877901dab5c4c83abd8dbe27dcf61fcc6.json",
-      "bytes": 3228,
-      "sha256": "c3fb1f4a3adb23a2dbab9e6000f07c2877901dab5c4c83abd8dbe27dcf61fcc6",
+      "path": "files/c50e70956fd01ec8ce492957b96fe4758d537576f304116961f1f7aab5bf3989.json",
+      "bytes": 3333,
+      "sha256": "c50e70956fd01ec8ce492957b96fe4758d537576f304116961f1f7aab5bf3989",
       "mediaType": "application/json",
       "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "c3fb1f4a3adb23a2dbab9e6000f07c2877901dab5c4c83abd8dbe27dcf61fcc6"
+      "decodedBytes": 3333,
+      "decodedSHA256": "c50e70956fd01ec8ce492957b96fe4758d537576f304116961f1f7aab5bf3989"
+    },
+    {
+      "path": "files/cd98246048a9744732e4b7221e88a0641b5e6ab64176352c351cc74dbe657abd.json",
+      "bytes": 3217,
+      "sha256": "cd98246048a9744732e4b7221e88a0641b5e6ab64176352c351cc74dbe657abd",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3217,
+      "decodedSHA256": "cd98246048a9744732e4b7221e88a0641b5e6ab64176352c351cc74dbe657abd"
     },
     {
       "path": "files/cdf85410a8bd37c8187a1a6705533c64aa555db6a7911425d3b0d28853bf465c.der.b64",
@@ -398,6 +407,24 @@
       "encoding": "base64",
       "decodedBytes": 2614,
       "decodedSHA256": "cdf85410a8bd37c8187a1a6705533c64aa555db6a7911425d3b0d28853bf465c"
+    },
+    {
+      "path": "files/ce89b86f0af242dc03dc84a322bdac989c5190909253a3ed4a3214770d00c27a.json",
+      "bytes": 3333,
+      "sha256": "ce89b86f0af242dc03dc84a322bdac989c5190909253a3ed4a3214770d00c27a",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "ce89b86f0af242dc03dc84a322bdac989c5190909253a3ed4a3214770d00c27a"
+    },
+    {
+      "path": "files/cfad1807061c5f0a02e2d4655ded0692db5ad3e04f1315570c2980024f6bc52e.json",
+      "bytes": 1105,
+      "sha256": "cfad1807061c5f0a02e2d4655ded0692db5ad3e04f1315570c2980024f6bc52e",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 1105,
+      "decodedSHA256": "cfad1807061c5f0a02e2d4655ded0692db5ad3e04f1315570c2980024f6bc52e"
     },
     {
       "path": "files/d719ed960b22d5e9ce1983ad4478a1632260ca0e1ff00e7b3277a3636fbe2a7b.der.b64",
@@ -445,6 +472,15 @@
       "mediaType": "application/octet-stream"
     },
     {
+      "path": "files/e4cec2ac6a6aa10cf65d33a3e088bdb87bf395aa58c0ce02080c81029cf47ee0.json",
+      "bytes": 10852,
+      "sha256": "e4cec2ac6a6aa10cf65d33a3e088bdb87bf395aa58c0ce02080c81029cf47ee0",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 10852,
+      "decodedSHA256": "e4cec2ac6a6aa10cf65d33a3e088bdb87bf395aa58c0ce02080c81029cf47ee0"
+    },
+    {
       "path": "files/e9f43f4331d245dd1cc33de1b61f65653c990f2a2627146f9efc9f694a1a628f.der.b64",
       "bytes": 3489,
       "sha256": "ecf5a214fb550b9829adfcafc62374f10064d40f20030c1a1caae0cd843133f8",
@@ -463,6 +499,15 @@
       "mediaType": "application/octet-stream"
     },
     {
+      "path": "files/ea884271b8eb2c024eef4e7a46d74aa3263c51608e887addc841218524c957f3.json",
+      "bytes": 3333,
+      "sha256": "ea884271b8eb2c024eef4e7a46d74aa3263c51608e887addc841218524c957f3",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 3333,
+      "decodedSHA256": "ea884271b8eb2c024eef4e7a46d74aa3263c51608e887addc841218524c957f3"
+    },
+    {
       "path": "files/eea6ac5c4a2ee4b9fd9cbd2e913f0a5b52081052cc88897cf20f48a82a69bafd.spki.b64",
       "bytes": 3489,
       "sha256": "c2cd6236f05afee814fcc10f82d30d5d6c1e2736c588f4caf7693432332c77ef",
@@ -470,15 +515,6 @@
       "decodedBytes": 2614,
       "decodedSHA256": "eea6ac5c4a2ee4b9fd9cbd2e913f0a5b52081052cc88897cf20f48a82a69bafd",
       "mediaType": "application/octet-stream"
-    },
-    {
-      "path": "files/f40e5bc68c2fa82bb7c6c5d0acb176177b4823ae42bd6f6a5e3a089a604a2a74.json",
-      "bytes": 3228,
-      "sha256": "f40e5bc68c2fa82bb7c6c5d0acb176177b4823ae42bd6f6a5e3a089a604a2a74",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "f40e5bc68c2fa82bb7c6c5d0acb176177b4823ae42bd6f6a5e3a089a604a2a74"
     }
   ],
   "documents": [
@@ -487,7 +523,7 @@
       "description": "Original ordinary WebAuthn activation and trusted document time.",
       "format": "CMS",
       "bytes": "files/09e93450939c93b3dce9daa2ab8f278a357701b46d2d93f0c4fba3c9a0839133.cbor.b64",
-      "trust": "files/468eebe81e07899d118bdfd063abd48d91a5ef51e7b4fdb1c867deeb05a958c2.json",
+      "trust": "files/e4cec2ac6a6aa10cf65d33a3e088bdb87bf395aa58c0ce02080c81029cf47ee0.json",
       "expected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
@@ -535,7 +571,7 @@
     {
       "id": "cms-retirement-successor",
       "description": "Original CMS and timely ERS retained; a distinct appointed successor refreshes current status after retirement.",
-      "options": "files/50ad4ee7356e27d21f240486dbfc72ac3f9e4840b761b12549189acc4d043373.json",
+      "options": "files/517a9158c6460954941752552bece24837c2eed4f3bacbbf7805a259f44360a4.json",
       "expected": {
         "overall": "VALID",
         "preservation": {
@@ -556,7 +592,7 @@
     {
       "id": "cms-retirement-missing",
       "description": "Same original bytes and successor status with missing appointment.",
-      "options": "files/88bca216d164e55cb21af084f87bc9224d3ba07531fdcd536853f84c09bc42b1.json",
+      "options": "files/50fe1217abcfb1ee96ac9fa2e379391240566798b3e40d1261970d5979808e96.json",
       "expected": {
         "overall": "INDETERMINATE",
         "preservation": {
@@ -577,7 +613,7 @@
     {
       "id": "cms-retirement-wrong-role",
       "description": "Same original bytes and successor status with wrong-role appointment.",
-      "options": "files/f40e5bc68c2fa82bb7c6c5d0acb176177b4823ae42bd6f6a5e3a089a604a2a74.json",
+      "options": "files/c50e70956fd01ec8ce492957b96fe4758d537576f304116961f1f7aab5bf3989.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -598,7 +634,7 @@
     {
       "id": "cms-retirement-wrong-scope",
       "description": "Same original bytes and successor status with wrong-scope appointment.",
-      "options": "files/021f0a255567c94906745f6703ade6e0079850c1fe0b693dd3638b98af0c9506.json",
+      "options": "files/511015baac32ecb8e483f358bb762e07db032f9816c4736251f3a2bb9e5f3cf0.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -619,7 +655,7 @@
     {
       "id": "cms-retirement-stale-current",
       "description": "No new current status; original bytes stay unchanged.",
-      "options": "files/2ad3964d5beb9dfe8b7ec8a5374d6943987239fb64c85974d1861a6c1c2b8e4f.json",
+      "options": "files/ea884271b8eb2c024eef4e7a46d74aa3263c51608e887addc841218524c957f3.json",
       "expected": {
         "overall": "INDETERMINATE",
         "preservation": {
@@ -640,7 +676,7 @@
     {
       "id": "cms-retirement-missing-proof",
       "description": "Successor status cannot prove earlier package existence.",
-      "options": "files/7df405641a4f94b0ff57ae418f3a5ddc98d2599d5c1c9990bbff4aa20a51e4b1.json",
+      "options": "files/cd98246048a9744732e4b7221e88a0641b5e6ab64176352c351cc74dbe657abd.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -662,7 +698,7 @@
     {
       "id": "cms-retirement-before-first-proof",
       "description": "Historical knowledge precedes the first package bound.",
-      "options": "files/bf12069fb9906e6fd636fe0cb57961ad6130520c3291c12286b3409d8cacbbe0.json",
+      "options": "files/ce89b86f0af242dc03dc84a322bdac989c5190909253a3ed4a3214770d00c27a.json",
       "expected": {
         "overall": "INDETERMINATE",
         "preservation": {
@@ -683,7 +719,7 @@
     {
       "id": "cms-retirement-missing-renewal",
       "description": "Same original CMS with missing-renewal under the same archive policy.",
-      "options": "files/6e134cdba70e30c135f043d61a8825a9f8b3713c0878d01dfb48bcbcb99006fb.json",
+      "options": "files/3aaf8110b1a10303aa79f5ec5868decb91397d96555f7982564c608e1a77ed90.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -705,7 +741,7 @@
     {
       "id": "cms-retirement-late-renewal",
       "description": "Same original CMS with late-renewal under the same archive policy.",
-      "options": "files/75552058db62d99f637237ac1af1deb859e69b214dc1766575873d65ef84c64c.json",
+      "options": "files/94d222de48a5522b6946b52c4ecab7c1bd226f5d03207fa4cb5b00b8fbccb7a3.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -727,7 +763,7 @@
     {
       "id": "cms-retirement-later-compromise",
       "description": "Later knowledge of compromise survives a subsequent GOOD entry.",
-      "options": "files/7d93cf9bb08c6b3eefcb22e729d82481bd5ac9dd52fe09ae6e33745cea532c12.json",
+      "options": "files/026cf00cd343f64788e704514c19d4ca2d1baf9c55bb11b13e5356af0e759d06.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -748,7 +784,7 @@
     {
       "id": "cms-retirement-later-historical-compromise",
       "description": "Later historical knowledge includes the applicable old-key incident.",
-      "options": "files/c3fb1f4a3adb23a2dbab9e6000f07c2877901dab5c4c83abd8dbe27dcf61fcc6.json",
+      "options": "files/bc2331138d63ba8f0b328258e1340208ef96b02a2823ebd72a519f43a4dcfc4b.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -769,7 +805,7 @@
     {
       "id": "cms-retirement-history-conflict",
       "description": "Authenticated alternative history cannot yield current acceptance.",
-      "options": "files/835c20941079ff7a11c229024680d67bea757ea88735212e086bb74f9de766ce.json",
+      "options": "files/b6506595564f64d600c735adfed17c33c4fb1aa1179e81c0360fb94698b39b3a.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -791,7 +827,7 @@
     {
       "id": "cms-retirement-wrong-target",
       "description": "A valid successor signature for another certificate does not cover this document.",
-      "options": "files/852c523a56a264b3fe53392de13aef4796a41a78433802f8d2dcf7a4393ab2f0.json",
+      "options": "files/c021b6c33736c2c2295c4df22a678ed5ac3a7d4189ed5fdaceb97a2419c7ca0c.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -812,7 +848,7 @@
     {
       "id": "cms-retirement-changed-operation",
       "description": "Current supplemental evidence cannot substitute a different original document.",
-      "options": "files/860a8e83a821110b9df4e699e27bc49975319bf7d94e656f30bd750f0bd811ea.json",
+      "options": "files/5d702891e97f8041da4c0568ad7b1b5add00a9183c0b24d36befebb2f4bf5ff4.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -828,6 +864,50 @@
           "overall": "VALID"
         },
         "historicalKnowledgeTime": 1792454402
+      }
+    },
+    {
+      "id": "cms-retirement-successor-publication-unappointed",
+      "description": "The positive case without the separate publication TSA appointment: its pin verifies each token but admits no authority.",
+      "options": "files/039079d256ab479840b09d4f3e2e879efa202c38041e086e4ea7bef24852a348.json",
+      "expected": {
+        "overall": "INDETERMINATE",
+        "preservation": {
+          "overall": "INDETERMINATE",
+          "reason": "HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED"
+        },
+        "historicalAuthorization": {
+          "overall": "INDETERMINATE",
+          "reason": "HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED"
+        },
+        "currentAdmissibility": {
+          "overall": "INDETERMINATE",
+          "reason": "HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED"
+        },
+        "historicalKnowledgeTime": 1792454402,
+        "currentKnowledgeTime": 1792627202
+      }
+    },
+    {
+      "id": "cms-retirement-successor-publication-revoked",
+      "description": "The positive case with a separate publication TSA appointment whose status reports the TSA compromised from its first publication.",
+      "options": "files/5a7094bf299817f5191abb370b18cdf38a826c3e7369961d4fb04c75b6a04f68.json",
+      "expected": {
+        "overall": "INVALID",
+        "preservation": {
+          "overall": "INVALID",
+          "reason": "AUTHORITY_REVOKED"
+        },
+        "historicalAuthorization": {
+          "overall": "INVALID",
+          "reason": "AUTHORITY_REVOKED"
+        },
+        "currentAdmissibility": {
+          "overall": "INVALID",
+          "reason": "AUTHORITY_REVOKED"
+        },
+        "historicalKnowledgeTime": 1792454402,
+        "currentKnowledgeTime": 1792627202
       }
     }
   ]

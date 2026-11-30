@@ -1319,20 +1319,27 @@ function validateMaterial(
         else if (revokedAtUse) {
           // A later complete snapshot proves absence at thisUpdate, not the
           // release instant. Hold-release acceptance is outside this profile.
+          // The release is read from the highest numbered eligible CRL issued
+          // by stateTime, so a later CRL issued after stateTime neither hides
+          // an earlier release nor clears a hold that is current at stateTime.
+          const latestByState = eligible.find((item) => item.thisUpdate <= stateTime);
+          const releases = (later) =>
+            decisions.get(later)?.overall === 'VALID' &&
+            later.number > record.number &&
+            later.thisUpdate > record.thisUpdate &&
+            later.thisUpdate >= entry.revocationTime &&
+            later.thisUpdate <= stateTime &&
+            later.thisUpdate >= root.notBefore &&
+            later.thisUpdate < root.notAfter &&
+            !later.revoked.has(leaf.serial.toString());
           const unselectedHoldRelease =
             purpose !== 'TSA' &&
             entry.reasonPresent &&
             entry.reason === 6 &&
             selected &&
             conflicts.size === 0 &&
-            decisions.get(selected)?.overall === 'VALID' &&
-            selected.number > record.number &&
-            selected.thisUpdate > record.thisUpdate &&
-            selected.thisUpdate >= entry.revocationTime &&
-            selected.thisUpdate <= stateTime &&
-            selected.thisUpdate >= root.notBefore &&
-            selected.thisUpdate < root.notAfter &&
-            !selected.revoked.has(leaf.serial.toString());
+            latestByState !== undefined &&
+            releases(latestByState);
           if (unselectedHoldRelease)
             checks.push(outcome('UNSUPPORTED', 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED'));
           else revoked = true;

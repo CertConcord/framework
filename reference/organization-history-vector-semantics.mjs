@@ -572,7 +572,10 @@ export function assertOrganizationHistoryOutcome(entry, actual) {
     assert.equal(typeof value.reason, 'string');
     assert(value.reason.length > 0);
     assert(Array.isArray(value.checks));
-    assert.equal(Object.hasOwn(value.dimensions, 'transparency'), false);
+    assert.deepEqual(value.dimensions.transparency, {
+      overall: 'NOT_APPLICABLE',
+      reason: 'ORG_HISTORY_TRANSPARENCY_NOT_SELECTED',
+    });
   }
   if (spec.kind.startsWith('corrupt-approval')) {
     assert.equal(actual.dimensions.integrity.overall, I);

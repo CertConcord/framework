@@ -3,14 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { decodeCBOR } from './core.mjs';
-import { createRetainedAuthorityResolver } from './retained-authorities.mjs';
-import { verifyTimestampToken } from './timestamp.mjs';
-import {
-  loadVectorCorpus,
-  retainedVectorExpectation,
-  runDocumentVectors,
-  runRetainedVectors,
-} from './verify-vectors.mjs';
+import { loadVectorCorpus, runDocumentVectors, runRetainedVectors, retainedHistoryResolver } from './verify-vectors.mjs';
 
 const directory = fileURLToPath(
   new URL('./vectors/original-status-proof-mtc07-rar2/', import.meta.url),
@@ -27,16 +20,9 @@ const inputFor = (corpus, id) =>
   corpus.config(
     corpus.manifest.retained.find((entry) => entry.id === 'original-status-' + id).options,
   );
+let replayCorpus;
 const resolverFor = (input) =>
-  createRetainedAuthorityResolver({
-    ...input.historyTrust,
-    history: decodeCBOR(input.history),
-    verifyPublication: ({ imprint, proof, at }) => ({
-      overall: 'VALID',
-      certificate: input.publicationTSA.certificate,
-      ...verifyTimestampToken(proof, { ...input.publicationTSA, imprint, at, maxFutureSkew: 0 }),
-    }),
-  });
+  retainedHistoryResolver((replayCorpus ??= loadVectorCorpus(directory)), input);
 const decision = (result) => ({ overall: result.overall, reason: result.reason });
 
 test('fixed original status corpus retains exact public CMS and ERS with a three-field selection', () => {
@@ -50,7 +36,7 @@ test('fixed original status corpus retains exact public CMS and ERS with a three
   const positive = inputFor(corpus, 'early-status-proof');
   assert.equal(corpus.manifest.retained.length, 21);
   assert.equal(corpus.manifest.documents.length, 1);
-  assert.equal(corpus.manifest.files.length, 85);
+  assert.equal(corpus.manifest.files.length, 88);
   assert.deepEqual(positive.originalBytes, prior.originalBytes);
   assert.deepEqual(positive.evidenceRecord, prior.evidenceRecord);
   assert.deepEqual(corpus.config(positive.historicalTrust), previous.config(prior.historicalTrust));
@@ -86,11 +72,7 @@ test('fixed original status corpus retains exact public CMS and ERS with a three
   assert.equal(runDocumentVectors({ directory })[0].actual.overall, 'VALID');
 });
 
-// D4c: the saved corpus configures no TIMESTAMP_AUTHORITY appointment for the TSA that
-// publishes its retained history, and the verifier never derives one from the vector itself.
-const unresolved = { overall: 'INDETERMINATE', reason: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' };
-
-test('saved status history stops S, Ps and retirement queries at the unresolved TSA authority', () => {
+test('signed history admits S and Ps before exclusive R=P retirement without changing other old-key roles', () => {
   const corpus = loadVectorCorpus(directory),
     input = inputFor(corpus, 'early-status-proof');
   const trust = corpus.config(input.historicalTrust).trust,
@@ -101,13 +83,17 @@ test('saved status history stops S, Ps and retirement queries at the unresolved 
     scope: { trustDomainID: trust.trustDomainID },
     knowledgeTime: H,
   };
-  for (const stateTime of [S, Ps, P]) assert.deepEqual(decision(resolver({ ...query, stateTime })), unresolved);
+  for (const stateTime of [S, Ps]) assert.equal(resolver({ ...query, stateTime }).overall, 'VALID');
+  assert.deepEqual(decision(resolver({ ...query, stateTime: P })), {
+    overall: 'INVALID',
+    reason: 'AUTHORITY_EXPIRED',
+  });
   for (const role of ['PERMIT_AUTHORITY', 'RECEIPT_AUTHORITY'])
-    assert.deepEqual(decision(resolver({ ...query, role, stateTime: P })), unresolved, role);
+    assert.equal(resolver({ ...query, role, stateTime: P }).overall, 'VALID', role);
   assert(S < Ps && Ps < R && R === P);
 });
 
-test('fixed status proof replay is offline and keeps only history-independent decisions', (t) => {
+test('fixed status proof replay is offline and independent of the current wall clock', (t) => {
   const network = t.mock.method(globalThis, 'fetch', () => {
     throw Error('Unexpected network');
   });
@@ -117,27 +103,77 @@ test('fixed status proof replay is offline and keeps only history-independent de
   now = 4102444800000;
   assert.deepEqual(runRetainedVectors({ directory }), first);
   assert.equal(network.mock.callCount(), 0);
-  const corpus = loadVectorCorpus(directory);
-  const rows = new Map(first.map((entry) => [entry.id.slice('original-status-'.length), entry.actual]));
+  const rows = new Map(
+    first.map((entry) => [entry.id.slice('original-status-'.length), entry.details]),
+  );
   assert.equal(rows.size, 21);
-  for (const entry of first) {
-    const expected = corpus.manifest.retained.find((row) => row.id === entry.id).expected;
-    // Only the unadmitted revocation fails before the retained history.
-    assert.equal(
-      retainedVectorExpectation(entry.actual, expected),
-      entry.id === 'original-status-unadmitted-revocation' ? 'FROZEN' : 'PUBLICATION_AUTHORITY_UNRESOLVED',
-      entry.id,
+  const positive = rows.get('early-status-proof'),
+    baseline = rows.get('without-status-proof');
+  assert.equal(positive.overall, 'VALID');
+  assert.deepEqual(positive.preservation, baseline.preservation);
+  assert.deepEqual(positive.currentAdmissibility, baseline.currentAdmissibility);
+  assert.equal(baseline.historicalAuthorization.reason, 'AUTHORITY_EXPIRED');
+  assert.equal(Object.hasOwn(baseline, 'originalStatusProof'), false);
+  assert.equal(Object.hasOwn(baseline, 'originalStatusAdmission'), false);
+  assert.equal(positive.originalStatusAdmission.length, 2);
+  for (const admission of positive.originalStatusAdmission) {
+    assert.deepEqual([admission.S, admission.B, admission.H], [S, Ps, H]);
+    assert.deepEqual(admission.authority, {
+      overall: 'VALID',
+      reason: 'ORIGINAL_STATUS_AUTHORITY_ADMITTED',
+    });
+  }
+  for (const name of [
+    'expired-status-proof',
+    'late-status-renewal',
+    'status-proof-after-h',
+    'missing-status-proof',
+    'empty-status-proof',
+    'missing-status-policy',
+    'wrong-role-missing-proof',
+    'wrong-scope-missing-proof',
+    'unknown-authority-missing-proof',
+    'revoked-authority-missing-proof',
+    'unadmitted-revocation',
+    'original-proof-after-h',
+    'missing-original-proof',
+    'original-tsa-revoked-at-h',
+    'status-tsa-stale-at-h',
+  ]) {
+    const result = rows.get(name);
+    assert.ok(result.originalStatusAdmission.length > 0, name);
+    assert.ok(
+      result.originalStatusAdmission.every((entry) => entry.B === null && entry.S === S),
+      name,
     );
   }
-  assert.deepEqual(decision(rows.get('unadmitted-revocation').historicalAuthorization), {
+  for (const [name, reason] of [
+    ['wrong-role-missing-proof', 'AUTHORITY_ROLE'],
+    ['wrong-scope-missing-proof', 'AUTHORITY_SCOPE'],
+    ['revoked-authority-missing-proof', 'AUTHORITY_REVOKED'],
+  ]) {
+    const result = rows.get(name);
+    assert.deepEqual(decision(result.historicalAuthorization), { overall: 'INVALID', reason });
+    for (const admission of result.originalStatusAdmission) {
+      assert.deepEqual(admission.authority, { overall: 'INVALID', reason });
+      assert.deepEqual(admission.proof, {
+        overall: 'INDETERMINATE',
+        reason: 'ORIGINAL_STATUS_EVIDENCE_UNAVAILABLE',
+      });
+    }
+  }
+  const packageIncident = rows.get('original-tsa-revoked-at-h');
+  assert.equal(packageIncident.originalProof.overall, 'VALID');
+  assert.equal(packageIncident.originalProof.proofOfExistenceUpperBound, P);
+  assert.deepEqual(packageIncident.historicalBytesVisibility, {
     overall: 'INVALID',
-    reason: 'TSA_REQUEST_BINDING',
+    reason: 'AUTHORITY_REVOKED',
   });
-  assert.deepEqual(decision(rows.get('empty-status-proof').historicalAuthorization), {
-    overall: 'INVALID',
-    reason: 'ORIGINAL_STATUS_PROOF',
-  });
-  assert.equal(rows.get('missing-original-proof').preservation.reason, 'MALFORMED_EVIDENCE');
+  assert.equal(packageIncident.originalStatusProof.overall, 'VALID');
+  assert.equal(
+    rows.get('unadmitted-revocation').historicalAuthorization.reason,
+    'TSA_REQUEST_BINDING',
+  );
   assert.deepEqual(decision(rows.get('stale-current-status').currentAdmissibility), {
     overall: 'INDETERMINATE',
     reason: 'ECP_STATUS_STALE',
@@ -146,11 +182,11 @@ test('fixed status proof replay is offline and keeps only history-independent de
     overall: 'INVALID',
     reason: 'ECP_STATUS_BINDING',
   });
-  for (const name of ['early-status-proof', 'without-status-proof', 'status-tsa-h-covered'])
-    assert.deepEqual(decision(rows.get(name).historicalAuthorization), unresolved, name);
+  for (const name of ['stale-current-status', 'wrong-current-target'])
+    assert.equal(rows.get(name).historicalAuthorization.overall, 'VALID', name);
 });
 
-test('saved initial status TSA queries stop at the unresolved publication authority', () => {
+test('retained initial status TSA has distinct Ps, H and K evidence cutoffs', () => {
   const corpus = loadVectorCorpus(directory);
   const positive = inputFor(corpus, 'status-tsa-h-covered');
   const negative = inputFor(corpus, 'status-tsa-stale-at-h');
@@ -165,9 +201,14 @@ test('saved initial status TSA queries stop at the unresolved publication author
     scope: { trustDomainID: positive.historyTrust.trustDomainID },
     stateTime: Ps,
   };
-  for (const input of [positive, negative])
-    for (const knowledgeTime of [Ps, H, K])
-      assert.deepEqual(decision(resolverFor(input)({ ...query, knowledgeTime })), unresolved);
+  const resolve = resolverFor(negative);
+  for (const knowledgeTime of [Ps, K])
+    assert.equal(resolve({ ...query, knowledgeTime }).overall, 'VALID');
+  assert.deepEqual(decision(resolve({ ...query, knowledgeTime: H })), {
+    overall: 'INDETERMINATE',
+    reason: 'AUTHORITY_STATUS_STALE',
+  });
+  assert.equal(resolverFor(positive)({ ...query, knowledgeTime: H }).overall, 'VALID');
   const oldRecord = decodeCBOR(positive.history)[0].manifest.authorities.find(
     (entry) => entry.roles.includes('TIMESTAMP_AUTHORITY') && entry.validUntil === D,
   );

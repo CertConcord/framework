@@ -3,7 +3,7 @@ import {
   inspectIssuerSigned as inspectBaseIssuerSigned,
   verifyIssuerSigned as verifyBaseIssuerSigned,
 } from './vendor/mdoc-signing/base.mjs';
-import { validateMdocCertificate } from './mdoc-pki.mjs';
+import { validateMdocCertificate, MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
 import { createPublicKey, webcrypto } from 'node:crypto';
 import { CipherSuite, DhkemP256HkdfSha256, HkdfSha256, Aes128Gcm } from '@hpke/core';
 import {
@@ -25,6 +25,10 @@ import { parseJSON } from './json.mjs';
 export const DOCTYPE = 'org.certconcord.rra.1';
 export const NAMESPACE = 'org.certconcord.rra.1';
 export const MDOC_CONFIG = 'certconcord_mdoc';
+// An ML-DSA-65 document-signer key can satisfy only the selected native signer
+// mdoc v3 certificate profile; every other key keeps the ISO_MDOC default.
+const defaultCertificateProfile = (key) =>
+  key?.asymmetricKeyType === 'ml-dsa-65' ? MDOC_SIGNING_PQ_CERTIFICATE_PROFILE : 'ISO_MDOC';
 export function issueMdoc({
   claims,
   holderJWK,
@@ -33,7 +37,7 @@ export function issueMdoc({
   docType = DOCTYPE,
   namespace = NAMESPACE,
   additionalNamespaces = {},
-  certificateProfile = 'ISO_MDOC',
+  certificateProfile = defaultCertificateProfile(privateKey),
   validFrom,
   validUntil,
 }) {
@@ -74,7 +78,7 @@ export function verifyIssuerSigned(
     issuerKey,
     certificate,
     docType = DOCTYPE,
-    certificateProfile = 'ISO_MDOC',
+    certificateProfile = defaultCertificateProfile(issuerKey),
     at = now(),
     allowPartial = true,
   } = {},
@@ -93,17 +97,25 @@ export function inspectIssuerSigned(
 // The application supplies its status verifier explicitly to avoid a dependency
 // cycle with OpenID. It must authenticate the token and validate the URI/index
 // before returning an assessment; this adapter adds the selected mdoc TTL rule.
+// The selected v3 suite signs the status token with ML-DSA-65 under the admitted
+// issuer key. An ES256 token under a P-256 issuer belongs to the historical v2
+// profiles and is evaluated only under an explicit Boolean allowLegacyClassical.
 export function verifyMdocStatusList(
   token,
-  { publicKey, uri, index, at = now(), evaluateStatusList },
+  { publicKey, uri, index, at = now(), evaluateStatusList, allowLegacyClassical = false },
 ) {
   requireThat(typeof evaluateStatusList === 'function', 'MDOC_STATUS_VERIFIER_REQUIRED');
+  const legacy =
+    publicKey?.asymmetricKeyType === 'ec' &&
+    publicKey.asymmetricKeyDetails?.namedCurve === 'prime256v1';
+  if (legacy && allowLegacyClassical !== true)
+    return Object.freeze({
+      status: 'UNSUPPORTED',
+      overall: 'UNSUPPORTED',
+      reason: 'MDOC_LEGACY_STATUS_UNSUPPORTED',
+    });
   try {
-    requireThat(
-      publicKey?.asymmetricKeyType === 'ec' &&
-        publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1',
-      'MDOC_STATUS_KEY',
-    );
+    requireThat(legacy || publicKey?.asymmetricKeyType === 'ml-dsa-65', 'MDOC_STATUS_KEY');
     const assessment = evaluateStatusList(token, { publicKey, uri, index, at });
     requireThat(
       assessment &&
@@ -122,7 +134,7 @@ export function verifyMdocStatusList(
     const { header, payload } = decodeJWS(token),
       claims = parseJSON(payload.toString('utf8'));
     requireThat(
-      header.alg === 'ES256' &&
+      header.alg === (legacy ? 'ES256' : 'ML-DSA-65') &&
         header.typ === 'statuslist+jwt' &&
         Number.isSafeInteger(claims.ttl) &&
         claims.ttl > 0 &&
@@ -136,7 +148,11 @@ export function verifyMdocStatusList(
         overall: 'INDETERMINATE',
         reason: 'MDOC_STATUS_TTL_EXPIRED',
       });
-    return assessment;
+    // The authenticated token's suite is reported only for GOOD; a v3 credential
+    // policy requires it to be ML-DSA-65.
+    return assessment.status === 'GOOD'
+      ? Object.freeze({ ...assessment, algorithm: legacy ? 'ES256' : 'ML-DSA-65' })
+      : assessment;
   } catch (error) {
     return Object.freeze({
       status: 'INVALID',

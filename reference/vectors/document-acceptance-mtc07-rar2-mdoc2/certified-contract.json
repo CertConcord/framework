@@ -5,7 +5,7 @@
     {
       "id": "status-http",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -102,7 +102,7 @@
     {
       "id": "status-relative",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -199,7 +199,7 @@
     {
       "id": "status-userinfo",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -296,7 +296,7 @@
     {
       "id": "status-fragment",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -393,7 +393,7 @@
     {
       "id": "status-empty-fragment",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -490,7 +490,7 @@
     {
       "id": "status-default-port",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -587,7 +587,7 @@
     {
       "id": "status-uppercase-host",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -684,7 +684,7 @@
     {
       "id": "status-null",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -781,7 +781,7 @@
     {
       "id": "status-number",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -878,7 +878,7 @@
     {
       "id": "status-array",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -977,7 +977,7 @@
     {
       "id": "status-invalid-index-0",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1074,7 +1074,7 @@
     {
       "id": "status-invalid-index-1",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1171,7 +1171,7 @@
     {
       "id": "status-invalid-index-2",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1268,7 +1268,7 @@
     {
       "id": "status-missing-status",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1365,7 +1365,7 @@
     {
       "id": "status-missing-list",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1462,7 +1462,7 @@
     {
       "id": "status-extra-status-key",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1559,7 +1559,7 @@
     {
       "id": "status-extra-reference-key",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1656,7 +1656,7 @@
     {
       "id": "credential-valid",
       "mode": "credential",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1753,7 +1753,7 @@
     {
       "id": "missing-body",
       "mode": "document",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1850,7 +1850,7 @@
     {
       "id": "null-body",
       "mode": "document",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -1947,7 +1947,7 @@
     {
       "id": "short-body",
       "mode": "document",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -2044,7 +2044,7 @@
     {
       "id": "hex-text-body",
       "mode": "document",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -2141,7 +2141,7 @@
     {
       "id": "cms-hash-as-body",
       "mode": "document",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -2238,7 +2238,7 @@
     {
       "id": "different-body",
       "mode": "document",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -2335,7 +2335,7 @@
     {
       "id": "body-hash-as-cms",
       "mode": "document",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -2432,7 +2432,7 @@
     {
       "id": "document-valid",
       "mode": "document",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",
@@ -2533,7 +2533,7 @@
     {
       "id": "dcp-without-document-commitment",
       "mode": "dcp",
-      "trust": "files/e0334f1386d50903ea1d5c50e0817d173630683440c061c08666f5eea2aac0f2.json",
+      "trust": "files/1cf9812f51558c05aa3fa2adf9f0f6f32757069128ad1206e2739580cfaa1524.json",
       "at": 1792454400,
       "registration": {
         "$file": "files/fef1fc6f903c5fe89d4ba65647ea0b9e57025d5a98327ae3b3b98977f8c46fcd.der.b64",

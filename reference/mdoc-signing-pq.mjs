@@ -1,9 +1,31 @@
 import { X509Certificate } from 'node:crypto';
-import { evaluateSignedDocument, BASE_PROFILE } from './vendor/mdoc-signing/base.mjs';
+import { types } from 'node:util';
+import {
+  evaluateSignedDocument,
+  isLegacyClassicalProfile,
+  BASE_PROFILE,
+} from './vendor/mdoc-signing/base.mjs';
 import { verifyHolderAuthentication } from './vendor/mdoc-signing/holder-auth.mjs';
+import { requireThat, validationFailure } from './vendor/mdoc-signing/errors.mjs';
+import { nativeUint8Copy } from './vendor/mdoc-signing/native-bytes.mjs';
 import { verifyStatusList } from './openid.mjs';
+import { verifyMdocStatusList } from './mdoc.mjs';
 import { decodeJWS } from './jose.mjs';
 import { parseJSON } from './json.mjs';
+
+/** The selected native mdoc suite: mdoc-signing draft-03. */
+export const MDOC_SIGNING_V3_PROFILE = BASE_PROFILE;
+/** Historical v2 profiles, reachable only under an explicit Boolean allowLegacyClassical. */
+export const MDOC_SIGNING_LEGACY_PROFILES = Object.freeze([
+  'MDOC-SIGNING-PERSON-PQ-v2',
+  'MDOC-SIGNING-PERSON-DEVICE-v2',
+  'MDOC-SIGNING-PERSON-ASSOCIATED-v2',
+]);
+const legacyModes = Object.freeze({
+  'MDOC-SIGNING-PERSON-PQ-v2': 'INDEPENDENT_PQ',
+  'MDOC-SIGNING-PERSON-DEVICE-v2': 'DEVICE_KEY',
+  'MDOC-SIGNING-PERSON-ASSOCIATED-v2': 'PASSKEY_KEY',
+});
 
 const statusResult = (status, reason, algorithm) => ({
   status,
@@ -14,14 +36,15 @@ const statusResult = (status, reason, algorithm) => ({
     STALE: 'INDETERMINATE',
     MISSING: 'INDETERMINATE',
     UNKNOWN: 'INDETERMINATE',
+    UNSUPPORTED: 'UNSUPPORTED',
   }[status],
   ...(reason ? { reason } : {}),
   ...(algorithm ? { algorithm } : {}),
 });
 
-// The experimental v3 profile selects an ML-DSA-65 JWT status token under the
-// admitted document signer. Its current-list evidence does not prove historical
-// status coverage or replace the caller's issuer lifecycle decision.
+// The v3 profile selects an ML-DSA-65 JWT status token under the admitted
+// document signer. Its current-list evidence does not prove historical status
+// coverage or replace the caller's issuer lifecycle decision.
 export function verifyPqMdocStatusList(token, { publicKey, uri, index, at } = {}) {
   if (!Number.isSafeInteger(at) || at < 0) return statusResult('INVALID', 'MDOC_STATUS_TIME');
   if (publicKey?.asymmetricKeyType !== 'ml-dsa-65')
@@ -53,84 +76,173 @@ export function verifyPqMdocStatusList(token, { publicKey, uri, index, at } = {}
   }
 }
 
-const failure = (error) => ({
-  overall: error.overall ?? 'INVALID',
-  reason: error.code ?? 'MDOC_PQC_INVALID',
-});
+/**
+ * The status adapter given to the component's complete entry. v3 requires an
+ * ML-DSA-65 token under the pinned issuer key; the ES256 adapter exists only for
+ * an explicitly selected historical v2 profile.
+ */
+export function createMdocStatusResolver({ issuerKey, statusURI, legacy = false }) {
+  const historical = legacy === true;
+  return ({ reference, evidence, knowledgeTime: time, statusAlgorithm }) => {
+    if (statusAlgorithm !== (historical ? 'ES256' : 'ML-DSA-65') || reference.uri !== statusURI)
+      return statusResult('INVALID', 'MDOC_STATUS_REFERENCE');
+    if (!historical)
+      return verifyPqMdocStatusList(evidence, {
+        publicKey: issuerKey,
+        uri: statusURI,
+        index: reference.idx,
+        at: time,
+      });
+    if (evidence === undefined || evidence === null)
+      return statusResult('MISSING', 'MDOC_STATUS_MISSING');
+    const assessed = verifyMdocStatusList(evidence, {
+      publicKey: issuerKey,
+      uri: statusURI,
+      index: reference.idx,
+      at: time,
+      evaluateStatusList: verifyStatusList,
+      allowLegacyClassical: true,
+    });
+    return statusResult(assessed.status, assessed.reason, assessed.algorithm);
+  };
+}
 
-// This entry is separate from ISO_MDOC P-256 presentation and certificate
-// admission. The caller must pin a document-signing trust anchor, authorization
-// policy, status URI and real session transcript for this experimental suite.
-export function evaluateExperimentalPqDocumentBundle({
-  document,
-  signature,
-  credential,
-  deviceSigned,
-  sessionTranscript,
-  certificate,
-  trustAnchorCertificate,
-  stateTime,
-  knowledgeTime = stateTime,
-  statusEvidence,
-  statusURI,
-  authorizeIssuer,
-  profileID = BASE_PROFILE,
-}) {
+// Only outcomes classified by the component's own checks carry a typed verdict.
+// A thrown object's fields, including `overall`, never select the result.
+const failure = (error) => validationFailure(error) ?? { overall: 'INVALID', reason: 'MDOC_MALFORMED' };
+
+const ownedBytes = (value, code) => {
+  requireThat(types.isUint8Array(value), code);
+  return nativeUint8Copy(value);
+};
+
+// A historical v2 profile is selected only by the exact profile ID with Boolean true.
+// An unselected or unknown profile is passed to the component unchanged: its complete
+// entry checks issuerAuth, digests, document type, validity and the signed profile
+// first and reports UNSUPPORTED/MDOC_PROFILE_UNSUPPORTED only after them (base.mjs).
+const selectedLegacy = (profileID, allowLegacyClassical) =>
+  allowLegacyClassical === true && isLegacyClassicalProfile(profileID);
+
+/**
+ * Complete native mdoc document verification through the mdoc-signing component:
+ * credential, bounded PQ issuer path, explicit issuer authorization, status,
+ * detached document signature and holder proof at the selected session.
+ *
+ * The selected suite is MDOC-SIGNING-PERSON-PQ-v3. Historical v2 profiles are
+ * evaluated only with the exact profile ID and Boolean `allowLegacyClassical: true`;
+ * their results carry `profileClass: 'LEGACY_CLASSICAL'` and
+ * `satisfiesSelectedPolicy: false`. The v3 holder key is a software key: this
+ * entry reports `holderKeyCustody: 'SOFTWARE'` and makes no hardware claim.
+ */
+export function evaluateMdocSigningDocument(input) {
   try {
-    if (profileID !== BASE_PROFILE)
-      return { overall: 'UNSUPPORTED', reason: 'MDOC_PQC_PROFILE_UNSUPPORTED' };
-    if (typeof authorizeIssuer !== 'function')
-      return { overall: 'INDETERMINATE', reason: 'MDOC_ISSUER_AUTHORIZATION_MISSING' };
+    // Read caller fields inside the typed boundary: a throwing accessor yields
+    // MDOC_MALFORMED, never a verdict carried by the thrown value.
+    const source = input ?? {};
+    const {
+      document,
+      signature,
+      credential,
+      deviceSigned,
+      sessionTranscript,
+      certificate,
+      trustAnchorCertificate,
+      stateTime,
+      knowledgeTime,
+      statusEvidence,
+      statusURI,
+      authorizeIssuer,
+      documentKeyMode,
+    } = source;
+    // The profile and the historical selection are the caller's own fields only; an
+    // inherited value selects nothing.
+    const own = (name) => (Object.hasOwn(source, name) ? source[name] : undefined);
+    const profileID = own('profileID') ?? MDOC_SIGNING_V3_PROFILE;
+    const legacy = selectedLegacy(profileID, own('allowLegacyClassical'));
+    // v3 always requires INDEPENDENT_PQ; a different selection is refused by the
+    // component as MDOC_PQC_DOCUMENT_KEY_REQUIRED. Each v2 profile fixes its mode.
+    // A missing issuer policy is reported by the component in its own order.
+    const mode =
+      documentKeyMode ??
+      (isLegacyClassicalProfile(profileID) ? legacyModes[profileID] : 'INDEPENDENT_PQ');
+    if (legacy) requireThat(mode === legacyModes[profileID], 'MDOC_KEY_MODE');
     const retained = {
-      document: Buffer.from(document),
-      signature: Buffer.from(signature),
-      credential: Buffer.from(credential),
-      deviceSigned: Buffer.from(deviceSigned),
-      sessionTranscript: Buffer.from(sessionTranscript),
-      certificate: Buffer.from(certificate),
+      document: ownedBytes(document, 'MDOC_DOCUMENT_BYTES'),
+      signature: ownedBytes(signature, 'MDOC_DOCUMENT_BYTES'),
+      credential: ownedBytes(credential, 'MDOC_DOCUMENT_BYTES'),
+      deviceSigned: ownedBytes(deviceSigned, 'MDOC_HOLDER_BYTES'),
+      sessionTranscript: ownedBytes(sessionTranscript, 'MDOC_SESSION_TRANSCRIPT'),
+      certificate: ownedBytes(certificate, 'MDOC_CERTIFICATE'),
       trustAnchorCertificate:
-        trustAnchorCertificate === undefined ? undefined : Buffer.from(trustAnchorCertificate),
+        trustAnchorCertificate === undefined
+          ? undefined
+          : ownedBytes(trustAnchorCertificate, 'MDOC_PQC_TRUST_PATH'),
     };
-    const issuerKey = new X509Certificate(retained.certificate).publicKey;
-    const signed = evaluateSignedDocument(
-      retained.document,
-      retained.signature,
-      retained.credential,
-      {
+    let issuerKey;
+    try {
+      issuerKey = new X509Certificate(retained.certificate).publicKey;
+    } catch {
+      requireThat(false, 'MDOC_CERTIFICATE');
+    }
+    const run = (historical) => {
+      const signed = evaluateSignedDocument(retained.document, retained.signature, retained.credential, {
         certificate: retained.certificate,
         issuerKey,
         trustAnchorCertificate: retained.trustAnchorCertificate,
-        profileID: BASE_PROFILE,
-        documentKeyMode: 'INDEPENDENT_PQ',
+        profileID,
+        documentKeyMode: mode,
+        allowLegacyClassical: historical,
         stateTime,
         knowledgeTime,
         statusEvidence,
         authorizeIssuer,
-        resolveStatus: ({ reference, evidence, knowledgeTime: time, statusAlgorithm }) => {
-          if (statusAlgorithm !== 'ML-DSA-65' || reference.uri !== statusURI)
-            return statusResult('INVALID', 'MDOC_STATUS_REFERENCE');
-          return verifyPqMdocStatusList(evidence, {
-            publicKey: issuerKey,
-            uri: statusURI,
-            index: reference.idx,
-            at: time,
-          });
-        },
-      },
-    );
-    if (signed.overall !== 'VALID') return signed;
-    const holder = verifyHolderAuthentication(retained.deviceSigned, retained.credential, {
-      issuerKey,
-      certificate: retained.certificate,
-      at: stateTime,
-      sessionTranscript: retained.sessionTranscript,
-      profileID: BASE_PROFILE,
-    });
+        resolveStatus: createMdocStatusResolver({ issuerKey, statusURI, legacy: historical }),
+      });
+      if (signed.overall !== 'VALID') return { signed };
+      try {
+        const holder = verifyHolderAuthentication(retained.deviceSigned, retained.credential, {
+          issuerKey,
+          certificate: retained.certificate,
+          at: stateTime,
+          sessionTranscript: retained.sessionTranscript,
+          profileID,
+          allowLegacyClassical: historical,
+        });
+        return { signed, holder };
+      } catch (error) {
+        return { signed: failure(error) };
+      }
+    };
+    const outcome = run(legacy);
+    if (!outcome.holder) {
+      const refused = outcome.signed;
+      // An unselected v2 credential is UNSUPPORTED only when nothing else fails. Its
+      // remaining checks (issuer policy, status, document and holder signatures) run
+      // as an evaluation-only pass; an established INVALID from that pass wins.
+      if (
+        !legacy &&
+        isLegacyClassicalProfile(profileID) &&
+        refused.overall === 'UNSUPPORTED' &&
+        refused.reason === 'MDOC_PROFILE_UNSUPPORTED'
+      ) {
+        const complete = run(true).signed;
+        if (complete.overall === 'INVALID') return { overall: 'INVALID', reason: complete.reason };
+      }
+      return refused;
+    }
+    const { signed, holder } = outcome;
     return {
       overall: 'VALID',
-      profileID: BASE_PROFILE,
+      profileID,
+      profileClass: legacy ? 'LEGACY_CLASSICAL' : 'SELECTED_V3',
+      legacyClassical: legacy,
+      satisfiesSelectedPolicy: !legacy,
+      algorithmAssurance: legacy ? 'CLASSICAL' : 'POST_QUANTUM',
+      issuerAlgorithm: legacy ? 'ES256' : 'ML-DSA-65',
+      documentKeyMode: mode,
       documentKeyType: signed.publicKey.asymmetricKeyType,
       holderKeyType: holder.issuerFacts.holderPublicKey.asymmetricKeyType,
+      holderKeyCustody: legacy ? 'NOT_ASSESSED' : 'SOFTWARE',
       issuer: signed.signingClaims.get('issuer'),
       representationHash: signed.representationHash,
       status: signed.status,
@@ -140,3 +252,6 @@ export function evaluateExperimentalPqDocumentBundle({
     return failure(error);
   }
 }
+
+/** Earlier name of evaluateMdocSigningDocument, retained for existing callers. */
+export const evaluateExperimentalPqDocumentBundle = evaluateMdocSigningDocument;

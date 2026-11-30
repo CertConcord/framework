@@ -13,7 +13,7 @@ import { explicitPublicationAuthorityResolver } from './verify-vectors.mjs';
 
 // A refreshable status leaf's publishedAt is self-declared. A status key that the relying
 // party already knows to be compromised must not be able to backdate a GOOD statement
-// to before its compromise, whatever nextUpdate it claims.
+// to before its compromise, even with the longest admitted lifetime.
 async function backdatingFixture(trustedTime) {
   let f;
   await runDemo({ activationMode: 'HUMAN_WEBAUTHN', trustedTime, onComplete: (r) => { f = r; } });
@@ -53,7 +53,8 @@ async function backdatingFixture(trustedTime) {
     createVerifier({ format: 'CMS', trust: { ...trust, statusCertificate, knowledgeTime,
       authorityResolver: resolver(authorityStatus) } })
       .verify(c.dcbor(replace('CertificateStatus', signStatus(statement))));
-  const forged = (publishedAt) => ({ ...original, status: 'GOOD', publishedAt, nextUpdate: at + 10 * 365 * 86400 });
+  const forged = (publishedAt) => ({ ...original, status: 'GOOD', publishedAt,
+    nextUpdate: publishedAt + c.STATUS_MAX_LIFETIME });
   return { at, original, sGood, sCompromised, verify, forged };
 }
 

@@ -5,7 +5,11 @@ import { pathToFileURL } from 'node:url';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { Journal, activationContext, SigningGateway } from './state.mjs';
-import { issueIACA, issueMdocCertificate } from './mdoc-pki.mjs';
+import {
+  issueIACA,
+  issueMdocCertificate,
+  MDOC_SIGNING_PQ_CERTIFICATE_PROFILE,
+} from './mdoc-pki.mjs';
 import { issueMdoc, annexCPresent } from './mdoc.mjs';
 import { createCSR } from './enrollment.mjs';
 import { issueCRL } from './revocation.mjs';
@@ -28,6 +32,7 @@ import { CredentialLog } from './credential-log.mjs';
 import { TlogMirror } from './transparency.mjs';
 import {
   PersonalMdocCA,
+  MDOC_LEGACY_SUITES,
   SIGNER_DOCTYPE,
   SIGNER_NAMESPACE,
   prepareMdocDocument,
@@ -54,7 +59,26 @@ export async function runFoundationDemo({
   passkeyAlgorithm = -9,
   onComplete,
   journalFactory = () => new Journal(),
+  // 'v3' issues and verifies the selected MDOC-SIGNING-PERSON-PQ-v3 suite. The
+  // classical ISO_MDOC P-256 issuer and holder fixture is the historical v2 suite,
+  // selected explicitly with allowLegacyClassical and labelled legacy. DEVICE_KEY,
+  // PASSKEY_KEY, a direct identity issuer and hardware attestation fixtures exist
+  // only in that historical suite.
+  nativeMdocSuite = documentKeyMode === 'INDEPENDENT_PQ' &&
+  issuerModel === 'delegated' &&
+  !attestationFactory
+    ? 'v3'
+    : 'legacy-v2',
+  // Only the selected v3 suite satisfies a post-quantum policy; tests may sign a
+  // stricter policy for a historical fixture to show that it is refused.
+  requirePostQuantumDocument = nativeMdocSuite === 'v3',
 } = {}) {
+  c.requireThat(['v3', 'legacy-v2'].includes(nativeMdocSuite), 'NATIVE_MDOC_SUITE');
+  const v3 = nativeMdocSuite === 'v3';
+  c.requireThat(
+    !v3 || (documentKeyMode === 'INDEPENDENT_PQ' && issuerModel === 'delegated' && !attestationFactory),
+    'NATIVE_MDOC_V3_SCOPE',
+  );
   c.requireThat(['openid4vp', 'annex-c'].includes(identityTransport), 'IDENTITY_TRANSPORT');
   c.requireThat(
     !executionBinding || documentKeyMode !== 'PASSKEY_KEY',
@@ -97,8 +121,11 @@ export async function runFoundationDemo({
     Object.keys(fields).map((name) => [ns, name]),
   );
   const signerDocType = issuerModel === 'direct' ? identityProfile.docType : SIGNER_DOCTYPE;
-  const signerCertificateProfile =
-    issuerModel === 'direct' ? (identityProfile.certificateProfile ?? 'ISO_MDOC') : 'ISO_MDOC';
+  const signerCertificateProfile = v3
+    ? MDOC_SIGNING_PQ_CERTIFICATE_PROFILE
+    : issuerModel === 'direct'
+      ? (identityProfile.certificateProfile ?? 'ISO_MDOC')
+      : 'ISO_MDOC';
   const journal = journalFactory('authority'),
     logJournal = journalFactory('log'),
     mirrorJournals = Array.from({ length: 3 }, (_, i) => journalFactory('mirror-' + i)),
@@ -135,17 +162,31 @@ export async function runFoundationDemo({
       issuerAltName: 'https://synthetic.example',
       crlURL: 'https://synthetic.example/crl',
     }),
-    roots = [new X509Certificate(root)];
+    roots = [new X509Certificate(root)],
+    // The v3 signer issuer chains to its own ML-DSA-65 IACA.
+    pqRootKey = v3 ? c.generate('ml-dsa-65') : undefined,
+    pqRoot = v3
+      ? issueIACA({
+          publicKey: pqRootKey.publicKey,
+          privateKey: pqRootKey.privateKey,
+          subject: p.name('Synthetic PQ signer IACA'),
+          serial: 9,
+          issuerAltName: 'https://synthetic.example',
+          crlURL: 'https://synthetic.example/pq-crl',
+        })
+      : undefined,
+    signerRoots = v3 ? [new X509Certificate(pqRoot)] : roots;
   const entity = (label, serial, reader = false, certificateProfile = 'ISO_MDOC') => {
-    const k = c.generate('ec');
+    const pq = certificateProfile === MDOC_SIGNING_PQ_CERTIFICATE_PROFILE;
+    const k = c.generate(pq ? 'ml-dsa-65' : 'ec');
     return {
       ...k,
       certificate: issueMdocCertificate({
         publicKey: k.publicKey,
         subject: p.name(label),
         serial,
-        issuerCertificate: root,
-        issuerKey: rootKey.privateKey,
+        issuerCertificate: pq ? pqRoot : root,
+        issuerKey: pq ? pqRootKey.privateKey : rootKey.privateKey,
         reader,
         certificateProfile,
       }),
@@ -157,11 +198,20 @@ export async function runFoundationDemo({
       false,
       identityProfile.certificateProfile,
     ),
-    ca = issuerModel === 'direct' ? government : entity('Synthetic personal mdoc CA', 3),
+    ca =
+      issuerModel === 'direct'
+        ? government
+        : entity('Synthetic personal mdoc CA', 3, false, signerCertificateProfile),
     reader = entity('Synthetic identity reader', 4, true, identityProfile.certificateProfile),
-    signingReader = entity('Synthetic signing reader', 8, true, signerCertificateProfile),
+    signingReader = entity(
+      'Synthetic signing reader',
+      8,
+      true,
+      v3 ? 'ISO_MDOC' : signerCertificateProfile,
+    ),
     govHolder = c.generate('ec'),
-    holder = c.generate('ec'),
+    // The v3 holder key is an ML-DSA-65 software key; no hardware custody is claimed.
+    holder = c.generate(v3 ? 'ml-dsa-65' : 'ec'),
     documentKey = documentKeyMode === 'DEVICE_KEY' ? holder : c.generate(),
     walletKey = c.generate('ec'),
     dpop = c.generate('ec');
@@ -197,7 +247,7 @@ export async function runFoundationDemo({
       activationMode,
       ...(executionBinding ? { executionBinding: exampleExecutionPolicy() } : {}),
       holderKeyAdmission: attestationFactory ? 'HARDWARE_KEY_VERIFIED' : 'UNATTESTED',
-      requirePostQuantumDocument: documentKeyMode === 'INDEPENDENT_PQ',
+      requirePostQuantumDocument,
       maxSAL: activationMode === 'HUMAN_WEBAUTHN' && documentKeyMode !== 'PASSKEY_KEY' ? 2 : 1,
       allowedOrigins: ['https://website.example'],
       allowedProfiles: [profileID],
@@ -512,6 +562,7 @@ export async function runFoundationDemo({
         allowedProfiles: [profileID],
         keyBindings: passkeyRegistry,
         additionalNamespaces: () => (issuerModel === 'direct' ? identityClaims : {}),
+        ...(v3 ? {} : { allowLegacyClassical: true }),
       }),
       issuerRegistry = new Map([
         [
@@ -531,7 +582,7 @@ export async function runFoundationDemo({
         privateKey: signingReader.privateKey,
         certificate: signingReader.certificate,
         issuerRegistry,
-        trustRoots: roots,
+        trustRoots: signerRoots,
       });
     handler = createProtocolHandler({
       issuer,
@@ -544,7 +595,7 @@ export async function runFoundationDemo({
         authorityResolver,
         issuerCertificate: ca.certificate,
         issuerPublicKey: ca.publicKey,
-        issuerRoots: roots,
+        issuerRoots: signerRoots,
         sealCertificate: sealAuthority.certificate,
         trustDomainID,
         policyHash,
@@ -552,6 +603,9 @@ export async function runFoundationDemo({
         credentialLogTrust,
         docType: signerDocType,
         certificateProfile: signerCertificateProfile,
+        ...(v3
+          ? {}
+          : { allowLegacyClassical: true, legacyProfileID: MDOC_LEGACY_SUITES[documentKeyMode] }),
       },
       wallet = new OpenIDWallet({
         issuer: issuerURL,
@@ -562,7 +616,7 @@ export async function runFoundationDemo({
         dpopKey: dpop.privateKey,
         holderKey: holder.privateKey,
         issuerCertificate: ca.certificate,
-        issuerRoots: roots,
+        issuerRoots: signerRoots,
         mdocDocType: signerDocType,
         mdocNamespace: SIGNER_NAMESPACE,
         mdocCertificateProfile: signerCertificateProfile,

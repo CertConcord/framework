@@ -23,7 +23,9 @@ function verdict(result, expected) {
   assert(Object.isFrozen(result.dimensions));
   for (const [dimension, decision] of Object.entries(result.dimensions)) {
     assert(fixedDimensions.has(dimension));
-    assert(['VALID', 'INVALID', 'UNSUPPORTED', 'INDETERMINATE'].includes(decision.overall));
+    // Only transparency, which the organization seal plan never selects, is not applicable.
+    assert(['VALID', 'INVALID', 'UNSUPPORTED', 'INDETERMINATE']
+      .concat(dimension === 'transparency' ? ['NOT_APPLICABLE'] : []).includes(decision.overall));
     assert.equal(typeof decision.reason, 'string');
     assert(decision.reason.length > 0);
     assert(Object.isFrozen(decision));
@@ -73,7 +75,8 @@ test('historical organization acceptance preserves original bytes after issuer e
   assert(f.queries.some((query) => query.stateTime === f.A - 10 && query.knowledgeTime === f.K));
   assert(f.queries.every((query) => query.knowledgeTime === f.P || query.knowledgeTime === f.K));
   assert.equal(f.source.calls.sign, 1);
-  assert.equal(Object.hasOwn(result.dimensions, 'transparency'), false);
+  assert.deepEqual(result.dimensions.transparency,
+    { overall: 'NOT_APPLICABLE', reason: 'ORG_HISTORY_TRANSPARENCY_NOT_SELECTED' });
 }));
 
 test('retrospective permission never releases a completed signature after current workload exit', async () => usingFixture(async (f, create) => {

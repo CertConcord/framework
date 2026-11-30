@@ -2,6 +2,7 @@ import { types } from 'node:util';
 import {
   ALG,
   H,
+  ProtocolError,
   dcbor,
   decodeCBOR,
   equal,
@@ -116,6 +117,8 @@ class Checks {
   }
   result(reason, details = {}) {
     const bad = rank.map((kind) => this.checks.find((r) => r.overall === kind)).find(Boolean);
+    // The organization seal plan selects no transparency credential.
+    this.evaluation.notApplicable('transparency', 'ORG_HISTORY_TRANSPARENCY_NOT_SELECTED');
     return verificationResult({
       ...details,
       overall: bad?.overall ?? 'VALID',
@@ -590,7 +593,6 @@ function credentialView(
           equal(body.trustDomainID, trust.trustDomainID),
         'ORG_CERTIFICATE_STATUS_BINDING',
       );
-      if (body.publishedAt > K) return;
       const admitAt = (at) => {
         admit(authorityResolver, member.issuerCertificate, 'STATUS_AUTHORITY', scope, at, K);
         const signer = parseCertificate(member.issuerCertificate),
@@ -606,6 +608,21 @@ function credentialView(
           need(at < map[id], 'ORG_PROTECTION_DEADLINE');
         }
       };
+      // A future statement is not an observation. A revocation bound to the selected
+      // credential that claims a later publication time is not yet known (INDETERMINATE),
+      // but only when its signer is an admitted status authority at K, the latest time that
+      // can be evaluated. A statement whose signer is not admitted carries no authority and
+      // is ignored, so an unappointed certificate cannot hold back a VALID result.
+      if (body.publishedAt > K) {
+        if (body.status !== 'REVOKED') return;
+        try {
+          admitAt(K);
+        } catch (error) {
+          if (!(error instanceof ProtocolError)) throw error;
+          return;
+        }
+        need(false, 'ORG_CERTIFICATE_STATUS_NOT_YET_KNOWN', 'INDETERMINATE');
+      }
       // A known publication-time authority failure remains applicable even if
       // the separately supplied preservation material is unavailable.
       admitAt(body.publishedAt);

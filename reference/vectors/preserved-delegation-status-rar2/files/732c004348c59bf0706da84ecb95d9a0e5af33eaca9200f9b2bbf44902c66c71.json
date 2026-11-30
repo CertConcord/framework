@@ -1,0 +1,862 @@
+{
+  "purpose": "RETAINED_EVIDENCE_VERIFICATION",
+  "operationTime": 1800000000,
+  "proofOfExistenceUpperBound": 1800000001,
+  "knowledgeTime": 1800000200,
+  "historicalAuthorization": {
+    "scope": "AS_KNOWN_AT_PROOF_TIME",
+    "stateTime": 1800000001,
+    "knowledgeTime": 1800000001,
+    "checks": [
+      {
+        "check": "organization-semantics",
+        "overall": "VALID",
+        "reason": "ORG_EVIDENCE_VALID"
+      },
+      {
+        "check": "organization",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "original-credential",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "certificate-status:0",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "certificate-status-closure",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "credential-view",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      }
+    ],
+    "overall": "VALID",
+    "reason": "ORG_HISTORY_AUTHORIZED",
+    "coreRevision": "draft-03",
+    "profile": "certconcord-ecp-cms-organization-delegation-v1",
+    "dimensions": {
+      "authorization": {
+        "overall": "VALID",
+        "reason": "ORG_EVIDENCE_VALID"
+      },
+      "transparency": {
+        "overall": "NOT_APPLICABLE",
+        "reason": "ORG_HISTORY_TRANSPARENCY_NOT_SELECTED"
+      }
+    }
+  },
+  "currentAdmissibility": {
+    "scope": "HISTORICAL_EVIDENCE_UNDER_CURRENT_KNOWLEDGE",
+    "stateTime": 1800000001,
+    "knowledgeTime": 1800000200,
+    "checks": [
+      {
+        "check": "organization-semantics",
+        "overall": "VALID",
+        "reason": "ORG_EVIDENCE_VALID"
+      },
+      {
+        "check": "retained-organization-incidents",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "organization",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "original-credential",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "certificate-status:0",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "certificate-status:1",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "certificate-status-closure",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "credential-view",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "retained-certificate-incidents",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      },
+      {
+        "check": "retained-certificate-knowledge",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      }
+    ],
+    "overall": "VALID",
+    "reason": "ORG_HISTORY_AUTHORIZED",
+    "coreRevision": "draft-03",
+    "profile": "certconcord-ecp-cms-organization-delegation-v1",
+    "dimensions": {
+      "authorization": {
+        "overall": "VALID",
+        "reason": "ORG_EVIDENCE_VALID"
+      },
+      "transparency": {
+        "overall": "NOT_APPLICABLE",
+        "reason": "ORG_HISTORY_TRANSPARENCY_NOT_SELECTED"
+      }
+    }
+  },
+  "preservation": {
+    "chains": 1,
+    "timestamps": 2,
+    "integrity": "VALID",
+    "preservation": "VALID",
+    "proofOfExistenceUpperBound": 1800000001,
+    "latestRenewalUpperBound": 1800000050,
+    "verifiedAt": 1800000200,
+    "checks": [
+      {
+        "check": "preservation",
+        "overall": "VALID",
+        "reason": "ORG_HISTORY_CHECK_VALID"
+      }
+    ],
+    "overall": "VALID",
+    "reason": "ORG_HISTORY_PRESERVED",
+    "coreRevision": "draft-03",
+    "profile": "certconcord-ecp-cms-organization-delegation-v1",
+    "dimensions": {
+      "transparency": {
+        "overall": "NOT_APPLICABLE",
+        "reason": "ORG_HISTORY_TRANSPARENCY_NOT_SELECTED"
+      }
+    }
+  },
+  "originalProtectionDeadline": 1800003600,
+  "protectionLedger": [
+    {
+      "kind": "KEY",
+      "id": "dee9508c420941fe8f8fcce7a1443241fdabe2875d55a4d81ac3e70673e060a6ad2672c32b57bf27947099e52530a1f5adbed5e06c0b83c8544d62a40bb0ec1a",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "4a0e1bc32f22d1b6c321a7f7f37ef2121bfdb4376ea49c5d59966f457c996e9953c6bee1252b5d4ab359e350864e86a4d0deb78ef990795c321f139932528a76",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "5f624eb361c92e540eedf5fe69709e50e42ae54addd688f423d36149aa98f26d1927de6803fa4b31cc8494b0b6ef689da5b3bcb3795466e9a179eb8de574c33d",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "f7618290c16e2828ba8757b1a5cc48a80b0e165e40c33e1baa9fa2b817bab6e9fe5974a09d23207b32cdf36b7f69ee3764dbc80656327a05b149dcc262cf8277",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "4fda8a0f39b7f9e582c7fb869273d9b526c70ffed8ba34da4814cc8fceea266fe197ececa0fe15f4d2d1392d7d4c45ff8ab62e1fd55bc0b33b1bd754b38c209d",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "583fb43db62962b4b8e1c6eef3247b9a7a08c6ddb7b176c90de3cd617f3bbc8d72e10da684253c871ea4b318069931e5857ec80053bfdb540947507eb54720a4",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "7e80a969b52245525fb61e38590a758278f8494f3fa948de8d2f8e64fafd3b20cf4073710a3b4279632f05869b690f27d71f86420680d00454f38a7d744711e5",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "0f678aafbbf26ca8496c35ca901f93d455e325f5b274869c339151ca7fbddc9c8eb818c12a92895dd1ee965af054d9fcbaf09e6a0b103bab7c25a329447661e5",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "b4e76a394b315408113772ee0e8e8b9bf3994cc4667cf1c163f4b58dd5f2d0218092da87ab3cf4e7f54030d832247665134d5b042342b39dda38c977b71fb2fb",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "79985fea812947efb6dbc55604fc99c03d693b1662075de5390edeb51cad7c69272ac266f9b73de38a6c145c1db641eb8a6ad7e118e3676e3efb158f0d9bd421",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "fd3ca81ae6739b4b6d857c58ff7f0f8c8dd7d9d65220803f27160e64f43aaa3fc15bd19047a892f3efc5bf3fdb0a20d5c3267e610356462f9d4dbd62077e42af",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "78ae7d758eeec68c16b8ef7f6fa48b59630c945b8ccdabbca6c7cdcd92fa6e5d3a6477c46c192c78aaad66165b7fc28ab3b59913000366dc708bb3f18293ab77",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "fb09e79c1151ac563c0ef42edfb4f92fe3f4bc78c088d9db187466db709c7187596c36972d8f8bf83cb8168939b41b41bb877efbfd71dcaae6d970ea143718eb",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "dad3e922ccdb91001621f0f4cce930b6e44afb71cdefcc9c51b6ca48ad39d47d4f9e373f4144a24751513b7d00a3e9a7533d7e78d25635c3ed248689cf14e12d",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "e83db77990081f77a3caa075f7e070891362de54c92e740e78fac223250f687be06b54d3b7c115c67d3160c9103fb0265f38d905154f6c93b0bca6d79b4ea7c2",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "5bb34c61aa4963e257b7623c9487a8523f940241aa7db36fa69ca39c986fe7a5fffce8ae4bf44d0214f89d7678bdaeca4a20c37d419450fb0285894ec1898441",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "2d7f7df24de3942f645f4c7f03bcd5f8e7d14828825b589541f009896bf322df8cb86114730adf84739f280f7a2b676824d737b7e35ba710a24830ae2536dd4f",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "3eb82894cfeef4c93498fbbb025dd06b9d49cf8bee2afb43dd95b0bd296c29f6e077b3929edcf86ee610ef12ce9db84b4389a5504bef945b13b6182ea966d366",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "fa914327e56daf5e903632ba83d0ec478f39a7c81a08ceb23ada32560b778552162635f9a4d580192e88e872f4ae978c5bb9e6fe4dcaf7cee1b5a8d3159eadcf",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "0d9995a4627496cfa4490a80da9d5e61cf2a7a0fd6e7bcb2122283c53cc1825abf386c2da661feaadb49c363dd3378e31d930d6316c8d4b6890f4705b2fa0c49",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "fa914327e56daf5e903632ba83d0ec478f39a7c81a08ceb23ada32560b778552162635f9a4d580192e88e872f4ae978c5bb9e6fe4dcaf7cee1b5a8d3159eadcf",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "0d9995a4627496cfa4490a80da9d5e61cf2a7a0fd6e7bcb2122283c53cc1825abf386c2da661feaadb49c363dd3378e31d930d6316c8d4b6890f4705b2fa0c49",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "b4e76a394b315408113772ee0e8e8b9bf3994cc4667cf1c163f4b58dd5f2d0218092da87ab3cf4e7f54030d832247665134d5b042342b39dda38c977b71fb2fb",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "79985fea812947efb6dbc55604fc99c03d693b1662075de5390edeb51cad7c69272ac266f9b73de38a6c145c1db641eb8a6ad7e118e3676e3efb158f0d9bd421",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "ee9bb1218394ab7949b3599182343567e8cd2f0643ae78d9947a343be02198a79d9200e43ec2e4099de42411460996653b1f55fbdf5e2a9b7ce0b314e2ca7de5",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "693a92492b369dfa71e0cc77c8cace307244cb4e9eca1117a07b8beff45bee78e4ffabcc4926f5e1fd2ba5173a36ee3d3e55961eda1951d35a4b63667c4bfc9f",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "ee9bb1218394ab7949b3599182343567e8cd2f0643ae78d9947a343be02198a79d9200e43ec2e4099de42411460996653b1f55fbdf5e2a9b7ce0b314e2ca7de5",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "693a92492b369dfa71e0cc77c8cace307244cb4e9eca1117a07b8beff45bee78e4ffabcc4926f5e1fd2ba5173a36ee3d3e55961eda1951d35a4b63667c4bfc9f",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "a84c1a3728accc2a051712a34745f2400769756fea57a4c356e347206363c3acd541d4a42d6efc997e9695e861bf66aff5202956d719ae957add1dd8a348525c",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "31fd62b4da1f250a8be47927276a3dde7723433cda9ab2109d29cb12f69bf7119d6b2fac80bffad0c2576d1a4b71fe3f60c77e5e1916aa834bd554557c6bc138",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "a84c1a3728accc2a051712a34745f2400769756fea57a4c356e347206363c3acd541d4a42d6efc997e9695e861bf66aff5202956d719ae957add1dd8a348525c",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "31fd62b4da1f250a8be47927276a3dde7723433cda9ab2109d29cb12f69bf7119d6b2fac80bffad0c2576d1a4b71fe3f60c77e5e1916aa834bd554557c6bc138",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "a84c1a3728accc2a051712a34745f2400769756fea57a4c356e347206363c3acd541d4a42d6efc997e9695e861bf66aff5202956d719ae957add1dd8a348525c",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "31fd62b4da1f250a8be47927276a3dde7723433cda9ab2109d29cb12f69bf7119d6b2fac80bffad0c2576d1a4b71fe3f60c77e5e1916aa834bd554557c6bc138",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "a84c1a3728accc2a051712a34745f2400769756fea57a4c356e347206363c3acd541d4a42d6efc997e9695e861bf66aff5202956d719ae957add1dd8a348525c",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "31fd62b4da1f250a8be47927276a3dde7723433cda9ab2109d29cb12f69bf7119d6b2fac80bffad0c2576d1a4b71fe3f60c77e5e1916aa834bd554557c6bc138",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "a84c1a3728accc2a051712a34745f2400769756fea57a4c356e347206363c3acd541d4a42d6efc997e9695e861bf66aff5202956d719ae957add1dd8a348525c",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.18",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE_ALGORITHM",
+      "id": "2.16.840.1.101.3.4.3.19",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "CERTIFICATE",
+      "id": "31fd62b4da1f250a8be47927276a3dde7723433cda9ab2109d29cb12f69bf7119d6b2fac80bffad0c2576d1a4b71fe3f60c77e5e1916aa834bd554557c6bc138",
+      "validUntil": 1800003600
+    },
+    {
+      "kind": "KEY",
+      "id": "e5a5fcffcdbd0373c475fdad1959b90b670fd52103e055eb9c2ccc0e9d4dd3e4f5f6e0b3f57ca9cc9ac4fdfff431e8977c17948788ac03bab2f46b5b7706bdf2",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "1.2.840.10045.4.3.2",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.1",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "KEY",
+      "id": "4afb4c4deceabfaa67325948fe3547fffaa84f71747d7f1033e4074da70bb9a17f587201aafcce103111def86ccef20a5a47d8efb8b61f1a9e7576b18d8a7046",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "ALGORITHM",
+      "id": "1.2.840.10045.4.3.2",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.1",
+      "validUntil": 1800010000
+    },
+    {
+      "kind": "HASH",
+      "id": "2.16.840.1.101.3.4.2.3",
+      "validUntil": 1800010000
+    }
+  ],
+  "limitations": [
+    "AUTHORITY_ATTESTED_WORKLOAD_PERMISSION",
+    "SIGNED_REGISTRATION_COUNTER_BASELINE_ONLY",
+    "NO_CURRENT_EXECUTION_PERMISSION"
+  ],
+  "checks": [
+    {
+      "check": "plan",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "sim",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "policy",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "document",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "OrganizationAuthorization",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "OperationPermit",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "ExecutionReceipt",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "execution-leaf",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "execution-binding",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "OrganizationDelegationPath",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "OrganizationApprovalSet",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "OrganizationDelegationStatus",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "collection-limit:OrganizationDelegationPath",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "collection-limit:OrganizationApprovalSet",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "collection-limit:OrganizationDelegationStatus",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "grant-math:0",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "grant-math:1",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "registration-math:0",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "assertion-math:0",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "registration-math:1",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "assertion-math:1",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "status-math:0",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "status-math:1",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "status-math:2",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "status-math:3",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "status-math:4",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "execution-tuple",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "input",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "knowledge",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "original-protection",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "original-proof",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_CHECK_VALID"
+    },
+    {
+      "check": "preservation",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_PRESERVED"
+    },
+    {
+      "check": "historical-authorization",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_AUTHORIZED"
+    },
+    {
+      "check": "current-admissibility",
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_AUTHORIZED"
+    }
+  ],
+  "overall": "VALID",
+  "reason": "ORG_HISTORY_VALID",
+  "coreRevision": "draft-03",
+  "profile": "certconcord-ecp-cms-organization-delegation-v1",
+  "dimensions": {
+    "time": {
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_PRESERVED"
+    },
+    "authorization": {
+      "overall": "VALID",
+      "reason": "ORG_HISTORY_AUTHORIZED"
+    },
+    "transparency": {
+      "overall": "NOT_APPLICABLE",
+      "reason": "ORG_HISTORY_TRANSPARENCY_NOT_SELECTED"
+    }
+  }
+}

@@ -15,10 +15,7 @@ import {
   createOrganizationHistorySource,
   createOrganizationHistoryVerifier,
 } from './sdk/index.mjs';
-import {
-  organizationVectorExpectation,
-  runOrganizationHistoryVectors,
-} from './verify-organization-vectors.mjs';
+import { runOrganizationHistoryVectors } from './verify-organization-vectors.mjs';
 import { loadOrganizationHistoryVectorCorpus, vectorHash } from './organization-vector-corpus.mjs';
 import {
   preservedCertificateStatusSemantics,
@@ -57,6 +54,7 @@ function child(a, entry, selectedInput = input(entry)) {
     request,
     serialize({
       configuration: entry.configuration,
+      publicationAppointment: entry.publicationAuthority,
       knowledge: entry.knowledge,
       input: selectedInput,
       databasePath: a.databasePath,
@@ -91,6 +89,7 @@ function inspect(a, configuration) {
 function memory(entry) {
   const source = createOrganizationHistorySource({
     configuration: entry.configuration,
+    publicationAuthority: entry.publicationAuthority,
     readKnowledge: () => entry.knowledge,
   });
   try {
@@ -100,23 +99,7 @@ function memory(entry) {
   }
 }
 
-// D4c: the saved configuration appoints no publication TSA outside its retained history.
-// Memory results name the unresolved authority; a durable source admits no RTM entry and
-// reports the same reason in its durable-knowledge check.
-const UNRESOLVED = 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED';
-function unresolvedMemory(actual) {
-  assert.equal(actual.overall, 'INDETERMINATE', JSON.stringify(actual));
-  assert.equal(actual.reason, UNRESOLVED);
-}
-function unresolvedDurable(result) {
-  assert.equal(result.overall, 'INDETERMINATE', JSON.stringify(result));
-  assert.equal(result.reason, UNRESOLVED);
-  assert(
-    result.checks.some((row) => row.check === 'durable-knowledge' && row.reason === UNRESOLVED),
-  );
-}
-
-test('saved preserved certificate status vectors keep frozen semantics or become publication-unresolved', async (t) => {
+test('saved preserved certificate status vectors satisfy the frozen full-result matrix', async (t) => {
   assert.deepEqual(
     corpus.manifest.cases.map((entry) => entry.id),
     preservedCertificateStatusSemantics.map((spec) => spec.id),
@@ -125,17 +108,10 @@ test('saved preserved certificate status vectors keep frozen semantics or become
   for (const [index, entry] of corpus.manifest.cases.entries())
     await t.test(entry.id, () => {
       const value = corpus.input(entry),
-        actual = results[index].actual,
-        kind = organizationVectorExpectation(actual, corpus.expected(entry));
+        actual = results[index].actual;
       assert.equal(results[index].id, value.id);
-      // Only the missing status TSA selection fails before the retained history.
-      if (entry.id === 'missing-status-tsa-selection') {
-        assert.equal(kind, 'FROZEN');
-        assertPreservedCertificateStatusOutcome(value, actual);
-        return;
-      }
-      assert.equal(kind, 'PUBLICATION_AUTHORITY_UNRESOLVED');
-      unresolvedMemory(actual);
+      assertPreservedCertificateStatusOutcome(value, actual);
+      assert.deepEqual(actual, corpus.expected(entry));
     });
 });
 
@@ -194,7 +170,7 @@ test('saved status corpus replays without authoring, network, clock reads or byt
     assert.equal(vectorHash(fs.readFileSync(join(directory, path))), hash);
 });
 
-test('saved future and at-knowledge status proofs share inputs and stop at publication authority', () => {
+test('future status proof fails the selected-knowledge bound with otherwise current inputs', () => {
   const future = saved('current-successor-proof-after-knowledge'),
     atKnowledge = saved('proof-at-selected-knowledge');
   assert.deepEqual(future.configuration, atKnowledge.configuration);
@@ -217,12 +193,15 @@ test('saved future and at-knowledge status proofs share inputs and stop at publi
     assert.equal(info.poeUpperBound, proofTime);
   }
   assert.deepEqual(bodies[0], bodies[1]);
-  // D4c: both saved cases stop at the unresolved publication authority.
-  unresolvedMemory(memory(future));
-  unresolvedMemory(memory(atKnowledge));
+  const actual = memory(future);
+  assert.equal(actual.historicalAuthorization.overall, 'VALID');
+  assert.equal(actual.preservation.overall, 'VALID');
+  assert.equal(actual.currentAdmissibility.overall, 'INVALID');
+  assert.equal(actual.currentAdmissibility.reason, 'HISTORY_TIME');
+  assert.equal(memory(atKnowledge).overall, 'VALID');
 });
 
-test('saved preserved compromise is not admitted without the publication authority', (t) => {
+test('independently preserved compromise admits without an original and remains sticky after restart', (t) => {
   const a = area(t),
     incident = saved('compromise-before-document-proof');
   const first = child(a, incident, {
@@ -231,33 +210,42 @@ test('saved preserved compromise is not admitted without the publication authori
   });
   assert.equal(first.result.overall, 'INVALID');
   assert.equal(first.result.knowledgeReceipt.evidenceID, null);
-  // D4c: without the publication authority neither the history nor the incident is admitted.
   const retained = inspect(a, incident.configuration);
   assert.deepEqual(retained.head.value.artifacts, []);
-  assert.deepEqual(retained.head.value.observations, []);
-  assert.equal(retained.frames.length, 0);
+  assert(retained.head.value.observations.length > 0);
+  assert.equal(retained.frames.length, 1);
+  assert.equal(retained.frames[0].evidenceID, null);
+  assert.deepEqual(retained.frames[0].statusMaterial, []);
+  assert.equal(retained.frames[0].certificateStatusMaterial.length, 1);
+  const stored = retained.frames[0].certificateStatusMaterial[0],
+    submitted = incident.knowledge.certificateStatusMaterial[0];
+  assert.deepEqual(Object.keys(stored).sort(), Object.keys(submitted).sort());
+  for (const field of ['cms', 'issuerCertificate', 'evidenceRecord'])
+    assert.deepEqual(stored[field], submitted[field]);
   const newer = saved('unpreserved-current-successor');
   newer.knowledge.authorityHistory = [];
   const reopened = child(a, newer);
   assert.notEqual(reopened.pid, first.pid);
-  assert.equal(reopened.result.overall, 'INDETERMINATE');
-  assert.equal(reopened.result.currentAdmissibility.overall, 'INDETERMINATE');
+  assert.equal(reopened.result.overall, 'INVALID');
+  assert.equal(reopened.result.currentAdmissibility.overall, 'INVALID');
+  assert.equal(reopened.result.currentAdmissibility.reason, 'STATUS_REVOKED');
   assert(reopened.result.knowledgeReceipt.revision >= first.result.knowledgeReceipt.revision);
-  unresolvedMemory(memory(saved('unpreserved-current-successor')));
+  assert.equal(memory(saved('unpreserved-current-successor')).overall, 'VALID');
 });
 
 test('preserved GOOD never replaces missing current certificate coverage after restart', (t) => {
   const a = area(t),
     good = saved('preserved-good');
   const first = child(a, good);
-  unresolvedDurable(first.result);
+  assert.equal(first.result.overall, 'VALID');
   const missing = clone(good);
   missing.knowledge.authorityHistory = [];
   missing.knowledge.certificateStatusMaterial = [];
   const reopened = child(a, missing);
   assert.notEqual(reopened.pid, first.pid);
   assert.equal(reopened.result.overall, 'INDETERMINATE');
-  assert.equal(reopened.result.historicalAuthorization.overall, 'INDETERMINATE');
+  assert.equal(reopened.result.currentAdmissibility.reason, 'STATUS_STALE');
+  assert.equal(reopened.result.historicalAuthorization.overall, 'VALID');
 });
 
 test('unverified status proofs never enter a durable independent replay frame', (t) => {
@@ -275,12 +263,13 @@ test('unverified status proofs never enter a durable independent replay frame', 
   assert(retained.frames.every((frame) => frame.certificateStatusMaterial.length === 0));
 });
 
-test('a substituted status ERS on the saved corpus stops at publication authority', () => {
+test('a certificate-status ERS cannot substitute for a delegation-status CMS proof', () => {
   const entry = saved('preserved-good');
   entry.knowledge.statusMaterial[0].evidenceRecord =
     entry.knowledge.certificateStatusMaterial[0].evidenceRecord;
-  // D4c: the retained history is unresolved before the substituted proof is reached.
-  unresolvedMemory(memory(entry));
+  const actual = memory(entry);
+  assert.equal(actual.overall, 'INVALID');
+  assert.equal(actual.reason, 'TSA_REQUEST_BINDING');
 });
 
 test('the declarative source rejects unknown certificate status fields', () => {

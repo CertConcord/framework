@@ -1,5 +1,5 @@
 import {
-  ProtocolError, requireThat, fields, dcbor, decodeCBOR, equal, keyID, publicFromDER, parseDER, intValue,
+  ProtocolError, requireThat, fields, statusLifetimeAdmitted, dcbor, decodeCBOR, equal, keyID, publicFromDER, parseDER, intValue,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import { isPromise, isProxy } from 'node:util/types';
@@ -57,6 +57,8 @@ export function authorityStatus(statement, { authorityID, trustDomainID, stateTi
       statement.scope !== 'AUTHORITY' || !time(statement.publishedAt) ||
       !time(statement.nextUpdate) || statement.nextUpdate <= statement.publishedAt)
     return result('INVALID', 'AUTHORITY_STATUS_SCHEMA');
+  if (!statusLifetimeAdmitted(statement.publishedAt, statement.nextUpdate))
+    return result('INVALID', 'STATUS_LIFETIME');
   if (statement.publishedAt > knowledgeTime)
     return result('INDETERMINATE', 'AUTHORITY_STATUS_NOT_YET_KNOWN');
   if (statement.status === 'REVOKED') {
@@ -151,16 +153,18 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
     // AUTHORITY revocation concerns the admitted key, across roles and renewals.
     const revoked = knownKeyRecords.map(statusFor).find((decision) => decision.reason === 'AUTHORITY_REVOKED');
     if (revoked) return revoked;
-    const identities = keyRecords.filter((r) => r.mode === 'RAW_KEY' || equal(r.certificate, certificate));
-    if (!identities.length) return result('INDETERMINATE', 'AUTHORITY_MISSING');
-    const known = identities.filter((r) => r.knownAt <= knowledgeTime);
-    if (!known.length) return result('INDETERMINATE', 'AUTHORITY_NOT_YET_KNOWN');
-    // Key-wide negative evidence does not admit an unselected encoding or certificate.
+    // A compromise known for the same key under another encoding is an established failure
+    // for every query, decided before any missing or not yet known appointment. This
+    // negative evidence never admits an unselected encoding or certificate.
     const equivalentRevoked = records.find((record) => record.knownAt <= knowledgeTime &&
       !equal(record.keyID, requestedKeyID) &&
       equivalentPublicKey(record.publicKey, requestedKey) &&
       statusFor(record).overall === 'INVALID' && statusFor(record).reason === 'AUTHORITY_REVOKED');
     if (equivalentRevoked) return statusFor(equivalentRevoked);
+    const identities = keyRecords.filter((r) => r.mode === 'RAW_KEY' || equal(r.certificate, certificate));
+    if (!identities.length) return result('INDETERMINATE', 'AUTHORITY_MISSING');
+    const known = identities.filter((r) => r.knownAt <= knowledgeTime);
+    if (!known.length) return result('INDETERMINATE', 'AUTHORITY_NOT_YET_KNOWN');
     const roles = known.filter((r) => r.roles.includes(role));
     if (!roles.length) return result('INVALID', 'AUTHORITY_ROLE');
     const scoped = roles.filter((r) => r.scopes.some((grant) =>

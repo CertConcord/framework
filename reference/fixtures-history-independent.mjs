@@ -73,12 +73,14 @@ export async function createIndependentOrganizationHistoryFixture({
   const renewalTSA = tsa('Independent renewal TSA', end);
   // External verifier configuration for the TSA that publishes the RTM history; the history
   // itself cannot appoint it.
+  const publicationAppointment = { authorities: [{ mode: 'CERTIFICATE',
+    certificate: Buffer.from(publicationTSA.certificate), roles: ['TIMESTAMP_AUTHORITY'],
+    scopes: [{ trustDomainID: Buffer.from(source.trustDomainID) }], knownAt: at - 60, validFrom: at - 60, validUntil: end,
+    status: { authorityID: c.keyID(p.parseCertificate(publicationTSA.certificate).publicKey),
+      trustDomainID: Buffer.from(source.trustDomainID), scope: 'AUTHORITY', status: 'GOOD', publishedAt: at - 60,
+      nextUpdate: end } }] };
   const publicationAuthorityResolver = createAuthorityResolver({ trustDomainID: source.trustDomainID,
-    authorities: [{ mode: 'CERTIFICATE', certificate: publicationTSA.certificate, roles: ['TIMESTAMP_AUTHORITY'],
-      scopes: [{ trustDomainID: source.trustDomainID }], knownAt: at - 60, validFrom: at - 60, validUntil: end,
-      status: { authorityID: c.keyID(p.parseCertificate(publicationTSA.certificate).publicKey),
-        trustDomainID: source.trustDomainID, scope: 'AUTHORITY', status: 'GOOD', publishedAt: at - 60,
-        nextUpdate: end } }] });
+    authorities: copy(publicationAppointment.authorities) });
   // The same appointment as public data, for child processes that rebuild the resolver.
   const publicationAuthority = { certificate: Buffer.from(publicationTSA.certificate),
     trustDomainID: Buffer.from(source.trustDomainID), validFrom: at - 60, validUntil: end };
@@ -200,7 +202,7 @@ export async function createIndependentOrganizationHistoryFixture({
     trust, knowledge, history, firstManifest, latestManifest, initialAuthorities, currentAuthorities,
     root, successorRoot, statusSuccessor, certificateStatusSuccessor, initialTSA, renewalTSA,
     queries, resolver, manifest, preserve, organizationStatus, certificateStatus, originalStatusMembers,
-    publicSourceConfiguration, publicationAuthorityResolver, publicationAuthority,
+    publicSourceConfiguration, publicationAuthorityResolver, publicationAuthority, publicationAppointment,
     options: { trust, authorityResolver, readKnowledge: () => copy(knowledge), preservationPolicy },
     input: { originalBytes, evidenceRecord },
     replaceLeaf(type, payload) {

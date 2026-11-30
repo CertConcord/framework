@@ -98,6 +98,7 @@ export async function createPreservedCertificateStatusInputs() {
         id: spec.id,
         description: spec.id.replaceAll('-', ' '),
         configuration: copy(configuration),
+        publicationAuthority: copy(f.publicationAppointment),
         knowledge: { ...copy(f.knowledge), authorityHistory: rawHistory(defaultHistory) },
         originalBytes: Buffer.from(f.originalBytes),
         evidenceRecord: Buffer.from(f.evidenceRecord),
@@ -297,6 +298,7 @@ export async function freezePreservedCertificateStatusVectors({
     assertPublicHistoryData(entry);
     const source = sdk.createOrganizationHistorySource({
       configuration: entry.configuration,
+      publicationAuthority: entry.publicationAuthority,
       readKnowledge: () => entry.knowledge,
     });
     try {
@@ -355,6 +357,7 @@ export async function freezePreservedCertificateStatusVectors({
     originalBytes: add(entry.originalBytes, 'cbor.b64', 'application/cbor'),
     evidenceRecord: add(entry.evidenceRecord, 'ers.b64', 'application/evidence-record'),
     policy: json(materialize(entry.configuration)),
+    publicationAuthority: json(materialize({ schemaVersion: 1, ...entry.publicationAuthority })),
     knowledge: json(materialize(entry.knowledge)),
     expected: add(outcomes[index], 'json', 'application/json', 'utf8'),
   }));
@@ -383,8 +386,8 @@ export async function freezePreservedCertificateStatusVectors({
   ];
   const provenance = json({
     schemaVersion: 1,
-    baselineCommit: 'ac43db6dfd52acbac57a091cb2c9b5cc71e06244',
-    baselineTree: '11c0a93e9d9cbc1e52c3fca530cc263ab6260273',
+    baselineCommit: '986ae4d3aa4d2b0423bf92948e7cecba3ff98dbd',
+    baselineTree: '14f5bd41b6d7f9dc575c59e7e8e05d4361d8ba75',
     description:
       'Synthetic public inputs and complete results. Source digests describe construction; they do not attest an executing implementation or establish authority.',
     inputSHA256: vectorHash(inputBytes),

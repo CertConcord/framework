@@ -562,6 +562,24 @@ test('organization future status cannot poison epoch or key-incident knowledge',
   }
 });
 
+test('organization delegation status lifetime: profile limit, then the seven-day statement rule', () => {
+  const f = createOrganizationFixture();
+  try {
+    // The organization profile admits at most 300 s; a longer but rule-conforming statement
+    // is an unsupported profile choice, and beyond seven days the statement itself is invalid.
+    replaceStatus(f, { epoch: 2, publishedAt: f.at - 10, nextUpdate: f.at - 10 + 604800 });
+    const profile = evaluate(f);
+    assert.equal(profile.overall, 'UNSUPPORTED');
+    assert.equal(profile.reason, 'ORG_STATUS_LIFETIME');
+    replaceStatus(f, { epoch: 2, publishedAt: f.at - 10, nextUpdate: f.at - 10 + 604801 });
+    const rejected = evaluate(f);
+    assert.equal(rejected.overall, 'INVALID');
+    assert.equal(rejected.reason, 'STATUS_LIFETIME');
+  } finally {
+    f.close();
+  }
+});
+
 test('organization verified withdrawal published after knowledge time is INDETERMINATE, not skipped', () => {
   const f = createOrganizationFixture();
   try {

@@ -246,6 +246,15 @@ test('the publication TSA needs an external authority decision, not a pin', (t) 
   // An established revocation from that resolver rejects the history.
   assert.deepEqual(f.resolver([entry], { publicationAuthorityResolver: () => ({ overall: 'INVALID',
     reason: 'AUTHORITY_REVOKED' }) })(f.query), { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
+  // So does an external history that fails its own signature or structure (G-05), while a
+  // resolver that throws gives no decision.
+  assert.deepEqual(f.resolver([entry], { publicationAuthorityResolver: () => ({ overall: 'INVALID',
+    reason: 'HISTORY_INVALID' }) })(f.query), { overall: 'INVALID', reason: 'HISTORY_INVALID' });
+  assert.deepEqual(f.resolver([entry], { publicationAuthorityResolver: () => ({ overall: 'INVALID',
+    reason: 'HISTORY_ROOT_AUTHORIZATION' }) })(f.query), { overall: 'INVALID', reason: 'HISTORY_ROOT_AUTHORIZATION' });
+  assert.deepEqual(f.resolver([entry], { publicationAuthorityResolver: () => {
+    throw new Error('resolver unavailable');
+  } })(f.query), unresolved);
   // The TSA's own status follows the existence bound: admitted at the token's upper bound,
   // and a compromise known at K before that bound rejects even a GOOD claimed-time decision.
   const probed = [];

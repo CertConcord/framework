@@ -271,8 +271,9 @@ test('DOCUMENT requires distinct authenticated CMS-byte and RA-body commitments'
   });
 });
 
-import { loadVectorCorpus } from './verify-vectors.mjs';
+import { loadVectorCorpus, LEGACY_MDOC_REPLAY } from './verify-vectors.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 
 const corpus = loadVectorCorpus();
 const certifiedVectors = corpus.config('certified-contract.json');
@@ -294,11 +295,117 @@ assert.deepEqual(
     'dcp-without-document-commitment',
   ],
 );
+// Every credential in this frozen contract has ES256 issuerAuth, a historical v2 profile.
+// The current entry runs every other check first: an established INVALID is reported,
+// and the unselected profile is UNSUPPORTED only when nothing else fails. This table
+// states that exact current expectation per vector. The frozen expectations hold in the
+// named legacy replay.
+const refused = { overall: 'UNSUPPORTED', code: 'MDOC_PROFILE_UNSUPPORTED' };
+const statusReference = { overall: 'INVALID', code: 'MDOC_STATUS_REFERENCE' };
+const registrationBinding = { overall: 'INVALID', code: 'DOCUMENT_REGISTRATION_BINDING' };
+const currentCertifiedExpectations = {
+  'status-http': statusReference,
+  'status-relative': statusReference,
+  'status-userinfo': statusReference,
+  'status-fragment': statusReference,
+  'status-empty-fragment': statusReference,
+  'status-default-port': statusReference,
+  'status-uppercase-host': statusReference,
+  'status-null': statusReference,
+  'status-number': statusReference,
+  'status-array': statusReference,
+  'status-invalid-index-0': statusReference,
+  'status-invalid-index-1': statusReference,
+  'status-invalid-index-2': statusReference,
+  'status-missing-status': statusReference,
+  'status-missing-list': statusReference,
+  'status-extra-status-key': statusReference,
+  'status-extra-reference-key': statusReference,
+  'credential-valid': refused,
+  'missing-body': registrationBinding,
+  'null-body': registrationBinding,
+  'short-body': registrationBinding,
+  'hex-text-body': registrationBinding,
+  'cms-hash-as-body': registrationBinding,
+  'different-body': registrationBinding,
+  'body-hash-as-cms': registrationBinding,
+  'document-valid': refused,
+  'dcp-without-document-commitment': refused,
+};
+const documentPolicy = (row) =>
+  row.mode === 'dcp'
+    ? {}
+    : {
+        documentEvidence: { profile: DOCUMENT_EVIDENCE_PROFILE, organizationAuthorization: false },
+        requireTrustedTime: false,
+      };
+assert.deepEqual(
+  Object.keys(currentCertifiedExpectations),
+  certifiedVectors.cases.map((row) => row.id),
+);
 for (const row of certifiedVectors.cases) {
-  test('published signed mdoc contract: ' + row.id, () => {
+  test('published signed mdoc contract, current entry: ' + row.id, () => {
+    const input = corpus.config(row.trust);
+    const trust = {
+      ...input.trust,
+      at: row.at,
+      knowledgeTime: row.at,
+      seal: row.seal,
+      statusToken: row.statusToken,
+      statusURI: row.selectedStatusURI,
+      authorityResolver: createAuthorityResolver({
+        trustDomainID: input.trust.trustDomainID,
+        authorities: input.authorities,
+      }),
+    };
+    // The package entry ranks failures the same way: credential checks, then the
+    // document checks, then the deferred profile refusal. This harness composes the
+    // credential entry with the document checks in that order.
+    const current = () => {
+      let refusal;
+      try {
+        verifyPersonalMdoc(row.credential, trust);
+      } catch (error) {
+        if (error.code !== 'MDOC_PROFILE_UNSUPPORTED') throw error;
+        refusal = error;
+      }
+      if (row.mode !== 'credential') {
+        const evaluated = verifyPersonalMdoc(row.credential, {
+          ...trust,
+          allowLegacyClassical: true,
+          legacyProfileID: LEGACY_MDOC_REPLAY.legacyProfileID,
+        });
+        verifyDocumentEvidence(
+          {
+            format: 'MDOC',
+            credential: evaluated,
+            values: { RegistrationAuthorization: row.registration },
+            sim: row.sim,
+            receipt: row.receipt,
+            knowledgeTime: row.at,
+            policy: documentPolicy(row),
+          },
+          trust,
+        );
+      }
+      throw refusal;
+    };
+    const expected = currentCertifiedExpectations[row.id];
+    assert.throws(current, (error) => {
+      assert.deepEqual(
+        { ...verificationOutcome(error), code: error.code },
+        { ...expected, reason: expected.code },
+      );
+      return true;
+    });
+  });
+  test('published signed mdoc contract, named legacy v2 replay: ' + row.id, () => {
     const input = corpus.config(row.trust),
       trust = {
         ...input.trust,
+        allowLegacyClassical: LEGACY_MDOC_REPLAY.allowLegacyClassical,
+        legacyProfileID: LEGACY_MDOC_REPLAY.legacyProfileID,
+        legacyReplayPolicy: { ...LEGACY_MDOC_REPLAY.legacyReplayPolicy },
         at: row.at,
         knowledgeTime: row.at,
         seal: row.seal,

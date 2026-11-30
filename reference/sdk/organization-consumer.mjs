@@ -92,7 +92,9 @@ const calls = { source: 0, verifier: 0, verify: 0 };
 const results = runOrganizationHistoryVectors({
   directory: fileURLToPath(corpus),
   createOrganizationHistorySource(options) {
-    assert.deepEqual(Object.keys(options).sort(), ['configuration', 'readKnowledge']);
+    // Each saved case adds its separate publication TSA appointment as public data.
+    assert.deepEqual(Object.keys(options).sort(), ['configuration', 'publicationAuthority', 'readKnowledge']);
+    assert.deepEqual(Object.keys(options.publicationAuthority), ['authorities']);
     const source = sdk.createOrganizationHistorySource(options);
     sources.add(source);
     calls.source++;

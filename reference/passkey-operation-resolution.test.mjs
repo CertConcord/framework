@@ -34,7 +34,7 @@ test('a governed resolution releases a binding locked by a late passkey response
       receiptControl = control('Synthetic Receipt'), outsider = control('Unadmitted Signer'),
       authenticator = examplePasskey({ version, algorithm });
     const issuanceScope = { trustDomainID, issuerID: '32473.10', issuerKeyID: c.keyID(ca.publicKey), representation: 'X509' };
-    const authorityResolver = exampleAuthorityResolver({ trustDomainID, nextUpdate: c.now() + 30 * 86400, authorities: [
+    const authorityResolver = exampleAuthorityResolver({ trustDomainID, nextUpdate: c.now() + 6 * 86400, authorities: [
       { certificate: raControl.certificate, roles: ['REGISTRATION_AUTHORITY'] },
       { certificate: permitControl.certificate, roles: ['PERMIT_AUTHORITY'] },
       { certificate: receiptControl.certificate, roles: ['RECEIPT_AUTHORITY'] },

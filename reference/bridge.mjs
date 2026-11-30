@@ -99,8 +99,12 @@ export class DeviceBindingRegistry {
         a.audience === this.audience &&
         equal(a.policyHash, this.policyHash) &&
         equal(a.holderKeyID, keyID(holderPublicKey)) &&
-        holderPublicKey.asymmetricKeyType === 'ec' &&
-        holderPublicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
+        // P-256 holder keys may be hardware-attested. The selected native mdoc v3
+        // holder key is an ML-DSA-65 software key; it is admitted only unattested.
+        ((holderPublicKey.asymmetricKeyType === 'ec' &&
+          holderPublicKey.asymmetricKeyDetails.namedCurve === 'prime256v1') ||
+          (holderPublicKey.asymmetricKeyType === 'ml-dsa-65' &&
+            (attestation ?? { format: 'none' }).format === 'none')) &&
         a.subjectID.length === 32 &&
         a.documentKeyID.length === 64 &&
         a.expiresAt > now() &&

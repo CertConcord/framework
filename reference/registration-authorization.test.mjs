@@ -34,9 +34,10 @@ function fixture(t, representation, { statusURI } = {}) {
   t.after(() => journals.forEach((value) => value.close()));
   const root = c.generate('ml-dsa-87'),
     raKey = c.generate('ml-dsa-87'),
-    issuerKey = c.generate(representation === 'MDOC' ? 'ec' : 'ml-dsa-87'),
+    // The native signer mdoc issuer and holder use the selected v3 ML-DSA-65 suite.
+    issuerKey = c.generate(representation === 'MDOC' ? 'ml-dsa-65' : 'ml-dsa-87'),
     documentKey = c.generate('ml-dsa-87'),
-    holder = c.generate('ec');
+    holder = c.generate('ml-dsa-65');
   const certificate = (key, serial) =>
     p.issueCertificate(
       {

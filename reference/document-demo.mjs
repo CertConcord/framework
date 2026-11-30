@@ -1,4 +1,3 @@
-import { createPrivateKey } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
@@ -14,6 +13,7 @@ import {
   encryptDocument,
   decryptDocument,
   admitDocumentRecipient,
+  documentDecryptionKey,
 } from './document-encryption.mjs';
 import { answerKEMChallenge, encryptVault, decryptVault, decryptCMS } from './protection.mjs';
 import { EncryptionRecoveryService } from './lifecycle.mjs';
@@ -501,7 +501,7 @@ export async function runDocumentDemo({ onComplete, timestampOptions } = {}) {
       expectedRootID: rootID,
       expectedObjectID: objectID,
     });
-    const restoredKey = createPrivateKey({ key: restoredBytes, format: 'der', type: 'pkcs8' });
+    const restoredKey = documentDecryptionKey(restoredBytes);
     restoredBytes.fill(0);
     recovered.root.fill(0);
     recoveredBytes.fill(0);

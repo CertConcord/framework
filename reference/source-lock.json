@@ -1032,11 +1032,11 @@
       "retrievedAt": "2026-11-24T17:51:54.000Z"
     },
     {
-      "id": "digitalCredentialsWD20261128",
-      "url": "https://www.w3.org/TR/2026/WD-digital-credentials-20261128/",
-      "sha256": "b2826d2455a59ca0d439574aaeaa13797f12b8d0371a1e2c3f00829ad2812a9b",
-      "bytes": 829014,
-      "retrievedAt": "2026-11-28T13:05:54.000Z"
+      "id": "digitalCredentialsWD20261130",
+      "url": "https://www.w3.org/TR/2026/WD-digital-credentials-20261130/",
+      "sha256": "4476e5af580b4143f4cdd283d1cc72d28abfedebb064422a75f898277fd8a0fa",
+      "bytes": 832960,
+      "retrievedAt": "2026-11-30T13:06:56.000Z"
     },
     {
       "id": "idempotencyKey09",

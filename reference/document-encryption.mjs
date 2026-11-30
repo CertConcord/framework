@@ -16,10 +16,12 @@ import { parseCertificate, validateCertificate, OID } from './pki.mjs';
 import { verifyMTC } from './mtc.mjs';
 import { readControl, evaluateStatus } from './state.mjs';
 import { verifyRegistrationBinding } from './document-evidence.mjs';
-import { encryptCMS, decryptCMS } from './protection.mjs';
+import { encryptCMS, decryptCMS, documentDecryptionKey } from './protection.mjs';
 import { snapshotIssuanceScope, issuanceAuthorityScope } from './enrollment-scope.mjs';
 import { requireAuthorities } from './control-authority.mjs';
 import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
+
+export { documentDecryptionKey };
 
 export const DOCUMENT_ENCRYPTION_PROFILE = 'certconcord-document-encryption-draft-03';
 const suite = 'ML-KEM-HKDF-SHA256-AES256KW-AES256GCM';
@@ -229,12 +231,13 @@ export function decryptDocument(
     'DOCUMENT_DELIVERY_BINDING',
   );
   const recipient = recipientBinding(certificate, subjectID);
+  const key = documentDecryptionKey(privateKey);
   requireThat(
-    equal(keyID(createPublicKey(privateKey)), recipient.binding.keyID),
+    equal(keyID(createPublicKey(key)), recipient.binding.keyID),
     'DOCUMENT_DECRYPTION_KEY',
   );
   const plaintext = decryptCMS(envelope.ciphertext, {
-    privateKey,
+    privateKey: key,
     subjectKeyIdentifier: recipient.subjectKeyIdentifier,
   });
   try {

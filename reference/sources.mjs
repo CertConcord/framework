@@ -197,7 +197,7 @@ export const sources = {
   csrAttestation34: 'https://www.ietf.org/archive/id/draft-ietf-lamps-csr-attestation-34.txt',
   josePQComposite07: 'https://www.ietf.org/archive/id/draft-ietf-jose-pq-composite-sigs-07.txt',
   cosePQCKEM01: 'https://www.ietf.org/archive/id/draft-ietf-cose-pqc-kem-01.txt',
-  digitalCredentialsWD20261128: 'https://www.w3.org/TR/2026/WD-digital-credentials-20261128/',
+  digitalCredentialsWD20261130: 'https://www.w3.org/TR/2026/WD-digital-credentials-20261130/',
   idempotencyKey09:
     'https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.txt',
   coseDeterministic04:

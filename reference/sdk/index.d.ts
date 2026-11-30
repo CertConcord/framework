@@ -23,6 +23,12 @@ export interface SignaturePolicy {
   audience: string;
   maxActivationLifetime: number;
   requireTrustedTime: boolean;
+  /**
+   * Native mdoc: the whole evidence is post-quantum, meaning issuerAuth, holder key, status
+   * token and document key. Only MDOC-SIGNING-PERSON-PQ-v3 satisfies it; a historical v2
+   * credential with an ML-DSA document key fails with MDOC_ECP_ASSURANCE.
+   */
+  requirePostQuantumDocument?: boolean;
   documentEvidence?: {
     profile: 'certconcord-document-evidence-draft-03';
     organizationAuthorization: boolean;
@@ -114,7 +120,24 @@ export interface MdocTrust extends CommonTrust {
   statusURI: string;
   credentialLogTrust: { log: LogSigner; members: LogSigner[]; threshold: number };
   docType?: string;
+  /** Defaults from the pinned issuer key: MDOC_SIGNING_PQ_V3 for ML-DSA-65, otherwise ISO_MDOC. */
   certificateProfile?: string;
+  /**
+   * Explicit selection of the historical v2 classical mdoc profiles (ES256 issuerAuth,
+   * P-256 holder, DEVICE_KEY/PASSKEY_KEY). Only the Boolean true enables them; their
+   * results carry a legacy mdocProfile label and never satisfy the selected v3 suite.
+   */
+  allowLegacyClassical?: boolean;
+  /** Required with allowLegacyClassical: the exact historical v2 profile ID being selected. */
+  legacyProfileID?:
+    | 'MDOC-SIGNING-PERSON-PQ-v2'
+    | 'MDOC-SIGNING-PERSON-DEVICE-v2'
+    | 'MDOC-SIGNING-PERSON-ASSOCIATED-v2';
+  /**
+   * A named legacy replay of retained v2 originals may state its own replay policy. Only
+   * this exact value is accepted, and it never applies to a v3 credential.
+   */
+  legacyReplayPolicy?: { requirePostQuantumDocument: false };
 }
 export type VerificationOutcome = 'VALID' | 'INVALID' | 'INDETERMINATE' | 'UNSUPPORTED';
 export type VerificationDimension =
@@ -149,6 +172,73 @@ export function createVerifier(
     maxBytes?: number;
   },
 ): Readonly<{ verify(bytes: Uint8Array): Readonly<VerificationResult> }>;
+
+export type MdocSigningV3Profile = 'MDOC-SIGNING-PERSON-PQ-v3';
+export type MdocSigningLegacyProfile =
+  | 'MDOC-SIGNING-PERSON-PQ-v2'
+  | 'MDOC-SIGNING-PERSON-DEVICE-v2'
+  | 'MDOC-SIGNING-PERSON-ASSOCIATED-v2';
+export interface MdocSigningIssuerContext {
+  issuer: string;
+  docType: string;
+  namespace: string;
+  profileID: MdocSigningV3Profile | MdocSigningLegacyProfile;
+  documentKeyMode: 'INDEPENDENT_PQ' | 'DEVICE_KEY' | 'PASSKEY_KEY';
+  purpose: 'DOCUMENT_SIGN';
+  statusAlgorithm: 'ML-DSA-65' | 'ES256';
+  stateTime: number;
+  knowledgeTime: number;
+  certificate: Buffer;
+  certificateChain: Buffer[];
+  trustAnchorCertificate?: Buffer;
+  credentialID: Buffer;
+}
+export interface MdocSigningDocumentInput {
+  document: Buffer;
+  signature: Buffer;
+  credential: Buffer;
+  deviceSigned: Buffer;
+  /** Exact canonical SessionTranscript; the caller binds its challenge and freshness. */
+  sessionTranscript: Buffer;
+  certificate: Buffer;
+  /** Required for v3: the exact DER ML-DSA-65 trust anchor selected by the relying party. */
+  trustAnchorCertificate?: Buffer;
+  stateTime: number;
+  knowledgeTime: number;
+  statusEvidence?: string;
+  statusURI: string;
+  /** Synchronous relying-party issuer policy; only overall VALID admits the issuer. */
+  authorizeIssuer: (context: MdocSigningIssuerContext) => { overall: VerificationOutcome };
+  profileID?: MdocSigningV3Profile | MdocSigningLegacyProfile;
+  documentKeyMode?: 'INDEPENDENT_PQ' | 'DEVICE_KEY' | 'PASSKEY_KEY';
+  /** Only the Boolean true enables a historical v2 profile ID. */
+  allowLegacyClassical?: boolean;
+}
+export type MdocSigningDocumentResult =
+  | { overall: 'INVALID' | 'INDETERMINATE' | 'UNSUPPORTED'; reason: string }
+  | {
+      overall: 'VALID';
+      profileID: MdocSigningV3Profile | MdocSigningLegacyProfile;
+      profileClass: 'SELECTED_V3' | 'LEGACY_CLASSICAL';
+      legacyClassical: boolean;
+      /** False for every historical v2 result. */
+      satisfiesSelectedPolicy: boolean;
+      algorithmAssurance: 'POST_QUANTUM' | 'CLASSICAL';
+      issuerAlgorithm: 'ML-DSA-65' | 'ES256';
+      documentKeyMode: 'INDEPENDENT_PQ' | 'DEVICE_KEY' | 'PASSKEY_KEY';
+      documentKeyType: string;
+      holderKeyType: string;
+      /** SOFTWARE for v3; no hardware custody is claimed by this entry. */
+      holderKeyCustody: 'SOFTWARE' | 'NOT_ASSESSED';
+      issuer: string;
+      representationHash: Buffer;
+      status: { status: 'GOOD'; overall: 'VALID'; algorithm: 'ML-DSA-65' | 'ES256' };
+      holderProof: { tbs: Buffer; signature: Buffer };
+    };
+/** Native mdoc document verification through the mdoc-signing component's complete entry. */
+export function evaluateMdocSigningDocument(
+  input: MdocSigningDocumentInput,
+): MdocSigningDocumentResult;
 
 export interface OrganizationHistoryMaterial {
   cms: Buffer;
@@ -304,6 +394,12 @@ export function createOrganizationHistorySource(options: {
    * INDETERMINATE HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED.
    */
   publicationAuthorityResolver?: (query: AuthorityQuery) => AuthorityDecision;
+  /**
+   * The same appointment as public data, exclusive with publicationAuthorityResolver: one to
+   * 16 TIMESTAMP_AUTHORITY records for the configuration's trust domain, each with its own
+   * status. The source builds the publication resolver from them.
+   */
+  publicationAuthority?: { authorities: ReadonlyArray<Readonly<Record<string, unknown>>> };
 }): OrganizationHistorySource;
 export function createOrganizationHistoryVerifier(options: {
   source: OrganizationHistorySource;

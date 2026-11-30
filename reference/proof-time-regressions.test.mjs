@@ -88,6 +88,64 @@ test('PAdES-B without POE keeps a released hold UNSUPPORTED at a caller-selected
   } finally { pf.close(); }
 });
 
+// A hold released by an earlier CRL stays the profile's unsupported decision even when the
+// highest numbered CRL is issued after the caller-selected time. A2: hold +30, released +55,
+// keyCompromise +57; A5: hold +20, released +35, second hold +45 still open at knowledgeTime.
+const releasedBeforeLaterCRL = {
+  A2: { at: 56, crls: (f) => [
+    f.crl({ number: 2, thisUpdate: epoch + 50, nextUpdate: epoch + 1000, entries: [{ revokedAt: epoch + 30, reason: 6 }] }),
+    f.crl({ number: 3, thisUpdate: epoch + 55, nextUpdate: epoch + 1000, entries: [] }),
+    f.crl({ number: 4, thisUpdate: epoch + 58, nextUpdate: epoch + 1000, entries: [{ revokedAt: epoch + 57, reason: 1 }] })] },
+  A5: { at: 40, crls: (f) => [
+    f.crl({ number: 2, thisUpdate: epoch + 25, nextUpdate: epoch + 1000, entries: [{ revokedAt: epoch + 20, reason: 6 }] }),
+    f.crl({ number: 3, thisUpdate: epoch + 35, nextUpdate: epoch + 1000, entries: [] }),
+    f.crl({ number: 4, thisUpdate: epoch + 50, nextUpdate: epoch + 1000, entries: [{ revokedAt: epoch + 45, reason: 6 }] })] },
+};
+const releasedReasons = (v) => v.failures.map((item) => item.reason);
+
+for (const [name, timeline] of Object.entries(releasedBeforeLaterCRL)) {
+  test(`CAdES-B without POE reports ${name} released hold as unsupported, not revoked`, () => {
+    const f = fx.fixture({ signerNotAfter: epoch + 50000, tsaNotAfter: epoch + 50000 });
+    try {
+      const b = f.baseCMS(cades);
+      const policy = f.policy({ currentMaterial: { certificates: [], crls: timeline.crls(f) } });
+      const v = cades.verifyCAdES(b, { content: f.content, minimumLevel: 'B',
+        validationTime: epoch + timeline.at, knowledgeTime: epoch + 60, policy });
+      assert.equal(v.overall, 'UNSUPPORTED');
+      assert.equal(v.reason, 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED');
+      assert.ok(!releasedReasons(v).includes('CADES_CERTIFICATE_REVOKED'));
+      // The revocation known at knowledgeTime is still reported for a B-level signature.
+      assert.ok(releasedReasons(v).includes('CADES_SIGNER_REVOKED_NO_POE'));
+    } finally { f.close(); }
+  });
+
+  test(`PAdES-B without POE reports ${name} released hold as unsupported, not revoked`, async () => {
+    const pf = padesFixture({ signerNotAfter: epoch + 50000, tsaNotAfter: epoch + 50000 });
+    try {
+      const b = await pf.sign(pades);
+      const policy = pf.policy({ currentMaterial: { certificates: [], crls: timeline.crls(pf) } });
+      const v = await pades.verifyPAdES(b, { minimumLevel: 'B', validationTime: epoch + timeline.at,
+        knowledgeTime: epoch + 60, policy });
+      assert.equal(v.overall, 'UNSUPPORTED');
+      assert.equal(v.reason, 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED');
+      assert.ok(!releasedReasons(v).includes('CADES_CERTIFICATE_REVOKED'));
+      assert.ok(releasedReasons(v).includes('PADES_SIGNER_REVOKED_NO_POE'));
+    } finally { pf.close(); }
+  });
+}
+
+test('a keyCompromise effective by the caller time still revokes after a released hold', () => {
+  const f = fx.fixture({ signerNotAfter: epoch + 50000, tsaNotAfter: epoch + 50000 });
+  try {
+    const b = f.baseCMS(cades);
+    const policy = f.policy({ currentMaterial: { certificates: [], crls: releasedBeforeLaterCRL.A2.crls(f) } });
+    const v = cades.verifyCAdES(b, { content: f.content, minimumLevel: 'B',
+      validationTime: epoch + 59, knowledgeTime: epoch + 60, policy });
+    assert.equal(v.overall, 'INVALID');
+    assert.equal(v.reason, 'CADES_CERTIFICATE_REVOKED');
+  } finally { f.close(); }
+});
+
 test('ERS original proof accepts certReq=false and external RFC 3161 first tokens', async () => {
   const f = applicationFixture();
   const journal = new Journal();
