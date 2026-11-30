@@ -77,10 +77,13 @@ function mdocVariant(f, change, { badSignature = false } = {}) {
   change({ credential, auth, headers, mso });
   auth[0] = encode(headers);
   auth[2] = encode(embedded(mso));
-  auth[3] = nativeSign('sha256', encode(['Signature1', auth[0], Buffer.alloc(0), auth[2]]), {
-    key: f.issuer.privateKey,
-    dsaEncoding: 'ieee-p1363',
-  });
+  // The fixture issuer is the selected v3 ML-DSA-65 key; a classical issuer is ES256.
+  const pq = f.issuer.privateKey.asymmetricKeyType === 'ml-dsa-65';
+  auth[3] = nativeSign(
+    pq ? null : 'sha256',
+    encode(['Signature1', auth[0], Buffer.alloc(0), auth[2]]),
+    pq ? f.issuer.privateKey : { key: f.issuer.privateKey, dsaEncoding: 'ieee-p1363' },
+  );
   if (badSignature) auth[3][0] ^= 1;
   return encode(credential);
 }

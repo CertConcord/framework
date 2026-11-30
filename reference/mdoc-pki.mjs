@@ -12,9 +12,20 @@ const ski = (key) =>
   createHash('sha1')
     .update(parseDER(spki(key)).children[1].value.subarray(1))
     .digest();
+// MDOC_SIGNING_PQ_V3 is the document-signer certificate of the selected native
+// signer mdoc suite (mdoc-signing draft-03): an ML-DSA-65 leaf under an ML-DSA-65
+// IACA. It is an experimental extension, not an ISO mdoc certificate profile, and
+// it has no reader role.
+export const MDOC_SIGNING_PQ_CERTIFICATE_PROFILE = 'MDOC_SIGNING_PQ_V3';
+const pqProfile = (certificateProfile) => certificateProfile === MDOC_SIGNING_PQ_CERTIFICATE_PROFILE;
+const suiteKey = (certificateProfile, key) =>
+  pqProfile(certificateProfile)
+    ? key?.asymmetricKeyType === 'ml-dsa-65'
+    : key?.asymmetricKeyType === 'ec' && key.asymmetricKeyDetails.namedCurve === 'prime256v1';
 function roleProfile(certificateProfile, reader) {
   requireThat(
-    ['ISO_MDOC', 'EUDI_PID_ARF_1_4'].includes(certificateProfile),
+    ['ISO_MDOC', 'EUDI_PID_ARF_1_4'].includes(certificateProfile) ||
+      (pqProfile(certificateProfile) && !reader),
     'MDOC_CERTIFICATE_SUITE',
   );
   return certificateProfile === 'EUDI_PID_ARF_1_4'
@@ -39,7 +50,7 @@ export function issueIACA({
   notBefore = now() - 60,
   notAfter = now() + 365 * 86400,
 }) {
-  requireThat(publicKey.asymmetricKeyType === 'ec', 'MDOC_IACA_ALGORITHM');
+  requireThat(['ec', 'ml-dsa-65'].includes(publicKey.asymmetricKeyType), 'MDOC_IACA_ALGORITHM');
   return issueCertificate(
     {
       publicKey,
@@ -72,8 +83,8 @@ export function issueMdocCertificate({
 }) {
   const issuer = parseCertificate(issuerCertificate);
   requireThat(
-    publicKey.asymmetricKeyType === 'ec' &&
-      publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
+    suiteKey(certificateProfile, publicKey) &&
+      (!pqProfile(certificateProfile) || issuer.publicKey.asymmetricKeyType === 'ml-dsa-65') &&
       notBefore >= issuer.notBefore &&
       notAfter <= issuer.notAfter,
     'MDOC_CERTIFICATE_PARAMETERS',
@@ -111,8 +122,7 @@ export function validateMdocCertificate(
       ? validateCertificate(certificate, issuerKey, { profileID, at })
       : parseCertificate(certificate);
   requireThat(
-    c.publicKey.asymmetricKeyType === 'ec' &&
-      c.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
+    suiteKey(certificateProfile, c.publicKey) &&
       at >= c.notBefore &&
       at < c.notAfter &&
       equal(c.extensions.get('2.5.29.19')?.value, seq()),

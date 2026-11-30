@@ -14,7 +14,7 @@ import { createRetainedAuthorityResolver } from './retained-authorities.mjs';
 import { createEvidencePackage, evidenceLeaf } from './evidence-plan.mjs';
 import { createVerifier } from './sdk/index.mjs';
 import { verifyPreservedDocument } from './historical-validation.mjs';
-import { loadVectorCorpus } from './verify-vectors.mjs';
+import { loadVectorCorpus, LEGACY_MDOC_REPLAY } from './verify-vectors.mjs';
 
 const statusBoundary = () => import('./status-result.mjs');
 const at = 1_800_000_000;
@@ -291,8 +291,31 @@ function documentInput(format, status) {
   input.trust.authorityResolver = createAuthorityResolver({ trustDomainID: input.trust.trustDomainID,
     authorities: input.authorities });
   input.trust.timestamp.status = status;
-  return { entry, trust: input.trust, bytes: corpus.read(entry.bytes) };
+  return { entry, trust: legacyReplay(format, input.trust), bytes: corpus.read(entry.bytes) };
 }
+// The corpus mdoc original has ES256 issuerAuth, a historical v2 profile. Its timestamp
+// semantics run in the named legacy replay; the current entry refuses it first.
+function legacyReplay(format, trust) {
+  return format === 'MDOC'
+    ? {
+        ...trust,
+        allowLegacyClassical: LEGACY_MDOC_REPLAY.allowLegacyClassical,
+        legacyProfileID: LEGACY_MDOC_REPLAY.legacyProfileID,
+        legacyReplayPolicy: { ...LEGACY_MDOC_REPLAY.legacyReplayPolicy },
+      }
+    : trust;
+}
+
+test('MDOC public document original is refused by the current entry as historical v2', () => {
+  const entry = corpus.manifest.documents.find((item) => item.id === 'mdoc-valid');
+  const input = corpus.config(entry.trust);
+  input.trust.authorityResolver = createAuthorityResolver({ trustDomainID: input.trust.trustDomainID,
+    authorities: input.authorities });
+  input.trust.timestamp.status = () => ({ overall: 'VALID', reason: 'AUTHORITY_ADMITTED' });
+  const result = createVerifier({ format: 'MDOC', trust: input.trust }).verify(corpus.read(entry.bytes));
+  assert.deepEqual({ overall: result.overall, reason: result.reason },
+    { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' });
+});
 
 for (const format of ['CMS', 'MDOC']) {
   test(`${format} public document rejects Promise observation exceptions with the fixed decision error`, () => {
@@ -371,7 +394,7 @@ for (const format of ['CMS', 'MDOC']) {
     const trust = (name) => {
       const configured = corpus.config(name);
       configured.trust.timestamp.status = () => ({ overall: 'VALID', reason: 'EXTERNAL_TSA_STATUS_GOOD' });
-      return configured.trust;
+      return legacyReplay(format, configured.trust);
     };
     const result = verifyPreservedDocument({ ...input, authorityResolver,
       preservationPolicy: { ...input.preservationPolicy, resolveTimestamp(token) {

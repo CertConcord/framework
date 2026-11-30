@@ -6,7 +6,24 @@
     "vectors/document-classification.json": "75ac64b7288f36dd3d73cc4517c94fbb1b9cf161d51fcf92e446b56fc298af1a",
     "vectors/issuer-facts.json": "1c300512e0b280a96d9269c192ec480dcd210389affab8c4377beed6a6d77498",
     "vectors/cbor-text.json": "76dfc807d5c0ca9dcf3c439f08656dfe97ed064de22fb70e7a1c18a5b760b570",
+    "vectors/cbor-encode-map-keys.json": "b82dc8ab0756e71f0d48b050fc42295954004d46792e32a3cc042d00efadde31",
+    "vectors/cose-ec2-coordinate-types.json": "0f7e231c48f174e8e3073946aeb6403f61beda9c6e85b13f9214b343acb1e4e6",
+    "vectors/ec2-invalid-point.json": "2eb4510534225160b01740f44df86b7b4c2a7f3946c1f7a8c04771cfa2e30363",
+    "vectors/evaluator-errors.json": "ad51304a3775d64eab33ccd362cd3cc8ab49e51a759d0eb3e68a14c497386f03",
     "vectors/holder-auth.json": "d7e7040693da0be8e10beb114d5a23253ca5b4b6ab18f1386324ea3980539efb",
-    "vectors/pqc-base.json": "1dd13ce98e98d2045f7a0c4bd9238bd72a9ae22d8dc46b9aec80f1033d854330"
+    "vectors/legacy-classical-selection.json": "0611859280b4598f2dadbaf87c9f0084f79e1554d99dd210e7e4a9d622234b1f",
+    "vectors/pqc-base.json": "15ff52856759d48ef1bd8e22c5cf5cccd2f3a866fd98fa893e65489dc92ab48e",
+    "vectors/pqc-identifiers.json": "db636a29fa50a77d3dae3be408bdbd921b9fb27620a389ff2539346dc1e7bf28",
+    "vectors/pqc-ca-key-role.json": "863964b527d018008295679576cd57d1c6d37106868d60bb529c3032842c4d83",
+    "vectors/pqc-holder-ca-key-role.json": "f211cee3e74f684ec6931f4d90bd015ce1afe3e4672b47c4413037607c75f84f",
+    "vectors/pqc-document-headers.json": "e20bfd6d992ff31f12a65976eb31ed654c857aa6777299309e373546a7ef9a41",
+    "vectors/pqc-document-large-critical.json": "0f7f02febb7e69f7fdff985c174408ba124790c022225a49a792ce3de2255464",
+    "vectors/pqc-document-map-order.json": "5601f5878124b28b16077ce83dfa7a83a6a53127550cc2e4e6eaa28138c8f538",
+    "vectors/pqc-issuer-headers.json": "8f045a43efd8e99988d2ff6efae1f30c9175a8706ba513bf8f5ce1fcba9bd338",
+    "vectors/pqc-status-binding.json": "6fa8c1ca2c715d6509283a1e8271dec503c589953811edd9270b71fe5858c1ed",
+    "vectors/issuer-key-binding.json": "4c497667fe3e9d2461df4acba6b0215870ad7054f25f9b3c7af96f9daf78b096",
+    "vectors/pqc-parameter-sets.json": "a2ad90554cdc4701bac47e467454833a971cf4e2732c7e0d1f271e7cfdaf0922",
+    "vectors/pqc-intermediate-parameter-set.json": "81d988345a96ca91700f23b0937874bc104109d4d256b43a7290855212cf9863",
+    "vectors/pqc-holder-parameter-set.json": "3b477821486158826675b91aceae15552d01faf342cdac6036d33999ef9f7414"
   }
 }

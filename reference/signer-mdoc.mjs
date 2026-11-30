@@ -49,11 +49,67 @@ import {
   evaluationMissing,
   evaluated,
   evaluatedCheck,
+  VerificationError,
 } from './verification-result.mjs';
+import { MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
 
 export const SIGNER_DOCTYPE = 'org.certconcord.signer.1';
 export const SIGNER_NAMESPACE = SIGNER_DOCTYPE;
 export const DEVICE_SIGN_PROFILE = 'CERTCONCORD-PERSON-DEVICE-SIGN-v1';
+
+// The selected native signer mdoc suite is mdoc-signing draft-03
+// MDOC-SIGNING-PERSON-PQ-v3: ML-DSA-65 issuerAuth and status token, an ML-DSA-65
+// software holder key and an INDEPENDENT_PQ document key. ES256 issuerAuth, P-256
+// holder keys and the DEVICE_KEY/PASSKEY_KEY modes are the historical v2 profiles.
+export const MDOC_SUITE_V3 = 'MDOC-SIGNING-PERSON-PQ-v3';
+export const MDOC_LEGACY_SUITES = Object.freeze({
+  INDEPENDENT_PQ: 'MDOC-SIGNING-PERSON-PQ-v2',
+  DEVICE_KEY: 'MDOC-SIGNING-PERSON-DEVICE-v2',
+  PASSKEY_KEY: 'MDOC-SIGNING-PERSON-ASSOCIATED-v2',
+});
+const pqKey = (key) => key?.asymmetricKeyType === 'ml-dsa-65';
+const p256Key = (key) =>
+  key?.asymmetricKeyType === 'ec' && key.asymmetricKeyDetails?.namedCurve === 'prime256v1';
+
+/** Historical v2 suites require the exact Boolean selection before any other evaluation. */
+export function requireMdocSuiteSelection(issuerPublicKey, allowLegacyClassical) {
+  if (pqKey(issuerPublicKey)) return false;
+  if (allowLegacyClassical !== true)
+    throw new VerificationError('MDOC_PROFILE_UNSUPPORTED', 'UNSUPPORTED');
+  return true;
+}
+
+/** Classify a native signer mdoc; a legacy label never satisfies the selected suite. */
+export function personalMdocSuite({
+  issuerPublicKey,
+  holderPublicKey,
+  documentKeyMode: mode,
+  allowLegacyClassical,
+}) {
+  const legacy = requireMdocSuiteSelection(issuerPublicKey, allowLegacyClassical);
+  if (!legacy) {
+    requireThat(pqKey(holderPublicKey), 'MDOC_PQC_AUTHENTICATION_REQUIRED');
+    requireThat(mode === 'INDEPENDENT_PQ', 'MDOC_PQC_DOCUMENT_KEY_REQUIRED');
+  } else
+    requireThat(
+      p256Key(issuerPublicKey) && p256Key(holderPublicKey) && Object.hasOwn(MDOC_LEGACY_SUITES, mode),
+      'MDOC_LEGACY_AUTHENTICATION_REQUIRED',
+    );
+  return Object.freeze({
+    mdocProfile: legacy ? MDOC_LEGACY_SUITES[mode] : MDOC_SUITE_V3,
+    mdocProfileClass: legacy ? 'LEGACY_CLASSICAL' : 'SELECTED_V3',
+    legacyClassical: legacy,
+    satisfiesSelectedPolicy: !legacy,
+    credentialAlgorithmAssurance: legacy ? 'CLASSICAL' : 'POST_QUANTUM',
+    // No hardware custody is claimed for the v3 holder key.
+    holderKeyCustody: legacy ? 'NOT_ASSESSED' : 'SOFTWARE',
+  });
+}
+
+/** Certificate profile implied by the pinned issuer key unless configured explicitly. */
+export function personalMdocCertificateProfile(issuerPublicKey, certificateProfile) {
+  return certificateProfile ?? (pqKey(issuerPublicKey) ? MDOC_SIGNING_PQ_CERTIFICATE_PROFILE : 'ISO_MDOC');
+}
 export function documentKeyMode(profileID, publicKey, holderPublicKey) {
   const mode =
     profileID === PASSKEY_SIGN_PROFILE
@@ -103,17 +159,23 @@ export class PersonalMdocCA extends CredentialIssuer {
     allowedProfiles = ['CERTCONCORD-PERSON-SIGN-v1'],
     validity = 86400,
     docType = SIGNER_DOCTYPE,
-    certificateProfile = 'ISO_MDOC',
+    certificateProfile,
     additionalNamespaces = () => ({}),
     keyBindings,
     issuanceScope,
     authorityResolver,
+    allowLegacyClassical = false,
     ...options
   }) {
+    // A P-256 issuer issues only the historical v2 profiles and needs the explicit
+    // Boolean selection. The selected v3 issuer key is ML-DSA-65.
+    const issuerPublicKey = parseCertificate(options.certificate).publicKey,
+      legacy = requireMdocSuiteSelection(issuerPublicKey, allowLegacyClassical);
     super({
       ...options,
       mdocDocType: docType,
       mdocNamespace: SIGNER_NAMESPACE,
+      mdocProofAlgorithms: [legacy ? 'ES256' : 'ML-DSA-65'],
       authorizeCredential: ({ offer, holderJWK }) => {
         bindings.authorizeCredential({ offer, holderJWK });
         requireThat(offer.expiresAt > now(), 'PERSONAL_MDOC_GRANT_EXPIRED');
@@ -131,6 +193,15 @@ export class PersonalMdocCA extends CredentialIssuer {
         typeof additionalNamespaces === 'function',
       'PERSONAL_MDOC_SEAL_AUTHORITY',
     );
+    certificateProfile = personalMdocCertificateProfile(issuerPublicKey, certificateProfile);
+    requireThat(
+      legacy
+        ? p256Key(issuerPublicKey) && certificateProfile !== MDOC_SIGNING_PQ_CERTIFICATE_PROFILE
+        : pqKey(issuerPublicKey) &&
+            certificateProfile === MDOC_SIGNING_PQ_CERTIFICATE_PROFILE &&
+            allowedProfiles.every((profile) => profile === 'CERTCONCORD-PERSON-SIGN-v1'),
+      'PERSONAL_MDOC_SUITE',
+    );
     Object.assign(this, {
       bindings,
       raCertificate,
@@ -141,6 +212,7 @@ export class PersonalMdocCA extends CredentialIssuer {
       allowedProfiles,
       validity,
       certificateProfile,
+      allowLegacyClassical: legacy,
       additionalNamespaces,
       keyBindings,
       issuanceScope: snapshotIssuanceScope(issuanceScope),
@@ -189,6 +261,12 @@ export class PersonalMdocCA extends CredentialIssuer {
       'PERSONAL_MDOC_RA_AUTHORITY',
     );
     const mode = documentKeyMode(r.profileID, q.publicKey, publicFromDER(b.holderSPKI));
+    personalMdocSuite({
+      issuerPublicKey: parseCertificate(this.certificate).publicKey,
+      holderPublicKey: publicFromDER(b.holderSPKI),
+      documentKeyMode: mode,
+      allowLegacyClassical: this.allowLegacyClassical,
+    });
     requireThat(
       mode !== 'PASSKEY_KEY' || (this.keyBindings && r.keyBindingID),
       'PASSKEY_ADMISSION_REQUIRED',
@@ -398,7 +476,19 @@ export class PersonalMdocCA extends CredentialIssuer {
   }
 }
 
-function inspectPersonalMdoc(
+function inspectPersonalMdoc(credential, trust, evaluation) {
+  // The historical selection is read from the relying party's own trust fields only;
+  // an inherited value cannot select a classical profile.
+  const ownTrust = (name) => (Object.hasOwn(trust, name) ? trust[name] : undefined);
+  return inspectSelectedPersonalMdoc(
+    credential,
+    trust,
+    ownTrust('allowLegacyClassical') === true,
+    ownTrust('legacyProfileID'),
+    evaluation,
+  );
+}
+function inspectSelectedPersonalMdoc(
   credential,
   {
     issuerCertificate,
@@ -413,11 +503,13 @@ function inspectPersonalMdoc(
     statusURI,
     credentialLogTrust,
     docType = SIGNER_DOCTYPE,
-    certificateProfile = 'ISO_MDOC',
+    certificateProfile,
     knowledgeTime,
     at = knowledgeTime,
     statusExistenceUpperBound = knowledgeTime,
   },
+  legacySelected,
+  legacyProfileID,
   evaluation,
 ) {
   requireThat(
@@ -426,6 +518,13 @@ function inspectPersonalMdoc(
     'PERSONAL_MDOC_KNOWLEDGE_TIME',
   );
   evaluationPhase(evaluation, 'issuerTrust');
+  // A classical issuer marks a historical v2 credential. Without the explicit selection
+  // it is still evaluated in full, so an established INVALID (signature, digest,
+  // binding, status reference, authority role or revocation) is reported first; the
+  // unselected profile is reported as UNSUPPORTED only after every other check.
+  const legacy = !pqKey(issuerPublicKey),
+    unselected = legacy && !legacySelected;
+  certificateProfile = personalMdocCertificateProfile(issuerPublicKey, certificateProfile);
   requireThat(
     parseCertificate(sealCertificate).publicKey.asymmetricKeyType === 'ml-dsa-87',
     'PERSONAL_MDOC_SEAL_AUTHORITY',
@@ -493,6 +592,23 @@ function inspectPersonalMdoc(
     'ISSUANCE_SCOPE',
   );
   requireThat(mode === claims.document_key_mode, 'PERSONAL_MDOC_KEY_ADMISSION');
+  const suite = personalMdocSuite({
+    issuerPublicKey,
+    holderPublicKey,
+    documentKeyMode: mode,
+    allowLegacyClassical: legacy,
+  });
+  // The historical selection names the exact v2 profile; the flag alone selects none.
+  if (legacySelected && legacy) requireThat(legacyProfileID === suite.mdocProfile, 'MDOC_PROFILE');
+  if (!legacy) {
+    // v3 key roles: the document and holder keys differ from every key in the
+    // selected issuer path, as the component requires for its own path check.
+    const pathKeys = [issuerPublicKey, ...issuerRoots.map((root) => root.publicKey)].map(spki);
+    requireThat(
+      pathKeys.every((key) => !equal(key, spki(publicKey)) && !equal(key, spki(holderPublicKey))),
+      'MDOC_KEY_ROLE_COLLISION',
+    );
+  }
   if (mode === 'PASSKEY_KEY') {
     const binding = claims.passkey_binding;
     requireThat(
@@ -546,6 +662,7 @@ function inspectPersonalMdoc(
     index: status.idx,
     at: knowledgeTime,
     evaluateStatusList: verifyStatusList,
+    allowLegacyClassical: legacy,
   });
   if (assessment.overall !== 'VALID')
     evaluated(evaluation, 'status', assessment.overall, assessment.reason);
@@ -588,17 +705,28 @@ function inspectPersonalMdoc(
     authorityQueries.push(...statusAuthorityQueries(issuerCertificate, scope, publishedAt,
       knowledgeTime, statusExistenceUpperBound));
   }
+  const authorityFailures =
+    assessment.overall === 'UNSUPPORTED' ? [new AuthorityError(assessment)] : [];
+  if (unselected) {
+    // Ranked by requireAuthorities after every INVALID and before INDETERMINATE.
+    evaluated(evaluation, 'issuerTrust', 'UNSUPPORTED', 'MDOC_PROFILE_UNSUPPORTED');
+    authorityFailures.push(
+      new AuthorityError({ overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' }),
+    );
+  }
   return {
     ...v,
     authorityQueries,
     authorityQuorums,
-    authorityFailures: assessment.overall === 'UNSUPPORTED' ? [new AuthorityError(assessment)] : [],
+    authorityFailures,
+    legacyUnselected: unselected,
     credentialIssuedAt,
     statusAssessment: assessment,
     claims,
     publicKey,
     holderPublicKey,
     documentKeyMode: mode,
+    ...suite,
     credentialID,
     representationHash: sha512(credential),
   };
@@ -849,9 +977,34 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
       equal(sim.certificateRepresentationHash, v.representationHash),
     'MDOC_ECP_CREDENTIAL_BINDING',
   );
+  // requirePostQuantumDocument asserts that the whole native evidence is post-quantum:
+  // issuerAuth, holder key, status token and document key. Only the selected
+  // MDOC-SIGNING-PERSON-PQ-v3 suite satisfies it; a historical v2 credential with an
+  // ML-DSA document key does not. A named legacy replay may state its own replay
+  // policy, exactly { requirePostQuantumDocument: false }, to keep the mathematical
+  // coverage of retained v2 originals. It never applies to a v3 credential.
+  //
+  // Under a legacy replay the overall reason (VALID ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED)
+  // refers to that replay policy; satisfiesSelectedPolicy remains the answer for the
+  // selected suite and is false for every v2 credential. An unselected v2 credential is
+  // reported as UNSUPPORTED at the end, which already covers this requirement.
+  let requirePostQuantum = policy.requirePostQuantumDocument && !v.legacyUnselected;
+  const replay = Object.hasOwn(trust, 'legacyReplayPolicy') ? trust.legacyReplayPolicy : undefined;
+  if (v.legacyClassical && !v.legacyUnselected && replay !== undefined) {
+    requireThat(
+      replay !== null &&
+        typeof replay === 'object' &&
+        Object.keys(replay).length === 1 &&
+        Object.hasOwn(replay, 'requirePostQuantumDocument') &&
+        replay.requirePostQuantumDocument === false,
+      'MDOC_LEGACY_REPLAY_POLICY',
+    );
+    requirePostQuantum = false;
+  }
   requireThat(
     policy.holderKeyAdmission === v.claims.key_admission.assurance &&
-      (!policy.requirePostQuantumDocument || v.documentKeyMode === 'INDEPENDENT_PQ'),
+      (!requirePostQuantum ||
+        (v.documentKeyMode === 'INDEPENDENT_PQ' && v.satisfiesSelectedPolicy === true)),
     'MDOC_ECP_ASSURANCE',
   );
   evaluationPhase(evaluation, 'integrity');
@@ -1010,6 +1163,12 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
     ...(executionResult ? { execution: executionResult } : {}),
     profile: plan.profile,
     signerCredential: 'MDOC',
+    mdocProfile: v.mdocProfile,
+    mdocProfileClass: v.mdocProfileClass,
+    legacyClassical: v.legacyClassical,
+    satisfiesSelectedPolicy: v.satisfiesSelectedPolicy,
+    credentialAlgorithmAssurance: v.credentialAlgorithmAssurance,
+    holderKeyCustody: v.holderKeyCustody,
     documentAlgorithm:
       v.publicKey.asymmetricKeyType === 'ec' ? 'ES256' : v.publicKey.asymmetricKeyType,
     documentKeyMode: v.documentKeyMode,

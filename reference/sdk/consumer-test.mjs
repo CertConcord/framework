@@ -37,11 +37,56 @@ assert.deepEqual(Object.keys(sdk).sort(), [
   'createOrganizationHistorySource',
   'createOrganizationHistoryVerifier',
   'createVerifier',
+  'evaluateMdocSigningDocument',
   'profiles',
 ]);
+{
+  // The installed package replays the component's public v3 vector and keeps the
+  // historical v2 profiles behind an explicit Boolean selection.
+  const pqc = JSON.parse(
+    await readFile('../spec/external/mdoc-signing/vectors/pqc-base.json', 'utf8'),
+  );
+  const hex = (value) => Buffer.from(value, 'hex');
+  const input = {
+    document: hex(pqc.base.document),
+    signature: hex(pqc.base.signature),
+    credential: hex(pqc.base.credential),
+    deviceSigned: hex(pqc.base.deviceSigned),
+    sessionTranscript: hex(pqc.base.sessionTranscript),
+    certificate: hex(pqc.base.certificate),
+    trustAnchorCertificate: hex(pqc.trust.rootCertificate),
+    stateTime: pqc.base.stateTime,
+    knowledgeTime: pqc.base.knowledgeTime,
+    statusEvidence: pqc.base.statusEvidence,
+    statusURI: pqc.trust.statusURI,
+    authorizeIssuer: (context) => ({
+      overall:
+        context.trustAnchorCertificate.equals(hex(pqc.trust.rootCertificate)) &&
+        context.issuer === pqc.trust.issuer
+          ? 'VALID'
+          : 'INVALID',
+    }),
+  };
+  const v3 = sdk.evaluateMdocSigningDocument(input);
+  assert.equal(v3.overall, 'VALID');
+  assert.equal(v3.profileID, 'MDOC-SIGNING-PERSON-PQ-v3');
+  assert.equal(v3.holderKeyCustody, 'SOFTWARE');
+  // Selecting a historical profile the v3 credential does not declare is an established
+  // profile mismatch, reported before any unselected-profile refusal.
+  assert.deepEqual(
+    sdk.evaluateMdocSigningDocument({ ...input, profileID: 'MDOC-SIGNING-PERSON-DEVICE-v2' }),
+    { overall: 'INVALID', reason: 'MDOC_PROFILE' },
+  );
+}
 assert.throws(() => require.resolve('@certconcord/verifier/core.mjs'), /not defined|not exported/);
 assert.throws(() => sdk.createVerifier({ format: 'CMS', trust: {} }), /SDK_TRUST/);
 const publicVectors = runDocumentVectors({ createVerifier: sdk.createVerifier });
+// The corpus's historical v2 mdoc originals also replay through the installed package
+// in the named legacy replay, against their frozen expectations.
+assert.equal(
+  runDocumentVectors({ createVerifier: sdk.createVerifier, legacyMdocReplay: true }).length,
+  publicVectors.length,
+);
 const savedHistoryReplay = spawnSync(
   process.execPath,
   [

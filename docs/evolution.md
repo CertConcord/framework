@@ -14,7 +14,7 @@ Draft 03 uses DCBOR(["CertConcord", 3, label, value]) and explicit draft-03 plan
 
 This research cutover has no deployed clients or retained production evidence requiring a compatibility runtime. Any historical research bytes retain their original interpretation. An eventual deployment transition must retain the original verifier and immutable evidence for its declared archival scope. Object schema numbers describe field layouts; unchanged schemas, upstream MTC bytes and published algorithm identifiers keep their own meanings.
 
-The independent mdoc-signing and ML-DSA cosignature components retain their separately reviewed draft-02 contracts. The selected C2SP subtree response is the exact raw signature in padded base64 plus LF, not the old note/key-hint/timestamp response. Log-signature validation remains mandatory. Shared components are pinned by immutable repository commits and SHA-256 file digests in components.lock.json; a framework edition change does not advance them automatically.
+The independent mdoc-signing component is selected at its draft-03 contract, `MDOC-SIGNING-PERSON-PQ-v3`; the ML-DSA cosignature component retains its separately reviewed draft-02 contract. The selected C2SP subtree response is the exact raw signature in padded base64 plus LF, not the old note/key-hint/timestamp response. Log-signature validation remains mandatory. Shared components are pinned by immutable repository commits and SHA-256 file digests in components.lock.json; a framework edition change does not advance them automatically.
 
 ## Deployment transitions
 

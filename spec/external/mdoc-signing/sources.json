@@ -1,6 +1,14 @@
 {
-  "reviewDate": "2026-11-25",
+  "reviewDate": "2026-11-27",
   "sources": [
+    {
+      "id": "rfc8949",
+      "url": "https://www.rfc-editor.org/rfc/rfc8949.txt",
+      "sha256": "f1164a5b31a39350ad46abe29b83575eb933ca6c45366989c118b6b1058a214a",
+      "bytes": 185226,
+      "retrievedAt": "2026-11-27T16:51:49.940132Z",
+      "license": "IETF Trust"
+    },
     {
       "id": "rfc9052",
       "url": "https://www.rfc-editor.org/rfc/rfc9052.txt",
@@ -9,22 +17,54 @@
       "retrievedAt": "2026-10-06T01:56:07.402Z"
     },
     {
+      "id": "rfc9053",
+      "url": "https://www.rfc-editor.org/rfc/rfc9053.txt",
+      "sha256": "3d470615875620375f8453ba25b8dce7e4d0271e76b0b79a46df34ccb2d56ab0",
+      "bytes": 120315,
+      "retrievedAt": "2026-11-27",
+      "license": "IETF Trust"
+    },
+    {
       "id": "multipazMdoc",
-      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.100.0/multipaz/src/commonMain/kotlin/org/multipaz/mdoc/util/MdocUtil.kt",
-      "sha256": "e0be3d9ce76041da8f4a4c05794efa0c520e9efca03b7b4cd3ba84374fef8604",
-      "bytes": 31158
+      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.102.0/multipaz/src/commonMain/kotlin/org/multipaz/mdoc/util/MdocUtil.kt",
+      "sha256": "5d192153201a830d23c33884f82360141eab1c5edf9c2d2fb1b4ff3525665908",
+      "bytes": 31213,
+      "retrievedAt": "2026-11-29"
     },
     {
       "id": "multipazAnnexC",
-      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.100.0/multipaz/src/commonMain/kotlin/org/multipaz/verification/VerificationUtil.kt",
-      "sha256": "e30be01f2fd41cea4dc8e3a2b4ebccb7be51ac876adeab042711258a9e0635c6",
-      "bytes": 64259
+      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.102.0/multipaz/src/commonMain/kotlin/org/multipaz/verification/VerificationUtil.kt",
+      "sha256": "b03d44b34f3f3b6bb24b7f3d89f9469544d4a9aa1d8b8847cd5f2e6dc3a6fe09",
+      "bytes": 70956,
+      "retrievedAt": "2026-11-29"
+    },
+    {
+      "id": "multipazAlgorithm",
+      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.102.0/multipaz/src/commonMain/kotlin/org/multipaz/crypto/Algorithm.kt",
+      "sha256": "123418bee9eb6eeda31dae307e08d1092454d2965d3483669276dc5417fb042b",
+      "bytes": 21901,
+      "retrievedAt": "2026-11-29"
+    },
+    {
+      "id": "multipazMlDsaKey",
+      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.102.0/multipaz/src/commonMain/kotlin/org/multipaz/crypto/MlDsaPublicKey.kt",
+      "sha256": "795914388e6f370ffc39d92bdeed3dbd5e895d8649be9fb114d5d5553f6f70dd",
+      "bytes": 7543,
+      "retrievedAt": "2026-11-29"
     },
     {
       "id": "rfc9881",
       "url": "https://www.rfc-editor.org/rfc/rfc9881.txt",
       "sha256": "20ae3b519bc69e32989fa6e625ab8746453eddf457e20ddbfd79d841a44237a2",
       "bytes": 229857
+    },
+    {
+      "id": "rfc10073",
+      "url": "https://www.rfc-editor.org/rfc/rfc10073.txt",
+      "sha256": "f3c1a1e2499eec60c54a6334281b3341307214c41938230a65dbb711dafb43c0",
+      "bytes": 661708,
+      "retrievedAt": "2026-11-27",
+      "license": "IETF Trust"
     },
     {
       "id": "rfc9964",
@@ -52,16 +92,28 @@
       "sha256": "86a1e8356096923bb9293b1582e69193eff724d8fabf7cfe94ef97bf104b3426",
       "bytes": 2697049,
       "license": "ISO copyright; reference only"
+    },
+    {
+      "id": "ianaCoseAlgorithms",
+      "url": "https://www.iana.org/assignments/cose/cose.txt",
+      "sha256": "faab79aa11b3cf4ece8f136b37fa50e678fe0a7c2a73e18799f3da04deb93179",
+      "bytes": 59140,
+      "retrievedAt": "2026-11-27T14:57:41.320Z",
+      "registryLastUpdated": "2026-11-13"
     }
   ],
   "reviewScope": [
+    "RFC 8949 section 4.2.1 core deterministic encoded-key byte ordering",
+    "RFC 9053 section 7.1.1 EC2 P-256 coordinate CBOR types",
     "ISO catalog metadata",
     "public WG10 certificate binding, revocation, DeviceSigned and device authentication sections",
     "RFC 9360 x5t",
     "status-list-21 selected JWT binding",
     "RFC 9964 ML-DSA COSE AKP and JWS algorithms",
     "RFC 9881 ML-DSA X.509 signatures and public keys",
+    "RFC 10073 composite ML-DSA PKIX identifiers and separation from pure ML-DSA",
     "NIST FIPS 204 pure ML-DSA",
+    "IANA COSE Algorithms registry snapshot retrieved 2026-11-27",
     "public WG10 algorithm-suite boundary for issuerAuth and DeviceAuth"
   ],
   "publishedBaseline": {
