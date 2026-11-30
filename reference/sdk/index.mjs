@@ -3,6 +3,7 @@ import { verifySignaturePackage } from '../evidence.mjs';
 import {
   verifyMdocSignaturePackage,
   verifyMdocDocument,
+  personalMdocCertificateProfile,
   SIGNER_DOCTYPE,
   SIGNER_NAMESPACE,
 } from '../signer-mdoc.mjs';
@@ -35,6 +36,9 @@ import { snapshotTrust } from './trust-snapshot.mjs';
 export const profiles = Object.freeze(['CMS', 'MDOC']);
 export { createOrganizationHistoryVerifier } from '../organization-history.mjs';
 export { createOrganizationHistorySource } from '../organization-history-source.mjs';
+// Native mdoc document verification through the mdoc-signing component's complete
+// entry, selected at MDOC-SIGNING-PERSON-PQ-v3; v2 needs explicit allowLegacyClassical.
+export { evaluateMdocSigningDocument } from '../mdoc-signing-pq.mjs';
 function protectedAuthorityResolver(resolver) {
   return typeof resolver === 'function'
     ? (query) => resolver(copyRevocationProbe(query, snapshotTrust(query)))
@@ -276,7 +280,10 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
         issuerKey: trust.issuerPublicKey,
         certificate: trust.issuerCertificate,
         docType: trust.docType ?? SIGNER_DOCTYPE,
-        certificateProfile: trust.certificateProfile ?? 'ISO_MDOC',
+        certificateProfile: personalMdocCertificateProfile(
+          trust.issuerPublicKey,
+          trust.certificateProfile,
+        ),
         at: receipt.executedAt,
         allowPartial: false,
       }),

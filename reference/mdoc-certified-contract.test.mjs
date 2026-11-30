@@ -271,8 +271,9 @@ test('DOCUMENT requires distinct authenticated CMS-byte and RA-body commitments'
   });
 });
 
-import { loadVectorCorpus } from './verify-vectors.mjs';
+import { loadVectorCorpus, LEGACY_MDOC_REPLAY } from './verify-vectors.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 
 const corpus = loadVectorCorpus();
 const certifiedVectors = corpus.config('certified-contract.json');
@@ -294,11 +295,74 @@ assert.deepEqual(
     'dcp-without-document-commitment',
   ],
 );
+// Every credential in this frozen contract has ES256 issuerAuth, a historical v2 profile.
+// The current entry refuses each one before evaluating it; this table states that exact
+// current expectation per vector. The frozen expectations hold in the named legacy replay.
+const refused = { outcome: 'THREW', overall: 'UNSUPPORTED', code: 'MDOC_PROFILE_UNSUPPORTED' };
+const currentCertifiedExpectations = {
+  'status-http': refused,
+  'status-relative': refused,
+  'status-userinfo': refused,
+  'status-fragment': refused,
+  'status-empty-fragment': refused,
+  'status-default-port': refused,
+  'status-uppercase-host': refused,
+  'status-null': refused,
+  'status-number': refused,
+  'status-array': refused,
+  'status-invalid-index-0': refused,
+  'status-invalid-index-1': refused,
+  'status-invalid-index-2': refused,
+  'status-missing-status': refused,
+  'status-missing-list': refused,
+  'status-extra-status-key': refused,
+  'status-extra-reference-key': refused,
+  'credential-valid': refused,
+  'missing-body': refused,
+  'null-body': refused,
+  'short-body': refused,
+  'hex-text-body': refused,
+  'cms-hash-as-body': refused,
+  'different-body': refused,
+  'body-hash-as-cms': refused,
+  'document-valid': refused,
+  'dcp-without-document-commitment': refused,
+};
+assert.deepEqual(
+  Object.keys(currentCertifiedExpectations),
+  certifiedVectors.cases.map((row) => row.id),
+);
 for (const row of certifiedVectors.cases) {
-  test('published signed mdoc contract: ' + row.id, () => {
+  test('published signed mdoc contract, current entry: ' + row.id, () => {
+    const input = corpus.config(row.trust);
+    const trust = {
+      ...input.trust,
+      at: row.at,
+      knowledgeTime: row.at,
+      seal: row.seal,
+      statusToken: row.statusToken,
+      statusURI: row.selectedStatusURI,
+      authorityResolver: createAuthorityResolver({
+        trustDomainID: input.trust.trustDomainID,
+        authorities: input.authorities,
+      }),
+    };
+    const expected = currentCertifiedExpectations[row.id];
+    assert.throws(() => verifyPersonalMdoc(row.credential, trust), (error) => {
+      assert.deepEqual(
+        { outcome: 'THREW', ...verificationOutcome(error), code: error.code },
+        { ...expected, reason: expected.code },
+      );
+      return true;
+    });
+  });
+  test('published signed mdoc contract, named legacy v2 replay: ' + row.id, () => {
     const input = corpus.config(row.trust),
       trust = {
         ...input.trust,
+        allowLegacyClassical: LEGACY_MDOC_REPLAY.allowLegacyClassical,
+        legacyProfileID: LEGACY_MDOC_REPLAY.legacyProfileID,
+        legacyReplayPolicy: { ...LEGACY_MDOC_REPLAY.legacyReplayPolicy },
         at: row.at,
         knowledgeTime: row.at,
         seal: row.seal,

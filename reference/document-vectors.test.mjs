@@ -14,6 +14,9 @@ import {
   runDocumentVectors,
   runPreservationVectors,
   runRetainedVectors,
+  stableDocumentResult,
+  CURRENT_MDOC_DOCUMENT_EXPECTATIONS,
+  CURRENT_MDOC_RETAINED_EXPECTATIONS,
   retainedHistoryResolver,
 } from './verify-vectors.mjs';
 
@@ -82,7 +85,14 @@ test('pre-contract RAR2 corpus keeps its original profile and bytes', () => {
     hash(corpus.read(legacy.bytes)),
     '57bf0e9588956107dd5f876e4f8b9a78b0faaee0400cdaca1b79170986973661',
   );
-  const result = runDocumentVectors().find((row) => row.id === legacy.id).actual;
+  // Its ES256 issuerAuth is a historical v2 profile: the current entry refuses it, and
+  // the named legacy replay keeps the original status-reference outcome.
+  const current = runDocumentVectors().find((row) => row.id === legacy.id).actual;
+  assert.equal(current.overall, 'UNSUPPORTED');
+  assert.equal(current.reason, 'MDOC_PROFILE_UNSUPPORTED');
+  const result = runDocumentVectors({ legacyMdocReplay: true }).find(
+    (row) => row.id === legacy.id,
+  ).actual;
   assert.equal(result.overall, 'INVALID');
   assert.equal(result.reason, 'MDOC_STATUS_REFERENCE');
 });
@@ -99,8 +109,11 @@ test('public SDK rejects malformed authority results for fixed CMS and mdoc docu
   });
   const optionsByID = new Map();
   let index = 0;
+  // The mdoc original is a historical v2 credential; its authority checks run in the
+  // named legacy replay, which the current entry would refuse first.
   const controls = runDocumentVectors({
     directory,
+    legacyMdocReplay: true,
     createVerifier(options) {
       optionsByID.set(originals[index++].id, options);
       return createVerifier(options);
@@ -223,7 +236,13 @@ test('public SDK rejects malformed authority results for fixed CMS and mdoc docu
 });
 
 test('published CMS and native mdoc originals verify through the public SDK', () => {
-  const results = runDocumentVectors();
+  const current = new Map(runDocumentVectors().map(({ id, actual }) => [id, actual]));
+  assert.equal(current.get('cms-valid').overall, 'VALID');
+  assert.deepEqual(
+    { overall: current.get('mdoc-valid').overall, reason: current.get('mdoc-valid').reason },
+    { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+  );
+  const results = runDocumentVectors({ legacyMdocReplay: true });
   for (const format of ['cms', 'mdoc']) {
     const value = results.find(({ id }) => id === format + '-valid').actual;
     assert.equal(value.overall, 'VALID');
@@ -245,8 +264,72 @@ test('published CMS and native mdoc originals verify through the public SDK', ()
   }
 });
 
+test('historical v2 mdoc originals: current refusal per vector and a named legacy replay', () => {
+  const corpus = loadVectorCorpus();
+  const current = new Map(runDocumentVectors().map(({ id, actual }) => [id, actual]));
+  const mdoc = corpus.manifest.documents.filter((entry) => entry.format === 'MDOC');
+  assert.deepEqual(
+    mdoc.map((entry) => entry.id).sort(),
+    Object.keys(CURRENT_MDOC_DOCUMENT_EXPECTATIONS).sort(),
+  );
+  for (const entry of mdoc)
+    assert.deepEqual(stableDocumentResult(current.get(entry.id)), CURRENT_MDOC_DOCUMENT_EXPECTATIONS[entry.id], entry.id);
+  const legacy = new Map(
+    runDocumentVectors({ legacyMdocReplay: true }).map(({ id, actual }) => [id, actual]),
+  );
+  for (const entry of mdoc)
+    assert.deepEqual(stableDocumentResult(legacy.get(entry.id)), entry.expected, entry.id);
+  assert.deepEqual(
+    corpus.manifest.retained.filter((entry) => entry.id.startsWith('mdoc-')).map((entry) => entry.id).sort(),
+    Object.keys(CURRENT_MDOC_RETAINED_EXPECTATIONS).sort(),
+  );
+  assert.equal(runRetainedVectors({ legacyMdocReplay: true }).length, corpus.manifest.retained.length);
+});
+
+test('the same v2 original under its signed requirePostQuantumDocument policy is MDOC_ECP_ASSURANCE', () => {
+  const corpus = loadVectorCorpus();
+  const entry = corpus.manifest.documents.find((value) => value.id === 'mdoc-valid');
+  const outcomes = [];
+  runDocumentVectors({
+    legacyMdocReplay: true,
+    createVerifier(options) {
+      if (options.format !== 'MDOC') return createVerifier(options);
+      const { legacyReplayPolicy, ...strict } = options.trust;
+      assert.deepEqual(legacyReplayPolicy, { requirePostQuantumDocument: false });
+      const verifier = createVerifier(options);
+      return {
+        verify(bytes) {
+          const selected = createVerifier({ ...options, trust: strict }).verify(bytes);
+          const wrongProfile = createVerifier({
+            ...options,
+            trust: { ...options.trust, legacyProfileID: 'MDOC-SIGNING-PERSON-DEVICE-v2' },
+          }).verify(bytes);
+          outcomes.push({ selected, wrongProfile });
+          return verifier.verify(bytes);
+        },
+      };
+    },
+  });
+  const index = corpus.manifest.documents
+    .filter((value) => value.format === 'MDOC')
+    .findIndex((value) => value.id === entry.id);
+  assert.equal(entry.expected.overall, 'VALID');
+  assert.deepEqual(
+    { overall: outcomes[index].selected.overall, reason: outcomes[index].selected.reason },
+    { overall: 'INVALID', reason: 'MDOC_ECP_ASSURANCE' },
+  );
+  assert.deepEqual(
+    { overall: outcomes[index].wrongProfile.overall, reason: outcomes[index].wrongProfile.reason },
+    { overall: 'INVALID', reason: 'MDOC_PROFILE' },
+  );
+});
+
 test('published negative documents preserve exact typed outcomes', () => {
-  const results = new Map(runDocumentVectors().map((entry) => [entry.id, entry.actual]));
+  // The mdoc negatives keep their original outcomes in the named legacy replay; their
+  // current-entry outcomes are fixed per vector in verify-vectors.mjs.
+  const results = new Map(
+    runDocumentVectors({ legacyMdocReplay: true }).map((entry) => [entry.id, entry.actual]),
+  );
   for (const format of ['cms', 'mdoc']) {
     for (const suffix of [
       'changed-commitment',
@@ -331,7 +414,10 @@ test('published ERS records distinguish timely missing and late renewal', () => 
 });
 
 test('published retained lifecycle separates preservation from current admissibility', () => {
-  const results = new Map(runRetainedVectors().map((entry) => [entry.id, entry.actual]));
+  // The mdoc originals are historical v2 credentials; they run in the named legacy replay.
+  const results = new Map(
+    runRetainedVectors({ legacyMdocReplay: true }).map((entry) => [entry.id, entry.actual]),
+  );
   for (const format of ['cms', 'mdoc']) {
     const renewed = results.get(format + '-retained-renewed');
     assert.equal(renewed.overall, 'VALID');
@@ -356,7 +442,9 @@ test('published retained lifecycle separates preservation from current admissibi
 
 test('published retained proof vectors preserve exact inputs and component outcomes', async (t) => {
   const corpus = loadVectorCorpus();
-  const results = new Map(runRetainedVectors().map((row) => [row.id, row]));
+  const results = new Map(
+    runRetainedVectors({ legacyMdocReplay: true }).map((row) => [row.id, row]),
+  );
   const P = 1792454402;
   for (const format of ['cms', 'mdoc']) {
     const baseline = corpus.manifest.retained.find(
@@ -436,6 +524,7 @@ test('published retained proof vectors preserve exact inputs and component outco
         let calls = 0;
         const control = runDocumentVectors({
           directory,
+          legacyMdocReplay: format === 'mdoc',
           createVerifier: (options) => {
             calls++;
             return createVerifier({
@@ -463,7 +552,9 @@ test('published retained proof vectors preserve exact inputs and component outco
 
 test('published historical knowledge vectors retain separate authority and status outcomes', async (t) => {
   const corpus = loadVectorCorpus();
-  const results = new Map(runRetainedVectors().map((row) => [row.id, row]));
+  const results = new Map(
+    runRetainedVectors({ legacyMdocReplay: true }).map((row) => [row.id, row]),
+  );
   const D = 1792454400,
     P = 1792454402,
     K = 1792627202;
@@ -567,7 +658,8 @@ test('public timestamp status bridge preserves staleness and known revocation fo
         changeManifest(directory, (manifest) => {
           manifest.documents = [{ ...entry, expected }];
         });
-        const actual = runDocumentVectors({ directory })[0].actual;
+        const actual = runDocumentVectors({ directory, legacyMdocReplay: format === 'mdoc' })[0]
+          .actual;
         assert.equal(actual.overall, overall);
         assert.equal(actual.reason, reason);
         assert.deepEqual(actual.dimensions.time, { overall, reason });
@@ -603,7 +695,10 @@ test('retained ERS bridge reports missing latest governance coverage without cha
           },
         ];
       });
-      const { actual, details } = runRetainedVectors({ directory })[0];
+      const { actual, details } = runRetainedVectors({
+        directory,
+        legacyMdocReplay: format === 'mdoc',
+      })[0];
       assert.equal(actual.overall, 'INDETERMINATE');
       assert.deepEqual(actual.preservation, decision);
       assert.equal(actual.historicalAuthorization.overall, 'VALID');

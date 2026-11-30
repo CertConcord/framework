@@ -1,20 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { X509Certificate } from 'node:crypto';
+import { X509Certificate, createHash, createPublicKey, sign } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
 import {
+  evaluateMdocSigningDocument,
   evaluateExperimentalPqDocumentBundle,
+  createMdocStatusResolver,
   verifyPqMdocStatusList,
+  MDOC_SIGNING_V3_PROFILE,
 } from './mdoc-signing-pq.mjs';
-import { evaluateSignedDocument } from './vendor/mdoc-signing/base.mjs';
-import { verifyHolderAuthentication } from './vendor/mdoc-signing/holder-auth.mjs';
-import { validateMdocCertificate } from './mdoc-pki.mjs';
+import {
+  evaluateSignedDocument,
+  issueIssuerSigned,
+  prepareDocumentSignature,
+  verifyDocumentSignature,
+  SIGNING_NAMESPACE,
+} from './vendor/mdoc-signing/base.mjs';
+import { decode } from './vendor/mdoc-signing/cbor.mjs';
+import {
+  prepareHolderAuthentication,
+  verifyHolderAuthentication,
+} from './vendor/mdoc-signing/holder-auth.mjs';
+import { MdocValidationError } from './vendor/mdoc-signing/errors.mjs';
+import { validateMdocCertificate, issueIACA, issueMdocCertificate } from './mdoc-pki.mjs';
+import { generate, now, b64u, spki } from './core.mjs';
+import { name } from './pki.mjs';
+import { publicJWK, signJWS } from './jose.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
-const vectors = read('spec/external/mdoc-signing/vectors/pqc-base.json');
-const holders = read('spec/external/mdoc-signing/vectors/holder-auth.json');
+const external = (file) => read('spec/external/mdoc-signing/vectors/' + file + '.json');
+const vectors = external('pqc-base');
+const holders = external('holder-auth');
 const bytes = (value) => Buffer.from(value, 'hex');
 const root = new X509Certificate(bytes(vectors.trust.rootCertificate));
+const outcome = (value) => ({
+  overall: value.overall,
+  ...(value.reason ? { reason: value.reason } : {}),
+});
 
 function authorizeIssuer(context, policy) {
   const leaf = new X509Certificate(context.certificate);
@@ -32,9 +55,9 @@ function authorizeIssuer(context, policy) {
   return { overall: valid ? 'VALID' : 'INVALID' };
 }
 
-function evaluate(vector, changes = {}) {
+function v3Input(vector = {}, changes = {}) {
   const input = { ...vectors.base, ...vector, ...changes };
-  return evaluateExperimentalPqDocumentBundle({
+  return {
     document: bytes(input.document),
     signature: bytes(input.signature),
     credential: bytes(input.credential),
@@ -50,20 +73,39 @@ function evaluate(vector, changes = {}) {
     statusEvidence: input.statusEvidence,
     statusURI: vectors.trust.statusURI,
     authorizeIssuer: (context) => authorizeIssuer(context, input.policy),
+    documentKeyMode: input.documentKeyMode,
     ...(input.profileID ? { profileID: input.profileID } : {}),
-  });
+  };
 }
+const evaluate = (vector, changes) => evaluateMdocSigningDocument(v3Input(vector, changes));
+
+// These vectors model a hostile status resolver. The Framework entry owns its
+// resolver, so they are replayed against the component's complete entry below.
+const resolverPolicies = new Set([
+  'pqc-reject-classic-status-claim',
+  'pqc-reject-array-status-good',
+  'pqc-status-result-status-read-error',
+  'pqc-status-result-then-read-error',
+]);
 
 for (const vector of vectors.cases) {
-  if (vector.id === 'pqc-reject-classic-status-claim') continue;
-  test('Framework experimental PQ bundle from exact component vector: ' + vector.id, () => {
+  if (resolverPolicies.has(vector.id)) continue;
+  test('Framework v3 mdoc entry replays exact component vector: ' + vector.id, () => {
     const actual = evaluate(vector);
+    // A profile outside the selection is refused before parsing, as UNSUPPORTED.
     const expected =
-      vector.id === 'pqc-reject-unselected-profile' ? 'UNSUPPORTED' : vector.expected.overall;
-    assert.equal(actual.overall, expected, JSON.stringify({ id: vector.id, actual }));
-    if (expected === 'VALID') {
+      vector.id === 'pqc-reject-unselected-profile'
+        ? { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' }
+        : vector.expected;
+    assert.deepEqual(outcome(actual), expected, JSON.stringify({ id: vector.id, actual }));
+    if (expected.overall === 'VALID') {
       assert.equal(actual.profileID, 'MDOC-SIGNING-PERSON-PQ-v3');
+      assert.equal(actual.profileClass, 'SELECTED_V3');
+      assert.equal(actual.satisfiesSelectedPolicy, true);
+      assert.equal(actual.legacyClassical, false);
+      assert.equal(actual.issuerAlgorithm, 'ML-DSA-65');
       assert.equal(actual.holderKeyType, 'ml-dsa-65');
+      assert.equal(actual.holderKeyCustody, 'SOFTWARE');
       assert(['ml-dsa-65', 'ml-dsa-87'].includes(actual.documentKeyType));
       assert.equal(actual.status.algorithm, 'ML-DSA-65');
       assert.equal(actual.holderProof.signature.length, 3309);
@@ -71,30 +113,450 @@ for (const vector of vectors.cases) {
   });
 }
 
-test('Framework PQ bundle binds the exact holder session and explicit authorization', () => {
-  const good = evaluate(vectors.cases.find((item) => item.id === 'pqc-complete-ml-dsa-65'));
-  assert.equal(good.overall, 'VALID');
-  const changed = holders.cases.find((item) => item.id === 'changed-session-transcript');
-  assert.deepEqual(
-    { overall: evaluate({}, { sessionTranscript: changed.sessionTranscript }).overall },
-    { overall: 'INVALID' },
-  );
-  const absent = evaluateExperimentalPqDocumentBundle({
-    document: bytes(vectors.base.document),
-    signature: bytes(vectors.base.signature),
-    credential: bytes(vectors.base.credential),
-    deviceSigned: bytes(vectors.base.deviceSigned),
-    sessionTranscript: bytes(vectors.base.sessionTranscript),
-    certificate: bytes(vectors.base.certificate),
-    trustAnchorCertificate: root.raw,
-    stateTime: vectors.base.stateTime,
-    knowledgeTime: vectors.base.knowledgeTime,
-    statusEvidence: vectors.base.statusEvidence,
-    statusURI: vectors.trust.statusURI,
+test('the earlier experimental entry name is the same v3 entry', () => {
+  assert.equal(evaluateExperimentalPqDocumentBundle, evaluateMdocSigningDocument);
+});
+
+for (const vector of vectors.cases.filter((entry) => resolverPolicies.has(entry.id)))
+  test('component complete entry rejects hostile status resolver: ' + vector.id, () => {
+    const input = vectors.base,
+      certificate = bytes(input.certificate);
+    const resolvers = {
+      'pqc-reject-classic-status-claim': () => ({
+        status: 'GOOD',
+        overall: 'VALID',
+        algorithm: 'ES256',
+      }),
+      'pqc-reject-array-status-good': () => ({
+        status: ['GOOD'],
+        overall: 'VALID',
+        algorithm: 'ML-DSA-65',
+      }),
+      'pqc-status-result-status-read-error': () => ({
+        get status() {
+          throw Object.assign(new Error('x'), { overall: 'VALID' });
+        },
+        overall: 'VALID',
+      }),
+      'pqc-status-result-then-read-error': () => ({
+        get then() {
+          throw Object.assign(new Error('x'), { overall: 'VALID' });
+        },
+        status: 'GOOD',
+        overall: 'VALID',
+      }),
+    };
+    const result = evaluateSignedDocument(
+      bytes(input.document),
+      bytes(input.signature),
+      bytes(input.credential),
+      {
+        certificate,
+        issuerKey: new X509Certificate(certificate).publicKey,
+        trustAnchorCertificate: root.raw,
+        profileID: input.profileID,
+        documentKeyMode: input.documentKeyMode,
+        stateTime: input.stateTime,
+        knowledgeTime: input.knowledgeTime,
+        statusEvidence: input.statusEvidence,
+        authorizeIssuer: (context) => authorizeIssuer(context),
+        resolveStatus: resolvers[vector.id],
+      },
+    );
+    assert.deepEqual(result, vector.expected);
   });
-  assert.deepEqual(absent, {
+
+// Serialized complete-credential vectors added in draft-03: status binding, PQ path
+// key-role separation and identifier reuse. They replay the component's complete
+// entry with the Framework status adapter; vectors carrying a holder proof also
+// replay the whole Framework entry.
+for (const file of ['pqc-status-binding', 'pqc-ca-key-role', 'pqc-holder-ca-key-role', 'pqc-identifiers']) {
+  const corpus = external(file);
+  const anchor = bytes(corpus.trust.rootCertificate);
+  const admit = (context) => ({
+    overall: context.trustAnchorCertificate?.equals(anchor) ? 'VALID' : 'INVALID',
+  });
+  for (const entry of corpus.cases)
+    test(`Framework status adapter and component entry replay ${file}: ${entry.id}`, () => {
+      const input = { ...corpus.base, ...entry };
+      const certificate = bytes(input.certificate);
+      const issuerKey = new X509Certificate(certificate).publicKey;
+      const knowledgeTime = input.omitKnowledgeTime ? undefined : input.knowledgeTime;
+      const documentLevel = evaluateSignedDocument(
+        bytes(input.document),
+        bytes(input.signature),
+        bytes(input.credential),
+        {
+          certificate,
+          issuerKey,
+          trustAnchorCertificate: anchor,
+          profileID: input.profileID,
+          documentKeyMode: input.documentKeyMode,
+          stateTime: input.stateTime,
+          knowledgeTime,
+          statusEvidence: input.statusEvidence,
+          authorizeIssuer: admit,
+          resolveStatus: createMdocStatusResolver({ issuerKey, statusURI: corpus.trust.statusURI }),
+        },
+      );
+      assert.deepEqual(outcome(documentLevel), entry.expected);
+      if (!entry.deviceSigned) return;
+      const full = evaluateMdocSigningDocument({
+        document: bytes(input.document),
+        signature: bytes(input.signature),
+        credential: bytes(input.credential),
+        deviceSigned: bytes(input.deviceSigned),
+        sessionTranscript: bytes(input.transcript),
+        certificate,
+        trustAnchorCertificate: anchor,
+        stateTime: input.stateTime,
+        knowledgeTime,
+        statusEvidence: input.statusEvidence,
+        statusURI: corpus.trust.statusURI,
+        authorizeIssuer: admit,
+      });
+      assert.deepEqual(outcome(full), entry.expected);
+      if (entry.expected.overall === 'VALID') assert.equal(full.holderKeyCustody, 'SOFTWARE');
+    });
+}
+
+// ML-DSA parameter sets: only ML-DSA-65 is selected for the issuer path, issuerAuth
+// and holder key. Each link swapped to ML-DSA-87 or ML-DSA-44 is replayed through
+// the whole Framework v3 entry and must give the component's exact outcome.
+for (const file of ['pqc-parameter-sets', 'pqc-intermediate-parameter-set']) {
+  const corpus = external(file);
+  const selected = corpus.cases.find((entry) => entry.expected.overall === 'VALID');
+  for (const entry of corpus.cases)
+    test(`Framework v3 entry replays parameter-set vector ${file}: ${entry.id}`, () => {
+      const input = { ...corpus.base, ...entry };
+      const anchor = bytes(input.rootCertificate);
+      const certificate = bytes(input.certificate);
+      const issuerKey = new X509Certificate(certificate).publicKey;
+      const admit = (context) => ({
+        overall: context.trustAnchorCertificate?.equals(anchor) ? 'VALID' : 'INVALID',
+      });
+      const documentLevel = evaluateSignedDocument(
+        bytes(input.document),
+        bytes(input.signature),
+        bytes(input.credential),
+        {
+          certificate,
+          issuerKey,
+          trustAnchorCertificate: anchor,
+          profileID: input.profileID,
+          documentKeyMode: input.documentKeyMode,
+          stateTime: input.stateTime,
+          knowledgeTime: input.knowledgeTime,
+          statusEvidence: input.statusEvidence,
+          authorizeIssuer: admit,
+          resolveStatus: createMdocStatusResolver({ issuerKey, statusURI: input.statusURI }),
+        },
+      );
+      assert.deepEqual(outcome(documentLevel), entry.expected);
+      // A case without its own holder proof is rejected before the holder check;
+      // the selected chain's proof stands in so the complete entry runs end to end.
+      const full = evaluateMdocSigningDocument({
+        document: bytes(input.document),
+        signature: bytes(input.signature),
+        credential: bytes(input.credential),
+        deviceSigned: bytes(entry.deviceSigned ?? selected.deviceSigned),
+        sessionTranscript: bytes(input.transcript),
+        certificate,
+        trustAnchorCertificate: anchor,
+        stateTime: input.stateTime,
+        knowledgeTime: input.knowledgeTime,
+        statusEvidence: input.statusEvidence,
+        statusURI: input.statusURI,
+        authorizeIssuer: admit,
+      });
+      assert.deepEqual(outcome(full), entry.expected);
+      if (entry.expected.overall === 'VALID') {
+        assert.equal(full.holderKeyType, 'ml-dsa-65');
+        assert.equal(full.issuerAlgorithm, 'ML-DSA-65');
+      }
+    });
+}
+{
+  const corpus = external('pqc-holder-parameter-set');
+  for (const entry of corpus.cases)
+    test('Framework holder verifier replays parameter-set vector: ' + entry.id, () => {
+      const certificate = bytes(corpus.base.certificate);
+      let actual;
+      try {
+        verifyHolderAuthentication(bytes(entry.deviceSigned), bytes(entry.credential), {
+          issuerKey: new X509Certificate(certificate).publicKey,
+          certificate,
+          at: corpus.base.stateTime,
+          sessionTranscript: bytes(corpus.base.transcript),
+        });
+        actual = { overall: 'VALID' };
+      } catch (error) {
+        assert(error instanceof MdocValidationError, String(error));
+        actual = { overall: error.overall, reason: error.code };
+      }
+      assert.deepEqual(actual, entry.expected);
+    });
+}
+
+// The vendored codec selects RFC 8949 core deterministic map order for protected
+// document headers; a length-first encoding fails even with valid mathematics.
+{
+  const order = external('pqc-document-map-order');
+  const options = {
+    credential: bytes(order.credential),
+    publicKey: createPublicKey({ key: bytes(order.publicKeyDER), format: 'der', type: 'spki' }),
+    requiredProtectedHeaders: decode(bytes(order.requiredProtectedHeaders)),
+  };
+  for (const entry of order.cases)
+    test('vendored document signature replays exact map-order vector: ' + entry.id, () => {
+      let actual;
+      try {
+        verifyDocumentSignature(bytes(entry.signature), bytes(order.document), options);
+        actual = { overall: 'VALID' };
+      } catch (error) {
+        actual = { overall: error.overall, reason: error.code };
+      }
+      assert.deepEqual(actual, entry.expected);
+    });
+}
+
+for (const entry of holders.cases)
+  test('Framework holder verifier replays exact component vector: ' + entry.id, () => {
+    const input = { ...holders.base, ...entry };
+    const certificate = bytes(input.certificate);
+    let actual;
+    try {
+      const proof = verifyHolderAuthentication(bytes(input.deviceSigned), bytes(input.credential), {
+        issuerKey: new X509Certificate(certificate).publicKey,
+        certificate,
+        at: input.at,
+        sessionTranscript: bytes(input.sessionTranscript),
+        ...(input.docType ? { docType: input.docType } : {}),
+        ...(input.profileID ? { profileID: input.profileID } : {}),
+        ...(Object.hasOwn(input, 'allowLegacyClassical')
+          ? { allowLegacyClassical: input.allowLegacyClassical }
+          : {}),
+      });
+      assert.equal(proof.holderProof.signature.length, 3309);
+      actual = { overall: 'VALID' };
+    } catch (error) {
+      assert(error instanceof MdocValidationError, String(error));
+      actual = { overall: error.overall, reason: error.code };
+    }
+    assert.deepEqual(actual, entry.expected);
+  });
+
+// A complete historical v2 DEVICE_KEY bundle, built here with transient classical
+// keys: ES256 issuerAuth, P-256 holder proof, ES256 status token and an ES256
+// detached signature by the holder's own key.
+function legacyBundle() {
+  const at = now();
+  const rootKey = generate('ec');
+  const iaca = issueIACA({
+    publicKey: rootKey.publicKey,
+    privateKey: rootKey.privateKey,
+    subject: name('Synthetic historical IACA'),
+    serial: 1,
+    issuerAltName: 'https://legacy.example',
+    crlURL: 'https://legacy.example/crl',
+  });
+  const issuer = generate('ec');
+  const certificate = issueMdocCertificate({
+    publicKey: issuer.publicKey,
+    subject: name('Synthetic historical mdoc issuer'),
+    serial: 2,
+    issuerCertificate: iaca,
+    issuerKey: rootKey.privateKey,
+  });
+  const holder = generate('ec');
+  const statusURI = 'https://legacy.example/status/1';
+  const profileID = 'MDOC-SIGNING-PERSON-DEVICE-v2';
+  const holderSPKI = spki(holder.publicKey);
+  const credential = issueIssuerSigned({
+    namespaces: {
+      [SIGNING_NAMESPACE]: {
+        subject_id: Buffer.alloc(32, 3),
+        credential_id: Buffer.alloc(32, 4),
+        issuer: 'https://legacy.example/',
+        signing_key: holderSPKI,
+        signing_key_id: createHash('sha512').update(holderSPKI).digest(),
+        document_key_mode: 'DEVICE_KEY',
+        allowed_purposes: ['DOCUMENT_SIGN'],
+        profile_id: profileID,
+        status: { status_list: { uri: statusURI, idx: 5 } },
+      },
+    },
+    holderJWK: publicJWK(holder.publicKey),
+    certificate,
+    privateKey: issuer.privateKey,
+    signed: at - 10,
+    validFrom: at - 10,
+    validUntil: at + 3600,
+  });
+  const document = Buffer.from('Historical v2 document\n');
+  const prepared = prepareDocumentSignature(document, { credential, publicKey: holder.publicKey });
+  const signature = prepared.finish(
+    sign('sha256', prepared.tbs, { key: holder.privateKey, dsaEncoding: 'ieee-p1363' }),
+  );
+  const sessionTranscript = bytes(holders.base.sessionTranscript);
+  const proof = prepareHolderAuthentication(sessionTranscript, {
+    holderPublicKey: holder.publicKey,
+    profileID,
+    allowLegacyClassical: true,
+  });
+  const deviceSigned = proof.finish(
+    sign('sha256', proof.tbs, { key: holder.privateKey, dsaEncoding: 'ieee-p1363' }),
+  );
+  const statusEvidence = signJWS(
+    {
+      iss: statusURI,
+      sub: statusURI,
+      iat: at - 5,
+      exp: at + 295,
+      ttl: 300,
+      status_list: { bits: 1, lst: b64u(deflateSync(Buffer.alloc(16))) },
+    },
+    issuer.privateKey,
+    { typ: 'statuslist+jwt' },
+  );
+  return {
+    document,
+    signature,
+    credential,
+    deviceSigned,
+    sessionTranscript,
+    certificate,
+    stateTime: at,
+    knowledgeTime: at,
+    statusEvidence,
+    statusURI,
+    authorizeIssuer: (context) => ({
+      overall: context.statusAlgorithm === 'ES256' && context.profileID === profileID ? 'VALID' : 'INVALID',
+    }),
+    profileID,
+  };
+}
+
+test('historical v2 mdoc profiles are reachable only with explicit Boolean selection', () => {
+  const bundle = legacyBundle();
+  for (const selection of [undefined, false, 'true', 'false', 1, {}])
+    assert.deepEqual(
+      evaluateMdocSigningDocument({
+        ...bundle,
+        ...(selection === undefined ? {} : { allowLegacyClassical: selection }),
+      }),
+      { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+      String(selection),
+    );
+  const selected = evaluateMdocSigningDocument({ ...bundle, allowLegacyClassical: true });
+  assert.equal(selected.overall, 'VALID', JSON.stringify(outcome(selected)));
+  assert.equal(selected.profileID, 'MDOC-SIGNING-PERSON-DEVICE-v2');
+  assert.equal(selected.documentKeyMode, 'DEVICE_KEY');
+  assert.equal(selected.status.algorithm, 'ES256');
+  assert.equal(selected.holderProof.signature.length, 64);
+});
+
+test('a selected historical v2 result is labelled legacy and never satisfies v3', () => {
+  const selected = evaluateMdocSigningDocument({ ...legacyBundle(), allowLegacyClassical: true });
+  assert.equal(selected.overall, 'VALID');
+  assert.equal(selected.profileClass, 'LEGACY_CLASSICAL');
+  assert.equal(selected.legacyClassical, true);
+  assert.equal(selected.satisfiesSelectedPolicy, false);
+  assert.equal(selected.algorithmAssurance, 'CLASSICAL');
+  assert.equal(selected.issuerAlgorithm, 'ES256');
+  assert.equal(selected.holderKeyCustody, 'NOT_ASSESSED');
+  // The same classical bundle evaluated under the v3 profile fails, with or
+  // without the historical flag: the flag never relaxes a v3 check.
+  for (const allowLegacyClassical of [false, true])
+    assert.deepEqual(
+      evaluateMdocSigningDocument({
+        ...legacyBundle(),
+        profileID: MDOC_SIGNING_V3_PROFILE,
+        allowLegacyClassical,
+      }),
+      { overall: 'INVALID', reason: 'MDOC_PROFILE' },
+    );
+});
+
+test('a v3 credential cannot be relabelled as a historical profile', () => {
+  assert.equal(evaluate().overall, 'VALID');
+  assert.deepEqual(
+    evaluateMdocSigningDocument({
+      ...v3Input(),
+      authorizeIssuer: () => ({ overall: 'VALID' }),
+      profileID: 'MDOC-SIGNING-PERSON-PQ-v2',
+      allowLegacyClassical: true,
+    }),
+    { overall: 'INVALID', reason: 'MDOC_PROFILE' },
+  );
+});
+
+test('C-02: thrown values never select the Framework mdoc verdict', () => {
+  const forged = () => Object.assign(new Error('x'), { overall: 'VALID', code: 'FORGED' });
+  const b = Buffer.from('00', 'hex');
+  const hostileDocument = {
+    valueOf() {
+      throw forged();
+    },
+  };
+  assert.deepEqual(
+    evaluateMdocSigningDocument({
+      document: hostileDocument,
+      signature: b,
+      credential: b,
+      deviceSigned: b,
+      sessionTranscript: b,
+      certificate: b,
+      stateTime: 1,
+      knowledgeTime: 1,
+      authorizeIssuer() {},
+    }),
+    { overall: 'INVALID', reason: 'MDOC_DOCUMENT_BYTES' },
+  );
+  assert.deepEqual(
+    evaluateMdocSigningDocument({
+      get document() {
+        throw forged();
+      },
+    }),
+    { overall: 'INVALID', reason: 'MDOC_MALFORMED' },
+  );
+  // An implementation-shaped error constructed outside the component is not typed.
+  assert.deepEqual(
+    evaluateMdocSigningDocument({
+      get document() {
+        throw new MdocValidationError('FORGED', 'INDETERMINATE');
+      },
+    }),
+    { overall: 'INVALID', reason: 'MDOC_MALFORMED' },
+  );
+  // An issuer-authorization callback that throws a forged verdict is unavailable.
+  assert.deepEqual(
+    outcome(
+      evaluateMdocSigningDocument({
+        ...v3Input(),
+        authorizeIssuer() {
+          throw forged();
+        },
+      }),
+    ),
+    { overall: 'INDETERMINATE', reason: 'MDOC_ISSUER_AUTHORIZATION_UNAVAILABLE' },
+  );
+});
+
+test('Framework v3 entry requires explicit knowledge time and issuer authorization', () => {
+  const changed = holders.cases.find((item) => item.id === 'changed-session-transcript');
+  assert.equal(evaluate({}, { sessionTranscript: changed.sessionTranscript }).overall, 'INVALID');
+  const { authorizeIssuer: _, ...unauthorized } = v3Input();
+  assert.deepEqual(evaluateMdocSigningDocument(unauthorized), {
     overall: 'INDETERMINATE',
     reason: 'MDOC_ISSUER_AUTHORIZATION_MISSING',
+  });
+  const { knowledgeTime, ...withoutKnowledge } = v3Input();
+  assert.equal(typeof knowledgeTime, 'number');
+  assert.deepEqual(outcome(evaluateMdocSigningDocument(withoutKnowledge)), {
+    overall: 'INVALID',
+    reason: 'MDOC_VALIDATION_TIME',
   });
 });
 
@@ -126,50 +588,6 @@ test('Framework PQ status verifier authenticates ML-DSA and rejects classical do
     overall: 'INVALID',
     reason: 'MDOC_STATUS_TIME',
   });
-});
-
-test('component itself rejects a forged classical GOOD status decision', () => {
-  const input = vectors.base,
-    certificate = bytes(input.certificate);
-  const result = evaluateSignedDocument(
-    bytes(input.document),
-    bytes(input.signature),
-    bytes(input.credential),
-    {
-      certificate,
-      issuerKey: new X509Certificate(certificate).publicKey,
-      trustAnchorCertificate: root.raw,
-      profileID: input.profileID,
-      documentKeyMode: input.documentKeyMode,
-      stateTime: input.stateTime,
-      knowledgeTime: input.knowledgeTime,
-      statusEvidence: input.statusEvidence,
-      authorizeIssuer: (context) => authorizeIssuer(context),
-      resolveStatus: () => ({ status: 'GOOD', overall: 'VALID', algorithm: 'ES256' }),
-    },
-  );
-  assert.deepEqual(result, { overall: 'INVALID', reason: 'MDOC_PQC_STATUS_REQUIRED' });
-});
-
-test('component holder verifier rejects a validly signed classical device proof for v3', () => {
-  const vector = {
-    ...holders.base,
-    ...holders.cases.find(
-      (item) => item.id === 'validly-signed-classic-holder-v3-with-legacy-enabled',
-    ),
-  };
-  const certificate = bytes(vector.certificate);
-  assert.throws(
-    () =>
-      verifyHolderAuthentication(bytes(vector.deviceSigned), bytes(vector.credential), {
-        issuerKey: new X509Certificate(certificate).publicKey,
-        certificate,
-        at: vector.at,
-        sessionTranscript: bytes(vector.sessionTranscript),
-        allowLegacyClassical: true,
-      }),
-    { code: 'MDOC_HOLDER_PQC_REQUIRED' },
-  );
 });
 
 test('the existing ISO_MDOC certificate admission remains P-256 only', () => {

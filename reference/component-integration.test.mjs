@@ -73,6 +73,8 @@ for (const id of [
             index: context.reference.idx,
             at: context.knowledgeTime,
             evaluateStatusList: verifyStatusList,
+            // These are the component's historical v2 fixtures with ES256 status.
+            allowLegacyClassical: true,
           });
         },
       },
@@ -101,11 +103,76 @@ test('candidate component requires explicit selection for historical v2 credenti
   assert.deepEqual(actual, { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' });
 });
 
-test('mdoc status TTL is authenticated and cannot erase invalid or revoked evidence', () => {
-  const key = generate('ec'),
+test('mdoc status token is ML-DSA-65; ES256 is reachable only by explicit legacy selection', () => {
+  const at = now(),
+    uri = 'https://issuer.example/status/1',
+    token = (privateKey, alg) =>
+      signJWS(
+        {
+          iss: uri,
+          sub: uri,
+          iat: at,
+          exp: at + 300,
+          ttl: 30,
+          status_list: { bits: 1, lst: b64u(deflateSync(Buffer.alloc(8))) },
+        },
+        privateKey,
+        { typ: 'statuslist+jwt' },
+      ),
+    pq = generate('ml-dsa-65'),
+    classical = generate('ec'),
+    options = { uri, index: 0, at, evaluateStatusList: verifyStatusList };
+  assert.deepEqual(verifyMdocStatusList(token(pq.privateKey), { ...options, publicKey: pq.publicKey }), {
+    status: 'GOOD',
+    overall: 'VALID',
+    algorithm: 'ML-DSA-65',
+  });
+  for (const allowLegacyClassical of [undefined, false, 'true', 1])
+    assert.deepEqual(
+      verifyMdocStatusList(token(classical.privateKey), {
+        ...options,
+        publicKey: classical.publicKey,
+        ...(allowLegacyClassical === undefined ? {} : { allowLegacyClassical }),
+      }),
+      { status: 'UNSUPPORTED', overall: 'UNSUPPORTED', reason: 'MDOC_LEGACY_STATUS_UNSUPPORTED' },
+    );
+  assert.deepEqual(
+    verifyMdocStatusList(token(classical.privateKey), {
+      ...options,
+      publicKey: classical.publicKey,
+      allowLegacyClassical: true,
+    }),
+    { status: 'GOOD', overall: 'VALID', algorithm: 'ES256' },
+  );
+  // A classical token never authenticates under the selected ML-DSA-65 issuer key.
+  assert.equal(
+    verifyMdocStatusList(token(classical.privateKey), {
+      ...options,
+      publicKey: pq.publicKey,
+      allowLegacyClassical: true,
+    }).overall,
+    'INVALID',
+  );
+  for (const key of [generate('ml-dsa-87'), generate('ed25519')])
+    assert.deepEqual(
+      verifyMdocStatusList(token(key.privateKey), { ...options, publicKey: key.publicKey }),
+      { status: 'INVALID', overall: 'INVALID', reason: 'MDOC_STATUS_KEY' },
+    );
+});
+
+for (const suite of ['ml-dsa-65', 'ec'])
+test('mdoc status TTL is authenticated and cannot erase invalid or revoked evidence: ' + suite, () => {
+  const key = generate(suite),
     at = now(),
     uri = 'https://issuer.example/status/1',
-    options = { publicKey: key.publicKey, uri, index: 0, at, evaluateStatusList: verifyStatusList },
+    options = {
+      publicKey: key.publicKey,
+      uri,
+      index: 0,
+      at,
+      evaluateStatusList: verifyStatusList,
+      ...(suite === 'ec' ? { allowLegacyClassical: true } : {}),
+    },
     claims = {
       iss: uri,
       sub: uri,
@@ -116,7 +183,11 @@ test('mdoc status TTL is authenticated and cannot erase invalid or revoked evide
     },
     token = (changes = {}, privateKey = key.privateKey) =>
       signJWS({ ...claims, ...changes }, privateKey, { typ: 'statuslist+jwt' });
-  assert.deepEqual(verifyMdocStatusList(token(), options), { status: 'GOOD', overall: 'VALID' });
+  assert.deepEqual(verifyMdocStatusList(token(), options), {
+    status: 'GOOD',
+    overall: 'VALID',
+    algorithm: suite === 'ec' ? 'ES256' : 'ML-DSA-65',
+  });
   assert.deepEqual(verifyMdocStatusList(token(), { ...options, at: at + 30 }), {
     status: 'STALE',
     overall: 'INDETERMINATE',
@@ -129,7 +200,7 @@ test('mdoc status TTL is authenticated and cannot erase invalid or revoked evide
       reason: 'MDOC_STATUS_TTL',
     });
   assert.equal(
-    verifyMdocStatusList(token({}, generate('ec').privateKey), {
+    verifyMdocStatusList(token({}, generate(suite).privateKey), {
       ...options,
       at: at + 400,
     }).status,

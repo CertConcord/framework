@@ -37,8 +37,8 @@
     {
       "id": "certconcord-personal-signer-mdoc-v1",
       "name": "Personal signer mdoc",
-      "version": "1.1.0",
-      "wireProfile": "Standalone or combined namespaces; INDEPENDENT_PQ/DEVICE_KEY, ML-DSA or ES256 COSE, PQ seal, issuance log and semantic ECP; PSCP PASSKEY_KEY with independent attested P-256 document key and mandatory raw-evidence plan",
+      "version": "1.2.0",
+      "wireProfile": "Standalone or combined namespaces; selected MDOC-SIGNING-PERSON-PQ-v3 suite: ML-DSA-65 issuerAuth, status token and software holder key with an INDEPENDENT_PQ ML-DSA document key, PQ seal, issuance log and semantic ECP; historical v2 ES256 issuerAuth, P-256 holder, DEVICE_KEY and PSCP PASSKEY_KEY only under explicit allowLegacyClassical, labelled legacy",
       "modules": [
         "signer-mdoc.mjs",
         "credential-log.mjs",
@@ -60,6 +60,34 @@
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",
       "limits": "COMMON section 2 and adapter-specific bounds in ADAPTERS.md",
       "maturity": "selected",
+      "downgradeForbidden": true
+    },
+    {
+      "id": "certconcord-mdoc-signing-v3",
+      "name": "mdoc-signing document verification",
+      "version": "1.0.0-draft.3",
+      "wireProfile": "mdoc-signing draft-03 MDOC-SIGNING-PERSON-PQ-v3 through the component's complete entry: ML-DSA-65 issuer path and issuerAuth, ML-DSA-65 software holder proof, ML-DSA-65 status JWS and INDEPENDENT_PQ ML-DSA-65/87 detached document signature; historical v2 profiles only under explicit Boolean allowLegacyClassical with a legacy result label",
+      "modules": [
+        "mdoc-signing-pq.mjs",
+        "vendor/mdoc-signing/base.mjs",
+        "vendor/mdoc-signing/holder-auth.mjs"
+      ],
+      "tests": [
+        "mdoc-signing-pq.test.mjs",
+        "component-integration.test.mjs"
+      ],
+      "sources": [
+        "rfc8949",
+        "rfc9052",
+        "rfc9360",
+        "rfc9881",
+        "rfc9964",
+        "tokenStatusList"
+      ],
+      "inputSemantics": "Exact credential, DeviceSigned, session transcript, detached document and COSE bytes; caller-pinned certificate, ML-DSA-65 trust anchor, status URI and synchronous issuer policy",
+      "environment": "Node.js 24.15+; no hardware custody claimed for the holder key",
+      "limits": "mdoc-signing draft-03 section 3: 8 MiB CBOR, depth 32, 100,000 items; 300-second status token",
+      "maturity": "experimental",
       "downgradeForbidden": true
     },
     {

@@ -267,7 +267,16 @@ export class CredentialIssuer {
     mintCredential,
     mdocDocType = DOCTYPE,
     mdocNamespace = NAMESPACE,
+    // The ISO mdoc configuration keeps the P-256 holder proof. The native signer
+    // mdoc v3 issuer selects an ML-DSA-65 holder proof instead.
+    mdocProofAlgorithms = ['ES256'],
   }) {
+    requireThat(
+      Array.isArray(mdocProofAlgorithms) &&
+        mdocProofAlgorithms.length === 1 &&
+        ['ES256', 'ML-DSA-65'].includes(mdocProofAlgorithms[0]),
+      'MDOC_PROOF_ALGORITHM',
+    );
     Object.assign(this, {
       issuer,
       statusURI,
@@ -283,6 +292,7 @@ export class CredentialIssuer {
       mintCredential,
       mdocDocType,
       mdocNamespace,
+      mdocProofAlgorithms: [...mdocProofAlgorithms],
     });
     this.status = new StatusList({ journal, uri: statusURI, privateKey, certificate });
     for (const name of ['par', 'authorize', 'token', 'credential', 'deferred', 'notification']) {
@@ -324,10 +334,11 @@ export class CredentialIssuer {
           scope: MDOC_CONFIG,
           doctype: this.mdocDocType,
           cryptographic_binding_methods_supported: ['cose_key'],
-          credential_signing_alg_values_supported: [-7],
+          credential_signing_alg_values_supported:
+            this.mdocProofAlgorithms[0] === 'ML-DSA-65' ? [-49] : [-7],
           proof_types_supported: {
             jwt: {
-              proof_signing_alg_values_supported: ['ES256'],
+              proof_signing_alg_values_supported: [...this.mdocProofAlgorithms],
               ...(this.requireKeyAttestation ? { key_attestations_required: {} } : {}),
             },
           },
@@ -655,7 +666,10 @@ export class CredentialIssuer {
         });
       if (params.credential_configuration_id === MDOC_CONFIG)
         requireThat(
-          h.jwk.kty === 'EC' && h.jwk.crv === 'P-256' && h.alg === 'ES256',
+          this.mdocProofAlgorithms.includes(h.alg) &&
+            (h.alg === 'ES256'
+              ? h.jwk.kty === 'EC' && h.jwk.crv === 'P-256'
+              : h.jwk.kty === 'AKP' && h.jwk.alg === 'ML-DSA-65'),
           'invalid_proof',
         );
       return { jwk: h.jwk, nonce: p.nonce };

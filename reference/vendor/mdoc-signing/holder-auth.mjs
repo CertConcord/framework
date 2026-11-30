@@ -1,8 +1,9 @@
 import { verify } from 'node:crypto';
-import { Tag, decode, embedded, encode, get } from './cbor.mjs';
+import { Tag, boundedCborView, decode, embedded, encode, get } from './cbor.mjs';
 import { BASE_PROFILE, SIGNING_DOCTYPE, SIGNING_NAMESPACE, isLegacyClassicalProfile,
   verifyIssuerSigned } from './base.mjs';
 import { requireThat } from './errors.mjs';
+import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 
 const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
 const emptyNameSpaces = () => embedded(new Map());
@@ -12,8 +13,8 @@ const signatureLength = algorithm => ({ '-7': 64, '-49': 3309, '-50': 4627 })[al
 const protectedBytes = algorithm => encode(new Map([[1, algorithm]]));
 
 function transcript(bytes) {
-  requireThat(Buffer.isBuffer(bytes), 'MDOC_SESSION_TRANSCRIPT');
-  const retained = Buffer.from(bytes), value = decode(retained);
+  requireThat(isNativeBuffer(bytes), 'MDOC_SESSION_TRANSCRIPT');
+  const retained = nativeUint8Copy(boundedCborView(bytes)), value = decode(retained);
   requireThat(Array.isArray(value) && value.length === 3 && value[2] !== null && same(encode(value), retained), 'MDOC_SESSION_TRANSCRIPT');
   return value;
 }
@@ -34,17 +35,19 @@ export function prepareHolderAuthentication(sessionTranscript, { holderPublicKey
   profileID = BASE_PROFILE, allowLegacyClassical = false } = {}) {
   const algorithm = holderAlgorithm(holderPublicKey);
   requireThat(algorithm, 'MDOC_HOLDER_KEY');
-  requireThat(profileID === BASE_PROFILE || (allowLegacyClassical && isLegacyClassicalProfile(profileID)),
+  requireThat(profileID === BASE_PROFILE || (allowLegacyClassical === true && isLegacyClassicalProfile(profileID)),
     'MDOC_HOLDER_PROFILE_UNSUPPORTED', 'UNSUPPORTED');
   requireThat(profileID === BASE_PROFILE ? algorithm === -49 : algorithm === -7,
     profileID === BASE_PROFILE ? 'MDOC_HOLDER_PQC_REQUIRED' : 'MDOC_LEGACY_AUTHENTICATION_REQUIRED');
   const nameSpaces = emptyNameSpaces(), headers = protectedBytes(algorithm);
   const tbs = signatureInput(sessionTranscript, docType, nameSpaces, headers);
-  return { tbs: Buffer.from(tbs), finish(signature) {
-    requireThat(Buffer.isBuffer(signature) && signature.length === signatureLength(algorithm) &&
+  return { tbs: nativeUint8Copy(tbs), finish(signature) {
+    requireThat(isNativeBuffer(signature), 'MDOC_HOLDER_SIGNATURE');
+    const retainedSignature = nativeUint8Copy(signature);
+    requireThat(retainedSignature.length === signatureLength(algorithm) &&
       verify(algorithm === -7 ? 'sha256' : null, tbs,
-        algorithm === -7 ? { key: holderPublicKey, dsaEncoding: 'ieee-p1363' } : holderPublicKey, signature), 'MDOC_HOLDER_SIGNATURE');
-    return encode({ nameSpaces, deviceAuth: { deviceSignature: [headers, new Map(), null, Buffer.from(signature)] } });
+        algorithm === -7 ? { key: holderPublicKey, dsaEncoding: 'ieee-p1363' } : holderPublicKey, retainedSignature), 'MDOC_HOLDER_SIGNATURE');
+    return encode({ nameSpaces, deviceAuth: { deviceSignature: [headers, new Map(), null, retainedSignature] } });
   } };
 }
 
@@ -54,19 +57,24 @@ export function verifyHolderAuthentication(deviceSigned, credential, {
   issuerKey, certificate, at, sessionTranscript, docType = SIGNING_DOCTYPE,
   profileID = BASE_PROFILE, allowLegacyClassical = false,
 } = {}) {
-  requireThat(Buffer.isBuffer(deviceSigned) && Buffer.isBuffer(credential), 'MDOC_HOLDER_BYTES');
-  const facts = verifyIssuerSigned(Buffer.from(credential), { issuerKey, certificate, at, docType });
+  requireThat(isNativeBuffer(deviceSigned) && isNativeBuffer(credential), 'MDOC_HOLDER_BYTES');
+  requireThat(isNativeBuffer(sessionTranscript), 'MDOC_SESSION_TRANSCRIPT');
+  // Pin all caller-owned proof inputs before issuer-key consistency methods run.
+  const retainedDeviceSigned = nativeUint8Copy(boundedCborView(deviceSigned));
+  const retainedCredential = nativeUint8Copy(boundedCborView(credential));
+  const retainedTranscript = nativeUint8Copy(boundedCborView(sessionTranscript));
+  const facts = verifyIssuerSigned(retainedCredential,
+    { issuerKey, certificate, at, docType });
   requireThat(facts.claims.get(SIGNING_NAMESPACE)?.get('profile_id') === profileID, 'MDOC_HOLDER_PROFILE');
-  requireThat(profileID === BASE_PROFILE || (allowLegacyClassical && isLegacyClassicalProfile(profileID)),
+  requireThat(profileID === BASE_PROFILE || (allowLegacyClassical === true && isLegacyClassicalProfile(profileID)),
     'MDOC_HOLDER_PROFILE_UNSUPPORTED', 'UNSUPPORTED');
-  if (profileID === BASE_PROFILE) requireThat(issuerKey?.asymmetricKeyType === 'ml-dsa-65' &&
+  if (profileID === BASE_PROFILE) requireThat(facts.issuerAlgorithm === -49 &&
     facts.holderPublicKey.asymmetricKeyType === 'ml-dsa-65', 'MDOC_HOLDER_PQC_REQUIRED');
-  else requireThat(issuerKey?.asymmetricKeyType === 'ec' &&
-    issuerKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
+  else requireThat(facts.issuerAlgorithm === -7 &&
     facts.holderPublicKey.asymmetricKeyType === 'ec' &&
     facts.holderPublicKey.asymmetricKeyDetails.namedCurve === 'prime256v1',
     'MDOC_LEGACY_AUTHENTICATION_REQUIRED');
-  const value = decode(Buffer.from(deviceSigned));
+  const value = decode(retainedDeviceSigned);
   requireThat(value instanceof Map && value.size === 2 && value.has('nameSpaces') && value.has('deviceAuth'), 'MDOC_DEVICE_SIGNED');
   const nameSpaces = get(value, 'nameSpaces'), auth = get(value, 'deviceAuth');
   requireThat(nameSpaces instanceof Tag && nameSpaces.tag === 24 && Buffer.isBuffer(nameSpaces.value), 'MDOC_DEVICE_NAMESPACES');
@@ -82,10 +90,10 @@ export function verifyHolderAuthentication(deviceSigned, credential, {
   const headers = decode(cose[0]);
   const algorithm = holderAlgorithm(facts.holderPublicKey);
   requireThat(headers instanceof Map && headers.get(1) === algorithm, 'MDOC_HOLDER_ALGORITHM');
-  const tbs = signatureInput(sessionTranscript, docType, nameSpaces, cose[0]);
+  const tbs = signatureInput(retainedTranscript, docType, nameSpaces, cose[0]);
   requireThat(cose[3].length === signatureLength(algorithm) &&
     verify(algorithm === -7 ? 'sha256' : null, tbs,
       algorithm === -7 ? { key: facts.holderPublicKey, dsaEncoding: 'ieee-p1363' } : facts.holderPublicKey, cose[3]), 'MDOC_HOLDER_SIGNATURE');
   requireThat(same(cose[0], protectedBytes(algorithm)), 'MDOC_HOLDER_HEADERS');
-  return { issuerFacts: facts, holderProof: { tbs, signature: Buffer.from(cose[3]) } };
+  return { issuerFacts: facts, holderProof: { tbs, signature: nativeUint8Copy(cose[3]) } };
 }

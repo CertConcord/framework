@@ -4,6 +4,7 @@ import { requestBytes, endpoint } from './transport.mjs';
 import { parseJSON } from './json.mjs';
 import {
   publicJWK,
+  joseAlgorithm,
   signJWS,
   verifyJWT,
   verifyJWS,
@@ -164,8 +165,9 @@ export class OpenIDWallet {
     throw Error('DPOP_NONCE_RETRY');
   }
   async proof(nonce) {
+    // ES256 for a P-256 holder; ML-DSA-65 for the native signer mdoc v3 holder key.
     const header = {
-        alg: 'ES256',
+        alg: joseAlgorithm(this.holderPublicKey),
         typ: 'openid4vci-proof+jwt',
         jwk: publicJWK(this.holderPublicKey),
       },

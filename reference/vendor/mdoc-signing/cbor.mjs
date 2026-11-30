@@ -1,9 +1,14 @@
 import { createPublicKey } from 'node:crypto';
+import { types } from 'node:util';
 import { requireThat } from './errors.mjs';
-const b64u = bytes => Buffer.from(bytes).toString('base64url');
-const unb64u = value => {
-  requireThat(typeof value === 'string' && /^[A-Za-z0-9_-]*$/.test(value), 'COSE_BASE64URL');
+import { intrinsicUint8View, nativeUint8Copy } from './native-bytes.mjs';
+const b64u = bytes => nativeUint8Copy(bytes).toString('base64url');
+const unb64u = (value, expectedBytes, lengthCode) => {
+  requireThat(typeof value === 'string', 'COSE_BASE64URL');
+  requireThat(value.length === Math.ceil(expectedBytes * 4 / 3), lengthCode);
+  requireThat(/^[A-Za-z0-9_-]*$/.test(value), 'COSE_BASE64URL');
   const bytes = Buffer.from(value, 'base64url');
+  requireThat(bytes.length === expectedBytes, lengthCode);
   requireThat(b64u(bytes) === value, 'COSE_BASE64URL');
   return bytes;
 };
@@ -17,6 +22,13 @@ export class Tag {
   }
 }
 export const embedded = (value) => new Tag(24, encode(value));
+export const DEFAULT_CBOR_MAX_BYTES = 8 * 1024 * 1024;
+export function boundedCborView(input, maxBytes = DEFAULT_CBOR_MAX_BYTES) {
+  requireThat(types.isUint8Array(input), 'CBOR_TYPE');
+  const view = intrinsicUint8View(input);
+  requireThat(view.byteLength <= maxBytes, 'CBOR_SIZE');
+  return view;
+}
 function head(m, v) {
   let n = BigInt(v);
   requireThat(n >= 0n && n <= 0xffffffffffffffffn, 'CBOR_RANGE');
@@ -39,7 +51,10 @@ export function encode(v, depth = 0) {
   if (typeof v === 'number' || typeof v === 'bigint')
     return BigInt(v) >= 0n ? head(0, v) : head(1, -1n - BigInt(v));
   if (v instanceof Tag) return Buffer.concat([head(6, v.tag), e(v.value)]);
-  if (Buffer.isBuffer(v) || v instanceof Uint8Array) return Buffer.concat([head(2, v.length), v]);
+  if (types.isUint8Array(v)) {
+    const bytes = nativeUint8Copy(v);
+    return Buffer.concat([head(2, bytes.length), bytes]);
+  }
   if (typeof v === 'string') {
     const b = Buffer.from(v);
     requireThat(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b) === v, 'CBOR_TEXT');
@@ -51,16 +66,21 @@ export function encode(v, depth = 0) {
     'CBOR_TYPE',
   );
   const entries = [...(v instanceof Map ? v.entries() : Object.entries(v))]
-    .map(([k, x]) => [e(k), e(x)])
+    .map(([k, x]) => {
+      requireThat(typeof k === 'string' || Number.isSafeInteger(k) || typeof k === 'bigint', 'CBOR_MAP_KEY');
+      return [e(k), x];
+    })
+    // RFC 8949 section 4.2.1 core deterministic order, not legacy length-first order.
     .sort((a, b) => Buffer.compare(a[0], b[0]));
-  return Buffer.concat([head(5, entries.length), ...entries.flat()]);
+  for (let i = 1; i < entries.length; i++)
+    requireThat(!entries[i - 1][0].equals(entries[i][0]), 'CBOR_DUPLICATE');
+  return Buffer.concat([head(5, entries.length), ...entries.flatMap(([k, x]) => [k, e(x)])]);
 }
 export function decode(
   input,
-  { maxBytes = 8 * 1024 * 1024, maxItems = 100000, allowTrailing = false } = {},
+  { maxBytes = DEFAULT_CBOR_MAX_BYTES, maxItems = 100000, allowTrailing = false } = {},
 ) {
-  const b = Buffer.from(input);
-  requireThat(b.length <= maxBytes, 'CBOR_SIZE');
+  const b = nativeUint8Copy(boundedCborView(input, maxBytes));
   let p = 0,
     items = 0;
   function read(depth) {
@@ -96,7 +116,7 @@ export function decode(
     if (m === 2 || m === 3) {
       requireThat(p + l <= b.length, 'CBOR_TRUNCATED');
       const v = b.subarray(p, (p += l));
-      return m === 2 ? Buffer.from(v) : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(v);
+      return m === 2 ? nativeUint8Copy(v) : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(v);
     }
     if (m === 4) {
       requireThat(l <= maxItems - items && l <= b.length - p, 'CBOR_ITEM_BUDGET');
@@ -136,20 +156,24 @@ export function unembed(value) {
 }
 export function coseKey(jwk) {
   if (jwk?.kty === 'AKP') {
-    const algorithm = { 'ML-DSA-65': -49, 'ML-DSA-87': -50 }[jwk.alg];
-    const pub = unb64u(jwk.pub);
-    requireThat(algorithm && pub.length === (algorithm === -49 ? 1952 : 2592) && !jwk.priv &&
+    const name = jwk.alg;
+    const algorithm = name === 'ML-DSA-65' ? -49 : name === 'ML-DSA-87' ? -50 : undefined;
+    requireThat(algorithm, 'COSE_KEY');
+    const pub = unb64u(jwk.pub, algorithm === -49 ? 1952 : 2592, 'COSE_KEY');
+    requireThat(!jwk.priv &&
       Object.keys(jwk).every(key => ['kty', 'alg', 'pub'].includes(key)), 'COSE_KEY');
     let publicKey;
-    try { publicKey = createPublicKey({ key: jwk, format: 'jwk' }); }
+    try { publicKey = createPublicKey({ key: { kty: 'AKP', alg: name, pub: b64u(pub) }, format: 'jwk' }); }
     catch { requireThat(false, 'COSE_KEY'); }
-    requireThat(publicKey.asymmetricKeyType === jwk.alg.toLowerCase(), 'COSE_KEY');
+    requireThat(publicKey.asymmetricKeyType === name.toLowerCase(), 'COSE_KEY');
     return new Map([[1, 7], [3, algorithm], [-1, pub]]);
   }
   requireThat(jwk?.kty === 'EC' && jwk.crv === 'P-256' && !jwk.d, 'COSE_KEY');
-  const x = unb64u(jwk.x),
-    y = unb64u(jwk.y);
-  requireThat(x.length === 32 && y.length === 32, 'COSE_POINT');
+  const x = unb64u(jwk.x, 32, 'COSE_POINT'),
+    y = unb64u(jwk.y, 32, 'COSE_POINT');
+  // Validate the captured coordinates, not a second read of the caller's JWK.
+  try { createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: b64u(x), y: b64u(y) }, format: 'jwk' }); }
+  catch { requireThat(false, 'COSE_POINT'); }
   return new Map([
     [1, 2],
     [-1, 1],
@@ -161,14 +185,16 @@ export function coseJWK(key) {
   if (get(key, 1) === 7) {
     const algorithm = get(key, 3);
     const name = { '-49': 'ML-DSA-65', '-50': 'ML-DSA-87' }[algorithm];
-    requireThat(name && key.size === 3 && Buffer.isBuffer(get(key, -1)) && !key.has(-2), 'COSE_KEY');
-    const jwk = { kty: 'AKP', alg: name, pub: b64u(get(key, -1)) };
+    const pub = get(key, -1);
+    requireThat(name && key.size === 3 && types.isUint8Array(pub) && !key.has(-2), 'COSE_KEY');
+    const jwk = { kty: 'AKP', alg: name, pub: nativeUint8Copy(pub).toString('base64url') };
     coseKey(jwk);
     return jwk;
   }
   requireThat(get(key, 1) === 2 && get(key, -1) === 1 && !key.has(-4), 'COSE_KEY');
-  const jwk = { kty: 'EC', crv: 'P-256', x: b64u(get(key, -2)), y: b64u(get(key, -3)) };
+  const x = get(key, -2), y = get(key, -3);
+  requireThat(types.isUint8Array(x) && types.isUint8Array(y), 'COSE_KEY');
+  const jwk = { kty: 'EC', crv: 'P-256', x: b64u(x), y: b64u(y) };
   coseKey(jwk);
-  createPublicKey({ key: jwk, format: 'jwk' });
   return jwk;
 }
