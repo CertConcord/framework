@@ -85,11 +85,12 @@ test('pre-contract RAR2 corpus keeps its original profile and bytes', () => {
     hash(corpus.read(legacy.bytes)),
     '57bf0e9588956107dd5f876e4f8b9a78b0faaee0400cdaca1b79170986973661',
   );
-  // Its ES256 issuerAuth is a historical v2 profile: the current entry refuses it, and
-  // the named legacy replay keeps the original status-reference outcome.
+  // Its ES256 issuerAuth is a historical v2 profile, but its status reference is
+  // established as invalid: the current entry reports that INVALID before the profile,
+  // and the named legacy replay keeps the same original outcome.
   const current = runDocumentVectors().find((row) => row.id === legacy.id).actual;
-  assert.equal(current.overall, 'UNSUPPORTED');
-  assert.equal(current.reason, 'MDOC_PROFILE_UNSUPPORTED');
+  assert.equal(current.overall, 'INVALID');
+  assert.equal(current.reason, 'MDOC_STATUS_REFERENCE');
   const result = runDocumentVectors({ legacyMdocReplay: true }).find(
     (row) => row.id === legacy.id,
   ).actual;

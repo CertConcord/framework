@@ -476,7 +476,19 @@ export class PersonalMdocCA extends CredentialIssuer {
   }
 }
 
-function inspectPersonalMdoc(
+function inspectPersonalMdoc(credential, trust, evaluation) {
+  // The historical selection is read from the relying party's own trust fields only;
+  // an inherited value cannot select a classical profile.
+  const ownTrust = (name) => (Object.hasOwn(trust, name) ? trust[name] : undefined);
+  return inspectSelectedPersonalMdoc(
+    credential,
+    trust,
+    ownTrust('allowLegacyClassical') === true,
+    ownTrust('legacyProfileID'),
+    evaluation,
+  );
+}
+function inspectSelectedPersonalMdoc(
   credential,
   {
     issuerCertificate,
@@ -495,9 +507,9 @@ function inspectPersonalMdoc(
     knowledgeTime,
     at = knowledgeTime,
     statusExistenceUpperBound = knowledgeTime,
-    allowLegacyClassical = false,
-    legacyProfileID,
   },
+  legacySelected,
+  legacyProfileID,
   evaluation,
 ) {
   requireThat(
@@ -506,9 +518,12 @@ function inspectPersonalMdoc(
     'PERSONAL_MDOC_KNOWLEDGE_TIME',
   );
   evaluationPhase(evaluation, 'issuerTrust');
-  // A classical issuer is refused before any of its evidence is evaluated unless
-  // the relying party explicitly selected the historical v2 profiles.
-  const legacy = requireMdocSuiteSelection(issuerPublicKey, allowLegacyClassical);
+  // A classical issuer marks a historical v2 credential. Without the explicit selection
+  // it is still evaluated in full, so an established INVALID (signature, digest,
+  // binding, status reference, authority role or revocation) is reported first; the
+  // unselected profile is reported as UNSUPPORTED only after every other check.
+  const legacy = !pqKey(issuerPublicKey),
+    unselected = legacy && !legacySelected;
   certificateProfile = personalMdocCertificateProfile(issuerPublicKey, certificateProfile);
   requireThat(
     parseCertificate(sealCertificate).publicKey.asymmetricKeyType === 'ml-dsa-87',
@@ -584,7 +599,7 @@ function inspectPersonalMdoc(
     allowLegacyClassical: legacy,
   });
   // The historical selection names the exact v2 profile; the flag alone selects none.
-  if (legacy) requireThat(legacyProfileID === suite.mdocProfile, 'MDOC_PROFILE');
+  if (legacySelected && legacy) requireThat(legacyProfileID === suite.mdocProfile, 'MDOC_PROFILE');
   if (!legacy) {
     // v3 key roles: the document and holder keys differ from every key in the
     // selected issuer path, as the component requires for its own path check.
@@ -690,11 +705,21 @@ function inspectPersonalMdoc(
     authorityQueries.push(...statusAuthorityQueries(issuerCertificate, scope, publishedAt,
       knowledgeTime, statusExistenceUpperBound));
   }
+  const authorityFailures =
+    assessment.overall === 'UNSUPPORTED' ? [new AuthorityError(assessment)] : [];
+  if (unselected) {
+    // Ranked by requireAuthorities after every INVALID and before INDETERMINATE.
+    evaluated(evaluation, 'issuerTrust', 'UNSUPPORTED', 'MDOC_PROFILE_UNSUPPORTED');
+    authorityFailures.push(
+      new AuthorityError({ overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' }),
+    );
+  }
   return {
     ...v,
     authorityQueries,
     authorityQuorums,
-    authorityFailures: assessment.overall === 'UNSUPPORTED' ? [new AuthorityError(assessment)] : [],
+    authorityFailures,
+    legacyUnselected: unselected,
     credentialIssuedAt,
     statusAssessment: assessment,
     claims,
@@ -958,13 +983,19 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
   // ML-DSA document key does not. A named legacy replay may state its own replay
   // policy, exactly { requirePostQuantumDocument: false }, to keep the mathematical
   // coverage of retained v2 originals. It never applies to a v3 credential.
-  let requirePostQuantum = policy.requirePostQuantumDocument;
-  if (v.legacyClassical && trust.legacyReplayPolicy !== undefined) {
-    const replay = trust.legacyReplayPolicy;
+  //
+  // Under a legacy replay the overall reason (VALID ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED)
+  // refers to that replay policy; satisfiesSelectedPolicy remains the answer for the
+  // selected suite and is false for every v2 credential. An unselected v2 credential is
+  // reported as UNSUPPORTED at the end, which already covers this requirement.
+  let requirePostQuantum = policy.requirePostQuantumDocument && !v.legacyUnselected;
+  const replay = Object.hasOwn(trust, 'legacyReplayPolicy') ? trust.legacyReplayPolicy : undefined;
+  if (v.legacyClassical && !v.legacyUnselected && replay !== undefined) {
     requireThat(
       replay !== null &&
         typeof replay === 'object' &&
         Object.keys(replay).length === 1 &&
+        Object.hasOwn(replay, 'requirePostQuantumDocument') &&
         replay.requirePostQuantumDocument === false,
       'MDOC_LEGACY_REPLAY_POLICY',
     );

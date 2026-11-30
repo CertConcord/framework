@@ -71,9 +71,11 @@ assert.deepEqual(Object.keys(sdk).sort(), [
   assert.equal(v3.overall, 'VALID');
   assert.equal(v3.profileID, 'MDOC-SIGNING-PERSON-PQ-v3');
   assert.equal(v3.holderKeyCustody, 'SOFTWARE');
+  // Selecting a historical profile the v3 credential does not declare is an established
+  // profile mismatch, reported before any unselected-profile refusal.
   assert.deepEqual(
     sdk.evaluateMdocSigningDocument({ ...input, profileID: 'MDOC-SIGNING-PERSON-DEVICE-v2' }),
-    { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+    { overall: 'INVALID', reason: 'MDOC_PROFILE' },
   );
 }
 assert.throws(() => require.resolve('@certconcord/verifier/core.mjs'), /not defined|not exported/);

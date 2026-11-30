@@ -8,10 +8,159 @@ import {
   MDOC_SUITE_V3,
 } from './signer-mdoc.mjs';
 import { createVerifier } from './sdk/index.mjs';
+import { sign as nativeSign } from 'node:crypto';
+import * as c from './core.mjs';
 import { dcbor } from './core.mjs';
-import { decode, get } from './cose.mjs';
+import { decode, encode, embedded, get, unembed } from './cose.mjs';
+import { issueMdoc, verifyIssuerSigned } from './mdoc.mjs';
+import { publicJWK } from './jose.mjs';
+import { signCMS } from './pki.mjs';
+import { readControl } from './state.mjs';
+import { SIGNER_NAMESPACE } from './signer-mdoc.mjs';
 import { decodeJWS as decodeJOSE } from './jose.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+
+const outcomeOf = (action) => {
+  try {
+    action();
+    return { overall: 'VALID' };
+  } catch (error) {
+    return verificationOutcome(error);
+  }
+};
+// Reissue a complete native credential under the fixture's real issuer, seal and log
+// keys, so only the selected change differs. `resign` may alter the MSO before signing.
+function reissue(r, { holderJWK, resign } = {}) {
+  const trust = {
+    ...r.credentialTrust,
+    seal: r.seal,
+    statusToken: r.issuer.status.token(),
+    knowledgeTime: c.now(),
+  };
+  const original = readControl(r.seal, 'MdocCredentialSeal', trust.sealCertificate);
+  const claims = verifyIssuerSigned(r.credential, {
+    issuerKey: trust.issuerPublicKey,
+    certificate: trust.issuerCertificate,
+    docType: trust.docType,
+    allowPartial: false,
+  }).claims.get(SIGNER_NAMESPACE);
+  let credential = issueMdoc({
+    claims: Object.fromEntries(claims),
+    holderJWK: holderJWK ?? publicJWK(c.publicFromDER(r.binding.holderSPKI)),
+    certificate: r.issuer.certificate,
+    privateKey: r.issuer.privateKey,
+    docType: r.issuer.mdocDocType,
+    namespace: SIGNER_NAMESPACE,
+    certificateProfile: r.issuer.certificateProfile,
+    validUntil: original.expiresAt,
+  });
+  if (resign) {
+    const issuerSigned = decode(credential), auth = issuerSigned.get('issuerAuth');
+    const mso = unembed(decode(auth[2]));
+    resign(mso);
+    auth[2] = encode(embedded(mso));
+    const tbs = encode(['Signature1', auth[0], Buffer.alloc(0), auth[2]]);
+    auth[3] = r.issuer.privateKey.asymmetricKeyType === 'ec'
+      ? nativeSign('sha256', tbs, { key: r.issuer.privateKey, dsaEncoding: 'ieee-p1363' })
+      : nativeSign(null, tbs, r.issuer.privateKey);
+    credential = encode(issuerSigned);
+  }
+  const issuerAuth = encode(get(decode(credential), 'issuerAuth'));
+  const credentialID = c.H('MdocIssuerAuth', issuerAuth);
+  const logProof = r.issuer.credentialLog.append({
+    schemaVersion: 1,
+    trustDomainID: claims.get('trust_domain_id'),
+    credentialID,
+    raAuthorizationHash: claims.get('ra_authorization_hash'),
+    documentKeyID: claims.get('signing_key_id'),
+    policyHash: claims.get('policy_hash'),
+  });
+  const seal = signCMS(
+    {
+      certificate: r.issuer.sealCertificate,
+      content: c.D('MdocCredentialSeal', {
+        ...original,
+        credentialID,
+        issuerAuthHash: c.sha512(issuerAuth),
+        logProof,
+      }),
+    },
+    r.issuer.sealKey,
+  );
+  return { credential, trust: { ...trust, seal } };
+}
+
+test('signer mdoc: an established INVALID outranks the unselected v2 profile', async () => {
+  await runFoundationDemo({
+    nativeMdocSuite: 'legacy-v2',
+    activationMode: 'HUMAN_WEBAUTHN',
+    onComplete: (r) => {
+      const { allowLegacyClassical, legacyProfileID, ...unselected } = r.credentialTrust;
+      assert.equal(allowLegacyClassical, true);
+      const current = { ...unselected, seal: r.seal, statusToken: r.issuer.status.token(),
+        knowledgeTime: c.now() };
+      // Clean v2 credential without the selection: the profile is the only failure.
+      assert.deepEqual(outcomeOf(() => verifyPersonalMdoc(r.credential, current)), {
+        overall: 'UNSUPPORTED',
+        reason: 'MDOC_PROFILE_UNSUPPORTED',
+      });
+      // (a) A tampered valueDigest re-signed by the issuer is INVALID first.
+      const tampered = reissue(r, {
+        resign: (mso) => mso.get('valueDigests').get(SIGNER_NAMESPACE).set(0, Buffer.alloc(32, 9)),
+      });
+      const { allowLegacyClassical: _a, legacyProfileID: _b, ...tamperedTrust } = tampered.trust;
+      assert.deepEqual(outcomeOf(() => verifyPersonalMdoc(tampered.credential, tamperedTrust)), {
+        overall: 'INVALID',
+        reason: 'MDOC_DIGEST',
+      });
+      // (b) A wrong-role or revoked issuer authority is INVALID first.
+      for (const reason of ['AUTHORITY_ROLE', 'AUTHORITY_REVOKED'])
+        assert.deepEqual(
+          outcomeOf(() =>
+            verifyPersonalMdoc(r.credential, {
+              ...current,
+              authorityResolver: (query) =>
+                query.role === 'ISSUER'
+                  ? { overall: 'INVALID', reason }
+                  : current.authorityResolver(query),
+            }),
+          ),
+          { overall: 'INVALID', reason },
+          reason,
+        );
+      // Inherited selection fields select nothing.
+      const inherited = Object.assign(
+        Object.create({ allowLegacyClassical: true, legacyProfileID }),
+        current,
+      );
+      assert.deepEqual(outcomeOf(() => verifyPersonalMdoc(r.credential, inherited)), {
+        overall: 'UNSUPPORTED',
+        reason: 'MDOC_PROFILE_UNSUPPORTED',
+      });
+      assert.equal(
+        verifyPersonalMdoc(r.credential, { ...current, allowLegacyClassical, legacyProfileID })
+          .mdocProfile,
+        legacyProfileID,
+      );
+    },
+  });
+});
+
+test('signer mdoc: a v3 issuer with a classical holder key is INVALID', async () => {
+  await runFoundationDemo({
+    activationMode: 'HUMAN_WEBAUTHN',
+    onComplete: (r) => {
+      const classical = reissue(r, { holderJWK: publicJWK(c.generate('ec').publicKey) });
+      for (const allowLegacyClassical of [false, true])
+        assert.deepEqual(
+          outcomeOf(() =>
+            verifyPersonalMdoc(classical.credential, { ...classical.trust, allowLegacyClassical }),
+          ),
+          { overall: 'INVALID', reason: 'MDOC_PQC_AUTHENTICATION_REQUIRED' },
+        );
+    },
+  });
+});
 
 const issuerAlgorithm = (credential) => decode(get(decode(credential), 'issuerAuth')[0]).get(1);
 const statusHeader = (bundle) =>

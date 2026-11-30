@@ -885,8 +885,8 @@
     },
     {
       "path": "reference/document-vectors.test.mjs",
-      "bytes": 40279,
-      "sha256": "65c93db36af46428aad123932bbd9668ddf8f597f56e74f611800cb7d4dc3cd8"
+      "bytes": 40346,
+      "sha256": "a901891ca7db5e1ac77b22af35d444b15d31da08a1ba06be5f23477397f42e29"
     },
     {
       "path": "reference/draft-domain.test.mjs",
@@ -1245,8 +1245,8 @@
     },
     {
       "path": "reference/mdoc-certified-contract.test.mjs",
-      "bytes": 15835,
-      "sha256": "bcd9bb1bb339931b455a75e5d371455b67a0a014059d3115ed71c51b88575590"
+      "bytes": 17558,
+      "sha256": "34ee30e0917fb253b573713ce385402eb62bcd61c2e0f632864ffab433dacad3"
     },
     {
       "path": "reference/mdoc-document-boundary.test.mjs",
@@ -1255,8 +1255,8 @@
     },
     {
       "path": "reference/mdoc-native-v3.test.mjs",
-      "bytes": 7002,
-      "sha256": "1700e6bd3aeb7ea1c23189fc7f1e697b8ea6f515d4ca2c0e1c1186fa6f363382"
+      "bytes": 12752,
+      "sha256": "e92e5251c94613a1a51155f90dfa4a9a2a49407299ec5c1eb9f8e4a1e2fecfe8"
     },
     {
       "path": "reference/mdoc-pki.mjs",
@@ -1265,13 +1265,13 @@
     },
     {
       "path": "reference/mdoc-signing-pq.mjs",
-      "bytes": 9233,
-      "sha256": "cac086cb53d7c8742c9afade12fffeb0703b1ab1d744f87772c3a19c8add35c6"
+      "bytes": 10617,
+      "sha256": "fa7b6969dd16c370055af9f205188124c0811568934b5e0b322eea469621ab41"
     },
     {
       "path": "reference/mdoc-signing-pq.test.mjs",
-      "bytes": 23092,
-      "sha256": "8a6835cefbd0c5a44ca94cf5016be4034e04a70d4dedf0899a423bd161a1de96"
+      "bytes": 26395,
+      "sha256": "a34fc17bc5f1c9961ccd318b181aa53424bb71502d5a5f24718fd6c58b322e00"
     },
     {
       "path": "reference/mdoc.mjs",
@@ -2080,8 +2080,8 @@
     },
     {
       "path": "reference/sdk/consumer-test.mjs",
-      "bytes": 14121,
-      "sha256": "1c4e021a57f6cc33abd0e414ec532f08a8d438be70ca93897265858e3a61197b"
+      "bytes": 14265,
+      "sha256": "b7f24ead7e5032725fdcca8e1b4bf18b9ea734614208820c7295278934e4fab7"
     },
     {
       "path": "reference/sdk/index.d.ts",
@@ -2135,8 +2135,8 @@
     },
     {
       "path": "reference/signer-mdoc.mjs",
-      "bytes": 41398,
-      "sha256": "39da4813387a5c12e0231e70476918e713ec29c9eeb3cfe7c620d82d4bc424c1"
+      "bytes": 42938,
+      "sha256": "df88de6db43cb8b4fc33cb90b30fd6f3a2354fd9e6d8c3a085ac13fe3f189eb3"
     },
     {
       "path": "reference/smime-adapter-common.mjs",
@@ -13755,8 +13755,8 @@
     },
     {
       "path": "reference/verify-vectors.mjs",
-      "bytes": 28003,
-      "sha256": "eb6d57e966f031e34e3f299b6b651a8a795d9de04ff6f19089aa2fcf8222cb7c"
+      "bytes": 28341,
+      "sha256": "4ec8e88b8015b8102aa6a48eb49cee344075d913861501dfd6e99f8ab2b3e53a"
     },
     {
       "path": "reference/wallet-metadata-envelope.test.mjs",

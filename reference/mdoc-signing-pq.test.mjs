@@ -17,7 +17,7 @@ import {
   verifyDocumentSignature,
   SIGNING_NAMESPACE,
 } from './vendor/mdoc-signing/base.mjs';
-import { decode } from './vendor/mdoc-signing/cbor.mjs';
+import { decode, encode, embedded, unembed } from './vendor/mdoc-signing/cbor.mjs';
 import {
   prepareHolderAuthentication,
   verifyHolderAuthentication,
@@ -92,11 +92,8 @@ for (const vector of vectors.cases) {
   if (resolverPolicies.has(vector.id)) continue;
   test('Framework v3 mdoc entry replays exact component vector: ' + vector.id, () => {
     const actual = evaluate(vector);
-    // A profile outside the selection is refused before parsing, as UNSUPPORTED.
-    const expected =
-      vector.id === 'pqc-reject-unselected-profile'
-        ? { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' }
-        : vector.expected;
+    // Every outcome, including an unselected profile, is the component's own result.
+    const expected = vector.expected;
     assert.deepEqual(outcome(actual), expected, JSON.stringify({ id: vector.id, actual }));
     if (expected.overall === 'VALID') {
       assert.equal(actual.profileID, 'MDOC-SIGNING-PERSON-PQ-v3');
@@ -349,7 +346,7 @@ for (const entry of holders.cases)
 // A complete historical v2 DEVICE_KEY bundle, built here with transient classical
 // keys: ES256 issuerAuth, P-256 holder proof, ES256 status token and an ES256
 // detached signature by the holder's own key.
-function legacyBundle() {
+function legacyBundle({ profileID = 'MDOC-SIGNING-PERSON-DEVICE-v2', tamperDigest = false } = {}) {
   const at = now();
   const rootKey = generate('ec');
   const iaca = issueIACA({
@@ -370,9 +367,8 @@ function legacyBundle() {
   });
   const holder = generate('ec');
   const statusURI = 'https://legacy.example/status/1';
-  const profileID = 'MDOC-SIGNING-PERSON-DEVICE-v2';
   const holderSPKI = spki(holder.publicKey);
-  const credential = issueIssuerSigned({
+  let credential = issueIssuerSigned({
     namespaces: {
       [SIGNING_NAMESPACE]: {
         subject_id: Buffer.alloc(32, 3),
@@ -393,6 +389,19 @@ function legacyBundle() {
     validFrom: at - 10,
     validUntil: at + 3600,
   });
+  if (tamperDigest) {
+    // The issuer re-signs an MSO whose committed digest no longer matches its item.
+    const issuerSigned = decode(credential);
+    const auth = issuerSigned.get('issuerAuth');
+    const mso = unembed(decode(auth[2]));
+    mso.get('valueDigests').get(SIGNING_NAMESPACE).set(0, Buffer.alloc(32, 9));
+    auth[2] = encode(embedded(mso));
+    auth[3] = sign('sha256', encode(['Signature1', auth[0], Buffer.alloc(0), auth[2]]), {
+      key: issuer.privateKey,
+      dsaEncoding: 'ieee-p1363',
+    });
+    credential = encode(issuerSigned);
+  }
   const document = Buffer.from('Historical v2 document\n');
   const prepared = prepareDocumentSignature(document, { credential, publicKey: holder.publicKey });
   const signature = prepared.finish(
@@ -401,7 +410,7 @@ function legacyBundle() {
   const sessionTranscript = bytes(holders.base.sessionTranscript);
   const proof = prepareHolderAuthentication(sessionTranscript, {
     holderPublicKey: holder.publicKey,
-    profileID,
+    profileID: 'MDOC-SIGNING-PERSON-DEVICE-v2',
     allowLegacyClassical: true,
   });
   const deviceSigned = proof.finish(
@@ -454,6 +463,78 @@ test('historical v2 mdoc profiles are reachable only with explicit Boolean selec
   assert.equal(selected.documentKeyMode, 'DEVICE_KEY');
   assert.equal(selected.status.algorithm, 'ES256');
   assert.equal(selected.holderProof.signature.length, 64);
+});
+
+// An established INVALID outranks the unselected-profile UNSUPPORTED.
+test('INVALID first: unselected v2 credential with a tampered valueDigest', () => {
+  const bundle = legacyBundle({ tamperDigest: true });
+  assert.deepEqual(evaluateMdocSigningDocument(bundle), {
+    overall: 'INVALID',
+    reason: 'MDOC_DIGEST',
+  });
+  assert.deepEqual(outcome(evaluateMdocSigningDocument({ ...bundle, allowLegacyClassical: true })), {
+    overall: 'INVALID',
+    reason: 'MDOC_DIGEST',
+  });
+});
+
+test('INVALID first: unselected v2 credential with a revoked or wrong-role issuer', () => {
+  const bundle = legacyBundle();
+  for (const reason of ['AUTHORITY_REVOKED', 'AUTHORITY_ROLE'])
+    assert.deepEqual(
+      evaluateMdocSigningDocument({
+        ...bundle,
+        authorizeIssuer: () => ({ overall: 'INVALID', reason }),
+      }),
+      { overall: 'INVALID', reason: 'MDOC_ISSUER_AUTHORIZATION' },
+      reason,
+    );
+  // A merely unavailable issuer decision does not outrank the unselected profile.
+  assert.deepEqual(
+    evaluateMdocSigningDocument({
+      ...bundle,
+      authorizeIssuer: () => ({ overall: 'INDETERMINATE', reason: 'AUTHORITY_STALE' }),
+    }),
+    { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+  );
+});
+
+test('classification: a v2 profile without selection is UNSUPPORTED; v3 with ES256 is INVALID', () => {
+  assert.deepEqual(evaluateMdocSigningDocument(legacyBundle()), {
+    overall: 'UNSUPPORTED',
+    reason: 'MDOC_PROFILE_UNSUPPORTED',
+  });
+  // The credential declares MDOC-SIGNING-PERSON-PQ-v3 but carries ES256 issuerAuth
+  // and a P-256 holder key.
+  const declaredV3 = legacyBundle({ profileID: MDOC_SIGNING_V3_PROFILE });
+  for (const allowLegacyClassical of [false, true])
+    assert.deepEqual(
+      evaluateMdocSigningDocument({ ...declaredV3, allowLegacyClassical }),
+      { overall: 'INVALID', reason: 'MDOC_PQC_AUTHENTICATION_REQUIRED' },
+    );
+});
+
+test('the profile and historical selection are read as own input fields only', () => {
+  const bundle = legacyBundle();
+  const inherited = Object.assign(Object.create({ allowLegacyClassical: true }), bundle);
+  assert.deepEqual(evaluateMdocSigningDocument(inherited), {
+    overall: 'UNSUPPORTED',
+    reason: 'MDOC_PROFILE_UNSUPPORTED',
+  });
+  const { profileID, ...withoutProfile } = bundle;
+  const inheritedProfile = Object.assign(
+    Object.create({ profileID, allowLegacyClassical: true }),
+    withoutProfile,
+  );
+  // Without its own profile ID the entry selects v3, which this credential does not declare.
+  assert.deepEqual(outcome(evaluateMdocSigningDocument(inheritedProfile)), {
+    overall: 'INVALID',
+    reason: 'MDOC_PROFILE',
+  });
+  assert.equal(
+    evaluateMdocSigningDocument({ ...bundle, allowLegacyClassical: true }).overall,
+    'VALID',
+  );
 });
 
 test('a selected historical v2 result is labelled legacy and never satisfies v3', () => {

@@ -296,38 +296,49 @@ assert.deepEqual(
   ],
 );
 // Every credential in this frozen contract has ES256 issuerAuth, a historical v2 profile.
-// The current entry refuses each one before evaluating it; this table states that exact
-// current expectation per vector. The frozen expectations hold in the named legacy replay.
-const refused = { outcome: 'THREW', overall: 'UNSUPPORTED', code: 'MDOC_PROFILE_UNSUPPORTED' };
+// The current entry runs every other check first: an established INVALID is reported,
+// and the unselected profile is UNSUPPORTED only when nothing else fails. This table
+// states that exact current expectation per vector. The frozen expectations hold in the
+// named legacy replay.
+const refused = { overall: 'UNSUPPORTED', code: 'MDOC_PROFILE_UNSUPPORTED' };
+const statusReference = { overall: 'INVALID', code: 'MDOC_STATUS_REFERENCE' };
+const registrationBinding = { overall: 'INVALID', code: 'DOCUMENT_REGISTRATION_BINDING' };
 const currentCertifiedExpectations = {
-  'status-http': refused,
-  'status-relative': refused,
-  'status-userinfo': refused,
-  'status-fragment': refused,
-  'status-empty-fragment': refused,
-  'status-default-port': refused,
-  'status-uppercase-host': refused,
-  'status-null': refused,
-  'status-number': refused,
-  'status-array': refused,
-  'status-invalid-index-0': refused,
-  'status-invalid-index-1': refused,
-  'status-invalid-index-2': refused,
-  'status-missing-status': refused,
-  'status-missing-list': refused,
-  'status-extra-status-key': refused,
-  'status-extra-reference-key': refused,
+  'status-http': statusReference,
+  'status-relative': statusReference,
+  'status-userinfo': statusReference,
+  'status-fragment': statusReference,
+  'status-empty-fragment': statusReference,
+  'status-default-port': statusReference,
+  'status-uppercase-host': statusReference,
+  'status-null': statusReference,
+  'status-number': statusReference,
+  'status-array': statusReference,
+  'status-invalid-index-0': statusReference,
+  'status-invalid-index-1': statusReference,
+  'status-invalid-index-2': statusReference,
+  'status-missing-status': statusReference,
+  'status-missing-list': statusReference,
+  'status-extra-status-key': statusReference,
+  'status-extra-reference-key': statusReference,
   'credential-valid': refused,
-  'missing-body': refused,
-  'null-body': refused,
-  'short-body': refused,
-  'hex-text-body': refused,
-  'cms-hash-as-body': refused,
-  'different-body': refused,
-  'body-hash-as-cms': refused,
+  'missing-body': registrationBinding,
+  'null-body': registrationBinding,
+  'short-body': registrationBinding,
+  'hex-text-body': registrationBinding,
+  'cms-hash-as-body': registrationBinding,
+  'different-body': registrationBinding,
+  'body-hash-as-cms': registrationBinding,
   'document-valid': refused,
   'dcp-without-document-commitment': refused,
 };
+const documentPolicy = (row) =>
+  row.mode === 'dcp'
+    ? {}
+    : {
+        documentEvidence: { profile: DOCUMENT_EVIDENCE_PROFILE, organizationAuthorization: false },
+        requireTrustedTime: false,
+      };
 assert.deepEqual(
   Object.keys(currentCertifiedExpectations),
   certifiedVectors.cases.map((row) => row.id),
@@ -347,10 +358,42 @@ for (const row of certifiedVectors.cases) {
         authorities: input.authorities,
       }),
     };
+    // The package entry ranks failures the same way: credential checks, then the
+    // document checks, then the deferred profile refusal. This harness composes the
+    // credential entry with the document checks in that order.
+    const current = () => {
+      let refusal;
+      try {
+        verifyPersonalMdoc(row.credential, trust);
+      } catch (error) {
+        if (error.code !== 'MDOC_PROFILE_UNSUPPORTED') throw error;
+        refusal = error;
+      }
+      if (row.mode !== 'credential') {
+        const evaluated = verifyPersonalMdoc(row.credential, {
+          ...trust,
+          allowLegacyClassical: true,
+          legacyProfileID: LEGACY_MDOC_REPLAY.legacyProfileID,
+        });
+        verifyDocumentEvidence(
+          {
+            format: 'MDOC',
+            credential: evaluated,
+            values: { RegistrationAuthorization: row.registration },
+            sim: row.sim,
+            receipt: row.receipt,
+            knowledgeTime: row.at,
+            policy: documentPolicy(row),
+          },
+          trust,
+        );
+      }
+      throw refusal;
+    };
     const expected = currentCertifiedExpectations[row.id];
-    assert.throws(() => verifyPersonalMdoc(row.credential, trust), (error) => {
+    assert.throws(current, (error) => {
       assert.deepEqual(
-        { outcome: 'THREW', ...verificationOutcome(error), code: error.code },
+        { ...verificationOutcome(error), code: error.code },
         { ...expected, reason: expected.code },
       );
       return true;

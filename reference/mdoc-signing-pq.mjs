@@ -116,15 +116,12 @@ const ownedBytes = (value, code) => {
   return nativeUint8Copy(value);
 };
 
-function selectedProfile(profileID, allowLegacyClassical) {
-  if (profileID === MDOC_SIGNING_V3_PROFILE) return { legacy: false };
-  requireThat(
-    allowLegacyClassical === true && isLegacyClassicalProfile(profileID),
-    'MDOC_PROFILE_UNSUPPORTED',
-    'UNSUPPORTED',
-  );
-  return { legacy: true };
-}
+// A historical v2 profile is selected only by the exact profile ID with Boolean true.
+// An unselected or unknown profile is passed to the component unchanged: its complete
+// entry checks issuerAuth, digests, document type, validity and the signed profile
+// first and reports UNSUPPORTED/MDOC_PROFILE_UNSUPPORTED only after them (base.mjs).
+const selectedLegacy = (profileID, allowLegacyClassical) =>
+  allowLegacyClassical === true && isLegacyClassicalProfile(profileID);
 
 /**
  * Complete native mdoc document verification through the mdoc-signing component:
@@ -141,6 +138,7 @@ export function evaluateMdocSigningDocument(input) {
   try {
     // Read caller fields inside the typed boundary: a throwing accessor yields
     // MDOC_MALFORMED, never a verdict carried by the thrown value.
+    const source = input ?? {};
     const {
       document,
       signature,
@@ -154,19 +152,19 @@ export function evaluateMdocSigningDocument(input) {
       statusEvidence,
       statusURI,
       authorizeIssuer,
-      profileID = MDOC_SIGNING_V3_PROFILE,
       documentKeyMode,
-      allowLegacyClassical = false,
-    } = input ?? {};
-    const { legacy } = selectedProfile(profileID, allowLegacyClassical);
-    requireThat(
-      typeof authorizeIssuer === 'function',
-      'MDOC_ISSUER_AUTHORIZATION_MISSING',
-      'INDETERMINATE',
-    );
+    } = source;
+    // The profile and the historical selection are the caller's own fields only; an
+    // inherited value selects nothing.
+    const own = (name) => (Object.hasOwn(source, name) ? source[name] : undefined);
+    const profileID = own('profileID') ?? MDOC_SIGNING_V3_PROFILE;
+    const legacy = selectedLegacy(profileID, own('allowLegacyClassical'));
     // v3 always requires INDEPENDENT_PQ; a different selection is refused by the
     // component as MDOC_PQC_DOCUMENT_KEY_REQUIRED. Each v2 profile fixes its mode.
-    const mode = documentKeyMode ?? (legacy ? legacyModes[profileID] : 'INDEPENDENT_PQ');
+    // A missing issuer policy is reported by the component in its own order.
+    const mode =
+      documentKeyMode ??
+      (isLegacyClassicalProfile(profileID) ? legacyModes[profileID] : 'INDEPENDENT_PQ');
     if (legacy) requireThat(mode === legacyModes[profileID], 'MDOC_KEY_MODE');
     const retained = {
       document: ownedBytes(document, 'MDOC_DOCUMENT_BYTES'),
@@ -186,28 +184,53 @@ export function evaluateMdocSigningDocument(input) {
     } catch {
       requireThat(false, 'MDOC_CERTIFICATE');
     }
-    const signed = evaluateSignedDocument(retained.document, retained.signature, retained.credential, {
-      certificate: retained.certificate,
-      issuerKey,
-      trustAnchorCertificate: retained.trustAnchorCertificate,
-      profileID,
-      documentKeyMode: mode,
-      allowLegacyClassical: legacy,
-      stateTime,
-      knowledgeTime,
-      statusEvidence,
-      authorizeIssuer,
-      resolveStatus: createMdocStatusResolver({ issuerKey, statusURI, legacy }),
-    });
-    if (signed.overall !== 'VALID') return signed;
-    const holder = verifyHolderAuthentication(retained.deviceSigned, retained.credential, {
-      issuerKey,
-      certificate: retained.certificate,
-      at: stateTime,
-      sessionTranscript: retained.sessionTranscript,
-      profileID,
-      allowLegacyClassical: legacy,
-    });
+    const run = (historical) => {
+      const signed = evaluateSignedDocument(retained.document, retained.signature, retained.credential, {
+        certificate: retained.certificate,
+        issuerKey,
+        trustAnchorCertificate: retained.trustAnchorCertificate,
+        profileID,
+        documentKeyMode: mode,
+        allowLegacyClassical: historical,
+        stateTime,
+        knowledgeTime,
+        statusEvidence,
+        authorizeIssuer,
+        resolveStatus: createMdocStatusResolver({ issuerKey, statusURI, legacy: historical }),
+      });
+      if (signed.overall !== 'VALID') return { signed };
+      try {
+        const holder = verifyHolderAuthentication(retained.deviceSigned, retained.credential, {
+          issuerKey,
+          certificate: retained.certificate,
+          at: stateTime,
+          sessionTranscript: retained.sessionTranscript,
+          profileID,
+          allowLegacyClassical: historical,
+        });
+        return { signed, holder };
+      } catch (error) {
+        return { signed: failure(error) };
+      }
+    };
+    const outcome = run(legacy);
+    if (!outcome.holder) {
+      const refused = outcome.signed;
+      // An unselected v2 credential is UNSUPPORTED only when nothing else fails. Its
+      // remaining checks (issuer policy, status, document and holder signatures) run
+      // as an evaluation-only pass; an established INVALID from that pass wins.
+      if (
+        !legacy &&
+        isLegacyClassicalProfile(profileID) &&
+        refused.overall === 'UNSUPPORTED' &&
+        refused.reason === 'MDOC_PROFILE_UNSUPPORTED'
+      ) {
+        const complete = run(true).signed;
+        if (complete.overall === 'INVALID') return { overall: 'INVALID', reason: complete.reason };
+      }
+      return refused;
+    }
+    const { signed, holder } = outcome;
     return {
       overall: 'VALID',
       profileID,

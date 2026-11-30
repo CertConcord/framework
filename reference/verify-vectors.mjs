@@ -321,6 +321,9 @@ function compare(id, actual, expected, details) {
  * is ES256, so the current entry refuses them. This replay selects the exact v2 profile
  * explicitly and states its own replay policy without the post-quantum requirement, so
  * the frozen expectations keep their mathematical coverage. It never applies to v3.
+ * Under this replay the overall reason (VALID ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED)
+ * refers to the replay policy; satisfiesSelectedPolicy, false for every v2 credential,
+ * is the answer for the selected suite.
  */
 export const LEGACY_MDOC_REPLAY = Object.freeze({
   allowLegacyClassical: true,
@@ -335,10 +338,9 @@ const legacyTrust = (trust) => ({
 });
 
 // Current exact expectations for the native mdoc vectors of the published mdoc2 corpus.
-// Their frozen bytes keep ES256 issuerAuth, a historical v2 profile that the current
-// entry refuses as UNSUPPORTED MDOC_PROFILE_UNSUPPORTED once evaluation reaches the
-// issuer. An earlier established failure (a changed commitment, a missing object, an
-// unselected plan, a bad signature) keeps its own outcome. Each vector states its
+// Their frozen bytes keep ES256 issuerAuth, a historical v2 profile. The current entry
+// runs every other check first and reports UNSUPPORTED MDOC_PROFILE_UNSUPPORTED only when
+// nothing established an INVALID; it outranks INDETERMINATE. Each vector states its exact
 // current expectation; the frozen manifest expectation is checked only by the named
 // legacy replay.
 export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
@@ -347,7 +349,10 @@ export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
     reason: 'MDOC_PROFILE_UNSUPPORTED',
     coreRevision: 'draft-03',
     profile: 'certconcord-ecp-mdoc-document-draft-03',
-    dimensions: { issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' } }
+    dimensions: {
+      issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' }
+    }
   },
   'mdoc-changed-commitment': {
     overall: 'INVALID',
@@ -379,27 +384,32 @@ export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
   },
   'mdoc-wrong-domain': {
     overall: 'INVALID',
-    reason: 'MDOC_DOCUMENT_PROTECTED_HEADERS',
+    reason: 'PERSONAL_MDOC_PURPOSE',
+    coreRevision: 'draft-03',
+    profile: 'certconcord-ecp-mdoc-document-draft-03',
+    dimensions: { keyBinding: { overall: 'INVALID', reason: 'PERSONAL_MDOC_PURPOSE' } }
+  },
+  'mdoc-wrong-role': {
+    overall: 'INVALID',
+    reason: 'AUTHORITY_ROLE',
     coreRevision: 'draft-03',
     profile: 'certconcord-ecp-mdoc-document-draft-03',
     dimensions: {
       issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
-      integrity: { overall: 'INVALID', reason: 'MDOC_DOCUMENT_PROTECTED_HEADERS' }
+      qualification: { overall: 'INVALID', reason: 'AUTHORITY_ROLE' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' }
     }
-  },
-  'mdoc-wrong-role': {
-    overall: 'UNSUPPORTED',
-    reason: 'MDOC_PROFILE_UNSUPPORTED',
-    coreRevision: 'draft-03',
-    profile: 'certconcord-ecp-mdoc-document-draft-03',
-    dimensions: { issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' } }
   },
   'mdoc-stale-status': {
     overall: 'UNSUPPORTED',
     reason: 'MDOC_PROFILE_UNSUPPORTED',
     coreRevision: 'draft-03',
     profile: 'certconcord-ecp-mdoc-document-draft-03',
-    dimensions: { issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' } }
+    dimensions: {
+      status: { overall: 'INDETERMINATE', reason: 'STATUS_LIST_STALE' },
+      issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+      integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' }
+    }
   },
   'mdoc-bad-signature': {
     overall: 'INVALID',
@@ -408,8 +418,7 @@ export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
     profile: 'certconcord-ecp-mdoc-document-draft-03',
     dimensions: {
       issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
-      integrity: { overall: 'INVALID', reason: 'MDOC_DOCUMENT_SIGNATURE' },
-      time: { overall: 'INVALID', reason: 'TSA_REQUEST_BINDING' }
+      integrity: { overall: 'INVALID', reason: 'MDOC_DOCUMENT_SIGNATURE' }
     }
   },
   'mdoc-bad-signature-missing-time': {
@@ -423,11 +432,11 @@ export const CURRENT_MDOC_DOCUMENT_EXPECTATIONS = Object.freeze({
     }
   },
   'mdoc-original-rar2-http-status': {
-    overall: 'UNSUPPORTED',
-    reason: 'MDOC_PROFILE_UNSUPPORTED',
+    overall: 'INVALID',
+    reason: 'MDOC_STATUS_REFERENCE',
     coreRevision: 'draft-03',
     profile: 'certconcord-ecp-mdoc-document-draft-03',
-    dimensions: { issuerTrust: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' } }
+    dimensions: { status: { overall: 'INVALID', reason: 'MDOC_STATUS_REFERENCE' } }
   },
 });
 export const CURRENT_MDOC_RETAINED_EXPECTATIONS = Object.freeze({
@@ -448,10 +457,10 @@ export const CURRENT_MDOC_RETAINED_EXPECTATIONS = Object.freeze({
     currentKnowledgeTime: 1792627202
   },
   'mdoc-retained-known-compromise': {
-    overall: 'UNSUPPORTED',
+    overall: 'INVALID',
     preservation: { overall: 'VALID' },
     historicalAuthorization: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
-    currentAdmissibility: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
     historicalKnowledgeTime: 1792454402,
     currentKnowledgeTime: 1792627202
   },
@@ -480,10 +489,10 @@ export const CURRENT_MDOC_RETAINED_EXPECTATIONS = Object.freeze({
     currentKnowledgeTime: 1792627202
   },
   'mdoc-retained-historical-compromise': {
-    overall: 'UNSUPPORTED',
+    overall: 'INVALID',
     preservation: { overall: 'VALID' },
-    historicalAuthorization: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
-    currentAdmissibility: { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' },
+    historicalAuthorization: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
+    currentAdmissibility: { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' },
     historicalKnowledgeTime: 1792627202,
     currentKnowledgeTime: 1792627202
   },
