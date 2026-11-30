@@ -7,7 +7,7 @@ import {
   validateIdentityClaims,
 } from './identity-profiles.mjs';
 import { b64u, random, now, unb64u, equal, H, requireThat } from './core.mjs';
-import { annexCRequest, annexCVerify, NAMESPACE } from './mdoc.mjs';
+import { annexCRequest, annexCVerify, mdocActivationPresentation, NAMESPACE } from './mdoc.mjs';
 import { thumbprint } from './jose.mjs';
 import { verifyX5C, verifyStatusList } from './openid.mjs';
 
@@ -163,6 +163,19 @@ export class AnnexCVerifier {
       activationHash: r.activationHash ?? Buffer.alloc(0),
       evidenceHash: H('AnnexCPresentation', { request: r.request, response, origin }),
       state: 'PRESENTED',
+      // An activation keeps its retained form; the ECP does not carry the HPKE envelope.
+      ...(r.activationHash && !r.identityIssuerID
+        ? {
+            presentation: mdocActivationPresentation(result.response, {
+              transcript: {
+                transport: 'ISO_18013_7_ANNEX_C',
+                encryptionInfo: r.request.encryptionInfo,
+                origin,
+              },
+              namespace: r.namespace,
+            }),
+          }
+        : {}),
       ...(r.identityIssuerID
         ? {
             issuerID: r.issuerID,

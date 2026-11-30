@@ -9,6 +9,7 @@ import { runFoundationDemo } from '../foundation-demo.mjs';
 import { runDocumentDemo } from '../document-demo.mjs';
 import { dcbor, decodeCBOR } from '../core.mjs';
 import { runDocumentVectors } from '../verify-vectors.mjs';
+import { runHumanMdocVectors } from '../human-mdoc-vectors.mjs';
 import { createIndependentOrganizationHistoryFixture } from '../fixtures-history-independent.mjs';
 const cwd = resolve('.runtime/sdk-consumer');
 const sdkPackage = JSON.parse(await readFile('sdk/package.json'));
@@ -87,6 +88,8 @@ assert.equal(
   runDocumentVectors({ createVerifier: sdk.createVerifier, legacyMdocReplay: true }).length,
   publicVectors.length,
 );
+// The frozen HUMAN_MDOC activation evidence cases replay through the installed package.
+const humanMdocVectors = runHumanMdocVectors({ createVerifier: sdk.createVerifier });
 const savedHistoryReplay = spawnSync(
   process.execPath,
   [
@@ -336,7 +339,9 @@ try {
 console.log(
   'SDK archive install, export boundary, trust binding, document evidence, execution and organization history plans passed; ' +
     publicVectors.length +
-    ' public document vectors and ' +
+    ' public document vectors, ' +
+    humanMdocVectors.length +
+    ' HUMAN_MDOC activation vectors and ' +
     savedHistory.cases +
     ' saved organization history vectors reproduced through the installed package',
 );

@@ -3,20 +3,20 @@ import assert from 'node:assert/strict';
 import { runDemo } from './demo.mjs';
 import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
 import { decodeCBOR, random } from './core.mjs';
-test('PAR/PKCE VCI HTTP -> Annex C activation -> package without a retained presentation body', async () => {
+test('PAR/PKCE VCI HTTP -> Annex C activation -> package with the retained presentation body', async () => {
   const { bundle, verification } = await runDemo({
     presentationTransport: 'annex-c',
     grantType: 'authorization-code',
     activationMode: 'HUMAN_MDOC',
   });
-  // HUMAN_MDOC presentation bodies are not retained in draft 03 packages yet.
-  assert.equal(bundle.objects.some((o) => o.type === 'ActivationEvidence'), false);
-  assert.equal(verification.overall, 'INDETERMINATE');
-  assert.equal(verification.reason, 'ECP_MISSING_OBJECT');
-  assert.deepEqual(verification.dimensions.authorization, {
-    overall: 'INDETERMINATE',
-    reason: 'ECP_MISSING_OBJECT',
-  });
+  const body = decodeCBOR(bundle.objects.find((o) => o.type === 'ActivationEvidence').payload);
+  assert.equal(body.kind, 'MDOC_PRESENTATION');
+  assert.equal(body.transcript.transport, 'ISO_18013_7_ANNEX_C');
+  assert.equal(verification.overall, 'VALID_UNDER_POLICY');
+  assert.equal(verification.activation, 'EVIDENCE_VERIFIED');
+  assert.equal(verification.activationCredential, 'PERMIT_AUTHORITY_ATTESTED');
+  assert.equal(verification.activationTransport, 'ISO_18013_7_ANNEX_C');
+  assert.equal(verification.qualificationStatus, 'NOT_EVALUATED');
 });
 test('RA -> native-holder contract -> VCI HTTP -> WebAuthn permit -> CMS -> semantic ECP', async () => {
   const { bundle, trust, verification } = await runDemo();

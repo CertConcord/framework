@@ -1064,14 +1064,25 @@ test('HUMAN_SESSION without a body is UNSUPPORTED over stale status and INVALID 
   assert.deepEqual([revokedResult.overall, revokedResult.reason], ['INVALID', 'AUTHORITY_REVOKED']);
 });
 
-// The mdoc package path applies the same result contract. HUMAN_MDOC has no
-// retained draft 03 body, so its missing body is reported last.
-test('MDOC HUMAN_MDOC without a body is INDETERMINATE, and a revoked authority still decides INVALID', async () => {
+// The mdoc package path applies the same result contract. A HUMAN_MDOC package whose
+// presentation body is removed reports the missing body last.
+test('MDOC HUMAN_MDOC without its body is INDETERMINATE, and a revoked authority still decides INVALID', async () => {
   const f = await runFoundationDemo({ activationMode: 'HUMAN_MDOC' });
-  assert.equal(f.bundle.objects.some((object) => object.type === 'ActivationEvidence'), false);
-  const missing = verdict('MDOC', f);
+  const complete = verdict('MDOC', f);
+  assert.equal(complete.overall, 'VALID', complete.reason);
+  assert.equal(complete.activation, 'EVIDENCE_VERIFIED');
+  const bundle = createEvidencePackage(
+    f.bundle.plan.profile,
+    f.bundle.objects.filter((object) => object.type !== 'ActivationEvidence'),
+  );
+  const missing = verdict('MDOC', f, bundle);
   assert.deepEqual([missing.overall, missing.reason], ['INDETERMINATE', 'ECP_MISSING_OBJECT']);
   assert.equal(missing.dimensions.authorization.overall, 'INDETERMINATE');
+  assert.throws(() => verifyMdocSignaturePackage(bundle, f.trust), (error) => {
+    assert.equal(error.code, 'ECP_MISSING_OBJECT');
+    assert.equal(error.overall, 'INDETERMINATE');
+    return true;
+  });
   const revoked = {
     ...f.trust,
     authorityResolver: (query) =>
@@ -1079,7 +1090,7 @@ test('MDOC HUMAN_MDOC without a body is INDETERMINATE, and a revoked authority s
         ? { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }
         : f.trust.authorityResolver(query),
   };
-  const revokedResult = verdict('MDOC', f, f.bundle, revoked);
+  const revokedResult = verdict('MDOC', f, bundle, revoked);
   assert.deepEqual([revokedResult.overall, revokedResult.reason], ['INVALID', 'AUTHORITY_REVOKED']);
 });
 
@@ -1130,7 +1141,15 @@ for (const activationMode of ['HUMAN_SESSION', 'WORKLOAD'])
 
 test('MDOC HUMAN_MDOC with an attached WebAuthn body is UNSUPPORTED, and INVALID under a revoked authority', async () => {
   const base = await fixture('MDOC');
-  const f = await runFoundationDemo({ activationMode: 'HUMAN_MDOC' });
+  const complete = await runFoundationDemo({ activationMode: 'HUMAN_MDOC' });
+  // HUMAN_MDOC defines an MDOC_PRESENTATION body; the WebAuthn body replaces it.
+  const f = {
+    ...complete,
+    bundle: createEvidencePackage(
+      complete.bundle.plan.profile,
+      complete.bundle.objects.filter((object) => object.type !== 'ActivationEvidence'),
+    ),
+  };
   const attached = withActivationLeaf(f.bundle, payload(base.bundle, 'ActivationEvidence'));
   const revoked = revokedPermitAuthority(f.trust);
   assert.throws(

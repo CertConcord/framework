@@ -924,6 +924,10 @@
           "name": "published CMS and native mdoc originals lack only their retained activation body"
         },
         {
+          "file": "reference/human-mdoc-vectors.test.mjs",
+          "name": "published HUMAN_MDOC activation vectors replay to their exact expectations"
+        },
+        {
           "file": "reference/document-vectors.test.mjs",
           "name": "published negative documents preserve exact typed outcomes"
         },
@@ -1058,6 +1062,14 @@
         {
           "file": "reference/sdk-results.test.mjs",
           "name": "execution plans are declared in CDDL and SDK enforces the selected policy"
+        },
+        {
+          "file": "reference/mdoc-activation-evidence.test.mjs",
+          "name": "mdoc HUMAN_MDOC package retains the PERSONAL_MDOC form and verifies"
+        },
+        {
+          "file": "reference/mdoc-activation-evidence.test.mjs",
+          "name": "${transport}: the disclosed form verifies and reports NOT_EVALUATED"
         }
       ],
       "gap": "Candidate same/separate key modes are tested; additional original designs need their own contracts."

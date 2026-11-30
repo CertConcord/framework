@@ -13,7 +13,6 @@ import { OpenIDWallet } from './wallet.mjs';
 import { createProtocolHandler } from './http.mjs';
 import { SoftwareProvider } from './providers.mjs';
 import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
-import { createVerifier } from './sdk/index.mjs';
 import { createCSR, RegistrationAuthority } from './enrollment.mjs';
 import { MTCIssuer } from './issuance.mjs';
 import { Mirror } from './mtc.mjs';
@@ -37,7 +36,7 @@ export async function runDemo({
   onComplete,
 } = {}) {
   c.requireThat(
-    ['openid4vp', 'annex-c'].includes(presentationTransport) &&
+    ['openid4vp', 'openid4vp-direct-post', 'annex-c'].includes(presentationTransport) &&
       ['pre-authorized', 'authorization-code'].includes(grantType) &&
       ['HUMAN_MDOC', 'HUMAN_WEBAUTHN'].includes(activationMode),
     'DEMO_PROFILE',
@@ -108,9 +107,8 @@ export async function runDemo({
       representation: 'MTC',
     },
     timestamp = trustedTime ? exampleTimestamp(journal) : undefined,
-    authorityResolver = exampleAuthorityResolver({
-      trustDomainID,
-      authorities: [
+    // The synthetic appointments behind authorityResolver, reported to onComplete.
+    authorities = [
         { certificate: raCertificate, roles: ['REGISTRATION_AUTHORITY'] },
         {
           certificate: authorityCertificate,
@@ -141,7 +139,7 @@ export async function runDemo({
           ? [{ certificate: timestamp.trust.certificate, roles: ['TIMESTAMP_AUTHORITY'] }]
           : []),
       ],
-    }),
+    authorityResolver = exampleAuthorityResolver({ trustDomainID, authorities }),
     subjectID = c.random(),
     profileID = 'CERTCONCORD-PERSON-SIGN-v1',
     policy = {
@@ -391,16 +389,34 @@ export async function runDemo({
     let permit, activationEvidence;
     if (activationMode === 'HUMAN_MDOC') {
       const sessionID = c.b64u(c.random()),
+        directPost = presentationTransport === 'openid4vp-direct-post',
         request = verifier.request({
           sessionID,
           issuerID: issuerURL,
           claims: ['qualification', 'device_binding_id', 'binding_epoch'],
           activationHash: c.H('ActivationContext', activation),
-          mode: 'dc_api.jwt',
-          origin: sim.origin,
+          mode: directPost ? 'direct_post.jwt' : 'dc_api.jwt',
+          ...(directPost ? {} : { origin: sim.origin }),
           displayText: sim.displayText,
         });
-      if (presentationTransport === 'annex-c') {
+      if (directPost) {
+        const presentation = await walletMdocPresentation(request.signed, {
+          credential: stored.credential,
+          holderKey: holder.privateKey,
+          verifierRoots: roots,
+          expectedResponseOrigin: new URL(issuerURL).origin,
+          approveTransaction: async (t) =>
+            t.activation_hash === c.b64u(c.H('ActivationContext', activation)) &&
+            t.display_text === sim.displayText,
+        });
+        const { redirect_uri } = await verifier.response(request.id, presentation.response, {
+          sessionID,
+        });
+        verifier.complete(request.id, {
+          sessionID,
+          responseCode: new URL(redirect_uri).searchParams.get('response_code'),
+        });
+      } else if (presentationTransport === 'annex-c') {
         const presentation = await annexCPresent(request.request, {
           origin: sim.origin,
           credential: c.unb64u(stored.credential),
@@ -427,7 +443,7 @@ export async function runDemo({
           mode: 'dc_api.jwt',
         });
       }
-      permit = authorizeMdocActivation({
+      ({ permit, activationEvidence } = authorizeMdocActivation({
         verifier,
         presentationID: request.id,
         sessionID,
@@ -440,7 +456,7 @@ export async function runDemo({
         journal,
         permitCertificate: authorityCertificate,
         permitKey: authorityKey.privateKey,
-      });
+      }));
     } else {
       const approval = exampleAssertion({
         challenge: c.H('ActivationContext', activation),
@@ -540,21 +556,28 @@ export async function runDemo({
         statusCertificate: authorityCertificate,
         expectedPolicy: policy,
         trustDomainID,
+        // The relying party admits the qualification credential issuer whose presentation
+        // a HUMAN_MDOC package retains.
+        qualificationIssuers: [{ certificate: issuerCertificate }],
         ...(timestamp ? { timestamp: timestamp.trust } : {}),
         ...(executionBinding
           ? { executionBindingCertificate: authorityCertificate, executionStatus: () => true }
           : {}),
       },
-      // A HUMAN_MDOC permit has no retained presentation body yet, so its package is
-      // incomplete. The public verifier reports that outcome instead of failing the run.
-      verification = activationEvidence
-        ? verifySignaturePackage(bundle, trust)
-        : createVerifier({ format: 'CMS', trust }).verify(c.dcbor(bundle));
+      verification = verifySignaturePackage(bundle, trust);
     if (onComplete)
       await onComplete({
         bundle,
         trust,
         timestamp,
+        authorities,
+        // Signs a control body (OperationPermit, ExecutionReceipt) under the demo's activation
+        // authority, for synthetic negative fixtures.
+        signControl: (label, body) =>
+          p.signCMS(
+            { content: c.D(label, body), certificate: authorityCertificate },
+            authorityKey.privateKey,
+          ),
         signStatus: (statement) =>
           p.signCMS(
             { content: c.D('CertificateStatus', statement), certificate: authorityCertificate },

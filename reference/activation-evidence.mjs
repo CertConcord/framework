@@ -1,5 +1,7 @@
+import { X509Certificate } from 'node:crypto';
 import {
   H,
+  b64u,
   dcbor,
   decodeCBOR,
   equal,
@@ -9,6 +11,17 @@ import {
   sha512,
   spki,
 } from './core.mjs';
+import { decode, encode, get, unembed, Tag } from './cose.mjs';
+import {
+  MDOC_ACTIVATION_ELEMENTS,
+  NAMESPACE,
+  annexCTranscript,
+  issuerCertificate,
+  openidHandoverTranscript,
+  verifyDeviceSigned,
+  verifyMdoc,
+} from './mdoc.mjs';
+import { MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
 import { verifyAssertionBytes, webauthnActivationCommitment } from './webauthn.mjs';
 import { makeBatch } from './lifecycle.mjs';
 import { VerificationError } from './verification-result.mjs';
@@ -19,7 +32,18 @@ import { evidenceLeaf } from './evidence-plan.mjs';
 // package from the retained parent registration that the leaf names.
 export const ACTIVATION_EVIDENCE = 'ActivationEvidence';
 const maxBytes = 2 * 1024 * 1024;
-const kinds = Object.freeze(['WEBAUTHN_ASSERTION', 'WEBAUTHN_BATCH_ASSERTION']);
+const kinds = Object.freeze(['WEBAUTHN_ASSERTION', 'WEBAUTHN_BATCH_ASSERTION', 'MDOC_PRESENTATION']);
+const proofKinds = Object.freeze({
+  HUMAN_WEBAUTHN: ['WEBAUTHN_ASSERTION', 'WEBAUTHN_BATCH_ASSERTION'],
+  HUMAN_MDOC: ['MDOC_PRESENTATION'],
+});
+// The SessionTranscript inputs of each admitted HUMAN_MDOC transport, in CDDL order.
+const mdocTransports = Object.freeze({
+  ISO_18013_7_ANNEX_C: ['encryptionInfo', 'origin'],
+  OPENID4VP_DC_API_JWT: ['origin', 'nonce', 'encryptionJWKThumbprint'],
+  OPENID4VP_DIRECT_POST_JWT: ['clientID', 'responseURI', 'nonce', 'encryptionJWKThumbprint'],
+});
+export const PERSONAL_MDOC = 'PERSONAL_MDOC';
 
 const authorization = (code, overall = 'INVALID') =>
   new VerificationError(code, overall, 'authorization');
@@ -42,11 +66,93 @@ export function activationEvidenceTypes(policy) {
 const size = (value, min, max) =>
   Buffer.isBuffer(value) && value.length >= min && value.length <= max;
 
+const text = (value, min, max) =>
+  typeof value === 'string' && value.length >= min && value.length <= max;
+const httpsOrigin = (value) => {
+  try {
+    return text(value, 9, 2048) && value.startsWith('https://') && new URL(value).origin === value;
+  } catch {
+    return false;
+  }
+};
+// Exact deterministic CBOR of one structure: the committed hashes are over these bytes.
+function canonical(bytes, max) {
+  requireThat(size(bytes, 1, max), 'SHAPE');
+  const value = decode(bytes, { maxBytes: max });
+  requireThat(equal(encode(value), bytes), 'SHAPE');
+  return value;
+}
+function issuerSignedItem(bytes) {
+  const item = canonical(bytes, 8192);
+  requireThat(item instanceof Tag && item.tag === 24, 'SHAPE');
+  const data = unembed(item);
+  requireThat(data instanceof Map && typeof data.get('elementIdentifier') === 'string', 'SHAPE');
+  return data.get('elementIdentifier');
+}
+
+function mdocShape(value) {
+  fields(value, [
+    'schemaVersion',
+    'kind',
+    'bindingID',
+    'bindingEpoch',
+    'transcript',
+    'docType',
+    'deviceSigned',
+    'issuer',
+  ]);
+  requireThat(
+    value.schemaVersion === 2 &&
+      size(value.bindingID, 32, 32) &&
+      Number.isSafeInteger(value.bindingEpoch) &&
+      value.bindingEpoch >= 0 &&
+      text(value.docType, 1, 256),
+    'SHAPE',
+  );
+  const transcript = value.transcript;
+  requireThat(Object.hasOwn(mdocTransports, transcript?.transport), 'SHAPE');
+  fields(transcript, ['transport', ...mdocTransports[transcript.transport]]);
+  requireThat(
+    (!Object.hasOwn(transcript, 'origin') || httpsOrigin(transcript.origin)) &&
+      (!Object.hasOwn(transcript, 'encryptionInfo') || text(transcript.encryptionInfo, 1, 8192)) &&
+      (!Object.hasOwn(transcript, 'nonce') || text(transcript.nonce, 16, 1024)) &&
+      (!Object.hasOwn(transcript, 'clientID') || text(transcript.clientID, 1, 2048)) &&
+      (!Object.hasOwn(transcript, 'responseURI') || text(transcript.responseURI, 1, 2048)) &&
+      (!Object.hasOwn(transcript, 'encryptionJWKThumbprint') ||
+        size(transcript.encryptionJWKThumbprint, 32, 32)),
+    'SHAPE',
+  );
+  const device = canonical(value.deviceSigned, 65536);
+  requireThat(device instanceof Map, 'SHAPE');
+  if (value.issuer !== PERSONAL_MDOC) {
+    fields(value.issuer, ['issuerAuth', 'nameSpace', 'items']);
+    const auth = canonical(value.issuer.issuerAuth, 65536);
+    requireThat(
+      Array.isArray(auth) &&
+        text(value.issuer.nameSpace, 1, 256) &&
+        Array.isArray(value.issuer.items) &&
+        value.issuer.items.length >= 1 &&
+        value.issuer.items.length <= MDOC_ACTIVATION_ELEMENTS.length,
+      'SHAPE',
+    );
+    // Only the three activation elements are retained, each at most once. Any other
+    // element, including a credential status reference, makes the body malformed.
+    const names = value.issuer.items.map(issuerSignedItem);
+    requireThat(
+      names.every((name) => MDOC_ACTIVATION_ELEMENTS.includes(name)) &&
+        new Set(names).size === names.length,
+      'SHAPE',
+    );
+  }
+  return value;
+}
+
 function shape(payload) {
   requireThat(Buffer.isBuffer(payload) && payload.length <= maxBytes, 'SHAPE');
   const value = decodeCBOR(payload, { maxBytes, maxItems: 20000 });
   requireThat(value !== null && typeof value === 'object' && !Array.isArray(value), 'SHAPE');
   requireThat(kinds.includes(value.kind), 'SHAPE');
+  if (value.kind === 'MDOC_PRESENTATION') return mdocShape(value);
   const batch = value.kind === 'WEBAUTHN_BATCH_ASSERTION';
   fields(value, ['schemaVersion', 'kind', 'assertion', 'credential', ...(batch ? ['manifest'] : [])]);
   requireThat(value.schemaVersion === 1, 'SHAPE');
@@ -99,12 +205,32 @@ export function decodeActivationEvidence(payload) {
  * plan retains OrganizationAuthorization as the body and admits no ActivationEvidence.
  * Without a body the package is incomplete and verifiers report the missing leaf.
  */
-export function activationEvidenceLeaves(evidence, { policy, passkeyRegistration }) {
+export function activationEvidenceLeaves(
+  evidence,
+  { policy, passkeyRegistration, personalMdoc },
+) {
   if (organizationActivationBody(policy)) {
     if (evidence !== undefined) throw authorization('ACTIVATION_EVIDENCE_DUPLICATE');
     return [];
   }
   if (evidence === undefined) return [];
+  if (evidence?.kind === 'MDOC_PRESENTATION') {
+    // A presentation of the package's own PersonalMdoc retains no issuer-signed data:
+    // the verifier takes issuerAuth, claims and holder key from the PersonalMdoc leaf.
+    const personal = personalMdoc && personalIssuerAuth(personalMdoc);
+    let body = evidence;
+    if (evidence.issuer === PERSONAL_MDOC) {
+      if (!personal) throw authorization('ACTIVATION_EVIDENCE_SHAPE');
+    } else if (
+      personal &&
+      Buffer.isBuffer(evidence.issuer?.issuerAuth) &&
+      equal(encode(decode(evidence.issuer.issuerAuth)), personal)
+    )
+      body = { ...evidence, issuer: PERSONAL_MDOC };
+    const payload = dcbor(body);
+    decodeActivationEvidence(payload);
+    return [evidenceLeaf(ACTIVATION_EVIDENCE, payload)];
+  }
   let body = evidence;
   if (passkeyRegistration && evidence?.credential !== 'PASSKEY_PARENT') {
     requireThat(
@@ -119,8 +245,46 @@ export function activationEvidenceLeaves(evidence, { policy, passkeyRegistration
   return [evidenceLeaf(ACTIVATION_EVIDENCE, payload)];
 }
 
+/** The issuerAuth bytes of a PersonalMdoc credential leaf. */
+export function personalIssuerAuth(credential) {
+  return encode(get(decode(credential), 'issuerAuth'));
+}
+
+/** The SessionTranscript recomputed from the retained transport inputs. */
+export function mdocSessionTranscript(transcript) {
+  return transcript.transport === 'ISO_18013_7_ANNEX_C'
+    ? annexCTranscript(transcript.encryptionInfo, transcript.origin)
+    : openidHandoverTranscript({
+        clientID: transcript.clientID,
+        responseURI: transcript.responseURI,
+        nonce: transcript.nonce,
+        origin:
+          transcript.transport === 'OPENID4VP_DC_API_JWT' ? transcript.origin : undefined,
+        encryptionJWKThumbprint: transcript.encryptionJWKThumbprint,
+      });
+}
+
 /**
- * The OperationPermit commitment for a decoded body. It binds the assertion and the
+ * The HUMAN_MDOC permit commitment (DCP section 8). It covers the SessionTranscript, the
+ * MSO, DeviceSigned, the binding and the ActivationContext, but not which issuer-signed
+ * elements were disclosed. `issuerAuth` is the PersonalMdoc issuerAuth in that form.
+ */
+export function mdocActivationCommitment(evidence, { activationHash, issuerAuth }) {
+  return H('MdocActivationEvidence', {
+    schemaVersion: 2,
+    transport: evidence.transcript.transport,
+    sessionTranscriptHash: sha512(encode(mdocSessionTranscript(evidence.transcript))),
+    docType: evidence.docType,
+    issuerAuthHash: sha512(issuerAuth ?? evidence.issuer.issuerAuth),
+    deviceSignedHash: sha512(evidence.deviceSigned),
+    bindingID: evidence.bindingID,
+    bindingEpoch: evidence.bindingEpoch,
+    activationHash,
+  });
+}
+
+/**
+ * The OperationPermit commitment for a decoded WebAuthn body. It binds the assertion and the
  * credential that verifies it: the body's own credential, or for a PASSKEY_PARENT body the
  * retained parent registration given as `credential` ({publicKeyDER, backupEligible}).
  */
@@ -176,19 +340,175 @@ function verifyBody(evidence, activation, parent) {
   });
 }
 
+const issuerProfile = (entry, publicKey) =>
+  entry.certificateProfile ??
+  (publicKey.asymmetricKeyType === 'ml-dsa-65' ? MDOC_SIGNING_PQ_CERTIFICATE_PROFILE : 'ISO_MDOC');
+
+/**
+ * The HUMAN_MDOC presentation checks after the commitment: issuerAuth and the disclosed
+ * digests at the permit time under the relying party's qualification-issuer trust input
+ * (or the already verified PersonalMdoc facts), DeviceAuth over the recomputed transcript,
+ * the device-signed activation_hash, the binding claims, the qualification and, in an
+ * mdoc plan, the PersonalMdoc holder key.
+ */
+function verifyMdocBody(evidence, { permit, policy, qualificationIssuers, personalMdoc }) {
+  const activationHash = H('ActivationContext', permit.activation),
+    sessionTranscript = mdocSessionTranscript(evidence.transcript),
+    expectedDeviceClaims = new Map([[NAMESPACE, new Map([['activation_hash', activationHash]])]]);
+  let claims,
+    holderPublicKey,
+    issuerConfigured = true;
+  if (evidence.issuer === PERSONAL_MDOC) {
+    requireThat(evidence.docType === personalMdoc.docType, 'MDOC_DOCUMENT');
+    verifyDeviceSigned(decode(evidence.deviceSigned), {
+      holderPublicKey: personalMdoc.holderPublicKey,
+      sessionTranscript,
+      docType: evidence.docType,
+      expectedDeviceClaims,
+    });
+    claims = personalMdoc.claims;
+    holderPublicKey = personalMdoc.holderPublicKey;
+  } else {
+    const issuerAuth = decode(evidence.issuer.issuerAuth),
+      certificate = issuerCertificate(new Map([['issuerAuth', issuerAuth]]));
+    // Issuers are admitted by exact certificate pin, without chain building. An absent or
+    // empty list is missing verifier configuration: the presented certificate then serves
+    // only to evaluate the presentation, so an established failure is still reported, and
+    // the admission itself is reported as INDETERMINATE by the caller.
+    issuerConfigured = Array.isArray(qualificationIssuers) && qualificationIssuers.length > 0;
+    const entry = issuerConfigured
+      ? qualificationIssuers.find((candidate) => equal(candidate?.certificate, certificate))
+      : { certificate };
+    requireThat(entry, 'UNTRUSTED_ISSUER');
+    const issuerKey = new X509Certificate(entry.certificate).publicKey,
+      namespace = evidence.issuer.nameSpace,
+      response = encode({
+        version: '1.0',
+        documents: [
+          {
+            docType: evidence.docType,
+            issuerSigned: {
+              nameSpaces: new Map([[namespace, evidence.issuer.items.map((item) => decode(item))]]),
+              issuerAuth,
+            },
+            deviceSigned: decode(evidence.deviceSigned),
+          },
+        ],
+        status: 0,
+      }),
+      verified = verifyMdoc(response, {
+        issuerKey,
+        certificate: entry.certificate,
+        certificateProfile: issuerProfile(entry, issuerKey),
+        sessionTranscript,
+        requested: new Map([[namespace, [...MDOC_ACTIVATION_ELEMENTS]]]),
+        docType: evidence.docType,
+        at: permit.issuedAt,
+        expectedDeviceClaims,
+      }),
+      values = verified.claims.get(namespace);
+    claims = Object.fromEntries(MDOC_ACTIVATION_ELEMENTS.map((name) => [name, values.get(name)]));
+    holderPublicKey = verified.holderPublicKey;
+  }
+  requireThat(
+    claims.device_binding_id === b64u(evidence.bindingID) &&
+      claims.binding_epoch === evidence.bindingEpoch &&
+      Array.isArray(policy?.acceptedQualifications) &&
+      policy.acceptedQualifications.includes(claims.qualification) &&
+      (!personalMdoc ||
+        (equal(spki(holderPublicKey), spki(personalMdoc.holderPublicKey)) &&
+          personalMdoc.claims.device_binding_id === b64u(evidence.bindingID) &&
+          personalMdoc.claims.binding_epoch === evidence.bindingEpoch)),
+    'QUALIFICATION_DEVICE_BINDING',
+  );
+  return { issuerConfigured };
+}
+
+function verifyMdocEvidence(evidence, { permit, policy, qualificationIssuers, format, personalMdoc }) {
+  // The PERSONAL_MDOC form exists only in an mdoc plan, and an mdoc plan requires it
+  // whenever the presented issuerAuth is the PersonalMdoc's own.
+  if (evidence.issuer === PERSONAL_MDOC) {
+    if (format !== 'MDOC') throw authorization('ACTIVATION_EVIDENCE_SHAPE');
+    if (!personalMdoc) throw authorization('ECP_MISSING_OBJECT', 'INDETERMINATE');
+  } else if (personalMdoc && equal(evidence.issuer.issuerAuth, personalMdoc.issuerAuth))
+    throw authorization('ACTIVATION_EVIDENCE_SHAPE');
+  const activationHash = H('ActivationContext', permit.activation);
+  const failures = [];
+  if (
+    !equal(
+      mdocActivationCommitment(evidence, {
+        activationHash,
+        issuerAuth: evidence.issuer === PERSONAL_MDOC ? personalMdoc.issuerAuth : undefined,
+      }),
+      permit.activationEvidenceHash,
+    ) ||
+    // The DC API transcripts bind the origin; it is the permit's activation origin.
+    (Object.hasOwn(evidence.transcript, 'origin') &&
+      evidence.transcript.origin !== permit.activation.origin)
+  )
+    failures.push(authorization('ACTIVATION_EVIDENCE_HASH'));
+  try {
+    const { issuerConfigured } = verifyMdocBody(evidence, {
+      permit,
+      policy,
+      qualificationIssuers,
+      personalMdoc,
+    });
+    // Ranked after every established INVALID or UNSUPPORTED failure of this body.
+    if (!issuerConfigured)
+      failures.push(authorization('ACTIVATION_QUALIFICATION_ISSUERS_MISSING', 'INDETERMINATE'));
+  } catch (error) {
+    failures.push(error);
+  }
+  return failures;
+}
+
 /**
  * Verify a retained activation body against its authenticated permit.
  * `parent` is the PSCP parent credential ({registration, binding}); it is required for
- * the passkey plans and forbidden elsewhere. A failed commitment and a failed body are
- * both evaluated; the error names the first and lists every failure in `failures`.
+ * the passkey plans and forbidden elsewhere. A HUMAN_MDOC body also needs the selected
+ * `policy`, the plan `format` ('CMS' or 'MDOC'), the relying party's
+ * `qualificationIssuers` ([{certificate, certificateProfile?}]) for a disclosed credential
+ * and, in an mdoc plan, the `personalMdoc` facts {issuerAuth, docType, claims,
+ * holderPublicKey}. A failed commitment and a failed body are both evaluated; the error
+ * names the first and lists every failure in `failures`.
  */
-export function verifyActivationEvidence(payload, { permit, parent }) {
-  if (permit.proofMode !== 'HUMAN_WEBAUTHN')
+export function verifyActivationEvidence(
+  payload,
+  { permit, parent, policy, qualificationIssuers, format, personalMdoc },
+) {
+  if (!Object.hasOwn(proofKinds, permit.proofMode))
     throw authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED');
   if (payload === undefined)
     throw authorization('ECP_MISSING_OBJECT', 'INDETERMINATE');
   const evidence = decodeActivationEvidence(payload);
   const activation = permit.activation;
+  if (!proofKinds[permit.proofMode].includes(evidence.kind))
+    throw undefinedBody(permit, evidence) ?? authorization('ACTIVATION_EVIDENCE_KIND');
+  if (evidence.kind === 'MDOC_PRESENTATION') {
+    if (parent) throw authorization('ACTIVATION_EVIDENCE_KIND');
+    const failures = verifyMdocEvidence(evidence, {
+      permit,
+      policy,
+      qualificationIssuers,
+      format,
+      personalMdoc,
+    });
+    if (failures.length) {
+      const error = failures[0];
+      error.failures = failures.map((failure) => failure.code);
+      throw error;
+    }
+    return {
+      kind: evidence.kind,
+      activation: 'EVIDENCE_VERIFIED',
+      // Binding currency at activation remains the permit authority's statement.
+      activationCredential: 'PERMIT_AUTHORITY_ATTESTED',
+      activationTransport: evidence.transcript.transport,
+      qualificationStatus:
+        evidence.issuer === PERSONAL_MDOC ? 'COVERED_BY_PERSONAL_MDOC' : 'NOT_EVALUATED',
+    };
+  }
   if (
     (evidence.credential === 'PASSKEY_PARENT') !== !!parent ||
     (evidence.kind === 'WEBAUTHN_BATCH_ASSERTION') !== Object.hasOwn(activation, 'batchHash')
@@ -223,6 +543,43 @@ export function verifyActivationEvidence(payload, { permit, parent }) {
 }
 
 /**
+ * The activation outcome of a selected non-organization plan for a package verifier:
+ * `{activated}` for a body verified in place, or `{deferred}` for an outcome the caller
+ * raises after every other selected check. Deferred outcomes are the missing body, a body
+ * under a proofMode without a defined body of that kind (UNSUPPORTED, see
+ * deferredActivationOutcome) and an INDETERMINATE result of a verified body (missing
+ * verifier configuration). An INVALID body failure is thrown at once.
+ */
+export function packageActivationOutcome(payload, options) {
+  const deferred = deferredActivationOutcome(options.permit, {
+    present: payload !== undefined,
+    payload,
+  });
+  if (deferred) return { deferred };
+  try {
+    return { activated: verifyActivationEvidence(payload, options) };
+  } catch (error) {
+    if (error instanceof VerificationError && error.overall === 'INDETERMINATE')
+      return { deferred: error };
+    throw error;
+  }
+}
+
+/**
+ * The result fields of a verified activation body beyond `activation` and
+ * `activationCredential`: a HUMAN_MDOC result states its transport and whether the
+ * qualification credential's status was evaluated. WebAuthn results add neither.
+ */
+export function activationResultFields(activated) {
+  return activated?.kind === 'MDOC_PRESENTATION'
+    ? {
+        activationTransport: activated.activationTransport,
+        qualificationStatus: activated.qualificationStatus,
+      }
+    : {};
+}
+
+/**
  * The outcome of a selected plan whose package lacks its ActivationEvidence leaf. A
  * proofMode without a defined body is unsupported; otherwise the evidence is missing.
  * By the result contract, package verifiers raise it after every other selected check, so
@@ -234,18 +591,37 @@ export function missingActivationEvidence(permit) {
     : authorization('ECP_MISSING_OBJECT', 'INDETERMINATE');
 }
 
+// A body whose kind has no definition under the permit's proofMode: any body under
+// HUMAN_SESSION or WORKLOAD, and a WebAuthn body under HUMAN_MDOC. A malformed leaf under
+// HUMAN_MDOC is verified in place and is INVALID ACTIVATION_EVIDENCE_SHAPE.
+function undefinedBody(permit, evidence) {
+  if (permit.proofMode === 'HUMAN_WEBAUTHN') return undefined;
+  if (permit.proofMode === 'HUMAN_MDOC' && !proofKinds.HUMAN_WEBAUTHN.includes(evidence?.kind))
+    return undefined;
+  return authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED');
+}
+function decodedKind(payload) {
+  try {
+    return { kind: decodeCBOR(payload, { maxBytes, maxItems: 20000 })?.kind };
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * The deferred outcome of a selected plan's activation body: the missing-body outcome when
- * the leaf is absent, UNSUPPORTED when a leaf is present under a proofMode without a defined
- * body, and undefined when the body is verified in place. Anyone can attach a well-formed
- * leaf, so an undefined body is raised with the other UNSUPPORTED outcomes, after every
+ * the leaf is absent, UNSUPPORTED when a leaf is present whose kind has no definition under
+ * the proofMode (any body under HUMAN_SESSION or WORKLOAD, a WebAuthn body under HUMAN_MDOC),
+ * and undefined when the body is verified in place. Anyone can attach a well-formed leaf,
+ * so an undefined body is raised with the other UNSUPPORTED outcomes, after every
  * established INVALID, and never before the other selected checks.
  */
-export function deferredActivationOutcome(permit, { present }) {
+export function deferredActivationOutcome(permit, { present, payload }) {
   if (!present) return missingActivationEvidence(permit);
-  return permit.proofMode === 'HUMAN_WEBAUTHN'
-    ? undefined
-    : authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED');
+  return undefinedBody(
+    permit,
+    permit.proofMode === 'HUMAN_MDOC' && Buffer.isBuffer(payload) ? decodedKind(payload) : undefined,
+  );
 }
 
 /**

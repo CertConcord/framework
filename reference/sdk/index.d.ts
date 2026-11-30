@@ -107,6 +107,14 @@ export interface CommonTrust {
   passkeyStatus?: (binding: unknown, time: { at: number; knowledgeTime: number }) => boolean;
   executionBindingCertificate?: Buffer;
   executionStatus?: (binding: unknown, time: { at: number; knowledgeTime: number }) => boolean;
+  /**
+   * Admitted issuers of a separately disclosed HUMAN_MDOC qualification credential, by
+   * exact issuer certificate pin without chain building. The profile defaults from the key:
+   * MDOC_SIGNING_PQ_V3 for ML-DSA-65, otherwise ISO_MDOC. A certificate outside a non-empty
+   * list is INVALID UNTRUSTED_ISSUER; an absent or empty list yields INDETERMINATE
+   * ACTIVATION_QUALIFICATION_ISSUERS_MISSING.
+   */
+  qualificationIssuers?: { certificate: Buffer; certificateProfile?: string }[];
 }
 export type CMSTrust = CommonTrust & { statusCertificate: Buffer; issuerCertificate?: Buffer } & (
     | { mtc: MTCTrust; issuerPublicKey?: never }

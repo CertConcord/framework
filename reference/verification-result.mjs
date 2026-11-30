@@ -55,6 +55,7 @@ export function verificationResult({
 }
 const unavailable = new Set([
   'ECP_MISSING_OBJECT',
+  'ACTIVATION_QUALIFICATION_ISSUERS_MISSING',
   'ECP_STATUS_STALE',
   'ECP_STATUS_UNKNOWN',
   'STATUS_LIST_STALE',

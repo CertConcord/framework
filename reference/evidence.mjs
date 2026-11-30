@@ -38,9 +38,9 @@ import {
   ACTIVATION_EVIDENCE,
   activationEvidenceLeaves,
   activationEvidenceTypes,
-  deferredActivationOutcome,
+  activationResultFields,
   organizationActivationBody,
-  verifyActivationEvidence,
+  packageActivationOutcome,
 } from './activation-evidence.mjs';
 import {
   VerificationError,
@@ -154,6 +154,7 @@ export function verifySignaturePackage(
     passkeyStatus,
     executionBindingCertificate,
     executionStatus,
+    qualificationIssuers,
     ...documentTrust
   },
   evaluation,
@@ -303,19 +304,21 @@ export function verifySignaturePackage(
   );
   // The PSCP parent credential is anchored by the certified binding; verifyPasskeyOperation
   // verifies that body below together with the raw-signing assertion of the same credential.
-  // A missing body, or a body under a proofMode without a defined body, is deferred.
-  const activationGap =
+  // A missing body, a body under a proofMode without a defined body of its kind, and an
+  // INDETERMINATE body result (missing verifier configuration) are deferred and raised after
+  // every other selected check. A retained assertion has no live counter state: the result
+  // reports the asserted signature counters so a stateful caller can apply its counter rule.
+  const { activated, deferred: activationGap } =
     activationMissing || !(organizationActivationBody(policy) || passkey)
-      ? deferredActivationOutcome(permit, { present: !activationMissing })
-      : undefined;
+      ? packageActivationOutcome(activationMissing ? undefined : values.ActivationEvidence, {
+          permit,
+          policy,
+          format: 'CMS',
+          qualificationIssuers,
+        })
+      : {};
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
-  // A retained assertion has no live counter state: the result reports the asserted
-  // signature counters so a stateful caller can apply its counter rule.
-  const activated =
-    organizationActivationBody(policy) || passkey || activationGap
-      ? undefined
-      : verifyActivationEvidence(values.ActivationEvidence, { permit });
-  let signatureCounters = activated && { activation: activated.counter };
+  let signatureCounters = activated?.counter !== undefined && { activation: activated.counter };
   const activationCredential = organizationActivationBody(policy)
     ? 'ORGANIZATION_AUTHORIZATION'
     : passkey
@@ -546,6 +549,7 @@ export function verifySignaturePackage(
     certificateTrust: 'VALID',
     activation: 'EVIDENCE_VERIFIED',
     activationCredential,
+    ...activationResultFields(activated),
     ...(signatureCounters ? { signatureCounters } : {}),
     status: 'GOOD',
     time: 'DECLARED_EXECUTION_TIME',

@@ -435,6 +435,7 @@ test('shape, kind and proofMode rules', () => {
     () => verifyBody({ ...evidence, credential: 'PASSKEY_PARENT' }, permit),
     code('ACTIVATION_EVIDENCE_KIND'),
   );
+  // HUMAN_MDOC defines only an MDOC_PRESENTATION body, so a WebAuthn body is undefined there.
   for (const proofMode of ['HUMAN_SESSION', 'WORKLOAD', 'HUMAN_MDOC'])
     assert.throws(
       () => verifyBody(evidence, { ...permit, proofMode }),
