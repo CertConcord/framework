@@ -38,7 +38,8 @@ function unbase64(s) {
   return b;
 }
 function decimal(s) {
-  requireThat(/^(0|[1-9][0-9]*)$/.test(s), 'NOTE_DECIMAL');
+  // An unsigned 64-bit value has at most 20 decimal digits; longer text is never converted.
+  requireThat(typeof s === 'string' && s.length <= 20 && /^(0|[1-9][0-9]*)$/.test(s), 'NOTE_DECIMAL');
   const n = BigInt(s);
   requireThat(n <= 0xffffffffffffffffn, 'NOTE_SIZE');
   return n;

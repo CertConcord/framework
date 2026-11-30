@@ -205,8 +205,10 @@ export class MTCIssuer {
       verifyCosigners(issuance.certificate);
       return issuance.certificate;
     }
-    const size = this.log.head().size,
-      root = this.log.root(size),
+    const size = this.log.head().size;
+    // -08 section 5.4: check every entry in the signed range, whichever path wrote it.
+    for (let i = 0; i < size; i++) requireRecognizedLogEntry(this.log.entry(i));
+    const root = this.log.root(size),
       params = { caID: this.caID, logNumber: this.logNumber, start: 0, end: size, root },
       signatures = [
         {

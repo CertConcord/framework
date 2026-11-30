@@ -1,0 +1,279 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPublicKey } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import * as c from './core.mjs';
+import * as p from './pki.mjs';
+import {
+  cosignedMessage,
+  createMTCTBS,
+  decodeProof,
+  encodeProof,
+  issueMTC,
+  logEntryFromTBS,
+  verifyMTC,
+} from './mtc.mjs';
+import { LandmarkPublisher, LandmarkStore } from './landmark.mjs';
+import { Journal } from './state.mjs';
+
+// MTC -08 section 7.2 step 12 and COMMON section 135: a sufficient set of valid cosignatures
+// stands; a recognized cosigner's failing signature is not counted and cannot veto it.
+const vectors = JSON.parse(
+  readFileSync(new URL('./vectors/mtc-extra-invalid-cosignature.json', import.meta.url)),
+);
+const spki = (b64) =>
+  createPublicKey({ key: Buffer.from(b64, 'base64'), format: 'der', type: 'spki' });
+const policy = {
+  caID: vectors.policy.caID,
+  caPublicKey: spki(vectors.policy.caPublicKeyDER),
+  members: vectors.policy.members.map((m) => ({ ...m, publicKey: spki(m.publicKeyDER) })),
+  threshold: vectors.policy.threshold,
+  at: vectors.policy.at,
+  profileID: vectors.policy.profileID,
+  // The standalone path does not read these cache-scope values.
+  policyHash: Buffer.alloc(64),
+  rtmHash: Buffer.alloc(64),
+  membershipEpoch: 1,
+};
+const outcome = (raw, trust = policy) => {
+  try {
+    const r = verifyMTC(raw, trust);
+    return {
+      mode: r.mode,
+      invalid: r.invalidCarriedCosigners,
+      counted: r.verifiedCosigners.length,
+    };
+  } catch (error) {
+    return { code: error.code };
+  }
+};
+// Replace one carried signature, re-encoding the original proof otherwise unchanged.
+const withSignature = (raw, cosignerID, change) => {
+  const cert = p.parseCertificate(raw),
+    proof = decodeProof(cert.signature);
+  const signatures = proof.signatures.map((s) =>
+    s.cosignerID === cosignerID ? { ...s, signature: change(Buffer.from(s.signature)) } : s,
+  );
+  return p.certificateFromTBS(cert.tbs, p.OID.mtc, encodeProof({ ...proof, signatures }));
+};
+const flip = (b) => ((b[b.length - 1] ^= 1), b);
+
+for (const v of vectors.cases)
+  test(`extra recognized cosignature vector: ${v.id}`, () => {
+    const raw = Buffer.from(v.certificate, 'base64');
+    assert.equal(c.sha256(raw).toString('hex'), v.sha256);
+    assert.deepEqual(outcome(raw), {
+      mode: v.expected,
+      invalid: v.invalidCarriedCosigners,
+      counted: 2,
+    });
+  });
+
+test('the only CA signature failing leaves no sufficient set', () => {
+  const x0 = Buffer.from(vectors.cases[0].certificate, 'base64');
+  assert.deepEqual(outcome(withSignature(x0, policy.caID, flip)), { code: 'MTC_COSIGNATURE' });
+  // X1 with mirror 0 also failing leaves CA and mirror 1 only, below threshold 2.
+  const x1 = Buffer.from(vectors.cases[1].certificate, 'base64');
+  assert.deepEqual(outcome(withSignature(x1, '32473.20', flip)), { code: 'MTC_COSIGNATURE' });
+  // Without any failing signature, a missing mirror is a plain quorum failure.
+  assert.deepEqual(outcome(x0, { ...policy, threshold: 3 }), { code: 'MTC_QUORUM' });
+});
+
+test('a failing mirror signature with two valid mirrors remaining is accepted', () => {
+  const ca = c.generate('ml-dsa-87'),
+    holder = c.generate('ml-dsa-87'),
+    at = c.now();
+  const members = [20, 21, 22].map((n, i) => ({
+    id: '32473.' + n,
+    operatorID: 'op-' + i,
+    ...c.generate('ml-dsa-87'),
+  }));
+  const tbs = createMTCTBS(
+    {
+      publicKey: holder.publicKey,
+      subject: p.name('Synthetic holder'),
+      notBefore: at - 60,
+      notAfter: at + 60,
+      profileID: 'CERTCONCORD-PERSON-SIGN-v1',
+    },
+    { caID: '32473.10', logNumber: 1, index: 0 },
+  );
+  const raw = issueMTC(tbs, {
+    entries: [logEntryFromTBS(tbs)],
+    index: 0,
+    caID: '32473.10',
+    logNumber: 1,
+    cosigners: [{ id: '32473.10', privateKey: ca.privateKey }, ...members],
+    start: 0,
+    end: 1,
+  });
+  const trust = {
+    ...policy,
+    caID: '32473.10',
+    caPublicKey: ca.publicKey,
+    members,
+    threshold: 2,
+    at,
+  };
+  assert.deepEqual(outcome(raw, trust), { mode: 'STANDALONE', invalid: 0, counted: 3 });
+  assert.deepEqual(outcome(withSignature(raw, '32473.20', flip), trust), {
+    mode: 'STANDALONE',
+    invalid: 1,
+    counted: 2,
+  });
+  assert.deepEqual(
+    outcome(withSignature(withSignature(raw, '32473.20', flip), '32473.21', flip), trust),
+    { code: 'MTC_COSIGNATURE' },
+  );
+  // Configuration rules still reject a valid signature from a mirror using the CA key or a
+  // key shared with another mirror.
+  const reissue = (keyOf) =>
+    issueMTC(tbs, {
+      entries: [logEntryFromTBS(tbs)],
+      index: 0,
+      caID: '32473.10',
+      logNumber: 1,
+      cosigners: [
+        { id: '32473.10', privateKey: ca.privateKey },
+        ...members.map((m, i) => ({ id: m.id, privateKey: keyOf(i, m).privateKey })),
+      ],
+      start: 0,
+      end: 1,
+    });
+  const caKeyed = members.map((m, i) => (i === 2 ? { ...m, publicKey: ca.publicKey } : m));
+  assert.deepEqual(
+    outcome(
+      reissue((i, m) => (i === 2 ? ca : m)),
+      { ...trust, members: caKeyed },
+    ),
+    { code: 'MTC_DUPLICATE_KEY' },
+  );
+  const shared = members.map((m, i) => (i === 2 ? { ...m, publicKey: members[1].publicKey } : m));
+  assert.deepEqual(
+    outcome(
+      reissue((i, m) => (i === 2 ? members[1] : m)),
+      { ...trust, members: shared },
+    ),
+    { code: 'MTC_DUPLICATE_KEY' },
+  );
+});
+
+// Labs S0-S2: the same rule for landmark distributions (threshold 1, two configured mirrors).
+test('a landmark store counts only valid recognized cosignatures', async () => {
+  const key = c.generate('ml-dsa-87'),
+    subject = p.name('Synthetic landmark CA');
+  const certificate = p.issueCertificate(
+    {
+      publicKey: key.publicKey,
+      subject,
+      issuer: subject,
+      serial: 1,
+      profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+    },
+    key.privateKey,
+  );
+  const caID = '32473.1',
+    T = c.now();
+  const entries = Array.from({ length: 4 }, (_, i) =>
+    logEntryFromTBS(
+      createMTCTBS(
+        {
+          publicKey: c.generate('ed25519').publicKey,
+          subject: p.name('Synthetic holder ' + i),
+          notBefore: T - 60,
+          notAfter: T + 500,
+          profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+        },
+        { caID, logNumber: 1, index: i },
+      ),
+    ),
+  );
+  const policyHash = c.random(64),
+    rtmHash = c.random(64);
+  const sequence = [
+    { number: 0, size: 0, expiry: 0 },
+    { number: 1, size: 4, expiry: T + 600 },
+  ];
+  const journal = {
+    get: () => ({ value: { sequence }, revision: 0 }),
+    put() {},
+    transaction: (f) => f(),
+  };
+  const mirrorA = { id: '32473.20', ...c.generate('ml-dsa-87') },
+    mirrorB = { id: '32473.21', ...c.generate('ml-dsa-87') };
+  const stale = c.generate('ml-dsa-87');
+  const cosigner = (id, privateKey) => ({
+    cosignSubtree: async (ctx) => ({
+      cosignerID: id,
+      signature: c.sign(cosignedMessage({ cosignerID: id, ...ctx }), privateKey),
+    }),
+  });
+  const publish = async (mirrors) => {
+    const realNow = Date.now;
+    Date.now = () => T * 1000;
+    try {
+      return await new LandmarkPublisher({
+        journal,
+        caID,
+        logNumber: 1,
+        caKey: key.privateKey,
+        certificate,
+        mirrors,
+        policyHash,
+        rtmHash,
+        membershipEpoch: 1,
+      }).publish(entries);
+    } finally {
+      Date.now = realNow;
+    }
+  };
+  const members = [
+    { id: mirrorA.id, operatorID: 'op-a', publicKey: mirrorA.publicKey },
+    { id: mirrorB.id, operatorID: 'op-b', publicKey: mirrorB.publicKey },
+  ];
+  const accept = (envelope, storeMembers = members, threshold = 1) => {
+    const store = new LandmarkStore({
+      journal: new Journal(),
+      certificate,
+      caID,
+      logNumber: 1,
+      caPublicKey: key.publicKey,
+      members: storeMembers,
+      threshold,
+      policyHash,
+      rtmHash,
+      membershipEpoch: 1,
+    });
+    try {
+      return store.accept(envelope, { mode: 'LIVE', at: T }).map((t) => t.invalidCarriedCosigners);
+    } catch (error) {
+      return error.code;
+    } finally {
+      store.journal.close();
+    }
+  };
+  const s0 = await publish([cosigner(mirrorA.id, mirrorA.privateKey)]);
+  const s1 = await publish([
+    cosigner(mirrorA.id, mirrorA.privateKey),
+    cosigner(mirrorB.id, stale.privateKey),
+  ]);
+  const s2 = await publish([
+    cosigner(mirrorA.id, mirrorA.privateKey),
+    cosigner('32473.88', stale.privateKey),
+  ]);
+  assert.deepEqual(accept(s0), [0, 0]);
+  assert.deepEqual(accept(s1), [1, 1]);
+  assert.deepEqual(accept(s2), [0, 0]);
+  // Without a sufficient valid set the failing signature is the reported cause.
+  assert.equal(accept(s1, members, 2), 'LANDMARK_SIGNATURE');
+  assert.equal(accept(s0, members, 2), 'LANDMARK_QUORUM');
+  // Two configured mirrors validly signing with one shared key still reject the distribution.
+  const sharedKey = await publish([
+    cosigner(mirrorA.id, mirrorA.privateKey),
+    cosigner(mirrorB.id, mirrorA.privateKey),
+  ]);
+  assert.equal(
+    accept(sharedKey, [members[0], { ...members[1], publicKey: mirrorA.publicKey }]),
+    'LANDMARK_KEY_INDEPENDENCE',
+  );
+});

@@ -1,0 +1,29 @@
+{
+  "format": "original-history-resolution-cases-v1",
+  "defaults": {"head": "base", "stateAt": 120, "knownAt": 205, "evaluatedAt": 220,
+    "premises": {"sourceRoster": ["issuer-registry-R", "action-registry-R"], "rosterComplete": true,
+      "noBypass": true, "publicationDeadlineSeconds": 4, "headObservedAt": 209}},
+  "cases": [
+    {"id":"resolution-deadline-equality-boundary","expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":205,"history":"SATISFIED"},
+    {"id":"resolution-strict-no-bypass","premises":{"publicationDeadlineSeconds":0,"headObservedAt":208},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":205,"history":"SATISFIED"},
+    {"id":"resolution-deadline-one-second-short","premises":{"publicationDeadlineSeconds":5},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":204,"history":"INDETERMINATE"},
+    {"id":"resolution-later-backdated-record-fails","laterHeads":["backdated"],"expected":"HISTORY_BACKDATED_RECORD"},
+    {"id":"resolution-later-record-after-shorter-cutoff","laterHeads":["backdated"],"premises":{"publicationDeadlineSeconds":5},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":204,"history":"INDETERMINATE"},
+    {"id":"resolution-later-record-after-cutoff","laterHeads":["late"],"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":205,"history":"SATISFIED"},
+    {"id":"resolution-later-fork-fails","laterHeads":["fork"],"expected":"HISTORY_FORK"},
+    {"id":"resolution-later-sequence-gap-fails","laterHeads":["gap"],"expected":"HISTORY_SEQUENCE_GAP"},
+    {"id":"resolution-later-head-not-extending","laterHeads":["partial"],"expected":"HISTORY_LATER_HEAD_NOT_EXTENDING"},
+    {"id":"resolution-action-stream-not-logged","head":"partial","expected":"BOUNDED","reason":"HISTORY_CLAIMS_NOT_BOUND"},
+    {"id":"resolution-premises-absent","premises":null,"expected":"BOUNDED","reason":"HISTORY_PREMISES_NOT_ADMITTED"},
+    {"id":"resolution-no-bypass-not-admitted","premises":{"noBypass":false},"expected":"BOUNDED","reason":"HISTORY_PREMISES_NOT_ADMITTED"},
+    {"id":"resolution-roster-not-declared-complete","premises":{"rosterComplete":false},"expected":"BOUNDED","reason":"HISTORY_PREMISES_NOT_ADMITTED"},
+    {"id":"resolution-roster-missing-source","premises":{"sourceRoster":["issuer-registry-R"]},"expected":"BOUNDED","reason":"HISTORY_ROSTER_INCOMPLETE"},
+    {"id":"resolution-roster-extra-source","premises":{"sourceRoster":["issuer-registry-R","action-registry-R","issuer-registry-X"]},"expected":"BOUNDED","reason":"HISTORY_ROSTER_MISMATCH"},
+    {"id":"resolution-monitor-time-not-admitted-clock","omitPremise":"headObservedAt","expected":"BOUNDED","reason":"HISTORY_PREMISES_NOT_ADMITTED"},
+    {"id":"resolution-observation-before-head-issue","premises":{"headObservedAt":205},"expected":"HISTORY_OBSERVATION_CLOCK"},
+    {"id":"resolution-observation-after-evaluation","premises":{"headObservedAt":221},"expected":"HISTORY_OBSERVATION_CLOCK"},
+    {"id":"resolution-wrong-source-key","wrongKey":"issuer-registry-R","expected":"AUTHORITY_SIGNATURE"},
+    {"id":"resolution-wrong-document-scope","otherDocument":true,"expected":"AUTHORITY_DOCUMENT"},
+    {"id":"resolution-mutated-logged-record","mutateEntry":0,"expected":"PUBLICATION_HEAD"}
+  ]
+}

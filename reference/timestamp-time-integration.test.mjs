@@ -11,7 +11,7 @@ import { createVerifier } from './sdk/index.mjs';
 import { runDemo } from './demo.mjs';
 import { evidenceLeaf, createEvidencePackage } from './evidence-plan.mjs';
 import { documentTimestampImprint } from './document-evidence.mjs';
-import { assertPreservationLifetimes } from './preservation-lifetimes.mjs';
+import { assertPreservationLifetimesMicros } from './vendor/mtc-document-validation/lifetimes.mjs';
 
 function fixture({ epoch = 1793275200, notBefore = epoch - 10, notAfter = epoch + 100 } = {}) {
   const root = c.generate('ml-dsa-65'),
@@ -121,6 +121,32 @@ for (const format of ['DER', 'XML']) {
       tsa: (imprint, hashOID) => f.sign(imprint, hashOID, { millis: 374, accuracyMicros: 125001 }),
     });
     assert.throws(() => verify(overlap, data, f.preservation), { code: 'ERS_INTERVAL_ORDER' });
+  });
+  test(`${format} renewal accepts exactly adjacent signed intervals at a non-binary boundary`, async () => {
+    // The common endpoint .002 s has no exact binary64 value; exact microseconds keep it.
+    const f = fixture(),
+      data = Buffer.from('Preserved decimal interval ordering'),
+      first = await create(data, {
+        tsa: (imprint, hashOID) => f.sign(imprint, hashOID, { millis: 1, accuracyMicros: 1000 }),
+      }),
+      adjacent = await renew(first, data, {
+        tsa: (imprint, hashOID) => f.sign(imprint, hashOID, { millis: 3, accuracyMicros: 1000 }),
+      });
+    assert.equal(verify(adjacent, data, f.preservation).preservation, 'VALID');
+    const overlap = await renew(first, data, {
+      tsa: (imprint, hashOID) => f.sign(imprint, hashOID, { millis: 3, accuracyMicros: 1001 }),
+    });
+    assert.throws(() => verify(overlap, data, f.preservation), { code: 'ERS_INTERVAL_ORDER' });
+  });
+  test(`${format} preservation takes hash lifetimes only from own policy entries`, async () => {
+    const f = fixture(),
+      data = Buffer.from('Preserved own hash lifetime'),
+      record = await create(data, { tsa: (imprint, hashOID) => f.sign(imprint, hashOID) });
+    assert.equal(verify(record, data, f.preservation).preservation, 'VALID');
+    const inherited = Object.create(f.preservation.hashValidUntil);
+    assert.throws(() => verify(record, data, { ...f.preservation, hashValidUntil: inherited }), {
+      code: 'ERS_HASH_LIFETIME_REQUIRED',
+    });
   });
   for (const [id, bounds, options, accepted] of [
     ['lower-equal', { notBefore: 1793275200 }, { millis: 1, accuracyMicros: 1000 }, true],
@@ -237,68 +263,49 @@ test('DOCUMENT proof upper bound cannot equal the selected TSA certificate notAf
   });
 });
 
-test('Framework lifetime adapter retains each independent chain and protection gate', () => {
+test('selected component lifetime rules retain each independent chain and protection gate', () => {
+  const s = (seconds) => String(seconds * 1000000);
   const records = [
       {
         chain: 0,
         hashOID: p.OID.sha512,
-        genTime: 10,
-        accuracy: 1,
-        poeLowerBound: 9,
-        poeUpperBound: 11,
-        validUntil: 30,
+        genTimeMicros: s(10),
+        accuracyMicros: s(1),
+        poeUpperBoundMicros: s(11),
+        validUntilMicros: s(30),
       },
       {
         chain: 1,
         hashOID: p.OID.sha512,
-        genTime: 20,
-        accuracy: 1,
-        poeLowerBound: 19,
-        poeUpperBound: 21,
-        validUntil: 40,
+        genTimeMicros: s(20),
+        accuracyMicros: s(1),
+        poeUpperBoundMicros: s(21),
+        validUntilMicros: s(40),
       },
     ],
-    policy = { at: 25, dataValidUntil: 12, hashValidUntil: { [p.OID.sha512]: 35 } };
-  assert.equal(assertPreservationLifetimes(records, policy), true);
-  for (const [code, changeRecords, changePolicy] of [
-    ['ERS_PRESERVATION_POLICY', (r) => r, { at: NaN }],
-    [
-      'ERS_RECORD_FACTS',
-      (r) => {
-        r[1].chain = 3;
-        return r;
-      },
-      {},
-    ],
-    [
-      'ERS_RECORD_FACTS',
-      (r) => {
-        r[0].poeLowerBound = NaN;
-        return r;
-      },
-      {},
-    ],
-    ['ERS_INITIAL_PROTECTION_LATE', (r) => r, { dataValidUntil: 11 }],
-    [
-      'ERS_RENEWAL_LATE',
-      (r) => {
-        r[0].validUntil = 21;
-        return r;
-      },
-      {},
-    ],
-    ['ERS_FINAL_PROTECTION_EXPIRED', (r) => r, { at: 40 }],
-    ['ERS_HASH_LIFETIME_REQUIRED', (r) => r, { hashValidUntil: {} }],
-    ['ERS_HASH_RENEWAL_LATE', (r) => r, { hashValidUntil: { [p.OID.sha512]: 21 } }],
-  ])
-    assert.throws(
-      () =>
-        assertPreservationLifetimes(changeRecords(structuredClone(records)), {
-          ...policy,
-          ...changePolicy,
-        }),
-      { code },
-    );
+    policy = {
+      atMicros: s(25),
+      dataValidUntilMicros: s(12),
+      hashValidUntilMicros: { [p.OID.sha512]: s(35) },
+    };
+  assert.equal(assertPreservationLifetimesMicros(records, policy), true);
+  for (const [code, change, changePolicy] of [
+    ['ERS_PRESERVATION_POLICY', () => {}, { atMicros: 'NaN' }],
+    ['ERS_RECORD_FACTS', (r) => (r[1].chain = 3), {}],
+    ['ERS_RECORD_FACTS', (r) => (r[0].poeUpperBoundMicros = s(12)), {}],
+    ['ERS_INITIAL_PROTECTION_LATE', () => {}, { dataValidUntilMicros: s(11) }],
+    ['ERS_INTERVAL_ORDER', (r) => Object.assign(r[1], { genTimeMicros: '11500000', poeUpperBoundMicros: '12500000' }), {}],
+    ['ERS_RENEWAL_LATE', (r) => (r[0].validUntilMicros = s(21)), {}],
+    ['ERS_FINAL_PROTECTION_EXPIRED', () => {}, { atMicros: s(40) }],
+    ['ERS_HASH_LIFETIME_REQUIRED', () => {}, { hashValidUntilMicros: {} }],
+    ['ERS_HASH_RENEWAL_LATE', () => {}, { hashValidUntilMicros: { [p.OID.sha512]: s(21) } }],
+  ]) {
+    const changed = structuredClone(records);
+    change(changed);
+    assert.throws(() => assertPreservationLifetimesMicros(changed, { ...policy, ...changePolicy }), {
+      code,
+    });
+  }
 });
 
 test('independent OpenSSL verifies time corpus signatures without certifying interval policy', (t) => {

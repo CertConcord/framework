@@ -1,5 +1,5 @@
 import { requireThat, equal, sha256 } from '../core.mjs';
-import { leafHash, nodeHash, validSubtree } from '../mtc.mjs';
+import { leafHash, nodeHash, validSubtree, requireRecognizedLogEntry } from '../mtc.mjs';
 
 const split = (n) => {
   let k = 1;
@@ -136,6 +136,8 @@ export function migrateArrayLog(journal, { namespace, id, origin, ids }) {
     const legacy = journal.get(namespace, id);
     requireThat(Array.isArray(legacy?.value.entries), 'LOG_MIGRATION_SOURCE');
     const log = new IndexedMerkleLog(journal, origin);
+    // A CA issuance log ('mtc:' origin) is later CA-signed, so it admits only recognized entries.
+    if (origin.startsWith('mtc:')) legacy.value.entries.forEach(requireRecognizedLogEntry);
     for (const [index, entry] of legacy.value.entries.entries()) {
       const entryID = ids?.[index] ?? legacy.value.ids?.[index] ?? 'legacy:' + index;
       if (index < log.head().size)

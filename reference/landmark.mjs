@@ -9,7 +9,8 @@ export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
   requireThat(
     typeof text === 'string' &&
       text.length <= 128 * 1024 &&
-      /^(0|[1-9][0-9]*)\n(?:(0|[1-9][0-9]*) (0|[1-9][0-9]*)\n)+$/.test(text),
+      // Each number has at most 20 digits before any BigInt conversion.
+      /^(0|[1-9][0-9]{0,19})\n(?:(0|[1-9][0-9]{0,19}) (0|[1-9][0-9]{0,19})\n)+$/.test(text),
     'LANDMARK_TEXT',
   );
   const lines = text.trimEnd().split('\n'),
@@ -31,11 +32,12 @@ export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
     if (v.number === 0n) requireThat(v.size === 0n && v.expiry === 0n, 'LANDMARK_GENESIS');
     if (next) requireThat(v.size > next.size && v.expiry >= next.expiry, 'LANDMARK_ORDER');
   }
-  // MTC -08 section 6.4.3: exactly num_active + 1 lines, ending in one landmark whose
-  // expiration time is before the current time. An expiry equal to `at` is still active.
-  requireThat(values.at(-1).expiry < BigInt(at), 'LANDMARK_EXPIRED_PREDECESSOR');
-  requireThat(values.slice(0, -1).every((v) => active(v.expiry, at)), 'LANDMARK_COUNT');
-  return values;
+  // MTC -08 section 6.4.3: the document needs at least one expiration time before the
+  // current time. A decoder processes only the prefix that ends at the first expired line;
+  // landmarks that expired after publication follow it. An expiry equal to `at` is active.
+  const end = values.findIndex((v) => !active(v.expiry, at));
+  requireThat(end >= 0, 'LANDMARK_EXPIRED_PREDECESSOR');
+  return values.slice(0, end + 1);
 }
 // A landmark is active until its expiration time has passed (-08 sections 6.4.1, 6.4.3).
 const active = (expiry, at) => BigInt(expiry) >= BigInt(at);
@@ -130,8 +132,10 @@ export class LandmarkPublisher {
       policyHash: this.policyHash,
       rtmHash: this.rtmHash,
       membershipEpoch: this.membershipEpoch,
-      issuedAt: now(),
-      expiresAt: now() + 300,
+      issuedAt: at,
+      // The signed window ends no later than the earliest active landmark expiry, so a
+      // store accepts the whole published prefix throughout it (-08 section 6.4.3).
+      expiresAt: Math.min(at + 300, live[0]?.expiry ?? Infinity),
     };
     return signCMS(
       { content: D('LandmarkDistribution', statement), certificate: this.certificate },
@@ -200,20 +204,26 @@ export class LandmarkStore {
     const sequence = parseLandmarks(s.sequence, { at }),
       ranges = [];
     for (let i = 0; i < sequence.length - 1; i++)
-      if (active(sequence[i].expiry, at)) {
-        for (const [start, end] of coverInterval(sequence[i + 1].size, sequence[i].size))
-          if (start !== end)
-            ranges.push({
-              landmark: Number(sequence[i].number),
-              start,
-              end,
-              expiry: sequence[i].expiry,
-            });
-      }
-    requireThat(ranges.length === s.subtrees.length, 'LANDMARK_SUBTREES');
+      for (const [start, end] of coverInterval(sequence[i + 1].size, sequence[i].size))
+        if (start !== end)
+          ranges.push({
+            landmark: Number(sequence[i].number),
+            start,
+            end,
+            expiry: sequence[i].expiry,
+          });
+    requireThat(
+      Array.isArray(s.subtrees) &&
+        s.subtrees.every((t) => Number.isSafeInteger(t?.expiresAt) && t.expiresAt >= s.issuedAt),
+      'LANDMARK_SUBTREES',
+    );
+    // Subtrees of landmarks that expired after publication are ignored (-08 section 6.4.3).
+    const current = s.subtrees.filter((t) => active(t.expiresAt, at));
+    requireThat(ranges.length === current.length, 'LANDMARK_SUBTREES');
+    const invalidCarried = new Map();
     for (let i = 0; i < ranges.length; i++) {
       const x = ranges[i],
-        t = s.subtrees.find(
+        t = current.find(
           (t) =>
             t.landmark === x.landmark && BigInt(t.start) === x.start && BigInt(t.end) === x.end,
         );
@@ -222,16 +232,23 @@ export class LandmarkStore {
         'LANDMARK_SUBTREE',
       );
       const good = new Set(),
-        keys = new Set();
-      let ca = false;
+        keys = new Set(),
+        ids = new Set();
+      let ca = false,
+        invalid = 0,
+        keyViolation = false;
       for (const sig of t.signatures) {
         const m =
           sig.cosignerID === this.caID
             ? { publicKey: this.caPublicKey, operatorID: 'CA' }
             : this.members.find((m) => m.id === sig.cosignerID);
         if (!m) continue;
-        requireThat(
-          verify(
+        requireThat(!ids.has(sig.cosignerID), 'LANDMARK_KEY_INDEPENDENCE');
+        ids.add(sig.cosignerID);
+        // As for standalone proofs, a recognized cosigner's failing signature is not
+        // counted and cannot veto an otherwise sufficient valid set (COMMON 135).
+        if (
+          !verify(
             cosignedMessage({
               cosignerID: sig.cosignerID,
               caID: this.caID,
@@ -242,21 +259,30 @@ export class LandmarkStore {
             }),
             sig.signature,
             m.publicKey,
-          ),
-          'LANDMARK_SIGNATURE',
-        );
+          )
+        ) {
+          invalid++;
+          continue;
+        }
         if (sig.cosignerID === this.caID) ca = true;
         else {
           const key = b64u(keyID(m.publicKey));
-          requireThat(
-            !keys.has(key) && !equal(keyID(m.publicKey), keyID(this.caPublicKey)),
-            'LANDMARK_KEY_INDEPENDENCE',
-          );
+          if (keys.has(key) || equal(keyID(m.publicKey), keyID(this.caPublicKey))) {
+            // Always rejects; an earlier failing signature keeps its reason without quorum.
+            requireThat(invalid > 0, 'LANDMARK_KEY_INDEPENDENCE');
+            keyViolation = true;
+            continue;
+          }
           keys.add(key);
           good.add(m.operatorID);
         }
       }
-      requireThat(ca && good.size >= this.threshold, 'LANDMARK_QUORUM');
+      requireThat(
+        ca && good.size >= this.threshold,
+        invalid ? 'LANDMARK_SIGNATURE' : 'LANDMARK_QUORUM',
+      );
+      requireThat(!keyViolation, 'LANDMARK_KEY_INDEPENDENCE');
+      invalidCarried.set(t, invalid);
     }
     requireThat(['LIVE', 'HISTORICAL'].includes(mode), 'LANDMARK_MODE');
     if (mode === 'LIVE')
@@ -280,7 +306,7 @@ export class LandmarkStore {
           old?.revision ?? -1,
         );
       });
-    return s.subtrees.map((t) => ({
+    return current.map((t) => ({
       caID: this.caID,
       logNumber: this.logNumber,
       start: t.start,
@@ -292,6 +318,7 @@ export class LandmarkStore {
       mode,
       validFrom: s.issuedAt,
       expiresAt: Math.min(t.expiresAt, s.expiresAt),
+      invalidCarriedCosigners: invalidCarried.get(t),
     }));
   }
 }

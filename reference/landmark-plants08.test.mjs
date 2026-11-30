@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
-import { readControl } from './state.mjs';
-import { LandmarkPublisher, parseLandmarks } from './landmark.mjs';
+import { readControl, Journal } from './state.mjs';
+import { LandmarkPublisher, LandmarkStore, parseLandmarks } from './landmark.mjs';
 import { createMTCTBS, issueMTC, logEntryFromTBS, requireRecognizedLogEntry } from './mtc.mjs';
 
 // MTC draft-ietf-plants-merkle-tree-certs-08 sections 5.4 and 6.4.3.
@@ -28,9 +28,68 @@ test('landmark text ends in exactly one landmark that expired before the current
   // Equality with the current time is not "before" it: that landmark is still active.
   assert.throws(() => parseLandmarks('2\n2 150\n1 100\n', { at: 100 }), /LANDMARK_EXPIRED_PREDECESSOR/);
   assert.throws(() => parseLandmarks('2\n2 150\n1 101\n', { at: 100 }), /LANDMARK_EXPIRED_PREDECESSOR/);
-  // A second expired line exceeds num_active + 1 lines.
-  assert.throws(() => parseLandmarks('2\n2 70\n1 50\n', { at: 100 }), /LANDMARK_COUNT/);
+  // A landmark that expired after publication ends the processed prefix (-08 section 6.4.3).
+  assert.deepEqual(parseLandmarks('2\n2 70\n1 50\n', { at: 100 }).map((v) => v.number), [2n]);
   assert.equal(parseLandmarks('2\n2 70\n', { at: 100 }).length, 1);
+  // Lines after the processed prefix still meet the format, order and genesis rules.
+  assert.throws(() => parseLandmarks('2\n2 70\n1 80\n', { at: 100 }), /LANDMARK_ORDER/);
+  assert.throws(() => parseLandmarks('1\n1 70\n0 5\n', { at: 100 }), /LANDMARK_GENESIS/);
+  assert.throws(() => parseLandmarks('1\n1 70\n0 0\n9 0\n', { at: 100 }), /LANDMARK_COUNT/);
+});
+
+// Labs MTC08-L1: the publisher signs at T with landmark 1 active until T+10 and landmark 2
+// until T+1000. Its own store must accept the distribution throughout the signed window.
+const landmarkWindow = async ({ signedFor } = {}) => {
+  const ca = control(), holder = c.generate('ed25519'), T = c.now();
+  const tbs = (index) => createMTCTBS({ publicKey: holder.publicKey, subject: p.name('Synthetic holder'),
+    notBefore: 0, notAfter: 60, profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' }, { caID: '32473.1', logNumber: 1, index });
+  const entries = [logEntryFromTBS(tbs(0)), logEntryFromTBS(tbs(1))];
+  const policyHash = c.random(64), rtmHash = c.random(64);
+  const sequence = [{ number: 0, size: 0, expiry: 0 }, { number: 1, size: 1, expiry: T + 10 },
+    { number: 2, size: 2, expiry: T + 1000 }];
+  let envelope = await atClock(T, () => new LandmarkPublisher({ journal: journalOf(sequence), caID: '32473.1',
+    logNumber: 1, caKey: ca.privateKey, certificate: ca.certificate, mirrors: [], policyHash, rtmHash,
+    membershipEpoch: 1 }).publish(entries));
+  const statement = readControl(envelope, 'LandmarkDistribution', ca.certificate);
+  if (signedFor) {
+    // The same statement re-signed with a longer window, as an earlier publisher issued it.
+    envelope = p.signCMS({ content: c.D('LandmarkDistribution', { ...statement, expiresAt: T + signedFor }),
+      certificate: ca.certificate }, ca.privateKey);
+  }
+  const accept = (at, mode) => {
+    const store = new LandmarkStore({ journal: new Journal(), certificate: ca.certificate, caID: '32473.1',
+      logNumber: 1, caPublicKey: ca.publicKey, members: [], threshold: 0, policyHash, rtmHash, membershipEpoch: 1 });
+    try {
+      return store.accept(envelope, { mode, at }).map((t) => `${t.start}-${t.end}`);
+    } catch (error) {
+      return error.code;
+    } finally {
+      store.journal.close();
+    }
+  };
+  return { T, statement, accept };
+};
+
+test('a landmark distribution stays acceptable after its earliest active landmark expires', async () => {
+  const { T, statement, accept } = await landmarkWindow({ signedFor: 300 });
+  assert.equal(statement.sequence, `2\n2 ${T + 1000}\n1 ${T + 10}\n0 0\n`);
+  for (const mode of ['LIVE', 'HISTORICAL']) {
+    // Controls: both landmarks are active.
+    assert.deepEqual(accept(T, mode), ['0-1', '1-2']);
+    assert.deepEqual(accept(T + 10, mode), ['0-1', '1-2']);
+    // Landmark 1 expired after publication: its subtree is ignored, landmark 2 remains.
+    assert.deepEqual(accept(T + 11, mode), ['1-2']);
+    assert.deepEqual(accept(T + 299, mode), ['1-2']);
+    assert.equal(accept(T + 300, mode), 'LANDMARK_POLICY');
+  }
+});
+
+test('the publisher ends the signed window at the earliest active landmark expiry', async () => {
+  const { T, statement, accept } = await landmarkWindow();
+  assert.equal(statement.issuedAt, T);
+  assert.equal(statement.expiresAt, T + 10);
+  assert.deepEqual(accept(T + 9, 'HISTORICAL'), ['0-1', '1-2']);
+  assert.equal(accept(T + 10, 'HISTORICAL'), 'LANDMARK_POLICY');
 });
 
 test('landmark publication emits num_active + 1 lines, including none active', async () => {

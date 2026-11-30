@@ -73,6 +73,8 @@ MTC plus C2SP mirror/witness protocols plus RRA governance is CertConcord's comp
 
 Draft-07 section 6.4.3 permits at most `latestNumber + 1` landmark rows, including the expired predecessor. The parser applies that bound with the existing ordering, genesis and expiry checks. The earlier draft-06 printed-bound comparison option is removed; this selection uses one certificate profile. The correction originated in [upstream PR 337](https://github.com/ietf-plants-wg/merkle-tree-certs/pull/337), not in CertConcord.
 
+Under draft-08 section 6.4.3 the parser processes only the prefix that ends at the first expired row, so landmarks that expired after publication do not invalidate a distribution; rows after that prefix still meet the format, order and bound checks. The store ignores the signed subtrees of those landmarks and trusts only those of active landmarks. The publisher ends a distribution's signed window no later than its earliest active landmark expiry. Each landmark number has at most 20 digits. Every CA cosignature in `MTCIssuer.issue` first checks that each entry in the signed range is recognized, and `migrateArrayLog` refuses unrecognized entries for an `mtc:` issuance log, so an entry copied from a legacy log cannot reach a CA-signed subtree (draft-08 section 5.4).
+
 C2SP's pinned ML-DSA-44 cosignature encoding retains its standard key identifier. ML-DSA-87 uses the distinct `CERTCONCORD-MLDSA87-SUBTREE-v1` identifier and domain. A peer must explicitly enable it. It is not advertised as C2SP's ML-DSA-44 profile.
 
 The reference issuer bounds a log to 4,096 entries and 12 MiB. Mirrors enforce configured entry and byte limits. Capacity exhaustion requires an authorized new log under the lifecycle policy. In-memory whole-log hashing is intended for bounded logs; changing storage to a persistent tile service must preserve exact leaf bytes and proofs.
@@ -195,7 +197,7 @@ existing history conflicts are not silently replaced.
 
 The adapter uses the selected checkpoint parser's unsigned 64-bit size domain
 consistently for checkpoint admission, old-size requests and conflict responses.
-Canonical decimal syntax and the 63-hash proof limit remain mandatory. Numeric
+Canonical decimal syntax of at most 20 digits, checked before conversion, and the 63-hash proof limit remain mandatory. A generic checkpoint envelope carries at most 64 signature lines. Numeric
 boundary fixtures use signed size declarations; they do not establish possession
 of a tree of that size.
 

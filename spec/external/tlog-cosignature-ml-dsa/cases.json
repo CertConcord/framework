@@ -159,13 +159,1603 @@
     },
     {
       "id": "key-discovery-selected-utf8-name",
-      "expected": "SUBTREE_NAME",
+      "expected": "NOTE_KEY_UNKNOWN",
       "vector": "vectors/key-discovery.json"
     },
     {
       "id": "key-discovery-short-hint",
       "expected": "NOTE_KEY_ID",
       "vector": "vectors/key-discovery.json"
+    },
+    {
+      "id": "integer-start-exact",
+      "expected": "VALID",
+      "vector": "vectors/integer-boundaries.json"
+    },
+    {
+      "id": "integer-end-exact",
+      "expected": "VALID",
+      "vector": "vectors/integer-boundaries.json"
+    },
+    {
+      "id": "integer-timestamp-exact",
+      "expected": "VALID",
+      "vector": "vectors/integer-boundaries.json"
+    },
+    {
+      "id": "integer-end-safe-number",
+      "expected": "VALID",
+      "vector": "vectors/integer-boundaries.json"
+    },
+    {
+      "id": "integer-start-unsafe-number",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/integer-boundaries.json"
+    },
+    {
+      "id": "integer-end-unsafe-number",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/integer-boundaries.json"
+    },
+    {
+      "id": "integer-timestamp-unsafe-number",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/integer-boundaries.json"
+    },
+    {
+      "id": "input-type-bigint-start",
+      "expected": "VALID",
+      "vector": "vectors/integer-input-types.json"
+    },
+    {
+      "id": "input-type-safe-number-end",
+      "expected": "VALID",
+      "vector": "vectors/integer-input-types.json"
+    },
+    {
+      "id": "input-type-safe-number-timestamp",
+      "expected": "VALID",
+      "vector": "vectors/integer-input-types.json"
+    },
+    {
+      "id": "input-type-hex-string-start",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/integer-input-types.json"
+    },
+    {
+      "id": "input-type-leading-zero-end",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/integer-input-types.json"
+    },
+    {
+      "id": "input-type-boolean-timestamp",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/integer-input-types.json"
+    },
+    {
+      "id": "input-type-array-timestamp",
+      "expected": "SUBTREE_INTEGER",
+      "vector": "vectors/integer-input-types.json"
+    },
+    {
+      "id": "request-type-bigint-start",
+      "expected": "VALID",
+      "vector": "vectors/request-input-types.json"
+    },
+    {
+      "id": "request-type-safe-number-end",
+      "expected": "VALID",
+      "vector": "vectors/request-input-types.json"
+    },
+    {
+      "id": "request-type-canonical-string-end",
+      "expected": "VALID",
+      "vector": "vectors/request-input-types.json"
+    },
+    {
+      "id": "request-type-array-start",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/request-input-types.json"
+    },
+    {
+      "id": "request-type-array-end",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/request-input-types.json"
+    },
+    {
+      "id": "request-type-object-start",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/request-input-types.json"
+    },
+    {
+      "id": "request-type-object-end",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/request-input-types.json"
+    },
+    {
+      "id": "decimal-checkpoint-max-u64",
+      "expected": "VALID",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "decimal-checkpoint-over-u64",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "decimal-checkpoint-21-digits",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "decimal-checkpoint-million-digits",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "decimal-request-canonical",
+      "expected": "VALID",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "decimal-request-start-over-u64",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "decimal-request-start-21-digits",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "decimal-request-start-million-digits",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "proof-count-63",
+      "expected": "VALID",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "proof-count-64",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "proof-count-10000",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "proof-prefix-max-2929",
+      "expected": "VALID",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "checkpoint-signatures-10000",
+      "expected": "SUBTREE_ONE_WITNESS",
+      "vector": "vectors/transport-bounds.json"
+    },
+    {
+      "id": "standalone-one-witness",
+      "expected": "VALID",
+      "vector": "vectors/standalone-checkpoint-bound.json"
+    },
+    {
+      "id": "generic-two-signature-note",
+      "expected": "VALID",
+      "vector": "vectors/standalone-checkpoint-bound.json"
+    },
+    {
+      "id": "standalone-two-signature-note",
+      "expected": "SUBTREE_ONE_WITNESS",
+      "vector": "vectors/standalone-checkpoint-bound.json"
+    },
+    {
+      "id": "standalone-10000-signature-note",
+      "expected": "SUBTREE_ONE_WITNESS",
+      "vector": "vectors/standalone-checkpoint-bound.json"
+    },
+    {
+      "id": "standalone-malformed-extra-signature",
+      "expected": "SUBTREE_ONE_WITNESS",
+      "vector": "vectors/standalone-checkpoint-bound.json"
+    },
+    {
+      "id": "proof-dense-empty",
+      "expected": "VALID",
+      "vector": "vectors/sparse-proof.json"
+    },
+    {
+      "id": "proof-dense-one",
+      "expected": "VALID",
+      "vector": "vectors/sparse-proof.json"
+    },
+    {
+      "id": "proof-sparse-one",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/sparse-proof.json"
+    },
+    {
+      "id": "proof-sparse-middle",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/sparse-proof.json"
+    },
+    {
+      "id": "proof-accessor-changing",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/sparse-proof.json"
+    },
+    {
+      "id": "candidate-key-late-ml-dsa-44",
+      "expected": "VALID",
+      "vector": "vectors/key-candidate-accessors.json"
+    },
+    {
+      "id": "candidate-key-early-ml-dsa-44",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/key-candidate-accessors.json"
+    },
+    {
+      "id": "candidate-key-early-other-87",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/key-candidate-accessors.json"
+    },
+    {
+      "id": "candidate-name-late-other",
+      "expected": "VALID",
+      "vector": "vectors/key-candidate-accessors.json"
+    },
+    {
+      "id": "candidate-name-early-other",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/key-candidate-accessors.json"
+    },
+    {
+      "id": "candidate-array-dense",
+      "expected": "VALID",
+      "vector": "vectors/candidate-array.json"
+    },
+    {
+      "id": "candidate-array-remove-duplicate",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/candidate-array.json"
+    },
+    {
+      "id": "candidate-array-replace-duplicate",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/candidate-array.json"
+    },
+    {
+      "id": "candidate-array-append-at-cap",
+      "expected": "VALID",
+      "vector": "vectors/candidate-array.json"
+    },
+    {
+      "id": "candidate-array-accessor-slot",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-array.json"
+    },
+    {
+      "id": "candidate-array-inherited-slot",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-array.json"
+    },
+    {
+      "id": "candidate-record-data-unique",
+      "expected": "VALID",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-data-duplicate",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-name-cross-mutation",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-key-cross-mutation",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-hint-mutation",
+      "expected": "VALID",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-singleton-accessor",
+      "expected": "VALID",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-own-key-to-ml-dsa-44",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-own-key-to-primary",
+      "expected": "VALID",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-shadowed-getter-call",
+      "expected": "VALID",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-absent-getter",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-two-accessors",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-inherited-name",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "candidate-record-proxy",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-record.json"
+    },
+    {
+      "id": "keyobject-normal-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-shadowed-algorithm-44",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-shadowed-export-44",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-shadowed-type-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-shadowed-algorithm-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-throwing-algorithm-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-shadowed-export-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-prototype-44",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-shared-prototype-shadow-44",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-proxy-87",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-hint-shadowed-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-hint-shadowed-export-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-hint-throwing-algorithm-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-verify-shadowed-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-verify-shadowed-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-verify-shadowed-context-87",
+      "expected": "VALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "keyobject-verify-shadowed-context-altered-origin",
+      "expected": "INVALID",
+      "vector": "vectors/keyobject-boundary.json"
+    },
+    {
+      "id": "proof-proxy-length-flip",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/sparse-proof.json"
+    },
+    {
+      "id": "proof-proxy-transparent",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/sparse-proof.json"
+    },
+    {
+      "id": "proof-proxy-revoked",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/sparse-proof.json"
+    },
+    {
+      "id": "proof-buffer-plain",
+      "expected": "VALID",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-shadow-length-16",
+      "expected": "VALID",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-shadow-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-shadow-byte-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-native-short-spoof",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-native-long-spoof",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-uint16-buffer-prototype",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-uint32-buffer-prototype",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-proxy",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "proof-buffer-revoked-proxy",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/proof-buffer.json"
+    },
+    {
+      "id": "root-buffer-plain",
+      "expected": "VALID",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-shadow-length-16",
+      "expected": "VALID",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-shadow-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-shadow-byte-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-native-short-spoof",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-native-long-spoof",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-uint16-buffer-prototype",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-uint32-buffer-prototype",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-proxy",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "root-buffer-revoked-proxy",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/root-buffer.json"
+    },
+    {
+      "id": "response-buffer-plain",
+      "expected": "VALID",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "response-buffer-shadow-length-16",
+      "expected": "VALID",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "response-buffer-shadow-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "response-buffer-shadow-byte-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "response-buffer-native-short-spoof",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "response-buffer-native-long-spoof",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "response-buffer-uint16-buffer-prototype",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "response-buffer-proxy",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "response-buffer-revoked-proxy",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/response-buffer.json"
+    },
+    {
+      "id": "context-root-plain",
+      "expected": "VALID",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "context-root-shadow-length-16",
+      "expected": "VALID",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "context-root-shadow-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "context-root-shadow-byte-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "context-root-native-short-spoof",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "context-root-native-long-spoof",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "context-root-uint16-buffer-prototype",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "context-root-proxy",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "context-root-revoked-proxy",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/context-root.json"
+    },
+    {
+      "id": "key-hint-buffer-plain",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "key-hint-buffer-shadow-length-2",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "key-hint-buffer-shadow-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "key-hint-buffer-shadow-byte-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "key-hint-buffer-native-short-spoof",
+      "expected": "NOTE_KEY_ID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "key-hint-buffer-native-long-spoof",
+      "expected": "NOTE_KEY_ID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "key-hint-buffer-uint16-buffer-prototype",
+      "expected": "NOTE_KEY_ID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "key-hint-buffer-proxy",
+      "expected": "NOTE_KEY_ID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "key-hint-buffer-revoked-proxy",
+      "expected": "NOTE_KEY_ID",
+      "vector": "vectors/key-hint-buffer.json"
+    },
+    {
+      "id": "verify-signature-plain",
+      "expected": "VALID",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-shadow-length-16",
+      "expected": "VALID",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-shadow-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-shadow-byte-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-corrupted",
+      "expected": "VERIFY_FALSE",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-native-short-spoof",
+      "expected": "VERIFY_FALSE",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-native-long-spoof",
+      "expected": "VERIFY_FALSE",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-uint16-buffer-prototype",
+      "expected": "VERIFY_FALSE",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-proxy",
+      "expected": "VERIFY_FALSE",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "verify-signature-revoked-proxy",
+      "expected": "VERIFY_FALSE",
+      "vector": "vectors/signature-verify-buffer.json"
+    },
+    {
+      "id": "log-key-id-plain",
+      "expected": "VALID",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-shadow-length-2",
+      "expected": "VALID",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-shadow-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-shadow-byte-length-throws",
+      "expected": "VALID",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-native-short-spoof",
+      "expected": "CHECKPOINT_LOG_KEY",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-native-long-spoof",
+      "expected": "CHECKPOINT_LOG_KEY",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-uint16-buffer-prototype",
+      "expected": "CHECKPOINT_LOG_KEY",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-proxy",
+      "expected": "CHECKPOINT_LOG_KEY",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-revoked-proxy",
+      "expected": "CHECKPOINT_LOG_KEY",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "log-key-id-wrong-four-bytes",
+      "expected": "CHECKPOINT_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/log-key-id-buffer.json"
+    },
+    {
+      "id": "checkpoint-getter-one-then-many",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-accessor.json"
+    },
+    {
+      "id": "checkpoint-getter-many-then-one",
+      "expected": "SUBTREE_ONE_WITNESS",
+      "vector": "vectors/checkpoint-accessor.json"
+    },
+    {
+      "id": "keyobject-hint-ordinary",
+      "expected": "VALID",
+      "vector": "vectors/revoked-keyobject.json"
+    },
+    {
+      "id": "keyobject-select-ordinary",
+      "expected": "VALID",
+      "vector": "vectors/revoked-keyobject.json"
+    },
+    {
+      "id": "keyobject-verify-ordinary",
+      "expected": "VALID",
+      "vector": "vectors/revoked-keyobject.json"
+    },
+    {
+      "id": "keyobject-hint-revoked",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/revoked-keyobject.json"
+    },
+    {
+      "id": "keyobject-select-revoked",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/revoked-keyobject.json"
+    },
+    {
+      "id": "keyobject-verify-revoked",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/revoked-keyobject.json"
+    },
+    {
+      "id": "n14-range0-3",
+      "expected": "VALID",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "n14-range4-8",
+      "expected": "VALID",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "n14-range8-13",
+      "expected": "VALID",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "n14-range13-14",
+      "expected": "VALID",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "n14-range0-14",
+      "expected": "VALID",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "n14-range5-5",
+      "expected": "VALID",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "altered-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "truncated-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "surplus-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "altered-subtree-root",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "nonempty-missing-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "empty-wrong-hash",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "empty-surplus-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-consistency.json"
+    },
+    {
+      "id": "authenticated-response",
+      "expected": "VALID",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-altered-signature",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-altered-origin",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-altered-range",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-altered-name",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-altered-root",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-other-key",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-missing-lf",
+      "expected": "SUBTREE_RESPONSE_ENCODING",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-legacy-hint-prefix",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "response-request-proof-altered",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-response-auth.json"
+    },
+    {
+      "id": "http-valid",
+      "expected": "HTTP_200",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "http-malformed-range",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "http-invalid-proof",
+      "expected": "HTTP_422",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "http-invalid-checkpoint-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "http-wrong-admitted-witness-key",
+      "expected": "HTTP_403",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "http-future-checkpoint",
+      "expected": "HTTP_403",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "http-unknown-origin",
+      "expected": "HTTP_404",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "http-wrong-signer-key",
+      "expected": "SUBTREE_SIGNER_SIGNATURE",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "http-short-signer-signature",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/subtree-http.json"
+    },
+    {
+      "id": "client-valid",
+      "expected": "VALID",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-bad-signature",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-missing-lf",
+      "expected": "SUBTREE_RESPONSE_ENCODING",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-leading-bom",
+      "expected": "SUBTREE_RESPONSE_ENCODING",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-oversized-response",
+      "expected": "SUBTREE_HTTP_BODY_LIMIT",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-proof-invalid-before-send",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-unprocessable-status",
+      "expected": "SUBTREE_HTTP_STATUS",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-forbidden-status",
+      "expected": "SUBTREE_HTTP_STATUS",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-unknown-origin-status",
+      "expected": "SUBTREE_HTTP_STATUS",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-redirect-status-no-follow",
+      "expected": "SUBTREE_HTTP_STATUS",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-bad-prefix-before-send",
+      "expected": "SUBTREE_HTTP_URL",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-empty-query-before-send",
+      "expected": "SUBTREE_HTTP_URL",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "client-empty-fragment-before-send",
+      "expected": "SUBTREE_HTTP_URL",
+      "vector": "vectors/subtree-http-client.json"
+    },
+    {
+      "id": "interop-valid",
+      "expected": "VALID",
+      "vector": "vectors/subtree-http-interop.json"
+    },
+    {
+      "id": "interop-unknown-origin",
+      "expected": "SUBTREE_HTTP_STATUS",
+      "vector": "vectors/subtree-http-interop.json"
+    },
+    {
+      "id": "interop-wrong-server-key",
+      "expected": "SUBTREE_HTTP_STATUS",
+      "vector": "vectors/subtree-http-interop.json"
+    },
+    {
+      "id": "interop-bad-proof-local",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-http-interop.json"
+    },
+    {
+      "id": "live-signer-loopback",
+      "expected": "VALID",
+      "vector": "vectors/subtree-live-sign.json"
+    },
+    {
+      "id": "frozen-signer-response",
+      "expected": "VALID",
+      "vector": "vectors/subtree-live-sign.json"
+    },
+    {
+      "id": "wrong-message-signer",
+      "expected": "SUBTREE_SIGNER_SIGNATURE",
+      "vector": "vectors/subtree-live-sign.json"
+    },
+    {
+      "id": "wrong-message-response",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-live-sign.json"
+    },
+    {
+      "id": "cross-node-response-python-verify",
+      "expected": "VALID",
+      "vector": "vectors/subtree-cross-runtime.json"
+    },
+    {
+      "id": "cross-node-checkpoint-python-verify",
+      "expected": "VALID",
+      "vector": "vectors/subtree-cross-runtime.json"
+    },
+    {
+      "id": "cross-python-response-node-verify",
+      "expected": "VALID",
+      "vector": "vectors/subtree-cross-runtime.json"
+    },
+    {
+      "id": "cross-python-signature-bad-message",
+      "expected": "INVALID_SIGNATURE",
+      "vector": "vectors/subtree-cross-runtime.json"
+    },
+    {
+      "id": "cross-python-signature-bad-context",
+      "expected": "INVALID_SIGNATURE",
+      "vector": "vectors/subtree-cross-runtime.json"
+    },
+    {
+      "id": "cross-python-checkpoint-node-verify",
+      "expected": "VALID",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-and-response-node-verify",
+      "expected": "VALID",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-bad-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-bad-timestamp",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-future-timestamp",
+      "expected": "CHECKPOINT_FUTURE",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-bad-signature",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-short-signature",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-missing-padding",
+      "expected": "SUBTREE_BASE64",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-base64url",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-carriage-return",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-second-signature",
+      "expected": "SUBTREE_ONE_WITNESS",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-duplicate-signature",
+      "expected": "CHECKPOINT_DUPLICATE_SIGNATURE",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-bad-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "cross-python-checkpoint-mldsa44-key",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/subtree-cross-runtime-checkpoint.json"
+    },
+    {
+      "id": "python-http-frozen-response",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-live-response",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-wrong-message-response",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-missing-response-lf",
+      "expected": "SUBTREE_RESPONSE_ENCODING",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-status-403",
+      "expected": "SUBTREE_HTTP_STATUS",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-bad-proof-local",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-raw-bad-checkpoint",
+      "expected": "HTTP_403",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-raw-bad-proof",
+      "expected": "HTTP_422",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-raw-carriage-return",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-redirect-302",
+      "expected": "SUBTREE_HTTP_STATUS",
+      "vector": "vectors/subtree-python-http-interop.json"
+    },
+    {
+      "id": "python-http-range-n14-range0-3",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-ranges.json"
+    },
+    {
+      "id": "python-http-range-n14-range4-8",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-ranges.json"
+    },
+    {
+      "id": "python-http-range-n14-range13-14",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-ranges.json"
+    },
+    {
+      "id": "python-http-range-n14-range0-14",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-ranges.json"
+    },
+    {
+      "id": "python-http-range-n14-range5-5",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-ranges.json"
+    },
+    {
+      "id": "python-http-range-nonempty-missing-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-python-http-ranges.json"
+    },
+    {
+      "id": "python-http-range-empty-wrong-hash",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-python-http-ranges.json"
+    },
+    {
+      "id": "python-http-range-empty-surplus-proof",
+      "expected": "HTTP_422",
+      "vector": "vectors/subtree-python-http-ranges.json"
+    },
+    {
+      "id": "python-http-discovery-exact-frozen",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-discovery.json"
+    },
+    {
+      "id": "python-http-discovery-mixed-live",
+      "expected": "VALID",
+      "vector": "vectors/subtree-python-http-discovery.json"
+    },
+    {
+      "id": "python-http-discovery-ml-dsa-44-only",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/subtree-python-http-discovery.json"
+    },
+    {
+      "id": "python-http-discovery-unknown-hint",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/subtree-python-http-discovery.json"
+    },
+    {
+      "id": "python-http-discovery-duplicate",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/subtree-python-http-discovery.json"
+    },
+    {
+      "id": "python-http-discovery-other-key-checkpoint",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/subtree-python-http-discovery.json"
+    },
+    {
+      "id": "python-http-discovery-other-name",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/subtree-python-http-discovery.json"
+    },
+    {
+      "id": "boundary-n257-full",
+      "expected": "VALID",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-left-256",
+      "expected": "VALID",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-right-leaf",
+      "expected": "VALID",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-prefix-129",
+      "expected": "VALID",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-middle-128",
+      "expected": "VALID",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-empty-right",
+      "expected": "VALID",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-full-bad-root",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-left-256-bad-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-right-leaf-bad-root",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-prefix-129-short-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-middle-128-extra-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "boundary-n257-empty-right-bad-root",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-boundary-matrix.json"
+    },
+    {
+      "id": "large-u64-281474959937536-full",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-281474959937536-tail",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-281474959937536-last",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-281474959937536-last-bad-root",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-281474959937536-last-bad-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-9223372034707324928-full",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-9223372034707324928-tail",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-9223372034707324928-last",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-9223372034707324928-last-bad-root",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-9223372034707324928-last-bad-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-18446744069414649856-full",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-18446744069414649856-tail",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-18446744069414649856-last",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-18446744069414649856-last-bad-root",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-18446744069414649856-last-bad-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-large-u64.json"
+    },
+    {
+      "id": "large-u64-http-frozen-valid",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64-http.json"
+    },
+    {
+      "id": "large-u64-http-live-valid",
+      "expected": "VALID",
+      "vector": "vectors/subtree-large-u64-http.json"
+    },
+    {
+      "id": "large-u64-http-wrong-response",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-large-u64-http.json"
+    },
+    {
+      "id": "large-u64-http-bad-proof-local",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-large-u64-http.json"
+    },
+    {
+      "id": "large-u64-http-raw-bad-proof",
+      "expected": "HTTP_422",
+      "vector": "vectors/subtree-large-u64-http.json"
+    },
+    {
+      "id": "proof-limit-9223372036854775808",
+      "expected": "VALID",
+      "vector": "vectors/subtree-proof-limit.json"
+    },
+    {
+      "id": "proof-limit-9223372036854775808-bad-proof-byte",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-proof-limit.json"
+    },
+    {
+      "id": "proof-limit-9223372036854775809",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/subtree-proof-limit.json"
+    },
+    {
+      "id": "proof-limit-18446744073709551615",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/subtree-proof-limit.json"
+    },
+    {
+      "id": "max-carriage-valid",
+      "expected": "VALID",
+      "vector": "vectors/subtree-max-carriage.json"
+    },
+    {
+      "id": "max-carriage-bad-proof",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/subtree-max-carriage.json"
+    },
+    {
+      "id": "max-carriage-leading-zero",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/subtree-max-carriage.json"
+    },
+    {
+      "id": "max-carriage-extra-proof",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/subtree-max-carriage.json"
+    },
+    {
+      "id": "utf8-name-valid",
+      "expected": "VALID",
+      "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "utf8-name-boundary-valid",
+      "expected": "VALID",
+      "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "utf8-name-wrong-origin",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "utf8-name-nfd",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "utf8-name-space",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "utf8-name-plus",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "utf8-name-wrong-hint",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "utf8-name-overlong",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/utf8-names.json"
+    },
+    {
+      "id": "raw-utf8-valid",
+      "expected": "HTTP_200",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-invalid-byte",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-surrogate",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-overlong",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-truncated",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "raw-utf8-bom",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-utf8-request.json"
+    },
+    {
+      "id": "envelope-16-mldsa87-cosignatures",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-signature-count.json"
+    },
+    {
+      "id": "envelope-64-signature-lines",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-signature-count.json"
+    },
+    {
+      "id": "envelope-65-signature-lines",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/checkpoint-signature-count.json"
+    },
+    {
+      "id": "envelope-10000-signature-lines",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/checkpoint-signature-count.json"
     }
   ]
 }
