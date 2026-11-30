@@ -38,7 +38,7 @@ import {
   ACTIVATION_EVIDENCE,
   activationEvidenceLeaves,
   activationEvidenceTypes,
-  missingActivationEvidence,
+  deferredActivationOutcome,
   organizationActivationBody,
   verifyActivationEvidence,
 } from './activation-evidence.mjs';
@@ -303,12 +303,16 @@ export function verifySignaturePackage(
   );
   // The PSCP parent credential is anchored by the certified binding; verifyPasskeyOperation
   // verifies that body below together with the raw-signing assertion of the same credential.
-  const activationGap = activationMissing && missingActivationEvidence(permit);
+  // A missing body, or a body under a proofMode without a defined body, is deferred.
+  const activationGap =
+    activationMissing || !(organizationActivationBody(policy) || passkey)
+      ? deferredActivationOutcome(permit, { present: !activationMissing })
+      : undefined;
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
   // A retained assertion has no live counter state: the result reports the asserted
   // signature counters so a stateful caller can apply its counter rule.
   const activated =
-    organizationActivationBody(policy) || passkey || activationMissing
+    organizationActivationBody(policy) || passkey || activationGap
       ? undefined
       : verifyActivationEvidence(values.ActivationEvidence, { permit });
   let signatureCounters = activated && { activation: activated.counter };

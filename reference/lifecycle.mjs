@@ -24,7 +24,11 @@ import {
   validateActivation,
   assertRecoverySeparation,
 } from './state.mjs';
-import { verifyAssertion, webauthnActivationEvidence } from './webauthn.mjs';
+import {
+  verifyAssertion,
+  webauthnActivationCommitment,
+  webauthnActivationEvidence,
+} from './webauthn.mjs';
 import { encryptCMS } from './protection.mjs';
 
 export function makeBatch(contexts) {
@@ -138,9 +142,10 @@ export function authorizeWebAuthnBatch({
         certificate: permitCertificate,
         privateKey: permitKey,
         proofMode: 'HUMAN_WEBAUTHN',
-        activationEvidenceHash: H('BatchActivationEvidence', {
+        activationEvidenceHash: webauthnActivationCommitment({
           batchHash: batch.hash,
           assertionHash: proof.assertionHash,
+          credential: activationEvidence.credential,
         }),
       }),
       activationEvidence,

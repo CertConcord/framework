@@ -7,14 +7,16 @@ import {
   publicFromDER,
   requireThat,
   sha512,
+  spki,
 } from './core.mjs';
-import { verifyAssertionBytes } from './webauthn.mjs';
+import { verifyAssertionBytes, webauthnActivationCommitment } from './webauthn.mjs';
 import { makeBatch } from './lifecycle.mjs';
 import { VerificationError } from './verification-result.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
 
 // The retained activation evidence body of a selected CMS or mdoc plan. The commitment
-// in OperationPermit.activationEvidenceHash is recomputed from this leaf only.
+// in OperationPermit.activationEvidenceHash is recomputed from this leaf, and for a PSCP
+// package from the retained parent registration that the leaf names.
 export const ACTIVATION_EVIDENCE = 'ActivationEvidence';
 const maxBytes = 2 * 1024 * 1024;
 const kinds = Object.freeze(['WEBAUTHN_ASSERTION', 'WEBAUTHN_BATCH_ASSERTION']);
@@ -117,18 +119,25 @@ export function activationEvidenceLeaves(evidence, { policy, passkeyRegistration
   return [evidenceLeaf(ACTIVATION_EVIDENCE, payload)];
 }
 
-/** The OperationPermit commitment for a decoded body, computed from the body alone. */
-export function activationEvidenceCommitment(evidence) {
-  const assertionHash = H('WebAuthnAssertion', evidence.assertion);
-  return evidence.kind === 'WEBAUTHN_BATCH_ASSERTION'
-    ? H('BatchActivationEvidence', {
-        batchHash: H('ActivationBatch', {
-          schemaVersion: 1,
-          contexts: evidence.manifest.contexts,
-        }),
-        assertionHash,
-      })
-    : assertionHash;
+/**
+ * The OperationPermit commitment for a decoded body. It binds the assertion and the
+ * credential that verifies it: the body's own credential, or for a PASSKEY_PARENT body the
+ * retained parent registration given as `credential` ({publicKeyDER, backupEligible}).
+ */
+export function activationEvidenceCommitment(evidence, credential = evidence.credential) {
+  requireThat(credential !== null && typeof credential === 'object', 'ACTIVATION_EVIDENCE_KIND');
+  return webauthnActivationCommitment({
+    assertionHash: H('WebAuthnAssertion', evidence.assertion),
+    credential,
+    ...(evidence.kind === 'WEBAUTHN_BATCH_ASSERTION'
+      ? {
+          batchHash: H('ActivationBatch', {
+            schemaVersion: 1,
+            contexts: evidence.manifest.contexts,
+          }),
+        }
+      : {}),
+  });
 }
 
 function verifyBody(evidence, activation, parent) {
@@ -186,7 +195,13 @@ export function verifyActivationEvidence(payload, { permit, parent }) {
   )
     throw authorization('ACTIVATION_EVIDENCE_KIND');
   const failures = [];
-  if (!equal(activationEvidenceCommitment(evidence), permit.activationEvidenceHash))
+  const credential = parent
+    ? {
+        publicKeyDER: spki(parent.registration.publicKey),
+        backupEligible: parent.registration.backupEligible,
+      }
+    : evidence.credential;
+  if (!equal(activationEvidenceCommitment(evidence, credential), permit.activationEvidenceHash))
     failures.push(authorization('ACTIVATION_EVIDENCE_HASH'));
   let proof;
   try {
@@ -217,6 +232,20 @@ export function missingActivationEvidence(permit) {
   return ['HUMAN_SESSION', 'WORKLOAD'].includes(permit.proofMode)
     ? authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED')
     : authorization('ECP_MISSING_OBJECT', 'INDETERMINATE');
+}
+
+/**
+ * The deferred outcome of a selected plan's activation body: the missing-body outcome when
+ * the leaf is absent, UNSUPPORTED when a leaf is present under a proofMode without a defined
+ * body, and undefined when the body is verified in place. Anyone can attach a well-formed
+ * leaf, so an undefined body is raised with the other UNSUPPORTED outcomes, after every
+ * established INVALID, and never before the other selected checks.
+ */
+export function deferredActivationOutcome(permit, { present }) {
+  if (!present) return missingActivationEvidence(permit);
+  return permit.proofMode === 'HUMAN_WEBAUTHN'
+    ? undefined
+    : authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED');
 }
 
 /**

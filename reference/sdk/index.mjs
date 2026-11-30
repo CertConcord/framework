@@ -25,6 +25,7 @@ import {
 } from '../authority-history.mjs';
 import { snapshotIssuanceScope } from '../enrollment-scope.mjs';
 import {
+  deferredActivationOutcome,
   organizationActivationBody,
   verifyActivationEvidence,
 } from '../activation-evidence.mjs';
@@ -280,15 +281,23 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
       return true;
     });
   // The activation body is checked whenever the permit is authenticated, so a broken or
-  // undefined body is reported even while another selected leaf is missing.
+  // undefined body is reported even while another selected leaf is missing. A proofMode
+  // without a defined body is UNSUPPORTED; it is recorded after every other available check.
+  let undefinedActivationBody;
   if (permit && policy)
     check('authorization', () => {
       const organization = organizationActivationBody(trust.expectedPolicy);
       if (organization) {
         if (values.ActivationEvidence)
           throw new VerificationError('ACTIVATION_EVIDENCE_DUPLICATE', 'INVALID', 'authorization');
-      } else if (permit.proofMode === 'HUMAN_SESSION' || permit.proofMode === 'WORKLOAD')
-        throw new VerificationError('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED', 'authorization');
+      } else if (
+        permit.proofMode === 'HUMAN_SESSION' ||
+        permit.proofMode === 'WORKLOAD' ||
+        (values.ActivationEvidence && permit.proofMode !== 'HUMAN_WEBAUTHN')
+      )
+        undefinedActivationBody = deferredActivationOutcome(permit, {
+          present: !!values.ActivationEvidence,
+        });
       else if (values.ActivationEvidence) {
         const raw = values.PasskeyRawEvidence && decodeCBOR(values.PasskeyRawEvidence);
         const parent =
@@ -416,6 +425,10 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
         },
       );
   }
+  if (undefinedActivationBody)
+    check('authorization', () => {
+      throw undefinedActivationBody;
+    });
   return failures;
 }
 

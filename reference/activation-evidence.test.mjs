@@ -1,17 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createPublicKey } from 'node:crypto';
 import {
   D,
   H,
   b64u,
   dcbor,
   decodeCBOR,
+  equal,
   generate,
+  publicFromDER,
   random,
   sha256,
   sign,
   spki,
   unb64u,
+  verify,
 } from './core.mjs';
 import { makeBatch } from './lifecycle.mjs';
 import { createEvidencePackage, evidenceLeaf } from './evidence-plan.mjs';
@@ -185,6 +189,7 @@ test('a recommitted body with a wrong challenge, origin, RP ID, UV flag or signa
             const value = single({ activation });
             const other = generate('ec');
             value.evidence.credential.publicKeyDER = spki(other.publicKey);
+            value.permit.activationEvidenceHash = activationEvidenceCommitment(value.evidence);
             return value;
           })()
         : (() => {
@@ -214,7 +219,160 @@ test('a recommitted body with a wrong challenge, origin, RP ID, UV flag or signa
   }
   const { evidence, permit } = single();
   evidence.credential.backupEligible = true;
+  permit.activationEvidenceHash = activationEvidenceCommitment(evidence);
   assert.throws(() => verifyBody(evidence, permit), code('BACKUP_ELIGIBILITY_CHANGED'));
+});
+
+// ECDSA public-key recovery on P-256. For one signature and message there are two
+// candidate keys (the two points with x = r); this returns the one that is not `publicKey`.
+const P256 = {
+  p: 0xffffffff00000001000000000000000000000000ffffffffffffffffffffffffn,
+  a: 0xffffffff00000001000000000000000000000000fffffffffffffffffffffffcn,
+  b: 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604bn,
+  n: 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n,
+  G: [
+    0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296n,
+    0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5n,
+  ],
+};
+const mod = (value, m) => ((value % m) + m) % m;
+function power(base, exponent, m) {
+  let result = 1n;
+  for (base = mod(base, m); exponent > 0n; exponent >>= 1n, base = (base * base) % m)
+    if (exponent & 1n) result = (result * base) % m;
+  return result;
+}
+const inverse = (value, m) => power(value, m - 2n, m);
+function addPoints(P, Q) {
+  if (!P) return Q;
+  if (!Q) return P;
+  const { p, a } = P256;
+  if (P[0] === Q[0] && mod(P[1] + Q[1], p) === 0n) return null;
+  const slope =
+    P[0] === Q[0]
+      ? mod((3n * P[0] * P[0] + a) * inverse(2n * P[1], p), p)
+      : mod((Q[1] - P[1]) * inverse(mod(Q[0] - P[0], p), p), p);
+  const x = mod(slope * slope - P[0] - Q[0], p);
+  return [x, mod(slope * (P[0] - x) - P[1], p)];
+}
+function multiplyPoint(k, P) {
+  let result = null;
+  for (; k > 0n; k >>= 1n, P = addPoints(P, P)) if (k & 1n) result = addPoints(result, P);
+  return result;
+}
+const integer = (bytes) => BigInt('0x' + Buffer.from(bytes).toString('hex'));
+const coordinate = (value) => Buffer.from(value.toString(16).padStart(64, '0'), 'hex');
+function derSignature(signature) {
+  assert.equal(signature[0], 0x30);
+  const values = [];
+  for (let offset = 2, i = 0; i < 2; i++) {
+    assert.equal(signature[offset], 0x02);
+    const length = signature[offset + 1];
+    values.push(integer(signature.subarray(offset + 2, offset + 2 + length)));
+    offset += 2 + length;
+  }
+  return values;
+}
+function otherVerifyingKey(publicKey, message, signature) {
+  const { p, a, b, n, G } = P256;
+  const [r, s] = derSignature(signature);
+  const e = integer(sha256(message));
+  const rhs = mod(r * r * r + a * r + b, p);
+  const y = power(rhs, (p + 1n) / 4n, p);
+  assert.equal((y * y) % p, rhs);
+  const own = publicKey.export({ format: 'jwk' });
+  const candidates = [y, p - y].map((value) =>
+    multiplyPoint(
+      inverse(r, n),
+      addPoints(multiplyPoint(s, [r, value]), multiplyPoint(mod(-e, n), G)),
+    ),
+  );
+  const isOwn = (Q) =>
+    equal(coordinate(Q[0]), unb64u(own.x)) && equal(coordinate(Q[1]), unb64u(own.y));
+  assert.equal(candidates.filter(isOwn).length, 1);
+  const other = candidates.find((Q) => !isOwn(Q));
+  return createPublicKey({
+    key: { kty: 'EC', crv: 'P-256', x: b64u(coordinate(other[0])), y: b64u(coordinate(other[1])) },
+    format: 'jwk',
+  });
+}
+
+test('the commitment is the documented formula over the assertion and its credential', () => {
+  const credentialHash = (evidence) =>
+    H('WebAuthnActivationCredential', {
+      publicKeyDER: evidence.credential.publicKeyDER,
+      backupEligible: evidence.credential.backupEligible,
+    });
+  const { evidence } = single();
+  assert(
+    equal(
+      activationEvidenceCommitment(evidence),
+      H('WebAuthnActivationEvidence', {
+        assertionHash: H('WebAuthnAssertion', evidence.assertion),
+        credentialHash: credentialHash(evidence),
+      }),
+    ),
+  );
+  const batch = batchFixture().evidence;
+  assert(
+    equal(
+      activationEvidenceCommitment(batch),
+      H('BatchActivationEvidence', {
+        batchHash: H('ActivationBatch', { schemaVersion: 1, contexts: batch.manifest.contexts }),
+        assertionHash: H('WebAuthnAssertion', batch.assertion),
+        credentialHash: credentialHash(batch),
+      }),
+    ),
+  );
+});
+
+test('another public key that verifies the same assertion fails the commitment', () => {
+  for (const { evidence, permit } of [single(), batchFixture()]) {
+    const { assertion } = evidence;
+    const message = Buffer.concat([assertion.authenticatorData, sha256(assertion.clientDataJSON)]);
+    const other = otherVerifyingKey(
+      publicFromDER(evidence.credential.publicKeyDER),
+      message,
+      assertion.signature,
+    );
+    // The recovered key is a different key and verifies the unchanged assertion.
+    assert(!equal(spki(other), evidence.credential.publicKeyDER));
+    assert(verify(message, assertion.signature, other));
+    assert.doesNotThrow(() => verifyBody(evidence, permit), evidence.kind);
+    const substituted = {
+      ...evidence,
+      credential: { publicKeyDER: spki(other), backupEligible: evidence.credential.backupEligible },
+    };
+    // Only the commitment fails: the body itself verifies under the substituted key.
+    assert.throws(
+      () => verifyBody(substituted, permit),
+      (error) => {
+        assert.equal(error.code, 'ACTIVATION_EVIDENCE_HASH');
+        assert.equal(verificationOutcome(error).overall, 'INVALID');
+        assert.deepEqual(error.failures, ['ACTIVATION_EVIDENCE_HASH']);
+        return true;
+      },
+      evidence.kind,
+    );
+  }
+});
+
+test('a changed backup eligibility fails the commitment', () => {
+  for (const { evidence, permit } of [single(), batchFixture()]) {
+    const flipped = {
+      ...evidence,
+      credential: { ...evidence.credential, backupEligible: !evidence.credential.backupEligible },
+    };
+    assert.throws(
+      () => verifyBody(flipped, permit),
+      (error) => {
+        assert.equal(error.code, 'ACTIVATION_EVIDENCE_HASH');
+        assert.deepEqual(error.failures, ['ACTIVATION_EVIDENCE_HASH', 'BACKUP_ELIGIBILITY_CHANGED']);
+        return true;
+      },
+      evidence.kind,
+    );
+  }
 });
 
 test('batch bodies verify the manifest, membership and batch challenge', () => {

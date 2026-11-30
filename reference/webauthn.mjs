@@ -205,6 +205,20 @@ export function webauthnActivationEvidence({ assertion, registration, manifest }
     },
   };
 }
+/**
+ * The OperationPermit commitment to a WebAuthn activation body. It binds the assertion and
+ * the credential the verifier uses for it, so another public key that verifies the same
+ * assertion does not satisfy the permit. A batch commitment also binds the batch hash.
+ */
+export function webauthnActivationCommitment({ assertionHash, credential, batchHash }) {
+  const credentialHash = H('WebAuthnActivationCredential', {
+    publicKeyDER: credential.publicKeyDER,
+    backupEligible: credential.backupEligible,
+  });
+  return batchHash
+    ? H('BatchActivationEvidence', { batchHash, assertionHash, credentialHash })
+    : H('WebAuthnActivationEvidence', { assertionHash, credentialHash });
+}
 export function verifyAssertion(
   response,
   registration,
@@ -321,14 +335,18 @@ export function authorizeHumanActivation({
       'SIGN_COUNT_CONCURRENT_REPLAY',
     );
     journal.put('credential-counter', id, { counter: proof.counter }, old?.revision ?? -1);
+    const activationEvidence = webauthnActivationEvidence({ assertion, registration });
     return {
       permit: issuePermit(activation, {
         certificate: permitCertificate,
         privateKey: permitKey,
-        activationEvidenceHash: proof.assertionHash,
+        activationEvidenceHash: webauthnActivationCommitment({
+          assertionHash: proof.assertionHash,
+          credential: activationEvidence.credential,
+        }),
         proofMode: 'HUMAN_WEBAUTHN',
       }),
-      activationEvidence: webauthnActivationEvidence({ assertion, registration }),
+      activationEvidence,
     };
   });
 }

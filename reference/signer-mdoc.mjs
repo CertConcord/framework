@@ -802,7 +802,7 @@ import {
 import {
   ACTIVATION_EVIDENCE,
   activationEvidenceLeaves,
-  missingActivationEvidence,
+  deferredActivationOutcome,
   verifyActivationEvidence,
 } from './activation-evidence.mjs';
 
@@ -1072,12 +1072,16 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
     'MDOC_ECP_PERMIT',
   );
   // verifyPasskeyOperation verifies the PSCP body against the certified parent credential.
-  const activationGap = activationMissing && missingActivationEvidence(permit);
+  // A missing body, or a body under a proofMode without a defined body, is deferred.
+  const activationGap =
+    activationMissing || !passkey
+      ? deferredActivationOutcome(permit, { present: !activationMissing })
+      : undefined;
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
   // A retained assertion has no live counter state: the result reports the asserted
   // signature counters so a stateful caller can apply its counter rule.
   const activated =
-    passkey || activationMissing
+    passkey || activationGap
       ? undefined
       : verifyActivationEvidence(value.ActivationEvidence, { permit });
   let signatureCounters = activated && { activation: activated.counter };

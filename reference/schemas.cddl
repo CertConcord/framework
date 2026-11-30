@@ -398,11 +398,14 @@ passkey-raw-evidence = {
 }
 ; ActivationEvidence leaf payload. Exact original bytes; base64url is not used, so no
 ; textual alternative of the same bytes can produce a second leaf for one commitment.
-; WEBAUTHN_ASSERTION commits as H("WebAuthnAssertion", assertion). The batch form commits
-; as H("BatchActivationEvidence", {batchHash: H("ActivationBatch", manifest),
-; assertionHash: H("WebAuthnAssertion", assertion)}). "PASSKEY_PARENT" takes the key from
-; the retained PasskeyRawEvidence registration; it is required in passkey plans and
-; forbidden elsewhere. HUMAN_MDOC, HUMAN_SESSION and WORKLOAD have no body here.
+; With assertionHash = H("WebAuthnAssertion", assertion) and credentialHash =
+; H("WebAuthnActivationCredential", {publicKeyDER, backupEligible}) of the verifying
+; credential, WEBAUTHN_ASSERTION commits as H("WebAuthnActivationEvidence", {assertionHash,
+; credentialHash}). The batch form commits as H("BatchActivationEvidence", {batchHash:
+; H("ActivationBatch", manifest), assertionHash, credentialHash}). "PASSKEY_PARENT" takes
+; the key and backup eligibility from the retained PasskeyRawEvidence registration; it is
+; required in passkey plans and forbidden elsewhere. HUMAN_MDOC, HUMAN_SESSION and WORKLOAD
+; have no body here.
 webauthn-assertion-body = {
   credentialID: bstr .size (1..1023), clientDataJSON: bstr .size (1..8192),
   authenticatorData: bstr .size (37..65536), signature: bstr .size (1..1024)

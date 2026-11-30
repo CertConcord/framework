@@ -17,7 +17,7 @@ import {
 import { OID } from './pki.mjs';
 import { encode, decode, get, embedded, unembed } from './cose.mjs';
 import { verifyIssuerSigned } from './mdoc.mjs';
-import { SIGNER_DOCTYPE } from './signer-mdoc.mjs';
+import { SIGNER_DOCTYPE, verifyMdocSignaturePackage } from './signer-mdoc.mjs';
 import { createEvidencePackage, evidenceLeaf } from './evidence-plan.mjs';
 import { runDemo } from './demo.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
@@ -1081,6 +1081,80 @@ test('MDOC HUMAN_MDOC without a body is INDETERMINATE, and a revoked authority s
   };
   const revokedResult = verdict('MDOC', f, f.bundle, revoked);
   assert.deepEqual([revokedResult.overall, revokedResult.reason], ['INVALID', 'AUTHORITY_REVOKED']);
+});
+
+// Anyone can attach a well-formed WebAuthn body to a package whose proofMode defines none.
+// The undefined body is deferred like a missing one, so it cannot hide an established INVALID.
+const withActivationLeaf = (bundle, leaf) =>
+  createEvidencePackage(bundle.plan.profile, [
+    ...bundle.objects,
+    evidenceLeaf('ActivationEvidence', leaf),
+  ]);
+const revokedPermitAuthority = (trust) => ({
+  ...trust,
+  authorityResolver: (query) =>
+    query.role === 'PERMIT_AUTHORITY'
+      ? { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }
+      : trust.authorityResolver(query),
+});
+const failsWith = (code, overall) => (error) => {
+  assert.equal(error.code, code);
+  assert.equal(error.overall, overall);
+  return true;
+};
+
+for (const activationMode of ['HUMAN_SESSION', 'WORKLOAD'])
+  test(`${activationMode} with an attached WebAuthn body is UNSUPPORTED, and INVALID under a revoked authority`, async () => {
+    const base = await fixture('CMS');
+    const f = x509Fixture(base, now(), { activationMode });
+    const attached = withActivationLeaf(f.bundle, payload(base.bundle, 'ActivationEvidence'));
+    const revoked = revokedPermitAuthority(f.trust);
+    for (const bundle of [f.bundle, attached]) {
+      assert.throws(
+        () => verifySignaturePackage(bundle, f.trust),
+        failsWith('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED'),
+      );
+      const unsupported = verdict('CMS', f, bundle);
+      assert.deepEqual(
+        [unsupported.overall, unsupported.reason],
+        ['UNSUPPORTED', 'ACTIVATION_EVIDENCE_UNSUPPORTED'],
+      );
+      assert.throws(
+        () => verifySignaturePackage(bundle, revoked),
+        failsWith('AUTHORITY_REVOKED', 'INVALID'),
+      );
+      const invalid = verdict('CMS', f, bundle, revoked);
+      assert.deepEqual([invalid.overall, invalid.reason], ['INVALID', 'AUTHORITY_REVOKED']);
+    }
+  });
+
+test('MDOC HUMAN_MDOC with an attached WebAuthn body is UNSUPPORTED, and INVALID under a revoked authority', async () => {
+  const base = await fixture('MDOC');
+  const f = await runFoundationDemo({ activationMode: 'HUMAN_MDOC' });
+  const attached = withActivationLeaf(f.bundle, payload(base.bundle, 'ActivationEvidence'));
+  const revoked = revokedPermitAuthority(f.trust);
+  assert.throws(
+    () => verifyMdocSignaturePackage(f.bundle, f.trust),
+    failsWith('ECP_MISSING_OBJECT', 'INDETERMINATE'),
+  );
+  assert.throws(
+    () => verifyMdocSignaturePackage(attached, f.trust),
+    failsWith('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED'),
+  );
+  const unsupported = verdict('MDOC', f, attached);
+  assert.deepEqual(
+    [unsupported.overall, unsupported.reason],
+    ['UNSUPPORTED', 'ACTIVATION_EVIDENCE_UNSUPPORTED'],
+  );
+  assert.equal(unsupported.dimensions.authorization.overall, 'UNSUPPORTED');
+  for (const bundle of [f.bundle, attached]) {
+    assert.throws(
+      () => verifyMdocSignaturePackage(bundle, revoked),
+      failsWith('AUTHORITY_REVOKED', 'INVALID'),
+    );
+    const invalid = verdict('MDOC', f, bundle, revoked);
+    assert.deepEqual([invalid.overall, invalid.reason], ['INVALID', 'AUTHORITY_REVOKED']);
+  }
 });
 
 for (const format of ['CMS', 'MDOC']) {
