@@ -82,21 +82,18 @@ const successor = corpus.input(entry('unpreserved-current-successor'));
 assert.deepEqual(incident.configuration, positive.configuration);
 assert.deepEqual(successor.configuration, positive.configuration);
 const input = { originalBytes: positive.originalBytes, evidenceRecord: positive.evidenceRecord };
-// The saved configuration appoints no TSA for the RTM history it carries, and its
-// publication pin admits none. Memory results are therefore INDETERMINATE
-// HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED; a durable source admits no RTM entry,
-// retains no original and names the same reason in its durable-knowledge check.
-const UNRESOLVED = 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED';
 let selected = phase === 'record-compromise' ? incident.knowledge : positive.knowledge;
 if (phase === 'reopen-compromise') {
   const control = sdk.createOrganizationHistorySource({
     configuration: successor.configuration,
+    publicationAuthority: successor.publicationAuthority,
     readKnowledge: () => successor.knowledge,
   });
   try {
-    const memory = sdk.createOrganizationHistoryVerifier({ source: control }).verify(input);
-    assert.equal(memory.overall, 'INDETERMINATE');
-    assert.equal(memory.reason, UNRESOLVED);
+    assert.equal(
+      sdk.createOrganizationHistoryVerifier({ source: control }).verify(input).overall,
+      'VALID',
+    );
   } finally {
     control.close();
   }
@@ -110,6 +107,7 @@ const selectedInput =
 let reads = 0;
 const source = sdk.createOrganizationHistorySource({
   configuration: positive.configuration,
+  publicationAuthority: positive.publicationAuthority,
   readKnowledge: () => {
     reads++;
     return selected;
@@ -126,20 +124,27 @@ try {
   assert(/^[a-f0-9]{128}$/.test(receipt.scopeID));
   assert(/^[a-f0-9]{128}$/.test(receipt.configurationID));
   assert(Number.isSafeInteger(receipt.revision) && receipt.revision > 0);
-  assert.equal(receipt.evidenceID, null);
-  assert.notEqual(corpus.expected(positiveEntry).reason, UNRESOLVED);
-  if (phase === 'record-compromise') assert.equal(actual.overall, 'INVALID');
-  else {
-    assert.equal(actual.overall, 'INDETERMINATE');
-    assert.equal(actual.historicalAuthorization.overall, 'INDETERMINATE');
-    assert.equal(actual.currentAdmissibility.overall, 'INDETERMINATE');
-  }
-  if (selected.authorityHistory.length) {
-    // An established INVALID input keeps its reason; otherwise the cause is the TSA authority.
-    if (actual.overall === 'INDETERMINATE') assert.equal(actual.reason, UNRESOLVED);
-    assert(
-      actual.checks.some((row) => row.check === 'durable-knowledge' && row.reason === UNRESOLVED),
-    );
+  if (phase === 'record-compromise') {
+    assert.equal(actual.overall, 'INVALID');
+    assert.equal(receipt.evidenceID, null);
+  } else {
+    assert(/^[a-f0-9]{64}$/.test(receipt.evidenceID));
+    const retained = source.readEvidence(receipt.evidenceID);
+    assert.equal(retained.classification, 'UNVERIFIED_BYTES');
+    assert.deepEqual(retained.originalBytes, input.originalBytes);
+    assert.deepEqual(retained.evidenceRecord, input.evidenceRecord);
+    assert.equal(actual.historicalAuthorization.overall, 'VALID');
+    assert.equal(actual.preservation.overall, 'VALID');
+    if (phase === 'record-positive') assert.deepEqual(actual, corpus.expected(positiveEntry));
+    else if (phase === 'reopen-compromise') {
+      assert.equal(actual.overall, 'INVALID');
+      assert.equal(actual.currentAdmissibility.overall, 'INVALID');
+      assert.equal(actual.currentAdmissibility.reason, 'STATUS_REVOKED');
+    } else {
+      assert.equal(actual.overall, 'INDETERMINATE');
+      assert.equal(actual.currentAdmissibility.overall, 'INDETERMINATE');
+      assert.equal(actual.currentAdmissibility.reason, 'STATUS_STALE');
+    }
   }
 } finally {
   source.close();

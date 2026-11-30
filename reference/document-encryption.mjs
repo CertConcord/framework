@@ -1,4 +1,4 @@
-import { createPublicKey } from 'node:crypto';
+import { createPrivateKey, createPublicKey, KeyObject } from 'node:crypto';
 import {
   dcbor,
   decodeCBOR,
@@ -24,6 +24,48 @@ import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs'
 export const DOCUMENT_ENCRYPTION_PROFILE = 'certconcord-document-encryption-draft-03';
 const suite = 'ML-KEM-HKDF-SHA256-AES256KW-AES256GCM';
 const maxBytes = 16 * 1024 * 1024;
+const expandedKeyLength = { 'ml-kem-768': 2400, 'ml-kem-1024': 3168 };
+
+// RFC 9935 section 6 defines three ML-KEM private key forms. The decryption
+// key and the vault object accept seed and both; expandedKey alone carries no
+// seed, so it cannot be checked against the public key and is rejected. A
+// KeyObject is checked through its PKCS#8 export, which keeps a seed only when
+// the key was created from one.
+export function documentDecryptionKey(input) {
+  let key, encoded;
+  try {
+    if (input instanceof KeyObject) {
+      key = input;
+      encoded = key.export({ format: 'der', type: 'pkcs8' });
+    } else {
+      requireThat(Buffer.isBuffer(input), 'DOCUMENT_DECRYPTION_KEY');
+      encoded = input;
+      key = createPrivateKey({ key: encoded, format: 'der', type: 'pkcs8' });
+    }
+  } catch (error) {
+    if (error?.code === 'DOCUMENT_DECRYPTION_KEY') throw error;
+    requireThat(false, 'DOCUMENT_DECRYPTION_KEY');
+  }
+  const length = expandedKeyLength[key.asymmetricKeyType];
+  requireThat(key.type === 'private' && length, 'DOCUMENT_DECRYPTION_KEY');
+  const info = parseDER(encoded);
+  requireThat(
+    info.tag === 0x30 && info.children.length >= 3 && info.children[2].tag === 4,
+    'DOCUMENT_DECRYPTION_KEY',
+  );
+  const form = parseDER(info.children[2].value);
+  const seed = (node) => node.tag === 0x80 && node.value.length === 64;
+  const both =
+    form.tag === 0x30 &&
+    form.children.length === 2 &&
+    form.children[0].tag === 4 &&
+    form.children[0].value.length === 64 &&
+    form.children[1].tag === 4 &&
+    form.children[1].value.length === length;
+  requireThat(seed(form) || both, 'DOCUMENT_DECRYPTION_KEY_FORM');
+  return key;
+}
+
 function recipientBinding(certificate, subjectID) {
   const cert = parseCertificate(certificate);
   requireThat(
@@ -229,12 +271,13 @@ export function decryptDocument(
     'DOCUMENT_DELIVERY_BINDING',
   );
   const recipient = recipientBinding(certificate, subjectID);
+  const key = documentDecryptionKey(privateKey);
   requireThat(
-    equal(keyID(createPublicKey(privateKey)), recipient.binding.keyID),
+    equal(keyID(createPublicKey(key)), recipient.binding.keyID),
     'DOCUMENT_DECRYPTION_KEY',
   );
   const plaintext = decryptCMS(envelope.ciphertext, {
-    privateKey,
+    privateKey: key,
     subjectKeyIdentifier: recipient.subjectKeyIdentifier,
   });
   try {

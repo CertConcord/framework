@@ -12,6 +12,14 @@ import {
   requireThat,
 } from './core.mjs';
 import { OID } from './pki.mjs';
+import { VerificationError } from './verification-result.mjs';
+
+// Standardized signature algorithms that the external profile does not select: ML-DSA-44
+// (2.16.840.1.101.3.4.3.17) and the SLH-DSA family (2.16.840.1.101.3.4.3.20 to .31).
+const unselectedSignatureAlgorithms = new Set([
+  '2.16.840.1.101.3.4.3.17',
+  ...Array.from({ length: 12 }, (_, index) => `2.16.840.1.101.3.4.3.${20 + index}`),
+]);
 
 const hashes = {
   '2.16.840.1.101.3.4.2.1': 'sha256',
@@ -202,7 +210,9 @@ export function verifyExternalCMS(raw, { certificate, expectedContentType, conte
       'CMS_MLDSA_PARAMETERS',
     );
     signatureHash = null;
-  } else throw Error('CMS_UNSUPPORTED_ALGORITHM');
+  } else if (unselectedSignatureAlgorithms.has(algorithm))
+    throw new VerificationError('CMS_SIGNATURE_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED');
+  else throw new VerificationError('CMS_SIGNATURE_ALGORITHM', 'INVALID');
   requireThat(
     si[5].tag === 4 && cryptoVerify(signatureHash, tbs, options, si[5].value),
     'CMS_SIGNATURE',

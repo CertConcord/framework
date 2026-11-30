@@ -162,15 +162,20 @@ code or additional policy authority. Earlier/later knowledge controls, restored
 query values, nested byte and reference changes, accessor rejection and fractional
 publication boundaries are evaluated against the same fixed signed material.
 
-For an encoding explicitly selected at the operation time, known key compromise
-also applies to an equivalent public-key encoding. The earliest applicable
+Known key compromise applies to every equivalent public-key encoding of that key. The earliest applicable
 incident remains effective after the original encoding is withdrawn or a later
 snapshot reports GOOD. Original SPKI-derived KeyIDs, signed status bindings,
 per-encoding rollback/conflict checks and positive appointments stay separate.
-An unselected encoding remains missing; a certificate-only appointment requires
-the exact certificate and does not select a bare SPKI query. A later appointment
-cannot backdate admission. The retained resolver reports the same
-`INVALID/AUTHORITY_REVOKED` decision for either selected encoding.
+A certificate-only appointment requires the exact certificate and does not select
+a bare SPKI query, and a later appointment cannot backdate admission; neither rule
+admits an identity whose key is known compromised. The retained resolver reports
+`INVALID/AUTHORITY_REVOKED` for any encoding of a key whose compromise,
+authenticated by the knowledge time, is effective by the state time, and decides
+it before coverage, admission and appointment, whether or not the checkpoint at
+the state time lists the queried encoding. The
+[equivalent-key drop vectors](../reference/vectors/retained-equivalent-key-drop.json)
+record such histories for rsaEncryption/RSASSA-PSS and uncompressed/compressed
+P-256 encodings, with controls that keep the queried encoding.
 
 The [fixed retained authority vectors](../reference/vectors/retained-authority-key-incidents.json)
 contain synthetic signed manifests and RFC 3161 publication proofs covering
@@ -179,12 +184,10 @@ withdrawal, later GOOD snapshots, admission timing, unrelated keys and incident
 ordering. The EC encodings exercise a generic selected-policy resolver; they do
 not widen governed document algorithm profiles.
 
-Neither fixed vector set configures a TIMESTAMP_AUTHORITY appointment for the
-TSA that publishes its history. Their well-formed queries therefore verify the
-first publication and return
-`INDETERMINATE/HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; malformed queries and
-times still fail before any publication callback. The saved expected decisions
-are unchanged; the tests apply this rule when they compare them.
+Each material in both fixed vector sets carries a separate public appointment of
+the TSA that publishes its history: one TIMESTAMP_AUTHORITY record with its own
+GOOD status. The tests build the publication resolver from that record alone and
+replay every saved decision exactly.
 
 `verifyPublication` is synchronous. It must return a non-Proxy plain or
 null-prototype object with its own `overall` data property. A `VALID` decision

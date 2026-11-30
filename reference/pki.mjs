@@ -439,7 +439,14 @@ export function validateCertificate(
 export function attribute(id, value) {
   return seq(oid(id), set(value));
 }
+// Standardized signature algorithms that no CertConcord CMS profile selects (FIPS 205
+// SLH-DSA, FIPS 204 ML-DSA-44). A well-formed signer using one is an unsupported
+// capability, not invalid evidence.
+const unselectedSignatureKey = (type) => typeof type === 'string' &&
+  (type.startsWith('slh-dsa-') || type === 'ml-dsa-44');
 function cmsSuite(cert) {
+  if (unselectedSignatureKey(cert.publicKey.asymmetricKeyType))
+    throw new VerificationError('CMS_SIGNATURE_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED');
   if (cert.publicKey.asymmetricKeyType === 'ec') {
     requireThat(
       cert.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&

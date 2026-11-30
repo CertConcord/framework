@@ -13,9 +13,9 @@ node --test reference/organization-history-vectors.test.mjs reference/organizati
 
 The CLI reads exact saved bytes. It does not generate keys, sign, issue or renew timestamps, repair evidence, import the authoring fixtures or contact a network service. Declared relying-party K determines knowledge time; the machine's current date does not. It exits nonzero on malformed corpus data or on a complete actual result that differs from the expectation below.
 
-The TSA that publishes the retained RTM history is admitted only by a TIMESTAMP_AUTHORITY resolver configured outside that history. This corpus configures none, and its publication pins only select each token's certificate. Every case whose frozen result depends on the retained history therefore replays as INDETERMINATE `HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`: 33 cases at the top level, while 16 cases that fail earlier keep their frozen overall decision with their history-dependent parts unresolved. Three cases that fail before the history keep their complete frozen results. The expected-result files are unchanged; the runner applies this rule when it compares them.
+The TSA that publishes the retained RTM history is admitted only by a TIMESTAMP_AUTHORITY appointment configured outside that history. Each case carries that appointment as a separate public input: one TIMESTAMP_AUTHORITY record for the publication TSA with its own GOOD status, within the 604800-second status limit. The runner passes it to the source as `publicationAuthority`; the publication pins in the configuration only select each token's certificate, and nothing derives an appointment from them. Every case, including the positive `expired-issuer-scoped-successor`, replays its complete frozen result exactly.
 
-Each case independently selects five inventoried references: original ECP bytes, EvidenceRecord, external policy configuration, external knowledge snapshot and expected result. Policy contains the initial governance roots, original credential/control trust, public timestamp pins and finite protection/coverage bounds. Knowledge contains K, exact canonical-CBOR signed RTM bodies with their original signatures and publication proofs, and current CMS status material. Original positive evidence cannot be supplied by a current replacement.
+Each case independently selects six inventoried references: original ECP bytes, EvidenceRecord, external policy configuration, the separate publication TSA appointment, external knowledge snapshot and expected result. Policy contains the initial governance roots, original credential/control trust, public timestamp pins and finite protection/coverage bounds. Knowledge contains K, exact canonical-CBOR signed RTM bodies with their original signatures and publication proofs, and current CMS status material. Original positive evidence cannot be supplied by a current replacement.
 
 The adapter is deliberately small:
 
@@ -23,10 +23,9 @@ The adapter is deliberately small:
 const source = createOrganizationHistorySource({
   configuration,
   readKnowledge: () => knowledge,
-  // Omitted for this corpus: the relying party's own TIMESTAMP_AUTHORITY resolver
-  // for the RTM publication TSA. Without it, actual.reason is
-  // 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' wherever the history is needed.
-  // publicationAuthorityResolver,
+  // The case's separate appointment of the RTM publication TSA. Without it, actual.reason
+  // is 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' wherever the history is needed.
+  publicationAuthority,
 });
 const verifier = createOrganizationHistoryVerifier({ source });
 const actual = verifier.verify({ originalBytes, evidenceRecord });
@@ -47,7 +46,7 @@ The loader bounds JSON to 4 MiB, files to 32 MiB, the inventory to 512 files, ca
 
 Inventory and provenance hashes establish consistency of the selected files. They are not authority signatures, initial trust appointments or runtime-code attestation. Provenance lists the authoring baseline, reviewed source hashes, semantic assertion hash, dependency lock and Node/OpenSSL versions. The declared baseline plus explicitly hashed source changes describe construction; normal replay can evaluate a newer implementation against these frozen bytes. Installed-SDK validation separately records the actual installed bundle hash.
 
-The expectation revision recorded by the selected provenance retains the original construction provenance and all 200 original inventoried files. For `proof-30-1`, the exact upper endpoint is 1800000030001000 microseconds. Its conservative binary64 upper bound is `1800000030.0010002`; the previous `1800000030.001` is below that endpoint. Only the five copies of this bound in the complete expected result change. The original signed inputs, prior expected result and all verdicts and reasons remain available and unchanged. Historical authorization and current admissibility still reject the proof after the exclusive expiry at A + 30 seconds. The revision separately identifies the current semantic assertions; it does not rewrite the original authoring declaration.
+D4c-2 regenerated this corpus with the authoring utility below from Framework commit `986ae4d3aa4d2b0423bf92948e7cecba3ff98dbd` plus the hashed reviewed sources, so every signature and file hash is new. The scenarios and verdicts are those of the previous corpus. Two changes are intended: each case adds the separate publication TSA appointment, and every complete result reports `transparency` as `NOT_APPLICABLE` with `ORG_HISTORY_TRANSPARENCY_NOT_SELECTED` because the organization seal plan selects no transparency credential. The `proof-30-1` upper bound is computed directly as the conservative binary64 value `1800000030.0010002`, so no separate expectation revision is recorded.
 
 ## Authoring boundary
 

@@ -14,6 +14,7 @@ import {
   b64u,
   ProtocolError,
   verify,
+  statusLifetimeAdmitted,
 } from './core.mjs';
 import { parseCertificate, verifyCMS } from './pki.mjs';
 import { readControl, validateActivation, evaluateStatus } from './state.mjs';
@@ -1052,6 +1053,7 @@ function statusBody(e, member) {
       body.nextUpdate > body.publishedAt,
     'ORG_STATUS_SCHEMA',
   );
+  need(statusLifetimeAdmitted(body.publishedAt, body.nextUpdate), 'STATUS_LIFETIME');
   for (const k of ['effectiveTime', 'compromiseStart'])
     if (own(body, k)) need(integer(body[k]), 'ORG_STATUS_TIME');
   need(body.status !== 'REVOKED' || own(body, 'effectiveTime'), 'ORG_STATUS_REVOCATION_TIME');

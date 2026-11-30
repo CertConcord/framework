@@ -94,33 +94,35 @@ let selected =
     : phase === 'reopen-missing'
       ? missing.knowledge
       : positive.knowledge;
-// The saved configuration appoints no TSA for the RTM history it carries, and its
-// publication pin admits none. Memory results are therefore INDETERMINATE
-// HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED; a durable source admits no RTM entry,
-// retains no original and names the same reason in its durable-knowledge check.
-const UNRESOLVED = 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED';
+let expected;
 if (phase === 'reopen-compromise') {
   let memoryKnowledge = negative.knowledge;
   const memorySource = sdk.createOrganizationHistorySource({
     configuration: positive.configuration,
+    publicationAuthority: positive.publicationAuthority,
     readKnowledge: () => memoryKnowledge,
   });
   try {
     const memoryVerifier = sdk.createOrganizationHistoryVerifier({ source: memorySource });
-    for (const knowledge of [negative.knowledge, positive.knowledge]) {
-      memoryKnowledge = knowledge;
-      const memory = memoryVerifier.verify(input);
-      assert.equal(memory.overall, 'INDETERMINATE');
-      assert.equal(memory.reason, UNRESOLVED);
-    }
+    assert.deepEqual(memoryVerifier.verify(input), vectors.expected(negativeEntry));
+    memoryKnowledge = positive.knowledge;
+    expected = memoryVerifier.verify(input);
+    assert.equal(expected.overall, 'INVALID');
+    assert.equal(expected.currentAdmissibility.overall, 'INVALID');
   } finally {
     memorySource.close();
   }
-}
-for (const value of [positiveEntry, negativeEntry, missingEntry])
-  assert.notEqual(vectors.expected(value).reason, UNRESOLVED);
+} else
+  expected = vectors.expected(
+    phase === 'record-compromise'
+      ? negativeEntry
+      : phase === 'reopen-missing'
+        ? missingEntry
+        : positiveEntry,
+  );
 const source = sdk.createOrganizationHistorySource({
   configuration: positive.configuration,
+  publicationAuthority: positive.publicationAuthority,
   readKnowledge: () => selected,
   databasePath,
 });
@@ -129,21 +131,28 @@ try {
   const verifier = sdk.createOrganizationHistoryVerifier({ source });
   const result = verifier.verify(input);
   ({ knowledgeReceipt: receipt, ...actual } = result);
-  assert.equal(actual.overall, 'INDETERMINATE');
-  assert.equal(actual.currentAdmissibility.overall, 'INDETERMINATE');
-  assert.equal(actual.historicalAuthorization.overall, 'INDETERMINATE');
-  if (selected.authorityHistory.length) {
-    assert.equal(actual.reason, UNRESOLVED);
-    assert(
-      actual.checks.some((row) => row.check === 'durable-knowledge' && row.reason === UNRESOLVED),
-    );
-  }
+  // The SQLite receipt is the only additional result field in this comparison.
+  assert.deepEqual(actual, expected);
   assert.equal(receipt.mode, 'SQLITE');
   assert.equal(receipt.state, 'COMMITTED');
   assert(/^[a-f0-9]{128}$/.test(receipt.scopeID));
   assert(/^[a-f0-9]{128}$/.test(receipt.configurationID));
-  assert.equal(receipt.evidenceID, null);
+  assert(/^[a-f0-9]{64}$/.test(receipt.evidenceID));
   assert(Number.isSafeInteger(receipt.revision) && receipt.revision > 0);
+  const saved = source.readEvidence(receipt.evidenceID);
+  assert.deepEqual(Object.keys(saved).sort(), [
+    'classification',
+    'evidenceRecord',
+    'originalBytes',
+  ]);
+  assert.equal(saved.classification, 'UNVERIFIED_BYTES');
+  assert.deepEqual(saved.originalBytes, input.originalBytes);
+  assert.deepEqual(saved.evidenceRecord, input.evidenceRecord);
+  saved.originalBytes[0] ^= 1;
+  saved.evidenceRecord[0] ^= 1;
+  const reread = source.readEvidence(receipt.evidenceID);
+  assert.deepEqual(reread.originalBytes, input.originalBytes);
+  assert.deepEqual(reread.evidenceRecord, input.evidenceRecord);
 } finally {
   source.close();
 }

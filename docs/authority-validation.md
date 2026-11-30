@@ -86,20 +86,23 @@ update.
 
 `KeyID` remains SHA-512 of the original DER SubjectPublicKeyInfo. If an explicitly
 selected policy admits different encodings of the same mathematical public key,
-an applicable `INVALID/AUTHORITY_REVOKED` decision also applies to a known,
-selected identity using an equivalent encoding. This negative lookup does not
-admit a missing or not-yet-known identity, add roles or scopes, or transfer GOOD,
-STALE, unsupported, or malformed status from another encoding. Status callbacks
+a compromise known by the knowledge time and effective by the state time under any
+equivalent encoding gives `INVALID/AUTHORITY_REVOKED` for every query of that key.
+It is decided before a missing or not-yet-known appointment. This negative lookup
+never admits an identity, adds roles or scopes, or transfers GOOD, STALE,
+unsupported, or malformed status from another encoding. Status callbacks
 receive the original record's KeyID and the operation's unchanged role, scope,
 state time, and knowledge time; raw status remains bound to that record's KeyID
 and trust domain. Existing exact-KeyID negative decisions retain their precedence.
 The [fixed generic-policy vectors](../reference/vectors/direct-authority-key-incidents.json)
 use explicit synthetic P-256 selections; they do not change the governed
 pure ML-DSA-87 profile or authorize an alternative encoding by themselves.
-Their selected-policy RTM publications carry no external TIMESTAMP_AUTHORITY
-appointment for the publishing TSA, so retained authentication of those entries
-is `INDETERMINATE/HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; the direct resolver
-cases do not depend on them.
+Each material carries a separate public TIMESTAMP_AUTHORITY appointment for the
+TSA that publishes its selected-policy RTM entries, and the tests build the
+publication resolver from it; the direct resolver cases do not depend on it. The
+retained resolver applies the same rule: an equivalent-encoding incident
+authenticated by the knowledge time and effective by the state time rejects every
+query of that key, before coverage, admission and appointment are evaluated.
 
 For explicitly selected RSA identities, this negative comparison also recognizes
 the same positive modulus and public exponent in `rsaEncryption` and

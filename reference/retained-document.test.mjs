@@ -96,8 +96,10 @@ async function fixture(r, format) {
     verifyPublication: ({ imprint, proof, at }) => ({ overall: 'VALID', certificate: publicationTSA.certificate,
       ...verifyTimestampToken(proof, { ...publicationTSA, imprint, at, maxFutureSkew: 0 }) }) };
   // This test creates its own publication TSA, so it states that TSA's appointment directly.
+  // Its status window covers the current knowledge time within the 604800-second limit.
   historyTrust.publicationAuthorityResolver = explicitPublicationAuthorityResolver({
-    certificate: publicationTSA.certificate, trustDomainID: domain, validFrom: firstPublication - 60, validUntil: end });
+    certificate: publicationTSA.certificate, trustDomainID: domain, validFrom: firstPublication - 60,
+    validUntil: currentTime + 86400 });
   const authorityResolver = createRetainedAuthorityResolver({ ...historyTrust, history });
   const bytes = c.dcbor(r.bundle);
   clock = historicalTime;

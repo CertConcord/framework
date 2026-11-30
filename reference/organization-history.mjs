@@ -116,6 +116,8 @@ class Checks {
   }
   result(reason, details = {}) {
     const bad = rank.map((kind) => this.checks.find((r) => r.overall === kind)).find(Boolean);
+    // The organization seal plan selects no transparency credential.
+    this.evaluation.notApplicable('transparency', 'ORG_HISTORY_TRANSPARENCY_NOT_SELECTED');
     return verificationResult({
       ...details,
       overall: bad?.overall ?? 'VALID',
@@ -590,7 +592,12 @@ function credentialView(
           equal(body.trustDomainID, trust.trustDomainID),
         'ORG_CERTIFICATE_STATUS_BINDING',
       );
-      if (body.publishedAt > K) return;
+      // A future statement is not an observation. A verified revocation bound to the selected
+      // credential that claims a later publication time is not yet known: INDETERMINATE.
+      if (body.publishedAt > K) {
+        need(body.status !== 'REVOKED', 'ORG_CERTIFICATE_STATUS_NOT_YET_KNOWN', 'INDETERMINATE');
+        return;
+      }
       const admitAt = (at) => {
         admit(authorityResolver, member.issuerCertificate, 'STATUS_AUTHORITY', scope, at, K);
         const signer = parseCertificate(member.issuerCertificate),

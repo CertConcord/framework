@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "986ae4d3aa4d2b0423bf92948e7cecba3ff98dbd",
+  "baselineTree": "14f5bd41b6d7f9dc575c59e7e8e05d4361d8ba75",
+  "description": "Synthetic public inputs and complete results. Source digests describe construction; they do not attest an executing implementation or establish authority.",
+  "inputSHA256": "1cbb03ee96fd976e040e61de214ca6b6557465f6ff65f81daa17cfc03894ea65",
+  "inputBytes": 35732086,
+  "semanticSHA256": "6fae19417f069fb77fbb8b66a2a88d5b4c5059ddc03052a2c54f42107beef4b0",
+  "runtime": {
+    "node": "v24.15.0",
+    "openssl": "3.5.5"
+  },
+  "dependencyLock": {
+    "path": "package-lock.json",
+    "sha256": "bf9ee76327cd7ddb6f9898d1c62c828dac065da51291acb675e52ac122a1f41a"
+  },
+  "sources": [
+    {
+      "path": "tools/freeze-preserved-certificate-status-vectors.mjs",
+      "sha256": "861ef69de7c54510e1fcc99510585da48846a34671732f906df6b80a0799a3eb"
+    },
+    {
+      "path": "reference/preserved-certificate-status-semantics.mjs",
+      "sha256": "6fae19417f069fb77fbb8b66a2a88d5b4c5059ddc03052a2c54f42107beef4b0"
+    },
+    {
+      "path": "reference/fixtures-history-independent.mjs",
+      "sha256": "c5388f76f330d402c0dcb34c0bcc1c09b63b97160f4cfbc8b50ed03d56f6cbfb"
+    },
+    {
+      "path": "reference/organization-delegation-fixtures.mjs",
+      "sha256": "eee4f79e5e84d85f86619835b45762e71868fcdcab8e053dc128b7f5b01dacb8"
+    },
+    {
+      "path": "reference/fixtures-history-durable-independent.mjs",
+      "sha256": "3e7a16be85d50fab83c2c07aeb585ed87a5d38a916322bbd7c7c6c9ad1b07b59"
+    },
+    {
+      "path": "reference/organization-history.mjs",
+      "sha256": "d1a2b2052c53c63afc153b10e39ce7d9192941a8b41ace21c2ea797d65284f62"
+    },
+    {
+      "path": "reference/organization-history-source.mjs",
+      "sha256": "42dc44751d7dfee48d4e6bd4e0b504ae69c357fe8e3e0938037fdb16c689f290"
+    },
+    {
+      "path": "reference/organization-history-knowledge.mjs",
+      "sha256": "25e08ac6ac2fe267d5e4f01c868c217f03a86c9afc7257193592c6db46683c55"
+    },
+    {
+      "path": "reference/organization-vector-corpus.mjs",
+      "sha256": "bb010383ebe947ebeb149effd2e5104416ccda15515471301bd1d52dc8dc04e2"
+    },
+    {
+      "path": "reference/verify-organization-vectors.mjs",
+      "sha256": "b4d89a537f9b51b7d61a5a9d701b64db3daddf605ca0ffba94340e4a65599c2e"
+    },
+    {
+      "path": "reference/archive.mjs",
+      "sha256": "97e2289b89e229ba594d7dfef0704bbc41f02b947c6a5b71cd2473218d08e264"
+    },
+    {
+      "path": "reference/timestamp.mjs",
+      "sha256": "91a711741de0e72506c1bac46f198627d8aaa54e3b6daef3b1f27f4d09195e2e"
+    },
+    {
+      "path": "reference/retained-authorities.mjs",
+      "sha256": "b6f3f2625ad748513fca9ec275134ed24f6836bce4218cafaac3f70bbc8dbea4"
+    },
+    {
+      "path": "reference/authority-history.mjs",
+      "sha256": "8ebdf120ca7627ac38b53cf70ee48adacee1528d5b5cc93b3ef55fb8d7681969"
+    },
+    {
+      "path": "reference/document-evidence.mjs",
+      "sha256": "99db25d9ab7df0970d9a419b0643dc32bdf8e6508705f308e9c71244f082d1c1"
+    },
+    {
+      "path": "reference/enrollment-scope.mjs",
+      "sha256": "295cb41e35870a973eab53e4aa1490414fa21d357fcf5784ddbf825eb10ad71c"
+    },
+    {
+      "path": "reference/pki.mjs",
+      "sha256": "9ab910b024189e2cc146d7ccb4e32a9bf4673f32585b3b485e83211ffbc7de0d"
+    },
+    {
+      "path": "reference/core.mjs",
+      "sha256": "4004c99f34aec8203b1d6e1ad1f8297ee98b3579ea3dcbcec0cf85d5a59cb4d9"
+    },
+    {
+      "path": "reference/state.mjs",
+      "sha256": "855ad6c4c9cc5f3639f5c94db28facac57d8a5b0fd239dbbd24521bdc5b33f07"
+    },
+    {
+      "path": "reference/verification-result.mjs",
+      "sha256": "631b1c3294f4c2ecf680643dfc757bda72641f91c90c2f3fdf76c567c0e8b248"
+    },
+    {
+      "path": "reference/sdk/index.mjs",
+      "sha256": "b7e36dd0fc06e98a06e5a8d65228e8cfd2c9790d9712e056faa15c0b96d0e216"
+    }
+  ]
+}

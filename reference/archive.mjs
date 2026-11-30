@@ -34,17 +34,38 @@ export {
 } from './timestamp.mjs';
 import { verifyTimestampToken, parseTSTInfo, timestampTokenInfo } from './timestamp.mjs';
 
+// RFC 4998 optional fields outside the selected profile. A grammatically valid record that
+// uses one is UNSUPPORTED after every checkable token and hash chain has been verified.
+const unsupportedRecordFields = {
+  0xa0: 'ERS_CRYPTO_INFOS_UNSUPPORTED',
+  0xa1: 'ERS_ENCRYPTION_INFO_UNSUPPORTED',
+};
 function parseERS(raw) {
   const root = parseDER(raw),
     a = root.children;
   requireThat(
     root.tag === 48 &&
-      a?.length === 3 &&
+      a?.length >= 3 &&
+      a.length <= 5 &&
       intValue(a[0]) === 1n &&
       a[1].tag === 48 &&
-      a[2].tag === 48,
+      a.at(-1).tag === 48,
     'ERS_STRUCTURE',
   );
+  // version, digestAlgorithms, cryptoInfos [0] OPTIONAL, encryptionInfo [1] OPTIONAL,
+  // archiveTimeStampSequence: optional fields appear once each, in tag order.
+  const unsupported = [];
+  let previousTag = -1;
+  for (const field of a.slice(2, -1)) {
+    requireThat(
+      Object.hasOwn(unsupportedRecordFields, field.tag) &&
+        field.tag > previousTag &&
+        field.children?.length > 0,
+      'ERS_STRUCTURE',
+    );
+    previousTag = field.tag;
+    unsupported.push(unsupportedRecordFields[field.tag]);
+  }
   const algorithms = a[1].children.map((n) => {
     requireThat(
       n.tag === 48 && n.children?.length === 1 && n.children[0].tag === 6,
@@ -58,21 +79,22 @@ function parseERS(raw) {
       algorithms.every((a) => hashes[a]),
     'ERS_ALGORITHMS',
   );
-  const chains = a[2].children;
+  const chains = a.at(-1).children;
   requireThat(chains.length > 0 && chains.length <= 64, 'ERS_CHAIN_LIMIT');
   requireThat(
     chains.every((c) => c.tag === 48 && c.children.length > 0 && c.children.length <= 64),
     'ERS_STAMP_LIMIT',
   );
-  return { algorithms, chains };
+  return { algorithms, chains, unsupported };
 }
 const ersEncode = (algorithms, chains) =>
   seq(integer(1), seq(...algorithms.map(algID)), seq(...chains));
 function atsParts(n) {
   const a = n.children;
-  requireThat(n.tag === 48 && a?.length >= 1 && a.length <= 3, 'ERS_ATS_STRUCTURE');
+  requireThat(n.tag === 48 && a?.length >= 1 && a.length <= 4, 'ERS_ATS_STRUCTURE');
   let hashOID,
     reduced,
+    attributes = false,
     previousTag = -1;
   for (const x of a.slice(0, -1)) {
     requireThat(x.tag > previousTag, 'ERS_ATS_ORDER');
@@ -91,11 +113,16 @@ function atsParts(n) {
           return o.value;
         });
       });
-    } else throw Error('ERS_UNSUPPORTED_ATTRIBUTES');
+    } else if (x.tag === 0xa1) {
+      // attributes [1] Attributes OPTIONAL: grammatically checked, then reported UNSUPPORTED.
+      requireThat(x.children?.length > 0 && x.children.every((v) => v.tag === 48),
+        'ERS_ATTRIBUTES_STRUCTURE');
+      attributes = true;
+    } else requireThat(false, 'ERS_ATS_STRUCTURE');
   }
   const token = a.at(-1).raw;
   hashOID ??= parseTSTInfo(verifyCMS(token, { expectedContentType: OID.tstInfo }).content).hashOID;
-  return { hashOID, reduced, token };
+  return { hashOID, reduced, token, attributes };
 }
 // RFC 4998 Figure 4; erratum 7411 reports the conflicting prose in section 5.2.
 function renewedImprint(h, data, chains) {
@@ -111,6 +138,12 @@ export async function renewERS(raw, data, { tsa, hashRenewal = false, hashOID = 
     chains = e.chains.map((n) => n.raw),
     last = e.chains.at(-1).children.at(-1),
     lastParts = atsParts(last);
+  const unsupported = [
+    ...e.unsupported,
+    ...(e.chains.some((chain) => chain.children.some((n) => atsParts(n).attributes))
+      ? ['ERS_ATS_ATTRIBUTES_UNSUPPORTED'] : []),
+  ];
+  if (unsupported.length) throw new VerificationError(unsupported[0], 'UNSUPPORTED');
   let imprint;
   if (hashRenewal) {
     requireThat(hashes[hashOID], 'ERS_HASH');
@@ -134,7 +167,8 @@ function walkERS(raw, data, verifyToken) {
   const e = parseERS(raw);
   let previousTime = -Infinity,
     latest;
-  const records = [];
+  const records = [],
+    unsupported = [...e.unsupported];
   for (let i = 0; i < e.chains.length; i++) {
     const chain = e.chains[i];
     let chainHash;
@@ -147,6 +181,8 @@ function walkERS(raw, data, verifyToken) {
         'ERS_HASH_CHANGE',
       );
       chainHash = hashOID;
+      if (a.attributes && !unsupported.includes('ERS_ATS_ATTRIBUTES_UNSUPPORTED'))
+        unsupported.push('ERS_ATS_ATTRIBUTES_UNSUPPORTED');
       let expected;
       if (k > 0) expected = h(atsParts(chain.children[k - 1]).token);
       else if (i === 0) expected = h(data);
@@ -173,12 +209,14 @@ function walkERS(raw, data, verifyToken) {
       records.push({ ...latest, chain: i, hashOID });
     }
   }
-  return { chains: e.chains.length, records };
+  return { chains: e.chains.length, records, unsupported };
 }
+const unsupportedFailures = (codes = []) => codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
 export function verifyERS(raw, data, trust) {
-  const { chains, records } = walkERS(raw, data, (token, binding) =>
+  const { chains, records, unsupported } = walkERS(raw, data, (token, binding) =>
     verifyTimestampToken(token, { ...trust, ...binding }),
   );
+  if (unsupported.length) throw unsupportedFailures(unsupported)[0];
   return {
     chains,
     poeUpperBound: records.at(-1).poeUpperBound,
@@ -219,7 +257,8 @@ export function verifyERSOriginalProof(
     throw new VerificationError('ERS_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
   const P = candidate.poeUpperBound,
     failures = [];
-  const { records } = walkERS(
+  failures.push(...unsupportedFailures(parsed.unsupported));
+  const { records, unsupported: firstUnsupported } = walkERS(
     ersEncode(parsed.algorithms, [seq(first.raw)]),
     data,
     (token, binding) => {
@@ -270,6 +309,9 @@ export function verifyERSOriginalProof(
         failures.push(new ProtocolError('ERS_HASH_EXPIRED'));
       return info;
     },
+  );
+  failures.push(
+    ...unsupportedFailures(firstUnsupported.filter((code) => !parsed.unsupported.includes(code))),
   );
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
@@ -352,6 +394,7 @@ function verifyPreservation(
     assertPreservationLifetimes(verified.records, { at, dataValidUntil, hashValidUntil }, (code) =>
       requireThat(false, code),
     );
+    failures.push(...unsupportedFailures(verified.unsupported));
   } catch (error) {
     const missing =
       error instanceof ProtocolError &&

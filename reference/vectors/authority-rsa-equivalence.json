@@ -405,8 +405,9 @@
         "cbor": "pWRyb2xlbURPQ1VNRU5UX1NFQUxlc2NvcGWiZ3B1cnBvc2VyZG9jdW1lbnQtc2lnbmF0dXJlbXRydXN0RG9tYWluSURYIEEdUq8X+madUNz2oRZMs0sWOwLRGZKSZGc4/D4V0BzuaXN0YXRlVGltZRprSdIobHB1YmxpY0tleURFUlkBWjCCAVYwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBDwAwggEKAoIBAQC7Y6uUqTKE98fogfDl+DLMAgjVGX0I8Y/OOYNiFE116mcLd02mbPoqyb3/VgF2+znL8Vu2mIKvb3Om8rYZH00z4K71Z2MseksuKx5/zzpJY8THjCSFnn7mqFixMWq/ZGdeOSbjvCkp/22ABHuSjVJCMSNH70Pegi88zfbnPd09UY7Be1uO7+Ywp+YYQ/jVTKfIRfc+bBQvYJ41+62wb5Uw/5MAqighSUarN1VnRMcloQRG23c3lfHAQyz1JPUoAuDlBYJFnnmcPi0aP8wYo2nFxjurwp4EMokFFXBWXwK8C9AUM3x4lY2uSX2Wp3wIeaOAOEKsrUFR1RmjGUX4/7hVAgMBAAFta25vd2xlZGdlVGltZRprSdJQ"
       },
       "expected": {
-        "overall": "INDETERMINATE",
-        "reason": "AUTHORITY_MISSING"
+        "overall": "INVALID",
+        "reason": "AUTHORITY_REVOKED",
+        "status": "REVOKED"
       }
     },
     {
@@ -422,8 +423,9 @@
         "cbor": "pWRyb2xlbURPQ1VNRU5UX1NFQUxlc2NvcGWiZ3B1cnBvc2VyZG9jdW1lbnQtc2lnbmF0dXJlbXRydXN0RG9tYWluSURYIEEdUq8X+madUNz2oRZMs0sWOwLRGZKSZGc4/D4V0BzuaXN0YXRlVGltZRprSdIobHB1YmxpY0tleURFUlkBWjCCAVYwQQYJKoZIhvcNAQEKMDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgA4IBDwAwggEKAoIBAQC7Y6uUqTKE98fogfDl+DLMAgjVGX0I8Y/OOYNiFE116mcLd02mbPoqyb3/VgF2+znL8Vu2mIKvb3Om8rYZH00z4K71Z2MseksuKx5/zzpJY8THjCSFnn7mqFixMWq/ZGdeOSbjvCkp/22ABHuSjVJCMSNH70Pegi88zfbnPd09UY7Be1uO7+Ywp+YYQ/jVTKfIRfc+bBQvYJ41+62wb5Uw/5MAqighSUarN1VnRMcloQRG23c3lfHAQyz1JPUoAuDlBYJFnnmcPi0aP8wYo2nFxjurwp4EMokFFXBWXwK8C9AUM3x4lY2uSX2Wp3wIeaOAOEKsrUFR1RmjGUX4/7hVAgMBAAFta25vd2xlZGdlVGltZRprSdJQ"
       },
       "expected": {
-        "overall": "INDETERMINATE",
-        "reason": "AUTHORITY_NOT_YET_KNOWN"
+        "overall": "INVALID",
+        "reason": "AUTHORITY_REVOKED",
+        "status": "REVOKED"
       }
     },
     {
@@ -1067,8 +1069,9 @@
         "cbor": "pWRyb2xlbURPQ1VNRU5UX1NFQUxlc2NvcGWiZ3B1cnBvc2VyZG9jdW1lbnQtc2lnbmF0dXJlbXRydXN0RG9tYWluSURYIEEdUq8X+madUNz2oRZMs0sWOwLRGZKSZGc4/D4V0BzuaXN0YXRlVGltZRprSdIobHB1YmxpY0tleURFUlkBJjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALtjq5SpMoT3x+iB8OX4MswCCNUZfQjxj845g2IUTXXqZwt3TaZs+irJvf9WAXb7OcvxW7aYgq9vc6bythkfTTPgrvVnYyx6Sy4rHn/POkljxMeMJIWefuaoWLExar9kZ145JuO8KSn/bYAEe5KNUkIxI0fvQ96CLzzN9uc93T1RjsF7W47v5jCn5hhD+NVMp8hF9z5sFC9gnjX7rbBvlTD/kwCqKCFJRqs3VWdExyWhBEbbdzeV8cBDLPUk9SgC4OUFgkWeeZw+LRo/zBijacXGO6vCngQyiQUVcFZfArwL0BQzfHiVja5JfZanfAh5o4A4QqytQVHVGaMZRfj/uFUCAwEAAW1rbm93bGVkZ2VUaW1lGmtJ0lA="
       },
       "expected": {
-        "overall": "INDETERMINATE",
-        "reason": "AUTHORITY_MISSING"
+        "overall": "INVALID",
+        "reason": "AUTHORITY_REVOKED",
+        "status": "REVOKED"
       }
     },
     {
@@ -1084,8 +1087,9 @@
         "cbor": "pWRyb2xlbURPQ1VNRU5UX1NFQUxlc2NvcGWiZ3B1cnBvc2VyZG9jdW1lbnQtc2lnbmF0dXJlbXRydXN0RG9tYWluSURYIEEdUq8X+madUNz2oRZMs0sWOwLRGZKSZGc4/D4V0BzuaXN0YXRlVGltZRprSdIobHB1YmxpY0tleURFUlkBJjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALtjq5SpMoT3x+iB8OX4MswCCNUZfQjxj845g2IUTXXqZwt3TaZs+irJvf9WAXb7OcvxW7aYgq9vc6bythkfTTPgrvVnYyx6Sy4rHn/POkljxMeMJIWefuaoWLExar9kZ145JuO8KSn/bYAEe5KNUkIxI0fvQ96CLzzN9uc93T1RjsF7W47v5jCn5hhD+NVMp8hF9z5sFC9gnjX7rbBvlTD/kwCqKCFJRqs3VWdExyWhBEbbdzeV8cBDLPUk9SgC4OUFgkWeeZw+LRo/zBijacXGO6vCngQyiQUVcFZfArwL0BQzfHiVja5JfZanfAh5o4A4QqytQVHVGaMZRfj/uFUCAwEAAW1rbm93bGVkZ2VUaW1lGmtJ0lA="
       },
       "expected": {
-        "overall": "INDETERMINATE",
-        "reason": "AUTHORITY_NOT_YET_KNOWN"
+        "overall": "INVALID",
+        "reason": "AUTHORITY_REVOKED",
+        "status": "REVOKED"
       }
     },
     {

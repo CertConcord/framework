@@ -5,7 +5,10 @@ import { createHash, createPublicKey, X509Certificate } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { createVerifier as sourceVerifier } from './sdk/index.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
-import { createRetainedAuthorityResolver } from './retained-authorities.mjs';
+import {
+  createRetainedAuthorityResolver,
+  createPublicationAuthorityResolver,
+} from './retained-authorities.mjs';
 import { decodeCBOR, keyID } from './core.mjs';
 import { verifyCMS, OID, parseCertificate } from './pki.mjs';
 import { verifyTimestampToken } from './timestamp.mjs';
@@ -66,38 +69,19 @@ export function explicitPublicationAuthorityResolver({ certificate, trustDomainI
       trustDomainID: domain, status: 'GOOD', publishedAt: validFrom, nextUpdate: validUntil } }] });
 }
 
-export const PUBLICATION_AUTHORITY_UNRESOLVED = 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED';
-const retainedDecisions = [
-  'preservation',
-  'historicalAuthorization',
-  'currentAdmissibility',
-  'originalStatusProof',
-  'historicalBytesVisibility',
-];
-
 /**
- * Compare a retained result with its frozen expectation under the publication-authority
- * rule (D4c). The published corpora configure no TIMESTAMP_AUTHORITY appointment for the
- * TSA that publishes their retained RTM history, and the verifier never derives one from
- * the vector, so every decision that depended on that history is now INDETERMINATE
- * HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED. Decisions established without the history keep
- * their frozen values; the frozen bytes stay unchanged. Returns 'FROZEN',
- * 'PUBLICATION_AUTHORITY_UNRESOLVED' or null for a mismatch.
+ * Build the publication TSA resolver from a corpus appointment input: a separate public
+ * file of TIMESTAMP_AUTHORITY records with their status. The history, its publication pin
+ * and the TSA certificate inside a token never supply it.
  */
-export function retainedVectorExpectation(actual, expected) {
-  if (isDeepStrictEqual(actual, expected)) return 'FROZEN';
-  if (!object(actual) || !object(expected)) return null;
-  const names = new Set([...Object.keys(actual), ...Object.keys(expected)]);
-  let unresolved = false;
-  for (const name of names) {
-    if (isDeepStrictEqual(actual[name], expected[name]) || name === 'overall') continue;
-    // A changed decision may only lose its conclusion; an INDETERMINATE reason other than the
-    // unresolved authority is one that the frozen history-based decision used to outrank.
-    if (!retainedDecisions.includes(name) || actual[name]?.overall !== 'INDETERMINATE') return null;
-    if (actual[name].reason === PUBLICATION_AUTHORITY_UNRESOLVED) unresolved = true;
+export function publicationAuthorityFromInput(input, trustDomainID) {
+  keys(input, ['schemaVersion', 'authorities']);
+  need(input.schemaVersion === 1, 'VECTOR_VERSION');
+  try {
+    return createPublicationAuthorityResolver({ trustDomainID, authorities: input.authorities });
+  } catch {
+    return need(false, 'VECTOR_PUBLICATION_AUTHORITY');
   }
-  return unresolved && (actual.overall === expected.overall || actual.overall === 'INDETERMINATE')
-    ? 'PUBLICATION_AUTHORITY_UNRESOLVED' : null;
 }
 
 /** The fixture inventory is integrity metadata, never an authority appointment. */
@@ -402,6 +386,33 @@ export function runPreservationVectors({ directory } = {}) {
   });
 }
 
+/**
+ * Retained RTM resolver for one materialized retained case. The publication pin verifies
+ * each token; the separate `publicationAuthority` input, when present, admits its TSA.
+ */
+export function retainedHistoryResolver(corpus, input) {
+  const publication = input.publicationTSA;
+  const domain = input.historyTrust.trustDomainID;
+  let publicationAuthorityResolver;
+  if (Object.hasOwn(input, 'publicationAuthority')) {
+    need(typeof input.publicationAuthority === 'string', 'VECTOR_PUBLICATION_AUTHORITY');
+    publicationAuthorityResolver = publicationAuthorityFromInput(
+      corpus.config(input.publicationAuthority),
+      domain,
+    );
+  }
+  return createRetainedAuthorityResolver({
+    ...input.historyTrust,
+    history: decodeCBOR(input.history),
+    verifyPublication: ({ imprint, proof, at }) => ({
+      overall: 'VALID',
+      certificate: publication.certificate,
+      ...verifyTimestampToken(proof, { ...publication, imprint, at, maxFutureSkew: 0 }),
+    }),
+    publicationAuthorityResolver,
+  });
+}
+
 export function runRetainedVectors({ directory } = {}) {
   const corpus = loadVectorCorpus(directory);
   return corpus.manifest.retained.map((entry) => {
@@ -423,19 +434,10 @@ export function runRetainedVectors({ directory } = {}) {
         'historicalKnowledgeTime',
         'currentKnowledgeTime',
       ],
-      ['originalStatusProof'],
+      ['originalStatusProof', 'publicationAuthority'],
     );
     need(input.schemaVersion === 1 && ['CMS', 'MDOC'].includes(input.format), 'VECTOR_VERSION');
-    const publication = input.publicationTSA;
-    const resolver = createRetainedAuthorityResolver({
-      ...input.historyTrust,
-      history: decodeCBOR(input.history),
-      verifyPublication: ({ imprint, proof, at }) => ({
-        overall: 'VALID',
-        certificate: publication.certificate,
-        ...verifyTimestampToken(proof, { ...publication, imprint, at, maxFutureSkew: 0 }),
-      }),
-    });
+    const resolver = retainedHistoryResolver(corpus, input);
     const policy = archivePolicy(
       input.preservationPolicy,
       resolver,
@@ -493,9 +495,7 @@ export function runRetainedVectors({ directory } = {}) {
           }
         : {}),
     };
-    if (!retainedVectorExpectation(stable, entry.expected))
-      return compare(entry.id, stable, entry.expected, result);
-    return Object.freeze({ id: entry.id, actual: stable, details: result });
+    return compare(entry.id, stable, entry.expected, result);
   });
 }
 

@@ -4,13 +4,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { dcbor, decodeCBOR, keyID, spki } from './core.mjs';
 import { parseCertificate, verifyCMS } from './pki.mjs';
-import { createRetainedAuthorityResolver } from './retained-authorities.mjs';
-import { verifyTimestampToken } from './timestamp.mjs';
-import {
-  loadVectorCorpus,
-  runDocumentVectors,
-  runRetainedVectors,
-} from './verify-vectors.mjs';
+import { loadVectorCorpus, runDocumentVectors, runRetainedVectors, retainedHistoryResolver } from './verify-vectors.mjs';
 
 const directory = fileURLToPath(new URL('./vectors/cms-retirement-mtc07-rar2/', import.meta.url));
 const S = 1792454400,
@@ -31,7 +25,7 @@ test('fixed CMS retirement corpus preserves the original and limits current chan
     previous.manifest.retained.find(({ id }) => id === 'cms-retained-renewed').options,
   );
   assert.equal(corpus.manifest.documents.length, 1);
-  assert.equal(corpus.manifest.retained.length, 14);
+  assert.equal(corpus.manifest.retained.length, 16);
   assert.deepEqual(input.originalBytes, old.originalBytes);
   assert.deepEqual(input.evidenceRecord, old.evidenceRecord);
   assert.equal(
@@ -113,33 +107,49 @@ test('fixed successor and wrong-target status have valid signatures from the sam
   assert.throws(() => verifyCMS(corrupted, { expectedCertificate: newCertificate }));
 });
 
-// D4c: the saved corpus configures no TIMESTAMP_AUTHORITY appointment for the TSA that
-// publishes its retained history, and the verifier never derives one from the vector itself.
-const unresolved = { overall: 'INDETERMINATE', reason: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' };
-
-test('saved retirement history stops every authority query at the unresolved TSA authority', () => {
+test('authenticated retirement ends the old roles and admits the successor at the exact boundary', () => {
   const corpus = loadVectorCorpus(directory),
     input = optionsFor(corpus, 'successor');
   const oldTrust = corpus.config(input.historicalTrust).trust;
   const newTrust = corpus.config(input.currentTrust).trust;
-  const resolver = createRetainedAuthorityResolver({
-    ...input.historyTrust,
-    history: decodeCBOR(input.history),
-    verifyPublication: ({ imprint, proof, at }) => ({
-      overall: 'VALID',
-      certificate: input.publicationTSA.certificate,
-      ...verifyTimestampToken(proof, { ...input.publicationTSA, imprint, at, maxFutureSkew: 0 }),
-    }),
-  });
+  const resolver = retainedHistoryResolver(corpus, input);
   const scope = { trustDomainID: input.historyTrust.trustDomainID };
   for (const authority of [
     { certificate: oldTrust.statusCertificate, role: 'STATUS_AUTHORITY' },
     { publicKeyDER: spki(oldTrust.mtc.caPublicKey), role: 'ISSUER' },
-    { certificate: newTrust.statusCertificate, role: 'STATUS_AUTHORITY' },
-    { certificate: oldTrust.statusCertificate, role: 'PERMIT_AUTHORITY' },
-  ])
-    for (const [stateTime, knowledgeTime] of [[S, P], [P, P], [R - 1, K], [R, K], [K, K]])
-      assert.deepEqual(resolver({ ...authority, scope, stateTime, knowledgeTime }), unresolved);
+  ]) {
+    for (const stateTime of [S, P])
+      assert.equal(resolver({ ...authority, scope, stateTime, knowledgeTime: P }).overall, 'VALID');
+    for (const stateTime of [S, P, R - 1])
+      assert.equal(resolver({ ...authority, scope, stateTime, knowledgeTime: K }).overall, 'VALID');
+    for (const stateTime of [R, K]) {
+      const decision = resolver({ ...authority, scope, stateTime, knowledgeTime: K });
+      assert.equal(decision.overall, 'INVALID');
+      assert.equal(decision.reason, 'AUTHORITY_EXPIRED');
+    }
+  }
+  const successor = {
+    certificate: newTrust.statusCertificate,
+    role: 'STATUS_AUTHORITY',
+    scope,
+    knowledgeTime: K,
+  };
+  assert.equal(resolver({ ...successor, stateTime: R - 1 }).overall, 'INVALID');
+  assert.equal(resolver({ ...successor, stateTime: R - 1 }).reason, 'AUTHORITY_NOT_YET_VALID');
+  for (const stateTime of [R, K])
+    assert.equal(resolver({ ...successor, stateTime }).overall, 'VALID');
+  for (const role of ['PERMIT_AUTHORITY', 'RECEIPT_AUTHORITY'])
+    assert.equal(
+      resolver({
+        certificate: oldTrust.statusCertificate,
+        role,
+        scope,
+        stateTime: K,
+        knowledgeTime: K,
+      }).overall,
+      'VALID',
+      role,
+    );
   assert.equal(input.historicalKnowledgeTime, P);
   assert.equal(input.currentKnowledgeTime, K);
   assert(S < P && P < R && R < K);
@@ -161,31 +171,150 @@ test('fixed retirement replay separates all three decisions offline at explicit 
       { actual, details },
     ]),
   );
-  // D4c: without the publication TSA appointment every history-dependent decision is
-  // INDETERMINATE HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED; decisions established without the
-  // history (ERS protection, current status binding and staleness) keep their frozen values.
-  const U = 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED',
-    I = 'INDETERMINATE';
   const cases = [
-    ['successor', I, I, I, I, 'currentAdmissibility', U],
-    ['missing', I, I, I, I, 'currentAdmissibility', U],
-    ['wrong-role', I, I, I, I, 'currentAdmissibility', U],
-    ['wrong-scope', I, I, I, I, 'currentAdmissibility', U],
-    ['stale-current', I, I, I, I, 'currentAdmissibility', 'ECP_STATUS_STALE'],
-    ['missing-proof', 'INVALID', 'INVALID', I, I, 'historicalAuthorization', U],
-    ['before-first-proof', I, I, I, I, 'historicalAuthorization', U],
-    ['missing-renewal', 'INVALID', 'INVALID', I, I, 'preservation', 'ERS_FINAL_PROTECTION_EXPIRED'],
-    ['late-renewal', 'INVALID', 'INVALID', I, I, 'preservation', 'ERS_HASH_RENEWAL_LATE'],
-    ['later-compromise', I, I, I, I, 'currentAdmissibility', U],
-    ['later-historical-compromise', I, I, I, I, 'historicalAuthorization', 'ECP_STATUS_STALE'],
-    ['history-conflict', I, I, I, I, 'preservation', U],
-    ['wrong-target', 'INVALID', I, I, 'INVALID', 'currentAdmissibility', 'ECP_STATUS_BINDING'],
-    ['changed-operation', 'INVALID', I, I, 'INVALID', 'currentAdmissibility', 'HISTORICAL_OPERATION_CHANGED'],
+    ['successor', 'VALID', 'VALID', 'VALID', 'VALID'],
+    [
+      'missing',
+      'INDETERMINATE',
+      'VALID',
+      'VALID',
+      'INDETERMINATE',
+      'currentAdmissibility',
+      'AUTHORITY_MISSING',
+    ],
+    [
+      'wrong-role',
+      'INVALID',
+      'VALID',
+      'VALID',
+      'INVALID',
+      'currentAdmissibility',
+      'AUTHORITY_ROLE',
+    ],
+    [
+      'wrong-scope',
+      'INVALID',
+      'VALID',
+      'VALID',
+      'INVALID',
+      'currentAdmissibility',
+      'AUTHORITY_SCOPE',
+    ],
+    [
+      'stale-current',
+      'INDETERMINATE',
+      'VALID',
+      'VALID',
+      'INDETERMINATE',
+      'currentAdmissibility',
+      'ECP_STATUS_STALE',
+    ],
+    [
+      'missing-proof',
+      'INVALID',
+      'INVALID',
+      'INDETERMINATE',
+      'VALID',
+      'historicalAuthorization',
+      'HISTORICAL_BYTES_UNPROVEN',
+    ],
+    [
+      'before-first-proof',
+      'INDETERMINATE',
+      'VALID',
+      'INDETERMINATE',
+      'VALID',
+      'historicalAuthorization',
+      'HISTORICAL_BYTES_NOT_YET_PROVEN',
+    ],
+    [
+      'missing-renewal',
+      'INVALID',
+      'INVALID',
+      'VALID',
+      'VALID',
+      'preservation',
+      'ERS_FINAL_PROTECTION_EXPIRED',
+    ],
+    [
+      'late-renewal',
+      'INVALID',
+      'INVALID',
+      'VALID',
+      'VALID',
+      'preservation',
+      'ERS_HASH_RENEWAL_LATE',
+    ],
+    [
+      'later-compromise',
+      'INVALID',
+      'VALID',
+      'VALID',
+      'INVALID',
+      'currentAdmissibility',
+      'AUTHORITY_REVOKED',
+    ],
+    [
+      'later-historical-compromise',
+      'INVALID',
+      'VALID',
+      'INVALID',
+      'INVALID',
+      'historicalAuthorization',
+      'AUTHORITY_REVOKED',
+    ],
+    [
+      'history-conflict',
+      'INVALID',
+      'INVALID',
+      'VALID',
+      'INVALID',
+      'preservation',
+      'HISTORY_MANIFEST_CHAIN',
+    ],
+    [
+      'wrong-target',
+      'INVALID',
+      'VALID',
+      'VALID',
+      'INVALID',
+      'currentAdmissibility',
+      'ECP_STATUS_BINDING',
+    ],
+    [
+      'changed-operation',
+      'INVALID',
+      'VALID',
+      'VALID',
+      'INVALID',
+      'currentAdmissibility',
+      'HISTORICAL_OPERATION_CHANGED',
+    ],
+    // The publication TSA is admitted only by the separate appointment input: without it the
+    // history is unresolved, and an appointment reporting the TSA compromised rejects it.
+    [
+      'successor-publication-unappointed',
+      'INDETERMINATE',
+      'INDETERMINATE',
+      'INDETERMINATE',
+      'INDETERMINATE',
+      'preservation',
+      'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED',
+    ],
+    [
+      'successor-publication-revoked',
+      'INVALID',
+      'INVALID',
+      'INVALID',
+      'INVALID',
+      'preservation',
+      'AUTHORITY_REVOKED',
+    ],
   ];
   assert.equal(rows.size, cases.length);
   for (const [name, overall, preservation, historical, current, part, reason] of cases)
     await t.test(name, () => {
-      const { actual } = rows.get(name);
+      const { actual, details } = rows.get(name);
       assert.deepEqual(
         [
           actual.overall,
@@ -195,12 +324,24 @@ test('fixed retirement replay separates all three decisions offline at explicit 
         ],
         [overall, preservation, historical, current],
       );
-      assert.equal(actual[part].reason, reason);
+      if (part) assert.equal(actual[part].reason, reason);
       assert.equal(actual.currentKnowledgeTime, K);
       assert.equal(
         actual.historicalKnowledgeTime,
         name === 'before-first-proof' ? P - 1 : name === 'later-historical-compromise' ? K : P,
       );
+      if (name !== 'missing-proof' && !name.includes('-publication-'))
+        assert.equal(details.originalProof.proofOfExistenceUpperBound, P);
     });
+  const positive = rows.get('successor').details;
+  assert.equal(positive.preservation.chains, 2);
+  assert.equal(positive.preservation.timestamps, 3);
+  assert.equal(positive.preservation.latestRenewalUpperBound, 1792456402);
+  assert.equal(positive.historicalAuthorization.proofOfExistenceUpperBound, S);
+  assert.equal(positive.originalProof.proofOfExistenceUpperBound, P);
   assert.equal(rows.get('missing-proof').actual.preservation.reason, 'MALFORMED_EVIDENCE');
+  assert.equal(
+    rows.get('history-conflict').actual.currentAdmissibility.reason,
+    'HISTORY_MANIFEST_CHAIN',
+  );
 });

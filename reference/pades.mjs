@@ -554,7 +554,14 @@ export async function verifyPAdES(
     materials.push(signerMaterial);
     // Without a POE the caller's validationTime is not evidence that the signature
     // predates a revocation already known at knowledgeTime (EN 319 102-1 REVOKED_NO_POE).
-    if (!trusted && signerMaterial?.overall === 'VALID' && validationTime < knowledgeTime) {
+    // A hold released by validationTime is checked the same way, since a later
+    // revocation known at knowledgeTime is still not excluded.
+    const heldReleased = signerMaterial?.reason === 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED';
+    if (
+      !trusted &&
+      (signerMaterial?.overall === 'VALID' || heldReleased) &&
+      validationTime < knowledgeTime
+    ) {
       const known = materialFor(approval.signature, 'SIGNER', knowledgeTime, current, policy, times, [], []);
       const knownReasons = [known?.reason, ...(known?.checks ?? []).map((item) => item.reason)];
       if (knownReasons.includes('CADES_CERTIFICATE_REVOKED'))

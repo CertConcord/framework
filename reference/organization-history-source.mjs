@@ -14,6 +14,7 @@ import { parseCertificate } from './pki.mjs';
 import { verifyTimestampToken } from './timestamp.mjs';
 import {
   createRetainedAuthorityResolver,
+  createPublicationAuthorityResolver,
   authenticateRetainedAuthorityEntry,
 } from './retained-authorities.mjs';
 import {
@@ -314,20 +315,44 @@ function publicationProof(proof, imprint, at, knowledgeTime, selected) {
   return { overall: 'VALID', certificate: Buffer.from(pin.certificate), ...info };
 }
 
+function publicationAuthority(input, trustDomainID) {
+  const value = copy(input, MiB);
+  fields(value, ['authorities']);
+  try {
+    return createPublicationAuthorityResolver({
+      trustDomainID: Buffer.from(trustDomainID),
+      authorities: value.authorities,
+    });
+  } catch {
+    return need(false, 'ORG_HISTORY_SOURCE_PUBLICATION_AUTHORITY');
+  }
+}
+
 /** Public-data source for the existing offline organization history verifier. */
 export function createOrganizationHistorySource(options) {
-  record(options, ['configuration', 'readKnowledge'], ['databasePath', 'publicationAuthorityResolver']);
+  record(
+    options,
+    ['configuration', 'readKnowledge'],
+    ['databasePath', 'publicationAuthority', 'publicationAuthorityResolver'],
+  );
   need(typeof options.readKnowledge === 'function', 'ORG_HISTORY_SOURCE_READER');
   need(
-    options.publicationAuthorityResolver === undefined ||
-      typeof options.publicationAuthorityResolver === 'function',
+    (options.publicationAuthorityResolver === undefined ||
+      typeof options.publicationAuthorityResolver === 'function') &&
+      (options.publicationAuthority === undefined ||
+        options.publicationAuthorityResolver === undefined),
     'ORG_HISTORY_SOURCE_PUBLICATION_AUTHORITY',
   );
+  const configured = configuration(options.configuration);
   const selected = {
-      ...configuration(options.configuration),
-      // External trust input for the TSA that publishes the RTM history. Publication pins
-      // only select the token's certificate; they never admit its authority.
-      publicationAuthorityResolver: options.publicationAuthorityResolver,
+      ...configured,
+      // External trust input for the TSA that publishes the RTM history: a resolver, or the
+      // public appointment from which one is built. Publication pins only select the
+      // token's certificate; they never admit its authority.
+      publicationAuthorityResolver:
+        options.publicationAuthority === undefined
+          ? options.publicationAuthorityResolver
+          : publicationAuthority(options.publicationAuthority, configured.value.trust.trustDomainID),
     },
     read = options.readKnowledge;
   if (Object.hasOwn(options, 'databasePath'))
