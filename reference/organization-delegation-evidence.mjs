@@ -1095,14 +1095,27 @@ function statuses(e, retained) {
         k = hex(rawHash);
       const candidates = [...e.targets, ...e.state.targets].filter((t) => sameTarget(t, body));
       // A future statement cannot establish a current epoch, conflict or key incident. A
-      // verified withdrawal of a selected object that claims a later publication time is not
-      // yet known, as for certificate status: the result is INDETERMINATE, not a skip.
+      // withdrawal of a selected object that claims a later publication time is not yet
+      // known, as for certificate status: the result is INDETERMINATE, not a skip. That
+      // holds only when its signer is an admitted status authority at K; a statement whose
+      // signer is not admitted carries no authority and is ignored.
       if (body.publishedAt > e.K) {
         const bound = candidates.some(
           (t) => equal(t.objectHash, body.objectHash) && equal(t.subjectKeyID, body.subjectKeyID),
         );
-        need(!(bound && body.status === 'REVOKED'), 'ORG_STATUS_NOT_YET_KNOWN', 'INDETERMINATE');
-        return;
+        if (!(bound && body.status === 'REVOKED')) return;
+        const validUntil = e.validUntil,
+          usedKeys = new Set(e.usedKeys);
+        try {
+          e.authority(member.issuerCertificate, 'STATUS', e.K, body.objectType);
+        } catch (error) {
+          if (!(error instanceof ProtocolError)) throw error;
+          // The ignored statement leaves no protection deadline or key use behind.
+          e.validUntil = validUntil;
+          for (const key of [...e.usedKeys]) if (!usedKeys.has(key)) e.usedKeys.delete(key);
+          return;
+        }
+        fail('ORG_STATUS_NOT_YET_KNOWN', 'INDETERMINATE');
       }
       need(candidates.length, 'ORG_STATUS_TARGET_UNAVAILABLE', 'INDETERMINATE');
       const target = candidates.find((t) => equal(t.objectHash, body.objectHash));

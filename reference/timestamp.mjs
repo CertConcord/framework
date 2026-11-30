@@ -296,12 +296,17 @@ function verifyRevocationInterval(info, revokedAt) {
  */
 export function timestampTokenInfo(token, { certificate, signatureProfile = 'CERTCONCORD-PQ' }) {
   if (signatureProfile === 'EXTERNAL-RFC3161')
-    return parseTSTInfo(verifyExternalCMS(token, { certificate, expectedContentType: OID.tstInfo }).content);
+    return parseTSTInfo(verifyExternalCMS(token, {
+      certificate,
+      expectedContentType: OID.tstInfo,
+      deferUnsupported: true,
+    }).content);
   requireThat(signatureProfile === 'CERTCONCORD-PQ', 'TSA_SIGNATURE_PROFILE');
   return parseTSTInfo(verifyCMS(token, {
     expectedCertificate: certificate,
     allowExternalCertificate: true,
     expectedContentType: OID.tstInfo,
+    deferUnsupported: true,
   }).content);
 }
 
@@ -336,10 +341,13 @@ export function verifyTimestampToken(
       revokedAt,
     });
   requireThat(signatureProfile === 'CERTCONCORD-PQ', 'TSA_SIGNATURE_PROFILE');
+  // An unselected signature algorithm is reported only after the request binding, time,
+  // TSA certificate and revocation checks, so a token that fails one of them stays INVALID.
   const initial = verifyCMS(token, {
       expectedCertificate: certificate,
       allowExternalCertificate: true,
       expectedContentType: OID.tstInfo,
+      deferUnsupported: true,
     }),
     info = parseTSTInfo(initial.content);
   if (certReq !== undefined)
@@ -362,15 +370,17 @@ export function verifyTimestampToken(
     'TSA_TIME_OR_REVOCATION',
   );
   requireThat(certificate && issuerKey, 'TSA_TRUST_REQUIRED');
-  verifyCMS(token, {
+  const checked = verifyCMS(token, {
     expectedCertificate: certificate,
     allowExternalCertificate: true,
     expectedContentType: OID.tstInfo,
     issuerKey,
     at: info.genTime,
     profileID: 'CERTCONCORD-TSA-v1',
+    deferUnsupported: true,
   });
   verifyRevocationInterval(info, revokedAt);
+  if (checked.unsupported) throw new VerificationError(checked.unsupported, 'UNSUPPORTED');
   return info;
 }
 export async function requestTimestamp(
@@ -430,7 +440,12 @@ export function verifyExternalTimestampToken(
     signatureProfile = 'CERTCONCORD-PQ',
   },
 ) {
-  const result = verifyExternalCMS(token, { certificate, expectedContentType: OID.tstInfo }),
+  // As in the selected profile, an unselected signature algorithm is reported last.
+  const result = verifyExternalCMS(token, {
+      certificate,
+      expectedContentType: OID.tstInfo,
+      deferUnsupported: true,
+    }),
     info = parseTSTInfo(result.content),
     cert = result.x509;
   verifyTSAName(info, result.certificate);
@@ -480,5 +495,6 @@ export function verifyExternalTimestampToken(
     'TSA_EKU_NOT_CRITICAL',
   );
   verifyRevocationInterval(info, revokedAt);
+  if (result.unsupported) throw new VerificationError(result.unsupported, 'UNSUPPORTED');
   return info;
 }

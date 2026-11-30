@@ -40,6 +40,15 @@ const unsupportedRecordFields = {
   0xa0: 'ERS_CRYPTO_INFOS_UNSUPPORTED',
   0xa1: 'ERS_ENCRYPTION_INFO_UNSUPPORTED',
 };
+function validOID(node) {
+  if (node?.tag !== 6) return false;
+  try {
+    oidText(node);
+    return true;
+  } catch {
+    return false;
+  }
+}
 function parseERS(raw) {
   const root = parseDER(raw),
     a = root.children;
@@ -60,10 +69,32 @@ function parseERS(raw) {
     requireThat(
       Object.hasOwn(unsupportedRecordFields, field.tag) &&
         field.tag > previousTag &&
-        field.children?.length > 0,
+        Array.isArray(field.children),
       'ERS_STRUCTURE',
     );
     previousTag = field.tag;
+    if (field.tag === 0xa0)
+      // CryptoInfos ::= SEQUENCE SIZE (1..MAX) OF Attribute, IMPLICIT [0];
+      // Attribute ::= SEQUENCE { attrType OBJECT IDENTIFIER, attrValues SET OF ANY }.
+      requireThat(
+        field.children.length > 0 &&
+          field.children.every(
+            (attribute) =>
+              attribute.tag === 48 &&
+              attribute.children?.length === 2 &&
+              validOID(attribute.children[0]) &&
+              attribute.children[1].tag === 0x31 &&
+              Array.isArray(attribute.children[1].children),
+          ),
+        'ERS_CRYPTO_INFOS_STRUCTURE',
+      );
+    else
+      // EncryptionInfo ::= SEQUENCE { encryptionInfoType OBJECT IDENTIFIER,
+      //   encryptionInfoValue ANY DEFINED BY encryptionInfoType }, IMPLICIT [1].
+      requireThat(
+        field.children.length === 2 && validOID(field.children[0]),
+        'ERS_ENCRYPTION_INFO_STRUCTURE',
+      );
     unsupported.push(unsupportedRecordFields[field.tag]);
   }
   const algorithms = a[1].children.map((n) => {
@@ -121,7 +152,10 @@ function atsParts(n) {
     } else requireThat(false, 'ERS_ATS_STRUCTURE');
   }
   const token = a.at(-1).raw;
-  hashOID ??= parseTSTInfo(verifyCMS(token, { expectedContentType: OID.tstInfo }).content).hashOID;
+  // Reading the hash algorithm defers an unselected signature algorithm to verifyTimestampToken.
+  hashOID ??= parseTSTInfo(
+    verifyCMS(token, { expectedContentType: OID.tstInfo, deferUnsupported: true }).content,
+  ).hashOID;
   return { hashOID, reduced, token, attributes };
 }
 // RFC 4998 Figure 4; erratum 7411 reports the conflicting prose in section 5.2.

@@ -8,7 +8,8 @@ import { verificationOutcome } from './verification-result.mjs';
 
 // R1: a well-formed RFC 3161 token signed with a standardized but unselected algorithm
 // (SLH-DSA) is an unsupported capability in both timestamp profiles, not invalid evidence.
-// The ML-DSA-87 token over the same imprint is the control.
+// UNSUPPORTED is reported only after every check that does not need the signature
+// algorithm: a wrong messageDigest or imprint stays INVALID, as for the ML-DSA-87 control.
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/timestamp-unselected-algorithm.json', import.meta.url)),
 );
@@ -19,11 +20,11 @@ const bytes = (item) => {
   return value;
 };
 const issuerKey = c.publicFromDER(bytes(vectors.issuerSPKI));
-const outcome = (kind, signatureProfile) => {
-  const { token, certificate } = vectors.tokens[kind];
+const outcome = (entry, signatureProfile) => {
+  const { token, certificate } = vectors.tokens[entry.token];
   try {
     const info = verifyTimestampToken(bytes(token), {
-      imprint: Buffer.alloc(64, vectors.imprintByte),
+      imprint: Buffer.alloc(64, entry.imprintByte ?? vectors.imprintByte),
       hashOID: p.OID.sha512,
       policy: vectors.policy,
       certificate: bytes(certificate),
@@ -41,10 +42,7 @@ const outcome = (kind, signatureProfile) => {
 };
 
 for (const signatureProfile of ['CERTCONCORD-PQ', 'EXTERNAL-RFC3161'])
-  test(`${signatureProfile} classifies an unselected SLH-DSA timestamp signer as UNSUPPORTED`, () => {
-    assert.deepEqual(outcome('mldsa', signatureProfile), { overall: 'VALID' });
-    assert.deepEqual(outcome('slh', signatureProfile), {
-      overall: 'UNSUPPORTED',
-      reason: 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED',
+  for (const entry of vectors.cases)
+    test(`${signatureProfile} ${entry.id}: ${entry.description}`, () => {
+      assert.deepEqual(outcome(entry, signatureProfile), entry.expected);
     });
-  });

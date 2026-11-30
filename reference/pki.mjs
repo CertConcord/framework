@@ -1,4 +1,4 @@
-import { X509Certificate } from 'node:crypto';
+import { X509Certificate, createHash } from 'node:crypto';
 import registry from './registry.json' with { type: 'json' };
 import { VerificationError } from './verification-result.mjs';
 import {
@@ -440,13 +440,24 @@ export function attribute(id, value) {
   return seq(oid(id), set(value));
 }
 // Standardized signature algorithms that no CertConcord CMS profile selects (FIPS 205
-// SLH-DSA, FIPS 204 ML-DSA-44). A well-formed signer using one is an unsupported
-// capability, not invalid evidence.
-const unselectedSignatureKey = (type) => typeof type === 'string' &&
-  (type.startsWith('slh-dsa-') || type === 'ml-dsa-44');
+// SLH-DSA, FIPS 204 ML-DSA-44), keyed by key type with their CMS signature OIDs. A
+// well-formed signer using one is an unsupported capability, not invalid evidence, and
+// only after every check that does not need the signature algorithm has passed.
+const unselectedSignatureOIDs = Object.freeze({
+  'ml-dsa-44': '2.16.840.1.101.3.4.3.17',
+  ...Object.fromEntries(
+    ['sha2-128s', 'sha2-128f', 'sha2-192s', 'sha2-192f', 'sha2-256s', 'sha2-256f',
+      'shake-128s', 'shake-128f', 'shake-192s', 'shake-192f', 'shake-256s', 'shake-256f']
+      .map((set, index) => [`slh-dsa-${set}`, `2.16.840.1.101.3.4.3.${20 + index}`]),
+  ),
+});
+// The content digest of an unselected signer is checked under its declared digest.
+const unselectedSignerDigests = {
+  [OID.sha256]: sha256,
+  '2.16.840.1.101.3.4.2.2': (data) => createHash('sha384').update(data).digest(),
+  [OID.sha512]: sha512,
+};
 function cmsSuite(cert) {
-  if (unselectedSignatureKey(cert.publicKey.asymmetricKeyType))
-    throw new VerificationError('CMS_SIGNATURE_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED');
   if (cert.publicKey.asymmetricKeyType === 'ec') {
     requireThat(
       cert.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
@@ -561,6 +572,7 @@ export function verifyCMS(
     issuerKey,
     at,
     profileID,
+    deferUnsupported = false,
   } = {},
 ) {
   const root = parseDER(raw);
@@ -619,7 +631,10 @@ export function verifyCMS(
   const cert = issuerKey
     ? validateCertificate(certificate, issuerKey, { at, profileID })
     : parseCertificate(certificate);
-  const { digestOID, digest } = cmsSuite(cert);
+  const keyType = cert.publicKey.asymmetricKeyType,
+    unselectedSignature = Object.hasOwn(unselectedSignatureOIDs, keyType)
+      ? unselectedSignatureOIDs[keyType]
+      : undefined;
   const si = signerField.children[0].children;
   requireThat(
     si && [6, 7].includes(si.length) && intValue(si[0]) === 1n && (!si[6] || si[6].tag === 0xa1),
@@ -631,18 +646,25 @@ export function verifyCMS(
   );
   const declaredDigest = cmsAlgorithmOID(sd[1].children[0]),
     signerDigest = cmsAlgorithmOID(si[2]),
-    declaredSignature = cmsAlgorithmOID(si[4]),
-    expectedSignature = ALG[cert.publicKey.asymmetricKeyType].oid,
-    unsupportedDigest = declaredDigest !== digestOID && !knownDigests.has(declaredDigest),
+    declaredSignature = cmsAlgorithmOID(si[4]);
+  const { digestOID, digest } = unselectedSignature
+    ? Object.hasOwn(unselectedSignerDigests, signerDigest)
+      ? { digestOID: signerDigest, digest: unselectedSignerDigests[signerDigest] }
+      : { digestOID: OID.sha512, digest: sha512 }
+    : cmsSuite(cert);
+  const unsupportedDigest = declaredDigest !== digestOID && !knownDigests.has(declaredDigest),
     unsupportedSignature =
-      declaredSignature !== expectedSignature && !knownSignatures.has(declaredSignature);
+      unselectedSignature !== undefined ||
+      (declaredSignature !== ALG[keyType].oid && !knownSignatures.has(declaredSignature));
   requireThat(
     declaredDigest === signerDigest && equal(sd[1].children[0].raw, si[2].raw),
     'CMS_DIGEST',
   );
   requireThat(unsupportedDigest || equal(si[2].raw, algID(digestOID)), 'CMS_DIGEST');
   requireThat(
-    unsupportedSignature || equal(si[4].raw, algID(cert.publicKey.asymmetricKeyType)),
+    unselectedSignature
+      ? equal(si[4].raw, algID(unselectedSignature))
+      : unsupportedSignature || equal(si[4].raw, algID(keyType)),
     'CMS_SIGNER_ID_OR_ALGORITHM',
   );
   requireThat(si[3].tag === 0xa0 && si[5].tag === 4, 'CMS_ATTRS_OR_SIGNATURE');
@@ -703,10 +725,16 @@ export function verifyCMS(
   // A known signature suite can establish bad mathematics even when the content
   // digest capability is unavailable. No alternate suite or rewritten TBS is used.
   if (!unsupportedSignature) requireThat(verify(tbs, si[5].value, cert.publicKey), 'CMS_SIGNATURE');
-  if (unsupportedSignature)
-    throw new VerificationError('CMS_SIGNATURE_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED');
-  if (unsupportedDigest) throw new VerificationError('CMS_DIGEST_UNSUPPORTED', 'UNSUPPORTED');
+  const unsupported = unsupportedSignature
+    ? 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED'
+    : unsupportedDigest
+      ? 'CMS_DIGEST_UNSUPPORTED'
+      : undefined;
+  // A caller with its own algorithm-independent checks (a timestamp imprint, policy or
+  // time) defers the UNSUPPORTED result until those checks have run.
+  if (unsupported && !deferUnsupported) throw new VerificationError(unsupported, 'UNSUPPORTED');
   return {
+    unsupported,
     content,
     certificate,
     certificateEmbedded: Boolean(certificateField),
@@ -715,7 +743,7 @@ export function verifyCMS(
     signature: si[5].value,
     attributes: attrs,
     unsignedAttributes: si[6]?.children ?? [],
-    cryptographicValidity: 'VALID',
+    cryptographicValidity: unsupported ? 'UNSUPPORTED' : 'VALID',
     trust: issuerKey ? 'ISSUER_SIGNATURE_CHECKED' : 'NOT_EVALUATED',
   };
 }

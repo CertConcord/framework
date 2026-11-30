@@ -49,8 +49,9 @@ test('retained UNSUPPORTED authority status outranks lapsed history coverage', (
   }
 });
 
-// O-04: a verified credential revocation that claims a publication after K is not yet known.
-// It makes the result INDETERMINATE rather than being skipped while a current GOOD is present.
+// O-04: a credential revocation from an admitted status authority that claims a publication
+// after K is not yet known. It makes the result INDETERMINATE rather than being skipped while a
+// current GOOD is present.
 const organizationCases = [
   ['C0 current GOOD only', (f) => { f.knowledge.certificateStatusMaterial = [f.certificateStatus()]; },
     (result) => assert.equal(result.overall, 'VALID', JSON.stringify(result))],
@@ -80,7 +81,38 @@ const organizationCases = [
     assert.equal(result.overall, 'INDETERMINATE', JSON.stringify(result));
     assert.equal(result.currentAdmissibility.reason, 'ORG_STATUS_NOT_YET_KNOWN');
   }],
+  // The future-revocation rule applies only after the signer is admitted as a status authority.
+  // A verifiable statement from a certificate that holds no status appointment for the scope is
+  // ignored: it carries no authority, so it can neither revoke nor hold back a VALID result.
+  ['C4 current GOOD plus a future credential REVOKED from an unappointed certificate', (f) => {
+    f.knowledge.certificateStatusMaterial = [f.certificateStatus(), f.certificateStatus({ status: 'REVOKED',
+      publishedAt: f.K + 10, nextUpdate: f.K + 299, effectiveTime: f.K + 10, compromiseStart: f.A },
+    unappointed(f))];
+  }, (result) => assert.equal(result.overall, 'VALID', JSON.stringify(result))],
+  ['C5 current GOOD plus a future credential REVOKED from a status authority of another scope', (f) => {
+    f.knowledge.certificateStatusMaterial = [f.certificateStatus(), f.certificateStatus({ status: 'REVOKED',
+      publishedAt: f.K + 10, nextUpdate: f.K + 299, effectiveTime: f.K + 10, compromiseStart: f.A },
+    f.statusSuccessor)];
+  }, (result) => assert.equal(result.overall, 'VALID', JSON.stringify(result))],
+  ['D2 future organization delegation withdrawal from an unappointed certificate', (f) => {
+    f.knowledge.statusMaterial.push(f.organizationStatus(f.originalStatusMembers[0], { epoch: 10,
+      status: 'REVOKED', publishedAt: f.K + 10, effectiveTime: f.K + 10, compromiseStart: f.A },
+    unappointed(f)));
+  }, (result) => assert.equal(result.overall, 'VALID', JSON.stringify(result))],
+  ['D3 future organization delegation withdrawal from the credential status authority', (f) => {
+    f.knowledge.statusMaterial.push(f.organizationStatus(f.originalStatusMembers[0], { epoch: 10,
+      status: 'REVOKED', publishedAt: f.K + 10, effectiveTime: f.K + 10, compromiseStart: f.A },
+    f.certificateStatusSuccessor));
+  }, (result) => assert.equal(result.overall, 'VALID', JSON.stringify(result))],
 ];
+// A certificate issued by the governance root with no appointment in any retained manifest.
+function unappointed(f) {
+  const key = c.generate('ml-dsa-87');
+  const certificate = p.issueCertificate({ publicKey: key.publicKey, serial: 990,
+    issuer: p.name('Independent historical governance'), subject: p.name('Unappointed status signer'),
+    profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1', notBefore: f.at + 60, notAfter: f.end }, f.root.privateKey);
+  return { ...key, certificate };
+}
 for (const [name, mutate, check] of organizationCases)
   test(`organization history future status: ${name}`, async () => {
     const f = await createIndependentOrganizationHistoryFixture();
