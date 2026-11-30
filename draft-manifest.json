@@ -1065,8 +1065,8 @@
     },
     {
       "path": "reference/fuzz/parsers.mjs",
-      "bytes": 3725,
-      "sha256": "fabeeafb66ed7d2a46b174559d27f1cd7faeea50b38f237e46baa286a516bdf2"
+      "bytes": 3757,
+      "sha256": "cf842ba4862ae31974b6e3ed6f10e21640bada791eaad577e714641a875349e5"
     },
     {
       "path": "reference/fuzz/replay.mjs",
@@ -2085,8 +2085,8 @@
     },
     {
       "path": "reference/sdk/organization-consumer.mjs",
-      "bytes": 5133,
-      "sha256": "1fd2979ee716064d136e2daa8c416502f0425d4d75a926a6b91a8dd373946c73"
+      "bytes": 5379,
+      "sha256": "4fa094cb5d01f51beb5e1c9c501154f8244f3aa929b4c3981002a85302cda107"
     },
     {
       "path": "reference/sdk/organization-durable-consumer.mjs",

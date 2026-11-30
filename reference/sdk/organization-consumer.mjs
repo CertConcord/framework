@@ -36,8 +36,8 @@ const deny = (name) => () => {
   throw Error('SDK_OFFLINE_FORBIDDEN: ' + name);
 };
 // The selected ML-DSA cosignature module generates one throwaway Ed25519 key while it
-// loads, to identify native KeyObject prototypes. Only that call is allowed, only during
-// the public entry import; key generation stays denied for the replay itself.
+// loads, to identify native KeyObject prototypes. Only that call is allowed, only while the
+// public entry and the corpus runner are imported; key generation stays denied for the replay.
 const nativeGenerateKeyPairSync = crypto.generateKeyPairSync;
 let loadingPublicEntry = false;
 globalThis.fetch = deny('fetch');
@@ -75,8 +75,18 @@ registerHooks({
 });
 
 loadingPublicEntry = true;
-const sdk = await import(pathToFileURL(publicEntry)).finally(() => (loadingPublicEntry = false));
-const { runOrganizationHistoryVectors } = await import('../verify-organization-vectors.mjs');
+// The corpus runner loads the repository copy of the same cosignature module, so the
+// window covers both imports and closes before any vector is replayed.
+const [sdk, { runOrganizationHistoryVectors }] = await (async () => {
+  try {
+    return [
+      await import(pathToFileURL(publicEntry)),
+      await import('../verify-organization-vectors.mjs'),
+    ];
+  } finally {
+    loadingPublicEntry = false;
+  }
+})();
 const sources = new WeakSet();
 const calls = { source: 0, verifier: 0, verify: 0 };
 const results = runOrganizationHistoryVectors({

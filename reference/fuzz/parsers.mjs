@@ -36,6 +36,7 @@ const checkpointRejections = new Set([
   'CHECKPOINT_ROOT',
   'CHECKPOINT_SIGNATURE',
   'CHECKPOINT_DUPLICATE_SIGNATURE',
+  'CHECKPOINT_SIGNATURE_LIMIT',
 ]);
 const normalize = (v) =>
   typeof v === 'bigint' &&
