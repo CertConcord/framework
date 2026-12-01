@@ -1,0 +1,1040 @@
+{
+  "schemaVersion": 1,
+  "profile": "certconcord-human-mdoc-activation-vectors-draft-03",
+  "description": "Synthetic public HUMAN_MDOC activation evidence packages. Explicit external trust and fixed knowledge times are fixture policy, not operational assurances.",
+  "files": [
+    {
+      "path": "files/03090c03b643357268b62c502ba3f74dc57c9466db9599f4ea713297745b470f.spki.b64",
+      "bytes": 3489,
+      "sha256": "33a5219f10e891162f98863060698205d2ac7975a74c15dcd8c39cb03aa15401",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "03090c03b643357268b62c502ba3f74dc57c9466db9599f4ea713297745b470f"
+    },
+    {
+      "path": "files/08351e712d8859d6cdd06e8b7b17a32c8d7f2eb27296c8803597e5b751f27eda.cbor.b64",
+      "bytes": 138361,
+      "sha256": "8a3ed4f5d7831d98a17344ee0cf86ad819e944f9c403d1abaa6c94157e185089",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103769,
+      "decodedSHA256": "08351e712d8859d6cdd06e8b7b17a32c8d7f2eb27296c8803597e5b751f27eda"
+    },
+    {
+      "path": "files/0dbf3eeaa3ccdad428d96278eb23be37135c998ef9ad05a4aab56c6f3a1fd15c.spki.b64",
+      "bytes": 3489,
+      "sha256": "9cddc5b51c70fb026443112bb680d627c0e9d5946960d1525486777313ee02cf",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "0dbf3eeaa3ccdad428d96278eb23be37135c998ef9ad05a4aab56c6f3a1fd15c"
+    },
+    {
+      "path": "files/119ea74b973af7537db75bb93c5835e7c72d5e24220851b0b78537f71f4c6374.spki.b64",
+      "bytes": 3489,
+      "sha256": "79b18c91ea4e181ce7eae53ca384781b08afec421be1b1e748dfbd0e55135751",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "119ea74b973af7537db75bb93c5835e7c72d5e24220851b0b78537f71f4c6374"
+    },
+    {
+      "path": "files/13e37624c519e32bb021bf678f21c829c46e6c6f59c78ba1fc3fe2868efb1774.bin.b64",
+      "bytes": 9977,
+      "sha256": "27bdde5ab90e3bad9e44a46534bc8f34b4e7ff6db81a9e9e73101e66aaec37ca",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7480,
+      "decodedSHA256": "13e37624c519e32bb021bf678f21c829c46e6c6f59c78ba1fc3fe2868efb1774"
+    },
+    {
+      "path": "files/178aad46d4c156447d811844e796fd7f441326ac25cddc1677b0e0be339df2a6.spki.b64",
+      "bytes": 3489,
+      "sha256": "80016673700b80b35a3f7226732420f6d6064c02b6003f98e44167b3076088f7",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "178aad46d4c156447d811844e796fd7f441326ac25cddc1677b0e0be339df2a6"
+    },
+    {
+      "path": "files/19a3ce3e097f5e4365c58f0cdc6059c96ae141334cf848a6bce1a990cc2ff9fd.spki.b64",
+      "bytes": 3489,
+      "sha256": "778ac8be8b4845feafb8559d8096654a49fee844f53a40fae133267edb5ac4ac",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "19a3ce3e097f5e4365c58f0cdc6059c96ae141334cf848a6bce1a990cc2ff9fd"
+    },
+    {
+      "path": "files/1fda3ee89ba33c422e469436c30d58773869ee17b12f93a10b40b3aef02d94e1.cbor.b64",
+      "bytes": 150369,
+      "sha256": "8faec2d266cadf13f24f33d267b47ce0ed0ef0ea0257a26031db52cc10ded98c",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 112774,
+      "decodedSHA256": "1fda3ee89ba33c422e469436c30d58773869ee17b12f93a10b40b3aef02d94e1"
+    },
+    {
+      "path": "files/22bc5bbad9781db7cfc0135c6c597b8284a77450d9ee261115ba978082fabbb7.spki.b64",
+      "bytes": 2633,
+      "sha256": "2a9051a24097ea1accc4fc5fb21918bd416af8377a95a683d6693433e3b32dd3",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 1974,
+      "decodedSHA256": "22bc5bbad9781db7cfc0135c6c597b8284a77450d9ee261115ba978082fabbb7"
+    },
+    {
+      "path": "files/231fe7c682673e7e8ff7687989afa0639bd5824d8631e13e6947a0ee7ca33ea7.cbor.b64",
+      "bytes": 149357,
+      "sha256": "d887d3ef25ebf196f15ce5367fc3b7a042a35a42ec1a41cccea3af607df25859",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 112015,
+      "decodedSHA256": "231fe7c682673e7e8ff7687989afa0639bd5824d8631e13e6947a0ee7ca33ea7"
+    },
+    {
+      "path": "files/23e3789d722acc856924185abf3cddc55063a7663c901f5c5c15061bd66cf7e5.bin.b64",
+      "bytes": 9985,
+      "sha256": "b548fc20f3b89e89fd5dfe0df0ef10fc13ac1c3811ac515bd15f8bcc8785ce0b",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7488,
+      "decodedSHA256": "23e3789d722acc856924185abf3cddc55063a7663c901f5c5c15061bd66cf7e5"
+    },
+    {
+      "path": "files/2533526b819602b482c55e906ac4f16813492dd86cfd1d742ddc3b7d5d5b4a9d.bin.b64",
+      "bytes": 7537,
+      "sha256": "ac75d5e19f59c831881e7050830ecb928c5561564396687fd8cfd1cb9fbff5b2",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 5650,
+      "decodedSHA256": "2533526b819602b482c55e906ac4f16813492dd86cfd1d742ddc3b7d5d5b4a9d"
+    },
+    {
+      "path": "files/3286354d5e171dbbe2a214ce0d97acae2f853f3eb1f2d96e07a43b0b7266fa38.bin.b64",
+      "bytes": 10009,
+      "sha256": "7b51b7540428310f049c0060c82b22839ce4b64c8f35fde0e3e31dfa6f6e6758",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7506,
+      "decodedSHA256": "3286354d5e171dbbe2a214ce0d97acae2f853f3eb1f2d96e07a43b0b7266fa38"
+    },
+    {
+      "path": "files/350affe7dc6f4a28648751610f5b7f267aace31525a172dc67f1bc5c9b87d571.spki.b64",
+      "bytes": 3489,
+      "sha256": "7e62ab8a3c67d523ac5f9f6cfb0159c64a6253bc6d7ae34c5e1b7dad5a5074ec",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "350affe7dc6f4a28648751610f5b7f267aace31525a172dc67f1bc5c9b87d571"
+    },
+    {
+      "path": "files/36fb6f396809aea29f6df43d764f9cc7c9ed0caff63fb2de904348eb11763550.bin.b64",
+      "bytes": 10009,
+      "sha256": "ce68f1157e162e60262658944c7c483b988e837c59e818d0fdf421667ad6fa89",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7506,
+      "decodedSHA256": "36fb6f396809aea29f6df43d764f9cc7c9ed0caff63fb2de904348eb11763550"
+    },
+    {
+      "path": "files/38a86bb50cc98a21f88eccd5aa28868e4c10e89590045f108d02edb10b717bf5.bin.b64",
+      "bytes": 9985,
+      "sha256": "bf9172b958cf59eb107bbb139550373746ef34f4e663bde10c8361711e2f114d",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7488,
+      "decodedSHA256": "38a86bb50cc98a21f88eccd5aa28868e4c10e89590045f108d02edb10b717bf5"
+    },
+    {
+      "path": "files/3ba52bd3bf1ddfbd204e11552b0e1c932cea6f1b8e1c9a6c146d002ffe481292.bin.b64",
+      "bytes": 9985,
+      "sha256": "43550a7258c38dec7b0a1d9edbdf9c2c5b1bab7c361eb2bf409d81168089504a",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7488,
+      "decodedSHA256": "3ba52bd3bf1ddfbd204e11552b0e1c932cea6f1b8e1c9a6c146d002ffe481292"
+    },
+    {
+      "path": "files/3cac369415c04533b6ef86776835816dfad99871e868a0d7a4dfd563ca20217f.cbor.b64",
+      "bytes": 138397,
+      "sha256": "bea177c651c7223646a7f4068593fd5f69d231c39692f572219ac8352d295359",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103795,
+      "decodedSHA256": "3cac369415c04533b6ef86776835816dfad99871e868a0d7a4dfd563ca20217f"
+    },
+    {
+      "path": "files/3dbf8f9070eee6cb7b2db597ba82839ac3af906029add8036c75f9f6c8ad98b6.spki.b64",
+      "bytes": 3489,
+      "sha256": "218ac2b22e95371db1774a700a0534dd8dc83a4253af0ba28fd7080390fd565f",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "3dbf8f9070eee6cb7b2db597ba82839ac3af906029add8036c75f9f6c8ad98b6"
+    },
+    {
+      "path": "files/484aaa3b291cb005ae4dd37790dcafab23a9ddc671ee89bf27227089b3521faf.cbor.b64",
+      "bytes": 138365,
+      "sha256": "a3fe18755b3274d71debca0003c5ca2b3be3c40574a65ead8a0763651dbc92a3",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103772,
+      "decodedSHA256": "484aaa3b291cb005ae4dd37790dcafab23a9ddc671ee89bf27227089b3521faf"
+    },
+    {
+      "path": "files/605f9938049340b2e566d231153e70b128faa1a5ae4230d85a9bc93b18d4ddbc.spki.b64",
+      "bytes": 3489,
+      "sha256": "53d62c1ad9d548e09c8b17bb3312a3aa3d563c06ea29f2326450edd39beece4f",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "605f9938049340b2e566d231153e70b128faa1a5ae4230d85a9bc93b18d4ddbc"
+    },
+    {
+      "path": "files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
+      "bytes": 30623,
+      "sha256": "633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 30623,
+      "decodedSHA256": "633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc"
+    },
+    {
+      "path": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
+      "bytes": 138365,
+      "sha256": "a361317fe78581deed49c3016ae0c32f0a969b419e97c0829be626336229d4c4",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103771,
+      "decodedSHA256": "6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3"
+    },
+    {
+      "path": "files/75541ac8b6fa0e2f58ed5b2b8c6cb182d58e71fa5197e20fe7e6b508163ce2ef.bin.b64",
+      "bytes": 10009,
+      "sha256": "a95f64e2b38cb27ffbaee08864234d3ff4ee96db2bf7b5fba669dfcad3b2b9c3",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7506,
+      "decodedSHA256": "75541ac8b6fa0e2f58ed5b2b8c6cb182d58e71fa5197e20fe7e6b508163ce2ef"
+    },
+    {
+      "path": "files/7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99.json",
+      "bytes": 30623,
+      "sha256": "7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 30623,
+      "decodedSHA256": "7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99"
+    },
+    {
+      "path": "files/7bf667d9638814e2605100b8eae6e56a5a689705f8fa44b790d762687561e2c9.json",
+      "bytes": 27166,
+      "sha256": "7bf667d9638814e2605100b8eae6e56a5a689705f8fa44b790d762687561e2c9",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 27166,
+      "decodedSHA256": "7bf667d9638814e2605100b8eae6e56a5a689705f8fa44b790d762687561e2c9"
+    },
+    {
+      "path": "files/7d835180494533d3b84e87253ea5a9853bded4a7811f22a39e42e175a249c3c0.der.b64",
+      "bytes": 7509,
+      "sha256": "179e50bf1de4ab9395a58158bd2b738897b44c413c728eb6044ee07360196992",
+      "mediaType": "application/pkix-cert",
+      "encoding": "base64",
+      "decodedBytes": 5631,
+      "decodedSHA256": "7d835180494533d3b84e87253ea5a9853bded4a7811f22a39e42e175a249c3c0"
+    },
+    {
+      "path": "files/807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f.json",
+      "bytes": 27126,
+      "sha256": "807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 27126,
+      "decodedSHA256": "807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f"
+    },
+    {
+      "path": "files/812bad81e4a7c10fccdb98e2b8d7a3cd3caf2b4bdc6e2314c8640da47c97f28e.spki.b64",
+      "bytes": 3489,
+      "sha256": "cca457aea135426720762a3c811ba47dda4b7feea1d415f66e2fee0c18574665",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "812bad81e4a7c10fccdb98e2b8d7a3cd3caf2b4bdc6e2314c8640da47c97f28e"
+    },
+    {
+      "path": "files/86fe050a81d3d67bcd72d467c303c8ae8a382b72fa74dcb28cb5cf15aa0ec756.spki.b64",
+      "bytes": 3489,
+      "sha256": "169c45c2b6f086ddc1deec2742c5f494018d3c1e0f055e9aac55465ce505056b",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "86fe050a81d3d67bcd72d467c303c8ae8a382b72fa74dcb28cb5cf15aa0ec756"
+    },
+    {
+      "path": "files/954bd6649a50651773e7d260adede645aa7d1659bdd6d674881126c41f6c21c6.cbor.b64",
+      "bytes": 171085,
+      "sha256": "dbf0b89d03760148198bf9da1e442d276c1f186d7b6af983abb83c3ad44115b9",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 128311,
+      "decodedSHA256": "954bd6649a50651773e7d260adede645aa7d1659bdd6d674881126c41f6c21c6"
+    },
+    {
+      "path": "files/9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de.json",
+      "bytes": 30623,
+      "sha256": "9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 30623,
+      "decodedSHA256": "9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de"
+    },
+    {
+      "path": "files/a10047d5287f5a9967cc43d09cbb7440e22a61bbbf23de69f2329abefd468733.spki.b64",
+      "bytes": 3489,
+      "sha256": "8b63ae13f35b79fad705f5ade09d9d32e290a9294fb6adbae8f013fe77e0a891",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "a10047d5287f5a9967cc43d09cbb7440e22a61bbbf23de69f2329abefd468733"
+    },
+    {
+      "path": "files/a16ca94731533d8796327a7b5a55bf0f409f4b81857d94decf3c49289925f6bb.cbor.b64",
+      "bytes": 138545,
+      "sha256": "0736b753327bddf5266186fbe87d9feb4d48b934666e9cd6075cccc7508a1aca",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103906,
+      "decodedSHA256": "a16ca94731533d8796327a7b5a55bf0f409f4b81857d94decf3c49289925f6bb"
+    },
+    {
+      "path": "files/a1f77784c213b2de1e5c7b5b77c2f3ec6a8fff07957bb1c6fadec77f54604a4e.cbor.b64",
+      "bytes": 136317,
+      "sha256": "c045f8014858796b6129f12d965472b9340c84fff9ff90d73a790c32b1595478",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 102237,
+      "decodedSHA256": "a1f77784c213b2de1e5c7b5b77c2f3ec6a8fff07957bb1c6fadec77f54604a4e"
+    },
+    {
+      "path": "files/b6d755b62ad633792d4df57c0d6da22d65b7e311626b48cb5c1943ab84206177.spki.b64",
+      "bytes": 3489,
+      "sha256": "31629f360298e6f9e24c06894852d4ccb9445d572bbbf8e8b786e77e813af087",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "b6d755b62ad633792d4df57c0d6da22d65b7e311626b48cb5c1943ab84206177"
+    },
+    {
+      "path": "files/bcb13d838fa00ceba231f4eb5ddee3a311c0d9323138628df084c3ba3a378bfa.spki.b64",
+      "bytes": 3489,
+      "sha256": "01f60cccabe3f35900bcb5dae605371d89cafec046aacce1ba52d4d7dd067860",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "bcb13d838fa00ceba231f4eb5ddee3a311c0d9323138628df084c3ba3a378bfa"
+    },
+    {
+      "path": "files/bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8.json",
+      "bytes": 29502,
+      "sha256": "bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 29502,
+      "decodedSHA256": "bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8"
+    },
+    {
+      "path": "files/c2221c1ceb696e9978c45f5d6e4e56a8b73f68260d66f5c0a1b66a429060e2d5.cbor.b64",
+      "bytes": 138221,
+      "sha256": "c80a97d065a38d09baece7e6c40fb14e057050407e407c37c7ba9e31f44d78bb",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103665,
+      "decodedSHA256": "c2221c1ceb696e9978c45f5d6e4e56a8b73f68260d66f5c0a1b66a429060e2d5"
+    },
+    {
+      "path": "files/c2b579f1c6cf9c48e0e826c0a1c1338d9ac6a80d556fe50bfd52a83869bdebe1.bin.b64",
+      "bytes": 10033,
+      "sha256": "4a9bd6d17f393c440b3bb473752680d01670e18803f40d92123d834d60319971",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7522,
+      "decodedSHA256": "c2b579f1c6cf9c48e0e826c0a1c1338d9ac6a80d556fe50bfd52a83869bdebe1"
+    },
+    {
+      "path": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "bytes": 30625,
+      "sha256": "c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 30625,
+      "decodedSHA256": "c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58"
+    },
+    {
+      "path": "files/d50e52b4b57e1f0a32bd1daea9de1a85ef73e261c77e2174a5d5329723ca1b87.bin.b64",
+      "bytes": 10025,
+      "sha256": "0c4ce6ad00eb1a1f7d4161d0552b7bf2fc32af62463373018df66af2d41445fc",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 7516,
+      "decodedSHA256": "d50e52b4b57e1f0a32bd1daea9de1a85ef73e261c77e2174a5d5329723ca1b87"
+    },
+    {
+      "path": "files/d80564d7a51d03398888627da1c4777ad5e68ec32a9dd993ebb1e0894ec43718.cbor.b64",
+      "bytes": 138461,
+      "sha256": "e6f0dbe176e9814d092aed02d85dd2d2f8b7f373af6d163908fc575c35cb619b",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103844,
+      "decodedSHA256": "d80564d7a51d03398888627da1c4777ad5e68ec32a9dd993ebb1e0894ec43718"
+    },
+    {
+      "path": "files/e022537049d419858261150e4ef089d3f52f07f79f9b5be1de02b1e8e812b0e1.cbor.b64",
+      "bytes": 138441,
+      "sha256": "1eddb40c394ff0f237314dbe87809a547e4e352e3052a254fb980f349695b55f",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103828,
+      "decodedSHA256": "e022537049d419858261150e4ef089d3f52f07f79f9b5be1de02b1e8e812b0e1"
+    },
+    {
+      "path": "files/e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554.json",
+      "bytes": 29542,
+      "sha256": "e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 29542,
+      "decodedSHA256": "e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554"
+    },
+    {
+      "path": "files/e362908b57f8b818833fa645697d2188c310fc1aade73c7bbfe8f26247a0960a.cbor.b64",
+      "bytes": 150369,
+      "sha256": "36a17db841500797add9e5e28914a261a633daba00467c98be149249c62be84c",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 112774,
+      "decodedSHA256": "e362908b57f8b818833fa645697d2188c310fc1aade73c7bbfe8f26247a0960a"
+    },
+    {
+      "path": "files/e81899149e26dc712a972eb706b826cc65700e3f0361bc2135d6104da8577c04.spki.b64",
+      "bytes": 61,
+      "sha256": "a428ff7acdc906aa83a486f482aaf2105637744f8e64493e783c4f702a53858b",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 44,
+      "decodedSHA256": "e81899149e26dc712a972eb706b826cc65700e3f0361bc2135d6104da8577c04"
+    },
+    {
+      "path": "files/ebb7d96ec3bf66063de91cb32482da1ff25f4fb19673ab96c01d6344746e3c23.spki.b64",
+      "bytes": 3489,
+      "sha256": "e87b8b89a261cbb30d351bf4c996349ab153a956d1bc2b5c23531682c879d2b3",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "ebb7d96ec3bf66063de91cb32482da1ff25f4fb19673ab96c01d6344746e3c23"
+    },
+    {
+      "path": "files/ecfb866f1ca20bd8460e72f8591c049acd5d84557ba8dbf1890797dedb2ddb77.cbor.b64",
+      "bytes": 138365,
+      "sha256": "dd6a6d2cec11c28b75213cae1c3d269fcb8b9732ac2fbb994eb478f5bf939669",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103771,
+      "decodedSHA256": "ecfb866f1ca20bd8460e72f8591c049acd5d84557ba8dbf1890797dedb2ddb77"
+    },
+    {
+      "path": "files/f2a28fcce4a8383fe9b176bf57d506289d83f3156dc520fbf513cb9308c3948d.spki.b64",
+      "bytes": 3489,
+      "sha256": "ca2cc2d6c08ff4ad5bc58399e946790f1c49e2679be3df30889fca94045330ad",
+      "mediaType": "application/octet-stream",
+      "encoding": "base64",
+      "decodedBytes": 2614,
+      "decodedSHA256": "f2a28fcce4a8383fe9b176bf57d506289d83f3156dc520fbf513cb9308c3948d"
+    },
+    {
+      "path": "files/f90749cf25a675bd0f1be87f2f8ab17616fb5c03aac18026fda82854ccee3439.cbor.b64",
+      "bytes": 138405,
+      "sha256": "0a1dab9b343e386c010c64cb22f58013c7ab31c760365a121e13120c3c1a4a3b",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 103802,
+      "decodedSHA256": "f90749cf25a675bd0f1be87f2f8ab17616fb5c03aac18026fda82854ccee3439"
+    },
+    {
+      "path": "files/faefbbcf38689834e6504f178479994894c45c6e2bf3943231b5d2c973cd5864.cbor.b64",
+      "bytes": 154705,
+      "sha256": "72944d0e364aedb55bdbb6db660633800fdcd3d207c5b5666f56c31e945d31b7",
+      "mediaType": "application/cbor",
+      "encoding": "base64",
+      "decodedBytes": 116026,
+      "decodedSHA256": "faefbbcf38689834e6504f178479994894c45c6e2bf3943231b5d2c973cd5864"
+    }
+  ],
+  "cases": [
+    {
+      "id": "cms-annex-c-disclosed",
+      "description": "CMS plan, ISO_18013_7_ANNEX_C, disclosed qualification credential; qualificationStatus NOT_EVALUATED.",
+      "format": "CMS",
+      "bytes": "files/d80564d7a51d03398888627da1c4777ad5e68ec32a9dd993ebb1e0894ec43718.cbor.b64",
+      "trust": "files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
+      "expected": {
+        "overall": "VALID",
+        "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          },
+          "issuerTrust": {
+            "overall": "VALID",
+            "reason": "SELECTED_ISSUER_AUTHORITIES_VALID"
+          },
+          "qualification": {
+            "overall": "VALID",
+            "reason": "REGISTRATION_AUTHORIZATION_VALID"
+          },
+          "keyBinding": {
+            "overall": "VALID",
+            "reason": "DOCUMENT_KEY_BINDING_VALID"
+          },
+          "authorization": {
+            "overall": "VALID",
+            "reason": "SELECTED_OPERATION_AUTHORIZATION_VALID"
+          },
+          "status": {
+            "overall": "VALID",
+            "reason": "SELECTED_STATUS_VALID"
+          },
+          "time": {
+            "overall": "VALID",
+            "reason": "DECLARED_EXECUTION_TIME"
+          }
+        },
+        "activation": {
+          "activation": "EVIDENCE_VERIFIED",
+          "activationCredential": "PERMIT_AUTHORITY_ATTESTED",
+          "activationTransport": "ISO_18013_7_ANNEX_C",
+          "qualificationStatus": "NOT_EVALUATED"
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-disclosed",
+      "description": "CMS plan, OPENID4VP_DC_API_JWT, disclosed qualification credential; qualificationStatus NOT_EVALUATED.",
+      "format": "CMS",
+      "bytes": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
+      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "expected": {
+        "overall": "VALID",
+        "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          },
+          "issuerTrust": {
+            "overall": "VALID",
+            "reason": "SELECTED_ISSUER_AUTHORITIES_VALID"
+          },
+          "qualification": {
+            "overall": "VALID",
+            "reason": "REGISTRATION_AUTHORIZATION_VALID"
+          },
+          "keyBinding": {
+            "overall": "VALID",
+            "reason": "DOCUMENT_KEY_BINDING_VALID"
+          },
+          "authorization": {
+            "overall": "VALID",
+            "reason": "SELECTED_OPERATION_AUTHORIZATION_VALID"
+          },
+          "status": {
+            "overall": "VALID",
+            "reason": "SELECTED_STATUS_VALID"
+          },
+          "time": {
+            "overall": "VALID",
+            "reason": "DECLARED_EXECUTION_TIME"
+          }
+        },
+        "activation": {
+          "activation": "EVIDENCE_VERIFIED",
+          "activationCredential": "PERMIT_AUTHORITY_ATTESTED",
+          "activationTransport": "OPENID4VP_DC_API_JWT",
+          "qualificationStatus": "NOT_EVALUATED"
+        }
+      }
+    },
+    {
+      "id": "cms-direct-post-disclosed",
+      "description": "CMS plan, OPENID4VP_DIRECT_POST_JWT, disclosed qualification credential; qualificationStatus NOT_EVALUATED.",
+      "format": "CMS",
+      "bytes": "files/a16ca94731533d8796327a7b5a55bf0f409f4b81857d94decf3c49289925f6bb.cbor.b64",
+      "trust": "files/7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99.json",
+      "expected": {
+        "overall": "VALID",
+        "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          },
+          "issuerTrust": {
+            "overall": "VALID",
+            "reason": "SELECTED_ISSUER_AUTHORITIES_VALID"
+          },
+          "qualification": {
+            "overall": "VALID",
+            "reason": "REGISTRATION_AUTHORIZATION_VALID"
+          },
+          "keyBinding": {
+            "overall": "VALID",
+            "reason": "DOCUMENT_KEY_BINDING_VALID"
+          },
+          "authorization": {
+            "overall": "VALID",
+            "reason": "SELECTED_OPERATION_AUTHORIZATION_VALID"
+          },
+          "status": {
+            "overall": "VALID",
+            "reason": "SELECTED_STATUS_VALID"
+          },
+          "time": {
+            "overall": "VALID",
+            "reason": "DECLARED_EXECUTION_TIME"
+          }
+        },
+        "activation": {
+          "activation": "EVIDENCE_VERIFIED",
+          "activationCredential": "PERMIT_AUTHORITY_ATTESTED",
+          "activationTransport": "OPENID4VP_DIRECT_POST_JWT",
+          "qualificationStatus": "NOT_EVALUATED"
+        }
+      }
+    },
+    {
+      "id": "mdoc-dc-api-personal",
+      "description": "mdoc plan, OPENID4VP_DC_API_JWT, PERSONAL_MDOC form; qualificationStatus COVERED_BY_PERSONAL_MDOC.",
+      "format": "MDOC",
+      "bytes": "files/faefbbcf38689834e6504f178479994894c45c6e2bf3943231b5d2c973cd5864.cbor.b64",
+      "trust": "files/807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f.json",
+      "expected": {
+        "overall": "VALID",
+        "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-attested-draft-03",
+        "dimensions": {
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          },
+          "issuerTrust": {
+            "overall": "VALID",
+            "reason": "SELECTED_ISSUER_AUTHORITIES_VALID"
+          },
+          "qualification": {
+            "overall": "VALID",
+            "reason": "REGISTRATION_AUTHORIZATION_VALID"
+          },
+          "keyBinding": {
+            "overall": "VALID",
+            "reason": "DOCUMENT_KEY_BINDING_VALID"
+          },
+          "authorization": {
+            "overall": "VALID",
+            "reason": "SELECTED_OPERATION_AUTHORIZATION_VALID"
+          },
+          "status": {
+            "overall": "VALID",
+            "reason": "SELECTED_STATUS_VALID"
+          },
+          "time": {
+            "overall": "VALID",
+            "reason": "DECLARED_EXECUTION_TIME"
+          }
+        },
+        "activation": {
+          "activation": "EVIDENCE_VERIFIED",
+          "activationCredential": "PERMIT_AUTHORITY_ATTESTED",
+          "activationTransport": "OPENID4VP_DC_API_JWT",
+          "qualificationStatus": "COVERED_BY_PERSONAL_MDOC"
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-device-signed-changed",
+      "description": "DeviceSigned differs from the committed structure.",
+      "format": "CMS",
+      "bytes": "files/c2221c1ceb696e9978c45f5d6e4e56a8b73f68260d66f5c0a1b66a429060e2d5.cbor.b64",
+      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_HASH",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_HASH"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-nonce-changed",
+      "description": "A SessionTranscript input (the OpenID4VP nonce) differs.",
+      "format": "CMS",
+      "bytes": "files/484aaa3b291cb005ae4dd37790dcafab23a9ddc671ee89bf27227089b3521faf.cbor.b64",
+      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_HASH",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_HASH"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-origin-changed",
+      "description": "The DC API origin differs from the activation origin.",
+      "format": "CMS",
+      "bytes": "files/08351e712d8859d6cdd06e8b7b17a32c8d7f2eb27296c8803597e5b751f27eda.cbor.b64",
+      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_HASH",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_HASH"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-annex-c-extra-element",
+      "description": "A disclosed element outside the activation set (issuer).",
+      "format": "CMS",
+      "bytes": "files/3cac369415c04533b6ef86776835816dfad99871e868a0d7a4dfd563ca20217f.cbor.b64",
+      "trust": "files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_SHAPE",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_SHAPE"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-annex-c-status-reference",
+      "description": "A disclosed credential status reference.",
+      "format": "CMS",
+      "bytes": "files/e022537049d419858261150e4ef089d3f52f07f79f9b5be1de02b1e8e812b0e1.cbor.b64",
+      "trust": "files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_SHAPE",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_SHAPE"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-direct-post-missing-element",
+      "description": "binding_epoch is not disclosed.",
+      "format": "CMS",
+      "bytes": "files/f90749cf25a675bd0f1be87f2f8ab17616fb5c03aac18026fda82854ccee3439.cbor.b64",
+      "trust": "files/7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "MDOC_CLAIM_MISSING",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "MDOC_CLAIM_MISSING"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-untrusted-issuer",
+      "description": "qualificationIssuers lists only another issuer certificate.",
+      "format": "CMS",
+      "bytes": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
+      "trust": "files/9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "UNTRUSTED_ISSUER",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "UNTRUSTED_ISSUER"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-qualification-issuers-absent",
+      "description": "No qualificationIssuers trust input is configured.",
+      "format": "CMS",
+      "bytes": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
+      "trust": "files/bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8.json",
+      "expected": {
+        "overall": "INDETERMINATE",
+        "reason": "ACTIVATION_QUALIFICATION_ISSUERS_MISSING",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INDETERMINATE",
+            "reason": "ACTIVATION_QUALIFICATION_ISSUERS_MISSING"
+          },
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-qualification-issuers-absent-revoked",
+      "description": "No qualificationIssuers and a revoked permit authority.",
+      "format": "CMS",
+      "bytes": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
+      "trust": "files/e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "AUTHORITY_REVOKED",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "AUTHORITY_REVOKED"
+          },
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "status": {
+            "overall": "INVALID",
+            "reason": "AUTHORITY_REVOKED"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-binding-mismatch",
+      "description": "A re-signed permit commits to a bindingID other than the issuer-signed device_binding_id.",
+      "format": "CMS",
+      "bytes": "files/ecfb866f1ca20bd8460e72f8591c049acd5d84557ba8dbf1890797dedb2ddb77.cbor.b64",
+      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "QUALIFICATION_DEVICE_BINDING",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "QUALIFICATION_DEVICE_BINDING"
+          }
+        }
+      }
+    },
+    {
+      "id": "cms-dc-api-personal-form",
+      "description": "The PERSONAL_MDOC form in a CMS plan.",
+      "format": "CMS",
+      "bytes": "files/a1f77784c213b2de1e5c7b5b77c2f3ec6a8fff07957bb1c6fadec77f54604a4e.cbor.b64",
+      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_SHAPE",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_SHAPE"
+          }
+        }
+      }
+    },
+    {
+      "id": "mdoc-disclosed-own-personal-mdoc",
+      "description": "The disclosed form presents the package PersonalMdoc itself.",
+      "format": "MDOC",
+      "bytes": "files/954bd6649a50651773e7d260adede645aa7d1659bdd6d674881126c41f6c21c6.cbor.b64",
+      "trust": "files/807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_SHAPE",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_SHAPE"
+          }
+        }
+      }
+    },
+    {
+      "id": "mdoc-foreign-personal-form",
+      "description": "A PERSONAL_MDOC body of another credential.",
+      "format": "MDOC",
+      "bytes": "files/e362908b57f8b818833fa645697d2188c310fc1aade73c7bbfe8f26247a0960a.cbor.b64",
+      "trust": "files/807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_HASH",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_HASH"
+          }
+        }
+      }
+    },
+    {
+      "id": "mdoc-webauthn-body",
+      "description": "A WebAuthn body under the HUMAN_MDOC permit.",
+      "format": "MDOC",
+      "bytes": "files/1fda3ee89ba33c422e469436c30d58773869ee17b12f93a10b40b3aef02d94e1.cbor.b64",
+      "trust": "files/807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_KIND",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_KIND"
+          }
+        }
+      }
+    },
+    {
+      "id": "mdoc-webauthn-body-revoked",
+      "description": "A WebAuthn body under the HUMAN_MDOC permit and a revoked permit authority.",
+      "format": "MDOC",
+      "bytes": "files/1fda3ee89ba33c422e469436c30d58773869ee17b12f93a10b40b3aef02d94e1.cbor.b64",
+      "trust": "files/7bf667d9638814e2605100b8eae6e56a5a689705f8fa44b790d762687561e2c9.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "ACTIVATION_EVIDENCE_KIND",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "ACTIVATION_EVIDENCE_KIND"
+          }
+        }
+      }
+    },
+    {
+      "id": "mdoc-missing-body",
+      "description": "The ActivationEvidence leaf is absent.",
+      "format": "MDOC",
+      "bytes": "files/231fe7c682673e7e8ff7687989afa0639bd5824d8631e13e6947a0ee7ca33ea7.cbor.b64",
+      "trust": "files/807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f.json",
+      "expected": {
+        "overall": "INDETERMINATE",
+        "reason": "ECP_MISSING_OBJECT",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INDETERMINATE",
+            "reason": "ECP_MISSING_OBJECT"
+          },
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          }
+        }
+      }
+    },
+    {
+      "id": "mdoc-missing-body-revoked",
+      "description": "The leaf is absent and the permit authority is revoked.",
+      "format": "MDOC",
+      "bytes": "files/231fe7c682673e7e8ff7687989afa0639bd5824d8631e13e6947a0ee7ca33ea7.cbor.b64",
+      "trust": "files/7bf667d9638814e2605100b8eae6e56a5a689705f8fa44b790d762687561e2c9.json",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "AUTHORITY_REVOKED",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-attested-draft-03",
+        "dimensions": {
+          "authorization": {
+            "overall": "INVALID",
+            "reason": "AUTHORITY_REVOKED"
+          },
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          }
+        }
+      }
+    }
+  ]
+}

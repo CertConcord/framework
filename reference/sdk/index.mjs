@@ -4,6 +4,7 @@ import {
   verifyMdocSignaturePackage,
   verifyMdocDocument,
   personalMdocCertificateProfile,
+  personalMdocFacts,
   SIGNER_DOCTYPE,
   SIGNER_NAMESPACE,
 } from '../signer-mdoc.mjs';
@@ -120,7 +121,7 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
         ),
       );
   }
-  let signedDocument, credentialBinding;
+  let signedDocument, credentialBinding, personalMdoc;
   if (format === 'CMS' && values.CMS && values.Certificate && values.Document) {
     signedDocument = check('integrity', () =>
       verifyCMS(values.CMS, {
@@ -154,6 +155,24 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
         allowPartial: false,
       }),
     );
+    if (credential) {
+      const claims = credential.claims.get(SIGNER_NAMESPACE);
+      personalMdoc = check('integrity', () =>
+        personalMdocFacts(
+          values.PersonalMdoc,
+          {
+            claims: Object.fromEntries(
+              ['qualification', 'device_binding_id', 'binding_epoch'].map((name) => [
+                name,
+                claims?.get(name),
+              ]),
+            ),
+            holderPublicKey: credential.holderPublicKey,
+          },
+          trust,
+        ),
+      );
+    }
     if (credential && values.COSE && values.Document && sim && policy) {
       credentialBinding = check('integrity', () => ({
         publicKey: publicFromDER(credential.claims.get(SIGNER_NAMESPACE).get('signing_key')),
@@ -281,8 +300,10 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
       return true;
     });
   // The activation body is checked whenever the permit is authenticated, so a broken or
-  // undefined body is reported even while another selected leaf is missing. A proofMode
-  // without a defined body is UNSUPPORTED; it is recorded after every other available check.
+  // undefined body is reported even while another selected leaf is missing. Any body under a
+  // proofMode without a defined body is UNSUPPORTED, and missing verifier configuration is
+  // INDETERMINATE; both are recorded after every other available check. A malformed body
+  // or a body of the wrong kind is INVALID at once.
   let undefinedActivationBody;
   if (permit && policy)
     check('authorization', () => {
@@ -293,12 +314,12 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
       } else if (
         permit.proofMode === 'HUMAN_SESSION' ||
         permit.proofMode === 'WORKLOAD' ||
-        (values.ActivationEvidence && permit.proofMode !== 'HUMAN_WEBAUTHN')
-      )
+        values.ActivationEvidence
+      ) {
         undefinedActivationBody = deferredActivationOutcome(permit, {
           present: !!values.ActivationEvidence,
         });
-      else if (values.ActivationEvidence) {
+        if (undefinedActivationBody) return;
         const raw = values.PasskeyRawEvidence && decodeCBOR(values.PasskeyRawEvidence);
         const parent =
           raw && values.PasskeySigningBinding
@@ -307,7 +328,21 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
                 binding: decodeCBOR(values.PasskeySigningBinding),
               }
             : undefined;
-        if (!raw || parent) verifyActivationEvidence(values.ActivationEvidence, { permit, parent });
+        if (!raw || parent)
+          try {
+            verifyActivationEvidence(values.ActivationEvidence, {
+              permit,
+              parent,
+              policy: trust.expectedPolicy,
+              format,
+              qualificationIssuers: trust.qualificationIssuers,
+              personalMdoc,
+            });
+          } catch (error) {
+            // Missing verifier configuration ranks with the other deferred outcomes.
+            if (!(error instanceof VerificationError && error.overall === 'INDETERMINATE')) throw error;
+            undefinedActivationBody = error;
+          }
       }
     });
   if (boundReceipt && format === 'MDOC')

@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 55174,
-      "sha256": "e60211c8345758493c3366e2b3f7c77f1eb4d0c40ab80b28807ee4074da724c6"
+      "bytes": 55236,
+      "sha256": "3c4d6f7d7ddf6f1efa36a6c9296752183837a3cae7c6c96b6e506a3250be8200"
     },
     {
       "path": "docs/apple-identity.md",
@@ -220,8 +220,8 @@
     },
     {
       "path": "docs/implementation.md",
-      "bytes": 30666,
-      "sha256": "c781758d9cf537c27a8e9baead88a480012aee0a8ea99dc06848b3c2f50e6c09"
+      "bytes": 31635,
+      "sha256": "292d47f4235044e6f46a1fd9172e781d6dd388fbd7870476b2909ce3c2440804"
     },
     {
       "path": "docs/jose-p256-admission.md",
@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 314574,
-      "sha256": "51526aaeb5aa219c16d57b2d8b52784afee37ebf83a4d38326471cf5671f05ec"
+      "bytes": 321275,
+      "sha256": "d5b065da636314804c14a0f7b6faba7cc5483629c866252137b10a348d048def"
     },
     {
       "path": "reference/README.md",
@@ -375,13 +375,13 @@
     },
     {
       "path": "reference/activation-evidence.mjs",
-      "bytes": 9934,
-      "sha256": "fe2c090ecd0f7022ffbdf2c4fb3d76f392e35e9d5b30964059811b8bb5e2ff94"
+      "bytes": 25028,
+      "sha256": "c7c57a3c6f1dbf5ede00711369b4b7e56a2a993b82e85cb9b4b7144bc669a854"
     },
     {
       "path": "reference/activation-evidence.test.mjs",
-      "bytes": 30530,
-      "sha256": "465dc2f6e8ec49d6e0e1e3690dce670dc12e0c2b91976f1906173528b836c122"
+      "bytes": 30737,
+      "sha256": "b974510c3922b722537d018b9faa99178d015832aa35ccea02008ebe4a43aa30"
     },
     {
       "path": "reference/adapter-boundary-regressions.test.mjs",
@@ -405,8 +405,8 @@
     },
     {
       "path": "reference/annex-verifier.mjs",
-      "bytes": 7383,
-      "sha256": "54f8a701c490a6491d77a6fb4b3d9deba0f1a0c618c5e25b47fde99af78c078c"
+      "bytes": 7893,
+      "sha256": "74cde39a238baedd38d05fea87fe7d82d22d15ff86788b382e0b591223527311"
     },
     {
       "path": "reference/archive-demo.mjs",
@@ -500,8 +500,8 @@
     },
     {
       "path": "reference/bridge.mjs",
-      "bytes": 12441,
-      "sha256": "416656fda9a9a2885bfef4289c5db4e8135ff31b894e872736d107b1d300e870"
+      "bytes": 12887,
+      "sha256": "c5b0a1cacea72f9ed33a0ad551153e38fa81b58d6fd96a081ec5703efcef66f9"
     },
     {
       "path": "reference/browser.mjs",
@@ -850,8 +850,8 @@
     },
     {
       "path": "reference/demo.mjs",
-      "bytes": 21506,
-      "sha256": "6231fd90ac55e7a314b594c85cf6e0db4024a31dd3a82efb61f4ddd1b4a3eec1"
+      "bytes": 22750,
+      "sha256": "f4ff471ba5b21bfcc001c49caa2b8a2f28fb3a342a10db7c3417ac8633d3438c"
     },
     {
       "path": "reference/device-enrollment.mjs",
@@ -955,13 +955,13 @@
     },
     {
       "path": "reference/evidence.mjs",
-      "bytes": 19668,
-      "sha256": "3c1011fc96d46deb8b9181e4912c7e4d99c61908ba26fd5b4465f00c91e07ac9"
+      "bytes": 19844,
+      "sha256": "302876c3f471f35c94a0daf13564b967181e2a5b9b609ff9324d444c1b908694"
     },
     {
       "path": "reference/evidence.test.mjs",
-      "bytes": 2362,
-      "sha256": "7ef68a406f874a3c9f13294f9ac22156ea9f158d0505240aa6d9241034e88050"
+      "bytes": 2506,
+      "sha256": "c369a90edfe9c24668c0064adbb08d804ab23aefbfbf745f0bfa978724b9da58"
     },
     {
       "path": "reference/example-authenticator.mjs",
@@ -1040,8 +1040,8 @@
     },
     {
       "path": "reference/foundation-demo.mjs",
-      "bytes": 36507,
-      "sha256": "dfc172a51b513645841677e55c16452fbed7ff5dde1218ef8ac85f2bc3e51103"
+      "bytes": 36308,
+      "sha256": "7b9b83097986edec103120e68dbfdb684aca6227512fbcdfd0c15851731f5ace"
     },
     {
       "path": "reference/foundation-security.test.mjs",
@@ -1164,6 +1164,16 @@
       "sha256": "e0b871b1b296ae1fa237fbd88be4bed3f86805c9426096fc08f4574e9f3cae16"
     },
     {
+      "path": "reference/human-mdoc-vectors.mjs",
+      "bytes": 9162,
+      "sha256": "4bb3ec0b29f0e7fb892243736775dc4872bc03ebfc7f544ba66941f7ade3b240"
+    },
+    {
+      "path": "reference/human-mdoc-vectors.test.mjs",
+      "bytes": 5157,
+      "sha256": "718c1f4d6c432544f8a20a3cbd9b76bb3bc59f2e2e4e9e1fa28c6e825fa541df"
+    },
+    {
       "path": "reference/identity-crl-usage.test.mjs",
       "bytes": 5620,
       "sha256": "d262953c83f7bfb8cd6587611a1da0f697a8c76839fd9b6dc538b2142fd823e8"
@@ -1259,6 +1269,11 @@
       "sha256": "d8cf747082890ea2d30781145151644d1db166debd6f44c5e14d7e3a15943b0f"
     },
     {
+      "path": "reference/mdoc-activation-evidence.test.mjs",
+      "bytes": 22091,
+      "sha256": "8232da78d6df04a82f871b641e00de958dd20fa7dc619e501c90260d94f1f8bf"
+    },
+    {
       "path": "reference/mdoc-certified-contract.test.mjs",
       "bytes": 17558,
       "sha256": "34ee30e0917fb253b573713ce385402eb62bcd61c2e0f632864ffab433dacad3"
@@ -1290,8 +1305,8 @@
     },
     {
       "path": "reference/mdoc.mjs",
-      "bytes": 14630,
-      "sha256": "13bcc74bcd2d1b28cfe701f4d686fb8062fd0e9cd3d7d6e9bb9c4b50c2689acc"
+      "bytes": 16617,
+      "sha256": "171d4eadcb1b5ff6d5a2f77f48715211a9b2ac43ecf9825f4082b950f3f50fe0"
     },
     {
       "path": "reference/mdoc.test.mjs",
@@ -1470,8 +1485,8 @@
     },
     {
       "path": "reference/openid.mjs",
-      "bytes": 50357,
-      "sha256": "ae5fdc5c1caed1d7dc4ae0e0891b0889040c998014e5a0719b4579e78dcfe95e"
+      "bytes": 51373,
+      "sha256": "979bd3f9f2ef2be4111afb4891a84d12c16d47c825a8015a67fa514eea260074"
     },
     {
       "path": "reference/openssl.test.mjs",
@@ -1920,8 +1935,8 @@
     },
     {
       "path": "reference/preserved-certificate-status.test.mjs",
-      "bytes": 12412,
-      "sha256": "039f7fef7ade013a7942fc8469862e0e93f5c58f56c28324cabafe373fb71701"
+      "bytes": 12489,
+      "sha256": "44100ec85414b57c2d60997d6d839e9979ef0cd3a632fdcb3b2a6766a6da57f6"
     },
     {
       "path": "reference/preserved-delegation-status-semantics.mjs",
@@ -1930,8 +1945,8 @@
     },
     {
       "path": "reference/preserved-delegation-status.test.mjs",
-      "bytes": 15578,
-      "sha256": "4d383334f36b2dbc1c5a94e13275fa0a5dd632c315d2c8210a48c39ffb0cfa03"
+      "bytes": 15666,
+      "sha256": "c4f17a1e4db6afcff81b49c865bd9b38aa8eb1c9c87ff3e3ccdb5faba64fa900"
     },
     {
       "path": "reference/prf-kpp-root-admission.test.mjs",
@@ -2050,8 +2065,8 @@
     },
     {
       "path": "reference/schemas.cddl",
-      "bytes": 22458,
-      "sha256": "74d9d332a7e0a8dfe3136f0ad9c40a5d7eaece3fb7b708879d7c208211433c70"
+      "bytes": 24265,
+      "sha256": "5b9bb3573249036e7ab5b7113b37c5c0c851d56e6e1066be32b84d044ad9e73a"
     },
     {
       "path": "reference/sd-jwt-hash-contract.test.mjs",
@@ -2075,8 +2090,8 @@
     },
     {
       "path": "reference/sdk-conformance.test.mjs",
-      "bytes": 55258,
-      "sha256": "9dc897b9b03725de4d97a84abde12f77e86d61500984794fca49dfb0cceaa5c5"
+      "bytes": 57968,
+      "sha256": "7ae5623ff80f61b285d80b83485bc98718e805691ae22dfcbc556d2d602f68f0"
     },
     {
       "path": "reference/sdk-results.test.mjs",
@@ -2090,8 +2105,8 @@
     },
     {
       "path": "reference/sdk/README.md",
-      "bytes": 11858,
-      "sha256": "326595b4ef560cd95bee20a28908dd476e28b155722ca29cb1d200ed62a30e7b"
+      "bytes": 12729,
+      "sha256": "6804c97d09c8b00ffd10ecf32fd3741f0651903bc9be37ab71d3f1ab0a7890cc"
     },
     {
       "path": "reference/sdk/build.mjs",
@@ -2100,18 +2115,18 @@
     },
     {
       "path": "reference/sdk/consumer-test.mjs",
-      "bytes": 14265,
-      "sha256": "b7f24ead7e5032725fdcca8e1b4bf18b9ea734614208820c7295278934e4fab7"
+      "bytes": 14576,
+      "sha256": "d63e6826bf876a84a7278d4449d9e13e291ceacc9e55a4057a9f6d7d2b387533"
     },
     {
       "path": "reference/sdk/index.d.ts",
-      "bytes": 15721,
-      "sha256": "e1f1fbe6fe5fdcd44e331bf67b50d2b18ccba8b0c7135cd823ca99b4254312cc"
+      "bytes": 16219,
+      "sha256": "cfc6ebe795a3983238309f64cb48f414f0eb11c99dc1735b58462355f7e8c74c"
     },
     {
       "path": "reference/sdk/index.mjs",
-      "bytes": 22973,
-      "sha256": "77d4ff7ec9bfb084a1f6ce3ac543285d3ebbbe490945b8355cd8fceceb7cbe8b"
+      "bytes": 24146,
+      "sha256": "699960d3c089750522ed2f0a385b853961429ce56fb28dd2d8d3af3ab2929f7c"
     },
     {
       "path": "reference/sdk/organization-consumer.mjs",
@@ -2155,8 +2170,8 @@
     },
     {
       "path": "reference/signer-mdoc.mjs",
-      "bytes": 45278,
-      "sha256": "9b4c7ff696515f90d13350598394578d5d36adcaa512f9e1e15cc0e3d38bf60b"
+      "bytes": 46245,
+      "sha256": "9ed4011ecaae6d760af26c9fb1d168917b074d56d442baedf1719b0609034a71"
     },
     {
       "path": "reference/smime-adapter-common.mjs",
@@ -5757,6 +5772,276 @@
       "path": "reference/vectors/external-tsa-certificate-admission.json",
       "bytes": 19416,
       "sha256": "d7286a8ee576aab5f4c648b310993bd29fc0c0e2eecabaa24c9d5c7aa383b14c"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/README.md",
+      "bytes": 5537,
+      "sha256": "8f2e46ab583ede0ff9f56a973d2f67269379f58e9b41d2170754321162ed37d6"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/03090c03b643357268b62c502ba3f74dc57c9466db9599f4ea713297745b470f.spki.b64",
+      "bytes": 3489,
+      "sha256": "33a5219f10e891162f98863060698205d2ac7975a74c15dcd8c39cb03aa15401"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/08351e712d8859d6cdd06e8b7b17a32c8d7f2eb27296c8803597e5b751f27eda.cbor.b64",
+      "bytes": 138361,
+      "sha256": "8a3ed4f5d7831d98a17344ee0cf86ad819e944f9c403d1abaa6c94157e185089"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/0dbf3eeaa3ccdad428d96278eb23be37135c998ef9ad05a4aab56c6f3a1fd15c.spki.b64",
+      "bytes": 3489,
+      "sha256": "9cddc5b51c70fb026443112bb680d627c0e9d5946960d1525486777313ee02cf"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/119ea74b973af7537db75bb93c5835e7c72d5e24220851b0b78537f71f4c6374.spki.b64",
+      "bytes": 3489,
+      "sha256": "79b18c91ea4e181ce7eae53ca384781b08afec421be1b1e748dfbd0e55135751"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/13e37624c519e32bb021bf678f21c829c46e6c6f59c78ba1fc3fe2868efb1774.bin.b64",
+      "bytes": 9977,
+      "sha256": "27bdde5ab90e3bad9e44a46534bc8f34b4e7ff6db81a9e9e73101e66aaec37ca"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/178aad46d4c156447d811844e796fd7f441326ac25cddc1677b0e0be339df2a6.spki.b64",
+      "bytes": 3489,
+      "sha256": "80016673700b80b35a3f7226732420f6d6064c02b6003f98e44167b3076088f7"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/19a3ce3e097f5e4365c58f0cdc6059c96ae141334cf848a6bce1a990cc2ff9fd.spki.b64",
+      "bytes": 3489,
+      "sha256": "778ac8be8b4845feafb8559d8096654a49fee844f53a40fae133267edb5ac4ac"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/1fda3ee89ba33c422e469436c30d58773869ee17b12f93a10b40b3aef02d94e1.cbor.b64",
+      "bytes": 150369,
+      "sha256": "8faec2d266cadf13f24f33d267b47ce0ed0ef0ea0257a26031db52cc10ded98c"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/22bc5bbad9781db7cfc0135c6c597b8284a77450d9ee261115ba978082fabbb7.spki.b64",
+      "bytes": 2633,
+      "sha256": "2a9051a24097ea1accc4fc5fb21918bd416af8377a95a683d6693433e3b32dd3"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/231fe7c682673e7e8ff7687989afa0639bd5824d8631e13e6947a0ee7ca33ea7.cbor.b64",
+      "bytes": 149357,
+      "sha256": "d887d3ef25ebf196f15ce5367fc3b7a042a35a42ec1a41cccea3af607df25859"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/23e3789d722acc856924185abf3cddc55063a7663c901f5c5c15061bd66cf7e5.bin.b64",
+      "bytes": 9985,
+      "sha256": "b548fc20f3b89e89fd5dfe0df0ef10fc13ac1c3811ac515bd15f8bcc8785ce0b"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/2533526b819602b482c55e906ac4f16813492dd86cfd1d742ddc3b7d5d5b4a9d.bin.b64",
+      "bytes": 7537,
+      "sha256": "ac75d5e19f59c831881e7050830ecb928c5561564396687fd8cfd1cb9fbff5b2"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/3286354d5e171dbbe2a214ce0d97acae2f853f3eb1f2d96e07a43b0b7266fa38.bin.b64",
+      "bytes": 10009,
+      "sha256": "7b51b7540428310f049c0060c82b22839ce4b64c8f35fde0e3e31dfa6f6e6758"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/350affe7dc6f4a28648751610f5b7f267aace31525a172dc67f1bc5c9b87d571.spki.b64",
+      "bytes": 3489,
+      "sha256": "7e62ab8a3c67d523ac5f9f6cfb0159c64a6253bc6d7ae34c5e1b7dad5a5074ec"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/36fb6f396809aea29f6df43d764f9cc7c9ed0caff63fb2de904348eb11763550.bin.b64",
+      "bytes": 10009,
+      "sha256": "ce68f1157e162e60262658944c7c483b988e837c59e818d0fdf421667ad6fa89"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/38a86bb50cc98a21f88eccd5aa28868e4c10e89590045f108d02edb10b717bf5.bin.b64",
+      "bytes": 9985,
+      "sha256": "bf9172b958cf59eb107bbb139550373746ef34f4e663bde10c8361711e2f114d"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/3ba52bd3bf1ddfbd204e11552b0e1c932cea6f1b8e1c9a6c146d002ffe481292.bin.b64",
+      "bytes": 9985,
+      "sha256": "43550a7258c38dec7b0a1d9edbdf9c2c5b1bab7c361eb2bf409d81168089504a"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/3cac369415c04533b6ef86776835816dfad99871e868a0d7a4dfd563ca20217f.cbor.b64",
+      "bytes": 138397,
+      "sha256": "bea177c651c7223646a7f4068593fd5f69d231c39692f572219ac8352d295359"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/3dbf8f9070eee6cb7b2db597ba82839ac3af906029add8036c75f9f6c8ad98b6.spki.b64",
+      "bytes": 3489,
+      "sha256": "218ac2b22e95371db1774a700a0534dd8dc83a4253af0ba28fd7080390fd565f"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/484aaa3b291cb005ae4dd37790dcafab23a9ddc671ee89bf27227089b3521faf.cbor.b64",
+      "bytes": 138365,
+      "sha256": "a3fe18755b3274d71debca0003c5ca2b3be3c40574a65ead8a0763651dbc92a3"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/605f9938049340b2e566d231153e70b128faa1a5ae4230d85a9bc93b18d4ddbc.spki.b64",
+      "bytes": 3489,
+      "sha256": "53d62c1ad9d548e09c8b17bb3312a3aa3d563c06ea29f2326450edd39beece4f"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
+      "bytes": 30623,
+      "sha256": "633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
+      "bytes": 138365,
+      "sha256": "a361317fe78581deed49c3016ae0c32f0a969b419e97c0829be626336229d4c4"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/75541ac8b6fa0e2f58ed5b2b8c6cb182d58e71fa5197e20fe7e6b508163ce2ef.bin.b64",
+      "bytes": 10009,
+      "sha256": "a95f64e2b38cb27ffbaee08864234d3ff4ee96db2bf7b5fba669dfcad3b2b9c3"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99.json",
+      "bytes": 30623,
+      "sha256": "7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/7bf667d9638814e2605100b8eae6e56a5a689705f8fa44b790d762687561e2c9.json",
+      "bytes": 27166,
+      "sha256": "7bf667d9638814e2605100b8eae6e56a5a689705f8fa44b790d762687561e2c9"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/7d835180494533d3b84e87253ea5a9853bded4a7811f22a39e42e175a249c3c0.der.b64",
+      "bytes": 7509,
+      "sha256": "179e50bf1de4ab9395a58158bd2b738897b44c413c728eb6044ee07360196992"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f.json",
+      "bytes": 27126,
+      "sha256": "807c9ada1d72df4017b3d33a1577a7bd00fdbe464409344f55a68f27a616c60f"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/812bad81e4a7c10fccdb98e2b8d7a3cd3caf2b4bdc6e2314c8640da47c97f28e.spki.b64",
+      "bytes": 3489,
+      "sha256": "cca457aea135426720762a3c811ba47dda4b7feea1d415f66e2fee0c18574665"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/86fe050a81d3d67bcd72d467c303c8ae8a382b72fa74dcb28cb5cf15aa0ec756.spki.b64",
+      "bytes": 3489,
+      "sha256": "169c45c2b6f086ddc1deec2742c5f494018d3c1e0f055e9aac55465ce505056b"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/954bd6649a50651773e7d260adede645aa7d1659bdd6d674881126c41f6c21c6.cbor.b64",
+      "bytes": 171085,
+      "sha256": "dbf0b89d03760148198bf9da1e442d276c1f186d7b6af983abb83c3ad44115b9"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de.json",
+      "bytes": 30623,
+      "sha256": "9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/a10047d5287f5a9967cc43d09cbb7440e22a61bbbf23de69f2329abefd468733.spki.b64",
+      "bytes": 3489,
+      "sha256": "8b63ae13f35b79fad705f5ade09d9d32e290a9294fb6adbae8f013fe77e0a891"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/a16ca94731533d8796327a7b5a55bf0f409f4b81857d94decf3c49289925f6bb.cbor.b64",
+      "bytes": 138545,
+      "sha256": "0736b753327bddf5266186fbe87d9feb4d48b934666e9cd6075cccc7508a1aca"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/a1f77784c213b2de1e5c7b5b77c2f3ec6a8fff07957bb1c6fadec77f54604a4e.cbor.b64",
+      "bytes": 136317,
+      "sha256": "c045f8014858796b6129f12d965472b9340c84fff9ff90d73a790c32b1595478"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/b6d755b62ad633792d4df57c0d6da22d65b7e311626b48cb5c1943ab84206177.spki.b64",
+      "bytes": 3489,
+      "sha256": "31629f360298e6f9e24c06894852d4ccb9445d572bbbf8e8b786e77e813af087"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/bcb13d838fa00ceba231f4eb5ddee3a311c0d9323138628df084c3ba3a378bfa.spki.b64",
+      "bytes": 3489,
+      "sha256": "01f60cccabe3f35900bcb5dae605371d89cafec046aacce1ba52d4d7dd067860"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8.json",
+      "bytes": 29502,
+      "sha256": "bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/c2221c1ceb696e9978c45f5d6e4e56a8b73f68260d66f5c0a1b66a429060e2d5.cbor.b64",
+      "bytes": 138221,
+      "sha256": "c80a97d065a38d09baece7e6c40fb14e057050407e407c37c7ba9e31f44d78bb"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/c2b579f1c6cf9c48e0e826c0a1c1338d9ac6a80d556fe50bfd52a83869bdebe1.bin.b64",
+      "bytes": 10033,
+      "sha256": "4a9bd6d17f393c440b3bb473752680d01670e18803f40d92123d834d60319971"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "bytes": 30625,
+      "sha256": "c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/d50e52b4b57e1f0a32bd1daea9de1a85ef73e261c77e2174a5d5329723ca1b87.bin.b64",
+      "bytes": 10025,
+      "sha256": "0c4ce6ad00eb1a1f7d4161d0552b7bf2fc32af62463373018df66af2d41445fc"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/d80564d7a51d03398888627da1c4777ad5e68ec32a9dd993ebb1e0894ec43718.cbor.b64",
+      "bytes": 138461,
+      "sha256": "e6f0dbe176e9814d092aed02d85dd2d2f8b7f373af6d163908fc575c35cb619b"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/e022537049d419858261150e4ef089d3f52f07f79f9b5be1de02b1e8e812b0e1.cbor.b64",
+      "bytes": 138441,
+      "sha256": "1eddb40c394ff0f237314dbe87809a547e4e352e3052a254fb980f349695b55f"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554.json",
+      "bytes": 29542,
+      "sha256": "e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/e362908b57f8b818833fa645697d2188c310fc1aade73c7bbfe8f26247a0960a.cbor.b64",
+      "bytes": 150369,
+      "sha256": "36a17db841500797add9e5e28914a261a633daba00467c98be149249c62be84c"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/e81899149e26dc712a972eb706b826cc65700e3f0361bc2135d6104da8577c04.spki.b64",
+      "bytes": 61,
+      "sha256": "a428ff7acdc906aa83a486f482aaf2105637744f8e64493e783c4f702a53858b"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/ebb7d96ec3bf66063de91cb32482da1ff25f4fb19673ab96c01d6344746e3c23.spki.b64",
+      "bytes": 3489,
+      "sha256": "e87b8b89a261cbb30d351bf4c996349ab153a956d1bc2b5c23531682c879d2b3"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/ecfb866f1ca20bd8460e72f8591c049acd5d84557ba8dbf1890797dedb2ddb77.cbor.b64",
+      "bytes": 138365,
+      "sha256": "dd6a6d2cec11c28b75213cae1c3d269fcb8b9732ac2fbb994eb478f5bf939669"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/f2a28fcce4a8383fe9b176bf57d506289d83f3156dc520fbf513cb9308c3948d.spki.b64",
+      "bytes": 3489,
+      "sha256": "ca2cc2d6c08ff4ad5bc58399e946790f1c49e2679be3df30889fca94045330ad"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/f90749cf25a675bd0f1be87f2f8ab17616fb5c03aac18026fda82854ccee3439.cbor.b64",
+      "bytes": 138405,
+      "sha256": "0a1dab9b343e386c010c64cb22f58013c7ab31c760365a121e13120c3c1a4a3b"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/files/faefbbcf38689834e6504f178479994894c45c6e2bf3943231b5d2c973cd5864.cbor.b64",
+      "bytes": 154705,
+      "sha256": "72944d0e364aedb55bdbb6db660633800fdcd3d207c5b5666f56c31e945d31b7"
+    },
+    {
+      "path": "reference/vectors/human-mdoc-activation/manifest.json",
+      "bytes": 41872,
+      "sha256": "dd686a40e707d416e6872bfd16881dfb858638539d99cb2d72eb2ddbb6668823"
     },
     {
       "path": "reference/vectors/jose-p256-admission.json",
@@ -13775,8 +14060,8 @@
     },
     {
       "path": "reference/verification-result.mjs",
-      "bytes": 8364,
-      "sha256": "ffe4138d73818e7848484a0dd7f50adc665b1a93e9d28421b4971d9ce36bf46a"
+      "bytes": 8410,
+      "sha256": "8903ff0bba36fab1b6d04a59545d2692894ff9882c209a74efbde4c269f692a6"
     },
     {
       "path": "reference/verify-organization-vectors.mjs",
@@ -13855,18 +14140,18 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 39129,
-      "sha256": "fd9f517fb06596cf8b439e9b24ec71fb2dc0ae4d7161107dc887310653a3266b"
+      "bytes": 40565,
+      "sha256": "ba7f6ecb5fcac82e55084157bf784ea7fcedf015d14d5eff974851b910806ab9"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",
-      "bytes": 18499,
-      "sha256": "07ae981e81d3e3a3fa76c330493f4eb3b3594cc746fa3c5508ba44e5a0422b65"
+      "bytes": 19019,
+      "sha256": "b2e2196ddb035101ae8cb9136fa9253138ac350f0a69bc26bd3d3fb5796e7c75"
     },
     {
       "path": "spec/bindings/DCP-draft-03.md",
-      "bytes": 61561,
-      "sha256": "078cfae98829b1304a428e3770bd0fdc832fd520e02ee52e06a2b9e4e20b8173"
+      "bytes": 63000,
+      "sha256": "fbfc3ea7dbdb5ce10186d626c4a5bf3141cf94ea6782517d21983d79f9ebcc8e"
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
@@ -13875,8 +14160,8 @@
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",
-      "bytes": 22586,
-      "sha256": "7da0abb4a5e56224fc38fdd1c31955127b5e68573095f0f0f9db90f7e62366e6"
+      "bytes": 22760,
+      "sha256": "bb8ea402ed750f5a33c58ceb1221c4fa105108a53aa9d716c85a9821ff07f29d"
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
@@ -13910,13 +14195,13 @@
     },
     {
       "path": "spec/conformance.json",
-      "bytes": 52506,
-      "sha256": "ad9c9cdb5cca2356b3b55616c0053b9cbccac059fba780525fc1ad0c7b324a8d"
+      "bytes": 53029,
+      "sha256": "73663518443a8b1fb441bd04e46d07d3a2a28138041f0a5c2969b85229547455"
     },
     {
       "path": "spec/conformance.md",
-      "bytes": 11683,
-      "sha256": "cde65579feed002f21c7b81388955d2c77e561c44ea81a9238912f485496e4ce"
+      "bytes": 11873,
+      "sha256": "eeea8cdf2c71d161e434a6d93af78c2c6046888b9344275ccd91e94cd8135ab4"
     },
     {
       "path": "spec/document-baseline.md",

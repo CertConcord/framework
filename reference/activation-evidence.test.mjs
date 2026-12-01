@@ -435,11 +435,16 @@ test('shape, kind and proofMode rules', () => {
     () => verifyBody({ ...evidence, credential: 'PASSKEY_PARENT' }, permit),
     code('ACTIVATION_EVIDENCE_KIND'),
   );
-  for (const proofMode of ['HUMAN_SESSION', 'WORKLOAD', 'HUMAN_MDOC'])
+  for (const proofMode of ['HUMAN_SESSION', 'WORKLOAD'])
     assert.throws(
       () => verifyBody(evidence, { ...permit, proofMode }),
       code('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED'),
     );
+  // HUMAN_MDOC defines an MDOC_PRESENTATION body, so a WebAuthn body is the wrong kind.
+  assert.throws(
+    () => verifyBody(evidence, { ...permit, proofMode: 'HUMAN_MDOC' }),
+    code('ACTIVATION_EVIDENCE_KIND'),
+  );
   assert.throws(
     () => verifyActivationEvidence(undefined, { permit }),
     code('ECP_MISSING_OBJECT', 'INDETERMINATE'),

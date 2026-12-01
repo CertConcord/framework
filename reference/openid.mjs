@@ -51,6 +51,7 @@ import {
   verifyMdoc,
   presentMdoc,
   openidTranscript,
+  mdocActivationPresentation,
 } from './mdoc.mjs';
 import { decode as decodeISO, get as isoGet } from './cose.mjs';
 
@@ -997,7 +998,7 @@ export class PresentationVerifier {
     );
     const token = decoded.vp_token.qualification[0],
       query = r.request.dcql_query.credentials[0];
-    let credential, issuer, statusEvidenceHash, statusAssessment;
+    let credential, issuer, statusEvidenceHash, statusAssessment, presentation;
     if (query.format === 'mso_mdoc') {
       const bytes = unb64u(token),
         doc = isoGet(decodeISO(bytes), 'documents')[0],
@@ -1058,6 +1059,27 @@ export class PresentationVerifier {
       };
       if (!r.identityIssuerID)
         requireThat(this.issuerRegistry.get(credential.claims.issuer) === issuer, 'MDOC_ISSUER_ID');
+      // An activation keeps its retained form: the transcript inputs, DeviceSigned,
+      // issuerAuth and the three activation elements.
+      if (r.activationHash.length && !r.identityIssuerID)
+        presentation = mdocActivationPresentation(bytes, {
+          transcript:
+            mode === 'dc_api.jwt'
+              ? {
+                  transport: 'OPENID4VP_DC_API_JWT',
+                  origin: r.origin,
+                  nonce: r.request.nonce,
+                  encryptionJWKThumbprint: unb64u(thumbprint(recipient)),
+                }
+              : {
+                  transport: 'OPENID4VP_DIRECT_POST_JWT',
+                  clientID: this.clientID,
+                  responseURI: r.request.response_uri,
+                  nonce: r.request.nonce,
+                  encryptionJWKThumbprint: unb64u(thumbprint(recipient)),
+                },
+          namespace: query.claims[0].path[0],
+        });
     } else {
       const issuerJWT = token.split('~')[0],
         untrusted = parseJSON(decodeJWS(issuerJWT).payload.toString('utf8'));
@@ -1114,6 +1136,7 @@ export class PresentationVerifier {
         activationHash: r.activationHash,
         evidenceHash: sha512(Buffer.from(token)),
         state: 'PRESENTED',
+        ...(presentation ? { presentation } : {}),
         ...(r.identityIssuerID
           ? {
               issuerID: r.identityIssuerID,

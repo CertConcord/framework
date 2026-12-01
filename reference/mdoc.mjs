@@ -162,8 +162,23 @@ export function verifyMdocStatusList(
   }
 }
 export function openidTranscript({ clientID, nonce, responseURI, origin, encryptionJWK }) {
+  return openidHandoverTranscript({
+    clientID,
+    nonce,
+    responseURI,
+    origin,
+    encryptionJWKThumbprint: encryptionJWK ? unb64u(thumbprint(encryptionJWK)) : null,
+  });
+}
+/** The OpenID4VP SessionTranscript from its public request inputs and the JWK thumbprint. */
+export function openidHandoverTranscript({
+  clientID,
+  nonce,
+  responseURI,
+  origin,
+  encryptionJWKThumbprint: th,
+}) {
   requireThat(typeof nonce === 'string' && nonce.length >= 16, 'MDOC_NONCE');
-  const th = encryptionJWK ? unb64u(thumbprint(encryptionJWK)) : null;
   return [
     null,
     null,
@@ -172,6 +187,37 @@ export function openidTranscript({ clientID, nonce, responseURI, origin, encrypt
       sha256(encode(origin ? [origin, nonce, th] : [clientID, nonce, th, responseURI])),
     ],
   ];
+}
+
+// The issuer-signed elements an activation presentation retains in a public ECP.
+export const MDOC_ACTIVATION_ELEMENTS = Object.freeze([
+  'qualification',
+  'device_binding_id',
+  'binding_epoch',
+]);
+/**
+ * The retained form of a verified activation DeviceResponse: the SessionTranscript inputs,
+ * the exact DeviceSigned structure, issuerAuth and only the three activation elements of
+ * `namespace`. Every other presented element, including a status reference, is omitted.
+ */
+export function mdocActivationPresentation(response, { transcript, namespace }) {
+  const doc = get(decode(response), 'documents')[0],
+    issuerSigned = get(doc, 'issuerSigned'),
+    items = get(issuerSigned, 'nameSpaces').get(namespace) ?? [];
+  return {
+    transcript,
+    docType: get(doc, 'docType'),
+    deviceSigned: encode(get(doc, 'deviceSigned')),
+    issuer: {
+      issuerAuth: encode(get(issuerSigned, 'issuerAuth')),
+      nameSpace: namespace,
+      items: items
+        .filter((item) =>
+          MDOC_ACTIVATION_ELEMENTS.includes(get(unembed(item), 'elementIdentifier')),
+        )
+        .map((item) => encode(item)),
+    },
+  };
 }
 export async function presentMdoc(
   credential,
@@ -235,12 +281,24 @@ export function verifyMdoc(
   });
   for (const [ns, names] of requested)
     for (const name of names) requireThat(signed.claims.get(ns)?.has(name), 'MDOC_CLAIM_MISSING');
-  const device = get(doc, 'deviceSigned'),
-    names = get(device, 'nameSpaces'),
+  const deviceClaims = verifyDeviceSigned(get(doc, 'deviceSigned'), {
+    holderPublicKey: createPublicKey({ key: signed.holderJWK, format: 'jwk' }),
+    sessionTranscript,
+    docType,
+    expectedDeviceClaims,
+  });
+  return { ...signed, deviceClaims };
+}
+/** DeviceAuth over DeviceAuthentication and the expected device-signed claims. */
+export function verifyDeviceSigned(
+  device,
+  { holderPublicKey, sessionTranscript, docType, expectedDeviceClaims = new Map() },
+) {
+  const names = get(device, 'nameSpaces'),
     deviceClaims = unembed(names),
     auth = get(device, 'deviceAuth');
   requireThat(auth.size === 1 && auth.has('deviceSignature'), 'MDOC_DEVICE_AUTH');
-  verify1(get(auth, 'deviceSignature'), createPublicKey({ key: signed.holderJWK, format: 'jwk' }), {
+  verify1(get(auth, 'deviceSignature'), holderPublicKey, {
     detached: encode(embedded(['DeviceAuthentication', sessionTranscript, docType, names])),
   });
   for (const [ns, values] of expectedDeviceClaims)
@@ -249,7 +307,7 @@ export function verifyMdoc(
         equal(encode(deviceClaims.get(ns)?.get(name)), encode(value)),
         'MDOC_DEVICE_CLAIM',
       );
-  return { ...signed, deviceClaims };
+  return deviceClaims;
 }
 
 export function annexCTranscript(encryptionInfo, origin) {
@@ -409,7 +467,7 @@ export async function annexCVerify(response, session, issuer) {
       info: encode(session.sessionTranscript),
     }),
     plain = Buffer.from(await ctx.open(get(v[1], 'cipherText'), new Uint8Array()));
-  return verifyMdoc(plain, {
+  const verified = verifyMdoc(plain, {
     ...issuer,
     sessionTranscript: session.sessionTranscript,
     requested: session.requested,
@@ -422,4 +480,6 @@ export async function annexCVerify(response, session, issuer) {
         }
       : {}),
   });
+  // The opened DeviceResponse lets the verifier retain the activation presentation.
+  return { ...verified, response: plain };
 }

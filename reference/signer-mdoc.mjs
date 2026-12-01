@@ -802,9 +802,27 @@ import {
 import {
   ACTIVATION_EVIDENCE,
   activationEvidenceLeaves,
-  deferredActivationOutcome,
-  verifyActivationEvidence,
+  activationResultFields,
+  packageActivationOutcome,
 } from './activation-evidence.mjs';
+
+/**
+ * The PersonalMdoc facts a HUMAN_MDOC activation body is verified against: its issuerAuth,
+ * docType, issuer-signed activation claims and MSO holder key. `facts` holds the claims
+ * (a plain object) and the holder key of the inspected credential.
+ */
+export function personalMdocFacts(credential, facts, trust) {
+  return {
+    issuerAuth: authBytes(credential),
+    docType: trust.docType ?? SIGNER_DOCTYPE,
+    claims: {
+      qualification: facts.claims.qualification,
+      device_binding_id: facts.claims.device_binding_id,
+      binding_epoch: facts.claims.binding_epoch,
+    },
+    holderPublicKey: facts.holderPublicKey,
+  };
+}
 
 const types = [
   'Document',
@@ -863,6 +881,7 @@ export function createMdocSignaturePackage({
       ...activationEvidenceLeaves(activationEvidence, {
         policy,
         passkeyRegistration: passkeyEvidence?.registration,
+        personalMdoc: credential,
       }),
     ];
   appendDocumentEvidence(objects, { policy, format: 'MDOC', evidence: documentEvidence });
@@ -1072,19 +1091,22 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
     'MDOC_ECP_PERMIT',
   );
   // verifyPasskeyOperation verifies the PSCP body against the certified parent credential.
-  // A missing body, or a body under a proofMode without a defined body, is deferred.
-  const activationGap =
+  // A missing body, a body under a proofMode without a defined body of its kind, and an
+  // INDETERMINATE body result (missing verifier configuration) are deferred and raised after
+  // every other selected check. A retained assertion has no live counter state: the result
+  // reports the asserted signature counters so a stateful caller can apply its counter rule.
+  const { activated, deferred: activationGap } =
     activationMissing || !passkey
-      ? deferredActivationOutcome(permit, { present: !activationMissing })
-      : undefined;
+      ? packageActivationOutcome(activationMissing ? undefined : value.ActivationEvidence, {
+          permit,
+          policy,
+          format: 'MDOC',
+          qualificationIssuers: trust.qualificationIssuers,
+          personalMdoc: personalMdocFacts(value.PersonalMdoc, v, trust),
+        })
+      : {};
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
-  // A retained assertion has no live counter state: the result reports the asserted
-  // signature counters so a stateful caller can apply its counter rule.
-  const activated =
-    passkey || activationGap
-      ? undefined
-      : verifyActivationEvidence(value.ActivationEvidence, { permit });
-  let signatureCounters = activated && { activation: activated.counter };
+  let signatureCounters = activated?.counter !== undefined && { activation: activated.counter };
   const activationCredential = passkey ? 'CERTIFIED_BINDING' : activated?.activationCredential;
   requireThat(
     equal(receipt.operationID, activation.operationID) &&
@@ -1225,6 +1247,7 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
     credentialTrust: 'VALID',
     activation: 'EVIDENCE_VERIFIED',
     activationCredential,
+    ...activationResultFields(activated),
     ...(signatureCounters ? { signatureCounters } : {}),
     status: 'GOOD',
     time: 'DECLARED_EXECUTION_TIME',

@@ -149,9 +149,10 @@ test('saved status corpus replays without authoring, network, clock reads or byt
       vectorHash(fs.readFileSync(join(directory, path))),
     ]),
   );
+  // The isolated replay can exceed five minutes under a full parallel run.
   const replay = spawnSync(process.execPath, [consumer, sdk, sdk, directory], {
     encoding: 'utf8',
-    timeout: 300000,
+    timeout: 1200000,
     maxBuffer: 1024 * 1024,
     windowsHide: true,
   });

@@ -40,7 +40,6 @@ import {
   createMdocSignaturePackage,
   verifyMdocSignaturePackage,
 } from './signer-mdoc.mjs';
-import { createVerifier } from './sdk/index.mjs';
 
 import { exampleExecutionGateway, exampleExecutionPolicy } from './example-execution.mjs';
 import { exampleTimestamp } from './example-timestamp.mjs';
@@ -342,9 +341,8 @@ export async function runFoundationDemo({
       representation: 'MDOC',
     },
     timestamp = trustedTime ? exampleTimestamp(journal) : undefined,
-    authorityResolver = exampleAuthorityResolver({
-      trustDomainID,
-      authorities: [
+    // The synthetic appointments behind authorityResolver, reported to onComplete.
+    authorities = [
         { certificate: ra.certificate, roles: ['REGISTRATION_AUTHORITY'] },
         { certificate: ca.certificate, roles: ['ISSUER', 'STATUS_AUTHORITY'] },
         { certificate: sealAuthority.certificate, roles: ['DOCUMENT_SEAL'] },
@@ -372,7 +370,7 @@ export async function runFoundationDemo({
           ? [{ certificate: timestamp.trust.certificate, roles: ['TIMESTAMP_AUTHORITY'] }]
           : []),
       ],
-    });
+    authorityResolver = exampleAuthorityResolver({ trustDomainID, authorities });
   try {
     const crl = issueCRL({
         issuer: p.parseCertificate(root).subject,
@@ -748,7 +746,7 @@ export async function runFoundationDemo({
             t.display_text === sim.displayText,
         });
       await verifier.response(request.id, presentation.response, { sessionID, mode: 'dc_api.jwt' });
-      permit = authorizeMdocActivation({
+      ({ permit, activationEvidence } = authorizeMdocActivation({
         verifier,
         presentationID: request.id,
         sessionID,
@@ -761,7 +759,7 @@ export async function runFoundationDemo({
         journal,
         permitCertificate: activationAuthority.certificate,
         permitKey: activationAuthority.privateKey,
-      });
+      }));
     } else {
       const example = passkeyRegistry
         ? {
@@ -902,11 +900,7 @@ export async function runFoundationDemo({
             }
           : {}),
       },
-      // A HUMAN_MDOC permit has no retained presentation body yet, so its package is
-      // incomplete. The public verifier reports that outcome instead of failing the run.
-      verification = activationEvidence
-        ? verifyMdocSignaturePackage(bundle, trust)
-        : createVerifier({ format: 'MDOC', trust }).verify(c.dcbor(bundle));
+      verification = verifyMdocSignaturePackage(bundle, trust);
     if (onComplete)
       await onComplete({
         bundle,
@@ -926,6 +920,7 @@ export async function runFoundationDemo({
         bindings,
         binding,
         verification,
+        authorities,
       });
     return {
       bundle,

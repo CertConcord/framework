@@ -17,6 +17,7 @@ import { readControl, issuePermit, validateActivation } from './state.mjs';
 import { publicJWK, thumbprint } from './jose.mjs';
 import { CredentialIssuer } from './openid.mjs';
 import { assessKeyAttestation } from './key-attestation.mjs';
+import { mdocActivationCommitment } from './activation-evidence.mjs';
 
 // Registration authority, credential issuer, verifier and signing gateway share these bindings.
 export class DeviceBindingRegistry {
@@ -347,17 +348,23 @@ export function authorizeMdocActivation({
         policy.acceptedQualifications.includes(result.claims.qualification),
       'QUALIFICATION_DEVICE_BINDING',
     );
+    requireThat(result.presentation, 'MDOC_ACTIVATION_PRESENTATION');
+    // The retained body: transcript inputs, DeviceSigned, issuerAuth and the three
+    // activation elements. The commitment does not depend on which elements were disclosed.
+    const activationEvidence = {
+      schemaVersion: 2,
+      kind: 'MDOC_PRESENTATION',
+      bindingID: binding.bindingID,
+      bindingEpoch: binding.epoch,
+      ...result.presentation,
+    };
     journal.consumeNonce('activation', b64u(activation.serverNonce));
-    return issuePermit(activation, {
+    const permit = issuePermit(activation, {
       certificate: permitCertificate,
       privateKey: permitKey,
-      activationEvidenceHash: H('MdocActivationEvidence', {
-        presentationHash: result.evidenceHash,
-        bindingID: binding.bindingID,
-        bindingEpoch: binding.epoch,
-        activationHash,
-      }),
+      activationEvidenceHash: mdocActivationCommitment(activationEvidence, { activationHash }),
       proofMode: 'HUMAN_MDOC',
     });
+    return { permit, activationEvidence };
   });
 }

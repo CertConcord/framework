@@ -404,8 +404,8 @@ passkey-raw-evidence = {
 ; credentialHash}). The batch form commits as H("BatchActivationEvidence", {batchHash:
 ; H("ActivationBatch", manifest), assertionHash, credentialHash}). "PASSKEY_PARENT" takes
 ; the key and backup eligibility from the retained PasskeyRawEvidence registration; it is
-; required in passkey plans and forbidden elsewhere. HUMAN_MDOC, HUMAN_SESSION and WORKLOAD
-; have no body here.
+; required in passkey plans and forbidden elsewhere. MDOC_PRESENTATION is the HUMAN_MDOC
+; body; HUMAN_SESSION and WORKLOAD have no body here.
 webauthn-assertion-body = {
   credentialID: bstr .size (1..1023), clientDataJSON: bstr .size (1..8192),
   authenticatorData: bstr .size (37..65536), signature: bstr .size (1..1024)
@@ -414,7 +414,8 @@ webauthn-activation-credential = {
   publicKeyDER: bstr .size (1..1024), backupEligible: bool
 }
 activation-batch-manifest = {schemaVersion: 1, contexts: [1*100 activation-context]}
-activation-evidence = webauthn-activation-evidence / webauthn-batch-activation-evidence
+activation-evidence = webauthn-activation-evidence / webauthn-batch-activation-evidence /
+  mdoc-activation-evidence
 webauthn-activation-evidence = {
   schemaVersion: 1, kind: "WEBAUTHN_ASSERTION", assertion: webauthn-assertion-body,
   credential: webauthn-activation-credential / "PASSKEY_PARENT"
@@ -424,6 +425,30 @@ webauthn-batch-activation-evidence = {
   assertion: webauthn-assertion-body,
   credential: webauthn-activation-credential / "PASSKEY_PARENT"
 }
+; HUMAN_MDOC commits as H("MdocActivationEvidence", {schemaVersion: 2, transport,
+; sessionTranscriptHash, docType, issuerAuthHash, deviceSignedHash, bindingID,
+; bindingEpoch, activationHash}). Each hash is SHA-512 of the deterministic CBOR of the
+; SessionTranscript recomputed from `transcript`, of issuerAuth (the PersonalMdoc's in the
+; "PERSONAL_MDOC" form) and of DeviceSigned; activationHash is H("ActivationContext",
+; activation). Which issuer-signed elements were disclosed is not committed.
+; "PERSONAL_MDOC" is required in an mdoc plan when the presented issuerAuth is the
+; PersonalMdoc's own and is forbidden in a CMS plan.
+mdoc-activation-evidence = {
+  schemaVersion: 2, kind: "MDOC_PRESENTATION", bindingID: id32, bindingEpoch: uint,
+  transcript: annex-c-transcript / openid-dcapi-transcript / openid-redirect-transcript,
+  docType: tstr .size (1..256),
+  deviceSigned: bstr .size (1..65536),     ; exact deterministic CBOR of DeviceSigned
+  issuer: "PERSONAL_MDOC" / mdoc-disclosed-issuer
+}
+annex-c-transcript = {transport: "ISO_18013_7_ANNEX_C", encryptionInfo: tstr, origin: tstr}
+openid-dcapi-transcript = {transport: "OPENID4VP_DC_API_JWT", origin: tstr, nonce: tstr,
+  encryptionJWKThumbprint: bstr .size 32}
+openid-redirect-transcript = {transport: "OPENID4VP_DIRECT_POST_JWT", clientID: tstr,
+  responseURI: tstr, nonce: tstr, encryptionJWKThumbprint: bstr .size 32}
+; Only qualification, device_binding_id and binding_epoch, each at most once, as the exact
+; tag-24 IssuerSignedItem bytes presented. Any other element, including a credential status
+; reference, is malformed; an absent one fails the presentation check (MDOC_CLAIM_MISSING).
+mdoc-disclosed-issuer = {issuerAuth: bstr, nameSpace: tstr, items: [1*3 bstr]}
 
 execution-profile = "certconcord-execution-binding-draft-03"
 execution-provider-id = tstr .regexp "[A-Za-z0-9][A-Za-z0-9._:-]{0,127}"

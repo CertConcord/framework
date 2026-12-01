@@ -143,9 +143,10 @@ test('saved delegation corpus replays without authoring, network, clocks or byte
       vectorHash(fs.readFileSync(join(directory, path))),
     ]),
   );
+  // The isolated replay takes about 200 s alone and longer under a full parallel run.
   const replay = spawnSync(process.execPath, [consumer, sdk, sdk, directory], {
     encoding: 'utf8',
-    timeout: 300000,
+    timeout: 1200000,
     maxBuffer: 1024 * 1024,
     windowsHide: true,
   });
