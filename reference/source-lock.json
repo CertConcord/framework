@@ -1142,6 +1142,44 @@
       "sha256": "60801523aafa52809fff1842a01c6519e8436ad2bbf436ea0f7e93cf2b026dfe",
       "bytes": 763696,
       "retrievedAt": "2026-11-29T19:14:35.717Z"
+    },
+    {
+      "id": "tlogCosignature",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-cosignature.md",
+      "sha256": "9cf3f0ef2690319697fcbb4d1e823b593d90a1769912fdcb859ab89a3f924fbe",
+      "bytes": 10715,
+      "retrievedAt": "2026-11-30T00:27:31Z"
+    },
+    {
+      "id": "cadesLegacy",
+      "url": "https://www.etsi.org/deliver/etsi_ts/101700_101799/101733/02.02.01_60/ts_101733v020201p.pdf",
+      "sha256": "df45ae66ab533f61755424a1b5b11ebf58ec4e4ffc3520afc481d2c27eee5fb5",
+      "bytes": 873196,
+      "retrievedAt": "2026-11-29T17:40:00.000Z"
+    },
+    {
+      "id": "rfc7519",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+      "sha256": "fecd930e9ccf2276b95c0017c6c4ff5d09352e4bc3c7629946447894e0f97248",
+      "bytes": 63039
+    },
+    {
+      "id": "rfc8037",
+      "url": "https://www.rfc-editor.org/rfc/rfc8037.txt",
+      "sha256": "f14347f9d8eead78ef6e7a1ea3d795d35d664033095a76a80fcd567904aaedaa",
+      "bytes": 24333
+    },
+    {
+      "id": "rfc9864",
+      "url": "https://www.rfc-editor.org/rfc/rfc9864.txt",
+      "sha256": "0f9b6dd26b3285fd9fe7f7e0a82e684d06512dee642703d51c6f88a7b0edaa2b",
+      "bytes": 34530
+    },
+    {
+      "id": "rfc5940",
+      "url": "https://www.rfc-editor.org/rfc/rfc5940.txt",
+      "sha256": "734bca6d8b6f33409c08ad8a00f9cc43ed05b96f2f34a679c14c5141db5d978b",
+      "bytes": 15127
     }
   ]
 }

@@ -4,24 +4,24 @@
     {
       "name": "mtc-document-validation",
       "repository": "https://github.com/CertConcord/mtc-document-validation",
-      "commit": "c70a0767c31a66d8a10d555e0d56e952038299be",
-      "edition": "draft-06",
+      "commit": "626669580b1d1186da6219c70c443f862dcecf78",
+      "edition": "draft-103",
       "role": "selected-draft",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/mtc-document-validation/draft.md",
-          "sha256": "bbaf86dffd217fa3e5fb0654c413afb0c4dbd7a70546b9455417b0c65c6598dc"
+          "sha256": "35d494c8f2de04ed94e30168bb6253e75329ba7831c77dc284fd358f05202121"
         },
         {
           "source": "sources.json",
           "path": "spec/external/mtc-document-validation/sources.json",
-          "sha256": "86fa208d7fe424d12502c49d58ea7fdd02e3c5a4f915c0ed93837fcafd1b3bfe"
+          "sha256": "ce3e9daf03386c6cfff9112a52cc5548be2510f40afa10ba7ca871edd85ef801"
         },
         {
           "source": "cases.json",
           "path": "spec/external/mtc-document-validation/cases.json",
-          "sha256": "7d341cb6c9af08a132476ae5f00b72873c95caa849d35aaf94fc7169558f13aa"
+          "sha256": "f4e80dfe13813cc7907dccace96c4c39a927272bef4b9a1e18e0cd7997ea8038"
         },
         {
           "source": "NOTICE",
@@ -56,17 +56,17 @@
         {
           "source": "vectors/raw-status-cases.json",
           "path": "spec/external/mtc-document-validation/vectors/raw-status-cases.json",
-          "sha256": "0128168181ca1f63444d676adafe1f34ef092d636d5063b91662c4f59e3d1c9a"
+          "sha256": "1fa54bd732c93fe15702f5d909cde3d58923186af60925ff2ad2462bb997a87d"
         },
         {
           "source": "reference/raw-authority-history.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-authority-history.mjs",
-          "sha256": "b32a52af4c834808202b1b837b9817de429731af3c2dd7e6992c00ef5399c8a2"
+          "sha256": "669a75c1705877b89a2710a7a1a988ca7903c36b62edee747390d3f598af5662"
         },
         {
           "source": "reference/raw-publication-witness.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-publication-witness.mjs",
-          "sha256": "27eedf2f1faf75c630554e3c19827db6991767b107db0a395ce7dc5a448be2bb"
+          "sha256": "56f89553731559eebdfba62ca9d317784705a5f61c0420206602aae4d50217ea"
         },
         {
           "source": "vectors/raw-publication-witness.json",
@@ -81,7 +81,7 @@
         {
           "source": "reference/history-resolution.mjs",
           "path": "spec/external/mtc-document-validation/reference/history-resolution.mjs",
-          "sha256": "0a93a1e4a24033f6729762f3af2b8e5f78c5648c93b3edbf70d111d6c7c00edc"
+          "sha256": "20aaec26e724bf046343c07a9418d7c560d7ce9e55aad384eea45069958c13c9"
         },
         {
           "source": "vectors/raw-history-resolution.json",
@@ -91,27 +91,27 @@
         {
           "source": "vectors/raw-history-resolution-cases.json",
           "path": "spec/external/mtc-document-validation/vectors/raw-history-resolution-cases.json",
-          "sha256": "d872f3b96b1ce01765d4a7c4c2b2a3fcd025270952d0da09199159f125adc3ef"
+          "sha256": "53c3268df92e50d3094ed888fbc2e1a858a9f6c4791a4cd220650844f04907ba"
         },
         {
           "source": "reference/status-resolution.mjs",
           "path": "spec/external/mtc-document-validation/reference/status-resolution.mjs",
-          "sha256": "3ac4e6ddd19f21f9e0f7b8ddd2fe41aaa14b9361c1f760aa19a05fac0fadb05d"
+          "sha256": "f62c0c9bf1916919b38700c37c72571da49e6041a18737f867b4c342c9949017"
         },
         {
           "source": "vectors/raw-status-resolution.json",
           "path": "spec/external/mtc-document-validation/vectors/raw-status-resolution.json",
-          "sha256": "8ba4614c9cce4a49409e4bd4ba931f40a5b6f0d9da890d1d82abc26ada398f86"
+          "sha256": "5fd8c47c4654e8ace5c0be4c4ca534c9aa39e3a7612935b5160b1907f9b47633"
         },
         {
           "source": "vectors/raw-status-resolution-cases.json",
           "path": "spec/external/mtc-document-validation/vectors/raw-status-resolution-cases.json",
-          "sha256": "bbecf881a5a5ac1a800b0c50685a7511a957ed2ba1d4205c6e390bc0bef49b45"
+          "sha256": "38e9a1591dde294b0f8d08fb67907987a8b26f8b3ef1bddaa65721d9d8ad264d"
         },
         {
           "source": "reference/custody-resolution.mjs",
           "path": "spec/external/mtc-document-validation/reference/custody-resolution.mjs",
-          "sha256": "2bbb84b2f3f7b1791b1c14573f7e9541840a6b1629c35490c011fdf7e79eee6a"
+          "sha256": "73408cc5d4321cfb20158ff5f928cf2a256f4c715d9f4db9b0d0b7b8673e4f56"
         },
         {
           "source": "vectors/raw-custody-resolution.json",
@@ -121,12 +121,12 @@
         {
           "source": "vectors/raw-custody-resolution-cases.json",
           "path": "spec/external/mtc-document-validation/vectors/raw-custody-resolution-cases.json",
-          "sha256": "888be4a09e9866f079e92ea1963e8b35dc2f174302bec9ca25918830b8f43824"
+          "sha256": "9d81130ad6112afd411a28f9747ad96e46c74190559f1d134bad879d9e22e9ff"
         },
         {
           "source": "reference/raw-mtc-issuance.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-mtc-issuance.mjs",
-          "sha256": "65b4aa2c520713078f1945cff17682a4fb93ea47561021581bb1cf48792add84"
+          "sha256": "18f7a4c1a365aa6d6620e6c4c01d55892a5244d2d41f909f485f708afca23720"
         },
         {
           "source": "vectors/raw-mtc-der.json",
@@ -141,7 +141,7 @@
         {
           "source": "reference/raw-mtc-relative.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-mtc-relative.mjs",
-          "sha256": "3d3c0765dbf00c939e5b6e33b0cf0e5dfb410acbeaea242e1f685a2f42f27d99"
+          "sha256": "175952f6a0b0d2232ee9e51a6f6ddf4b64d279e11b89f9812425e73680a72c78"
         },
         {
           "source": "vectors/raw-mtc-relative.json",
@@ -191,7 +191,7 @@
         {
           "source": "reference/raw-mtc-active-subtrees.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-mtc-active-subtrees.mjs",
-          "sha256": "126e038492135268e8cca945d277e7b7258d05be12a0e75c4c2e29b666d1efb0"
+          "sha256": "07b3d0a2d150214634d6ea2c5d0e16adc47822e35033708eaec14a864666eb74"
         },
         {
           "source": "vectors/raw-mtc-active-subtree-set.json",
@@ -221,17 +221,17 @@
         {
           "source": "vectors/raw-tsa-retirement.json",
           "path": "spec/external/mtc-document-validation/vectors/raw-tsa-retirement.json",
-          "sha256": "8e4ba99bcf201426b70d613598f3c97df398d6cc44128d6ec87120035de312cc"
+          "sha256": "325808b5ba27c87df46a48c2a80eef241989d12782f455ba7f08fd00cd10dcb3"
         },
         {
           "source": "reference/raw-tsa-retirement.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-tsa-retirement.mjs",
-          "sha256": "137c6832b0f54c49fd83daca3104f4b84bf7df5e6691f268d1ab0b9fe9df1688"
+          "sha256": "70ab1c02cf36cb31e964e65d5c4218b913e70b9f699a4b5d6ad0e72d4ed6d072"
         },
         {
           "source": "reference/raw-retirement-closure.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-retirement-closure.mjs",
-          "sha256": "58b0d0a0be4f681fc3443b94d39e41f63a945d74ac259d18c893de3fececabe0"
+          "sha256": "b77040366aed4d9bc18868db21dbaff1458769f17b5313808fd49c17526a1052"
         },
         {
           "source": "vectors/raw-retirement-closure.json",
@@ -256,7 +256,7 @@
         {
           "source": "reference/raw-transfer-claims.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-transfer-claims.mjs",
-          "sha256": "2621bd89be40b9ca21fe61ad75419763ba0af670fc755db27df6fdd4ad4a3a53"
+          "sha256": "03bf35b246c09f796af55f3908515306ccd12234104bdee64f084f0f1864628b"
         },
         {
           "source": "vectors/raw-transfer-claims.json",
@@ -272,6 +272,1091 @@
           "source": "reference/raw-transfer-set-evolution.test.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-transfer-set-evolution.test.mjs",
           "sha256": "f1f00998c00a52a6cd26e1a05b601c20c28101642aa2beacb4430444c0658fd1"
+        },
+        {
+          "source": "reference/cades-mtc.mjs",
+          "path": "spec/external/mtc-document-validation/reference/cades-mtc.mjs",
+          "sha256": "b12de92483bae4f1656a837bb82897a19ff0bcca8dbc83e70d810e7f048d8fc7"
+        },
+        {
+          "source": "reference/jades-mtc.mjs",
+          "path": "spec/external/mtc-document-validation/reference/jades-mtc.mjs",
+          "sha256": "8a4ef440b17b52e06765aba3c9ffca692b19016b8f79f861098f80f8a94b614e"
+        },
+        {
+          "source": "reference/pades-mtc.mjs",
+          "path": "spec/external/mtc-document-validation/reference/pades-mtc.mjs",
+          "sha256": "1dd835a005e7b63f973caa822df02dd8b800b5ee457f7c61a4aeacce2a0cc497"
+        },
+        {
+          "source": "vectors/raw-cades-ers-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-ers-cases.json",
+          "sha256": "690dda558f10599cd5067c3953921e65fb2c6e933f25d520e736f7d0220b3848"
+        },
+        {
+          "source": "vectors/raw-cades-ers.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-ers.json",
+          "sha256": "f4c73b0fd7afd807875f1465f7f323ecb8ca6bcfe30a473ff8553f72de72ed5b"
+        },
+        {
+          "source": "vectors/raw-cades-lt-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-lt-cases.json",
+          "sha256": "6e58ff6b7c1b9a674eb7915ca55a61b22be34c240f465fef0d6fe046ef3a9c11"
+        },
+        {
+          "source": "vectors/raw-cades-lt.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-lt.json",
+          "sha256": "9d0b4b6076ad11e61642ace5b7f300357d0451c4bdc1acec3acd046f1f5bb2cf"
+        },
+        {
+          "source": "vectors/raw-cades-lta-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-lta-cases.json",
+          "sha256": "bee2a6dfb556b7300012ed6d7d6a53182d0c067fab1d42af2694ef440c8cf866"
+        },
+        {
+          "source": "vectors/raw-cades-lta.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-lta.json",
+          "sha256": "1a08300d0207b34254f5ef0037d11417e5fd4ec06548536fe7a921bd34748d9a"
+        },
+        {
+          "source": "vectors/raw-cades-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-mldsa-cases.json",
+          "sha256": "b38c9f16aa4cefb47b499b36b373ddd49e37cabcba0c0ee1b36540335ce063a7"
+        },
+        {
+          "source": "vectors/raw-cades-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-mldsa.json",
+          "sha256": "aa0e7d66f5e2b8401153552f1850f27d12107bb6aee785db760b7f5e96c3fa5e"
+        },
+        {
+          "source": "vectors/raw-cades-mtc-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-mtc-cases.json",
+          "sha256": "48471c4fc9011ce4d144a322df85f6245d1812ad3701bceb1169ce3b9b496d0a"
+        },
+        {
+          "source": "vectors/raw-cades-mtc.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-mtc.json",
+          "sha256": "b02b92b37cf12c716c5a3bde68fe2a889871ec033cbf57218a7f71b23c5a302e"
+        },
+        {
+          "source": "vectors/raw-custody-successor-later-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-successor-later-cases.json",
+          "sha256": "52ef8427e9d5a91b2f9f013e09183ac44e3328f5196dcbf948ee546e24a7ecbf"
+        },
+        {
+          "source": "vectors/raw-custody-successor-later.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-successor-later.json",
+          "sha256": "751a05b36c66f1282c1adae9396e4e077bdde2c52ebc41fd5052b3651b153c9a"
+        },
+        {
+          "source": "vectors/raw-custody-successor-resolution-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-successor-resolution-cases.json",
+          "sha256": "2d493a0007fda2357ebcdf70b7c398fe7c9650ac505b0da55b39ec69c8e394ed"
+        },
+        {
+          "source": "vectors/raw-custody-successor-resolution.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-successor-resolution.json",
+          "sha256": "18cc9d5d020349edad61e850089ce9ac62d37a44a6af78c62cb18b5a8301139e"
+        },
+        {
+          "source": "vectors/raw-jades-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-jades-cases.json",
+          "sha256": "57f5853f97716af235da465db500ced69e66756c9f8a645dcdfccec23a0bf3c5"
+        },
+        {
+          "source": "vectors/raw-jades.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-jades.json",
+          "sha256": "5e40e3c1bbd44013ab4ddd500d9975ed45c24bd179e31c66b2f907f447fb6f6d"
+        },
+        {
+          "source": "vectors/raw-log-clock.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-log-clock.json",
+          "sha256": "41912d8bf13d26e74fb45217b0cd2ea24f5f433aae289ba5127c34e072df199d"
+        },
+        {
+          "source": "vectors/raw-mtc-later-checkpoint-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-later-checkpoint-mldsa-cases.json",
+          "sha256": "28e4fc29c968762e7663083d6d72397b444fa90001ca0e3d34b67ebae69f1a36"
+        },
+        {
+          "source": "vectors/raw-mtc-later-checkpoint-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-later-checkpoint-mldsa.json",
+          "sha256": "12c97697d338f25d88e207781e8e537b4c1d5af4aa48dc28e8179fd912c650fb"
+        },
+        {
+          "source": "vectors/raw-mtc-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-mldsa-cases.json",
+          "sha256": "d08627912b735ad69ff95361d7e6a44c4a9aae96a4c7f932e2ab25bd86f7e462"
+        },
+        {
+          "source": "vectors/raw-mtc-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-mldsa.json",
+          "sha256": "a723135382934e85abcd3957577098821352477558b70685c353ee380abc86ba"
+        },
+        {
+          "source": "vectors/raw-mtc-mldsa87-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-mldsa87-cases.json",
+          "sha256": "c306438a2dfd5bdd8ef0f2e4c0f05ff413ae19ac63f2f36cc7aedd48928960b7"
+        },
+        {
+          "source": "vectors/raw-mtc-mldsa87.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-mldsa87.json",
+          "sha256": "6b1cce4a36eb033a1dc51e380d0b8cbead92861c59a9957b4275919631175144"
+        },
+        {
+          "source": "vectors/raw-mtc-relative-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-relative-mldsa-cases.json",
+          "sha256": "7693daa4488e959924f1d65de384c9c70b382ad17909922484d066778f570728"
+        },
+        {
+          "source": "vectors/raw-mtc-relative-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-relative-mldsa.json",
+          "sha256": "8ccba0c11f962c3857f47799e365b039f1ef645c795b8ce32f7afb8abf76eada"
+        },
+        {
+          "source": "vectors/raw-mtc-status-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-status-mldsa-cases.json",
+          "sha256": "f40a0215f04044cd8aad298f170729ec155eb3e590efea9501ab3ac2aa55209f"
+        },
+        {
+          "source": "vectors/raw-mtc-status-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-status-mldsa.json",
+          "sha256": "ae9dc36f3851e0c3e12e80a472760945e96fb2bad571d60bf4b5760cfcda94b5"
+        },
+        {
+          "source": "vectors/raw-pades-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-pades-cases.json",
+          "sha256": "3989db71bddfe9c363aba000f52fa24f2a4bc74857b9b2c06e2564773597a086"
+        },
+        {
+          "source": "vectors/raw-pades.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-pades.json",
+          "sha256": "3b075a17db442cbce45f1bceb32710e142852fe728f9148ada3755deddcc3f60"
+        },
+        {
+          "source": "vectors/raw-jades-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-jades-mldsa-cases.json",
+          "sha256": "76cb05dcab58fd2fddeffe7b33aa3aa187928d8ef5fc3b58ba4071f48202774e"
+        },
+        {
+          "source": "vectors/raw-jades-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-jades-mldsa.json",
+          "sha256": "6eeed417c68e8d1bd15c6e03487002f76efe9a5654bb9b85bb93f1aad9af78e2"
+        },
+        {
+          "source": "vectors/raw-unknown-signer-key-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-unknown-signer-key-cases.json",
+          "sha256": "51d0615a26262df359065cf7c215d94f9da5ea53413332edbf46c7935243c938"
+        },
+        {
+          "source": "vectors/raw-unknown-signer-key.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-unknown-signer-key.json",
+          "sha256": "8ba4f2073e3799a1caa42c9fb5cc67a435b3e230ded6335636210371e5df2799"
+        },
+        {
+          "source": "vectors/raw-authority-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-authority-mldsa-cases.json",
+          "sha256": "8e6d9d0b24980e7b8f7daa6a47972f65dad5684e53ce36961e45c210d0c916df"
+        },
+        {
+          "source": "vectors/raw-authority-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-authority-mldsa.json",
+          "sha256": "8f8cece4201d5d6e67556d7385463ced6af08fb35f04c2ea529b07ee33e844d6"
+        },
+        {
+          "source": "vectors/raw-custody-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-mldsa-cases.json",
+          "sha256": "416e6ec1b51fa8f9dcce371a0f361c0f8949631efa29600b23e9ac3255023e0b"
+        },
+        {
+          "source": "vectors/raw-custody-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-mldsa.json",
+          "sha256": "bc4d5cfa7c4bdc2e4d3dc0bd912d744b9da852089ed71c89318fb5684bc92818"
+        },
+        {
+          "source": "vectors/raw-retirement-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-mldsa-cases.json",
+          "sha256": "329adfb489366edce3b9de5e933d3ff6678d6db0a0e5e37a654671c1b1d531b6"
+        },
+        {
+          "source": "vectors/raw-retirement-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-mldsa.json",
+          "sha256": "78bb8f72ce1da7c6578d8acff5430194f29a5bf3619b48fdba4c6101d9fee633"
+        },
+        {
+          "source": "vectors/raw-timestamp-mldsa-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-timestamp-mldsa-cases.json",
+          "sha256": "c8404d607f536c45aca20b9c1e938a9e96e0fa4b297efd6005a53689748cd908"
+        },
+        {
+          "source": "vectors/raw-timestamp-mldsa.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-timestamp-mldsa.json",
+          "sha256": "0428ea0e875c954c2abac530b4c4a5415f340a3ebac2fde7ef5de796b3ccf65f"
+        },
+        {
+          "source": "vectors/raw-archive-sha512-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-sha512-cases.json",
+          "sha256": "cc907ba6026112b198ee59ed7791a7d0e128ada6f71290bd2466f64a04eedf74"
+        },
+        {
+          "source": "vectors/raw-archive-sha512.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-sha512.json",
+          "sha256": "91cf736b370519a48d5df9d415e5eb00f3c8e36766ca522d0296d90bb56114d1"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-rotation-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-rotation-cases.json",
+          "sha256": "460950a3c940fa61b8e9a42b23a61f3781f604b73c68f24a8c1b1c6ed4b684ae"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-rotation.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-rotation.json",
+          "sha256": "c538372ac7a2fcacdd5f3140efe2bbee7f1f3594d506ad023fc99e7758362098"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-status-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-status-cases.json",
+          "sha256": "a85f6f000c3dc54f10c994983356653c0cb9864da05dfa720d295ec58bf30a79"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-status.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-status.json",
+          "sha256": "3cb4f0b25e898e039b9d01412a8d084625ee9e728c716701573a433c0dd7c9e3"
+        },
+        {
+          "source": "vectors/raw-ers-sha512-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ers-sha512-cases.json",
+          "sha256": "d6571e69d895952bf9f7ad0a515e6d71b9ea75404b23f6d33a1b4abb85a803a9"
+        },
+        {
+          "source": "vectors/raw-ers-sha512.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ers-sha512.json",
+          "sha256": "44488f3e9cce7d3c4714e3319f70e275ff710cdcf0b823e622f960f37528e747"
+        },
+        {
+          "source": "vectors/raw-jades-validation-data-growth-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-jades-validation-data-growth-cases.json",
+          "sha256": "91021d6017356998a00987e6fea9145fb883bb101063592a4925334a69b8f99c"
+        },
+        {
+          "source": "vectors/raw-jades-validation-data-growth.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-jades-validation-data-growth.json",
+          "sha256": "25e9aaa71d84c85d51e47336f60f29bafcbc0b4c28cd3eae09637f004f45bbbc"
+        },
+        {
+          "source": "vectors/raw-mldsa-tsa-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mldsa-tsa-crl-cases.json",
+          "sha256": "34cda41c2c2c375357c62191e7023521e3ae2362cc3c460843edfe5114ffa2fd"
+        },
+        {
+          "source": "vectors/raw-mldsa-tsa-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mldsa-tsa-crl.json",
+          "sha256": "c8fc6c95c032e7a2738d881cbe944760f52f4aebb0da757c2d093d1b74c09619"
+        },
+        {
+          "source": "vectors/raw-validation-data-growth-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-validation-data-growth-cases.json",
+          "sha256": "c650220cf63cbf2d97f730a70ad9bbb3962d904c8b75d68de05cc4348270b8e1"
+        },
+        {
+          "source": "vectors/raw-validation-data-growth.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-validation-data-growth.json",
+          "sha256": "8a2c70c346d1e3bf7718cd5881270b087bdf9dddc34352f29e331efa1c5c2f70"
+        },
+        {
+          "source": "vectors/raw-archive-transfer-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-transfer-cases.json",
+          "sha256": "f7b06babf70fc6c99964af507a2117527bb11d12d50d5f9a3ec2c20ff89cf1c7"
+        },
+        {
+          "source": "vectors/raw-archive-transfer.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-transfer.json",
+          "sha256": "e1a7dfbb514750b1862e83a696c74ed227104e9f54c145eecbf9a612e45f3489"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-cdp-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-cdp-cases.json",
+          "sha256": "610dcfe50a348bb4fe2e4bc8de85bfa85ed7765a18f030ec9cd56ec8790d4725"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-cdp.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-cdp.json",
+          "sha256": "eaa24a3977c95559783909c2b1f99c87e3e2881849ed0f93a0aab5b15503108e"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-duplicate-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-duplicate-cases.json",
+          "sha256": "f69fef57b8c143f68687ac80926900bbc672af63a3d27ff9b42d1f6f1ac9fdb2"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-duplicate.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-duplicate.json",
+          "sha256": "101c7e0a4a11b51931c3ff7817a2d9907c976015123799b7376e46724157f79c"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-freshness-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-freshness-cases.json",
+          "sha256": "f7146e4d8cf5e601935e045ca4461c7f6a13e90df21b365a9cc8dcdf1c0c8285"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-freshness.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-freshness.json",
+          "sha256": "54e23cf39c86f2b1cf9a2124180703c9c46fcdaf77868fa260e60309504454f9"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-hold-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-hold-cases.json",
+          "sha256": "9a43a384836d48bf0b8fd15064e1189a05355078551c5b8ebd6e385e67543209"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-hold.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-hold.json",
+          "sha256": "f7e3ffef4d7b758d5f4bca103cbfc796396e309e8e6f05e8d9fc4d30bf34259a"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-idp-delta-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-idp-delta-cases.json",
+          "sha256": "1a0f8609ccf796a8f93efdd09af2be6bba0ac0ebb7966d240602715fccd4d068"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-idp-delta.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-idp-delta.json",
+          "sha256": "e462629be7b0bf1ecfa3277cb653e541c8f3dc47a4822de488daf4cb44f760b6"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-ocsp-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-ocsp-cases.json",
+          "sha256": "19dca31b502ebd6668703a754e09c528f4b6de1326caa87493e5a11ec4f24d91"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-ocsp-time-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-ocsp-time-cases.json",
+          "sha256": "d7dcd07a6d13270041787eb1e6ed1ee93d6d1151807c9b5776013381f91e2d5d"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-ocsp-time.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-ocsp-time.json",
+          "sha256": "1ee61e1b5642d7b01e40c26280ca6d61169d5607b7599df2e4008edc88de40fc"
+        },
+        {
+          "source": "vectors/raw-archive-tsa-ocsp.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-tsa-ocsp.json",
+          "sha256": "4053ba48e0f7f53297a1f0f47dbfb43a4dfb436bea1aa3ab15d793bf7f99a502"
+        },
+        {
+          "source": "vectors/raw-authority-rotation-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-authority-rotation-cases.json",
+          "sha256": "9b7a1f8ffa27f6a165df161e0621218ba0d73f022c8637f429ccd91963a3ba71"
+        },
+        {
+          "source": "vectors/raw-authority-rotation.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-authority-rotation.json",
+          "sha256": "4582cb13252052b0808a4a16cbe7cfcf8fe1dd3d7f5eb9730ee3db2cfb58d3f7"
+        },
+        {
+          "source": "vectors/raw-cades-delta-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-delta-crl-cases.json",
+          "sha256": "d4ece0e1bf7d5d89f56206fa903ccbb050814d1ff4b9b589a4e82bc860af3091"
+        },
+        {
+          "source": "vectors/raw-cades-delta-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-delta-crl.json",
+          "sha256": "1d195ba75b6883470109960c1e95232c209d2d744e200c92c62aa2d9efdf0b09"
+        },
+        {
+          "source": "vectors/raw-cades-hold.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cades-hold.json",
+          "sha256": "56962f980c3209502f39531652b8053300728f23991a9607122dd92498197027"
+        },
+        {
+          "source": "vectors/raw-cdp-mirrors-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cdp-mirrors-cases.json",
+          "sha256": "4980da33255154d0eeb9520c76e556ad613f232789056e1d4e62b4c38f2c3235"
+        },
+        {
+          "source": "vectors/raw-cdp-mirrors.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-cdp-mirrors.json",
+          "sha256": "5002173ed95e66c7817d47db6952caf691bbbe29719edd3fdb47544ee462d810"
+        },
+        {
+          "source": "vectors/raw-custody-chained-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-chained-cases.json",
+          "sha256": "eef3910535c8bd14d2a32bea3a46c07ff5788fe6b889c434d1d645717abf1d9b"
+        },
+        {
+          "source": "vectors/raw-custody-chained.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-chained.json",
+          "sha256": "b973ebfaea5b9e92453e69c9cced9a7683e840f8641b0bfe8e7353af19ca3f68"
+        },
+        {
+          "source": "vectors/raw-custody-log-keys-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-log-keys-cases.json",
+          "sha256": "123300c239da7011c716a444c257859ecb8c30f277625d0045eba2a0dfc8b3dc"
+        },
+        {
+          "source": "vectors/raw-custody-log-keys.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-log-keys.json",
+          "sha256": "8d0a603ec99685589fdcf8265aa2287c90bff3a1530b8e3dcf2a2be8450af6a0"
+        },
+        {
+          "source": "vectors/raw-custody-mldsa65-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-mldsa65-cases.json",
+          "sha256": "24308fb88592c232372303d64e8290c2fb2e1e75eaca77458f9c629b3e7fdc5f"
+        },
+        {
+          "source": "vectors/raw-custody-mldsa65.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-mldsa65.json",
+          "sha256": "85c7d231d9a0e5b5b916e9187ffa9ab8c6252d342d7ae6e51bc9e3a1dae18a31"
+        },
+        {
+          "source": "vectors/raw-custody-monitors-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-monitors-cases.json",
+          "sha256": "f81365144c7ceb3f2421e56cb0bdc813b44a5e1a69263aeaa6e45f75b3992f07"
+        },
+        {
+          "source": "vectors/raw-custody-monitors.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-custody-monitors.json",
+          "sha256": "f7ca9ce9f6e93cd690ce4f926e8f674e6c5732802228f25f10a5e58170a4c8e7"
+        },
+        {
+          "source": "vectors/raw-deadline-window-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-deadline-window-cases.json",
+          "sha256": "3b164c34d6e1533887fa02fc9cc825a7a3077e1ea0f47a340343f1080f88c62b"
+        },
+        {
+          "source": "vectors/raw-deadline-window.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-deadline-window.json",
+          "sha256": "c10f30c35692d295377dad9413d5dfa8bcf643111e453edd478fdac8a7b3d191"
+        },
+        {
+          "source": "vectors/raw-declared-accuracy-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-declared-accuracy-cases.json",
+          "sha256": "f556b9a408ec10d064c54c8a443082236b33b1eab012a5566efe071fb733d7b2"
+        },
+        {
+          "source": "vectors/raw-declared-accuracy.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-declared-accuracy.json",
+          "sha256": "0530d20925b2373362d40d08acfc1131e0d8fcdce2f27d571d863f17e883197e"
+        },
+        {
+          "source": "vectors/raw-delta-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-delta-crl-cases.json",
+          "sha256": "1784d9e4f5fa148302f3283b8845fd5adfef00ded2ad38b56317daaf08b74aca"
+        },
+        {
+          "source": "vectors/raw-delta-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-delta-crl.json",
+          "sha256": "0dae64652ac7d5217f57e73af4a7f5a323eb79c21e26103c2081dc93cd50ad38"
+        },
+        {
+          "source": "vectors/raw-ers-tsa-status-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ers-tsa-status-cases.json",
+          "sha256": "ecfa95b056840f0a978dbb88f7c86ea2f7fc9411a42c983d2e0f9dc64ccde03f"
+        },
+        {
+          "source": "vectors/raw-ers-tsa-status.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ers-tsa-status.json",
+          "sha256": "85c3252fc3b7fdf030a8f7a6d8e12da7e56dc3d73a8e63c182eef53ed0011598"
+        },
+        {
+          "source": "vectors/raw-ess-issuer-serial-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ess-issuer-serial-cases.json",
+          "sha256": "f71d42b48f1407c5f6a253db56648823c83f14ec8d6e06a972c769b41b57ff1c"
+        },
+        {
+          "source": "vectors/raw-ess-issuer-serial.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ess-issuer-serial.json",
+          "sha256": "cb2a453f4c560b2ac041945049de18f914d44a696efc1b234d63a28127253fdb"
+        },
+        {
+          "source": "vectors/raw-flags-only-idp-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-flags-only-idp-cases.json",
+          "sha256": "f7714cbdfc867bb971b5a5421c8127cdca96f31f4c541002d12485add00227ed"
+        },
+        {
+          "source": "vectors/raw-flags-only-idp.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-flags-only-idp.json",
+          "sha256": "2d93e6447bc783527b4caff65d69a21329e7cac947d4cf719586bf906877c3be"
+        },
+        {
+          "source": "vectors/raw-history-relative-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-history-relative-cases.json",
+          "sha256": "b1708daf3d9e80ce88d64be41143742518b67fa721a132140b6343b762bdd363"
+        },
+        {
+          "source": "vectors/raw-history-relative.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-history-relative.json",
+          "sha256": "5a2abdb6723e6d7748f6ed3b7ab5047d7b89b2822a4183ddb983ee112fbd2d4a"
+        },
+        {
+          "source": "vectors/raw-history-rotation-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-history-rotation-cases.json",
+          "sha256": "c00cfd99eb6b2b878876a44429b3291d3849b9e904e80054b4cef24d502904f7"
+        },
+        {
+          "source": "vectors/raw-history-rotation.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-history-rotation.json",
+          "sha256": "5529b8d26ae6dc3b5eef2eabfdf93c73ae3fec110a0385ee892d55316032a688"
+        },
+        {
+          "source": "vectors/raw-hold-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-hold-crl-cases.json",
+          "sha256": "8aa86b38a39df0dd73256590abd5a25e89b787eb4d057e179ae88183ed5d759b"
+        },
+        {
+          "source": "vectors/raw-hold-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-hold-crl.json",
+          "sha256": "f67e1658e8ddb2bc0af11a62af8aa3de2320403a9f3277373d4fe8aacf791d1e"
+        },
+        {
+          "source": "vectors/raw-inventory-rotation-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-inventory-rotation-cases.json",
+          "sha256": "a657ef82ca8501c908b1619b77bc87fcf182be6f972e184c259466b9f6d2b472"
+        },
+        {
+          "source": "vectors/raw-inventory-rotation.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-inventory-rotation.json",
+          "sha256": "8db207267e332fdd4058c4fedf64ed8b266426c8c987a3542c527845deddbda9"
+        },
+        {
+          "source": "vectors/raw-later-head-chain-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-later-head-chain-cases.json",
+          "sha256": "6263e069f6692333d076d3c61f4f1b1a38ede3f589e40a1540fd068b75f1b4f2"
+        },
+        {
+          "source": "vectors/raw-later-head-chain.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-later-head-chain.json",
+          "sha256": "c502adc9bdd8dfe569e1542c312095a59710679262b48641c2fbd5cd3f13cf18"
+        },
+        {
+          "source": "vectors/raw-later-hold.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-later-hold.json",
+          "sha256": "d942203576f90c47d93a6444f7dbcb5c5ed969d58eae9b83aefe64fa3aff2da5"
+        },
+        {
+          "source": "vectors/raw-later-records-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-later-records-cases.json",
+          "sha256": "37f96beebcb96310026ec3939651d1ea4fce919229190e2ec8f5feac44514151"
+        },
+        {
+          "source": "vectors/raw-later-records.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-later-records.json",
+          "sha256": "3718917c3e8dcd1636d82c9a1b0e8539909959b6d6ab97cbbd24426b8f8df074"
+        },
+        {
+          "source": "vectors/raw-later-rotation-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-later-rotation-cases.json",
+          "sha256": "92bab64aa695898bc568390b8a56132a2e11eeb5a0c7eda4ba9bada0e45206f1"
+        },
+        {
+          "source": "vectors/raw-later-rotation.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-later-rotation.json",
+          "sha256": "8a527056ecb5fc962e936381b89ab63786bda77963350417549ebd64ace41c32"
+        },
+        {
+          "source": "vectors/raw-legacy-ess-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-legacy-ess-cases.json",
+          "sha256": "8d80a27fe7eeb82eb851a7889b06a6d510a9fb42d7cfce92a6e39aecb6e14249"
+        },
+        {
+          "source": "vectors/raw-legacy-ess.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-legacy-ess.json",
+          "sha256": "b5d8e6d4bab4d2d5ae2ca74b0663dc8d38da1adfdef20becc3964cc05ef049d9"
+        },
+        {
+          "source": "vectors/raw-log-key-succession-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-log-key-succession-cases.json",
+          "sha256": "22b43705889fd25a00783dcd061e5fdf67a73d53886ffb88996da1ccfa9fc50e"
+        },
+        {
+          "source": "vectors/raw-log-key-succession.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-log-key-succession.json",
+          "sha256": "d5fe46865a32ed83816958a1509f6df00190577d5bc6405b60548c9e11bfd8d7"
+        },
+        {
+          "source": "vectors/raw-mldsa65-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mldsa65-cases.json",
+          "sha256": "4a9e57d711c64db12091ff9835f1872027ecf92e8b5a6f68a589163052269ad5"
+        },
+        {
+          "source": "vectors/raw-mldsa65.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mldsa65.json",
+          "sha256": "b81566eadb2044196e5cd9f74b306b0d039bad1f88d818dc2eb2a5e48f6a5357"
+        },
+        {
+          "source": "vectors/raw-monitor-succession-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-monitor-succession-cases.json",
+          "sha256": "d421acee6fc54c3eb6e04d79bbf12ee809738820df0646bc912e1c97ba792fec"
+        },
+        {
+          "source": "vectors/raw-monitor-succession.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-monitor-succession.json",
+          "sha256": "acb2193967f9ea4a22d78c7657d87c5cd7745b132b5107a747fcda2a15973d93"
+        },
+        {
+          "source": "vectors/raw-mtc-link-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-link-cases.json",
+          "sha256": "84513c2ab3b5ae8c6e63d5ccdda199a62af46065456fceb859a854eca201615a"
+        },
+        {
+          "source": "vectors/raw-mtc-link.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-link.json",
+          "sha256": "638064ad942a657a4977ebc2ab7941ef606e8103fed423d159d8750c64a2d7d9"
+        },
+        {
+          "source": "vectors/raw-mtc-mldsa65-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-mldsa65-cases.json",
+          "sha256": "3353333dc5c54afe39a204780937a70e3b0df47e8e70f0c0b3f0e64e23c0f620"
+        },
+        {
+          "source": "vectors/raw-mtc-mldsa65.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-mldsa65.json",
+          "sha256": "35c0d5e6ee1c19dba476e1e29a6e278612af1ed9ef5326e814c8382e1f94b3ce"
+        },
+        {
+          "source": "vectors/raw-partitioned-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-partitioned-crl-cases.json",
+          "sha256": "da859b34be57c119a8ff37be2325d399614e0812e2f512026089d07582a062dc"
+        },
+        {
+          "source": "vectors/raw-partitioned-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-partitioned-crl.json",
+          "sha256": "1e70a4f1da6a14d3fac385ff911d71db836de43f0393f5c50cd8dd8baca61b6d"
+        },
+        {
+          "source": "vectors/raw-pinned-links-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-pinned-links-cases.json",
+          "sha256": "d0facb95eae0a418036e815cbae538d27d80986975e95c403f9defeef7a88f32"
+        },
+        {
+          "source": "vectors/raw-pinned-links.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-pinned-links.json",
+          "sha256": "462e2cb1a8eee4a7c18a64c7e9215654151ea399cc4cd7b725cdeb2a8e76b1b7"
+        },
+        {
+          "source": "vectors/raw-policy-mappings-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-policy-mappings-cases.json",
+          "sha256": "22337441598cf56bdd32cf40fb49579a1b0376c36491407bec2370b3ab4d92ee"
+        },
+        {
+          "source": "vectors/raw-policy-mappings.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-policy-mappings.json",
+          "sha256": "1cdab2838a60d8c8be2d1ea6f9387835ea8aabe89cc302be4fa06d8b032e6a37"
+        },
+        {
+          "source": "vectors/raw-preservation-continuity-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-preservation-continuity-cases.json",
+          "sha256": "1a3711f11ce939fb829711772835c3bc62beddb11a5fa3dab9bf0677c8592463"
+        },
+        {
+          "source": "vectors/raw-preservation-continuity.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-preservation-continuity.json",
+          "sha256": "1210ffeb6c25140bcdea03a119d8fda0df73373d13a30ba8dd9b5365113ef93a"
+        },
+        {
+          "source": "vectors/raw-preservation-ers-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-preservation-ers-cases.json",
+          "sha256": "9348ed8062223b3ae852ddbb3d0d8cfd3009ffb9512ed94ad40fce11cd81e054"
+        },
+        {
+          "source": "vectors/raw-preservation-ers.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-preservation-ers.json",
+          "sha256": "193d707dd0012584a805eb78b480546c972e99520d08074e86432ac0a1e53f6c"
+        },
+        {
+          "source": "vectors/raw-relative-signer-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-relative-signer-cases.json",
+          "sha256": "fa672d27a9edc0269a1972001483d2ce66681be7612854ba6bbfd3a48f379835"
+        },
+        {
+          "source": "vectors/raw-relative-signer.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-relative-signer.json",
+          "sha256": "6cbf59454f9d6745475459ffe8a18114a1dea5fdf6638f3d1bbf2b509bf5586f"
+        },
+        {
+          "source": "vectors/raw-relative-status-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-relative-status-cases.json",
+          "sha256": "5eada662ce657ccb9980ed1f36edf68132c0ab38be09f3b025bc35eeb5f55eaf"
+        },
+        {
+          "source": "vectors/raw-relative-status.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-relative-status.json",
+          "sha256": "a3884712f8e0b3b50a201f5290946d6eccd0694889e4f1f8f72892867ac2aceb"
+        },
+        {
+          "source": "vectors/raw-retirement-chain-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-chain-cases.json",
+          "sha256": "c4b55ee832a81e14df3b3ce77be8ddd154ebd765ffcc9666d9fddaca15e5cbe3"
+        },
+        {
+          "source": "vectors/raw-retirement-chain.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-chain.json",
+          "sha256": "93c822ab2534a96dc87fdfb17e326dfe6d7d0855a39a04dcea7f10deda7d7f7c"
+        },
+        {
+          "source": "vectors/raw-retirement-monitors-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-monitors-cases.json",
+          "sha256": "781ac20f48467f1419675d633982c152b5be30a871402050b3a4e06f8ca1d89f"
+        },
+        {
+          "source": "vectors/raw-retirement-monitors.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-monitors.json",
+          "sha256": "839a652e8c008d92ca0423f743c015f94b7f433e52bca64aea1cb6db0b85c0d3"
+        },
+        {
+          "source": "vectors/raw-retirement-ocsp-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-ocsp-cases.json",
+          "sha256": "b76e816f9499d4923032f0c6cdaf9bd820664f3d1c352d9cb41020fa705d372a"
+        },
+        {
+          "source": "vectors/raw-retirement-ocsp.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-ocsp.json",
+          "sha256": "0d14c815567e584ddd53a6d123aa3b89e830d7510981675fd62474e531a9df40"
+        },
+        {
+          "source": "vectors/raw-retirement-relative-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-relative-cases.json",
+          "sha256": "521575f41865cad91e62e77c58ecc46585b0fe33f113b638787d0e82d8df1466"
+        },
+        {
+          "source": "vectors/raw-retirement-relative.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-relative.json",
+          "sha256": "115496fcb8bcf9bb61ff9ab1804d5a02d70e6bfbb1521b9ce6c8ef86fd9d28fa"
+        },
+        {
+          "source": "vectors/raw-retirement-successors-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-successors-cases.json",
+          "sha256": "3113ae8bf70633fddb64eefdd05822f864a625a9b71626f766b6ff9c5a0d1d52"
+        },
+        {
+          "source": "vectors/raw-retirement-successors.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-retirement-successors.json",
+          "sha256": "1a12a28dc9a78259da2012c73cd0cd076f3cc6066fa6b7d95463119df2c2187d"
+        },
+        {
+          "source": "vectors/raw-signature-tsa-status-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-signature-tsa-status-cases.json",
+          "sha256": "331aa2e6604eac11bc6e0d102325fa519b5426e51ed923236db3cd015974dcde"
+        },
+        {
+          "source": "vectors/raw-signature-tsa-status.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-signature-tsa-status.json",
+          "sha256": "49717123cc340b853abf4d4aa0c0a1da636e8ccf4a6ac94d0bf09bdc86cd73ab"
+        },
+        {
+          "source": "vectors/raw-signer-extensions-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-signer-extensions-cases.json",
+          "sha256": "0e234264b1fd010639d33e3f3162fc065871b4086c5802042dd2f072fa910dd5"
+        },
+        {
+          "source": "vectors/raw-signer-extensions.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-signer-extensions.json",
+          "sha256": "f6f6a8ba6ffe861d8c67855bd22f38f0b83654ac330c36a62a6d0a14fbcc8741"
+        },
+        {
+          "source": "vectors/raw-timestamp-mldsa65-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-timestamp-mldsa65-cases.json",
+          "sha256": "48d04ec8da19a44fe504b6117bd2c86820d6d09ce2166878eb0f6163777efd7c"
+        },
+        {
+          "source": "vectors/raw-timestamp-mldsa65.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-timestamp-mldsa65.json",
+          "sha256": "e4139ac6636d2d0610dd7ba99e5cc76e2766bcc6c252d0d1d20445101bc69f84"
+        },
+        {
+          "source": "vectors/raw-transfer-observer-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-transfer-observer-cases.json",
+          "sha256": "a24974b5edd740920849bb2832dadbb54768d7d4e98800c411e76c405bd683f8"
+        },
+        {
+          "source": "vectors/raw-transfer-observer.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-transfer-observer.json",
+          "sha256": "1925605738f1b87d7592ce534f96a38e1e21d804a1a602c44b283461b619306c"
+        },
+        {
+          "source": "vectors/raw-tsa-algorithms-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-algorithms-cases.json",
+          "sha256": "a7bfa63290c464497368dd0d725196d2e52a6186649119bccbf6523d278056cc"
+        },
+        {
+          "source": "vectors/raw-tsa-algorithms.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-algorithms.json",
+          "sha256": "b8401b70160dc193103833dd83965670a47aca55b2052ab72eca76027d4aa797"
+        },
+        {
+          "source": "vectors/raw-tsa-cdp-mirrors-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-cdp-mirrors-cases.json",
+          "sha256": "1ba3a6ce9dbaee2da3947b6895e140c2fb1ffb51ac2cd259607c21e0aca59838"
+        },
+        {
+          "source": "vectors/raw-tsa-cdp-mirrors.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-cdp-mirrors.json",
+          "sha256": "228bea8d8ae88cb271622965d95754d50b2a166b013670eb4cc8132233814e42"
+        },
+        {
+          "source": "vectors/raw-tsa-cdp-retirement-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-cdp-retirement-cases.json",
+          "sha256": "293b87e2362a9c506910ec3d5a96aca16b240770ae59288e020c214e16f61a8d"
+        },
+        {
+          "source": "vectors/raw-tsa-cdp-retirement.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-cdp-retirement.json",
+          "sha256": "dbbc50fd14235b6e31e171df110e329ac06eff07b9b4578149b90e1f5c2c4ee8"
+        },
+        {
+          "source": "vectors/raw-tsa-critical-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-critical-cases.json",
+          "sha256": "b5d6899079cf5966dcbf504c8eb35b12c65ad04cbea25d8362db8a7a616038dd"
+        },
+        {
+          "source": "vectors/raw-tsa-critical.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-critical.json",
+          "sha256": "1b0c7e3387f440115e96d1f47e66e877f49a70b37f18b41ccf4acc5fc6a5ef62"
+        },
+        {
+          "source": "vectors/raw-tsa-ocsp-delegated-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-ocsp-delegated-cases.json",
+          "sha256": "5367cf5153bf96127ace9e8ffa8a078285d65aa257af0ac14ca96b20e05c964d"
+        },
+        {
+          "source": "vectors/raw-tsa-ocsp-delegated.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-ocsp-delegated.json",
+          "sha256": "61ff0e56ac2665412c3e054b6ea98ae95d845d9183024edf3af58b310038ad4c"
+        },
+        {
+          "source": "vectors/raw-history-indirect-rollover.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-history-indirect-rollover.json",
+          "sha256": "f97fffb90ed655cbfc39610f5564c218da4a27dda67d7d392dfd2629d97727d3"
+        },
+        {
+          "source": "vectors/raw-indirect-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-indirect-crl-cases.json",
+          "sha256": "f506467ab6dc770947dc15cbab066bda267b492c723cda5f7df92664ce54322f"
+        },
+        {
+          "source": "vectors/raw-indirect-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-indirect-crl.json",
+          "sha256": "f3b20116903a4b917e5a608d9d07d198edaba261b4b9851dcfdb8e5eb94daf2b"
+        },
+        {
+          "source": "vectors/raw-indirect-delta-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-indirect-delta-cases.json",
+          "sha256": "c068bd299fe268e776ad4db362cf87b5820200b6190bc33b6a15924a00ba2bd8"
+        },
+        {
+          "source": "vectors/raw-indirect-delta.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-indirect-delta.json",
+          "sha256": "e92f565bd315b6187ff99d0d5be345e662ea052e30ecf22b0364388858157311"
+        },
+        {
+          "source": "vectors/raw-indirect-rollover-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-indirect-rollover-cases.json",
+          "sha256": "50fa20b51799c16f0517c340d5b8ca4b4356ef6f612f2819328ebc9ad7bca26e"
+        },
+        {
+          "source": "vectors/raw-indirect-rollover.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-indirect-rollover.json",
+          "sha256": "1e59e485ae76f138c56d5ecff00f38a60eaab016c29a30232f716c90dc051f10"
+        },
+        {
+          "source": "vectors/raw-mtc-delegated-responder-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-delegated-responder-cases.json",
+          "sha256": "14c96212b618feff68ee094fd0dbabcbaf4ad5a848fa357bd46fd06d75804c9e"
+        },
+        {
+          "source": "vectors/raw-mtc-delegated-responder.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-delegated-responder.json",
+          "sha256": "44c35c6e7312cb43be4512cb1713d057aebabf11027e0ac15e600c396f1eba42"
+        },
+        {
+          "source": "vectors/raw-mtc-indirect-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-indirect-crl-cases.json",
+          "sha256": "36893c03b4aaeed3b48ae14918c1d7e0549caba40543b107fd8f5f8f6b8d2a9c"
+        },
+        {
+          "source": "vectors/raw-mtc-indirect-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-indirect-crl.json",
+          "sha256": "1c4e46fa7438deac7668e5aff03e091aa3171fd1a3675282085af27753223b77"
+        },
+        {
+          "source": "vectors/raw-mtc-indirect-delta-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-indirect-delta-cases.json",
+          "sha256": "5532539f260de0351cd122da0d8566eefb8ff5c93338af601ab9e15ed431dd4d"
+        },
+        {
+          "source": "vectors/raw-mtc-indirect-delta.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-indirect-delta.json",
+          "sha256": "8e1e523f2f66104bf79e4e4e6077a971d586fcd9aceb92a622496bdab49a3854"
+        },
+        {
+          "source": "vectors/raw-mtc-indirect-rollover-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-indirect-rollover-cases.json",
+          "sha256": "7396ed5bc37423945579ffc2e25c1671f92a926e2f6a6f95e2dc030c5e001fce"
+        },
+        {
+          "source": "vectors/raw-mtc-indirect-rollover.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-indirect-rollover.json",
+          "sha256": "8d108933474bb8bcf6255a5be4067b3125c2dde60145d80b1edbcaa4ddb398c7"
+        },
+        {
+          "source": "vectors/raw-ordinary-history-delegate-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ordinary-history-delegate-cases.json",
+          "sha256": "ce36caa978990d8352bf214c2dc40bf1c45816b792b902f6ddafeeedba6b0b65"
+        },
+        {
+          "source": "vectors/raw-ordinary-history-delegate.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ordinary-history-delegate.json",
+          "sha256": "a3fa7f19f9d6db7ac2ef4a80a399c92affa5c1e1d9c9823d893f3f87170b7b4f"
+        },
+        {
+          "source": "vectors/raw-reason-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-reason-crl-cases.json",
+          "sha256": "54e92fb6211092040a79c56c2b5615e8189c6586342c6e4a135b494f5ab784fb"
+        },
+        {
+          "source": "vectors/raw-reason-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-reason-crl.json",
+          "sha256": "4656be6e93f672fc6552792b9d50796a9829a818cdf7a1ca5102d715b3d3a170"
+        },
+        {
+          "source": "vectors/raw-relative-responder-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-relative-responder-cases.json",
+          "sha256": "0aa17c1224f4857f8f2ff607954540d075ce8e7c5c6dfc37a4f31743fb2c9e3d"
+        },
+        {
+          "source": "vectors/raw-relative-responder.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-relative-responder.json",
+          "sha256": "f1eb0be8eebf104940d9addc0ede593c48eb1c854e8bdfa31f00df343bac8172"
+        },
+        {
+          "source": "vectors/raw-responder-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-responder-crl-cases.json",
+          "sha256": "51cb755e63b76f5e3b552f6ad0c44c1e12294755e7a5ef8e2190de10ff682ad0"
+        },
+        {
+          "source": "vectors/raw-responder-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-responder-crl.json",
+          "sha256": "ed18b32ecf9c21f34aba2575ef337b2d1b523e86a7dbf2f7557c74ac37cc0ba8"
+        },
+        {
+          "source": "vectors/raw-rollover-crl-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-crl-cases.json",
+          "sha256": "969d8c187ad990ab44225f7e719d71e15de27189e6c8b805607fe2b426fae86e"
+        },
+        {
+          "source": "vectors/raw-rollover-crl.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-crl.json",
+          "sha256": "f2d323398904cbdc806d1462771a908e3e12720e9f5e2cba8f3102b856ba0b76"
+        },
+        {
+          "source": "vectors/raw-rollover-delegate-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-delegate-cases.json",
+          "sha256": "aabd81e3ccf2b3c2a72d0067dfcef9a1812efa21f6cb373bbd9edb1854cece31"
+        },
+        {
+          "source": "vectors/raw-rollover-delegate.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-delegate.json",
+          "sha256": "199f7418cff309e6c71be586a17f0ea2b4b5987feba95a321d2fb26eaee4d3dc"
+        },
+        {
+          "source": "vectors/raw-rollover-delta-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-delta-cases.json",
+          "sha256": "998de329339d908dafaa92b25300a0069dd84012b5cfbed8a3b97a56d29be000"
+        },
+        {
+          "source": "vectors/raw-rollover-delta.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-delta.json",
+          "sha256": "fbbd0c59dd17bdce775bf81905bcc62c36cbb1806c00a745df1acb18ace00012"
+        },
+        {
+          "source": "vectors/raw-rollover-ocsp-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-ocsp-cases.json",
+          "sha256": "98e3ca1f8a7d77cc05b2325545f2cea986a7c959ec0e88a06e29824a6df693df"
+        },
+        {
+          "source": "vectors/raw-rollover-ocsp.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-ocsp.json",
+          "sha256": "a1a1d9f6bd9871c05fc8077eeb4c4b843d695abf62a9af67c7dff6a0d97cc24b"
+        },
+        {
+          "source": "vectors/raw-rollover-partition-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-partition-cases.json",
+          "sha256": "8cfd4161d683f36238ce395b3d9feb7bbc7e5139b1b6ccd48e668634a48c8e9c"
+        },
+        {
+          "source": "vectors/raw-rollover-partition.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-rollover-partition.json",
+          "sha256": "2171bae5488de396da29a143f273d973c25bdf08658e35f67dcd3dce651a3527"
+        },
+        {
+          "source": "vectors/raw-tsa-rollover-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-rollover-cases.json",
+          "sha256": "623fba24664a8f10fc2d582837651bfc53f07588874e3fe084d68f9dac690fff"
+        },
+        {
+          "source": "vectors/raw-tsa-rollover.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-tsa-rollover.json",
+          "sha256": "dc844f14e72cafd75ebd577a8e1d4d95c41b240d690da5234c562bb074344ab7"
+        },
+        {
+          "source": "vectors/raw-ca-partition-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ca-partition-cases.json",
+          "sha256": "127da9b88ac38be993e9ae94274ae6128b042ed9adfe154ce750e7585f898b0c"
+        },
+        {
+          "source": "vectors/raw-ca-partition.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-ca-partition.json",
+          "sha256": "e086120174e7aaedd0ecc6aed608b73f1e7306cad30c8c79136dd93d12732b87"
+        },
+        {
+          "source": "vectors/raw-expired-certs-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-expired-certs-cases.json",
+          "sha256": "85de3715d0c73a1478939f777fda5d4eaf0e7ab8862607dc59b653bfff8dc1e7"
+        },
+        {
+          "source": "vectors/raw-expired-certs.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-expired-certs.json",
+          "sha256": "ccadbd7c1e74db75700380571ff615c64dae1139d778787942cd961bd14a3c6a"
+        },
+        {
+          "source": "vectors/raw-archive-cutoff-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-cutoff-cases.json",
+          "sha256": "0b72fea6ff57447ae89e4cd4b9e77e7ddaa167db1b2a09f598411dabcb206266"
+        },
+        {
+          "source": "vectors/raw-archive-cutoff.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-archive-cutoff.json",
+          "sha256": "3332872749bc6e9d2bc0803b5c03ed271900f251b56e12c57f8cc7ac8791f000"
+        },
+        {
+          "source": "vectors/raw-mtc-expiry-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-expiry-cases.json",
+          "sha256": "13a6cc8b0b83238af186cc1ba3e1733cfd3b829da2b236dc4ba3e86639cc0619"
+        },
+        {
+          "source": "vectors/raw-mtc-expiry.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-mtc-expiry.json",
+          "sha256": "e9ee213627efaa7ff17453834fd19c71ba02f11763c1167ba58cc6d0ab4efcbf"
+        },
+        {
+          "source": "vectors/raw-to-be-revoked-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-to-be-revoked-cases.json",
+          "sha256": "f7d762dcff1826f34beb714d49dfa141834aaf652cd4e7e55c5302b788d8e54e"
+        },
+        {
+          "source": "vectors/raw-to-be-revoked.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-to-be-revoked.json",
+          "sha256": "5e10c9d85ca8faf6bb886774920597606022f008df9524762af1de39ca9ef793"
+        },
+        {
+          "source": "vectors/raw-revoked-groups-cases.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-revoked-groups-cases.json",
+          "sha256": "43f4b3e3c4dfeb06f678eb0a5a4ce11a09ffa8d3c98adb75cab27cf810f47d29"
+        },
+        {
+          "source": "vectors/raw-revoked-groups.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-revoked-groups.json",
+          "sha256": "e7db606c65ee4e0ec2268175904b149a98093e38dbeb94f207ef868c136fdb85"
         }
       ]
     },
@@ -442,14 +1527,14 @@
     {
       "name": "tlog-cosignature-ml-dsa",
       "repository": "https://github.com/CertConcord/tlog-cosignature-ml-dsa",
-      "commit": "f7f81592e51fc3f300539d4adc6f22b2f45d2ac2",
-      "edition": "draft-05",
+      "commit": "1a5f24c59a6ba8b2d48766a39d2341c26e7beace",
+      "edition": "draft-09",
       "role": "selected-draft",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/tlog-cosignature-ml-dsa/draft.md",
-          "sha256": "32d86560f2a2dfb1789c6831981d121ffe9de750fdd69fa7d480b3abed095113"
+          "sha256": "aa036e256bbafa2003c42447063c9e523bcd45089f13c15c5dcd2b96218c618b"
         },
         {
           "source": "sources.json",
@@ -459,7 +1544,7 @@
         {
           "source": "cases.json",
           "path": "spec/external/tlog-cosignature-ml-dsa/cases.json",
-          "sha256": "5d5ff2e85b6df5844ad8d71a23c8979f6b68721961fac6c02d04c51fccef1d98"
+          "sha256": "195a1bb8560e4607f1e2dc1bbc2d16cddadd9dc667cdbaddf85e29a11a732690"
         },
         {
           "source": "NOTICE",
@@ -469,7 +1554,7 @@
         {
           "source": "reference/extension.mjs",
           "path": "reference/vendor/tlog-cosignature-ml-dsa/extension.mjs",
-          "sha256": "482809dfc9b4db0a05ce2bb56ffa194d8e04c9e541456ea9a6d1f1b7e9019a07"
+          "sha256": "d89fa0425671a018bd8a1b0f8924cd608ae498f12386af54b1dff4d660e68e8c"
         },
         {
           "source": "vectors/prefix.json",
@@ -479,7 +1564,7 @@
         {
           "source": "reference/transport.mjs",
           "path": "reference/vendor/tlog-cosignature-ml-dsa/transport.mjs",
-          "sha256": "9c7cab5c9b9be08d9d7874f15cbcb1ad1f90c6b74828ed746fd028ee92fbc8d7"
+          "sha256": "6cc7056c9b8d7d3a558788919ab15e753a72bfc9ba3a62b4589ccffdd61651a5"
         },
         {
           "source": "reference/name.mjs",
@@ -494,7 +1579,7 @@
         {
           "source": "vectors/manifest.json",
           "path": "spec/external/tlog-cosignature-ml-dsa/vectors/manifest.json",
-          "sha256": "d0917c36aa5d84cd54f767e4b80799594a5d6cc14407e1cb4dbc044edfae9015"
+          "sha256": "9efe93da3cd918d013baf9322558b6caab74e725c912217b68c963ba1a1e27f0"
         },
         {
           "source": "vectors/key-discovery.json",
@@ -505,6 +1590,11 @@
           "source": "vectors/checkpoint-signature-count.json",
           "path": "spec/external/tlog-cosignature-ml-dsa/vectors/checkpoint-signature-count.json",
           "sha256": "6d3962fe96b44769b5906577949988894420785d125eb6d45618b1ef7ae61015"
+        },
+        {
+          "source": "vectors/checkpoint-timestamp-zero.json",
+          "path": "spec/external/tlog-cosignature-ml-dsa/vectors/checkpoint-timestamp-zero.json",
+          "sha256": "03e354e9a665eda1a2796ddb30007db99646ba6c5b2e3f9d5b8d9f45793911d8"
         }
       ]
     },

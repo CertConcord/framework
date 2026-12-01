@@ -1,0 +1,46 @@
+{
+  "format": "original-archive-tsa-freshness-cases-v1",
+  "cases": [
+    {
+      "id": "archive-tsa-freshness-ocsp-with-nonce",
+      "item": "lta-ocsp-with-nonce",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-freshness-ocsp-delegated-with-nonce",
+      "item": "lta-ocsp-delegated-with-nonce",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-freshness-mldsa-ocsp-with-nonce",
+      "item": "lta-mldsa-ocsp-with-nonce",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-freshness-crl-without-next-update",
+      "item": "lta-crl-without-next-update",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-freshness-crl-next-update-before-this-update",
+      "item": "lta-crl-next-update-before-this-update",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "retirement-freshness-crl-without-next-update",
+      "format": "retirement",
+      "item": "crl",
+      "expected": "CRL_TIME_UNSUPPORTED"
+    },
+    {
+      "id": "retirement-freshness-ocsp-nonce-without-request",
+      "format": "retirement",
+      "item": "ocsp",
+      "expected": "OCSP_NONCE_REQUEST_MISSING"
+    }
+  ]
+}

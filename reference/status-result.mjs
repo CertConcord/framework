@@ -1,8 +1,20 @@
-import { requireThat } from './core.mjs';
+import { requireThat, parseDER, oidText } from './core.mjs';
 import { VerificationError } from './verification-result.mjs';
 import { isPromise, isProxy } from 'node:util/types';
 
-/** Admit a synchronous, explicit decision from an external status evaluator. */
+// RFC 9608 noRevAvail (2.5.29.56) in a certificate's extensions.
+function carriesNoRevocationAvailable(certificate) {
+  const tbs = parseDER(certificate).children?.[0];
+  const extensions = tbs?.children?.find((field) => field.tag === 0xa3)?.children?.[0];
+  return (extensions?.children ?? []).some((entry) => oidText(entry.children[0]) === '2.5.29.56');
+}
+
+/**
+ * Admit a synchronous, explicit decision from an external status evaluator. The callers
+ * evaluate a TSA certificate. When `query.certificate` carries noRevAvail, its issuer provides
+ * no revocation information, so a VALID decision is not admitted; a non-VALID one keeps its
+ * outcome.
+ */
 export function requireStatusDecision(evaluate, query, code, dimension = 'time') {
   let decision;
   try {
@@ -11,8 +23,16 @@ export function requireStatusDecision(evaluate, query, code, dimension = 'time')
     // Exceptions describe an unavailable evaluator, not an authenticated verdict.
     throw new VerificationError(code + '_UNAVAILABLE', 'INDETERMINATE', dimension);
   }
+  // Every current caller evaluates a TSA certificate, so the code carries the TSA role. A
+  // caller for another role must pass its own role prefix instead.
+  const requireRevocationAvailable = () => {
+    const certificate = query?.certificate;
+    if (certificate instanceof Uint8Array &&
+        carriesNoRevocationAvailable(Buffer.from(certificate)))
+      throw new VerificationError('TSA_NO_REVOCATION_AVAILABLE', 'INDETERMINATE', dimension);
+  };
   // Legacy booleans cannot distinguish missing information from a rejection.
-  if (decision === true) return;
+  if (decision === true) return requireRevocationAvailable();
   if (decision === false) throw new VerificationError(code, 'INVALID', dimension);
   if (isProxy(decision))
     throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
@@ -47,6 +67,7 @@ export function requireStatusDecision(evaluate, query, code, dimension = 'time')
     throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
   }
   if (overall !== 'VALID') throw new VerificationError(reason, overall, dimension);
+  requireRevocationAvailable();
 }
 
 /** Shared decision boundary for authenticated status evidence. */
@@ -79,6 +100,7 @@ export function evaluateStatusEvidence(verify, prefix) {
     return statusResult(
       [
         'STATUS_CRITICAL_EXTENSION',
+        'STATUS_CRL_EXTENSION_UNSUPPORTED',
         'DELTA_CRL_UNSUPPORTED',
         'SCOPED_CRL_UNSUPPORTED',
       ].includes(reason)

@@ -1,0 +1,95 @@
+{
+  "format": "original-retirement-relative-cases-v1",
+  "cases": [
+    {
+      "id": "retirement-relative-proof-items-retrieved",
+      "policy": "relative",
+      "bundle": "relative",
+      "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+    },
+    {
+      "id": "retirement-relative-with-reference-checkpoint",
+      "policy": "relativeReference",
+      "bundle": "relativeReference",
+      "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+    },
+    {
+      "id": "retirement-relative-policy-without-landmark-publication",
+      "policy": "relativeWithoutLandmark",
+      "bundle": "relative",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-relative-policy-without-subtree-proof",
+      "policy": "relativeWithoutProof",
+      "bundle": "relative",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-relative-policy-missing-listed-signer",
+      "policy": "relativeMissingSigner",
+      "bundle": "relative",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-relative-policy-unlisted-signer-item",
+      "policy": "relativeUnlistedSigner",
+      "bundle": "relative",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-relative-policy-duplicate-signer-id",
+      "policy": "relativeDuplicateSigner",
+      "bundle": "relative",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-relative-reference-checkpoint-not-required",
+      "policy": "relativeReferenceMissing",
+      "bundle": "relative",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-relative-reference-checkpoint-unrequired",
+      "policy": "relativeReferenceUnrequired",
+      "bundle": "relativeReference",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-relative-inventory-without-proof-items",
+      "policy": "relative",
+      "bundle": "standaloneFive",
+      "expected": "RETIREMENT_MANIFEST_SCOPE"
+    },
+    {
+      "id": "retirement-relative-inventory-without-reference-checkpoint",
+      "policy": "relativeReference",
+      "bundle": "relative",
+      "expected": "RETIREMENT_MANIFEST_SCOPE"
+    },
+    {
+      "id": "retirement-relative-unknown-certificate-form",
+      "policy": "unknownForm",
+      "bundle": "standaloneFive",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-relative-null-certificate-form",
+      "policy": "nullForm",
+      "bundle": "standaloneFive",
+      "expected": "RETIREMENT_INPUT"
+    },
+    {
+      "id": "retirement-standalone-explicit-form",
+      "policy": "standaloneExplicit",
+      "bundle": "standaloneFive",
+      "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+    },
+    {
+      "id": "retirement-standalone-inventory-with-extra-proof-items",
+      "policy": "standaloneExplicit",
+      "bundle": "relative",
+      "expected": "RETIREMENT_MANIFEST_SCOPE"
+    }
+  ]
+}

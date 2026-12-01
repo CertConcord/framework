@@ -1,0 +1,34 @@
+{
+ "format": "original-retirement-monitors-cases-v1",
+ "cases": [
+  {
+   "id": "retirement-monitors-listed-succession",
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-monitors-first-monitor-one-second-before-until",
+   "until": 212,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-monitors-first-monitor-at-until",
+   "until": 211,
+   "expected": "PUBLICATION_MONITOR_RETIRED"
+  },
+  {
+   "id": "retirement-monitors-second-monitor-is-inventory-key",
+   "secondKey": "inventory",
+   "expected": "RETIREMENT_KEY"
+  },
+  {
+   "id": "retirement-monitors-second-monitor-is-archive-key",
+   "secondKey": "archive",
+   "expected": "RETIREMENT_KEY"
+  },
+  {
+   "id": "retirement-monitors-second-monitor-is-log-key",
+   "secondKey": "log",
+   "expected": "RETIREMENT_KEY"
+  }
+ ]
+}

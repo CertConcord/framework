@@ -207,10 +207,6 @@ import { registerHooks, syncBuiltinESMExports } from 'node:module';
 import { basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const deny = () => { throw Error('OFFLINE_REPLAY_FORBIDDEN'); };
-// The selected ML-DSA cosignature module generates one throwaway Ed25519 key while it loads,
-// to identify native KeyObject prototypes; only that call, only during the runner import.
-const nativeGenerateKeyPairSync = crypto.generateKeyPairSync;
-let loading = false;
 globalThis.fetch = deny;
 net.Socket.prototype.connect = deny;
 for (const [module, names] of [
@@ -219,8 +215,7 @@ for (const [module, names] of [
   [crypto, ['generateKey', 'generateKeySync', 'generateKeyPair', 'sign']],
   [childProcess, ['exec', 'execSync', 'execFile', 'execFileSync', 'fork', 'spawn', 'spawnSync']],
 ]) for (const name of names) module[name] = deny;
-crypto.generateKeyPairSync = (...args) =>
-  loading && args.length === 1 && args[0] === 'ed25519' ? nativeGenerateKeyPairSync(...args) : deny();
+crypto.generateKeyPairSync = deny;
 crypto.Sign.prototype.sign = deny;
 crypto.webcrypto.subtle.sign = deny;
 crypto.webcrypto.subtle.generateKey = deny;
@@ -231,8 +226,7 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   return value;
 } });
 Date.now = process.argv[4] === 'forbidden' ? deny : () => Number(process.argv[4]);
-loading = true;
-const { runOrganizationHistoryVectors } = await import(pathToFileURL(process.argv[2])).finally(() => (loading = false));
+const { runOrganizationHistoryVectors } = await import(pathToFileURL(process.argv[2]));
 const actual = runOrganizationHistoryVectors({ directory: process.argv[3] });
 assert.equal(actual.length, 3);
 console.log(JSON.stringify(actual));

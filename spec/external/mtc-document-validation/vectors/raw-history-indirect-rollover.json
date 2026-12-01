@@ -1,0 +1,89 @@
+{
+  "format": "original-history-indirect-rollover-v1",
+  "description": "Monitored publication heads over indirect CRLs of raw-indirect-rollover.json: an old-key CRL followed by a new-key CRL, both revoking the target, and a new-key CRL alone. Log and monitor keys were generated here and their private parts discarded.",
+  "corpus": "raw-indirect-rollover.json",
+  "history": {
+    "publicationPolicy": {
+      "logId": "indirect-rollover-log",
+      "monitorId": "indirect-rollover-monitor",
+      "logPublicKeySpkiBase64": "MCowBQYDK2VwAyEAFScMsB9zn5urKl70BTZewYTDqLB4sXGp9aks/r71YcI=",
+      "monitorPublicKeySpkiBase64": "MCowBQYDK2VwAyEAp6LFxb/kvdb1qq3PnMKVdySBdLblyCSEhYSDoAR0TdY="
+    },
+    "heads": {
+      "two-keys": {
+        "entryIds": [
+          "crl-old-key-revoked",
+          "crl-new-key-revoked"
+        ],
+        "head": {
+          "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6ImluZGlyZWN0LXJvbGxvdmVyLWxvZyIsInRyZWVTaXplIjoyLCJyb290U2hhMjU2IjoiNzQ5YmFjOTUwMGRkYmQ4NTVkYzdkZDYxZTJhZDc4MDM2MjQwNzMyZmFhNmU0ZGYyNzY3NjBlOTVkODZiNjU4NSIsImlzc3VlZEF0IjoxNzk2ODY4MDAwfQ==",
+          "signatureBase64": "5Xi6smtYRCcbOPs9Uz376b0dvgC24X5MAKjpaDxcFdq1okS5c/oRg2ATv8u8SMdPF99nPchBt1VX+iUfftxNDA=="
+        },
+        "monitor": {
+          "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRpcmVjdC1yb2xsb3Zlci1tb25pdG9yIiwibG9nSWQiOiJpbmRpcmVjdC1yb2xsb3Zlci1sb2ciLCJoZWFkU2hhMjU2IjoiZTk5NjgwMTFmYzAyMTU3YTg2MmMwYzVmYjIzNzA1NzAyYTk2ZWRlMmVlMTI0OWQ4ZTJmNDk3ZTMxNTVmYWFkNyIsIm9ic2VydmVkQXQiOjE3OTY4NjgwMDF9",
+          "signatureBase64": "Zi2XAGpu3fncV320ojzVEKifbrlFA+wcoIt8QepTaBTZbSRoHQFrloTk47btyD1yqcxyt99U67TJf/P0Tay9CA=="
+        },
+        "anchor": {
+          "treeSize": 0,
+          "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "proofHex": ""
+      },
+      "new-key": {
+        "entryIds": [
+          "crl-new-key-good"
+        ],
+        "head": {
+          "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6ImluZGlyZWN0LXJvbGxvdmVyLWxvZyIsInRyZWVTaXplIjoxLCJyb290U2hhMjU2IjoiZTFiOGNhODViNGVlNjEyMTI1NjdhZjNmNDAyMjM5NzVkOGIyMjM5OTllMDE0YmMyMGU3NWZmNGU3YzJhZGU5MiIsImlzc3VlZEF0IjoxNzk2ODY4MDAwfQ==",
+          "signatureBase64": "nZ+pVN7IAfLOWFsfguH0Mq8v2gS7rZQeXdSF83z6aSqdt08+EambyKa0AObuOYfmot/KXvJv7X8YUOVxbGfKDw=="
+        },
+        "monitor": {
+          "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRpcmVjdC1yb2xsb3Zlci1tb25pdG9yIiwibG9nSWQiOiJpbmRpcmVjdC1yb2xsb3Zlci1sb2ciLCJoZWFkU2hhMjU2IjoiMDk2YmU0YjA3YjgzOWU1NzFhNTJiNjg1ZDVjOTdhNTY0YWUzZDI3MDg5YTcwNDVlOWNhNzI1ZGNiMTQwNWRiOCIsIm9ic2VydmVkQXQiOjE3OTY4NjgwMDF9",
+          "signatureBase64": "IjgHzmf2nWuoDAwFirkV9lyfQ7V6MPLc3qyiRtNht1w2hqa0TnyNUvHXCZAxFmjgqWbi9Jq3V5il/Y8hs1GyCA=="
+        },
+        "anchor": {
+          "treeSize": 0,
+          "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "proofHex": ""
+      }
+    },
+    "headObservedAt": 1796868060,
+    "evaluatedAt": 1796947200
+  },
+  "cases": [
+    {
+      "id": "history-indirect-rollover-two-keys",
+      "head": "two-keys",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "history-indirect-rollover-new-key",
+      "head": "new-key",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW"
+    },
+    {
+      "id": "history-indirect-rollover-without-signer",
+      "head": "new-key",
+      "expected": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "history-indirect-rollover-signer-not-admitted",
+      "head": "new-key",
+      "signer": "signer-new-key",
+      "admitted": "signer-name-variant",
+      "expected": "CRL_SIGNER_NOT_ADMITTED"
+    },
+    {
+      "id": "history-indirect-rollover-signer-without-crl-issuer",
+      "head": "new-key",
+      "signer": "signer-new-key",
+      "noCrlIssuer": true,
+      "expected": "HISTORY_INPUT"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "format": "original-mldsa-tsa-crl-cases-v1",
+  "cases": [
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-compromise-covered-by-rsa","format":"cades","item":"lta-mldsa-compromise-covered-by-rsa","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>1","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-timestamp-after-revocation","format":"cades","item":"lta-mldsa-timestamp-after-revocation","expected":"ARCHIVE_TSA_REVOKED"},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crls-disagree-uncovered","format":"cades","item":"lta-mldsa-crls-disagree-uncovered","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-algorithm-parameters","format":"cades","item":"lta-mldsa-crl-algorithm-parameters","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-rsa-algorithm","format":"cades","item":"lta-mldsa-crl-rsa-algorithm","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-algorithm-mismatch","format":"cades","item":"lta-mldsa-crl-algorithm-mismatch","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-inner-parameters","format":"cades","item":"lta-mldsa-crl-inner-parameters","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-mldsa44-identifier","format":"cades","item":"lta-mldsa-crl-mldsa44-identifier","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-other-key","format":"cades","item":"lta-mldsa-crl-other-key","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-signature-broken","format":"cades","item":"lta-mldsa-crl-signature-broken","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-retirement-cessation","format":"retirement","item":"cessation","expected":"BOUNDED_PRE_REVOCATION_CLAIM"},
+    {"id":"mldsa-tsa-crl-retirement-key-compromise","format":"retirement","item":"key-compromise","expected":"TSA_KEY_COMPROMISE"},
+    {"id":"mldsa-tsa-crl-retirement-algorithm-parameters","format":"retirement","item":"algorithm-parameters","expected":"CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+    {"id":"mldsa-tsa-crl-retirement-rsa-algorithm","format":"retirement","item":"rsa-algorithm","expected":"CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+    {"id":"mldsa-tsa-crl-retirement-algorithm-mismatch","format":"retirement","item":"algorithm-mismatch","expected":"CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+    {"id":"mldsa-tsa-crl-retirement-inner-parameters","format":"retirement","item":"inner-parameters","expected":"CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+    {"id":"mldsa-tsa-crl-retirement-mldsa44-identifier","format":"retirement","item":"mldsa44-identifier","expected":"CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+    {"id":"mldsa-tsa-crl-retirement-other-key","format":"retirement","item":"other-key","expected":"CRL_SIGNATURE_INVALID"},
+    {"id":"mldsa-tsa-crl-retirement-signature-broken","format":"retirement","item":"signature-broken","expected":"CRL_SIGNATURE_INVALID"}
+  ]
+}

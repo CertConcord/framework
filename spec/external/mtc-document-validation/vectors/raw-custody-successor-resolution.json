@@ -1,0 +1,111 @@
+{
+  "format": "original-custody-successor-resolution-corpus-v1",
+  "description": "The frozen section 5.4 handoff and observation records of raw-transfer-set-evolution.json, with their original signatures, as entries of signed application-log heads with monitor records. Log and monitor test keys were generated for this corpus and their private parts discarded.",
+  "publicationPolicy": {
+    "logId": "custody-log-D",
+    "monitorId": "independent-monitor-D",
+    "logPublicKeySpkiBase64": "MCowBQYDK2VwAyEAT7dKAE6rTJkr5f7CPDmG9my7hnIM/bYsIEl8fzLfGaE=",
+    "monitorPublicKeySpkiBase64": "MCowBQYDK2VwAyEAek0mup2zjLIxR3aU7dNDWiFPkOKXEV02Nmemfoj1Nhg="
+  },
+  "records": {
+    "first": {
+      "origin": "raw-transfer-set-evolution.json",
+      "bytes": 843,
+      "sha256": "5319623414ab8a4e5df9e8ffaa4be8cff32a6c9e5a89807929c396dda27501ba"
+    },
+    "firstObserved": {
+      "origin": "raw-transfer-set-evolution.json",
+      "bytes": 2622,
+      "sha256": "81c6654bdbfe2657b8d99a291c27643216ef3e6d9dc12a4a647c568b9df30edc"
+    },
+    "second": {
+      "origin": "raw-transfer-set-evolution.json",
+      "bytes": 926,
+      "sha256": "b497c75cb512a3ac987ac2187e47cb53cfab9f451eed4caa571517760b9c03eb"
+    },
+    "secondObserved": {
+      "origin": "raw-transfer-set-evolution.json",
+      "bytes": 2727,
+      "sha256": "fe200b31bf039fc69f63c628df88673287d7c09d6221be3f7fafd87675638a32"
+    },
+    "secondOldSet": {
+      "origin": "raw-transfer-set-evolution.json",
+      "bytes": 912,
+      "sha256": "0c2685e61ebd08e641fc1e5d3914d69214dd14f1b01544c09fc7a35a880395ae"
+    },
+    "oldSetObserved": {
+      "origin": "raw-transfer-set-evolution.json",
+      "bytes": 2630,
+      "sha256": "ed7390cfe17f3e127fefa280da8797c61e1a5ceccb094e7fa65c7e7cb149e18c"
+    }
+  },
+  "heads": {
+    "base": {
+      "entryIds": [
+        "first",
+        "firstObserved"
+      ],
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6ImN1c3RvZHktbG9nLUQiLCJ0cmVlU2l6ZSI6Miwicm9vdFNoYTI1NiI6ImE3ZGU0Yjk5ZmIzZjZmYTQwZTBkYjJlM2EzNDRhZjE3OGVlN2ExMjgwYjdlZGVhMTRlOTVjYzQxNTY5Y2YxMmQiLCJpc3N1ZWRBdCI6MTc5NTkxMDQxMn0=",
+        "rawSha256": "84b350e4e9701405f8fd2f29568f134f1037d59540896e67e461c5c3f103a997",
+        "signatureBase64": "yfBaMi7fA6LTAaeB5twvVkVMbGVj85/s4XmoggVwgfFQvIlERuSinqEoYYEAZ1xY1YoUq+Lze26Op9HfpgqVBg=="
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRlcGVuZGVudC1tb25pdG9yLUQiLCJsb2dJZCI6ImN1c3RvZHktbG9nLUQiLCJoZWFkU2hhMjU2IjoiODRiMzUwZTRlOTcwMTQwNWY4ZmQyZjI5NTY4ZjEzNGYxMDM3ZDU5NTQwODk2ZTY3ZTQ2MWM1YzNmMTAzYTk5NyIsIm9ic2VydmVkQXQiOjE3OTU5MTA0MTN9",
+        "rawSha256": "6c1b9202e7c19eb4badb00a19e43de752f4e3b93048bd92bee915040d58867c0",
+        "signatureBase64": "k5YtAE73DXR9iXK0g1YbZOiIfYmlFEZZWhXs6Kt1HkcTJuWsupqRa3SIbunsNoPrn/ShK9P4JPx0LjnT8CDjDA=="
+      },
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "proofHex": ""
+    },
+    "full": {
+      "entryIds": [
+        "first",
+        "firstObserved",
+        "second",
+        "secondObserved"
+      ],
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6ImN1c3RvZHktbG9nLUQiLCJ0cmVlU2l6ZSI6NCwicm9vdFNoYTI1NiI6ImE4Yjk3ZWFlOThmN2QyNGIwYWFmMmE1NmJmMTdkNGU2ZGEwNjFiODUyYzNhNGE3OWFhODMyMzY0MmI2NTA4MTQiLCJpc3N1ZWRBdCI6MTc5NTkxMDQ3Mn0=",
+        "rawSha256": "5893e949b2134aba1c288a72fb5aebab96ae7c91e8aa83e05bdbc9637531cfa8",
+        "signatureBase64": "BXUvehdUKE9ZDmN7Ez+0xg/eGLJ1n4JdpKvAeKlEczE0wknij7VqSm0kNgcFR4eKBE0lj7iTK0gACWt2XlC3CQ=="
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRlcGVuZGVudC1tb25pdG9yLUQiLCJsb2dJZCI6ImN1c3RvZHktbG9nLUQiLCJoZWFkU2hhMjU2IjoiNTg5M2U5NDliMjEzNGFiYTFjMjg4YTcyZmI1YWViYWI5NmFlN2M5MWU4YWE4M2UwNWJkYmM5NjM3NTMxY2ZhOCIsIm9ic2VydmVkQXQiOjE3OTU5MTA0NzN9",
+        "rawSha256": "5a8020505876c7a62ee902f792e542d6c060f5bf7a6e6e7e7367cb273606fd33",
+        "signatureBase64": "ieduG0HPxGb6iV0sbRF1KuMKdYAwuNWkR9k5dIzUqZlFDMEYiPw/qAi3qDIUVE0Bx1QDrlsgOmL0TbSmFPNOCQ=="
+      },
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "proofHex": ""
+    },
+    "old-set-after-selection": {
+      "entryIds": [
+        "first",
+        "firstObserved",
+        "secondOldSet",
+        "oldSetObserved"
+      ],
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6ImN1c3RvZHktbG9nLUQiLCJ0cmVlU2l6ZSI6NCwicm9vdFNoYTI1NiI6ImJhZmI3Y2JmMjczZDI4MDZhNWE3YTQ0NDczYzk0NzFkMjNjMjAwZjNlYTEwZWZmMDIyNWFmMTI4MGJjNDViNzQiLCJpc3N1ZWRBdCI6MTc5NTkxMDQ3Mn0=",
+        "rawSha256": "ee9080e362930fea19c622fc8223f48946a6995f3eb03cd2b6945b022a3474c2",
+        "signatureBase64": "PDSd8zCLCuG/GPD3VFZLrjEDlMziEbu3V9zLpAuxyqyhmkxMCLyLWTHH7ncpP3cGyJNSSQI8IrxjhgFFX90NAQ=="
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRlcGVuZGVudC1tb25pdG9yLUQiLCJsb2dJZCI6ImN1c3RvZHktbG9nLUQiLCJoZWFkU2hhMjU2IjoiZWU5MDgwZTM2MjkzMGZlYTE5YzYyMmZjODIyM2Y0ODk0NmE2OTk1ZjNlYjAzY2QyYjY5NDViMDIyYTM0NzRjMiIsIm9ic2VydmVkQXQiOjE3OTU5MTA0NzN9",
+        "rawSha256": "29f17c863f89ec7ea8aeadd979ca2a926647c0a884455a6ce31cb1cb86f50c42",
+        "signatureBase64": "nya6Brye1+7oiOO/eTjN81jI504yjRcDO1aRnnEryiTA8FIzMHV6nc/bMvM17Nxr2DjSCqTbwqS1pjAHglzACw=="
+      },
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "proofHex": ""
+    }
+  }
+}

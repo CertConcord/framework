@@ -1,0 +1,220 @@
+{
+  "format": "original-ers-tsa-status-cases-v1",
+  "cases": [
+    {
+      "id": "ers-rsa-compromise-covered-within-chain",
+      "record": "ers-rsa-compromise-covered-within-chain",
+      "expected": "BOUND_CLAIMS",
+      "tsaStatus": [
+        "COMPROMISED_COVERED>1",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ],
+      "tsas": [
+        [
+          "rsa",
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-rsa-compromise-cover-from-same-tsa",
+      "record": "ers-rsa-compromise-cover-from-same-tsa",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_KEY_COMPROMISE",
+      "tsas": [
+        [
+          "rsa",
+          "rsa"
+        ]
+      ]
+    },
+    {
+      "id": "ers-crypto-infos-two-revocation-values",
+      "record": "ers-crypto-infos-two-revocation-values",
+      "expected": "REJECTED",
+      "reason": "ERS_CRYPTO_INFOS_DUPLICATE",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-crypto-infos-crl-twice",
+      "record": "ers-crypto-infos-crl-twice",
+      "expected": "REJECTED",
+      "reason": "ERS_CRYPTO_INFOS_DUPLICATE",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-archive-timestamp-attributes",
+      "record": "ers-archive-timestamp-attributes",
+      "expected": "UNSUPPORTED",
+      "reason": "ERS_ATTRIBUTES_UNSUPPORTED",
+      "tsas": [
+        [
+          "rsa"
+        ]
+      ]
+    },
+    {
+      "id": "ers-crypto-infos-certificate-of-unadmitted-tsa",
+      "record": "ers-crypto-infos-certificate-of-unadmitted-tsa",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_SIGNER_MISMATCH",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "rsa"
+        ]
+      ]
+    },
+    {
+      "id": "ers-rsa-compromise-covered-by-renewal",
+      "record": "ers-rsa-compromise-covered-by-renewal",
+      "expected": "BOUND_CLAIMS",
+      "tsaStatus": [
+        "COMPROMISED_COVERED>1",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ],
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-rsa-compromise-before-renewal",
+      "record": "ers-rsa-compromise-before-renewal",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_KEY_COMPROMISE",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-mldsa-renewal-after-revocation",
+      "record": "ers-mldsa-renewal-after-revocation",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_REVOKED",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-mldsa-last-chain-compromised",
+      "record": "ers-mldsa-last-chain-compromised",
+      "expected": "INDETERMINATE",
+      "reason": "ARCHIVE_TSA_COMPROMISED",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "COMPROMISED"
+      ],
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-crypto-infos-crl-not-verifying",
+      "record": "ers-crypto-infos-crl-not-verifying",
+      "expected": "BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ],
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-crypto-infos-certificates",
+      "record": "ers-crypto-infos-certificates",
+      "expected": "BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ],
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-crypto-infos-ocsp-values",
+      "record": "ers-crypto-infos-ocsp-values",
+      "expected": "BOUND_CLAIMS",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ],
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "ers-crypto-infos-other-attribute",
+      "record": "ers-crypto-infos-other-attribute",
+      "expected": "UNSUPPORTED",
+      "reason": "ERS_CRYPTO_INFOS_UNSUPPORTED",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-cades-timestamp-after-tsa-revocation-in-cms-crls",
+      "format": "cades",
+      "item": "ers-timestamp-after-tsa-revocation-in-cms-crls",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_REVOKED"
+    }
+  ]
+}

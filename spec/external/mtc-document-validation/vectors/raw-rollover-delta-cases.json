@@ -1,0 +1,131 @@
+{
+  "format": "original-rollover-delta-cases-v1",
+  "cases": [
+    {
+      "id": "rollover-delta-old-base-new-delta",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delta-old-base-new-delta-revoked",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "rollover-delta-new-base-new-delta",
+      "signer": "signer-new-key",
+      "record": "base-new-key",
+      "delta": "delta-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delta-new-base-revoked-new-delta",
+      "signer": "signer-new-key",
+      "record": "base-new-key-revoked",
+      "delta": "delta-new-key",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "rollover-delta-old-base-old-delta-with-signer",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-old-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delta-old-base-new-delta-aki-new",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key-aki-new",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delta-old-base-new-delta-name-case",
+      "signer": "signer-name-variant",
+      "record": "base-old-key",
+      "delta": "delta-new-key-name-variant",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delta-old-base-new-delta-name-spacing",
+      "signer": "signer-name-spacing",
+      "record": "base-old-key",
+      "delta": "delta-new-key-name-spacing",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delta-old-base-aki-new-new-delta",
+      "signer": "signer-new-key",
+      "record": "base-old-key-aki-new",
+      "delta": "delta-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delta-new-base-old-delta",
+      "signer": "signer-new-key",
+      "record": "base-new-key",
+      "delta": "delta-old-key",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNER_UNSUPPORTED"
+    },
+    {
+      "id": "rollover-delta-new-delta-without-signer",
+      "signer": null,
+      "record": "base-old-key",
+      "delta": "delta-new-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "rollover-delta-new-delta-aki-old",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key-aki-old",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_AKI"
+    },
+    {
+      "id": "rollover-delta-new-delta-other-name",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key-other-name",
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_MISMATCH"
+    },
+    {
+      "id": "rollover-delta-delta-other-key",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-other-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "rollover-delta-new-delta-without-crl-sign",
+      "signer": "signer-without-crl-sign",
+      "record": "base-old-key",
+      "delta": "delta-new-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "rollover-delta-new-delta-same-number",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key-same-number",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "rollover-delta-new-delta-partition",
+      "signer": "signer-new-key",
+      "record": "base-old-key-partition",
+      "delta": "delta-new-key-partition",
+      "expected": "GOOD"
+    }
+  ]
+}

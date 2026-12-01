@@ -1,0 +1,79 @@
+{
+  "format": "original-archive-tsa-duplicate-cases-v1",
+  "cases": [
+    {
+      "id": "archive-tsa-duplicate-crl-superseded-and-compromise",
+      "item": "lta-crl-superseded-and-compromise",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-duplicate-crl-later-entry-first",
+      "item": "lta-crl-later-entry-first",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-duplicate-crl-entry-reason-unsupported",
+      "item": "lta-crl-entry-reason-unsupported",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-duplicate-ocsp-good-then-revoked",
+      "item": "lta-ocsp-good-then-revoked",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-duplicate-ocsp-two-good",
+      "item": "lta-ocsp-two-good",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-duplicate-ocsp-revocation-after-own-this-update",
+      "item": "lta-ocsp-revocation-after-own-this-update",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-duplicate-crl-later-entry-compromise-covered",
+      "item": "lta-crl-later-entry-compromise-covered",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "COMPROMISED_COVERED>1",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-duplicate-crl-later-entry-compromise-uncovered",
+      "item": "lta-crl-later-entry-compromise-uncovered",
+      "expected": "ARCHIVE_TSA_KEY_COMPROMISE"
+    },
+    {
+      "id": "archive-tsa-duplicate-ocsp-delegated-good-then-revoked",
+      "item": "lta-ocsp-delegated-good-then-revoked",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-duplicate-signature-tsa-crl-duplicate",
+      "item": "lta-signature-tsa-crl-duplicate",
+      "expected": "SIGNATURE_TSA_REVOKED"
+    },
+    {
+      "id": "retirement-duplicate-crl-entries",
+      "format": "retirement",
+      "item": "crl",
+      "expected": "CRL_DUPLICATE_TARGET"
+    },
+    {
+      "id": "retirement-duplicate-ocsp-responses",
+      "format": "retirement",
+      "item": "ocsp",
+      "expected": "TSA_OCSP_DUPLICATE_TARGET"
+    }
+  ]
+}

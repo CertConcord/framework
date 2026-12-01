@@ -84,12 +84,14 @@ test('a landmark distribution stays acceptable after its earliest active landmar
   }
 });
 
-test('the publisher ends the signed window at the earliest active landmark expiry', async () => {
+test('the publisher ends the signed window after the earliest active landmark expiry', async () => {
   const { T, statement, accept } = await landmarkWindow();
   assert.equal(statement.issuedAt, T);
-  assert.equal(statement.expiresAt, T + 10);
+  // Labs LW1: landmark 1 is active through T + 10, so the half-open window ends at T + 11.
+  assert.equal(statement.expiresAt, T + 11);
   assert.deepEqual(accept(T + 9, 'HISTORICAL'), ['0-1', '1-2']);
-  assert.equal(accept(T + 10, 'HISTORICAL'), 'LANDMARK_POLICY');
+  assert.deepEqual(accept(T + 10, 'HISTORICAL'), ['0-1', '1-2']);
+  assert.equal(accept(T + 11, 'HISTORICAL'), 'LANDMARK_POLICY');
 });
 
 test('landmark publication emits num_active + 1 lines, including none active', async () => {

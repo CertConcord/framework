@@ -902,6 +902,14 @@ function parseCRL(raw, issuer) {
       !value.critical || ['2.5.29.20', '2.5.29.35'].includes(id),
       'CADES_CRL_EXTENSION_UNSUPPORTED',
     );
+    // X.509 toBeRevoked (2.5.29.58) and revokedGroups (2.5.29.59) can revoke certificates that
+    // are not listed as entries; statusReferrals (2.5.29.45), crlScope (2.5.29.44) and
+    // aAissuingDistributionPoint (2.5.29.63) change what the CRL covers. None is read, so a CRL
+    // carrying any of them, critical or not, cannot show a certificate good.
+    requireThat(
+      !['2.5.29.58', '2.5.29.59', '2.5.29.45', '2.5.29.44', '2.5.29.63'].includes(id),
+      'CADES_CRL_EXTENSION_UNSUPPORTED',
+    );
     crlExtensionProfile(id, value.value);
   }
   authorityKeyBinding(ext.get('2.5.29.35'), issuer);
@@ -1348,6 +1356,11 @@ function validateMaterial(
     }
   }
   if (revoked) checks.push(outcome('INVALID', 'CADES_CERTIFICATE_REVOKED'));
+  // RFC 9608 noRevAvail (2.5.29.56): the issuer provides no revocation information for this
+  // certificate, so a CRL that omits it cannot show it unrevoked. A shown revocation decides.
+  else if (leaf.extensions.has('2.5.29.56'))
+    checks.push(outcome('INDETERMINATE',
+      purpose === 'TSA' ? 'TSA_NO_REVOCATION_AVAILABLE' : 'TARGET_NO_REVOCATION_AVAILABLE'));
   if (conflicts.size) checks.push(outcome('INDETERMINATE', 'CADES_CRL_CONFLICT'));
   if (!eligible.length)
     checks.push(outcome('INDETERMINATE', records.length ? 'CADES_CRL_STALE' : 'CADES_CRL_MISSING'));

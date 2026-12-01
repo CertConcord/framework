@@ -1,0 +1,169 @@
+{
+ "format": "original-relative-status-cases-v1",
+ "cases": [
+  {
+   "id": "relative-status-ocsp-good",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-good",
+   "expected": "GOOD"
+  },
+  {
+   "id": "relative-status-crl-good",
+   "format": "status",
+   "kind": "CRL",
+   "record": "crl-good",
+   "expected": "GOOD"
+  },
+  {
+   "id": "relative-status-crl-revoked",
+   "format": "status",
+   "kind": "CRL",
+   "record": "crl-revoked",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "relative-status-mldsa87-target-ocsp-good",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-good",
+   "certificate": "ml-dsa-87",
+   "expected": "GOOD"
+  },
+  {
+   "id": "relative-status-second-ca-role-policy",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-good-second-key",
+   "issuer": "secondKey",
+   "policy": "secondCaKey",
+   "expected": "MTC_POLICY"
+  },
+  {
+   "id": "relative-status-key-in-other-role",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-good-second-key",
+   "issuer": "secondKey",
+   "policy": "witnessKey",
+   "expected": "MTC_CA_KEY"
+  },
+  {
+   "id": "relative-status-relative-serial-space",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-good",
+   "issuer": "wideRange",
+   "policy": "wideSerialSpace",
+   "expected": "GOOD"
+  },
+  {
+   "id": "relative-status-ca-range-mismatch",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-good",
+   "issuer": "wideRange",
+   "expected": "MTC_CA_RANGE"
+  },
+  {
+   "id": "relative-status-revoked-serial-range",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-good",
+   "policy": "revokedSerial",
+   "expected": "MTC_SERIAL"
+  },
+  {
+   "id": "relative-status-record-other-key",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-other-key",
+   "expected": "OCSP_SIGNATURE_INVALID"
+  },
+  {
+   "id": "relative-status-both-policies",
+   "format": "status",
+   "kind": "OCSP",
+   "record": "ocsp-good",
+   "mutation": "also-mtc-policy",
+   "expected": "RAW_STATUS_INPUT"
+  },
+  {
+   "id": "relative-status-cades-b-lt-ocsp",
+   "format": "cades",
+   "item": "blt-ocsp",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "relative-status-cades-b-lt-crl",
+   "format": "cades",
+   "item": "blt-crl",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "relative-status-cades-b-lt-mldsa87",
+   "format": "cades",
+   "item": "blt-mldsa87-ocsp",
+   "certificate": "ml-dsa-87",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "relative-status-cades-b-lt-revoked",
+   "format": "cades",
+   "item": "blt-crl-revoked",
+   "expected": "CADES_LT_REVOKED"
+  },
+  {
+   "id": "relative-status-cades-b-lt-with-lt-mtc-policy",
+   "format": "cades",
+   "item": "blt-ocsp",
+   "mutation": "lt-mtc-policy",
+   "expected": "CADES_INPUT"
+  },
+  {
+   "id": "relative-status-cades-b-lta",
+   "format": "cades",
+   "item": "lta-relative-rsa",
+   "archive": true,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "relative-status-cades-b-lta-two-tsas",
+   "format": "cades",
+   "item": "lta-relative-rsa-then-mldsa",
+   "archive": true,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "relative-status-pades-b-t",
+   "format": "pades",
+   "item": "pades-relative-b-t",
+   "noLt": true,
+   "expected": "PADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "relative-status-pades-b-lt",
+   "format": "pades",
+   "item": "pades-relative-b-lt",
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "relative-status-pades-b-lt-revoked",
+   "format": "pades",
+   "item": "pades-relative-b-lt-revoked",
+   "expected": "CADES_LT_REVOKED"
+  },
+  {
+   "id": "relative-status-jades-b-lt",
+   "format": "jades",
+   "item": "jades-relative-b-lt",
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "relative-status-jades-b-lt-crl-only",
+   "format": "jades",
+   "item": "jades-relative-b-lt-crl-only",
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+  "format": "original-mtc08-status-mldsa-cases-v1",
+  "defaults": {
+    "ca": "ml-dsa-87",
+    "target": "target-mldsa87",
+    "issuer": "ca-mldsa87",
+    "stateAt": 1780360200,
+    "knownAt": 1780444800,
+    "receiptAt": 1780362000,
+    "sourceId": "independent-status-archive",
+    "crlDistributionPoint": "https://status.example.test/mtc.crl",
+    "compromiseMode": "use-invalidity-date"
+  },
+  "cases": [
+    {
+      "id": "mtc-mldsa87-direct-ocsp-good",
+      "kind": "OCSP",
+      "record": "ocsp87-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-mldsa87-direct-ocsp-revoked",
+      "kind": "OCSP",
+      "record": "ocsp87-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-mldsa87-direct-crl-revoked",
+      "kind": "CRL",
+      "record": "crl87-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-mldsa44-direct-crl-good",
+      "kind": "CRL",
+      "record": "crl44-good",
+      "expected": "GOOD",
+      "ca": "ml-dsa-44",
+      "target": "target-mldsa44",
+      "issuer": "ca-mldsa44"
+    },
+    {
+      "id": "mtc-mldsa87-ca-sigalg-ed25519",
+      "kind": "OCSP",
+      "record": "ocsp87-good",
+      "expected": "REJECTED",
+      "reason": "MTC_CA_EXTENSION",
+      "issuer": "ca-mldsa87-sigalg-ed25519"
+    },
+    {
+      "id": "mtc-mldsa87-ca-sigalg-parameters",
+      "kind": "OCSP",
+      "record": "ocsp87-good",
+      "expected": "REJECTED",
+      "reason": "MTC_CA_EXTENSION",
+      "issuer": "ca-mldsa87-sigalg-parameters"
+    },
+    {
+      "id": "mtc-mldsa87-ca-sigalg-mldsa44",
+      "kind": "OCSP",
+      "record": "ocsp87-good",
+      "expected": "REJECTED",
+      "reason": "MTC_CA_EXTENSION",
+      "issuer": "ca-mldsa87-sigalg-mldsa44"
+    },
+    {
+      "id": "mtc-mldsa87-crl-algorithm-mldsa44",
+      "kind": "CRL",
+      "record": "crl87-algorithm-mldsa44",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-mldsa87-crl-inner-algorithm-ed25519",
+      "kind": "CRL",
+      "record": "crl87-inner-algorithm-ed25519",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-mldsa87-ocsp-algorithm-ed25519",
+      "kind": "OCSP",
+      "record": "ocsp87-algorithm-ed25519",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-mldsa87-ocsp-signature-one-byte-short",
+      "kind": "OCSP",
+      "record": "ocsp87-signature-short",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "mtc-mldsa87-crl-signature-one-byte-short",
+      "kind": "CRL",
+      "record": "crl87-signature-short",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "mtc-mldsa87-ocsp-other-key",
+      "kind": "OCSP",
+      "record": "ocsp87-other-key",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "mtc-mldsa87-crl-other-key",
+      "kind": "CRL",
+      "record": "crl87-other-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "mtc-mldsa87-crl-signature-with-context",
+      "kind": "CRL",
+      "record": "crl87-context",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "mtc-mldsa87-crl-null-parameters",
+      "kind": "CRL",
+      "record": "crl87-null-parameters",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-mldsa87-ocsp-null-parameters",
+      "kind": "OCSP",
+      "record": "ocsp87-null-parameters",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-ed25519-ca-mldsa87-crl-signature",
+      "kind": "CRL",
+      "record": "crl-ed25519-ca-mldsa87-signature",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED",
+      "ca": "ed25519",
+      "target": "target-ed25519",
+      "issuer": "ca-ed25519"
+    }
+  ]
+}

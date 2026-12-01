@@ -1,0 +1,97 @@
+{
+  "format": "original-archive-tsa-idp-delta-cases-v1",
+  "cases": [
+    {
+      "id": "archive-tsa-idp-crl-revoked",
+      "item": "lta-idp-crl-revoked",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-idp-user-certs-revoked",
+      "item": "lta-idp-user-certs-revoked",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-delta-crl-revoked",
+      "item": "lta-delta-crl-revoked",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-delta-compromise-covered",
+      "item": "lta-delta-compromise-covered",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "COMPROMISED_COVERED>1",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-idp-some-reasons-compromise-covered",
+      "item": "lta-idp-some-reasons-compromise-covered",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "COMPROMISED_COVERED>1",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-delta-compromise-uncovered",
+      "item": "lta-delta-compromise-uncovered",
+      "expected": "ARCHIVE_TSA_KEY_COMPROMISE"
+    },
+    {
+      "id": "archive-tsa-idp-crl-not-listed",
+      "item": "lta-idp-crl-not-listed",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-idp-indirect-ignored",
+      "item": "lta-idp-indirect-ignored",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-idp-ca-certs-ignored",
+      "item": "lta-idp-ca-certs-ignored",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-idp-attribute-certs-ignored",
+      "item": "lta-idp-attribute-certs-ignored",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-delta-remove-from-crl-ignored",
+      "item": "lta-delta-remove-from-crl-ignored",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-idp-other-issuer-ignored",
+      "item": "lta-idp-other-issuer-ignored",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    }
+  ]
+}

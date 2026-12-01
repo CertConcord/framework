@@ -178,9 +178,22 @@ for (const encoding of ['utc', 'generalized']) {
           at,
           members: members.slice(0, 1),
           threshold: 1,
-          caPublicKey: members[0].publicKey,
+          caPublicKey: c.generate('ml-dsa-87').publicKey,
         }),
       { code: 'MTC_COSIGNATURE' },
+    );
+    // A configured CA key equal to a mirror key is a key-policy violation, reported before
+    // the failing CA signature is counted.
+    assert.throws(
+      () =>
+        m.verifyMTC(standalone, {
+          ...options,
+          at,
+          members: members.slice(0, 1),
+          threshold: 1,
+          caPublicKey: members[0].publicKey,
+        }),
+      { code: 'MTC_DUPLICATE_KEY' },
     );
     assert.throws(
       () =>

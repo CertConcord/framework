@@ -156,6 +156,28 @@ test('a failing mirror signature with two valid mirrors remaining is accepted', 
     ),
     { code: 'MTC_DUPLICATE_KEY' },
   );
+  // The key rule does not depend on the signature: a duplicate or CA-held key is reported even
+  // when that cosigner's signature fails and the remaining valid set would be sufficient.
+  assert.deepEqual(
+    outcome(withSignature(raw, '32473.22', flip), { ...trust, members: shared }),
+    { code: 'MTC_DUPLICATE_KEY' },
+  );
+  assert.deepEqual(
+    outcome(withSignature(raw, '32473.22', flip), { ...trust, members: caKeyed }),
+    { code: 'MTC_DUPLICATE_KEY' },
+  );
+  // The same holds when the first holder of the shared key is the one whose signature fails.
+  assert.deepEqual(
+    outcome(
+      withSignature(
+        reissue((i, m) => (i === 2 ? members[1] : m)),
+        '32473.21',
+        flip,
+      ),
+      { ...trust, members: shared },
+    ),
+    { code: 'MTC_DUPLICATE_KEY' },
+  );
 });
 
 // Labs S0-S2: the same rule for landmark distributions (threshold 1, two configured mirrors).
@@ -274,6 +296,27 @@ test('a landmark store counts only valid recognized cosignatures', async () => {
   ]);
   assert.equal(
     accept(sharedKey, [members[0], { ...members[1], publicKey: mirrorA.publicKey }]),
+    'LANDMARK_KEY_INDEPENDENCE',
+  );
+  // The key rule does not depend on the signature: mirror B's failing signature (s1) under a
+  // configured key shared with mirror A or equal to the CA key still rejects, although mirror
+  // A alone meets threshold 1.
+  assert.equal(
+    accept(s1, [members[0], { ...members[1], publicKey: mirrorA.publicKey }]),
+    'LANDMARK_KEY_INDEPENDENCE',
+  );
+  assert.equal(
+    accept(s1, [members[0], { ...members[1], publicKey: key.publicKey }]),
+    'LANDMARK_KEY_INDEPENDENCE',
+  );
+  // The duplicate is found when the first holder of the shared key is the one whose
+  // signature fails: mirror A fails, and mirror B validly signs with mirror A's key.
+  const firstHolderFails = await publish([
+    cosigner(mirrorA.id, stale.privateKey),
+    cosigner(mirrorB.id, mirrorA.privateKey),
+  ]);
+  assert.equal(
+    accept(firstHolderFails, [members[0], { ...members[1], publicKey: mirrorA.publicKey }]),
     'LANDMARK_KEY_INDEPENDENCE',
   );
 });

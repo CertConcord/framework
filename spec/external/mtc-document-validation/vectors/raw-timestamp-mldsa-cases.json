@@ -1,0 +1,83 @@
+{
+  "format": "original-timestamp-mldsa-cases-v1",
+  "cases": [
+    {
+      "id": "timestamp-mldsa87-tsa",
+      "token": "tsa-mldsa87",
+      "tsa": "ml-dsa-87",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "timestamp-mldsa44-tsa",
+      "token": "tsa-mldsa44",
+      "tsa": "ml-dsa-44",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "timestamp-mldsa87-signature-algorithm-rsa",
+      "token": "tsa-mldsa87-algorithm-rsa",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "timestamp-mldsa87-signature-algorithm-mldsa44",
+      "token": "tsa-mldsa87-algorithm-mldsa44",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "timestamp-mldsa87-algorithm-null-parameters",
+      "token": "tsa-mldsa87-null-parameters",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "timestamp-mldsa87-signer-digest-sha256",
+      "token": "tsa-mldsa87-digest-sha256",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "timestamp-mldsa87-cms-digest-sha256",
+      "token": "tsa-mldsa87-cms-digest-sha256",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_CMS_DIGEST_UNSUPPORTED"
+    },
+    {
+      "id": "timestamp-mldsa87-message-digest-sha256",
+      "token": "tsa-mldsa87-message-digest-sha256",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_CONTENT_DIGEST_MISMATCH"
+    },
+    {
+      "id": "timestamp-mldsa87-signature-one-byte-short",
+      "token": "tsa-mldsa87-signature-short",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "timestamp-mldsa87-signature-by-other-key",
+      "token": "tsa-mldsa87-other-key",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "timestamp-mldsa87-signature-with-context",
+      "token": "tsa-mldsa87-context",
+      "tsa": "ml-dsa-87",
+      "expected": "TIMESTAMP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "timestamp-rsa-certificate-mldsa87-algorithm",
+      "token": "tsa-rsa-certificate-mldsa87-algorithm",
+      "tsa": "rsa",
+      "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "timestamp-ed25519-tsa-unsupported",
+      "token": "tsa-ed25519",
+      "tsa": "ed25519",
+      "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    }
+  ]
+}

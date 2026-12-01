@@ -2,6 +2,8 @@
 // This does not prove physical custody, clock truth or source completeness.
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {TextDecoder, types} from 'node:util';
+import {MTC_ALGORITHMS} from './cert-der.mjs';
+import {jsonObjectEnd} from './record-entry.mjs';
 
 const HANDOFF_DOMAIN = Buffer.from('MTC-DV-TRANSFER-HANDOFF-v1\0', 'ascii');
 const OBSERVATION_DOMAIN = Buffer.from('MTC-DV-TRANSFER-OBSERVATION-v1\0', 'ascii');
@@ -46,7 +48,8 @@ function publicKey(value) {
   let parsed;
   try { parsed = createPublicKey({key: der, format: 'der', type: 'spki'}); }
   catch { fail('TRANSFER_POLICY'); }
-  if (parsed.asymmetricKeyType !== 'ed25519' ||
+  // A participant key is Ed25519, ML-DSA-44 or ML-DSA-87 in canonical DER (section 4).
+  if (!Object.hasOwn(MTC_ALGORITHMS, parsed.asymmetricKeyType) ||
       !parsed.export({format: 'der', type: 'spki'}).equals(der))
     fail('TRANSFER_POLICY');
   return {parsed, der};
@@ -64,7 +67,8 @@ function record(raw, expectedKeys, code) {
   return parsed;
 }
 function verified(raw, signature, domain, key, code) {
-  if (signature.length !== 64 || !verify(null,
+  // The key fixes the signature length; ML-DSA is pure with the empty context.
+  if (signature.length !== MTC_ALGORITHMS[key.asymmetricKeyType].signatureLength || !verify(null,
     Buffer.concat([domain, raw]), key, signature)) fail(code);
 }
 function sortedUnique(items, getId) {
@@ -75,26 +79,38 @@ function sortedUnique(items, getId) {
   return true;
 }
 // A logged handoff entry is its original JSON followed by the predecessor and
-// successor signatures; a logged observation is its JSON and one signature.
+// successor signatures; a logged observation is its JSON and the observer's
+// signature. The JSON ends where the tokenizer says and must be canonical; the
+// signature bytes are split by the named signers' key lengths when they are known.
 export function parseTransferEntry(entry) {
   if (!Buffer.isBuffer(entry)) fail('TRANSFER_ENTRY');
-  const attempt = (signatureBytes, keys, code) => {
-    if (entry.length <= signatureBytes) return null;
-    try { return record(Buffer.from(entry.subarray(0, -signatureBytes)), keys, code); }
-    catch { return null; }
-  };
-  const handoff = attempt(128, HANDOFF_KEYS, 'TRANSFER_HANDOFF');
-  if (handoff) return {kind: 'handoff', row: handoff,
-    raw: Buffer.from(entry.subarray(0, -128)),
-    predecessorSignature: Buffer.from(entry.subarray(-128, -64)),
-    successorSignature: Buffer.from(entry.subarray(-64))};
-  const observation = attempt(64, OBSERVATION_KEYS, 'TRANSFER_OBSERVATION');
-  if (observation) return {kind: 'observation', row: observation,
-    raw: Buffer.from(entry.subarray(0, -64)), signature: Buffer.from(entry.subarray(-64))};
+  const end = jsonObjectEnd(entry);
+  if (end < 0) fail('TRANSFER_ENTRY');
+  const raw = Buffer.from(entry.subarray(0, end)), tail = Buffer.from(entry.subarray(end));
+  const attempt = (keys, code) => { try { return record(raw, keys, code); } catch { return null; } };
+  const handoff = attempt(HANDOFF_KEYS, 'TRANSFER_HANDOFF');
+  if (handoff) return {kind: 'handoff', row: handoff, raw, tail};
+  const observation = attempt(OBSERVATION_KEYS, 'TRANSFER_OBSERVATION');
+  if (observation) return {kind: 'observation', row: observation, raw, tail};
   fail('TRANSFER_ENTRY');
 }
 
-export function verifyTransferEntry(item, fromSpki, toSpki) {
+// Splits the signature bytes by the signers' key lengths (section 4 table): the
+// predecessor's then the successor's for a handoff, the observer's for an
+// observation. Any other length rejects.
+export function splitTransferEntry(item, firstSpki, secondSpki) {
+  const length = spki => MTC_ALGORITHMS[publicKey(spki).parsed.asymmetricKeyType].signatureLength;
+  if (item.kind === 'handoff') {
+    const p = length(firstSpki), s = length(secondSpki);
+    if (item.tail.length !== p + s) fail('TRANSFER_ENTRY');
+    return {...item, predecessorSignature: item.tail.subarray(0, p), successorSignature: item.tail.subarray(p)};
+  }
+  if (item.tail.length !== length(firstSpki)) fail('TRANSFER_ENTRY');
+  return {...item, signature: item.tail};
+}
+
+export function verifyTransferEntry(entry, fromSpki, toSpki) {
+  const item = splitTransferEntry(entry, fromSpki, toSpki);
   if (item.kind === 'handoff') {
     verified(item.raw, item.predecessorSignature, HANDOFF_DOMAIN,
       publicKey(fromSpki).parsed, 'TRANSFER_SIGNATURE');
@@ -122,10 +138,22 @@ function overall(responsibility, observationClaims) {
       x.decision === 'INDETERMINATE') ? 'INDETERMINATE' : 'BOUND_CLAIMS';
 }
 
+// The section 5.4 switch: the switching handoff is accepted after the successor
+// selection and every admitted new item after the handoff before the switch. That
+// handoff precedes the selection by the per-handoff rule (resolved chain) or the
+// later required-set rule (later heads). Shared by both paths.
+export function assertSuccessorSwitch({successor, before, switching}) {
+  if (switching.acceptedAt <= successor.selectedAt ||
+      successor.admissions.some(item => item.admittedAt <= before.acceptedAt)) fail('TRANSFER_SET_TIME');
+}
+
 // Policy must come from outside the archive and fixes the selected-set digest,
 // claimed selection time, participant keys, retirement and document horizon.
+// pendingObservedAt (custody resolution only): with an admitted successor, a
+// chain observed before the selection may end with one required-set handoff
+// that precedes the selection; the switch is then still pending.
 export function assessRawTransferClaims({policy, requiredSetRaw, handoffs,
-  observations, supplied, successorSetRaw}) {
+  observations, supplied, successorSetRaw, pendingObservedAt}) {
   if (!policy) fail('TRANSFER_INPUT');
   const handoffInputs = copyList(handoffs, 'TRANSFER_INPUT');
   const observationInputs = copyList(observations, 'TRANSFER_INPUT');
@@ -342,12 +370,17 @@ export function assessRawTransferClaims({policy, requiredSetRaw, handoffs,
   let predecessor = initialCustodianId;
   let coveredThrough = retiredAt;
   let previousAt = -1;
-  if (hasSuccessor && (handoffRows.length !== 2 ||
-      handoffRows[0].acceptedAt >= successor.selectedAt ||
-      handoffRows[1].acceptedAt <= successor.selectedAt ||
-      successorAdmissions.some(item =>
-        item.admittedAt <= handoffRows[0].acceptedAt)))
-    fail('TRANSFER_SET_TIME');
+  const successorState = hasSuccessor ? {selectedAt: successor.selectedAt, sha256: successorSha256,
+    items: successor.items, admissions: successorAdmissions} : null;
+  const pending = hasSuccessor && time(pendingObservedAt) && pendingObservedAt < successor.selectedAt &&
+    handoffRows.length === 1;
+  if (pending) {
+    // The single handoff precedes the selection by the per-handoff rule above.
+    if (successorAdmissions.some(item => item.admittedAt <= handoffRows[0].acceptedAt)) fail('TRANSFER_SET_TIME');
+  } else if (hasSuccessor) {
+    if (handoffRows.length !== 2) fail('TRANSFER_SET_TIME');
+    assertSuccessorSwitch({successor: successorState, before: handoffRows[0], switching: handoffRows[1]});
+  }
   for (const [index, row] of handoffRows.entries()) {
     const applicable = hasSuccessor && index === 1 ?
       successor.items : required;
@@ -395,9 +428,13 @@ export function assessRawTransferClaims({policy, requiredSetRaw, handoffs,
       code: 'TRANSFER_HORIZON_SHORT'});
   const responsibility = outcome(responsibilityReasons);
   const observationClaims = outcome(byteReasons);
-  return {decision: overall(responsibility, observationClaims),
+  const result = {decision: overall(responsibility, observationClaims),
     responsibility, observationClaims, requiredSetSha256,
     ...(successor ? {successorSetSha256: successorSha256} : {}),
+    ...(pending ? {successorPending: true} : {}),
     handoffCount: handoffRows.length,
     requiredItemCount: successor ? successor.items.length : required.length};
+  // The validated successor set, for the later-head switch in custody resolution.
+  Object.defineProperty(result, 'successorState', {value: successorState, enumerable: false});
+  return result;
 }

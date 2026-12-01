@@ -1,0 +1,170 @@
+{
+  "format": "original-mtc08-relative-responder-cases-v1",
+  "cases": [
+    {
+      "id": "relative-responder-relative-target-standalone-responder",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-standalone-responder",
+      "responder": "responder-standalone",
+      "responderMtcPolicy": "standalonePolicy",
+      "expected": "GOOD"
+    },
+    {
+      "id": "relative-responder-relative-target-relative-responder",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-relative-responder",
+      "responder": "responder-relative",
+      "responderRelative": "responderCheckpoints",
+      "expected": "GOOD"
+    },
+    {
+      "id": "relative-responder-standalone-target-relative-responder",
+      "target": "standalone",
+      "record": "ocsp-standalone-target-by-relative-responder",
+      "responder": "responder-relative",
+      "responderRelative": "responderCheckpoints",
+      "responderRelativeOwn": true,
+      "expected": "GOOD"
+    },
+    {
+      "id": "relative-responder-relative-target-ca-signed",
+      "target": "relative",
+      "issuer": "ca-signing",
+      "record": "ocsp-relative-target-by-ca",
+      "expected": "GOOD"
+    },
+    {
+      "id": "relative-responder-standalone-policy-other-cosigner-key",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-standalone-responder",
+      "responder": "responder-standalone",
+      "responderMtcPolicy": "otherStandalonePolicy",
+      "expected": "REJECTED",
+      "reason": "MTC_POLICY"
+    },
+    {
+      "id": "relative-responder-relative-responder-other-publication",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-relative-responder",
+      "responder": "responder-relative",
+      "responderRelative": "responderCheckpoints",
+      "responderPublication": "otherPublication",
+      "expected": "REJECTED",
+      "reason": "MTC_POLICY"
+    },
+    {
+      "id": "relative-responder-relative-responder-checkpoint-other-mirror",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-relative-responder",
+      "responder": "responder-relative",
+      "responderRelative": "responderCheckpointsOtherMirror",
+      "expected": "REJECTED",
+      "reason": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "relative-responder-relative-responder-outside-landmark-subtree",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-relative-responder",
+      "responder": "responder-relative-other-subtree",
+      "responderRelative": "responderCheckpoints",
+      "expected": "REJECTED",
+      "reason": "MTC_RELATIVE_SUBTREE"
+    },
+    {
+      "id": "relative-responder-relative-responder-key-is-cosigner-key",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-cosigner-key-responder",
+      "responder": "responder-relative-cosigner-key",
+      "responderRelative": "cosignerCheckpoints",
+      "responderRoot": "cosignerRootHex",
+      "expected": "REJECTED",
+      "reason": "MTC_STATUS_RESPONDER_COSIGNER_KEY"
+    },
+    {
+      "id": "relative-responder-relative-responder-without-relative-input",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-relative-responder",
+      "responder": "responder-relative",
+      "responderMtcPolicy": "standalonePolicy",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    },
+    {
+      "id": "relative-responder-standalone-responder-without-policy",
+      "target": "relative",
+      "record": "ocsp-relative-target-by-standalone-responder",
+      "responder": "responder-standalone",
+      "responderRelative": "responderCheckpoints",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "relative-responder-history-relative-delegate",
+      "head": "relative-responder",
+      "proofs": [
+        "responder-relative"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "relative-responder-history-renewal",
+      "head": "renewal",
+      "proofs": [
+        "responder-relative",
+        "responder-standalone-renewed"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "relative-responder-history-renewed-certificate-not-listed",
+      "head": "renewal",
+      "proofs": [
+        "responder-relative"
+      ],
+      "expected": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    },
+    {
+      "id": "relative-responder-history-standalone-target-listed",
+      "head": "standalone-target",
+      "target": "standalone",
+      "proofs": [
+        "responder-standalone"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "relative-responder-history-standalone-target-not-listed",
+      "head": "standalone-target",
+      "target": "standalone",
+      "proofs": [],
+      "expected": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    },
+    {
+      "id": "relative-responder-history-delegate-without-nocheck",
+      "head": "delegate-without-nocheck",
+      "target": "standalone",
+      "expected": "OCSP_RESPONDER_NOCHECK_UNSUPPORTED"
+    },
+    {
+      "id": "relative-responder-history-delegate-cosigner-signed",
+      "head": "delegate-cosigner-signed",
+      "target": "standalone",
+      "expected": "MTC_STATUS_DELEGATION_DIRECT_SIGNATURE"
+    },
+    {
+      "id": "relative-responder-history-ca-without-signing-carries-ca-certificate",
+      "head": "ca-without-signing-with-ca-certificate",
+      "target": "standalone",
+      "expected": "OCSP_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "relative-responder-history-ca-signed-with-ca-certificate",
+      "head": "ca-with-ca-certificate",
+      "issuer": "ca-signing",
+      "proofs": [],
+      "expected": "HISTORY_FACTS_RESOLVED"
+    }
+  ]
+}

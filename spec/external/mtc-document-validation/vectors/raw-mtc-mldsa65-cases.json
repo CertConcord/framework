@@ -1,0 +1,42 @@
+{
+  "format": "original-mtc08-mldsa65-cases-v1",
+  "cases": [
+    {
+      "id": "mtc-mldsa65-ca",
+      "certificate": "mldsa65-ca-one",
+      "policy": "mldsa65",
+      "expected": "ISSUANCE_PROVEN",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "81fd5901",
+          "role": "ca",
+          "algorithm": "ml-dsa-65"
+        }
+      ]
+    },
+    {
+      "id": "mtc-mldsa65-signature-one-byte-short",
+      "certificate": "mldsa65-signature-short",
+      "policy": "mldsa65",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-mldsa65-signature-one-byte-long",
+      "certificate": "mldsa65-signature-long",
+      "policy": "mldsa65",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-mldsa65-key-with-parameters",
+      "certificate": "mldsa65-ca-one",
+      "policy": "mldsa65Parameters",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-mldsa65-key-under-mldsa44-oid",
+      "certificate": "mldsa65-ca-one",
+      "policy": "mldsa65KeyUnder44Oid",
+      "expected": "MTC_POLICY"
+    }
+  ]
+}

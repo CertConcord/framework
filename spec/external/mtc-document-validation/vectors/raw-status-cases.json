@@ -49,7 +49,7 @@
     {"id":"crl-future-date-with-earlier-invalidity","kind":"CRL","record":"crl-revocation-after-issue","expected":"REJECTED","reason":"CRL_REVOCATION_AFTER_ISSUE"},
     {"id":"crl-wrong-direct-issuer","kind":"CRL","record":"crl-good","issuer":"unrelated-ca","policyIssuer":"unrelated-ca","expected":"REJECTED","reason":"TARGET_ISSUER_MISMATCH"},
     {"id":"crl-signed-by-unrelated-issuer","kind":"CRL","record":"crl-unrelated","expected":"REJECTED","reason":"CRL_ISSUER_MISMATCH"},
-    {"id":"crl-signed-reason-partition","kind":"CRL","record":"crl-partition","expected":"UNSUPPORTED","reason":"CRL_PARTITION_UNSUPPORTED"},
+    {"id":"crl-signed-reason-partition","kind":"CRL","record":"crl-partition","expected":"REJECTED","reason":"RECEIPT_BEFORE_RECORD"},
     {"id":"crl-signed-delta-without-base","kind":"CRL","record":"crl-delta","expected":"UNSUPPORTED","reason":"CRL_DELTA_UNSUPPORTED"},
     {"id":"crl-valid-ecdsa-signature-unsupported-subset","kind":"CRL","record":"ecdsa-crl","target":"ecdsa-leaf","issuer":"ecdsa-ca","policyIssuer":"ecdsa-ca","crlDistributionPoint":"http://status.example.test/ecdsa.crl","receiptAt":1795731070,"expected":"UNSUPPORTED","reason":"CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"},
     {"id":"crl-unadmitted-distribution-point","kind":"CRL","record":"crl-good","crlDistributionPoint":"http://other.example.test/fixture.crl","expected":"INDETERMINATE","reason":"CRL_DISTRIBUTION_NOT_ADMITTED"},

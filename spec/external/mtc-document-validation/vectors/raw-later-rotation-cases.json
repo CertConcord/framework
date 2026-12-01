@@ -1,0 +1,109 @@
+{
+ "format": "original-later-rotation-cases-v1",
+ "defaults": {
+  "stateAt": 120,
+  "knownAt": 205,
+  "evaluatedAt": 400,
+  "premises": {
+   "sourceRoster": [
+    "issuer-registry-rotating",
+    "action-registry"
+   ],
+   "rosterComplete": true,
+   "noBypass": true,
+   "publicationDeadlineSeconds": 4,
+   "headObservedAt": 209
+  }
+ },
+ "cases": [
+  {
+   "id": "later-rotation-later-rotation-resolves",
+   "head": "rotated",
+   "laterHeads": [
+    "later-rotate"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "later-rotation-two-rotations-in-later-head",
+   "head": "rotated",
+   "laterHeads": [
+    "later-rotate-again"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "later-rotation-first-rotation-in-later-head",
+   "head": "plain",
+   "laterHeads": [
+    "plain-later-rotate"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "later-rotation-later-rotation-not-allowed",
+   "head": "plain",
+   "laterHeads": [
+    "plain-later-rotate"
+   ],
+   "rotationAllowed": false,
+   "expected": "AUTHORITY_ROTATION_UNSUPPORTED"
+  },
+  {
+   "id": "later-rotation-later-rotation-unlisted-key",
+   "head": "rotated",
+   "laterHeads": [
+    "later-rotate-unlisted"
+   ],
+   "expected": "AUTHORITY_ROTATION_KEY_UNKNOWN"
+  },
+  {
+   "id": "later-rotation-later-rotation-outside-pin",
+   "head": "rotated",
+   "laterHeads": [
+    "later-rotate"
+   ],
+   "pin": [
+    "new"
+   ],
+   "expected": "AUTHORITY_ROTATION_KEY_UNKNOWN"
+  },
+  {
+   "id": "later-rotation-later-rotation-back-to-retired",
+   "head": "rotated",
+   "laterHeads": [
+    "later-rotate-back"
+   ],
+   "expected": "AUTHORITY_ROTATION_KEY_UNKNOWN"
+  },
+  {
+   "id": "later-rotation-later-rotation-by-retired-key",
+   "head": "rotated",
+   "laterHeads": [
+    "later-rotate-by-retired"
+   ],
+   "expected": "AUTHORITY_CHAIN"
+  },
+  {
+   "id": "later-rotation-later-record-before-effective",
+   "head": "rotated",
+   "laterHeads": [
+    "later-before-effective"
+   ],
+   "expected": "AUTHORITY_SIGNATURE"
+  },
+  {
+   "id": "later-rotation-later-record-of-key-retired-later",
+   "head": "rotated",
+   "laterHeads": [
+    "later-retired-new-key"
+   ],
+   "expected": "AUTHORITY_SIGNATURE"
+  },
+  {
+   "id": "later-rotation-stream-rotates-back",
+   "head": "rotates-back",
+   "expected": "AUTHORITY_ROTATION_KEY_UNKNOWN"
+  }
+ ]
+}

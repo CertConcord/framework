@@ -1,0 +1,111 @@
+{
+  "format": "original-indirect-delta-cases-v1",
+  "cases": [
+    {
+      "id": "indirect-delta-revokes-target",
+      "record": "base-old-key",
+      "delta": "delta-revokes-target",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-delta-quiet-delta",
+      "record": "base-old-key",
+      "delta": "delta-old-key-quiet",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-delta-serial-of-crl-issuer",
+      "record": "base-old-key",
+      "delta": "delta-serial-of-issuer",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-delta-certificate-issuer-carried-in-delta",
+      "record": "base-old-key",
+      "delta": "delta-carries-certificate-issuer",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-delta-old-base-new-delta",
+      "record": "base-old-key",
+      "delta": "delta-new-key-revokes-target",
+      "signer": "crl-issuer-new-key",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-delta-new-base-new-delta",
+      "record": "base-new-key",
+      "delta": "delta-new-key-revokes-target",
+      "signer": "crl-issuer-new-key",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-delta-new-base-old-delta",
+      "record": "base-new-key",
+      "delta": "delta-old-key-quiet",
+      "signer": "crl-issuer-new-key",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNER_UNSUPPORTED"
+    },
+    {
+      "id": "indirect-delta-new-delta-without-signer",
+      "record": "base-old-key",
+      "delta": "delta-new-key-revokes-target",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "indirect-delta-delta-without-indirect-flag",
+      "record": "base-old-key",
+      "delta": "delta-without-indirect-flag",
+      "expected": "REJECTED",
+      "reason": "CRL_INDIRECT_FLAG_MISSING"
+    },
+    {
+      "id": "indirect-delta-delta-other-scope",
+      "record": "base-old-key",
+      "delta": "delta-other-scope",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "indirect-delta-delta-other-issuer",
+      "record": "base-old-key",
+      "delta": "delta-other-issuer",
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_MISMATCH"
+    },
+    {
+      "id": "indirect-delta-delta-same-number",
+      "record": "base-old-key",
+      "delta": "delta-same-number",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "indirect-delta-continuation-restarts-in-delta",
+      "record": "base-ends-under-ca",
+      "delta": "delta-serial-of-issuer",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-delta-remove-under-other-issuer-keeps-target",
+      "record": "base-revoked-and-other-issuer-held",
+      "delta": "delta-removes-serial-under-other-issuer",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-delta-remove-under-other-issuer-not-held",
+      "record": "base-target-held",
+      "delta": "delta-removes-serial-under-other-issuer",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REMOVE_FROM_COMPLETE_UNSUPPORTED"
+    },
+    {
+      "id": "indirect-delta-target-and-issuer-serial-in-delta",
+      "record": "base-old-key",
+      "delta": "delta-revokes-target-and-issuer-serial",
+      "expected": "REVOKED"
+    }
+  ]
+}

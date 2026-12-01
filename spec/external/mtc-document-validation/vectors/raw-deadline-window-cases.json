@@ -1,0 +1,58 @@
+{
+ "format": "original-deadline-window-cases-v1",
+ "defaults": {
+  "stateAt": 120,
+  "knownAt": 205,
+  "evaluatedAt": 400,
+  "premises": {
+   "sourceRoster": [
+    "issuer-registry-rotating",
+    "action-registry"
+   ],
+   "rosterComplete": true,
+   "noBypass": true,
+   "publicationDeadlineSeconds": 4,
+   "headObservedAt": 209
+  }
+ },
+ "cases": [
+  {
+   "id": "deadline-window-record-at-not-after",
+   "head": "rotated",
+   "laterHeads": [
+    "h1",
+    "h2-at-not-after"
+   ],
+   "expected": "HISTORY_BACKDATED_RECORD"
+  },
+  {
+   "id": "deadline-window-record-after-not-after",
+   "head": "rotated",
+   "laterHeads": [
+    "h1",
+    "h2-after-not-after"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "deadline-window-status-record-at-not-after",
+   "format": "status",
+   "head": "status-base",
+   "laterHeads": [
+    "status-s1",
+    "status-s2-at-not-after"
+   ],
+   "expected": "HISTORY_BACKDATED_RECORD"
+  },
+  {
+   "id": "deadline-window-status-record-after-not-after",
+   "format": "status",
+   "head": "status-base",
+   "laterHeads": [
+    "status-s1",
+    "status-s2-after-not-after"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  }
+ ]
+}

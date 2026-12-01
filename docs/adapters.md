@@ -63,7 +63,7 @@ The optional direct OCSP adapter's [structure admission contract](ocsp-structure
 
 The MTC cryptographic certificate profile selects published draft-08, whose wire format is compatible with draft-07; the draft-07 Appendix C tree vectors and assigned PKIX OIDs remain the fixed compatibility inputs. `mtc-version.test.mjs` consumes fixed original certificates assembled separately from the runtime encoder. Its positive and negative cases cover standalone and historical landmark verification, GREASE, quorum, malformed proofs, unknown extensions and explicit rejection of draft-06 identifiers. The selected C2SP transport revision is independently locked. The assigned `id-pe-mtcCA` OID is recorded, but this adapter takes an externally admitted CA public key; MTC CA certificate-extension admission is not implemented by that key-based verifier.
 
-The reference `decodeProof` parser caps the complete proof at 2 MiB as a local resource policy. Draft-07 permits larger syntactically valid signature vectors, so this cap limits interoperability with unusually large proofs; it is not a draft-07 wire limit. A fixed boundary test accepts 2 MiB, rejects 2 MiB plus one byte with `MTC_SIZE`, and separately checks duplicate cosigner IDs. These synthetic proofs establish parser behavior only, not valid cosigner signatures or end-to-end certificate verification.
+The reference publishes two implementation limits (DTI section 20): an MTCProof above 2 MiB and a certificate above 4 MiB. Draft-08 bounds the signature list only by its 3-octet length, so these limits restrict interoperability with unusually large proofs; they are not wire limits. Input beyond either is `UNSUPPORTED` with `MTC_PROOF_SIZE_LIMIT` or `MTC_CERTIFICATE_SIZE_LIMIT`, never `INVALID`. A fixed boundary test accepts a 2 MiB proof, refuses 2 MiB plus one byte, and separately checks duplicate cosigner IDs. These synthetic proofs establish parser behavior only, not valid cosigner signatures or end-to-end certificate verification.
 
 The reference proof and log-entry encoders require ascending, unique extension types in nonempty extension vectors, as draft-07 section 5.2.1 requires for log entries. The proof decoder and both encoders reject malformed order without assigning trust semantics to unknown extension types. Normal issuance currently uses empty extension vectors.
 
@@ -188,6 +188,18 @@ signed-note response is rejected. A published checkpoint must also contain a
 cryptographically valid signature from the admitted log. The unchanged
 `CERTCONCORD-MLDSA87-SUBTREE-v1` identifier selects the experimental signature
 algorithm and key hint, not the transport revision.
+
+A checkpoint cosignature under a subtree signature scheme (ML-DSA-87 or ML-DSA-44)
+counts only with a nonzero timestamp. Draft-08 sections 5.3.1 and 5.3.2 give a zero
+timestamp no statement about the signer's view, so `verifyNote` does not count such a
+line, before verifying its signature, and reports `CHECKPOINT_TIMESTAMP_ZERO` when no
+other line verifies; the HTTP handler answers 403. Subtree signatures inside
+certificates and sign-subtree responses keep timestamp zero. C2SP tlog-checkpoint
+defines extension lines as opaque and optional and gives a verifier no rule for them,
+and the subtree schemes do not sign them; a checkpoint with an extension line is
+`UNSUPPORTED` with `CHECKPOINT_EXTENSIONS_UNSUPPORTED`. The log signature covers the
+extension line, so `verifyPublishedCheckpoint` verifies it first: a checkpoint whose log
+signature fails is `INVALID` with `NOTE_UNTRUSTED_SIGNATURE`.
 
 Witness and mirror admission require the RFC 6962 empty-tree hash for size-zero
 checkpoints before signing or retaining state. Rejection leaves the prior journal

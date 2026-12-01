@@ -1,0 +1,20 @@
+{
+  "format": "original-validation-data-growth-cases-v1",
+  "cases": [
+    {"id":"growth-cades-tsa-data-added-then-covered","format":"cades","item":"lta-tsa-data-added-then-covered","admitted":["rsa","ml"],"expected":"CADES_LTA_BOUND_CLAIMS","unprotected":[0,0]},
+    {"id":"growth-cades-trailing-data-after-last","format":"cades","item":"lta-trailing-data-after-last","admitted":["rsa","ml"],"expected":"CADES_LTA_BOUND_CLAIMS","unprotected":[1,1]},
+    {"id":"growth-cades-other-subject-certificate-added","format":"cades","item":"lta-other-subject-certificate-added","admitted":["rsa","ml"],"expected":"CADES_LTA_BOUND_CLAIMS","unprotected":[0,0]},
+    {"id":"growth-cades-second-index-drops-covered-certificate","format":"cades","item":"lta-second-drops-covered-certificate","admitted":["rsa","ml"],"expected":"CADES_LTA_INDEX_SHRINKS"},
+    {"id":"growth-cades-second-index-out-of-order","format":"cades","item":"lta-second-index-out-of-order","admitted":["rsa","ml"],"expected":"CADES_LTA_INDEX_ORDER"},
+    {"id":"growth-cades-revoked-signer-record-added","format":"cades","item":"lta-revoked-signer-record-added","admitted":["rsa","ml"],"expected":"CADES_LT_STATUS_CONFLICT"},
+    {"id":"growth-cades-ca-good-record-added","format":"cades","item":"lta-ca-good-record-added","admitted":["rsa","ml"],"expected":"CADES_LTA_BOUND_CLAIMS","unprotected":[0,0]},
+    {"id":"growth-cades-ca-stale-record-added","format":"cades","item":"lta-ca-stale-record-added","admitted":["rsa","ml"],"expected":"CADES_LTA_BOUND_CLAIMS","unprotected":[0,0]},
+    {"id":"growth-cades-index-omits-every-status-record","format":"cades","item":"lta-index-omits-every-status-record","admitted":["rsa","ml"],"expected":"CADES_LT_REVOCATION_VALUES"},
+    {"id":"growth-cades-certificate-added-twice","format":"cades","item":"lta-certificate-added-twice","admitted":["rsa","ml"],"expected":"CADES_LT_CERTIFICATES"},
+    {"id":"growth-pades-tsa-data-appended-then-stamped","format":"pades","item":"pades-tsa-data-appended-then-stamped","admitted":["rsa","ml"],"expected":"PADES_LTA_BOUND_CLAIMS","unprotected":[0,0]},
+    {"id":"growth-pades-trailing-data-after-last","format":"pades","item":"pades-trailing-data-after-last","admitted":["rsa","ml"],"expected":"PADES_LTA_BOUND_CLAIMS","unprotected":[1,0]},
+    {"id":"growth-pades-other-subject-certificate-appended","format":"pades","item":"pades-other-subject-certificate-appended","admitted":["rsa","ml"],"expected":"PADES_LTA_BOUND_CLAIMS","unprotected":[0,0]},
+    {"id":"growth-pades-dss-certificate-replaced","format":"pades","item":"pades-dss-certificate-replaced","admitted":["rsa","ml"],"expected":"PADES_DSS"},
+    {"id":"growth-pades-dss-certificate-appended-twice","format":"pades","item":"pades-dss-certificate-appended-twice","admitted":["rsa","ml"],"expected":"PADES_DSS"}
+  ]
+}

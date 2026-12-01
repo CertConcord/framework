@@ -1,0 +1,114 @@
+{
+  "format": "original-later-records-cases-v1",
+  "cases": [
+    {
+      "id": "later-records-crl-before-timestamp-revoked",
+      "item": "later-crl-before-timestamp-revoked",
+      "expected": "CADES_LT_STATUS_CONFLICT"
+    },
+    {
+      "id": "later-records-ocsp-nonce-revoked",
+      "item": "later-ocsp-nonce-revoked",
+      "expected": "CADES_LT_STATUS_CONFLICT"
+    },
+    {
+      "id": "later-records-crl-without-next-update-revoked",
+      "item": "later-crl-without-next-update-revoked",
+      "expected": "CADES_LT_STATUS_CONFLICT"
+    },
+    {
+      "id": "later-records-crl-duplicate-entries-revoked",
+      "item": "later-crl-duplicate-entries-revoked",
+      "expected": "CADES_LT_STATUS_CONFLICT"
+    },
+    {
+      "id": "later-records-crl-before-timestamp-good",
+      "item": "later-crl-before-timestamp-good",
+      "expected": "CADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "later-records-crl-revoked-other-key",
+      "item": "later-crl-revoked-other-key",
+      "expected": "CADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "later-records-good-nonce-after-revocation",
+      "item": "later-good-nonce-after-revocation",
+      "expected": "CADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "later-records-early-crl-no-good-carried",
+      "item": "later-early-crl-no-good-carried",
+      "expected": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "later-records-revocation-inside-timestamp-interval",
+      "item": "later-revocation-inside-timestamp-interval",
+      "expected": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "later-records-standalone-crl-before-timestamp-revoked",
+      "item": "later-standalone-crl-before-timestamp-revoked",
+      "expected": "CADES_LT_STATUS_CONFLICT",
+      "signer": "standalone"
+    },
+    {
+      "id": "later-records-jades-later-crl-before-timestamp-revoked",
+      "format": "jades",
+      "item": "jades-later-crl-before-timestamp-revoked",
+      "expected": "CADES_LT_STATUS_CONFLICT"
+    },
+    {
+      "id": "later-records-jades-b-lta-no-later-record",
+      "format": "jades",
+      "item": "jades-b-lta-no-later-record",
+      "expected": "JADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "later-records-pades-later-ocsp-before-timestamp-revoked",
+      "format": "pades",
+      "item": "pades-later-ocsp-before-timestamp-revoked",
+      "expected": "CADES_LT_STATUS_CONFLICT"
+    },
+    {
+      "id": "later-records-pades-b-lta-no-later-record",
+      "format": "pades",
+      "item": "pades-b-lta-no-later-record",
+      "expected": "PADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "later-records-crl-later-entry-invalidity",
+      "item": "later-crl-later-entry-invalidity",
+      "expected": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "later-records-ocsp-later-response-invalidity",
+      "item": "later-ocsp-later-response-invalidity",
+      "expected": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "later-records-crl-later-entry-invalidity-revocation-time-only",
+      "item": "later-crl-later-entry-invalidity",
+      "compromiseMode": "revocation-time-only",
+      "expected": "CADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "later-records-protected-crl-good-then-stale",
+      "format": "protected-cades",
+      "item": "protected-crl-good-then-stale",
+      "expected": "CADES_LT_STATUS_BEFORE_TIMESTAMP"
+    },
+    {
+      "id": "later-records-protected-jades-good-crl-then-stale-ocsp",
+      "format": "protected-jades",
+      "item": "protected-jades-good-crl-then-stale-ocsp",
+      "expected": "CADES_LT_STATUS_BEFORE_TIMESTAMP"
+    },
+    {
+      "id": "later-records-protected-crl-good-then-no-next-update",
+      "format": "protected-cades",
+      "item": "protected-crl-good-then-no-next-update",
+      "expected": "CRL_TIME_UNSUPPORTED"
+    }
+  ]
+}

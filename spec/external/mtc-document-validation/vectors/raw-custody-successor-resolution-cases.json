@@ -1,0 +1,12 @@
+{
+  "format": "original-custody-successor-resolution-cases-v1",
+  "defaults": {"head": "full", "evaluatedAt": 1795910600, "profileId": "documents:v1",
+    "premises": {"sourceRoster": ["mtc-issuer", "archive-A", "archive-B"], "rosterComplete": true,
+      "noBypass": true, "publicationDeadlineSeconds": 2, "headObservedAt": 1795910473}},
+  "cases": [
+    {"id":"custody-successor-two-handoffs-resolve","expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795910471,"facts":2,"history":[{"stateAt":1795910420,"knownAt":1795910471,"expected":"SATISFIED"},{"stateAt":1795910470,"knownAt":1795910471,"expected":"SATISFIED"}]},
+    {"id":"custody-successor-selected-after-observed-head","head":"base","premises":{"headObservedAt":1795910413},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795910411,"facts":1,"history":[{"stateAt":1795910410,"knownAt":1795910411,"expected":"SATISFIED"}]},
+    {"id":"custody-successor-old-set-after-selection","head":"old-set-after-selection","expected":"BOUNDED","reason":"HISTORY_CLAIMS_NOT_BOUND"},
+    {"id":"custody-successor-raw-set-mismatch","successorSetRaw":"oldSet","expected":"TRANSFER_SET_ANCHOR"}
+  ]
+}

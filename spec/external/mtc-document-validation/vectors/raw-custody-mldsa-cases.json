@@ -1,0 +1,100 @@
+{
+  "format": "original-custody-mldsa-cases-v1",
+  "defaults": {
+    "head": "full",
+    "evaluatedAt": 1795910600,
+    "profileId": "documents:v1",
+    "premises": {
+      "sourceRoster": [
+        "mtc-issuer",
+        "archive-A",
+        "archive-B",
+        "archive-C"
+      ],
+      "rosterComplete": true,
+      "noBypass": true,
+      "publicationDeadlineSeconds": 2,
+      "headObservedAt": 1795910473
+    }
+  },
+  "cases": [
+    {
+      "id": "custody-mldsa-mixed-resolution",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910471
+    },
+    {
+      "id": "custody-mldsa-later-handoff-mixed",
+      "laterHeads": [
+        "later-valid"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910471
+    },
+    {
+      "id": "custody-mldsa-resolution-handoff-from-outside-roster",
+      "head": "full-unknown-from",
+      "expected": "HISTORY_ROSTER_MISMATCH"
+    },
+    {
+      "id": "custody-mldsa-later-signature-other-algorithm-length",
+      "laterHeads": [
+        "later-other-length"
+      ],
+      "expected": "TRANSFER_ENTRY"
+    },
+    {
+      "id": "custody-mldsa-later-signature-other-key",
+      "laterHeads": [
+        "later-other-key"
+      ],
+      "expected": "TRANSFER_SIGNATURE"
+    },
+    {
+      "id": "custody-mldsa-later-signature-with-context",
+      "laterHeads": [
+        "later-context"
+      ],
+      "expected": "TRANSFER_SIGNATURE"
+    },
+    {
+      "id": "custody-mldsa-later-trailing-byte",
+      "laterHeads": [
+        "later-trailing"
+      ],
+      "expected": "TRANSFER_ENTRY"
+    },
+    {
+      "id": "custody-mldsa-later-non-canonical-json",
+      "laterHeads": [
+        "later-non-canonical"
+      ],
+      "expected": "TRANSFER_ENTRY"
+    },
+    {
+      "id": "custody-mldsa-head-signature-other-algorithm-length",
+      "head": "full-head-other-length",
+      "expected": "PUBLICATION_HEAD"
+    },
+    {
+      "id": "custody-mldsa-head-signature-other-key",
+      "head": "full-head-other-key",
+      "expected": "PUBLICATION_HEAD"
+    },
+    {
+      "id": "custody-mldsa-head-signature-with-context",
+      "head": "full-head-context",
+      "expected": "PUBLICATION_HEAD"
+    },
+    {
+      "id": "custody-mldsa-monitor-signature-other-key",
+      "head": "full-monitor-other-key",
+      "expected": "PUBLICATION_MONITOR"
+    },
+    {
+      "id": "custody-mldsa-monitor-signature-with-context",
+      "head": "full-monitor-context",
+      "expected": "PUBLICATION_MONITOR"
+    }
+  ]
+}

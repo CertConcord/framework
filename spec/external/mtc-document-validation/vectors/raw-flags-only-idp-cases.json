@@ -1,0 +1,66 @@
+{
+ "format": "original-flags-only-idp-cases-v1",
+ "cases": [
+  {
+   "id": "flags-only-idp-user-certificates-unlisted-serial",
+   "format": "classic",
+   "crl": "partitioned:crl-idp-user-no-dp",
+   "target": "mirror:leaf-two-points",
+   "expected": "GOOD"
+  },
+  {
+   "id": "flags-only-idp-user-certificates-ca-target",
+   "format": "classic",
+   "crl": "partitioned:crl-idp-user-no-dp",
+   "target": "partitioned:ca-target",
+   "expected": "CRL_TARGET_SCOPE_UNPROVEN"
+  },
+  {
+   "id": "flags-only-idp-user-certificates-only-some-reasons",
+   "format": "classic",
+   "crl": "crl-idp-user-reasons",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "flags-only-idp-ca-certificates-only",
+   "format": "classic",
+   "crl": "crl-idp-ca-only",
+   "expected": "CRL_TARGET_SCOPE_UNPROVEN"
+  },
+  {
+   "id": "flags-only-idp-tsa-without-cdp",
+   "format": "retirement-no-cdp",
+   "crl": "tsaNoCdpCrl",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "flags-only-idp-tsa-without-cdp-empty-idp",
+   "format": "retirement-no-cdp",
+   "crl": "tsaNoCdpEmptyIdpCrl",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "flags-only-idp-tsa-without-cdp-point-idp",
+   "format": "retirement-no-cdp",
+   "crl": "tsaNoCdpPointIdpCrl",
+   "expected": "CRL_PARTITION_UNSUPPORTED"
+  },
+  {
+   "id": "flags-only-idp-user-certificates-uri-not-in-cdp",
+   "format": "classic",
+   "crl": "partitioned:crl-idp-user-no-dp",
+   "uri": "http://status.example.test/other.crl",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  },
+  {
+   "id": "flags-only-idp-tsa-with-cdp",
+   "format": "retirement-cdp",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "flags-only-idp-cades-b-lt",
+   "format": "cades",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  }
+ ]
+}

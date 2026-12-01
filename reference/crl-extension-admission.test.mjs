@@ -6,6 +6,7 @@ import { fixture, decision, loadCAdES } from './cades-fixtures.mjs';
 import { issueCRL, verifyCRL } from './revocation.mjs';
 import { identityCRLValidator } from './identity.mjs';
 import { Journal } from './state.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 
 const freshestOID = '2.5.29.46';
 const nonceOID = '1.3.6.1.5.5.7.48.1.2';
@@ -137,6 +138,19 @@ const freshest = (points, critical = false) =>
 const aia = (method, location = uri) => p.extension('1.3.6.1.5.5.7.1.1',
   c.seq(c.seq(c.oid(method), location)));
 const issuerAltName = (names) => p.extension('2.5.29.18', c.seq(...names));
+// X.509 toBeRevoked (2.5.29.58) and revokedGroups (2.5.29.59): one group naming serial 2 with
+// a revocation time. Neither is read, so a CRL carrying either cannot show a certificate good.
+const futureRevocation = c.der(0x18, Buffer.from('20991231000000Z', 'ascii'));
+const toBeRevoked = (critical = false) => p.extension('2.5.29.58',
+  c.seq(c.seq(futureRevocation, c.der(0xa0, c.integer(2)))), critical);
+const revokedGroups = (critical = false) => p.extension('2.5.29.59',
+  c.seq(c.seq(futureRevocation, c.der(0xa0, c.integer(2)))), critical);
+// X.509 statusReferrals (2.5.29.45), crlScope (2.5.29.44) and aAissuingDistributionPoint
+// (2.5.29.63) change what the CRL covers. X.509 requires them critical; present non-critical,
+// they are not read either.
+const statusReferrals = () => p.extension('2.5.29.45', c.seq(c.der(0xa1, c.seq(uri))));
+const crlScope = () => p.extension('2.5.29.44', c.seq(c.seq(c.der(0xa0, uri))));
+const aaIssuingDistributionPoint = () => p.extension('2.5.29.63', c.seq(pointName));
 
 const api = await loadCAdES();
 assert(api, 'CAdES is required for complete direct CRL extension admission');
@@ -277,6 +291,13 @@ for (const [name, extensions, overall, reason] of [
     overall === 'VALID' ? 'CADES_VALID' : 'CADES_CRL_ISSUER_ALT_NAME',
   ]),
   ['NULL CRL issuerAltName directoryName', [issuerAltName([malformedDirectory])], 'INVALID', 'CADES_CRL_ISSUER_ALT_NAME'],
+  ['noncritical toBeRevoked', [toBeRevoked()], 'UNSUPPORTED', 'CADES_CRL_EXTENSION_UNSUPPORTED'],
+  ['critical toBeRevoked', [toBeRevoked(true)], 'UNSUPPORTED', 'CADES_CRL_EXTENSION_UNSUPPORTED'],
+  ['noncritical revokedGroups', [revokedGroups()], 'UNSUPPORTED', 'CADES_CRL_EXTENSION_UNSUPPORTED'],
+  ['critical revokedGroups', [revokedGroups(true)], 'UNSUPPORTED', 'CADES_CRL_EXTENSION_UNSUPPORTED'],
+  ['noncritical statusReferrals', [statusReferrals()], 'UNSUPPORTED', 'CADES_CRL_EXTENSION_UNSUPPORTED'],
+  ['noncritical crlScope', [crlScope()], 'UNSUPPORTED', 'CADES_CRL_EXTENSION_UNSUPPORTED'],
+  ['noncritical aAissuingDistributionPoint', [aaIssuingDistributionPoint()], 'UNSUPPORTED', 'CADES_CRL_EXTENSION_UNSUPPORTED'],
 ]) {
   test(`issuer-signed complete direct CRL ${name}`, () => {
     const { crl, result } = signedCAdESResult(extensions);
@@ -355,6 +376,44 @@ test('identity CRL rejects signed unprocessed critical OCSP nonce without advanc
     await assert.rejects(admit({ certificate: value.certificate, at }),
       { code: 'STATUS_CRITICAL_EXTENSION' });
     assert.deepEqual(journal.get('identity-crl-watermark', watermarkID), accepted);
+  } finally {
+    journal.close();
+  }
+});
+
+for (const [name, extension] of [
+  ['noncritical toBeRevoked', toBeRevoked()],
+  ['noncritical revokedGroups', revokedGroups()],
+  ['noncritical statusReferrals', statusReferrals()],
+  ['noncritical crlScope', crlScope()],
+  ['noncritical aAissuingDistributionPoint', aaIssuingDistributionPoint()],
+]) test(`identity CRL with a signed ${name} is unsupported, not GOOD`, async () => {
+  const value = identityFixture();
+  const negative = addSignedCRLExtension(value.raw, value.key.privateKey, extension);
+  const options = { issuer: value.issuerName, publicKey: value.key.publicKey,
+    serial: 2, at };
+  assert.equal(verifyCRL(value.raw, options).status, 'GOOD');
+  const parsed = c.parseDER(negative);
+  assert(c.verify(parsed.children[0].raw, parsed.children[2].value.subarray(1),
+    value.key.publicKey), 'negative CRL retains a valid issuer signature');
+  const result = verifyCRL(negative, options);
+  assert.equal(result.status, 'UNSUPPORTED');
+  assert.equal(result.reason, 'STATUS_CRL_EXTENSION_UNSUPPORTED');
+  const journal = new Journal();
+  try {
+    const admit = identityCRLValidator({
+      issuerCertificate: value.issuerCertificate,
+      journal,
+      fetchCRL: async () => negative,
+    });
+    // The adapter keeps the status outcome: an unread CRL extension is UNSUPPORTED.
+    await assert.rejects(admit({ certificate: value.certificate, at }), (error) => {
+      assert.deepEqual({ ...verificationOutcome(error) }, {
+        overall: 'UNSUPPORTED',
+        reason: 'STATUS_CRL_EXTENSION_UNSUPPORTED',
+      });
+      return true;
+    });
   } finally {
     journal.close();
   }

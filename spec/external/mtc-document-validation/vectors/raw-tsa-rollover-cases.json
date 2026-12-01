@@ -1,0 +1,192 @@
+{
+  "format": "original-tsa-rollover-cases-v1",
+  "cases": [
+    {
+      "id": "tsa-rollover-ecdsa-crl-new-key",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-new-key",
+      "signer": "ecp256-signer",
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-ml-dsa-key",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-ml-dsa-key",
+      "signer": "ecp256-signer-ml",
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-old-key-with-signer",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "p256-crl-cessation",
+      "signer": "ecp256-signer",
+      "corpusRecord": true,
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-without-signer",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-new-key",
+      "expected": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-signer-not-admitted",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-new-key",
+      "signer": "ecp256-signer",
+      "admitted": "ecp256-signer-ml",
+      "expected": "CRL_SIGNER_NOT_ADMITTED"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-signer-other-name",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-new-key",
+      "signer": "ecp256-signer-other-name",
+      "expected": "CRL_SIGNER_NAME"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-signer-same-key",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-new-key",
+      "signer": "ca",
+      "expected": "CRL_SIGNER_SAME_KEY"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-aki-old",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-new-key-aki-old",
+      "signer": "ecp256-signer",
+      "expected": "CRL_SIGNER_AKI"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-new-key-sha384",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-new-key-sha384",
+      "signer": "ecp256-signer",
+      "expected": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-crl-new-key-non-minimal",
+      "set": "ecp256",
+      "kind": "crl",
+      "record": "ecp256-crl-new-key-non-minimal",
+      "signer": "ecp256-signer",
+      "expected": "DER_MALFORMED"
+    },
+    {
+      "id": "tsa-rollover-rsa-sha384-crl-new-key",
+      "set": "rsa384",
+      "kind": "crl",
+      "record": "rsa384-crl-new-key",
+      "signer": "rsa384-signer",
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "tsa-rollover-delta-old-base-new-delta",
+      "set": "delta",
+      "kind": "crl",
+      "record": "delta-base-old-key",
+      "signer": "delta-signer",
+      "delta": "delta-delta-new-key",
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "tsa-rollover-delta-new-base-old-delta",
+      "set": "delta",
+      "kind": "crl",
+      "record": "delta-base-new-key",
+      "signer": "delta-signer",
+      "delta": "delta-delta-old-key",
+      "expected": "CRL_SIGNER_UNSUPPORTED"
+    },
+    {
+      "id": "tsa-rollover-delta-new-delta-without-signer",
+      "set": "delta",
+      "kind": "crl",
+      "record": "delta-base-old-key",
+      "delta": "delta-delta-new-key",
+      "expected": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-new-key",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "ecp256-ocsp-new-key",
+      "signer": "ecp256-signer",
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-old-key-with-signer",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "p256-ocsp-cessation",
+      "signer": "ecp256-signer",
+      "corpusRecord": true,
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-without-signer",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "ecp256-ocsp-new-key",
+      "expected": "TSA_OCSP_RESPONDER"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-signer-not-admitted",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "ecp256-ocsp-new-key",
+      "signer": "ecp256-signer",
+      "admitted": "ecp256-signer-ml",
+      "expected": "OCSP_SIGNER_NOT_ADMITTED"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-without-digital-signature",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "ecp256-ocsp-new-key",
+      "signer": "ecp256-signer-without-digital-signature",
+      "expected": "OCSP_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-new-key-sha384",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "ecp256-ocsp-new-key-sha384",
+      "signer": "ecp256-signer",
+      "expected": "TSA_OCSP_RESPONDER"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-delegate-of-new-key",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "ecp256-ocsp-delegate-of-new-key",
+      "signer": "ecp256-signer",
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-delegate-without-signer",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "ecp256-ocsp-delegate-of-new-key",
+      "expected": "TSA_OCSP_RESPONDER"
+    },
+    {
+      "id": "tsa-rollover-ecdsa-ocsp-delegate-carrying-new-key",
+      "set": "ecp256",
+      "kind": "ocsp",
+      "record": "ecp256-ocsp-delegate-carrying-new-key",
+      "signer": "ecp256-signer",
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    }
+  ]
+}

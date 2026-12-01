@@ -1,0 +1,237 @@
+{
+  "format": "original-custody-successor-later-cases-v1",
+  "defaults": {
+    "head": "full",
+    "evaluatedAt": 1795910600,
+    "profileId": "documents:v1",
+    "premises": {
+      "sourceRoster": [
+        "mtc-issuer",
+        "archive-A",
+        "archive-B",
+        "archive-C"
+      ],
+      "rosterComplete": true,
+      "noBypass": true,
+      "publicationDeadlineSeconds": 2,
+      "headObservedAt": 1795910473
+    }
+  },
+  "cases": [
+    {
+      "id": "custody-successor-later-resolution-only",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910471
+    },
+    {
+      "id": "custody-successor-later-head-extends",
+      "laterHeads": [
+        "later-valid"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910471
+    },
+    {
+      "id": "custody-successor-later-head-fork",
+      "laterHeads": [
+        "later-fork"
+      ],
+      "expected": "HISTORY_FORK"
+    },
+    {
+      "id": "custody-successor-later-head-gap",
+      "laterHeads": [
+        "later-gap"
+      ],
+      "expected": "HISTORY_SEQUENCE_GAP"
+    },
+    {
+      "id": "custody-successor-later-head-backdated",
+      "laterHeads": [
+        "later-backdated"
+      ],
+      "expected": "HISTORY_BACKDATED_RECORD"
+    },
+    {
+      "id": "custody-successor-later-head-unadmitted-key",
+      "laterHeads": [
+        "later-unadmitted-key"
+      ],
+      "expected": "TRANSFER_SIGNATURE"
+    },
+    {
+      "id": "custody-successor-later-head-old-set-after-successor",
+      "laterHeads": [
+        "later-old-set"
+      ],
+      "expected": "TRANSFER_SET_GAP"
+    },
+    {
+      "id": "custody-successor-later-head-shorter",
+      "laterHeads": [
+        "later-rollback"
+      ],
+      "expected": "PUBLICATION_INPUT"
+    },
+    {
+      "id": "custody-successor-pending-resolution",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    },
+    {
+      "id": "custody-successor-pending-later-switch",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    },
+    {
+      "id": "custody-successor-pending-later-switch-after-required-handoff",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid-switch"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    },
+    {
+      "id": "custody-successor-pending-switch-across-later-heads",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid",
+        "pending-mid-switch"
+      ],
+      "expected": "HISTORY_LATER_HEAD_NOT_EXTENDING"
+    },
+    {
+      "id": "custody-successor-pending-later-switch-before-selection",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch-early"
+      ],
+      "expected": "TRANSFER_SET_TIME"
+    },
+    {
+      "id": "custody-successor-pending-required-handoff-after-selection",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-required-after-selection"
+      ],
+      "expected": "TRANSFER_SET_TIME"
+    },
+    {
+      "id": "custody-successor-pending-switch-then-required-set",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch-then-return"
+      ],
+      "expected": "TRANSFER_SET_GAP"
+    },
+    {
+      "id": "custody-successor-pending-return-in-next-later-head",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch",
+        "pending-switch-then-return"
+      ],
+      "expected": "HISTORY_LATER_HEAD_NOT_EXTENDING"
+    },
+    {
+      "id": "custody-successor-pending-switch-observation-other-items",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch-wrong-observation"
+      ],
+      "expected": "TRANSFER_OBSERVATION"
+    },
+    {
+      "id": "custody-successor-pending-later-head-not-extending-previous",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch",
+        "pending-mid-switch"
+      ],
+      "expected": "HISTORY_LATER_HEAD_NOT_EXTENDING"
+    },
+    {
+      "id": "custody-successor-pending-without-successor-set-raw",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "successorSetRaw": "omitted",
+      "laterHeads": [
+        "pending-switch"
+      ],
+      "expected": "TRANSFER_POLICY"
+    },
+    {
+      "id": "custody-successor-pending-successor-raw-is-required-set",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "successorSetRaw": "required",
+      "laterHeads": [
+        "pending-switch"
+      ],
+      "expected": "TRANSFER_SET_ANCHOR"
+    },
+    {
+      "id": "custody-successor-required-only-head-observed-at-selection",
+      "head": "pending-late",
+      "headObservedAt": 1795910422,
+      "expected": "TRANSFER_SET_TIME"
+    },
+    {
+      "id": "custody-successor-pending-switch-unlisted-item",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch-unknown-item"
+      ],
+      "expected": "TRANSFER_HANDOFF"
+    },
+    {
+      "id": "custody-successor-pending-admission-before-handoff",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "admittedAt": 1795910409,
+      "expected": "TRANSFER_SET_TIME"
+    },
+    {
+      "id": "custody-successor-pending-switch-after-required-handoff-at-admission",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid-at-admission-switch"
+      ],
+      "expected": "TRANSFER_SET_TIME"
+    },
+    {
+      "id": "custody-successor-switch-without-successor-policy-ignored",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "successorPolicy": false,
+      "successorSetRaw": "omitted",
+      "laterHeads": [
+        "pending-switch"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    }
+  ]
+}

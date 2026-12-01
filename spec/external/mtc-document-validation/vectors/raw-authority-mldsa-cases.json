@@ -1,0 +1,79 @@
+{
+  "format": "original-authority-mldsa-cases-v1",
+  "stateAt": 120,
+  "knownAt": 205,
+  "cases": [
+    {
+      "id": "authority-mldsa-sources-bound",
+      "records": [
+        "issuer-1",
+        "issuer-2",
+        "action-1",
+        "action-2"
+      ],
+      "expected": "BOUND_CLAIMS"
+    },
+    {
+      "id": "authority-mldsa-issuer-signature-other-key",
+      "records": [
+        "issuer-other-key-1",
+        "issuer-other-key-2",
+        "action-1",
+        "action-2"
+      ],
+      "expected": "AUTHORITY_SIGNATURE"
+    },
+    {
+      "id": "authority-mldsa-issuer-signature-other-length",
+      "records": [
+        "issuer-other-length-1",
+        "issuer-other-length-2",
+        "action-1",
+        "action-2"
+      ],
+      "expected": "AUTHORITY_SIGNATURE"
+    },
+    {
+      "id": "authority-mldsa-issuer-signature-with-context",
+      "records": [
+        "issuer-context-1",
+        "issuer-context-2",
+        "action-1",
+        "action-2"
+      ],
+      "expected": "AUTHORITY_SIGNATURE"
+    }
+  ],
+  "entryCases": [
+    {
+      "id": "authority-entry-mldsa87-brace-in-string",
+      "entry": "issuer-1",
+      "source": "issuer",
+      "expected": "VERIFIED"
+    },
+    {
+      "id": "authority-entry-mldsa44",
+      "entry": "action-1",
+      "source": "action",
+      "expected": "VERIFIED"
+    },
+    {
+      "id": "authority-entry-trailing-byte",
+      "entry": "issuer-1-trailing",
+      "source": "issuer",
+      "expected": "AUTHORITY_ENCODING"
+    },
+    {
+      "id": "authority-entry-signature-other-length",
+      "entry": "issuer-1-other-length",
+      "source": "issuer",
+      "expected": "AUTHORITY_ENCODING"
+    },
+    {
+      "id": "authority-entry-non-canonical-json",
+      "entry": "issuer-1-non-canonical",
+      "source": "issuer",
+      "expected": "AUTHORITY_ENCODING"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "format": "original-mtc08-mldsa87-cases-v1",
+  "cases": [
+    {
+      "id": "mtc-mldsa87-ca-and-mirror",
+      "certificate": "mldsa87-ca-and-mirror",
+      "policy": "bothMl87",
+      "expected": "ISSUANCE_PROVEN",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "81fd5901",
+          "role": "ca",
+          "algorithm": "ml-dsa-87"
+        },
+        {
+          "cosignerIdHex": "81fd590a",
+          "role": "mirror",
+          "algorithm": "ml-dsa-87"
+        }
+      ]
+    },
+    {
+      "id": "mtc-mldsa87-signature-one-byte-short",
+      "certificate": "mldsa87-signature-short",
+      "policy": "bothMl87",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-mldsa87-signature-one-byte-long",
+      "certificate": "mldsa87-signature-long",
+      "policy": "bothMl87",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-mldsa87-signature-by-other-key",
+      "certificate": "mldsa87-other-key",
+      "policy": "bothMl87",
+      "expected": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-mldsa87-shared-key-signature-replayed-under-other-id",
+      "certificate": "mldsa87-replay",
+      "policy": "sharedKey",
+      "expected": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-mldsa87-signature-with-context",
+      "certificate": "mldsa87-context",
+      "policy": "bothMl87",
+      "expected": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-mldsa44-signature-for-mldsa87-key",
+      "certificate": "mldsa44-signature-for-87-key",
+      "policy": "bothMl87",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-mldsa87-signature-for-mldsa44-key",
+      "certificate": "mldsa87-signature-for-44-key",
+      "policy": "ca44",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-mldsa87-key-with-parameters",
+      "certificate": "mldsa87-ca-and-mirror",
+      "policy": "spkiParameters",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-mldsa87-key-trailing-byte",
+      "certificate": "mldsa87-ca-and-mirror",
+      "policy": "trailingByte",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-relative-mldsa87-ca-and-mirror",
+      "relative": true,
+      "checkpointKeys": [
+        "ca",
+        "mirror"
+      ],
+      "expected": "RELATIVE_ISSUANCE_BOUND",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "0102",
+          "role": "ca",
+          "algorithm": "ml-dsa-87"
+        },
+        {
+          "cosignerIdHex": "0103",
+          "role": "mirror",
+          "algorithm": "ml-dsa-87"
+        }
+      ]
+    },
+    {
+      "id": "mtc-relative-mldsa87-checkpoint-one-byte-short",
+      "relative": true,
+      "checkpointKeys": [
+        "caShort",
+        "mirror"
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "mtc-relative-mldsa87-checkpoint-mldsa44-length",
+      "relative": true,
+      "checkpointKeys": [
+        "caMl44Length",
+        "mirror"
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "mtc-relative-mldsa87-checkpoint-by-other-key",
+      "relative": true,
+      "checkpointKeys": [
+        "caOtherKey",
+        "mirror"
+      ],
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    }
+  ]
+}

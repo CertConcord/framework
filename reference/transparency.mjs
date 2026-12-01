@@ -22,10 +22,12 @@ import {
   cosignedMessage,
   encodeProof,
   inclusionProof,
+  requireMTCTBS,
 } from './mtc.mjs';
 import { requestBytes, readBody } from './transport.mjs';
 import { certificateFromTBS, OID } from './pki.mjs';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
+import { VerificationError } from './verification-result.mjs';
 const base64 = (b) => b.toString('base64');
 function unbase64(s) {
   requireThat(
@@ -53,8 +55,17 @@ export function checkpointBody(origin, size, root) {
   );
   return `${origin}\n${BigInt(size)}\n${base64(root)}\n`;
 }
+// C2SP tlog-checkpoint defines extension lines as opaque and optional and gives a verifier no
+// rule for them; the subtree cosignature schemes do not cover them. A checkpoint carrying one
+// is outside this implementation and is UNSUPPORTED, never INVALID.
 export function parseCheckpoint(note) {
-  return parseCheckpointEnvelope(note);
+  try {
+    return parseCheckpointEnvelope(note);
+  } catch (error) {
+    if (error?.code === 'CHECKPOINT_EXTENSIONS_UNSUPPORTED')
+      throw new VerificationError('CHECKPOINT_EXTENSIONS_UNSUPPORTED', 'UNSUPPORTED', 'transparency');
+    throw error;
+  }
 }
 const rawKey = (k) => parseDER(spki(k)).children[1].value.subarray(1);
 export function noteKeyID(name, key, scheme) {
@@ -122,7 +133,8 @@ export function verifyNote(note, signer, { maxFutureSkew = 30, knowledgeTime = n
   const cp = parseCheckpoint(note),
     id = noteKeyID(signer.name, signer.publicKey, signer.scheme),
     matches = cp.signatures.filter((s) => s.name === signer.name && equal(s.keyID, id));
-  let good = false;
+  let good = false,
+    zeroTimestamp = false;
   for (const s of matches) {
     const signatureLength =
       expectedType === 'ed25519' ? 64 : expectedType === 'ml-dsa-44' ? 2420 : 4627;
@@ -130,12 +142,20 @@ export function verifyNote(note, signer, { maxFutureSkew = 30, knowledgeTime = n
       continue;
     const timestamp = signer.scheme === 'ed25519-log' ? 0 : s.signature.readBigUInt64BE(0),
       sig = signer.scheme === 'ed25519-log' ? s.signature : s.signature.subarray(8);
+    // MTC -08 sections 5.3.1-5.3.2: a zero timestamp makes no statement about the signer's
+    // view, so a subtree-scheme signature with it is not a checkpoint cosignature. It is not
+    // counted, before signature verification. Subtree signatures in certificates keep zero.
+    if (expectedType !== 'ed25519' && timestamp === 0n) {
+      zeroTimestamp = true;
+      continue;
+    }
     if (
       timestamp <= BigInt(knowledgeTime + maxFutureSkew) &&
       verifyCrypto(null, signingInput(cp.body, signer, timestamp), signer.publicKey, sig)
     )
       good = true;
   }
+  requireThat(good || !zeroTimestamp, 'CHECKPOINT_TIMESTAMP_ZERO');
   requireThat(good, 'NOTE_UNTRUSTED_SIGNATURE');
   return cp;
 }
@@ -162,7 +182,45 @@ function mergeSignatureBlock(note, signatures, identity) {
     signatures
   );
 }
+// The log signature covers the whole body, extension lines included. A checkpoint carrying
+// extension lines is authenticated first, so a forged one is INVALID and only an authentic one
+// is reported UNSUPPORTED.
+function requireLogSignedBody(note, log) {
+  requireThat(
+    log.scheme === 'ed25519-log' && log.publicKey?.asymmetricKeyType === 'ed25519',
+    'NOTE_KEY_SCHEME',
+  );
+  const split = typeof note === 'string' ? note.indexOf('\n\n') : -1;
+  requireThat(split > 0 && note.endsWith('\n'), 'NOTE_FORMAT');
+  const body = Buffer.from(note.slice(0, split + 1)),
+    keyID = noteKeyID(log.name, log.publicKey, log.scheme);
+  const signed = note
+    .slice(split + 2, -1)
+    .split('\n')
+    .some((line) => {
+      const parts = line.split(' ');
+      if (parts.length !== 3 || parts[0] !== '—' || parts[1] !== log.name) return false;
+      let value;
+      try {
+        value = unbase64(parts[2]);
+      } catch {
+        return false;
+      }
+      return (
+        value.length === 68 &&
+        equal(value.subarray(0, 4), keyID) &&
+        verifyCrypto(null, body, log.publicKey, value.subarray(4))
+      );
+    });
+  requireThat(signed, 'NOTE_UNTRUSTED_SIGNATURE');
+}
 export function verifyPublishedCheckpoint(note, log) {
+  try {
+    parseCheckpoint(note);
+  } catch (error) {
+    if (error?.code === 'CHECKPOINT_EXTENSIONS_UNSUPPORTED') requireLogSignedBody(note, log);
+    throw error;
+  }
   assertCheckpointLogSignature(note, {
     name: log.name,
     keyID: noteKeyID(log.name, log.publicKey, log.scheme),
@@ -495,7 +553,9 @@ export class TlogMirror {
     return { root, signature };
   }
 }
-export function landmarkRelativeCertificate(tbs, { entries, index, start, end }) {
+export function landmarkRelativeCertificate(tbs, { entries, index, start, end, caID, profileID }) {
+  // The same TBS check as issueMTC, including the binding to entries[index].
+  requireMTCTBS(tbs, { caID, profileID, entries, index });
   return certificateFromTBS(
     tbs,
     OID.mtc,
@@ -638,7 +698,9 @@ export function createTransparencyHandler(service) {
       const code = e.code ?? e.message,
         status = /UNKNOWN_LOG/.test(code)
           ? 404
-          : /UNTRUSTED_SIGNATURE/.test(code) || code === 'CHECKPOINT_LOG_SIGNATURE_REQUIRED'
+          : /UNTRUSTED_SIGNATURE/.test(code) ||
+              code === 'CHECKPOINT_LOG_SIGNATURE_REQUIRED' ||
+              code === 'CHECKPOINT_TIMESTAMP_ZERO'
             ? 403
             : /CONSISTENCY/.test(code) ||
                 code === 'WITNESS_ZERO_PROOF' ||

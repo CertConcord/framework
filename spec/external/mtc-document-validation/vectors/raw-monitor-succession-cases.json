@@ -1,0 +1,283 @@
+{
+ "format": "original-monitor-succession-cases-v1",
+ "defaults": {
+  "stateAt": 120,
+  "knownAt": 205,
+  "evaluatedAt": 400,
+  "premises": {
+   "sourceRoster": [
+    "issuer-registry-rotating",
+    "action-registry"
+   ],
+   "rosterComplete": true,
+   "noBypass": true,
+   "publicationDeadlineSeconds": 4,
+   "headObservedAt": 209
+  },
+  "succession": [
+   "A",
+   "B",
+   "C"
+  ]
+ },
+ "cases": [
+  {
+   "id": "monitor-succession-switch-in-second-later-head",
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-A",
+    "r2-B"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "monitor-succession-switch-in-first-later-head",
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-B",
+    "r2-B"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "monitor-succession-skip-to-third",
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-C",
+    "r2-C"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "monitor-succession-two-switches",
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-B",
+    "r2-C"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "monitor-succession-back-to-earlier",
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-B",
+    "r2-A"
+   ],
+   "expected": "HISTORY_MONITOR_ORDER"
+  },
+  {
+   "id": "monitor-succession-back-after-skip",
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-C",
+    "r2-B"
+   ],
+   "expected": "HISTORY_MONITOR_ORDER"
+  },
+  {
+   "id": "monitor-succession-unlisted-monitor",
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-X"
+   ],
+   "expected": "PUBLICATION_MONITOR"
+  },
+  {
+   "id": "monitor-succession-named-monitor-other-key",
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-B-signed-by-C"
+   ],
+   "expected": "PUBLICATION_MONITOR"
+  },
+  {
+   "id": "monitor-succession-resolution-head-by-second",
+   "head": "r0-B",
+   "laterHeads": [
+    "r1-B",
+    "r2-C"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "monitor-succession-resolution-head-by-second-then-first",
+   "head": "r0-B",
+   "laterHeads": [
+    "r1-A"
+   ],
+   "expected": "HISTORY_MONITOR_ORDER"
+  },
+  {
+   "id": "monitor-succession-resolution-head-by-unlisted",
+   "head": "r0-B",
+   "succession": null,
+   "laterHeads": [],
+   "expected": "PUBLICATION_MONITOR"
+  },
+  {
+   "id": "monitor-succession-head-one-second-before-until",
+   "until": {
+    "A": 226
+   },
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-A",
+    "r2-B"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "monitor-succession-head-at-until",
+   "until": {
+    "A": 225
+   },
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-A",
+    "r2-B"
+   ],
+   "expected": "PUBLICATION_MONITOR_RETIRED"
+  },
+  {
+   "id": "monitor-succession-resolution-head-at-until",
+   "until": {
+    "A": 206
+   },
+   "head": "r0-A",
+   "laterHeads": [],
+   "expected": "PUBLICATION_MONITOR_RETIRED"
+  },
+  {
+   "id": "monitor-succession-until-on-last-entry",
+   "until": {
+    "C": 1000
+   },
+   "head": "r0-A",
+   "laterHeads": [],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "monitor-succession-until-not-an-instant",
+   "until": {
+    "A": -1
+   },
+   "head": "r0-A",
+   "laterHeads": [],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "monitor-succession-without-succession",
+   "succession": null,
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-B"
+   ],
+   "expected": "PUBLICATION_MONITOR"
+  },
+  {
+   "id": "monitor-succession-without-succession-same-monitor",
+   "succession": null,
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-A",
+    "r2-A"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "monitor-succession-first-not-policy-monitor",
+   "succession": [
+    "B",
+    "C"
+   ],
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-B"
+   ],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "monitor-succession-single-entry",
+   "succession": [
+    "A"
+   ],
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-A"
+   ],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "monitor-succession-duplicate-key",
+   "succession": [
+    "A",
+    "B",
+    "C"
+   ],
+   "reuseKey": [
+    "C",
+    "B"
+   ],
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-A"
+   ],
+   "expected": "PUBLICATION_KEY"
+  },
+  {
+   "id": "monitor-succession-monitor-key-is-log-key",
+   "succession": [
+    "A",
+    "B",
+    "C"
+   ],
+   "reuseKey": [
+    "C",
+    "log"
+   ],
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-A"
+   ],
+   "expected": "PUBLICATION_KEY"
+  },
+  {
+   "id": "monitor-succession-duplicate-monitor-id",
+   "succession": [
+    "A",
+    "B",
+    "C"
+   ],
+   "reuseId": [
+    "C",
+    "B"
+   ],
+   "head": "r0-A",
+   "laterHeads": [
+    "r1-A"
+   ],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "monitor-succession-status-switch",
+   "format": "status",
+   "head": "status-base-A",
+   "laterHeads": [
+    "status-s1-A",
+    "status-s2-B"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "monitor-succession-status-back-to-earlier",
+   "format": "status",
+   "head": "status-base-A",
+   "laterHeads": [
+    "status-s1-B",
+    "status-s2-A"
+   ],
+   "expected": "HISTORY_MONITOR_ORDER"
+  }
+ ]
+}

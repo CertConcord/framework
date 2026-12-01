@@ -183,6 +183,7 @@ export function assessRawMtcActiveSubtreeSet({policy, sourceAdmission,
       referenceRootSha256: checkpoint.rootHash.toString('hex'),
       admittedRoles: checkpoint.admittedRoles,
       claimedTimestamps: checkpoint.claimedTimestamps,
+      cosignatures: checkpoint.cosignatures,
       subtrees};
   } catch (error) {
     if (!(error instanceof DerError)) throw error;

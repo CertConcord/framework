@@ -1,0 +1,30 @@
+{
+  "format": "original-cades-mtc-signer-cases-v1",
+  "cases": [
+    {"id":"cades-mtc-basic-signature","signedData":"cades-basic","expected":"CADES_BOUND_CLAIMS"},
+    {"id":"cades-mtc-signature-timestamp","signedData":"cades-t","timestamp":true,"expected":"CADES_BOUND_CLAIMS"},
+    {"id":"cades-mtc-ess-names-other-certificate","signedData":"cades-ess-other-certificate","expected":"CADES_SIGNING_CERTIFICATE"},
+    {"id":"cades-mtc-retained-certificate-differs","signedData":"cades-basic","certificate":"other","expected":"CADES_SIGNING_CERTIFICATE"},
+    {"id":"cades-mtc-signer-serial-mismatch","signedData":"cades-wrong-serial","expected":"CADES_SIGNER_IDENTIFIER"},
+    {"id":"cades-mtc-signing-certificate-missing","signedData":"cades-missing-ess","expected":"CADES_SIGNING_CERTIFICATE"},
+    {"id":"cades-mtc-message-digest-mismatch","signedData":"cades-wrong-message-digest","expected":"CADES_MESSAGE_DIGEST"},
+    {"id":"cades-mtc-signed-attributes-changed","signedData":"cades-mutated-signed-attributes","expected":"CADES_MESSAGE_DIGEST"},
+    {"id":"cades-mtc-signature-value-changed","signedData":"cades-mutated-signature","expected":"CADES_SIGNATURE"},
+    {"id":"cades-mtc-signed-by-other-key","signedData":"cades-signed-by-other-key","expected":"CADES_SIGNATURE"},
+    {"id":"cades-mtc-timestamp-covers-document","signedData":"cades-t-covers-document","timestamp":true,"expected":"TIMESTAMP_IMPRINT_MISMATCH"},
+    {"id":"cades-mtc-timestamp-without-policy","signedData":"cades-t","expected":"CADES_UNSIGNED_ATTRIBUTE"},
+    {"id":"cades-mtc-algorithm-parameters","signedData":"cades-signature-algorithm-parameters","expected":"CADES_ALGORITHM"},
+    {"id":"cades-mtc-attached-content","signedData":"cades-attached-content","expected":"CADES_DETACHED_CONTENT"},
+    {"id":"cades-mtc-certificate-not-issued-under-policy","signedData":"cades-basic","certificate":"raw-mtc-der:standalone-one","expected":"MTC_ISSUER"},
+    {"id":"cades-mtc-attributes-not-der-ordered","signedData":"cades-attributes-unsorted","expected":"CADES_ATTRIBUTE_ORDER"},
+    {"id":"cades-mtc-signed-data-digest-sha256","signedData":"cades-signed-data-sha256","expected":"CADES_ALGORITHM"},
+    {"id":"cades-mtc-signer-digest-sha256","signedData":"cades-signer-sha256","expected":"CADES_ALGORITHM"},
+    {"id":"cades-mtc-two-signer-infos","signedData":"cades-two-signers","expected":"CADES_STRUCTURE"},
+    {"id":"cades-mtc-content-type-not-data","signedData":"cades-content-type-other","expected":"CADES_CONTENT_TYPE"},
+    {"id":"cades-mtc-timestamp-plus-other-unsigned","signedData":"cades-t-extra-unsigned","timestamp":true,"expected":"CADES_TIMESTAMP_ATTRIBUTE"},
+    {"id":"cades-mtc-certificates-field-cannot-substitute","signedData":"cades-certificates-other","expected":"CADES_BOUND_CLAIMS"},
+    {"id":"cades-mtc-ess-explicit-hash-algorithm","signedData":"cades-ess-explicit-sha512","expected":"CADES_ALGORITHM"},
+    {"id":"cades-mtc-ess-issuer-serial-matches","signedData":"cades-ess-issuer-serial","expected":"CADES_BOUND_CLAIMS"},
+    {"id":"cades-mtc-ess-issuer-serial-wrong-issuer","signedData":"cades-ess-issuer-serial-wrong-issuer","expected":"CADES_SIGNING_CERTIFICATE"}
+  ]
+}

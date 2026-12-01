@@ -1,0 +1,127 @@
+{
+ "format": "original-tsa-cdp-retirement-cases-v1",
+ "cases": [
+  {
+   "id": "tsa-cdp-cessation",
+   "tsa": "one",
+   "crl": "one-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-cdp-key-compromise",
+   "tsa": "one",
+   "crl": "one-key-compromise",
+   "expected": "TSA_KEY_COMPROMISE"
+  },
+  {
+   "id": "tsa-cdp-not-listed",
+   "tsa": "one",
+   "crl": "one-not-listed",
+   "expected": "TSA_CRL_NO_TARGET_REVOCATION"
+  },
+  {
+   "id": "tsa-cdp-token-after-revocation",
+   "tsa": "one",
+   "crl": "one-before-token",
+   "expected": "TSA_TOKEN_NOT_BEFORE_REVOCATION"
+  },
+  {
+   "id": "tsa-cdp-other-distribution-point",
+   "tsa": "one",
+   "crl": "one-cessation",
+   "expected": "TSA_CRL_DISTRIBUTION_POINT_MISMATCH",
+   "mutation": "other-uri"
+  },
+  {
+   "id": "tsa-cdp-no-cdp-scope",
+   "tsa": "one",
+   "crl": "one-cessation",
+   "expected": "TSA_CRL_SCOPE_UNSUPPORTED",
+   "mutation": "no-cdp-scope"
+  },
+  {
+   "id": "tsa-cdp-issuing-distribution-point",
+   "tsa": "one",
+   "crl": "one-idp",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-cdp-two-distribution-points",
+   "tsa": "twouri",
+   "crl": "twouri-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-cdp-two-uris",
+   "tsa": "twoinone",
+   "crl": "twoinone-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-cdp-two-distribution-points-second-admitted",
+   "tsa": "twouri",
+   "crl": "twouri-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM",
+   "mutation": "second-uri"
+  },
+  {
+   "id": "tsa-cdp-two-uris-second-admitted",
+   "tsa": "twoinone",
+   "crl": "twoinone-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM",
+   "mutation": "second-uri"
+  },
+  {
+   "id": "tsa-cdp-two-distribution-points-unlisted-admitted",
+   "tsa": "twouri",
+   "crl": "twouri-cessation",
+   "expected": "TSA_CRL_DISTRIBUTION_POINT_MISMATCH",
+   "mutation": "other-uri"
+  },
+  {
+   "id": "tsa-cdp-uri-and-email",
+   "tsa": "names",
+   "crl": "names-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-cdp-ldap-uri",
+   "tsa": "ldap",
+   "crl": "ldap-cessation",
+   "expected": "TSA_CRL_SCOPE_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-cdp-reasons",
+   "tsa": "reasons",
+   "crl": "reasons-cessation",
+   "expected": "TSA_CRL_SCOPE_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-cdp-crl-issuer",
+   "tsa": "crlissuer",
+   "crl": "crlissuer-cessation",
+   "expected": "TSA_CRL_SCOPE_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-cdp-scope-without-cdp",
+   "tsa": "no-cdp",
+   "crl": null,
+   "expected": "TSA_RETIREMENT_INPUT",
+   "mutation": "cdp-scope-on-no-cdp-tsa"
+  },
+  {
+   "id": "tsa-cdp-policy-uri-missing",
+   "tsa": "one",
+   "crl": "one-cessation",
+   "expected": "TSA_RETIREMENT_INPUT",
+   "mutation": "no-policy-uri"
+  },
+  {
+   "id": "tsa-cdp-ocsp-ignores-cdp",
+   "tsa": "one",
+   "crl": null,
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM",
+   "mutation": "ocsp"
+  }
+ ]
+}

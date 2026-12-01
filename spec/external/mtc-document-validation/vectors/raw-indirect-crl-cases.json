@@ -1,0 +1,172 @@
+{
+  "format": "original-indirect-crl-cases-v1",
+  "cases": [
+    {
+      "id": "indirect-crl-good",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-crl-empty",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-empty",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-crl-target-in-second-segment",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-target-in-second-segment",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-crl-same-serial-under-other-issuer",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-target-under-other-issuer",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-crl-target-serial-in-first-segment-belongs-to-crl-issuer",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-target-in-first-segment",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-crl-target-by-continuation",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-target-by-continuation",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-crl-certificate-issuer-name-case-and-space",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-certificate-issuer-name-variant",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-crl-crl-issuer-name-case-and-space",
+      "target": "target-crl-issuer-name-variant",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-crl-certificate-issuer-not-critical",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-certificate-issuer-not-critical",
+      "expected": "REJECTED",
+      "reason": "CRL_CERTIFICATE_ISSUER_NOT_CRITICAL"
+    },
+    {
+      "id": "indirect-crl-certificate-issuer-uri",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-certificate-issuer-uri",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_INDIRECT_UNSUPPORTED"
+    },
+    {
+      "id": "indirect-crl-without-indirect-flag",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-without-indirect-flag",
+      "expected": "REJECTED",
+      "reason": "CRL_INDIRECT_FLAG_MISSING"
+    },
+    {
+      "id": "indirect-crl-without-idp",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-without-idp",
+      "expected": "REJECTED",
+      "reason": "CRL_INDIRECT_FLAG_MISSING"
+    },
+    {
+      "id": "indirect-crl-only-some-reasons",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-only-some-reasons",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    },
+    {
+      "id": "indirect-crl-target-without-crl-issuer",
+      "target": "target-without-crl-issuer",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-good",
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_NOT_AUTHORIZED"
+    },
+    {
+      "id": "indirect-crl-target-names-other-crl-issuer",
+      "target": "target-other-crl-issuer",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-good",
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_NOT_AUTHORIZED"
+    },
+    {
+      "id": "indirect-crl-crl-issuer-without-crl-sign",
+      "target": "target",
+      "crlIssuer": "crl-issuer-without-crl-sign",
+      "record": "crl-good",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "indirect-crl-crl-issuer-not-issued-by-target-issuer",
+      "target": "target",
+      "crlIssuer": "crl-issuer-other-signer",
+      "record": "crl-good",
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_NOT_AUTHORIZED"
+    },
+    {
+      "id": "indirect-crl-crl-issuer-not-admitted",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "admittedCrlIssuer": "crl-issuer-without-crl-sign",
+      "record": "crl-good",
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_NOT_ADMITTED"
+    },
+    {
+      "id": "indirect-crl-indirect-delta",
+      "target": "target",
+      "crlIssuer": "crl-issuer",
+      "record": "crl-good",
+      "delta": "crl-delta",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "indirect-crl-history-revoked",
+      "head": "revoked",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "indirect-crl-history-good",
+      "head": "good",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW"
+    },
+    {
+      "id": "indirect-crl-history-crl-issuer-not-listed",
+      "head": "good",
+      "withoutCrlIssuer": true,
+      "expected": "BOUNDED",
+      "reason": "HISTORY_STATUS_NOT_LOGGED"
+    }
+  ]
+}

@@ -50,6 +50,17 @@ for (const [name, transformByteRange] of [
     await verify(independentApproval(f, { transformByteRange }).pdf);
   });
 
+// EN 319 142-1 V1.3.1 clause 4.1 a): the byte range covers exactly the whole signed revision.
+// A non-final signed revision whose range stops after %%EOF but before its end-of-line leaves
+// that end-of-line unsigned, even though a later revision follows it.
+test('a non-final signed revision ending before its end-of-line is rejected', selected, async () => {
+  const signed = independentApproval(f, { transformByteRange: ([a, b, d, e]) => [a, b, d, e - 1] }).pdf;
+  assert.equal(signed.subarray(-6).toString('latin1'), '%%EOF\n');
+  const result = await decision(api, f, independentTimestamp(f, signed).pdf, 'T');
+  expectOverall(result, 'INVALID');
+  assert.equal(result.reason, 'PADES_SIGNED_REVISION_END');
+});
+
 for (const [name, extra] of [
   ['Type decoded-name duplicate', '/Ty#70e /Sig'],
   ['SubFilter decoded-name duplicate', '/Sub#46ilter /ETSI.CAdES.detached'],
