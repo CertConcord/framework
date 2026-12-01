@@ -149,7 +149,13 @@ export function requestFields(request) {
       : request;
 }
 
-export function fixture({ signerNotAfter = epoch + 120, tsaNotAfter = epoch + 100 } = {}) {
+export function fixture({
+  signerNotAfter = epoch + 120,
+  tsaNotAfter = epoch + 100,
+  // Extra OpenSSL extension lines for the document signer and the first TSA certificate.
+  signerExtensions = '',
+  tsaExtensions = '',
+} = {}) {
   assert(opensslAvailable, 'OpenSSL is required to generate standard synthetic CAdES fixtures');
   const base = resolve(tmpdir()),
     dir = mkdtempSync(join(base, 'certconcord-cades- space-'));
@@ -177,6 +183,7 @@ export function fixture({ signerNotAfter = epoch + 120, tsaNotAfter = epoch + 10
       ekuCritical = true,
       eku = 'timeStamping',
       key,
+      extraExtensions = '',
     } = {},
   ) => {
     key ??= c.generate('ec');
@@ -195,7 +202,7 @@ export function fixture({ signerNotAfter = epoch + 120, tsaNotAfter = epoch + 10
     writeFileSync(
       file(prefix + '.ext'),
       issuer
-        ? `basicConstraints=critical,CA:false\nkeyUsage=critical,digitalSignature\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n${tsa ? `extendedKeyUsage=${ekuCritical ? 'critical,' : ''}${eku}\n` : ''}`
+        ? `basicConstraints=critical,CA:false\nkeyUsage=critical,digitalSignature\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n${tsa ? `extendedKeyUsage=${ekuCritical ? 'critical,' : ''}${eku}\n` : ''}${extraExtensions}`
         : 'basicConstraints=critical,CA:true\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n',
     );
     run(
@@ -228,8 +235,17 @@ export function fixture({ signerNotAfter = epoch + 120, tsaNotAfter = epoch + 10
     };
   };
   const root = certificate('CAdES Root');
-  const signer = certificate('CAdES Document', { issuer: root, notAfter: signerNotAfter });
-  const tsa = certificate('CAdES TSA One', { issuer: root, tsa: true, notAfter: tsaNotAfter });
+  const signer = certificate('CAdES Document', {
+    issuer: root,
+    notAfter: signerNotAfter,
+    extraExtensions: signerExtensions,
+  });
+  const tsa = certificate('CAdES TSA One', {
+    issuer: root,
+    tsa: true,
+    notAfter: tsaNotAfter,
+    extraExtensions: tsaExtensions,
+  });
   const successor = certificate('CAdES TSA Two', { issuer: root, tsa: true });
   const content = Buffer.from(
     'Synthetic CAdES preservation document\nExact octets: \x00\xff\r\n',

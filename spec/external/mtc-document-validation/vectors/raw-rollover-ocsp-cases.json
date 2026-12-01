@@ -1,0 +1,121 @@
+{
+  "format": "original-rollover-ocsp-cases-v1",
+  "cases": [
+    {
+      "id": "rollover-ocsp-good",
+      "signer": "signer-new-key",
+      "record": "ocsp-new-key-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-ocsp-revoked",
+      "signer": "signer-new-key",
+      "record": "ocsp-new-key-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "rollover-ocsp-responder-key-hash",
+      "signer": "signer-new-key",
+      "record": "ocsp-new-key-responder-key-hash",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-ocsp-without-signer",
+      "signer": null,
+      "record": "ocsp-new-key-good",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "rollover-ocsp-cert-id-by-new-key",
+      "signer": "signer-new-key",
+      "record": "ocsp-new-key-cert-id-by-new-key",
+      "expected": "INDETERMINATE",
+      "reason": "OCSP_TARGET_NOT_FOUND"
+    },
+    {
+      "id": "rollover-ocsp-signer-other-name",
+      "signer": "signer-other-name",
+      "record": "ocsp-new-key-good",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_NAME"
+    },
+    {
+      "id": "rollover-ocsp-signer-same-key",
+      "signer": "signer-same-key",
+      "record": "ocsp-new-key-good",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_SAME_KEY"
+    },
+    {
+      "id": "rollover-ocsp-signer-without-digital-signature",
+      "signer": "signer-without-digital-signature",
+      "record": "ocsp-new-key-good",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "rollover-ocsp-signer-not-admitted",
+      "signer": "signer-new-key",
+      "record": "ocsp-new-key-good",
+      "admitted": "signer-other-name",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_NOT_ADMITTED"
+    },
+    {
+      "id": "rollover-ocsp-with-delegated-responder",
+      "signer": "signer-new-key",
+      "record": "ocsp-new-key-good",
+      "responder": "responder-placeholder",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CA_CONSTRAINT"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "rollover-ocsp-history-two-keys",
+      "head": "two-keys",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "rollover-ocsp-history-new-key",
+      "head": "new-key",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW"
+    },
+    {
+      "id": "rollover-ocsp-history-without-signer",
+      "head": "new-key",
+      "expected": "OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "rollover-ocsp-history-new-key-carrying-its-certificate",
+      "head": "new-key-carrying-certificate",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW"
+    },
+    {
+      "id": "rollover-ocsp-history-new-key-without-digital-signature",
+      "head": "new-key",
+      "signer": "signer-without-digital-signature",
+      "expected": "OCSP_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "rollover-ocsp-history-new-key-without-digital-signature-carrying-certificate",
+      "head": "new-key-carrying-certificate",
+      "signer": "signer-without-digital-signature",
+      "expected": "OCSP_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "rollover-ocsp-history-delegate-on-rollover-stream",
+      "head": "delegate",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW"
+    }
+  ]
+}

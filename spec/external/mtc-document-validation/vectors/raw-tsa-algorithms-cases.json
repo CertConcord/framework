@@ -1,0 +1,200 @@
+{
+ "format": "original-tsa-algorithms-cases-v1",
+ "cases": [
+  {
+   "id": "tsa-algorithms-p256",
+   "format": "token",
+   "item": "p256",
+   "tsa": "ecp256",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-p384",
+   "format": "token",
+   "item": "p384",
+   "tsa": "ecp384",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-rsa-sha384",
+   "format": "token",
+   "item": "rsa-sha384",
+   "tsa": "rsa384",
+   "signatureDigest": "sha384",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-rsa-encryption-sha384",
+   "format": "token",
+   "item": "rsa-encryption-sha384",
+   "tsa": "rsa384",
+   "signatureDigest": "sha384",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-rsa-sha512",
+   "format": "token",
+   "item": "rsa-sha512",
+   "tsa": "rsa384",
+   "signatureDigest": "sha512",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-p521-curve",
+   "format": "token",
+   "item": "p521",
+   "tsa": "ecp521",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-signer-digest-disagrees",
+   "format": "token",
+   "item": "p384-signer-digest-sha256",
+   "tsa": "ecp384",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-curve-hash-pairing",
+   "format": "token",
+   "item": "p256-ecdsa-sha384",
+   "tsa": "ecp256",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-ecdsa-parameters",
+   "format": "token",
+   "item": "p256-parameters",
+   "tsa": "ecp256",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-ecdsa-non-minimal-integer",
+   "format": "token",
+   "item": "p256-non-minimal-integer",
+   "tsa": "ecp256",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "tsa-algorithms-ecdsa-signature-broken",
+   "format": "token",
+   "item": "p256-signature-broken",
+   "tsa": "ecp256",
+   "expected": "TIMESTAMP_SIGNATURE_INVALID"
+  },
+  {
+   "id": "tsa-algorithms-rsa-pss",
+   "format": "token",
+   "item": "rsa-pss",
+   "tsa": "rsa384",
+   "signatureDigest": "sha384",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-rsa-sha384-parameters-absent",
+   "format": "token",
+   "item": "rsa-sha384-parameters-absent",
+   "tsa": "rsa384",
+   "signatureDigest": "sha384",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-rsa-sha384-policy-default",
+   "format": "token",
+   "item": "rsa-sha384",
+   "tsa": "rsa384",
+   "expected": "TIMESTAMP_CMS_DIGEST_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-policy-digest-unknown",
+   "format": "token",
+   "item": "p256",
+   "tsa": "ecp256",
+   "signatureDigest": "sha1",
+   "expected": "TIMESTAMP_INPUT"
+  },
+  {
+   "id": "tsa-algorithms-policy-digest-other-curve",
+   "format": "token",
+   "item": "p256",
+   "tsa": "ecp256",
+   "signatureDigest": "sha384",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-openssl-p256",
+   "format": "response",
+   "item": "ecp256",
+   "tsa": "ecp256",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-openssl-p384",
+   "format": "response",
+   "item": "ecp384",
+   "tsa": "ecp384",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-openssl-rsa-sha384",
+   "format": "response",
+   "item": "rsa384",
+   "tsa": "rsa384",
+   "signatureDigest": "sha384",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-retirement-ecdsa-crl",
+   "format": "retirement",
+   "record": "p256-crl-cessation",
+   "kind": "crl",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-retirement-ecdsa-ocsp",
+   "format": "retirement",
+   "record": "p256-ocsp-cessation",
+   "kind": "ocsp",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-retirement-rsa-sha384-crl",
+   "format": "retirement",
+   "record": "rsa384-crl-cessation",
+   "kind": "crl",
+   "tsa": "rsa384",
+   "signatureDigest": "sha384",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-algorithms-retirement-ecdsa-crl-parameters",
+   "format": "retirement",
+   "record": "p256-crl-parameters",
+   "kind": "crl",
+   "expected": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-section-3-2-ecdsa-ocsp",
+   "format": "status",
+   "record": "p256-ocsp-cessation",
+   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-algorithms-jades-p256-arctst",
+   "format": "jades",
+   "item": "jades-p256-arctst",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "tsa-algorithms-jades-p256-arctst-revoked-by-crl",
+   "format": "jades",
+   "item": "jades-p256-arctst-revoked-by-crl",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "tsa-algorithms-jades-p256-arctst-revoked-by-ocsp",
+   "format": "jades",
+   "item": "jades-p256-arctst-revoked-by-ocsp",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  }
+ ]
+}

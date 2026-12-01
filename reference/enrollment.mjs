@@ -36,6 +36,7 @@ import {
 } from './pki.mjs';
 import { readControl } from './state.mjs';
 import { kemChallenge } from './protection.mjs';
+import { requireMTCSubjectKey } from './mtc.mjs';
 import { snapshotIssuanceScope, issuanceRequestID, requireIssuanceAuthority } from './enrollment-scope.mjs';
 const snapshot = (value) => decodeCBOR(dcbor(value));
 
@@ -292,6 +293,10 @@ export class RegistrationAuthority {
         ? (certificate) => validatePossessionCertificate(Buffer.from(certificate))
         : undefined,
     });
+    // An MTC request is approved only for a subject key its profile admits, so no RAR can
+    // lead the CA to log an entry its verifier rejects.
+    if (issuanceScope.representation === 'MTC')
+      requireMTCSubjectKey(profileID, publicFromDER(parsed.spki));
     let possession;
     if (profileID === 'CERTCONCORD-DOC-ENC-v1') {
       requireThat(this.kemPossession && kemProof, 'RA_KEM_POSSESSION_REQUIRED');

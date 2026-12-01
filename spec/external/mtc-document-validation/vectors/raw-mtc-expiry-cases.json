@@ -1,0 +1,138 @@
+{
+  "format": "original-mtc-expiry-cases-v1",
+  "cases": [
+    {
+      "id": "mtc-expiry-crl-without-extension",
+      "kind": "CRL",
+      "record": "crl-after-plain",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_TARGET_EXPIRED_BEFORE_CRL"
+    },
+    {
+      "id": "mtc-expiry-crl-t-early",
+      "kind": "CRL",
+      "record": "crl-after-t-early",
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "mtc-expiry-crl-t-one-second-late",
+      "kind": "CRL",
+      "record": "crl-after-t-one-second-late",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_TARGET_EXPIRED_BEFORE_CRL"
+    },
+    {
+      "id": "mtc-expiry-crl-listed",
+      "kind": "CRL",
+      "record": "crl-after-listed",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-expiry-crl-indirect-with-extension",
+      "kind": "CRL",
+      "record": "crl-indirect-expired-certs",
+      "target": "target-indirect",
+      "crlIssuer": "indirect-issuer",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_INDIRECT_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-expiry-ocsp-without-cutoff",
+      "kind": "OCSP",
+      "record": "ocsp-after-plain",
+      "expected": "INDETERMINATE",
+      "reason": "OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+    },
+    {
+      "id": "mtc-expiry-ocsp-cutoff-early",
+      "kind": "OCSP",
+      "record": "ocsp-after-cutoff-early",
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "mtc-expiry-ocsp-revoked",
+      "kind": "OCSP",
+      "record": "ocsp-after-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-expiry-ocsp-cutoff-in-response-extensions",
+      "kind": "OCSP",
+      "record": "ocsp-after-cutoff-in-response-extensions",
+      "expected": "INDETERMINATE",
+      "reason": "OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+    },
+    {
+      "id": "mtc-expiry-responder-crl-t-early",
+      "kind": "OCSP",
+      "record": "responder-ocsp",
+      "form": "responder",
+      "crl": "responder-crl-t-early",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-expiry-responder-crl-t-one-second-late",
+      "kind": "OCSP",
+      "record": "responder-ocsp",
+      "form": "responder",
+      "crl": "responder-crl-t-one-second-late",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "mtc-expiry-responder-crl-without-extension",
+      "kind": "OCSP",
+      "record": "responder-ocsp",
+      "form": "responder",
+      "crl": "responder-crl-without-extension",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "mtc-expiry-history-crl-complete",
+      "head": "crl-complete",
+      "kind": "CRL",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1780272000,
+      "stateUntil": 1780876800
+    },
+    {
+      "id": "mtc-expiry-history-crl-without-extension",
+      "head": "crl-plain",
+      "kind": "CRL",
+      "expected": "BOUNDED",
+      "reason": "CRL_TARGET_EXPIRED_BEFORE_CRL"
+    },
+    {
+      "id": "mtc-expiry-history-ocsp-complete",
+      "head": "ocsp-complete",
+      "kind": "OCSP",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1780272000,
+      "stateUntil": 1780876800
+    },
+    {
+      "id": "mtc-expiry-history-ocsp-without-cutoff",
+      "head": "ocsp-plain",
+      "kind": "OCSP",
+      "expected": "BOUNDED",
+      "reason": "OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+    },
+    {
+      "id": "mtc-expiry-history-relative-crl-complete",
+      "head": "relative-crl-complete",
+      "kind": "CRL",
+      "relative": true,
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1780272000,
+      "stateUntil": 1780876800
+    }
+  ]
+}

@@ -26,9 +26,94 @@ import {
   tbsCertificate,
   certificateFromTBS,
   parseCertificate,
+  parseCertificateTime,
   validateKeyUsage,
 } from './pki.mjs';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
+import { VerificationError } from './verification-result.mjs';
+
+// DTI draft-03 section 20: published implementation limits. Input beyond either is
+// UNSUPPORTED with a reason naming the limit, never INVALID.
+export const MTC_PROOF_LIMIT = 2 * 1024 * 1024;
+export const MTC_CERTIFICATE_LIMIT = 4 * 1024 * 1024;
+const unsupported = (code) => new VerificationError(code, 'UNSUPPORTED', 'transparency');
+
+// DTI draft-03 section 18: CA and mirror cosigners admit ML-DSA-87 only, decided from the
+// SPKI algorithm identifier before any signature verification.
+const ML_DSA_87 = '2.16.840.1.101.3.4.3.19';
+export function requireMTCCosignerKey(publicKey) {
+  let der;
+  try {
+    der = Buffer.isBuffer(publicKey)
+      ? publicKey
+      : publicKey.export({ type: 'spki', format: 'der' });
+  } catch {
+    requireThat(false, 'MTC_COSIGNER_SPKI');
+  }
+  let algorithm, keyBits;
+  try {
+    const node = parseDER(der);
+    requireThat(
+      node.tag === 0x30 &&
+        node.raw.length === der.length &&
+        node.children?.length === 2 &&
+        node.children[0].tag === 0x30 &&
+        [1, 2].includes(node.children[0].children?.length) &&
+        node.children[0].children[0].tag === 6 &&
+        node.children[1].tag === 3 &&
+        node.children[1].value.length > 0 &&
+        node.children[1].value[0] === 0,
+      'MTC_COSIGNER_SPKI',
+    );
+    algorithm = node.children[0];
+    keyBits = node.children[1].value;
+  } catch {
+    requireThat(false, 'MTC_COSIGNER_SPKI');
+  }
+  if (oidText(algorithm.children[0]) !== ML_DSA_87 || algorithm.children.length !== 1)
+    throw unsupported('MTC_COSIGNER_ALGORITHM');
+  // FIPS 204 ML-DSA-87 public keys are 2592 octets (RFC 9881 section 4).
+  requireThat(keyBits.length === 2593, 'MTC_COSIGNER_SPKI');
+  return der;
+}
+/** The configured CA key and every configured mirror key, as one policy decision. */
+export function requireMTCCosignerKeys(caPublicKey, members) {
+  requireMTCCosignerKey(caPublicKey);
+  for (const member of members) requireMTCCosignerKey(member.publicKey);
+}
+
+// DTI draft-03 section 21: cache scope hashes are SHA-512 commitments. A hash that is
+// present must be a 64-byte Buffer; the cache path requires both.
+export function requireScopeHash(value, { required = false } = {}) {
+  if (value === undefined && !required) return;
+  requireThat(Buffer.isBuffer(value) && value.length === 64, 'MTC_POLICY');
+}
+
+// Safe Number or BigInt, normalized to BigInt; anything else is not an integer.
+const integerValue = (value) =>
+  typeof value === 'bigint'
+    ? value
+    : Number.isSafeInteger(value)
+      ? BigInt(value)
+      : undefined;
+function requireRevokedRanges(revokedRanges) {
+  requireThat(Array.isArray(revokedRanges), 'MTC_POLICY');
+  return revokedRanges.map((r) => {
+    const logNumber = integerValue(r?.logNumber),
+      start = integerValue(r?.start),
+      end = integerValue(r?.end);
+    requireThat(
+      logNumber !== undefined &&
+        start !== undefined &&
+        end !== undefined &&
+        logNumber >= 0n &&
+        start >= 0n &&
+        end >= start,
+      'MTC_POLICY',
+    );
+    return { logNumber, start, end };
+  });
+}
 
 export function uint(value, width) {
   let n = BigInt(value);
@@ -265,7 +350,7 @@ export function encodeProof({
 }
 export function decodeProof(input) {
   const b = bytes(input);
-  requireThat(b.length <= 2 * 1024 * 1024, 'MTC_SIZE');
+  if (b.length > MTC_PROOF_LIMIT) throw unsupported('MTC_PROOF_SIZE_LIMIT');
   let p = 0;
   const read = (n) => {
     requireThat(p + n <= b.length, 'MTC_TRUNCATION');
@@ -346,6 +431,81 @@ export function logEntryFromTBS(tbs, extensions = Buffer.alloc(0)) {
   requireThat(entry.length <= 65535, 'MTC_ENTRY_SIZE');
   return entry;
 }
+/** The notAfter of a recognized tbs_cert_entry, read from the entry bytes; null_entry has none. */
+export function logEntryNotAfter(entry) {
+  requireRecognizedLogEntry(entry);
+  const extensions = entry.readUInt16BE(0),
+    type = entry.readUInt16BE(2 + extensions);
+  if (type === 0) return undefined;
+  const fields = parseDER(seq(entry.subarray(4 + extensions))).children,
+    validity = fields[2];
+  requireThat(validity?.tag === 0x30 && validity.children?.length === 2, 'MTC_ENTRY_UNRECOGNIZED');
+  return parseCertificateTime(validity.children[1]);
+}
+// Subject keys each MTC profile admits; checked at RA approval, TBS creation and verification.
+export function requireMTCSubjectKey(profileID, publicKey) {
+  if (profileID === 'CERTCONCORD-PERSON-SIGN-v1')
+    requireThat(
+      ['ml-dsa-65', 'ml-dsa-87'].includes(publicKey?.asymmetricKeyType),
+      'MTC_DOCUMENT_KEY_ALGORITHM',
+    );
+  if (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1')
+    requireThat(
+      publicKey?.asymmetricKeyType === 'ec' &&
+        publicKey.asymmetricKeyDetails?.namedCurve === 'prime256v1',
+      'PASSKEY_CERTIFICATE_BINDING',
+    );
+}
+const mtcCriticalExtensions = new Set([
+  '2.5.29.19',
+  '2.5.29.15',
+  '2.5.29.14',
+  '2.5.29.35',
+  '2.5.29.37',
+  ...Object.values(RRA),
+]);
+const parseTBS = (tbs) => parseCertificate(certificateFromTBS(tbs, OID.mtc, Buffer.alloc(0)));
+/**
+ * The one structural check of an MTC TBSCertificate. verifyMTC applies it to every
+ * certificate; createMTCTBS, issueMTC and landmarkRelativeCertificate apply it before a log
+ * entry, proof or cosignature exists, so issuance admits only what verification accepts.
+ * Optional inputs add their checks: `caID` the issuer name, `profileID` the profile rules,
+ * `entries` and `index` the binding of the TBS to the logged entry.
+ */
+export function requireMTCTBS(certificate, { caID, profileID, entries, index } = {}) {
+  const c = Buffer.isBuffer(certificate) ? parseTBS(certificate) : certificate;
+  requireThat(
+    (caID === undefined || equal(c.issuer, anchorName(caID))) &&
+      c.algorithm === OID.mtc &&
+      equal(c.algorithmRaw, algID(OID.mtc)),
+    'MTC_ISSUER',
+  );
+  requireThat(equal(c.extensions.get('2.5.29.19')?.value, seq()), 'MTC_CA_NOT_ALLOWED');
+  for (const [id, e] of c.extensions)
+    requireThat(!e.critical || mtcCriticalExtensions.has(id), 'MTC_UNKNOWN_CRITICAL_EXTENSION');
+  if (c.extensions.has('2.5.29.15'))
+    validateKeyUsage(c.extensions.get('2.5.29.15'), undefined, 'MTC_CERTIFICATE_PROFILE');
+  if (profileID) {
+    requireMTCSubjectKey(profileID, c.publicKey);
+    if (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1')
+      requireThat(
+        c.extensions.get(RRA['id-pe-certconcordPasskeyBinding'])?.critical,
+        'PASSKEY_CERTIFICATE_BINDING',
+      );
+    const p = profiles[profileID];
+    requireThat(
+      p && equal(c.extensions.get('2.5.29.37')?.value, seq(oid(p.eku))),
+      'MTC_CERTIFICATE_PROFILE',
+    );
+    validateKeyUsage(c.extensions.get('2.5.29.15'), p.ku, 'MTC_CERTIFICATE_PROFILE');
+  }
+  if (entries !== undefined)
+    requireThat(
+      Array.isArray(entries) && equal(logEntryFromTBS(c.tbs), entries[index]),
+      'MTC_ENTRY_BINDING',
+    );
+  return c;
+}
 export function createMTCTBS(options, { caID, logNumber, index }) {
   requireThat(
     Number.isInteger(logNumber) &&
@@ -356,20 +516,22 @@ export function createMTCTBS(options, { caID, logNumber, index }) {
     'MTC_SERIAL',
   );
   mtcLogID(caID, logNumber);
-  return tbsCertificate({
+  const tbs = tbsCertificate({
     ...options,
     issuer: anchorName(caID),
     serial: (BigInt(logNumber) << 48n) | BigInt(index),
     signatureAlgorithm: OID.mtc,
   });
+  requireMTCTBS(tbs, { caID, profileID: options.profileID ?? 'CERTCONCORD-PERSON-SIGN-v1' });
+  return tbs;
 }
 export function issueMTC(
   tbs,
-  { entries, index, caID, logNumber, cosigners, start = 0, end = entries.length },
+  { entries, index, caID, logNumber, cosigners, start = 0, end = entries.length, profileID },
 ) {
   mtcLogID(caID, logNumber);
   for (const cosigner of cosigners) trustAnchorID(cosigner.id);
-  requireThat(equal(logEntryFromTBS(tbs), entries[index]), 'MTC_ENTRY_BINDING');
+  requireMTCTBS(tbs, { caID, profileID, entries, index });
   entries.slice(start, end).forEach(requireRecognizedLogEntry);
   const root = treeHash(entries.slice(start, end)),
     inclusion = inclusionProof(entries, index, start, end);
@@ -402,53 +564,34 @@ export function verifyMTC(
   requireThat(
     threshold > 0 &&
       threshold <= members.length &&
-      policyHash &&
-      rtmHash &&
-      Number.isSafeInteger(membershipEpoch),
+      Number.isSafeInteger(membershipEpoch) &&
+      Array.isArray(trustedSubtrees),
     'MTC_POLICY',
   );
+  // The standalone path does not need the scope hashes; the cache path is scoped by them.
+  const cachePath = trustedSubtrees.length > 0;
+  requireScopeHash(policyHash, { required: cachePath });
+  requireScopeHash(rtmHash, { required: cachePath });
+  const ranges = requireRevokedRanges(revokedRanges),
+    subtrees = trustedSubtrees.map((s) => {
+      const logNumber = integerValue(s?.logNumber),
+        start = integerValue(s?.start),
+        end = integerValue(s?.end),
+        epoch = integerValue(s?.membershipEpoch);
+      requireThat(
+        logNumber !== undefined && start !== undefined && end !== undefined && epoch !== undefined,
+        'MTC_POLICY',
+      );
+      requireScopeHash(s.policyHash, { required: true });
+      requireScopeHash(s.rtmHash, { required: true });
+      return { entry: s, logNumber, start, end, epoch };
+    });
   trustAnchorID(caID);
   for (const member of members) trustAnchorID(member.id);
+  requireMTCCosignerKeys(caPublicKey, members);
+  if (bytes(raw).length > MTC_CERTIFICATE_LIMIT) throw unsupported('MTC_CERTIFICATE_SIZE_LIMIT');
   const c = parseCertificate(raw);
-  requireThat(
-    equal(c.issuer, anchorName(caID)) &&
-      c.algorithm === OID.mtc &&
-      equal(c.algorithmRaw, algID(OID.mtc)),
-    'MTC_ISSUER',
-  );
-  requireThat(equal(c.extensions.get('2.5.29.19')?.value, seq()), 'MTC_CA_NOT_ALLOWED');
-  const known = new Set([
-    '2.5.29.19',
-    '2.5.29.15',
-    '2.5.29.14',
-    '2.5.29.35',
-    '2.5.29.37',
-    ...Object.values(RRA),
-  ]);
-  for (const [id, e] of c.extensions)
-    requireThat(!e.critical || known.has(id), 'MTC_UNKNOWN_CRITICAL_EXTENSION');
-  if (c.extensions.has('2.5.29.15'))
-    validateKeyUsage(c.extensions.get('2.5.29.15'), undefined, 'MTC_CERTIFICATE_PROFILE');
-  if (profileID) {
-    if (profileID === 'CERTCONCORD-PERSON-SIGN-v1')
-      requireThat(
-        ['ml-dsa-65', 'ml-dsa-87'].includes(c.publicKey.asymmetricKeyType),
-        'MTC_DOCUMENT_KEY_ALGORITHM',
-      );
-    if (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1')
-      requireThat(
-        c.publicKey.asymmetricKeyType === 'ec' &&
-          c.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
-          c.extensions.get(RRA['id-pe-certconcordPasskeyBinding'])?.critical,
-        'PASSKEY_CERTIFICATE_BINDING',
-      );
-    const p = profiles[profileID];
-    requireThat(
-      p && equal(c.extensions.get('2.5.29.37')?.value, seq(oid(p.eku))),
-      'MTC_CERTIFICATE_PROFILE',
-    );
-    validateKeyUsage(c.extensions.get('2.5.29.15'), p.ku, 'MTC_CERTIFICATE_PROFILE');
-  }
+  requireMTCTBS(c, { caID, profileID });
   requireThat(
     c.serial > 0n && c.serial <= 0xffffffffffffffffn && at >= c.notBefore && at <= c.notAfter,
     'MTC_SERIAL_OR_TIME',
@@ -457,8 +600,8 @@ export function verifyMTC(
     index = c.serial & ((1n << 48n) - 1n);
   requireThat(
     logNumber > 0 &&
-      !revokedRanges.some(
-        (r) => r.logNumber === logNumber && index >= BigInt(r.start) && index < BigInt(r.end),
+      !ranges.some(
+        (r) => r.logNumber === BigInt(logNumber) && index >= r.start && index < r.end,
       ),
     'MTC_REVOKED',
   );
@@ -466,18 +609,20 @@ export function verifyMTC(
   const proof = decodeProof(c.signature),
     entry = logEntryFromTBS(c.tbs, proof.extensions),
     root = evaluateInclusion(leafHash(entry), index, proof.start, proof.end, proof.inclusion);
-  const cache = trustedSubtrees.find(
+  const cache = subtrees.find(
     (s) =>
-      s.caID === caID &&
-      s.logNumber === logNumber &&
-      BigInt(s.start) === proof.start &&
-      BigInt(s.end) === proof.end &&
-      s.membershipEpoch === membershipEpoch &&
-      s.mode === mode &&
-      equal(s.policyHash, policyHash) &&
-      equal(s.rtmHash, rtmHash),
-  );
+      s.entry.caID === caID &&
+      s.logNumber === BigInt(logNumber) &&
+      s.start === proof.start &&
+      s.end === proof.end &&
+      s.epoch === BigInt(membershipEpoch) &&
+      s.entry.mode === mode &&
+      equal(s.entry.policyHash, policyHash) &&
+      equal(s.entry.rtmHash, rtmHash),
+  )?.entry;
   if (cache) {
+    // A cache window is half-open: validFrom <= at < expiresAt. LandmarkStore converts the
+    // inclusive landmark expiry E (active while E >= at) to the exclusive end E + 1.
     requireThat(
       Number.isSafeInteger(cache.validFrom) &&
         Number.isSafeInteger(cache.expiresAt) &&
@@ -489,10 +634,10 @@ export function verifyMTC(
     return { certificate: c, root, mode: 'LANDMARK' };
   }
   let ca = false,
-    invalidCarriedCosigners = 0,
-    keyViolation = false;
+    invalidCarriedCosigners = 0;
   const operators = new Set(),
     keys = new Set(),
+    caKeyDER = caPublicKey.export({ type: 'spki', format: 'der' }),
     verifiedCosigners = [];
   for (const s of proof.signatures) {
     const member =
@@ -500,6 +645,16 @@ export function verifyMTC(
         ? { publicKey: caPublicKey, operatorID: 'CA' }
         : members.find((m) => m.id === s.cosignerID);
     if (!member) continue;
+    // A recognized mirror whose configured key repeats another carried mirror's key or is the
+    // CA key always rejects. The rule is independent of the signature and its algorithm, so it
+    // is checked before the signature and is reported whether or not that signature verifies.
+    const memberKeyDER =
+      s.cosignerID === caID ? undefined : member.publicKey.export({ type: 'spki', format: 'der' });
+    if (memberKeyDER) {
+      const key = b64u(sha512(memberKeyDER));
+      requireThat(!keys.has(key) && !equal(memberKeyDER, caKeyDER), 'MTC_DUPLICATE_KEY');
+      keys.add(key);
+    }
     // -08 section 7.2 step 12 needs a sufficient set of valid signatures. A recognized
     // cosigner's failing signature is not counted and cannot veto that set (COMMON 135).
     if (
@@ -521,26 +676,11 @@ export function verifyMTC(
     }
     if (s.cosignerID === caID) ca = true;
     else {
-      const key = b64u(sha512(member.publicKey.export({ type: 'spki', format: 'der' })));
-      if (
-        keys.has(key) ||
-        equal(
-          member.publicKey.export({ type: 'spki', format: 'der' }),
-          caPublicKey.export({ type: 'spki', format: 'der' }),
-        )
-      ) {
-        // A duplicate or CA-held key always rejects. Reported in signature order, so an
-        // earlier failing signature keeps its reason when no sufficient set remains.
-        requireThat(invalidCarriedCosigners > 0, 'MTC_DUPLICATE_KEY');
-        keyViolation = true;
-        continue;
-      }
-      keys.add(key);
       operators.add(member.operatorID);
       verifiedCosigners.push({
         id: member.id,
         operatorID: member.operatorID,
-        publicKeyDER: member.publicKey.export({ type: 'spki', format: 'der' }),
+        publicKeyDER: memberKeyDER,
       });
     }
   }
@@ -549,7 +689,6 @@ export function verifyMTC(
     ca && operators.size >= threshold,
     invalidCarriedCosigners ? 'MTC_COSIGNATURE' : 'MTC_QUORUM',
   );
-  requireThat(!keyViolation, 'MTC_DUPLICATE_KEY');
   return { certificate: c, root, mode: 'STANDALONE', verifiedCosigners, invalidCarriedCosigners };
 }
 export class Mirror {

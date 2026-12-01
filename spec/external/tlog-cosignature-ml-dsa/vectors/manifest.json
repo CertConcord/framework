@@ -41,6 +41,10 @@
     "vectors/subtree-max-carriage.json": "d04e90661c615aa732b88b9aef524fb7f7cc95705b22d34fbbcf4ebceafc3d1b",
     "vectors/utf8-names.json": "a9aae76249391292302d76235249964264822c3b93c3e2b94f59ceeac7bc1433",
     "vectors/raw-utf8-request.json": "1d86f8cf2f614b153441acb85c1d0ba512d11f1e53ac8a25992d86a93afc73b5",
-    "vectors/checkpoint-signature-count.json": "6d3962fe96b44769b5906577949988894420785d125eb6d45618b1ef7ae61015"
+    "vectors/checkpoint-signature-count.json": "6d3962fe96b44769b5906577949988894420785d125eb6d45618b1ef7ae61015",
+    "vectors/mixed-parameter-set-checkpoint.json": "715796c17132561fca233124e6a8d22657c992e5d364a6c40135d69ebd5bd228",
+    "vectors/add-checkpoint.json": "30dfd766e69ae620c82e6f5c26c6c64ddb9255d7392928a77fe4ccb2ce82d0eb",
+    "vectors/monitor-checkpoint.json": "0a734d201bb846dec4c36776e6bedf47d13ca1c04090532f0fdd59ad671971de",
+    "vectors/checkpoint-timestamp-zero.json": "03e354e9a665eda1a2796ddb30007db99646ba6c5b2e3f9d5b8d9f45793911d8"
   }
 }

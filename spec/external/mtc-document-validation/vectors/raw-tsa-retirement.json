@@ -158,8 +158,8 @@
       "id": "certificate-hold-unsupported",
       "crl": "certificate-hold",
       "timestamp": "initial",
-      "expected": "UNSUPPORTED",
-      "reason": "TSA_CRL_REASON_UNSUPPORTED"
+      "expected": "INDETERMINATE",
+      "reason": "TSA_CRL_CERTIFICATE_ON_HOLD"
     },
     {
       "id": "receipt-missing",

@@ -4,10 +4,12 @@ import { createHash, generateKeyPairSync, sign, verify } from 'node:crypto';
 import { parseDER, seq, set, oid, octet } from '../reference/core.mjs';
 import { OID, name, tbsCertificate, certificateFromTBS } from '../reference/pki.mjs';
 
-// Fresh synthetic Ed25519 keys are used only to build public, fixed test inputs.
-// The proof and signature transcript are encoded independently of mtc.mjs.
+// Fresh synthetic ML-DSA-87 keys are used only to build public, fixed test inputs; DTI
+// section 18 admits ML-DSA-87 MTC cosigners only. The proof and signature transcript are
+// encoded independently of mtc.mjs. The earlier Ed25519 corpus,
+// vectors/mtc-identity-boundaries.json, is frozen and no longer written by this tool.
 const keys = Object.fromEntries(
-  ['ca', 'mirror', 'unknown', 'wrong', 'holder'].map((k) => [k, generateKeyPairSync('ed25519')]),
+  ['ca', 'mirror', 'unknown', 'wrong', 'holder'].map((k) => [k, generateKeyPairSync('ml-dsa-87')]),
 );
 const publicKeys = Object.fromEntries(
   Object.entries(keys).map(([k, v]) => [
@@ -177,13 +179,14 @@ add('insufficient-operators', 'short', 'MTC_QUORUM', { additionalValidMember: tr
 const result = {
   schema: 'certconcord-mtc-identity-vectors-v1',
   synthetic: true,
+  cosignerAlgorithm: 'ML-DSA-87',
   at,
   publicKeys,
   fixtures,
   cases,
 };
 fs.writeFileSync(
-  new URL('../reference/vectors/mtc-identity-boundaries.json', import.meta.url),
+  new URL('../reference/vectors/mtc-identity-boundaries-mldsa87.json', import.meta.url),
   JSON.stringify(result, null, 2) + '\n',
 );
 console.log(

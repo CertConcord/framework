@@ -1,0 +1,131 @@
+{
+ "format": "original-signer-extensions-cases-v1",
+ "cases": [
+  {
+   "id": "signer-extensions-critical-private",
+   "format": "cades",
+   "item": "critical-private",
+   "expected": "SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "signer-extensions-noncritical-private",
+   "format": "cades",
+   "item": "noncritical-private",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "signer-extensions-key-usage-key-encipherment",
+   "format": "cades",
+   "item": "key-usage-key-encipherment",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "signer-extensions-key-usage-non-repudiation",
+   "format": "cades",
+   "item": "key-usage-non-repudiation",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "signer-extensions-key-usage-absent",
+   "format": "cades",
+   "item": "key-usage-absent",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "signer-extensions-ca-true",
+   "format": "cades",
+   "item": "ca-true",
+   "expected": "SIGNER_CA_CONSTRAINT"
+  },
+  {
+   "id": "signer-extensions-critical-crl-distribution-points",
+   "format": "cades",
+   "item": "critical-crl-distribution-points",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "signer-extensions-jades-critical-private",
+   "format": "jades",
+   "item": "critical-private",
+   "expected": "SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "signer-extensions-jades-key-usage-key-encipherment",
+   "format": "jades",
+   "item": "key-usage-key-encipherment",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "signer-extensions-jades-ca-true",
+   "format": "jades",
+   "item": "ca-true",
+   "expected": "SIGNER_CA_CONSTRAINT"
+  },
+  {
+   "id": "signer-extensions-jades-noncritical-private",
+   "format": "jades",
+   "item": "noncritical-private",
+   "expected": "JADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "signer-extensions-jades-b-lt-critical-private",
+   "format": "jades-lt",
+   "item": "b-lt-critical-private",
+   "expected": "SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "signer-extensions-jades-b-lt-noncritical-private",
+   "format": "jades-lt",
+   "item": "b-lt-noncritical-private",
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "signer-extensions-pades-critical-private",
+   "format": "pades",
+   "item": "b-t-critical-private",
+   "expected": "SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "signer-extensions-pades-key-usage-key-encipherment",
+   "format": "pades",
+   "item": "b-t-key-usage-key-encipherment",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "signer-extensions-pades-ca-true",
+   "format": "pades",
+   "item": "b-t-ca-true",
+   "expected": "SIGNER_CA_CONSTRAINT"
+  },
+  {
+   "id": "signer-extensions-pades-noncritical-private",
+   "format": "pades",
+   "item": "b-t-noncritical-private",
+   "expected": "PADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "signer-extensions-pades-b-lt-critical-private",
+   "format": "pades-lt",
+   "item": "b-lt-critical-private",
+   "expected": "SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "signer-extensions-pades-b-lt-noncritical-private",
+   "format": "pades-lt",
+   "item": "b-lt-noncritical-private",
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "signer-extensions-standalone-critical-private",
+   "format": "standalone",
+   "item": "critical-private",
+   "expected": "SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "signer-extensions-standalone-noncritical-private",
+   "format": "standalone",
+   "item": "noncritical-private",
+   "expected": "CADES_BOUND_CLAIMS"
+  }
+ ]
+}

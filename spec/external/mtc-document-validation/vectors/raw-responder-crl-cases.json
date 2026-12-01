@@ -1,0 +1,121 @@
+{
+  "format": "original-responder-crl-cases-v1",
+  "cases": [
+    {
+      "id": "responder-crl-good",
+      "crl": "crl-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "responder-crl-without-crl-keeps-unresolved",
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOCATION_UNRESOLVED"
+    },
+    {
+      "id": "responder-crl-crl-before-produced-at",
+      "crl": "crl-before-produced-at",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "responder-crl-crl-after-responder-not-after",
+      "crl": "crl-after-responder-not-after",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "responder-crl-crl-after-not-after-with-expired-certs",
+      "crl": "crl-after-not-after-expired-certs",
+      "expected": "GOOD"
+    },
+    {
+      "id": "responder-crl-revoked-before-produced-at",
+      "crl": "crl-revoked-before-produced-at",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "responder-crl-revoked-after-produced-at",
+      "crl": "crl-revoked-after-produced-at",
+      "expected": "GOOD"
+    },
+    {
+      "id": "responder-crl-key-compromise-invalidity-before-use-invalidity-date",
+      "crl": "crl-key-compromise-invalidity-before",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "responder-crl-key-compromise-invalidity-before-revocation-time-only",
+      "crl": "crl-key-compromise-invalidity-before",
+      "compromiseMode": "revocation-time-only",
+      "expected": "GOOD"
+    },
+    {
+      "id": "responder-crl-held-before-produced-at",
+      "crl": "crl-hold-before-produced-at",
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_HELD"
+    },
+    {
+      "id": "responder-crl-partitioned-crl",
+      "crl": "crl-partition",
+      "expected": "UNSUPPORTED",
+      "reason": "RESPONDER_CRL_UNSUPPORTED"
+    },
+    {
+      "id": "responder-crl-crl-of-other-signer",
+      "crl": "crl-other-signer",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "responder-crl-responder-cdp-without-admitted-uri",
+      "crl": "crl-good",
+      "distributionPoint": "http://status.example.test/other.crl",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_SCOPE"
+    },
+    {
+      "id": "responder-crl-crl-not-admitted",
+      "crl": "crl-good",
+      "admitted": "crl-revoked-before-produced-at",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_NOT_ADMITTED"
+    }
+  ],
+  "mtcCases": [
+    {
+      "id": "responder-crl-mtc-good",
+      "crl": "mtc-crl-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "responder-crl-mtc-revoked-before-produced-at",
+      "crl": "mtc-crl-revoked-before",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "responder-crl-mtc-without-crl-keeps-unsupported",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_RESPONDER_NOCHECK_UNSUPPORTED"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "responder-crl-history-mtc-good",
+      "crl": "mtc-crl-good",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "responder-crl-history-mtc-revoked",
+      "crl": "mtc-crl-revoked-before",
+      "expected": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "responder-crl-history-mtc-without-crl",
+      "expected": "OCSP_RESPONDER_NOCHECK_UNSUPPORTED"
+    }
+  ]
+}

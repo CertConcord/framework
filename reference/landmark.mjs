@@ -2,7 +2,16 @@ import { createPublicKey } from 'node:crypto';
 import { requireThat, now, equal, H, D, sign, verify, b64u, keyID } from './core.mjs';
 import { signCMS } from './pki.mjs';
 import { readControl } from './state.mjs';
-import { coverInterval, treeHash, cosignedMessage, requireRecognizedLogEntry } from './mtc.mjs';
+import {
+  coverInterval,
+  treeHash,
+  cosignedMessage,
+  requireRecognizedLogEntry,
+  requireScopeHash,
+  requireMTCCosignerKey,
+  requireMTCCosignerKeys,
+  logEntryNotAfter,
+} from './mtc.mjs';
 import { landmarkRelativeCertificate } from './transparency.mjs';
 
 export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
@@ -67,11 +76,9 @@ export class LandmarkPublisher {
     });
     this.id = caID + ':' + logNumber;
   }
-  allocate(entries, { expiresAt, certificateExpiries }) {
+  allocate(entries, { expiresAt }) {
     requireThat(
-      entries.length > 0 &&
-        certificateExpiries.length === entries.length &&
-        certificateExpiries.every((t) => Number.isSafeInteger(t) && t <= expiresAt),
+      Array.isArray(entries) && entries.length > 0 && Number.isSafeInteger(expiresAt),
       'LANDMARK_EXPIRY',
     );
     return this.journal.transaction(() => {
@@ -79,6 +86,12 @@ export class LandmarkPublisher {
         sequence = row?.value.sequence ?? [{ number: 0, size: 0, expiry: 0 }],
         last = sequence.at(-1);
       requireThat(entries.length > last.size && expiresAt >= last.expiry, 'LANDMARK_ALLOCATION');
+      // -08 section 6.4.1: a landmark expires no earlier than every certificate it covers.
+      // Each notAfter is read from the logged entry bytes, not taken from the caller.
+      for (const entry of entries.slice(Number(last.size))) {
+        const notAfter = logEntryNotAfter(entry);
+        requireThat(notAfter === undefined || notAfter <= expiresAt, 'LANDMARK_EXPIRY');
+      }
       const next = { number: last.number + 1, size: entries.length, expiry: expiresAt };
       sequence.push(next);
       this.journal.put('landmarks', this.id, { sequence }, row?.revision ?? -1);
@@ -86,6 +99,9 @@ export class LandmarkPublisher {
     });
   }
   async publish(entries) {
+    requireScopeHash(this.policyHash, { required: true });
+    requireScopeHash(this.rtmHash, { required: true });
+    requireMTCCosignerKey(createPublicKey(this.caKey));
     const sequence = this.journal.get('landmarks', this.id)?.value.sequence;
     requireThat(
       sequence?.length > 1 && sequence.at(-1).size <= entries.length,
@@ -133,9 +149,10 @@ export class LandmarkPublisher {
       rtmHash: this.rtmHash,
       membershipEpoch: this.membershipEpoch,
       issuedAt: at,
-      // The signed window ends no later than the earliest active landmark expiry, so a
-      // store accepts the whole published prefix throughout it (-08 section 6.4.3).
-      expiresAt: Math.min(at + 300, live[0]?.expiry ?? Infinity),
+      // The signed window is half-open and ends at E + 1 for the earliest active landmark
+      // expiry E: that landmark is active through E, so a store accepts the whole published
+      // prefix throughout the window and no later (-08 section 6.4.3).
+      expiresAt: Math.min(at + 300, live[0] ? live[0].expiry + 1 : Infinity),
     };
     return signCMS(
       { content: D('LandmarkDistribution', statement), certificate: this.certificate },
@@ -152,6 +169,7 @@ export class LandmarkPublisher {
       ([s, e]) => BigInt(index) >= s && BigInt(index) < e,
     );
     return landmarkRelativeCertificate(tbs, {
+      caID: this.caID,
       entries,
       index,
       start: Number(range[0]),
@@ -188,6 +206,9 @@ export class LandmarkStore {
     this.id = caID + ':' + logNumber;
   }
   accept(envelope, { mode = 'LIVE', at = now() } = {}) {
+    requireScopeHash(this.policyHash, { required: true });
+    requireScopeHash(this.rtmHash, { required: true });
+    requireMTCCosignerKeys(this.caPublicKey, this.members);
     const s = readControl(envelope, 'LandmarkDistribution', this.certificate);
     requireThat(
       s.adapterID === 'certconcord-mtc-landmarks-v1' &&
@@ -235,8 +256,7 @@ export class LandmarkStore {
         keys = new Set(),
         ids = new Set();
       let ca = false,
-        invalid = 0,
-        keyViolation = false;
+        invalid = 0;
       for (const sig of t.signatures) {
         const m =
           sig.cosignerID === this.caID
@@ -245,6 +265,17 @@ export class LandmarkStore {
         if (!m) continue;
         requireThat(!ids.has(sig.cosignerID), 'LANDMARK_KEY_INDEPENDENCE');
         ids.add(sig.cosignerID);
+        // A mirror key that repeats another carried mirror's key or is the CA key always
+        // rejects. The rule is independent of the signature and its algorithm, so it is
+        // checked before the signature and reported whether or not that signature verifies.
+        if (sig.cosignerID !== this.caID) {
+          const key = b64u(keyID(m.publicKey));
+          requireThat(
+            !keys.has(key) && !equal(keyID(m.publicKey), keyID(this.caPublicKey)),
+            'LANDMARK_KEY_INDEPENDENCE',
+          );
+          keys.add(key);
+        }
         // As for standalone proofs, a recognized cosigner's failing signature is not
         // counted and cannot veto an otherwise sufficient valid set (COMMON 135).
         if (
@@ -265,36 +296,47 @@ export class LandmarkStore {
           continue;
         }
         if (sig.cosignerID === this.caID) ca = true;
-        else {
-          const key = b64u(keyID(m.publicKey));
-          if (keys.has(key) || equal(keyID(m.publicKey), keyID(this.caPublicKey))) {
-            // Always rejects; an earlier failing signature keeps its reason without quorum.
-            requireThat(invalid > 0, 'LANDMARK_KEY_INDEPENDENCE');
-            keyViolation = true;
-            continue;
-          }
-          keys.add(key);
-          good.add(m.operatorID);
-        }
+        else good.add(m.operatorID);
       }
       requireThat(
         ca && good.size >= this.threshold,
         invalid ? 'LANDMARK_SIGNATURE' : 'LANDMARK_QUORUM',
       );
-      requireThat(!keyViolation, 'LANDMARK_KEY_INDEPENDENCE');
       invalidCarried.set(t, invalid);
     }
     requireThat(['LIVE', 'HISTORICAL'].includes(mode), 'LANDMARK_MODE');
+    // COMMON draft-03 section 7 and DTI section 22: a landmark number fixes its size, expiry
+    // and subtree roots. The stored digest is per landmark, over its subtree roots; the whole
+    // statement changes its window and signatures with every honest republication.
+    const landmarks = sequence.map((entry) => {
+      const subtrees = current.filter((t) => BigInt(t.landmark) === entry.number);
+      const digest = subtrees.length
+        ? H(
+            'LandmarkSubtrees',
+            subtrees.map((t) => ({ start: BigInt(t.start), end: BigInt(t.end), root: t.root })),
+          )
+        : undefined;
+      return { number: entry.number, size: entry.size, expiry: entry.expiry, digest };
+    });
     if (mode === 'LIVE')
       this.journal.transaction(() => {
         const old = this.journal.get('landmark-store', this.id);
+        // The journal returns small integers as Number: compare every value as BigInt.
+        const stored = (old?.value.landmarks ?? old?.value.sequence ?? []).map((v) => ({
+          number: BigInt(v.number),
+          size: BigInt(v.size),
+          expiry: BigInt(v.expiry),
+          digest: v.digest,
+        }));
         if (old) {
-          requireThat(sequence[0].number >= old.value.number, 'LANDMARK_ROLLBACK');
-          for (const entry of sequence) {
-            const prior = old.value.sequence.find((v) => v.number === entry.number);
+          requireThat(sequence[0].number >= BigInt(old.value.number), 'LANDMARK_ROLLBACK');
+          for (const entry of landmarks) {
+            const prior = stored.find((v) => v.number === entry.number);
             if (prior)
               requireThat(
-                prior.size === entry.size && prior.expiry === entry.expiry,
+                prior.size === entry.size &&
+                  prior.expiry === entry.expiry &&
+                  (!prior.digest || !entry.digest || equal(prior.digest, entry.digest)),
                 'LANDMARK_FORK',
               );
           }
@@ -302,7 +344,15 @@ export class LandmarkStore {
         this.journal.put(
           'landmark-store',
           this.id,
-          { number: sequence[0].number, sequence, hash: H('LandmarkDistribution', s) },
+          {
+            number: sequence[0].number,
+            sequence,
+            landmarks: landmarks.map(({ digest, ...entry }) => {
+              digest ??= stored.find((v) => v.number === entry.number)?.digest;
+              return digest ? { ...entry, digest } : entry;
+            }),
+            hash: H('LandmarkDistribution', s),
+          },
           old?.revision ?? -1,
         );
       });
@@ -317,7 +367,9 @@ export class LandmarkStore {
       rtmHash: this.rtmHash,
       mode,
       validFrom: s.issuedAt,
-      expiresAt: Math.min(t.expiresAt, s.expiresAt),
+      // The landmark is active through its expiry E and a cache window is half-open, so the
+      // entry ends at E + 1; verifyMTC requires at < expiresAt.
+      expiresAt: Math.min(t.expiresAt + 1, s.expiresAt),
       invalidCarriedCosigners: invalidCarried.get(t),
     }));
   }

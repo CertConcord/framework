@@ -1,6 +1,6 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError, bitString, children, expect, one, positiveInteger, raw} from './der.mjs';
-import {certificate} from './cert-der.mjs';
+import {MTC_ALGORITHMS, certificate} from './cert-der.mjs';
 
 // A bounded certificate-signature check for MTC revisions 07 and 08, which
 // share one wire format. It does not perform PKIX path, status,
@@ -9,6 +9,10 @@ const MTC_REVISIONS = new Set(['07', '08']);
 const MTC_ALGORITHM = Buffer.from('300a06082b06010505070643', 'hex');
 const CA_NAME_OID = Buffer.from('06082b06010505071903', 'hex');
 const LABEL = Buffer.from('subtree/v1\n\0', 'ascii');
+// Admitted cosigner algorithms and their exact signature lengths: Ed25519
+// (RFC 8032), ML-DSA-44 and ML-DSA-87 (FIPS 204, pure, empty context).
+export const MTC_SIGNATURE_LENGTHS = Object.freeze(Object.fromEntries(
+  Object.entries(MTC_ALGORITHMS).map(([type, item]) => [type, item.signatureLength])));
 const fail = code => { throw new DerError(code); };
 const hash = (...parts) => createHash('sha256').update(Buffer.concat(parts)).digest();
 const hex = value => typeof value === 'string' && /^(?:[a-f0-9]{2})+$/.test(value);
@@ -87,9 +91,10 @@ export function admittedPolicy(policy, representation = 'standalone') {
     let key;
     try { key = createPublicKey({key: spki, format: 'der', type: 'spki'}); }
     catch { fail('MTC_POLICY'); }
-    if (key.asymmetricKeyType !== 'ed25519' ||
+    // The SPKI must be the canonical encoding without parameters.
+    if (!Object.hasOwn(MTC_SIGNATURE_LENGTHS, key.asymmetricKeyType) ||
         !key.export({format: 'der', type: 'spki'}).equals(spki)) fail('MTC_POLICY');
-    cosigners.set(entry.idHex, {role: entry.role, key, name});
+    cosigners.set(entry.idHex, {role: entry.role, key, name, algorithm: key.asymmetricKeyType});
   }
   if (!cosigners.has(policy.caIdHex) ||
       !policy.requiredRoles.includes('ca') ||
@@ -258,6 +263,21 @@ function rawMtcCertificateCandidate(certificateDer, admitted) {
     certificateNotAfter: x509.validUntil};
 }
 
+// The form an MTC certificate's own MTCProof takes: 'standalone' when it carries cosignatures, 'relative'
+// when it carries none (section 3.5), or null for a certificate that is not in MTC form or whose proof does not
+// parse. The form only routes the certificate to the input that may prove it; it proves nothing.
+export function mtcProofForm(certificateDer) {
+  try {
+    const certificate = children(one(Buffer.from(certificateDer), 0x30));
+    if (certificate.length !== 3 || !raw(expect(certificate[1], 0x30)).equals(MTC_ALGORITHM)) return null;
+    const signature = bitString(certificate[2]);
+    if (signature.unused !== 0) return null;
+    return proof(signature.bytes).signatures.length ? 'standalone' : 'relative';
+  } catch {
+    return null;
+  }
+}
+
 // This helper returns untrusted inputs to the relative-provenance verifier.
 // A candidate root never establishes CA certification by itself.
 export function parseRawMtcCertificateCandidate({certificateDer, policy}) {
@@ -275,20 +295,26 @@ export function assessRawMtcIssuance({certificateDer, policy}) {
   try {
     const {logNumber, logId, index, parsed, root} =
       rawMtcCertificateCandidate(certificateDer, admitted);
-    const roles = new Set();
+    const roles = new Set(), cosignatures = [];
     for (const signature of parsed.signatures) {
-      const cosigner = admitted.cosigners.get(signature.id.toString('hex'));
+      const idHex = signature.id.toString('hex');
+      const cosigner = admitted.cosigners.get(idHex);
       if (!cosigner) continue;
+      // The admitted key fixes the signature length.
+      if (signature.value.length !== MTC_SIGNATURE_LENGTHS[cosigner.algorithm]) fail('MTC_SIGNATURE');
       const message = cosignedSubtree(cosigner.name,
         logId.origin, parsed.start, parsed.end, root);
-      if (verify(null, message, cosigner.key, signature.value))
+      // No context argument: pure ML-DSA verifies with the empty context.
+      if (verify(null, message, cosigner.key, signature.value)) {
         roles.add(cosigner.role);
+        cosignatures.push({cosignerIdHex: idHex, role: cosigner.role, algorithm: cosigner.algorithm});
+      }
     }
     if (!admitted.requiredRoles.every(role => roles.has(role)))
       fail('MTC_COSIGNER_QUORUM');
     return {decision: 'ISSUANCE_PROVEN', reason: null, certificateSha256,
       mtcRevision: admitted.mtcRevision, logNumber, index, start: parsed.start, end: parsed.end,
-      subtreeSha256: root.toString('hex'), admittedRoles: [...roles].sort()};
+      subtreeSha256: root.toString('hex'), admittedRoles: [...roles].sort(), cosignatures};
   } catch (error) {
     if (!(error instanceof DerError)) throw error;
     return {decision: error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED',

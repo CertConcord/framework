@@ -31,6 +31,7 @@ test('status evaluator keeps scoped CRLs unsupported and malformed evidence inva
     ['SCOPED_CRL_UNSUPPORTED', 'UNSUPPORTED'],
     ['DELTA_CRL_UNSUPPORTED', 'UNSUPPORTED'],
     ['STATUS_CRITICAL_EXTENSION', 'UNSUPPORTED'],
+    ['STATUS_CRL_EXTENSION_UNSUPPORTED', 'UNSUPPORTED'],
     ['CRL_SCOPE', 'INVALID'],
     [undefined, 'INVALID'],
   ]) {

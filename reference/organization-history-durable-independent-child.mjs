@@ -24,15 +24,7 @@ for (const [module, names] of [
   [childProcess, ['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync', 'fork']],
 ])
   for (const name of names) module[name] = forbidden;
-// The selected ML-DSA cosignature module generates one throwaway Ed25519 key while it
-// loads, to identify native KeyObject prototypes. Only that call is allowed, only during
-// the public entry import; key generation stays denied for the replay itself.
-const nativeGenerateKeyPairSync = crypto.generateKeyPairSync;
-let loadingPublicEntry = false;
-crypto.generateKeyPairSync = (...args) =>
-  loadingPublicEntry && args.length === 1 && args[0] === 'ed25519'
-    ? nativeGenerateKeyPairSync(...args)
-    : forbidden();
+crypto.generateKeyPairSync = forbidden;
 globalThis.fetch = forbidden;
 let clockReads = 0;
 Date.now = () => {
@@ -53,10 +45,9 @@ registerHooks({
     return resolved;
   },
 });
-loadingPublicEntry = true;
 const { createOrganizationHistorySource, createOrganizationHistoryVerifier } = await import(
   './sdk/index.mjs'
-).finally(() => (loadingPublicEntry = false));
+);
 let reads = 0,
   writes = 0,
   outerTransactions = 0,

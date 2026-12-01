@@ -1693,7 +1693,9 @@ function collectSignatures(rev, raw, spans, integerObjects, revisions, index, di
       const signedIndex = revisions.findIndex(
         (r, at) =>
           at <= index &&
-          signedRevisionLength >= r.markerEnd &&
+          // Clause 4.1 a): the range covers the whole revision, including the end-of-line
+          // after %%EOF, so no byte of a non-final signed revision is left unsigned.
+          signedRevisionLength >= r.length &&
           signedRevisionLength <= (revisions[at + 1]?.xrefOffset ?? raw.length) &&
           ignored(raw, r.markerEnd, signedRevisionLength) &&
           (at < revisions.length - 1 || signedRevisionLength === raw.length),

@@ -201,6 +201,15 @@ function inspectCRL(
   const extensions = extMap(a.at(-1).children[0], ['2.5.29.20']);
   requireThat(!extensions.has('2.5.29.27'), 'DELTA_CRL_UNSUPPORTED');
   requireThat(!extensions.has('2.5.29.28'), 'SCOPED_CRL_UNSUPPORTED');
+  // X.509 toBeRevoked (2.5.29.58) and revokedGroups (2.5.29.59) can revoke certificates that
+  // are not listed as entries; statusReferrals (2.5.29.45), crlScope (2.5.29.44) and
+  // aAissuingDistributionPoint (2.5.29.63) change what the CRL covers. None is read, so a CRL
+  // carrying any of them, even non-critical, is unsupported rather than GOOD.
+  requireThat(
+    !['2.5.29.58', '2.5.29.59', '2.5.29.45', '2.5.29.44', '2.5.29.63'].some((id) =>
+      extensions.has(id)),
+    'STATUS_CRL_EXTENSION_UNSUPPORTED',
+  );
   const number = intValue(parseDER(extensions.get('2.5.29.20')));
   requireThat(number >= BigInt(minNumber), 'CRL_ROLLBACK');
   requireThat(a.length !== 7 || a[5].tag === 0x30, 'CRL_STRUCTURE');

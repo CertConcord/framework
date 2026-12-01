@@ -209,6 +209,23 @@ export function issueCertificate(options, issuerKey) {
   const tbs = tbsCertificate({ ...options, signatureAlgorithm: algorithm });
   return certificateFromTBS(tbs, algorithm, sign(tbs, issuerKey));
 }
+/** An X.509 Time (UTCTime or GeneralizedTime, whole seconds, Z) as Unix seconds. */
+export function parseCertificateTime(n) {
+  let s = n.value.toString('ascii');
+  if (n.tag === 23) {
+    requireThat(/^\d{12}Z$/.test(s), 'CERTIFICATE_TIME');
+    s = (Number(s.slice(0, 2)) >= 50 ? '19' : '20') + s;
+  } else requireThat(n.tag === 24 && /^\d{14}Z$/.test(s), 'CERTIFICATE_TIME');
+  const seconds =
+    Date.parse(
+      `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T${s.slice(8, 10)}:${s.slice(10, 12)}:${s.slice(12, 14)}Z`,
+    ) / 1000;
+  requireThat(
+    Number.isSafeInteger(seconds) && generalizedTime(seconds).equals(der(24, Buffer.from(s))),
+    'CERTIFICATE_TIME',
+  );
+  return seconds;
+}
 export function parseCertificate(raw) {
   const root = parseDER(raw);
   requireThat(root.tag === 48 && root.children?.length === 3, 'CERTIFICATE_STRUCTURE');
@@ -324,22 +341,7 @@ export function parseCertificate(raw) {
     t[4].tag === 0x30 && t[4].children?.length === 2,
     'CERTIFICATE_VALIDITY',
   );
-  const time = (n) => {
-    let s = n.value.toString('ascii');
-    if (n.tag === 23) {
-      requireThat(/^\d{12}Z$/.test(s), 'CERTIFICATE_TIME');
-      s = (Number(s.slice(0, 2)) >= 50 ? '19' : '20') + s;
-    } else requireThat(n.tag === 24 && /^\d{14}Z$/.test(s), 'CERTIFICATE_TIME');
-    const seconds =
-      Date.parse(
-        `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T${s.slice(8, 10)}:${s.slice(10, 12)}:${s.slice(12, 14)}Z`,
-      ) / 1000;
-    requireThat(
-      Number.isSafeInteger(seconds) && generalizedTime(seconds).equals(der(24, Buffer.from(s))),
-      'CERTIFICATE_TIME',
-    );
-    return seconds;
-  };
+  const time = parseCertificateTime;
   return {
     raw: Buffer.from(raw),
     tbs: tbs.raw,

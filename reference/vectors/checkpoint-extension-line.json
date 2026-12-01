@@ -1,0 +1,16 @@
+{
+  "schema": "certconcord-checkpoint-extension-line-v1",
+  "synthetic": true,
+  "source": "Labs V1 X1_one_extension.note (vc-limit-verdicts-20261130)",
+  "noteSHA256": "258aac502f5ab3b5a6db450ee65f3c79abb83042a108885b85ac14871db10cf8",
+  "note": "log.example/labs\n6\nCHg6Uj0mBIDeLM8JdtdBHtitrwb3XVpd4iVMWPlo7Kk=\next.example/one 1\n\n— log.example/labs I+mL4+6uT8GRB6SgTPpRiyksBr0KRCmfc1VM9c67JRV98fyhcRhonK5ScAj7GwJ6QIxCkXkKc/dLXOxQZ+9tfHgGdAY=\n",
+  "log": {
+    "name": "log.example/labs",
+    "origin": "log.example/labs",
+    "publicKeyHex": "302a300506032b6570032100fd22b97eabbb9ace0d51deac20489f9dfb9b749ef51a6cd4d9afd0802614cf60"
+  },
+  "expected": {
+    "overall": "UNSUPPORTED",
+    "reason": "CHECKPOINT_EXTENSIONS_UNSUPPORTED"
+  }
+}

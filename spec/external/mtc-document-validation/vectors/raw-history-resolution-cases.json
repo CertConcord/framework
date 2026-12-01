@@ -24,6 +24,13 @@
     {"id":"resolution-observation-after-evaluation","premises":{"headObservedAt":221},"expected":"HISTORY_OBSERVATION_CLOCK"},
     {"id":"resolution-wrong-source-key","wrongKey":"issuer-registry-R","expected":"AUTHORITY_SIGNATURE"},
     {"id":"resolution-wrong-document-scope","otherDocument":true,"expected":"AUTHORITY_DOCUMENT"},
-    {"id":"resolution-mutated-logged-record","mutateEntry":0,"expected":"PUBLICATION_HEAD"}
+    {"id":"resolution-mutated-logged-record","mutateEntry":0,"expected":"PUBLICATION_HEAD"},
+    {"id":"resolution-log-clock-equality-boundary","logClock":true,"premises":{"publicationDeadlineSeconds":1},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":205,"history":"SATISFIED"},
+    {"id":"resolution-log-clock-one-second-short","logClock":true,"premises":{"publicationDeadlineSeconds":2},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":204,"history":"INDETERMINATE"},
+    {"id":"resolution-log-clock-and-observation-both-given","logClock":true,"bothClocks":true,"expected":"HISTORY_INPUT"},
+    {"id":"resolution-log-clock-timestamp-consistent","logClock":true,"premises":{"publicationDeadlineSeconds":1},"headTimestamp":"base-head","expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":205,"history":"SATISFIED"},
+    {"id":"resolution-log-clock-timestamp-over-other-record","logClock":true,"premises":{"publicationDeadlineSeconds":1},"headTimestamp":"base-monitor","expected":"TIMESTAMP_IMPRINT_MISMATCH"},
+    {"id":"resolution-log-clock-head-after-timestamp","head":"future","evaluatedAt":4102444900,"logClock":true,"headTimestamp":"future-head","expected":"HISTORY_LOG_CLOCK_CONTRADICTED"},
+    {"id":"resolution-timestamp-without-log-clock","headTimestamp":"base-head","expected":"HISTORY_INPUT"}
   ]
 }

@@ -9,17 +9,26 @@ import { Journal } from './state.mjs';
 import { MTCIssuer } from './issuance.mjs';
 import { RegistrationAuthority, createCSR } from './enrollment.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 
-const corpus = JSON.parse(
-  readFileSync(new URL('./vectors/mtc-identity-boundaries.json', import.meta.url)),
-);
+const load = (file) => JSON.parse(readFileSync(new URL('./vectors/' + file, import.meta.url)));
 const b = (hex) => Buffer.from(hex, 'hex');
-const publicKeys = Object.fromEntries(
-  Object.entries(corpus.publicKeys).map(([id, hex]) => [
-    id,
-    createPublicKey({ key: b(hex), type: 'spki', format: 'der' }),
-  ]),
-);
+const keysOf = (vectors) =>
+  Object.fromEntries(
+    Object.entries(vectors.publicKeys).map(([id, hex]) => [
+      id,
+      createPublicKey({ key: b(hex), type: 'spki', format: 'der' }),
+    ]),
+  );
+// The ML-DSA-87 corpus carries the current DTI section 18 cosigner set. The Ed25519 corpus
+// is frozen: its rows state the current verdict and keep the earlier one as historicalExpected.
+const corpus = load('mtc-identity-boundaries-mldsa87.json'),
+  frozen = load('mtc-identity-boundaries.json');
+const publicKeys = keysOf(corpus);
+const corpora = [
+  { label: '', vectors: corpus, keys: publicKeys },
+  { label: 'frozen Ed25519 ', vectors: frozen, keys: keysOf(frozen) },
+];
 const sizedID = (pen, length) => String(pen) + '.1'.repeat(length - 3);
 const caID = '32473.1',
   memberID = '32474.1',
@@ -27,14 +36,14 @@ const caID = '32473.1',
 const policyHash = Buffer.alloc(64, 1),
   rtmHash = Buffer.alloc(64, 2);
 const error = { code: 'TRUST_ANCHOR_ID' };
-function options(f, row = {}) {
+function options(f, row = {}, keys = publicKeys) {
   const result = {
     caID: f.caID,
-    caPublicKey: publicKeys[row.wrongCA ? 'wrong' : 'ca'],
+    caPublicKey: keys[row.wrongCA ? 'wrong' : 'ca'],
     members: [
       {
         id: f.memberID,
-        publicKey: publicKeys[row.wrongMember ? 'wrong' : 'mirror'],
+        publicKey: keys[row.wrongMember ? 'wrong' : 'mirror'],
         operatorID: 'synthetic-mirror',
       },
     ],
@@ -48,11 +57,11 @@ function options(f, row = {}) {
   if (row.extraMemberID)
     result.members.push({
       id: row.extraMemberID,
-      publicKey: publicKeys.unknown,
+      publicKey: keys.unknown,
       operatorID: 'unused',
     });
   if (row.additionalValidMember)
-    result.members.push({ id: '32476.1', publicKey: publicKeys.unknown, operatorID: 'unused' });
+    result.members.push({ id: '32476.1', publicKey: keys.unknown, operatorID: 'unused' });
   if (row.cache)
     result.trustedSubtrees = [
       {
@@ -72,51 +81,59 @@ function options(f, row = {}) {
   return result;
 }
 
-test('MTC identity: raw signatures, transcripts and certificate commitments are independently fixed', () => {
-  for (const f of corpus.fixtures) {
-    const cert = p.parseCertificate(b(f.certificateHex)),
-      proof = m.decodeProof(cert.signature);
-    assert.deepEqual(cert.tbs, b(f.tbsHex));
-    assert.deepEqual(cert.signature, b(f.proofHex));
-    assert.equal(cert.serial, BigInt(f.logNumber) << 48n);
-    assert.deepEqual(m.logEntryFromTBS(cert.tbs), b(f.entryHex));
-    assert.deepEqual(c.sha256(Buffer.concat([Buffer.from([0]), b(f.entryHex)])), b(f.rootHex));
-    assert.deepEqual(m.encodeProof(proof), b(f.proofHex));
-    for (const s of f.signatures) {
-      const actual = proof.signatures.find((v) => v.cosignerID === s.id);
-      assert(actual);
-      assert.deepEqual(actual.signature, b(s.signatureHex));
-      assert(verify(null, b(s.transcriptHex), publicKeys[s.key], actual.signature));
-      assert.deepEqual(m.anchorBytes(s.id), b(s.contentHex));
+for (const { label, vectors, keys } of corpora) {
+  test(`MTC identity: ${label}raw signatures, transcripts and certificate commitments are independently fixed`, () => {
+    for (const f of vectors.fixtures) {
+      const cert = p.parseCertificate(b(f.certificateHex)),
+        proof = m.decodeProof(cert.signature);
+      assert.deepEqual(cert.tbs, b(f.tbsHex));
+      assert.deepEqual(cert.signature, b(f.proofHex));
+      assert.equal(cert.serial, BigInt(f.logNumber) << 48n);
+      assert.deepEqual(m.logEntryFromTBS(cert.tbs), b(f.entryHex));
+      assert.deepEqual(c.sha256(Buffer.concat([Buffer.from([0]), b(f.entryHex)])), b(f.rootHex));
+      assert.deepEqual(m.encodeProof(proof), b(f.proofHex));
+      for (const s of f.signatures) {
+        const actual = proof.signatures.find((v) => v.cosignerID === s.id);
+        assert(actual);
+        assert.deepEqual(actual.signature, b(s.signatureHex));
+        assert(verify(null, b(s.transcriptHex), keys[s.key], actual.signature));
+        assert.deepEqual(m.anchorBytes(s.id), b(s.contentHex));
+      }
     }
-  }
-});
-for (const row of corpus.cases)
-  test('MTC identity: raw ' + row.id, () => {
-    const f = corpus.fixtures.find((v) => v.id === row.fixture),
-      raw = b(f.certificateHex),
-      before = Buffer.from(raw),
-      config = options(f, row);
-    let cacheLookups = 0;
-    if (row.cache && row.expected === 'TRUST_ANCHOR_ID')
-      config.trustedSubtrees.find = () => {
-        cacheLookups++;
-        throw new Error('CACHE_LOOKUP_REACHED');
-      };
-    if (['STANDALONE', 'LANDMARK'].includes(row.expected)) {
-      const result = m.verifyMTC(raw, config);
-      assert.equal(result.mode, row.expected);
-      assert.deepEqual(result.root, b(f.rootHex));
-      assert.deepEqual(result.certificate.tbs, b(f.tbsHex));
-      if (result.mode === 'STANDALONE')
-        assert.deepEqual(
-          result.verifiedCosigners.map((v) => v.id),
-          [f.memberID],
-        );
-    } else assert.throws(() => m.verifyMTC(raw, config), { code: row.expected });
-    assert.equal(cacheLookups, 0);
-    assert.deepEqual(raw, before);
   });
+  for (const row of vectors.cases)
+    test(`MTC identity: ${label}raw ${row.id}`, () => {
+      const f = vectors.fixtures.find((v) => v.id === row.fixture),
+        raw = b(f.certificateHex),
+        before = Buffer.from(raw),
+        config = options(f, row, keys);
+      let cacheLookups = 0;
+      if (row.cache && row.expected === 'TRUST_ANCHOR_ID')
+        config.trustedSubtrees.find = () => {
+          cacheLookups++;
+          throw new Error('CACHE_LOOKUP_REACHED');
+        };
+      if (['STANDALONE', 'LANDMARK'].includes(row.expected)) {
+        const result = m.verifyMTC(raw, config);
+        assert.equal(result.mode, row.expected);
+        assert.deepEqual(result.root, b(f.rootHex));
+        assert.deepEqual(result.certificate.tbs, b(f.tbsHex));
+        if (result.mode === 'STANDALONE')
+          assert.deepEqual(
+            result.verifiedCosigners.map((v) => v.id),
+            [f.memberID],
+          );
+      } else
+        assert.throws(
+          () => m.verifyMTC(raw, config),
+          (e) =>
+            e.code === row.expected &&
+            verificationOutcome(e).overall === (row.expectedOverall ?? 'INVALID'),
+        );
+      assert.equal(cacheLookups, 0);
+      assert.deepEqual(raw, before);
+    });
+}
 
 for (const length of [1, 31, 32])
   test('MTC identity: typed content boundary ' + length, () => {

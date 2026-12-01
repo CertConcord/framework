@@ -1,0 +1,148 @@
+{
+ "format": "original-later-head-chain-cases-v1",
+ "defaults": {
+  "stateAt": 120,
+  "knownAt": 205,
+  "evaluatedAt": 400,
+  "premises": {
+   "sourceRoster": [
+    "issuer-registry-rotating",
+    "action-registry"
+   ],
+   "rosterComplete": true,
+   "noBypass": true,
+   "publicationDeadlineSeconds": 4,
+   "headObservedAt": 209
+  }
+ },
+ "cases": [
+  {
+   "id": "later-head-chain-three-chained-heads-resolve",
+   "head": "rotated",
+   "laterHeads": [
+    "h1",
+    "h2",
+    "h3"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "later-head-chain-third-anchored-at-first",
+   "head": "rotated",
+   "laterHeads": [
+    "h1",
+    "h2",
+    "h3-anchored-at-h1"
+   ],
+   "expected": "HISTORY_LATER_HEAD_NOT_EXTENDING"
+  },
+  {
+   "id": "later-head-chain-second-anchored-at-resolution",
+   "head": "rotated",
+   "laterHeads": [
+    "h1",
+    "h2-anchored-at-resolution"
+   ],
+   "expected": "HISTORY_LATER_HEAD_NOT_EXTENDING"
+  },
+  {
+   "id": "later-head-chain-second-same-tree-size",
+   "head": "rotated",
+   "laterHeads": [
+    "h1",
+    "h2-same-size"
+   ],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "later-head-chain-second-issued-earlier",
+   "head": "rotated",
+   "laterHeads": [
+    "h1",
+    "h2-not-later"
+   ],
+   "expected": "HISTORY_LATER_HEAD_ORDER"
+  },
+  {
+   "id": "later-head-chain-second-adds-late-arrival",
+   "head": "rotated",
+   "laterHeads": [
+    "h1",
+    "h2-late-arrival"
+   ],
+   "expected": "HISTORY_BACKDATED_RECORD"
+  },
+  {
+   "id": "later-head-chain-heads-in-reverse-order",
+   "head": "rotated",
+   "laterHeads": [
+    "h2",
+    "h1"
+   ],
+   "expected": "HISTORY_LATER_HEAD_NOT_EXTENDING"
+  },
+  {
+   "id": "later-head-chain-later-rotation-algorithm-not-allowed",
+   "head": "rotated",
+   "laterHeads": [
+    "h1"
+   ],
+   "allowedAlgorithms": [
+    "ml-dsa-65"
+   ],
+   "expected": "AUTHORITY_ROTATION_ALGORITHM"
+  },
+  {
+   "id": "later-head-chain-status-three-chained-heads-resolve",
+   "format": "status",
+   "head": "status-base",
+   "laterHeads": [
+    "status-s1",
+    "status-s2",
+    "status-s3"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "later-head-chain-status-third-anchored-at-first",
+   "format": "status",
+   "head": "status-base",
+   "laterHeads": [
+    "status-s1",
+    "status-s2",
+    "status-s3-anchored-at-s1"
+   ],
+   "expected": "HISTORY_LATER_HEAD_NOT_EXTENDING"
+  },
+  {
+   "id": "later-head-chain-status-second-same-tree-size",
+   "format": "status",
+   "head": "status-base",
+   "laterHeads": [
+    "status-s1",
+    "status-s2-same-size"
+   ],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "later-head-chain-status-second-issued-earlier",
+   "format": "status",
+   "head": "status-base",
+   "laterHeads": [
+    "status-s1",
+    "status-s2-not-later"
+   ],
+   "expected": "HISTORY_LATER_HEAD_ORDER"
+  },
+  {
+   "id": "later-head-chain-status-second-adds-late-arrival",
+   "format": "status",
+   "head": "status-base",
+   "laterHeads": [
+    "status-s1",
+    "status-s2-late-arrival"
+   ],
+   "expected": "HISTORY_BACKDATED_RECORD"
+  }
+ ]
+}

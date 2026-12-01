@@ -1,0 +1,91 @@
+{
+ "format": "original-partitioned-crl-cases-v1",
+ "cases": [
+  {
+   "id": "partitioned-crl-idp-names-admitted-uri",
+   "format": "classic",
+   "crl": "crl-idp-match",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "partitioned-crl-idp-names-admitted-uri-unlisted-serial",
+   "format": "classic",
+   "crl": "crl-idp-match",
+   "target": "mirror:leaf-two-points",
+   "expected": "GOOD"
+  },
+  {
+   "id": "partitioned-crl-idp-two-uris-admitted-uri",
+   "format": "classic",
+   "crl": "crl-idp-two",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "partitioned-crl-idp-two-uris-uri-not-in-cdp",
+   "format": "classic",
+   "crl": "crl-idp-two",
+   "uri": "http://status.example.test/other.crl",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  },
+  {
+   "id": "partitioned-crl-idp-indirect",
+   "format": "classic",
+   "crl": "crl-idp-indirect",
+   "expected": "CRL_PARTITION_UNSUPPORTED"
+  },
+  {
+   "id": "partitioned-crl-delta-crl",
+   "format": "classic",
+   "crl": "frozen:crl-delta",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "partitioned-crl-idp-names-other-uri",
+   "format": "classic",
+   "crl": "crl-idp-other",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  },
+  {
+   "id": "partitioned-crl-idp-only-some-reasons",
+   "format": "classic",
+   "crl": "crl-idp-reasons",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "partitioned-crl-idp-user-certificates-without-point",
+   "format": "classic",
+   "crl": "crl-idp-user-no-dp",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "partitioned-crl-idp-user-certificates-with-point",
+   "format": "classic",
+   "crl": "crl-idp-user-match",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "partitioned-crl-idp-user-certificates-ca-target",
+   "format": "classic",
+   "crl": "crl-idp-user-match",
+   "target": "ca-target",
+   "expected": "CRL_TARGET_SCOPE_UNPROVEN"
+  },
+  {
+   "id": "partitioned-crl-tsa-idp-names-other-uri",
+   "format": "retirement",
+   "expected": "TSA_CRL_DISTRIBUTION_POINT_MISMATCH"
+  },
+  {
+   "id": "partitioned-crl-cades-b-lt-idp-names-admitted-uri",
+   "format": "cades",
+   "item": "idp-match",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "partitioned-crl-cades-b-lt-idp-names-other-uri",
+   "format": "cades",
+   "item": "idp-other",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  }
+ ]
+}

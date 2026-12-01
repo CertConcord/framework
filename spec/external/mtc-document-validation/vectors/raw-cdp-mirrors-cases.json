@@ -1,0 +1,82 @@
+{
+ "format": "original-cdp-mirrors-cases-v1",
+ "cases": [
+  {
+   "id": "cdp-mirrors-two-points-first-admitted",
+   "format": "classic",
+   "leaf": "leaf-two-points",
+   "uri": "default",
+   "expected": "GOOD"
+  },
+  {
+   "id": "cdp-mirrors-two-points-mirror-admitted",
+   "format": "classic",
+   "leaf": "leaf-two-points",
+   "uri": "mirror",
+   "expected": "GOOD"
+  },
+  {
+   "id": "cdp-mirrors-two-points-unlisted-admitted",
+   "format": "classic",
+   "leaf": "leaf-two-points",
+   "uri": "unlisted",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  },
+  {
+   "id": "cdp-mirrors-http-and-ldap-http-admitted",
+   "format": "classic",
+   "leaf": "leaf-http-and-ldap",
+   "uri": "default",
+   "expected": "GOOD"
+  },
+  {
+   "id": "cdp-mirrors-http-and-ldap-ldap-admitted",
+   "format": "classic",
+   "leaf": "leaf-http-and-ldap",
+   "uri": "ldap",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  },
+  {
+   "id": "cdp-mirrors-http-and-ldap-in-two-points",
+   "format": "classic",
+   "leaf": "leaf-http-ldap-points",
+   "uri": "default",
+   "expected": "GOOD"
+  },
+  {
+   "id": "cdp-mirrors-reasons-beside-mirror",
+   "format": "classic",
+   "leaf": "leaf-reasons-beside-mirror",
+   "uri": "default",
+   "expected": "GOOD"
+  },
+  {
+   "id": "cdp-mirrors-same-uri-twice",
+   "format": "classic",
+   "leaf": "leaf-same-uri-twice",
+   "uri": "default",
+   "expected": "GOOD"
+  },
+  {
+   "id": "cdp-mirrors-ldap-only",
+   "format": "classic",
+   "leaf": "leaf-ldap-only",
+   "uri": "default",
+   "expected": "CRL_DISTRIBUTION_SCOPE_UNSUPPORTED"
+  },
+  {
+   "id": "cdp-mirrors-cades-b-lt-mirror-admitted",
+   "format": "cades",
+   "leaf": null,
+   "uri": "mirror",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "cdp-mirrors-cades-b-lt-unlisted-admitted",
+   "format": "cades",
+   "leaf": null,
+   "uri": "unlisted",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  }
+ ]
+}

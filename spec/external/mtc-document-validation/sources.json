@@ -1,5 +1,5 @@
 {
-  "reviewDate": "2026-11-29",
+  "reviewDate": "2026-11-30",
   "sources": [
     {
       "id": "mtc",
@@ -48,6 +48,34 @@
       "sha256": "cd81178e04afeb4e64d26c4523d840c9d29f5ec2564b7c99fc72d859fd858bd3",
       "bytes": 37977,
       "retrievedAt": "2026-11-26T21:10:13.040111Z"
+    },
+    {
+      "id": "tlogCosignature",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-cosignature.md",
+      "sha256": "9cf3f0ef2690319697fcbb4d1e823b593d90a1769912fdcb859ab89a3f924fbe",
+      "bytes": 10715,
+      "retrievedAt": "2026-11-30T00:27:31Z"
+    },
+    {
+      "id": "rfc9881",
+      "url": "https://www.rfc-editor.org/rfc/rfc9881.txt",
+      "sha256": "20ae3b519bc69e32989fa6e625ab8746453eddf457e20ddbfd79d841a44237a2",
+      "bytes": 229857,
+      "retrievedAt": "2026-11-30T01:21:35Z"
+    },
+    {
+      "id": "rfc9882",
+      "url": "https://www.rfc-editor.org/rfc/rfc9882.txt",
+      "sha256": "0f37a65c11978081e6b648e8e13e6b95b8d1d6f45cdcdf3623312d65628c4ea3",
+      "bytes": 71043,
+      "retrievedAt": "2026-11-30T01:40:00Z"
+    },
+    {
+      "id": "rfc9964",
+      "url": "https://www.rfc-editor.org/rfc/rfc9964.txt",
+      "sha256": "8c42035b948301b197d431de8b3f40019bdaa3bb40150dc523306923948f34cf",
+      "bytes": 180564,
+      "retrievedAt": "2026-11-30T02:00:00Z"
     },
     {
       "id": "rfc3161",
@@ -109,6 +137,20 @@
       "bytes": 99031
     },
     {
+      "id": "cadesErs",
+      "url": "https://www.etsi.org/deliver/etsi_ts/119100_119199/11912203/01.02.01_60/ts_11912203v010201p.pdf",
+      "sha256": "2eefb237051e3f6c330da0cb4090ab2ff65023294b2a8f691c957b2494fa4644",
+      "bytes": 315280,
+      "retrievedAt": "2026-11-29T17:12:00.000Z"
+    },
+    {
+      "id": "cadesLegacy",
+      "url": "https://www.etsi.org/deliver/etsi_ts/101700_101799/101733/02.02.01_60/ts_101733v020201p.pdf",
+      "sha256": "df45ae66ab533f61755424a1b5b11ebf58ec4e4ffc3520afc481d2c27eee5fb5",
+      "bytes": 873196,
+      "retrievedAt": "2026-11-29T17:40:00.000Z"
+    },
+    {
       "id": "cades",
       "url": "https://www.etsi.org/deliver/etsi_EN/319100_319199/31912201/01.03.01_60/en_31912201v010301p.pdf",
       "sha256": "e99e76e519d9bd8e1410775bccedb1a588021e5e7c705c9fcc1f91c6a6227c21",
@@ -117,10 +159,10 @@
     },
     {
       "id": "pades",
-      "url": "https://www.etsi.org/deliver/etsi_EN/319100_319199/31914201/01.02.01_60/en_31914201v010201p.pdf",
-      "sha256": "93e01407673ae22bdd0fadfc3a85df76411f1cfb1a3b53db47326a9d9658efb3",
-      "bytes": 215803,
-      "retrievedAt": "2026-10-05T22:08:27.915Z"
+      "url": "https://www.etsi.org/deliver/etsi_en/319100_319199/31914201/01.03.01_60/en_31914201v010301p.pdf",
+      "sha256": "10c8ee4bd975013fa7d9a1434f56e48e7f2fe847472f0557704e633ff74d4b4c",
+      "bytes": 255009,
+      "retrievedAt": "2026-11-29T18:00:00.000Z"
     },
     {
       "id": "jades",
@@ -149,22 +191,74 @@
       "bytes": 126813
     },
     {
+      "id": "rfc5940",
+      "url": "https://www.rfc-editor.org/rfc/rfc5940.txt",
+      "sha256": "734bca6d8b6f33409c08ad8a00f9cc43ed05b96f2f34a679c14c5141db5d978b",
+      "bytes": 15127
+    },
+    {
       "id": "rfc5816",
       "url": "https://www.rfc-editor.org/rfc/rfc5816.txt",
       "sha256": "9a3eba6ecf14afc7820c51034a608d54d188344a43e9189b0e023d4a6a98f649",
       "bytes": 10216
     },
     {
+      "id": "rfc7515",
+      "url": "https://www.rfc-editor.org/rfc/rfc7515.txt",
+      "sha256": "ecbf84674118e62526511c1237e1deaa86aada86d25b247623a2a7e04ae62e40",
+      "bytes": 131110
+    },
+    {
+      "id": "rfc7519",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+      "sha256": "fecd930e9ccf2276b95c0017c6c4ff5d09352e4bc3c7629946447894e0f97248",
+      "bytes": 63039
+    },
+    {
+      "id": "rfc8037",
+      "url": "https://www.rfc-editor.org/rfc/rfc8037.txt",
+      "sha256": "f14347f9d8eead78ef6e7a1ea3d795d35d664033095a76a80fcd567904aaedaa",
+      "bytes": 24333
+    },
+    {
+      "id": "rfc9864",
+      "url": "https://www.rfc-editor.org/rfc/rfc9864.txt",
+      "sha256": "0f9b6dd26b3285fd9fe7f7e0a82e684d06512dee642703d51c6f88a7b0edaa2b",
+      "bytes": 34530
+    },
+    {
       "id": "rfc8032",
       "url": "https://www.rfc-editor.org/rfc/rfc8032.txt",
       "sha256": "ed63657ff389301282b169b0abde9b5dd2c7e4d524fdfa5da6ff3094fc93c4c3",
       "bytes": 103210
+    },
+    {
+      "id": "itutX509v2019",
+      "url": "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-X.509-201910-I!!PDF-E&type=items",
+      "sha256": "1f4ea2939ecc31a3433c499084d485e770f9b8dcee55a0ba9fe4c27128822e8c",
+      "bytes": 3581573,
+      "retrievedAt": "2026-11-30T21:10:00Z"
+    },
+    {
+      "id": "itutX509v2016",
+      "url": "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-X.509-201610-S!!PDF-E&type=items",
+      "sha256": "383f4eb9003f4da47502ea2526ba63b499387588d281f55c79c0a59655cc800c",
+      "bytes": 3253289,
+      "retrievedAt": "2026-11-30T21:11:00Z"
+    },
+    {
+      "id": "itutX509v2012",
+      "url": "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-X.509-201210-S!!PDF-E&type=items",
+      "sha256": "00a595325447ff6a45e51cbb1667bb45f93ede0b669c59762ec22b92496edf5a",
+      "bytes": 1438040,
+      "retrievedAt": "2026-11-30T21:11:00Z"
     }
   ],
   "reviewNotes": [
     "Selected MTC revision 08 is a published Internet-Draft, not an RFC, published on 2 November 2026. Its change log states that revisions 07 and 08 have compatible wire formats and moves id-rdna-trustAnchorID to Trust Anchor IDs revision 07 section 4.1, which also limits a trust anchor ID to 1 to 32 RELATIVE-OID contents octets. Revision 07 remains an admissible exact revision for evidence selected under it, with Trust Anchor IDs revision 06.",
     "Revision 07 assigned PKIX OIDs after revision 06 placeholders. Existing signed bytes must not be rewritten merely because a newer draft is published.",
     "The retained mtcEditor snapshot is a historical comparison, not the latest published baseline.",
-    "The selected deployment-use-cases source for the amendment is informational WG draft-01, published on 2 November 2026. Its section 3.5.5 gives general archival-plan guidance; draft-00's explicit all-published-heads validity floor and separate-infrastructure requirement are historical comparison only. A stricter retention floor requires independent CertConcord application-policy selection."
+    "The selected deployment-use-cases source for the amendment is informational WG draft-01, published on 2 November 2026. Its section 3.5.5 gives general archival-plan guidance; draft-00's explicit all-published-heads validity floor and separate-infrastructure requirement are historical comparison only. A stricter retention floor requires independent CertConcord application-policy selection.",
+    "ITU-T X.509 (10/2019) clause 9.5.2.8 defines expiredCertsOnCRL: the CRL's scope includes revoked certificates that expired at or after its date; X.509 (10/2016) clause 9.5.2.8 has the same wording and X.509 (10/2012) clause 8.5.2.9 the same meaning. RFC 6960 section 4.4.4 places archiveCutoff in singleExtensions only."
   ]
 }

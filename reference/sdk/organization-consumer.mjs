@@ -35,11 +35,6 @@ const deny = (name) => () => {
   forbiddenCalls.push(name);
   throw Error('SDK_OFFLINE_FORBIDDEN: ' + name);
 };
-// The selected ML-DSA cosignature module generates one throwaway Ed25519 key while it
-// loads, to identify native KeyObject prototypes. Only that call is allowed, only while the
-// public entry and the corpus runner are imported; key generation stays denied for the replay.
-const nativeGenerateKeyPairSync = crypto.generateKeyPairSync;
-let loadingPublicEntry = false;
 globalThis.fetch = deny('fetch');
 net.Socket.prototype.connect = deny('socket.connect');
 for (const [module, names] of [
@@ -51,10 +46,7 @@ for (const [module, names] of [
   [childProcess, ['exec', 'execSync', 'execFile', 'execFileSync', 'fork', 'spawn', 'spawnSync']],
 ])
   for (const name of names) module[name] = deny(name);
-crypto.generateKeyPairSync = (...args) =>
-  loadingPublicEntry && args.length === 1 && args[0] === 'ed25519'
-    ? nativeGenerateKeyPairSync(...args)
-    : deny('generateKeyPairSync')();
+crypto.generateKeyPairSync = deny('generateKeyPairSync');
 crypto.Sign.prototype.sign = deny('Sign.sign');
 crypto.webcrypto.subtle.generateKey = deny('subtle.generateKey');
 crypto.webcrypto.subtle.sign = deny('subtle.sign');
@@ -74,19 +66,8 @@ registerHooks({
   },
 });
 
-loadingPublicEntry = true;
-// The corpus runner loads the repository copy of the same cosignature module, so the
-// window covers both imports and closes before any vector is replayed.
-const [sdk, { runOrganizationHistoryVectors }] = await (async () => {
-  try {
-    return [
-      await import(pathToFileURL(publicEntry)),
-      await import('../verify-organization-vectors.mjs'),
-    ];
-  } finally {
-    loadingPublicEntry = false;
-  }
-})();
+const sdk = await import(pathToFileURL(publicEntry));
+const { runOrganizationHistoryVectors } = await import('../verify-organization-vectors.mjs');
 const sources = new WeakSet();
 const calls = { source: 0, verifier: 0, verify: 0 };
 const results = runOrganizationHistoryVectors({

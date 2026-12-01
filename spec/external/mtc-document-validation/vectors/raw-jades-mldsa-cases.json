@@ -1,0 +1,84 @@
+{
+  "format": "original-jades-mldsa-signer-cases-v1",
+  "cases": [
+    {
+      "id": "jades-mldsa87-signer",
+      "jws": "jades-mldsa87",
+      "certificate": "ml-dsa-87",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "jades-mldsa44-signer",
+      "jws": "jades-mldsa44",
+      "certificate": "ml-dsa-44",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "jades-mldsa87-alg-ed25519",
+      "jws": "jades-mldsa87-alg-ed25519",
+      "certificate": "ml-dsa-87",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-mldsa87-alg-mldsa44",
+      "jws": "jades-mldsa87-alg-mldsa44",
+      "certificate": "ml-dsa-87",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-mldsa65-signer",
+      "jws": "jades-mldsa65",
+      "certificate": "ml-dsa-65",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "jades-ed25519-certificate-alg-mldsa87",
+      "jws": "jades-ed25519-certificate-alg-mldsa87",
+      "certificate": "ed25519",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-mldsa87-signature-one-byte-short",
+      "jws": "jades-mldsa87-signature-short",
+      "certificate": "ml-dsa-87",
+      "expected": "JADES_SIGNATURE"
+    },
+    {
+      "id": "jades-mldsa87-signature-by-other-key",
+      "jws": "jades-mldsa87-other-key",
+      "certificate": "ml-dsa-87",
+      "expected": "JADES_SIGNATURE"
+    },
+    {
+      "id": "jades-mldsa87-signature-with-context",
+      "jws": "jades-mldsa87-context",
+      "certificate": "ml-dsa-87",
+      "expected": "JADES_SIGNATURE"
+    },
+    {
+      "id": "jades-mldsa87-alg-lowercase",
+      "jws": "jades-mldsa87-alg-lowercase",
+      "certificate": "ml-dsa-87",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-mldsa87-signer-b-t",
+      "jws": "jades-mldsa87-b-t",
+      "certificate": "ml-dsa-87",
+      "expected": "JADES_BOUND_CLAIMS",
+      "timestamp": true
+    },
+    {
+      "id": "jades-ed25519-certificate-no-alg",
+      "jws": "jades-ed25519-no-alg",
+      "certificate": "ed25519",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-mldsa65-certificate-no-alg",
+      "jws": "jades-mldsa65-no-alg",
+      "certificate": "ml-dsa-65",
+      "expected": "JADES_ALGORITHM"
+    }
+  ]
+}

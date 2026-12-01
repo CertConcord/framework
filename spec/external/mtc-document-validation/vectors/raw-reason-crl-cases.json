@@ -1,0 +1,159 @@
+{
+  "format": "original-reason-crl-cases-v1",
+  "cases": [
+    {
+      "id": "reason-crl-compromise-partition-lists-target",
+      "target": "target",
+      "record": "crl-compromise-lists-target",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "reason-crl-single-partition-quiet",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REASONS_NOT_COVERED"
+    },
+    {
+      "id": "reason-crl-two-partitions-cover-all",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-rest-quiet"
+      ],
+      "expected": "GOOD"
+    },
+    {
+      "id": "reason-crl-second-partition-lists-target",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-rest-lists-target"
+      ],
+      "expected": "REVOKED"
+    },
+    {
+      "id": "reason-crl-three-partitions-cover-all",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-middle-quiet",
+        "crl-late-quiet"
+      ],
+      "expected": "GOOD"
+    },
+    {
+      "id": "reason-crl-union-short",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-middle-quiet"
+      ],
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REASONS_NOT_COVERED"
+    },
+    {
+      "id": "reason-crl-listed-out-of-mask",
+      "target": "target",
+      "record": "crl-compromise-lists-target-superseded",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "reason-crl-listed-without-reason",
+      "target": "target",
+      "record": "crl-compromise-lists-target-without-reason",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "reason-crl-flags-not-der",
+      "target": "target",
+      "record": "crl-compromise-trailing-zero",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "reason-crl-flags-unused-bit",
+      "target": "target",
+      "record": "crl-unused-flag",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    },
+    {
+      "id": "reason-crl-partition-of-other-issuer",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-rest-other-issuer"
+      ],
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_MISMATCH"
+    },
+    {
+      "id": "reason-crl-partition-of-other-point",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-rest-other-point"
+      ],
+      "expected": "INDETERMINATE",
+      "reason": "CRL_DISTRIBUTION_NOT_ADMITTED"
+    },
+    {
+      "id": "reason-crl-partition-without-receipt",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-rest-quiet"
+      ],
+      "noPartReceipt": true,
+      "expected": "INDETERMINATE",
+      "reason": "RECEIPT_MISSING"
+    },
+    {
+      "id": "reason-crl-disjoint-windows",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-rest-later-window"
+      ],
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "reason-crl-point-reasons-complete-crl",
+      "target": "target-point-reasons",
+      "record": "crl-complete-quiet",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REASONS_NOT_COVERED"
+    },
+    {
+      "id": "reason-crl-point-reasons-two-partitions",
+      "target": "target-point-reasons",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-rest-quiet"
+      ],
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REASONS_NOT_COVERED"
+    },
+    {
+      "id": "reason-crl-partitions-with-delta",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "parts": [
+        "crl-rest-quiet"
+      ],
+      "delta": "crl-rest-delta",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    },
+    {
+      "id": "reason-crl-partition-base-with-delta",
+      "target": "target",
+      "record": "crl-compromise-quiet",
+      "delta": "crl-rest-delta",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    }
+  ]
+}

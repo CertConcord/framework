@@ -1,0 +1,25 @@
+{
+ "format": "original-tsa-cdp-mirrors-cases-v1",
+ "cases": [
+  {
+   "id": "tsa-cdp-mirrors-http-and-ldap-in-one-point",
+   "tsa": "http-ldap-one",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-cdp-mirrors-http-and-ldap-in-two-points",
+   "tsa": "http-ldap-points",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-cdp-mirrors-reasons-beside-mirror",
+   "tsa": "reasons-beside-mirror",
+   "expected": "TSA_CRL_SCOPE_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-cdp-mirrors-same-uri-twice",
+   "tsa": "same-uri-twice",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  }
+ ]
+}

@@ -189,6 +189,8 @@ export function verifySubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFu
   requireValue(selected.name === name && same(selected.keyID, mlDsa87KeyID(name, publicKey)), 'SUBTREE_WITNESS_KEY');
   requireValue(selected.signature.length === 8 + 4627, 'CHECKPOINT_SIGNATURE');
   const timestamp = selected.signature.readBigUInt64BE(0);
+  // A zero timestamp makes the signed bytes those of a [0, size) subtree cosignature.
+  requireValue(timestamp !== 0n, 'CHECKPOINT_TIMESTAMP_ZERO');
   requireValue(timestamp <= BigInt(at) + BigInt(maxFutureSkew), 'CHECKPOINT_FUTURE');
   requireValue(verifyCosignature({ name, origin: cp.origin, start: 0n, end: cp.size, root: cp.root, timestamp }, selected.signature.subarray(8), publicKey), 'CHECKPOINT_SIGNATURE');
   return cp;

@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {DerError} from './der.mjs';
-import {parseRawMtcCertificateCandidate} from './raw-mtc-issuance.mjs';
+import {assessRawMtcIssuance, parseRawMtcCertificateCandidate} from './raw-mtc-issuance.mjs';
 import {parseMtcLandmarkPublication,
   selectMtcLandmarkSubtree} from './raw-mtc-landmark.mjs';
 import {verifyMtcReferenceCheckpoint} from './raw-mtc-checkpoint.mjs';
@@ -63,10 +63,33 @@ export function assessRawMtcRelativeIssuance({certificateDer, policy,
       referenceTreeSize: checkpoint.treeSize,
       referenceRootSha256: checkpoint.rootHash.toString('hex'),
       admittedRoles: checkpoint.admittedRoles,
-      claimedTimestamps: checkpoint.claimedTimestamps};
+      claimedTimestamps: checkpoint.claimedTimestamps,
+      cosignatures: checkpoint.cosignatures};
   } catch (error) {
     if (!(error instanceof DerError)) throw error;
     return {decision: error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED',
       reason: error.code, certificateSha256};
   }
+}
+
+// Section 6: the issuance of a document signing certificate, standalone under section 3.4
+// (mtcPolicy) or landmark-relative under section 3.5 (relative: its policy, landmark
+// publication, reference checkpoint, checkpoint signatures and subtree consistency proof).
+// Exactly one is given; otherwise null, which the container reports as its input error.
+export function assessMtcSignerIssuance({certificateDer, mtcPolicy, relative}) {
+  if ((mtcPolicy === undefined) === (relative === undefined)) return null;
+  if (relative === undefined) {
+    const result = assessRawMtcIssuance({certificateDer, policy: mtcPolicy});
+    return {proven: result.decision === 'ISSUANCE_PROVEN', result, details: {issuance: 'STANDALONE'}};
+  }
+  if (!relative || typeof relative !== 'object') return null;
+  const result = assessRawMtcRelativeIssuance({certificateDer, policy: relative.policy,
+    landmarkPublication: relative.landmarkPublication, referenceCheckpoint: relative.referenceCheckpoint,
+    checkpointSignatures: relative.checkpointSignatures,
+    subtreeConsistencyProof: relative.subtreeConsistencyProof});
+  const proven = result.decision === 'RELATIVE_ISSUANCE_BOUND';
+  return {proven, result, details: proven ? {issuance: 'RELATIVE', relativeIssuance: {
+    landmarkNumber: result.landmarkNumber, landmarkPublicationSha256: result.landmarkPublicationSha256,
+    referenceTreeSize: result.referenceTreeSize, admittedRoles: result.admittedRoles,
+    cosignatures: result.cosignatures}} : {}};
 }

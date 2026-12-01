@@ -1,0 +1,110 @@
+{
+ "format": "original-legacy-ess-cases-v1",
+ "cases": [
+  {
+   "id": "legacy-ess-v1-only-admitted",
+   "format": "token",
+   "item": "v1-only",
+   "legacy": true,
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "legacy-ess-v1-only-default-policy",
+   "format": "token",
+   "item": "v1-only",
+   "expected": "TIMESTAMP_ESS_LEGACY_UNSUPPORTED"
+  },
+  {
+   "id": "legacy-ess-dual-consistent-admitted",
+   "format": "token",
+   "item": "dual-consistent",
+   "legacy": true,
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "legacy-ess-dual-consistent-default-policy",
+   "format": "token",
+   "item": "dual-consistent",
+   "expected": "TIMESTAMP_ESS_DUAL_UNSUPPORTED"
+  },
+  {
+   "id": "legacy-ess-dual-v1-other-certificate",
+   "format": "token",
+   "item": "dual-v1-other-certificate",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "legacy-ess-v1-other-certificate",
+   "format": "token",
+   "item": "v1-other-certificate",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "legacy-ess-v1-issuer-serial",
+   "format": "token",
+   "item": "v1-issuer-serial",
+   "legacy": true,
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "legacy-ess-v1-two-entries",
+   "format": "token",
+   "item": "v1-two-entries",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_UNSUPPORTED"
+  },
+  {
+   "id": "legacy-ess-v1-policies",
+   "format": "token",
+   "item": "v1-policies",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_UNSUPPORTED"
+  },
+  {
+   "id": "legacy-ess-openssl-legacy-response-admitted",
+   "format": "response",
+   "response": "response-legacy-ess",
+   "legacy": true,
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "legacy-ess-openssl-dual-conflicting-admitted",
+   "format": "response",
+   "response": "response-dual-ess",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "legacy-ess-openssl-legacy-chain-admitted",
+   "format": "response",
+   "response": "chain",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_UNSUPPORTED"
+  },
+  {
+   "id": "legacy-ess-policy-field-not-boolean",
+   "format": "token",
+   "item": "v1-only",
+   "legacy": "yes",
+   "expected": "TIMESTAMP_INPUT"
+  },
+  {
+   "id": "legacy-ess-retirement-legacy-admitted",
+   "format": "retirement",
+   "legacy": true,
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "legacy-ess-retirement-legacy-default-policy",
+   "format": "retirement",
+   "expected": "TIMESTAMP_ESS_LEGACY_UNSUPPORTED"
+  },
+  {
+   "id": "legacy-ess-rsa-sha384-non-null-parameters",
+   "format": "rsa",
+   "expected": "DER_UNSUPPORTED"
+  }
+ ]
+}

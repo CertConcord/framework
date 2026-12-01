@@ -2,6 +2,8 @@
   "schema": "certconcord-mtc-identity-vectors-v1",
   "synthetic": true,
   "at": 1800000000,
+  "cosignerAlgorithm": "Ed25519",
+  "currentEntry": "DTI draft-03 section 18 admits ML-DSA-87 MTC cosigners only. expected is the current verdict: UNSUPPORTED MTC_COSIGNER_ALGORITHM unless a configured identity check rejects first; the derived log identity is checked after the cosigner policy. historicalExpected is the draft-08 outcome before that rule; the raw signature test still checks these signatures and transcripts.",
   "publicKeys": {
     "ca": "302a300506032b6570032100fae8646fb2e5e8c76794c3b1278e625d45844bf9d619cde127854c6425b54536",
     "mirror": "302a300506032b65700321004cca9946f807bb962db1352817e37cf39b6955c1abd75a336d0e68ac85ada3d4",
@@ -382,132 +384,172 @@
     {
       "id": "short",
       "fixture": "short",
-      "expected": "STANDALONE"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "STANDALONE"
     },
     {
       "id": "member32",
       "fixture": "member32",
-      "expected": "STANDALONE"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "STANDALONE"
     },
     {
       "id": "log32",
       "fixture": "log32",
-      "expected": "STANDALONE"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "STANDALONE"
     },
     {
       "id": "multibyte-log32",
       "fixture": "multibyte-log32",
-      "expected": "STANDALONE"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "STANDALONE"
     },
     {
       "id": "unknown33-known",
       "fixture": "unknown33-known",
-      "expected": "STANDALONE"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "STANDALONE"
     },
     {
       "id": "member33",
       "fixture": "member33",
-      "expected": "TRUST_ANCHOR_ID"
+      "expected": "TRUST_ANCHOR_ID",
+      "historicalExpected": "TRUST_ANCHOR_ID"
     },
     {
       "id": "ca33",
       "fixture": "ca33",
-      "expected": "TRUST_ANCHOR_ID"
+      "expected": "TRUST_ANCHOR_ID",
+      "historicalExpected": "TRUST_ANCHOR_ID"
     },
     {
       "id": "log33",
       "fixture": "log33",
-      "expected": "TRUST_ANCHOR_ID"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "TRUST_ANCHOR_ID"
     },
     {
       "id": "multibyte-log33",
       "fixture": "multibyte-log33",
-      "expected": "TRUST_ANCHOR_ID"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "TRUST_ANCHOR_ID"
     },
     {
       "id": "unknown33-only",
       "fixture": "unknown33-only",
-      "expected": "MTC_QUORUM"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "MTC_QUORUM"
     },
     {
       "id": "cache-short",
       "fixture": "cache-short",
-      "expected": "LANDMARK",
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "LANDMARK",
       "cache": true
     },
     {
       "id": "cache-ca33",
       "fixture": "cache-ca33",
       "expected": "TRUST_ANCHOR_ID",
+      "historicalExpected": "TRUST_ANCHOR_ID",
       "cache": true
     },
     {
       "id": "cache-member33",
       "fixture": "cache-member33",
       "expected": "TRUST_ANCHOR_ID",
+      "historicalExpected": "TRUST_ANCHOR_ID",
       "cache": true
     },
     {
       "id": "cache-log33",
       "fixture": "cache-log33",
-      "expected": "TRUST_ANCHOR_ID",
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "TRUST_ANCHOR_ID",
       "cache": true
     },
     {
       "id": "unused-member33",
       "fixture": "short",
       "expected": "TRUST_ANCHOR_ID",
+      "historicalExpected": "TRUST_ANCHOR_ID",
       "extraMemberID": "32476.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"
     },
     {
       "id": "cache-unused-member33",
       "fixture": "cache-short",
       "expected": "TRUST_ANCHOR_ID",
+      "historicalExpected": "TRUST_ANCHOR_ID",
       "cache": true,
       "extraMemberID": "32476.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1.1"
     },
     {
       "id": "wrong-ca-key",
       "fixture": "short",
-      "expected": "MTC_COSIGNATURE",
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "MTC_COSIGNATURE",
       "wrongCA": true
     },
     {
       "id": "wrong-member-key",
       "fixture": "short",
-      "expected": "MTC_COSIGNATURE",
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "MTC_COSIGNATURE",
       "wrongMember": true
     },
     {
       "id": "cache-expired",
       "fixture": "cache-short",
-      "expected": "MTC_CACHE_FRESHNESS",
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "MTC_CACHE_FRESHNESS",
       "cache": true,
       "expired": true
     },
     {
       "id": "cache-root-mismatch",
       "fixture": "cache-short",
-      "expected": "MTC_CACHED_ROOT",
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "MTC_CACHED_ROOT",
       "cache": true,
       "wrongRoot": true
     },
     {
       "id": "cache-scope-mismatch",
       "fixture": "cache-short",
-      "expected": "MTC_QUORUM",
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "MTC_QUORUM",
       "cache": true,
       "wrongScope": true
     },
     {
       "id": "signatureless-without-cache",
       "fixture": "cache-short",
-      "expected": "MTC_QUORUM"
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "MTC_QUORUM"
     },
     {
       "id": "insufficient-operators",
       "fixture": "short",
-      "expected": "MTC_QUORUM",
+      "expected": "MTC_COSIGNER_ALGORITHM",
+      "expectedOverall": "UNSUPPORTED",
+      "historicalExpected": "MTC_QUORUM",
       "additionalValidMember": true,
       "threshold": 2
     }

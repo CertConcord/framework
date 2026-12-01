@@ -1,0 +1,186 @@
+{
+  "format": "original-mtc-indirect-rollover-cases-v1",
+  "cases": [
+    {
+      "id": "mtc-indirect-rollover-new-key-good",
+      "target": "standalone",
+      "record": "crl-new-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-revoked",
+      "target": "standalone",
+      "record": "crl-new-key-revokes-standalone-target",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-rollover-old-key-with-new-key",
+      "target": "standalone",
+      "record": "crl-old-key-revokes-standalone-target",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-rollover-relative-target-standalone-old-relative-new",
+      "target": "relative",
+      "record": "crl-new-key-revokes-relative-target",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new-relative",
+      "crlIssuerProof": "standalonePolicy",
+      "signerRelative": "relative",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-rollover-standalone-target-relative-new",
+      "target": "standalone",
+      "record": "crl-new-key-revokes-standalone-target",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new-relative",
+      "signerRelative": "relative-own",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-rsa-profile",
+      "target": "standalone",
+      "record": "crl-new-key-rsa-profile",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-without-signer",
+      "target": "standalone",
+      "record": "crl-new-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": null,
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-not-admitted",
+      "target": "standalone",
+      "record": "crl-new-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "admitted": "crl-issuer-new-other-mirror",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_NOT_ADMITTED"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-conventional",
+      "target": "standalone",
+      "record": "crl-new-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new-conventional",
+      "expected": "REJECTED",
+      "reason": "MTC_STATUS_DELEGATION_DIRECT_SIGNATURE"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-is-cosigner-key",
+      "target": "standalone",
+      "record": "crl-cosigner-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new-cosigner-key",
+      "expected": "REJECTED",
+      "reason": "MTC_STATUS_CRL_ISSUER_COSIGNER_KEY"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-other-mirror",
+      "target": "standalone",
+      "record": "crl-new-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new-other-mirror",
+      "expected": "REJECTED",
+      "reason": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-other-name",
+      "target": "standalone",
+      "record": "crl-new-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new-other-name",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_NAME"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-same-key",
+      "target": "standalone",
+      "record": "crl-old-key-revokes-standalone-target",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new-same-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_SAME_KEY"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-proof-other-ca",
+      "target": "standalone",
+      "record": "crl-new-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "signerProof": "otherCaPolicy",
+      "expected": "REJECTED",
+      "reason": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-indirect-rollover-new-key-aki-old",
+      "target": "standalone",
+      "record": "crl-new-key-aki-old",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_AKI"
+    },
+    {
+      "id": "mtc-indirect-rollover-target-issuer-signer",
+      "target": "standalone",
+      "record": "crl-new-key-good",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "role": "crlSigner",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNER_UNSUPPORTED"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "mtc-indirect-rollover-history-two-keys",
+      "head": "two-keys",
+      "signer": true,
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "mtc-indirect-rollover-history-new-key",
+      "head": "new-key",
+      "signer": true,
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW"
+    },
+    {
+      "id": "mtc-indirect-rollover-history-without-signer",
+      "head": "new-key",
+      "expected": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "mtc-indirect-rollover-history-signer-proof-other-ca",
+      "head": "new-key",
+      "signer": true,
+      "signerProof": "otherCaPolicy",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-indirect-rollover-history-signer-proof-without-hash",
+      "head": "new-key",
+      "signer": true,
+      "signerProof": "standalonePolicy",
+      "noSignerHash": true,
+      "expected": "HISTORY_INPUT"
+    }
+  ]
+}

@@ -406,8 +406,11 @@ export class TrustStore {
     this.journal.transaction(() => {
       const old = this.journal.get('rtm', this.domainID);
       if (old) {
-        requireThat(manifest.serial >= old.value.serial, 'STALE_RTM');
-        if (manifest.serial === old.value.serial)
+        // The journal returns serials up to 2^53-1 as Number: compare both sides as BigInt.
+        const serial = BigInt(manifest.serial),
+          stored = BigInt(old.value.serial);
+        requireThat(serial >= stored, 'STALE_RTM');
+        if (serial === stored)
           requireThat(equal(digest, old.value.digest), 'TRUST_FORK');
       }
       this.journal.put(

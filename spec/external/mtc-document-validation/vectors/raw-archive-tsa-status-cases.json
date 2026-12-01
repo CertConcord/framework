@@ -1,0 +1,25 @@
+{
+  "format": "original-archive-tsa-status-cases-v1",
+  "cases": [
+    {"id":"tsa-status-lta-rsa-compromise-covered-by-mldsa","format":"cades","item":"lta-rsa-compromise-covered-by-mldsa","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>1","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
+    {"id":"tsa-status-lta-rsa-revoked-after-every-timestamp","format":"cades","item":"lta-rsa-revoked-after-every-timestamp","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["REVOKED_AFTER","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
+    {"id":"tsa-status-lta-rsa-compromise-cover-from-same-tsa","format":"cades","item":"lta-rsa-compromise-cover-from-same-tsa","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
+    {"id":"tsa-status-lta-rsa-compromise-before-cover","format":"cades","item":"lta-rsa-compromise-before-cover","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
+    {"id":"tsa-status-lta-rsa-invalidity-before-cover","format":"cades","item":"lta-rsa-invalidity-before-cover","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
+    {"id":"tsa-status-lta-rsa-timestamp-after-revocation","format":"cades","item":"lta-rsa-timestamp-after-revocation","expected":"ARCHIVE_TSA_REVOKED"},
+    {"id":"tsa-status-lta-rsa-timestamp-spans-revocation","format":"cades","item":"lta-rsa-timestamp-spans-revocation","expected":"ARCHIVE_TSA_REVOCATION_OVERLAP","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","REVOCATION_OVERLAP"],"existence":0},
+    {"id":"tsa-status-lta-last-rsa-compromised-without-cover","format":"cades","item":"lta-last-rsa-compromised-without-cover","expected":"ARCHIVE_TSA_COMPROMISED","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","COMPROMISED"],"existence":0},
+    {"id":"tsa-status-lta-rsa-twice-compromise-covered-by-mldsa","format":"cades","item":"lta-rsa-twice-compromise-covered-by-mldsa","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>2","COMPROMISED_COVERED>2","NOT_REVOKED_IN_EVIDENCE"],"existence":2},
+    {"id":"tsa-status-lta-rsa-cover-itself-compromised","format":"cades","item":"lta-rsa-cover-itself-compromised","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
+    {"id":"tsa-status-lta-rsa-revocation-after-crl-issue","format":"cades","item":"lta-rsa-revocation-after-crl-issue","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
+    {"id":"tsa-status-lta-rsa-crls-disagree-uncovered","format":"cades","item":"lta-rsa-crls-disagree-uncovered","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
+    {"id":"tsa-status-lta-rsa-crls-disagree-covered","format":"cades","item":"lta-rsa-crls-disagree-covered","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>1","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
+    {"id":"tsa-status-lta-rsa-later-crl-reason-unsupported","format":"cades","item":"lta-rsa-later-crl-reason-unsupported","expected":"ARCHIVE_TSA_REASON_UNSUPPORTED"},
+    {"id":"tsa-status-lta-rsa-revocation-reason-unsupported","format":"cades","item":"lta-rsa-revocation-reason-unsupported","expected":"ARCHIVE_TSA_REASON_UNSUPPORTED"},
+    {"id":"tsa-status-lta-rsa-revocation-crl-not-verifying","format":"cades","item":"lta-rsa-revocation-crl-not-verifying","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
+    {"id":"tsa-status-pades-rsa-compromise-covered-by-mldsa","format":"pades","item":"pades-rsa-compromise-covered-by-mldsa","expected":"PADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>1","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
+    {"id":"tsa-status-pades-rsa-timestamp-after-revocation","format":"pades","item":"pades-rsa-timestamp-after-revocation","expected":"ARCHIVE_TSA_REVOKED"},
+    {"id":"tsa-status-jades-rsa-compromise-covered-by-mldsa","format":"jades","item":"jades-rsa-compromise-covered-by-mldsa","expected":"JADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>1","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
+    {"id":"tsa-status-jades-rsa-timestamp-after-revocation","format":"jades","item":"jades-rsa-timestamp-after-revocation","expected":"ARCHIVE_TSA_REVOKED"}
+  ]
+}

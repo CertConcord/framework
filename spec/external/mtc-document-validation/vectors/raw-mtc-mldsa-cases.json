@@ -1,0 +1,156 @@
+{
+  "format": "original-mtc08-mldsa44-cases-v1",
+  "cases": [
+    {
+      "id": "mtc-mldsa44-ca",
+      "certificate": "mldsa-ca-one",
+      "policy": "caOnly",
+      "expected": "ISSUANCE_PROVEN",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "81fd5901",
+          "role": "ca",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "mtc-mldsa44-ca-ed25519-mirror",
+      "certificate": "mldsa-ca-ed25519-mirror",
+      "policy": "caAndMirror",
+      "expected": "ISSUANCE_PROVEN",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "81fd5901",
+          "role": "ca",
+          "algorithm": "ml-dsa-44"
+        },
+        {
+          "cosignerIdHex": "81fd590a",
+          "role": "mirror",
+          "algorithm": "ed25519"
+        }
+      ]
+    },
+    {
+      "id": "mtc-mldsa44-ca-and-mirror",
+      "certificate": "mldsa-both-mldsa",
+      "policy": "caAndMlMirror",
+      "expected": "ISSUANCE_PROVEN",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "81fd5901",
+          "role": "ca",
+          "algorithm": "ml-dsa-44"
+        },
+        {
+          "cosignerIdHex": "81fd590a",
+          "role": "mirror",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "mtc-mldsa44-key-shared-by-ca-and-mirror",
+      "certificate": "mldsa-shared-key",
+      "policy": "sharedKey",
+      "expected": "ISSUANCE_PROVEN",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "81fd5901",
+          "role": "ca",
+          "algorithm": "ml-dsa-44"
+        },
+        {
+          "cosignerIdHex": "81fd590a",
+          "role": "mirror",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "mtc-mldsa44-signature-one-byte-short",
+      "certificate": "mldsa-signature-short",
+      "policy": "caOnly",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-mldsa44-signature-one-byte-long",
+      "certificate": "mldsa-signature-long",
+      "policy": "caOnly",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-mldsa44-signature-other-subtree",
+      "certificate": "mldsa-other-subtree",
+      "policy": "caOnly",
+      "expected": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-mldsa44-signature-with-context",
+      "certificate": "mldsa-context-signature",
+      "policy": "caOnly",
+      "expected": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-mldsa44-signature-over-checkpoint-text",
+      "certificate": "mldsa-checkpoint-text",
+      "policy": "caOnly",
+      "expected": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-mldsa44-shared-key-signature-replayed-under-other-id",
+      "certificate": "mldsa-shared-key-replay",
+      "policy": "sharedKey",
+      "expected": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-mldsa44-mirror-signature-missing",
+      "certificate": "mldsa-ca-one",
+      "policy": "caAndMirror",
+      "expected": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-mldsa65-key-other-signature",
+      "certificate": "mldsa-ca-one",
+      "policy": "mldsa65",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-hash-mldsa44-key-unsupported",
+      "certificate": "mldsa-ca-one",
+      "policy": "hashMlDsa",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-mldsa44-key-with-parameters",
+      "certificate": "mldsa-ca-one",
+      "policy": "spkiParameters",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-mldsa44-key-wrong-length",
+      "certificate": "mldsa-ca-one",
+      "policy": "shortKey",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-mldsa44-key-trailing-byte",
+      "certificate": "mldsa-ca-one",
+      "policy": "trailingByte",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "mtc-ed25519-mirror-signature-one-byte-short",
+      "certificate": "ed25519-mirror-signature-short",
+      "policy": "caOnly",
+      "expected": "MTC_SIGNATURE"
+    },
+    {
+      "id": "mtc-ed25519-mirror-signature-one-byte-long",
+      "certificate": "ed25519-mirror-signature-long",
+      "policy": "caOnly",
+      "expected": "MTC_SIGNATURE"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "format": "original-ordinary-history-delegate-cases-v1",
+  "historyCases": [
+    {
+      "id": "ordinary-history-delegate-with-nocheck",
+      "head": "ocsp-delegate-nocheck",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "ordinary-history-delegate-crl-checked",
+      "head": "ocsp-delegate-crl-checked",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "crl": "responder-crl"
+    },
+    {
+      "id": "ordinary-history-delegate-without-nocheck-or-crl",
+      "head": "ocsp-delegate-crl-checked",
+      "expected": "RESPONDER_REVOCATION_UNRESOLVED"
+    },
+    {
+      "id": "ordinary-history-delegate-ca-signed-with-ca-certificate",
+      "head": "ocsp-ca-with-ca-certificate",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "ordinary-history-delegate-two-delegates",
+      "head": "ocsp-two-delegates",
+      "expected": "OCSP_RESPONDER_AMBIGUOUS"
+    },
+    {
+      "id": "ordinary-history-delegate-delegate-without-ocsp-signing",
+      "head": "ocsp-delegate-without-eku",
+      "expected": "RESPONDER_EKU"
+    },
+    {
+      "id": "ordinary-history-delegate-delegate-with-unadmitted-profile",
+      "head": "ocsp-delegate-ed25519",
+      "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "ordinary-history-delegate-ca-key-record-carrying-ca-certificate",
+      "head": "ocsp-ca-key-other-responder-id-with-ca-certificate",
+      "expected": "OCSP_RESPONDER_ID_MISMATCH"
+    },
+    {
+      "id": "ordinary-history-delegate-mtc-stream-rsa-delegate-not-selected",
+      "head": "ocsp-mtc-rsa-delegate",
+      "expected": "OCSP_SIGNING_KEY_USAGE",
+      "mtc": true
+    },
+    {
+      "id": "ordinary-history-delegate-responder-revoked-at-produced-at",
+      "head": "ocsp-delegate-crl-checked",
+      "expected": "RESPONDER_REVOKED",
+      "crl": "responder-crl-revoked-at-produced-at"
+    },
+    {
+      "id": "ordinary-history-delegate-responder-held-at-produced-at",
+      "head": "ocsp-delegate-crl-checked",
+      "expected": "RESPONDER_HELD",
+      "crl": "responder-crl-held-at-produced-at"
+    }
+  ]
+}

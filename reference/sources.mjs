@@ -39,6 +39,8 @@ export const sources = {
     'https://www.etsi.org/deliver/etsi_EN/319100_319199/31912201/01.03.01_60/en_31912201v010301p.pdf',
   cadesERS:
     'https://www.etsi.org/deliver/etsi_ts/119100_119199/11912203/01.02.01_60/ts_11912203v010201p.pdf',
+  cadesLegacy:
+    'https://www.etsi.org/deliver/etsi_ts/101700_101799/101733/02.02.01_60/ts_101733v020201p.pdf',
   cryptoSuites:
     'https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.01.01_60/ts_119312v020101p.pdf',
   pades:
@@ -134,6 +136,8 @@ export const sources = {
     'https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-witness.md',
   c2spCosignature:
     'https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-cosignature.md',
+  tlogCosignature:
+    'https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-cosignature.md',
   c2spNote:
     'https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/signed-note.md',
   c2spTiles:
@@ -217,7 +221,7 @@ export const sources = {
     [
       5280, 5652, 5869, 3394, 5649, 8949, 9052, 9629, 9881, 9882, 9883, 9935, 9936, 3161, 5816,
       5035, 4998, 6283, 8555, 9901, 9449, 9964, 9180, 6960, 2986, 9810, 7797, 7515, 7516, 7518,
-      7638, 6211, 10007, 10070, 10073,
+      7638, 6211, 10007, 10070, 10073, 7519, 8037, 9864, 5940,
     ].map((n) => ['rfc' + n, `https://www.rfc-editor.org/rfc/rfc${n}.txt`]),
   ),
 };

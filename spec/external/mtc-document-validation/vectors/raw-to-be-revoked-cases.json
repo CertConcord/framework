@@ -1,0 +1,141 @@
+{
+  "format": "original-to-be-revoked-cases-v1",
+  "cases": [
+    {
+      "id": "to-be-revoked-serial-in-force",
+      "record": "crl-serial-in-force",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "to-be-revoked-serial-notice",
+      "record": "crl-serial-notice",
+      "expected": "GOOD"
+    },
+    {
+      "id": "to-be-revoked-range-in-force",
+      "record": "crl-range-in-force",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "to-be-revoked-range-exact-ends",
+      "record": "crl-range-exact",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "to-be-revoked-other-serial",
+      "record": "crl-other-serial",
+      "expected": "GOOD"
+    },
+    {
+      "id": "to-be-revoked-other-issuer",
+      "record": "crl-other-issuer",
+      "expected": "GOOD"
+    },
+    {
+      "id": "to-be-revoked-same-issuer-named",
+      "record": "crl-same-issuer-named",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "to-be-revoked-uri-issuer",
+      "record": "crl-uri-issuer",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+    },
+    {
+      "id": "to-be-revoked-subtree-in-force",
+      "record": "crl-subtree-in-force",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+    },
+    {
+      "id": "to-be-revoked-subtree-notice",
+      "record": "crl-subtree-notice",
+      "expected": "GOOD"
+    },
+    {
+      "id": "to-be-revoked-time-not-after-this-update",
+      "record": "crl-time-not-after-this-update",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "to-be-revoked-hold",
+      "record": "crl-hold",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_CERTIFICATE_ON_HOLD"
+    },
+    {
+      "id": "to-be-revoked-delta-carrying",
+      "record": "crl-plain-base",
+      "delta": "crl-delta-with-notice",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "to-be-revoked-base-carrying-with-delta",
+      "record": "crl-serial-in-force",
+      "delta": "crl-delta-plain",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "to-be-revoked-revoked-groups-critical",
+      "record": "crl-revoked-groups",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "to-be-revoked-reason-partitions",
+      "record": "crl-reasons-compromise-notice",
+      "parts": [
+        "crl-reasons-rest"
+      ],
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+    },
+    {
+      "id": "to-be-revoked-mtc-direct",
+      "record": "mtc-crl-in-force",
+      "form": "mtc",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "to-be-revoked-mtc-negative-evidence",
+      "record": "mtc-crl-in-force",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "to-be-revoked-responder-crl",
+      "record": "responder-crl",
+      "form": "responder",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+    },
+    {
+      "id": "to-be-revoked-tsa-retirement",
+      "record": "tsa-crl",
+      "form": "tsa",
+      "expected": "REJECTED",
+      "reason": "TSA_CRL_REASON_MISSING"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "to-be-revoked-history-in-force",
+      "head": "in-force",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY",
+      "stateFrom": 1796860800
+    },
+    {
+      "id": "to-be-revoked-history-notice",
+      "head": "notice",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1796774400
+    }
+  ]
+}

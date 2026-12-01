@@ -147,10 +147,7 @@ test('RA-authorized MTC issuance requires independent durable mirrors; landmark 
         certificate: ca.certificate,
         mirrors,
       });
-    publisher.allocate(entries, {
-      expiresAt: c.now() + 2 * 86400,
-      certificateExpiries: [p.parseCertificate(cert).notAfter],
-    });
+    publisher.allocate(entries, { expiresAt: c.now() + 2 * 86400 });
     const distribution = await publisher.publish(entries),
       store = new LandmarkStore({ ...options, certificate: ca.certificate }),
       trustedSubtrees = store.accept(distribution),

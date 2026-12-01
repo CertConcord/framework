@@ -48,7 +48,8 @@ test('MTC proof parser enforces the reference 2 MiB resource bound', () => {
     '95416f63bbe5498aec4b587b4203dfa86db71516ab05d6a714bfdc792c4488a1',
   );
   assert.equal(m.decodeProof(atCap).signatures.length, 32);
-  assert.throws(() => m.decodeProof(aboveCap), { code: 'MTC_SIZE' });
+  // DTI section 20: beyond the published 2 MiB MTCProof limit is UNSUPPORTED, not INVALID.
+  assert.throws(() => m.decodeProof(aboveCap), { code: 'MTC_PROOF_SIZE_LIMIT', overall: 'UNSUPPORTED' });
   assert.throws(() => m.decodeProof(duplicate), { code: 'MTC_COSIGNER_ORDER' });
 });
 

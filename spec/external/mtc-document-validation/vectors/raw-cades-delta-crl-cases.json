@@ -1,0 +1,64 @@
+{
+ "format": "original-cades-delta-crl-cases-v1",
+ "defaults": {
+  "evaluatedAt": 1796048402,
+  "sourceId": "cades-delta-crl-embedded",
+  "compromiseMode": "revocation-time-only"
+ },
+ "cases": [
+  {
+   "id": "cades-delta-crl-base-alone",
+   "signedData": "base-alone",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-delta-crl-base-and-delta-silent",
+   "signedData": "base-and-delta-silent",
+   "paired": 1,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-delta-crl-base-and-delta-revoked",
+   "signedData": "base-and-delta-revoked",
+   "expected": "CADES_LT_REVOKED"
+  },
+  {
+   "id": "cades-delta-crl-delta-alone",
+   "signedData": "delta-alone",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "cades-delta-crl-two-bases-one-pairs",
+   "signedData": "two-bases-one-pairs",
+   "paired": 1,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-delta-crl-two-bases-both-pair",
+   "signedData": "two-bases-both-pair",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "cades-delta-crl-delta-names-later-base",
+   "signedData": "delta-names-later-base",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "cades-delta-crl-delta-not-newer-than-base",
+   "signedData": "delta-not-newer-than-base",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "cades-delta-crl-delta-without-policy-point",
+   "signedData": "base-and-delta-silent",
+   "deltaPoint": null,
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  },
+  {
+   "id": "cades-delta-crl-delta-point-not-listed",
+   "signedData": "base-and-delta-silent",
+   "deltaPoint": "https://status.example.test/other-delta.crl",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  }
+ ]
+}

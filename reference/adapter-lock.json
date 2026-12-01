@@ -311,7 +311,7 @@
       "id": "certconcord-pades-preservation-v1",
       "name": "Selected PAdES baseline preservation",
       "version": "1.0.1",
-      "wireProfile": "Published EN 319 142-1 V1.2.1; PDF 1.7 classic xref; one detached ES256 approval; B/T/LT/LTA using DSS and document timestamps; SHA-256/SHA-512 imprints",
+      "wireProfile": "Published EN 319 142-1 V1.3.1; PDF 1.7 classic xref; one detached ES256 approval; B/T/LT/LTA using DSS and document timestamps; SHA-256/SHA-512 imprints",
       "modules": [
         "pades.mjs",
         "ades-cms.mjs",

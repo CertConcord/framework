@@ -1,0 +1,31 @@
+{
+  "format": "original-cades-lta-cases-v1",
+  "cases": [
+    {"id":"cades-lta-one-archive","signedData":"lta-one-archive","expected":"CADES_LTA_BOUND_CLAIMS"},
+    {"id":"cades-lta-two-archives","signedData":"lta-two-archives","expected":"CADES_LTA_BOUND_CLAIMS"},
+    {"id":"cades-lta-index-names-absent-certificate","signedData":"lta-index-names-absent-certificate","expected":"CADES_LTA_INDEX_UNKNOWN"},
+    {"id":"cades-lta-index-omits-certificate","signedData":"lta-index-omits-certificate","expected":"CADES_LT_CERTIFICATES"},
+    {"id":"cades-lta-index-omits-status-record","signedData":"lta-index-omits-status-record","expected":"CADES_LTA_BOUND_CLAIMS"},
+    {"id":"cades-lta-index-omits-signature-timestamp","signedData":"lta-index-omits-signature-timestamp","expected":"CADES_LTA_UNPROTECTED"},
+    {"id":"cades-lta-index-order","signedData":"lta-index-order","expected":"CADES_LTA_INDEX_ORDER"},
+    {"id":"cades-lta-index-algorithm-mismatch","signedData":"lta-index-algorithm-mismatch","expected":"CADES_LTA_HASH_ALGORITHM"},
+    {"id":"cades-lta-index-algorithm-sha1","signedData":"lta-index-algorithm-sha1","expected":"CADES_LTA_HASH_ALGORITHM_UNSUPPORTED"},
+    {"id":"cades-lta-imprint-sha1","signedData":"lta-imprint-sha1","expected":"TIMESTAMP_IMPRINT_ALGORITHM_UNSUPPORTED"},
+    {"id":"cades-lta-status-record-replaced","signedData":"lta-status-record-replaced","expected":"CADES_LTA_INDEX_UNKNOWN"},
+    {"id":"cades-lta-imprint-other-document","signedData":"lta-imprint-other-document","expected":"TIMESTAMP_IMPRINT_MISMATCH"},
+    {"id":"cades-lta-index-replaced-after-issuance","signedData":"lta-index-replaced-after-issuance","expected":"TIMESTAMP_IMPRINT_MISMATCH"},
+    {"id":"cades-lta-token-without-index","signedData":"lta-token-without-index","expected":"TIMESTAMP_ATS_HASH_INDEX_MISSING"},
+    {"id":"cades-lta-token-with-two-indexes","signedData":"lta-token-with-two-indexes","expected":"TIMESTAMP_ATS_HASH_INDEX"},
+    {"id":"cades-lta-before-signature-timestamp","signedData":"lta-before-signature-timestamp","expected":"CADES_LTA_TIME_ORDER"},
+    {"id":"cades-lta-second-earlier-than-first","signedData":"lta-second-earlier-than-first","expected":"CADES_LTA_TIME_ORDER"},
+    {"id":"cades-lta-second-does-not-cover-first","signedData":"lta-second-does-not-cover-first","expected":"CADES_LTA_UNPROTECTED"},
+    {"id":"cades-lta-earlier-archive-modified","signedData":"lta-earlier-archive-modified","expected":"TIMESTAMP_IMPRINT_MISMATCH"},
+    {"id":"cades-lta-token-other-policy","signedData":"lta-token-other-policy","expected":"TIMESTAMP_POLICY_MISMATCH"},
+    {"id":"cades-lta-legacy-archive-timestamp-v2","signedData":"lta-legacy-archive-timestamp-v2","expected":"CADES_LTA_LEGACY_ATTRIBUTE"},
+    {"id":"cades-lta-legacy-long-term-validation","signedData":"lta-legacy-long-term-validation","expected":"CADES_LTA_LEGACY_ATTRIBUTE"},
+    {"id":"cades-lta-document-substituted","signedData":"lta-one-archive","otherDocument":true,"expected":"CADES_MESSAGE_DIGEST"},
+    {"id":"cades-lta-without-archive-timestamp","ltSignedData":"lt-ocsp-and-crl-good","expected":"CADES_LTA_ARCHIVE_MISSING"},
+    {"id":"cades-lta-archive-without-lta-admission","signedData":"lta-one-archive","withoutArchive":true,"expected":"CADES_UNSIGNED_ATTRIBUTE"},
+    {"id":"cades-lta-index-on-default-timestamp-path","signedData":"lta-one-archive","timestampDefault":true,"expected":"TIMESTAMP_SIGNER_UNSUPPORTED"}
+  ]
+}

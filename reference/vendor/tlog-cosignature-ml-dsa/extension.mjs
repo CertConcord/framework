@@ -1,4 +1,4 @@
-import {createHash,createPublicKey,generateKeyPairSync,KeyObject,verify} from 'node:crypto';
+import {createHash,createPublicKey,KeyObject,verify} from 'node:crypto';
 import {types as utilTypes} from 'node:util';
 import {c2spNameBytes} from './name.mjs';
 const typedArrayProto=Object.getPrototypeOf(Uint8Array.prototype);
@@ -6,7 +6,9 @@ const nativeByteLength=Object.getOwnPropertyDescriptor(typedArrayProto,'byteLeng
 const nativeSet=Uint8Array.prototype.set;
 const requireValue = (condition,code) => {if(!condition){const e=new Error(code);e.code=code;throw e;}};
 const keyRoleGetter=Object.getOwnPropertyDescriptor(KeyObject.prototype,'type').get;
-const {publicKey:prototypeKey}=generateKeyPairSync('ed25519');
+// A fixed public SPKI (RFC 8032 Section 7.1 test 1) yields the native public KeyObject
+// prototype without generating a key at module load.
+const prototypeKey=createPublicKey({key:Buffer.from('302a300506032b6570032100d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a','hex'),format:'der',type:'spki'});
 const nativePublicPrototype=Object.getPrototypeOf(prototypeKey);
 const nativeAsymmetricPrototype=Object.getPrototypeOf(nativePublicPrototype);
 const nativePublicExport=Object.getOwnPropertyDescriptor(nativePublicPrototype,'export').value;

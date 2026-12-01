@@ -1,6 +1,7 @@
 import {createHash,createPublicKey,verify} from 'node:crypto';
 import {TextDecoder,types} from 'node:util';
 import {verifyMtcLogConsistencyProof} from './raw-mtc-log-consistency.mjs';
+import {MTC_ALGORITHMS} from './cert-der.mjs';
 
 const HEAD_DOMAIN=Buffer.from('MTC-DV-PUBLICATION-HEAD-v1\0','ascii');
 const MONITOR_DOMAIN=Buffer.from('MTC-DV-PUBLICATION-MONITOR-v1\0','ascii');
@@ -38,7 +39,8 @@ function key(value){
   let parsed;
   try{parsed=createPublicKey({key:der,format:'der',type:'spki'});}
   catch{fail('PUBLICATION_KEY');}
-  if(parsed.asymmetricKeyType!=='ed25519'||
+  // Ed25519, ML-DSA-44 or ML-DSA-87 in canonical DER (section 4 table).
+  if(!Object.hasOwn(MTC_ALGORITHMS,parsed.asymmetricKeyType)||
      !parsed.export({format:'der',type:'spki'}).equals(der))fail('PUBLICATION_KEY');
   return parsed;
 }
@@ -55,7 +57,7 @@ function envelope(value,keys,domain,publicKey,code){
   if(!value||typeof value!=='object')fail(code);
   const raw=nativeBytes(value.raw,code);
   const signature=nativeBytes(value.signature,code);
-  if(signature.length!==64)fail(code);
+  if(signature.length!==MTC_ALGORITHMS[publicKey.asymmetricKeyType].signatureLength)fail(code);
   const parsed=record(raw,keys,code);
   if(!verify(null,Buffer.concat([domain,raw]),publicKey,signature))fail(code);
   return {parsed,raw};
@@ -117,4 +119,95 @@ export function assessRawPublicationWitness({policy,entries,head,monitor,anchor,
   return {decision:'MONITORED_STREAM_THROUGH',logId:h.logId,treeSize:h.treeSize,
     rootSha256:computed,headSha256:sha(signedHead.raw).toString('hex'),
     observedAt:m.observedAt,entrySha256:original.map(x=>sha(x).toString('hex'))};
+}
+
+// A policy's optional successions. monitorSuccession: at least two monitors in order, the first being the
+// policy's monitor, with distinct IDs. logKeySuccession: at least two log keys in order, the first being the
+// policy's log key. Each entry but the last may carry `until`. Every log and monitor key differs from every
+// other (PUBLICATION_KEY). Returns the listed log keys and monitors, or the policy's own as one entry.
+function succession(list,first,code){
+  if(list===undefined)return null;
+  if(!Array.isArray(list)||list.length<2)fail('PUBLICATION_INPUT');
+  return list.map((row,index)=>{
+    if(!row||typeof row!=='object'||
+       (row.until!==undefined&&(!instant(row.until)||index===list.length-1)))fail('PUBLICATION_INPUT');
+    if(index===0&&!first(row))fail('PUBLICATION_INPUT');
+    return code(row);
+  });
+}
+export function publicationKeys(policy){
+  const monitors=succession(policy.monitorSuccession,
+    row=>row.monitorId===policy.monitorId&&row.monitorPublicKeySpkiBase64===policy.monitorPublicKeySpkiBase64,
+    row=>{
+      if(!label(row.monitorId))fail('PUBLICATION_INPUT');
+      return {monitorId:row.monitorId,monitorPublicKeySpkiBase64:row.monitorPublicKeySpkiBase64,until:row.until,
+        key:key(row.monitorPublicKeySpkiBase64)};
+    })??[{monitorId:policy.monitorId,monitorPublicKeySpkiBase64:policy.monitorPublicKeySpkiBase64,
+      key:key(policy.monitorPublicKeySpkiBase64)}];
+  if(new Set(monitors.map(x=>x.monitorId)).size!==monitors.length)fail('PUBLICATION_INPUT');
+  const listed=policy.logKeySuccession!==undefined;
+  const logKeys=succession(policy.logKeySuccession,
+    row=>row.logPublicKeySpkiBase64===policy.logPublicKeySpkiBase64,
+    row=>({logPublicKeySpkiBase64:row.logPublicKeySpkiBase64,until:row.until,key:key(row.logPublicKeySpkiBase64)}))??
+    [{logPublicKeySpkiBase64:policy.logPublicKeySpkiBase64,key:key(policy.logPublicKeySpkiBase64)}];
+  const all=[...logKeys,...monitors].map(x=>x.key.export({format:'der',type:'spki'}));
+  for(let i=0;i<all.length;i++)for(let j=0;j<i;j++)if(all[i].equals(all[j]))fail('PUBLICATION_KEY');
+  return {logKeys,monitors,logListed:listed};
+}
+
+const signs=(publicKey,raw,signature)=>{
+  try{
+    return signature.length===MTC_ALGORITHMS[publicKey.asymmetricKeyType].signatureLength&&
+      verify(null,Buffer.concat([HEAD_DOMAIN,raw]),publicKey,signature);
+  }catch{return false;}
+};
+
+// The one head check of sections 3.3.1 to 3.3.4 and of the retirement closure. `from` is the position
+// reached by the previous head, {logKey, monitor}, or null for a resolution or retirement head, which may use
+// any listed log key and monitor.
+// Log key: the head is signed by a listed key. A later head MUST be signed by the key at from.logKey, else
+// HISTORY_LOG_KEY_ORDER. A head MAY carry a transitionSignature by the next listed key over the same raw
+// bytes and domain; it is read only as the next key's signature, since the position fixes which key each
+// signature must verify under, and it moves the position to that key. Any other transitionSignature is
+// PUBLICATION_LOG_TRANSITION. A head issued at or after the until of a key that signed it is
+// PUBLICATION_LOG_KEY_RETIRED.
+// Monitor: the head is checked with the listed monitor its record names, at or after from.monitor
+// (HISTORY_MONITOR_ORDER), before that monitor's until (PUBLICATION_MONITOR_RETIRED).
+export function assessPublishedHead({policy,from=null,...input}){
+  if(!policy)fail('PUBLICATION_INPUT');
+  if(policy.logKeySuccession===undefined&&policy.monitorSuccession===undefined){
+    if(input.head?.transitionSignature!==undefined)fail('PUBLICATION_LOG_TRANSITION');
+    return {...assessRawPublicationWitness({policy,...input}),logKeyPosition:0,monitorPosition:0};
+  }
+  const {logKeys,monitors,logListed}=publicationKeys(policy);
+  const raw=nativeBytes(input.head?.raw,'PUBLICATION_HEAD');
+  const signature=nativeBytes(input.head?.signature,'PUBLICATION_HEAD');
+  const transition=input.head?.transitionSignature===undefined?null:
+    nativeBytes(input.head.transitionSignature,'PUBLICATION_LOG_TRANSITION');
+  let logPosition=0;
+  if(logListed){
+    logPosition=logKeys.findIndex(x=>signs(x.key,raw,signature));
+    if(logPosition<0)fail('PUBLICATION_HEAD');
+    if(from&&logPosition!==from.logKey)fail('HISTORY_LOG_KEY_ORDER');
+  }
+  let named;
+  try{named=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(nativeBytes(input.monitor?.raw,'PUBLICATION_MONITOR'))).monitorId;}
+  catch{fail('PUBLICATION_MONITOR');}
+  const monitorPosition=monitors.length===1?0:monitors.findIndex(x=>x.monitorId===named);
+  if(monitorPosition<0)fail('PUBLICATION_MONITOR');
+  if(from&&monitorPosition<from.monitor)fail('HISTORY_MONITOR_ORDER');
+  const monitor=monitors[monitorPosition];
+  const result=assessRawPublicationWitness({policy:{logId:policy.logId,
+    logPublicKeySpkiBase64:logKeys[logPosition].logPublicKeySpkiBase64,monitorId:monitor.monitorId,
+    monitorPublicKeySpkiBase64:monitor.monitorPublicKeySpkiBase64},...input,head:{raw,signature}});
+  const issuedAt=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw)).issuedAt;
+  const signers=[logKeys[logPosition]];
+  if(transition){
+    const next=logKeys[logPosition+1];
+    if(!next||!signs(next.key,raw,transition))fail('PUBLICATION_LOG_TRANSITION');
+    signers.push(next);
+  }
+  if(signers.some(x=>x.until!==undefined&&issuedAt>=x.until))fail('PUBLICATION_LOG_KEY_RETIRED');
+  if(monitor.until!==undefined&&issuedAt>=monitor.until)fail('PUBLICATION_MONITOR_RETIRED');
+  return {...result,logKeyPosition:logPosition+(transition?1:0),monitorPosition};
 }

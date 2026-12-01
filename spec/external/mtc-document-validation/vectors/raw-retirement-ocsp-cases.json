@@ -1,0 +1,135 @@
+{
+ "format": "original-retirement-ocsp-cases-v1",
+ "cases": [
+  {
+   "id": "retirement-ocsp-rsa-cessation",
+   "token": "rsa",
+   "ocsp": "rsa-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "retirement-ocsp-rsa-key-compromise",
+   "token": "rsa",
+   "ocsp": "rsa-key-compromise",
+   "expected": "TSA_KEY_COMPROMISE"
+  },
+  {
+   "id": "retirement-ocsp-ml-cessation",
+   "token": "ml",
+   "ocsp": "ml-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "retirement-ocsp-ml-key-compromise",
+   "token": "ml",
+   "ocsp": "ml-key-compromise",
+   "expected": "TSA_KEY_COMPROMISE"
+  },
+  {
+   "id": "retirement-ocsp-rsa-delegated-cessation",
+   "token": "rsa",
+   "ocsp": "rsa-delegated-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "retirement-ocsp-ml-delegated-cessation",
+   "token": "ml",
+   "ocsp": "ml-delegated-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "retirement-ocsp-delegate-beside-other-eku",
+   "token": "rsa",
+   "ocsp": "rsa-delegated-beside-other-eku",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "retirement-ocsp-delegate-nocheck-missing",
+   "token": "rsa",
+   "ocsp": "rsa-delegated-nocheck-missing",
+   "expected": "TSA_OCSP_RESPONDER"
+  },
+  {
+   "id": "retirement-ocsp-two-delegates",
+   "token": "rsa",
+   "ocsp": "rsa-delegated-two-candidates",
+   "expected": "TSA_OCSP_RESPONDER"
+  },
+  {
+   "id": "retirement-ocsp-signature-broken",
+   "token": "rsa",
+   "ocsp": "rsa-signature-broken",
+   "expected": "TSA_OCSP_RESPONDER"
+  },
+  {
+   "id": "retirement-ocsp-good",
+   "token": "rsa",
+   "ocsp": "rsa-good",
+   "expected": "TSA_CRL_NO_TARGET_REVOCATION"
+  },
+  {
+   "id": "retirement-ocsp-unknown",
+   "token": "rsa",
+   "ocsp": "rsa-unknown",
+   "expected": "TSA_OCSP_STATUS_UNKNOWN"
+  },
+  {
+   "id": "retirement-ocsp-no-reason",
+   "token": "rsa",
+   "ocsp": "rsa-no-reason",
+   "expected": "TSA_CRL_REASON_MISSING"
+  },
+  {
+   "id": "retirement-ocsp-token-after-revocation",
+   "token": "rsa",
+   "ocsp": "rsa-before-token",
+   "expected": "TSA_TOKEN_NOT_BEFORE_REVOCATION"
+  },
+  {
+   "id": "retirement-ocsp-this-update-after-produced",
+   "token": "rsa",
+   "ocsp": "rsa-this-update-after-produced",
+   "expected": "TSA_OCSP_THIS_UPDATE_AFTER_PRODUCED"
+  },
+  {
+   "id": "retirement-ocsp-revocation-after-this-update",
+   "token": "rsa",
+   "ocsp": "rsa-revocation-after-this-update",
+   "expected": "TSA_OCSP_REVOCATION_AFTER_THIS_UPDATE"
+  },
+  {
+   "id": "retirement-ocsp-other-certificate",
+   "token": "rsa",
+   "ocsp": "rsa-other-serial",
+   "expected": "TSA_OCSP_TARGET_NOT_FOUND"
+  },
+  {
+   "id": "retirement-ocsp-receipt-record-mismatch",
+   "token": "rsa",
+   "ocsp": "rsa-cessation",
+   "expected": "TSA_CRL_RECEIPT_RECORD_MISMATCH",
+   "mutation": "receipt-other-record"
+  },
+  {
+   "id": "retirement-ocsp-receipt-before-produced",
+   "token": "rsa",
+   "ocsp": "rsa-cessation",
+   "expected": "TSA_CRL_RECEIPT_BEFORE_RECORD",
+   "mutation": "receipt-between-this-update-and-produced"
+  },
+  {
+   "id": "retirement-ocsp-and-crl",
+   "token": "rsa",
+   "ocsp": "rsa-cessation",
+   "expected": "TSA_RETIREMENT_INPUT",
+   "mutation": "crl-also"
+  },
+  {
+   "id": "retirement-ocsp-crl-scope",
+   "token": "rsa",
+   "ocsp": "rsa-cessation",
+   "expected": "TSA_RETIREMENT_INPUT",
+   "mutation": "crl-scope"
+  }
+ ]
+}

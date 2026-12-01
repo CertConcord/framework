@@ -74,7 +74,8 @@ function run(a, value, { allowError = false } = {}) {
   fs.writeFileSync(paths.requestPath, serialize(value));
   const child = spawnSync(process.execPath, [childPath, paths.requestPath, paths.responsePath], {
     encoding: 'utf8',
-    timeout: 120000,
+    // Under full-suite load one child exceeded 120 s; 600 s still ends a hung child.
+    timeout: 600000,
     windowsHide: true,
     maxBuffer: 1024 * 1024,
   });

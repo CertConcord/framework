@@ -1,0 +1,78 @@
+{
+ "format": "original-retirement-successors-cases-v1",
+ "cases": [
+  {
+   "id": "retirement-successors-observed-by-second",
+   "bundle": "second",
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-successors-observed-by-second-before-its-until",
+   "bundle": "second",
+   "until": 212,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-successors-observed-by-second-at-its-until",
+   "bundle": "second",
+   "until": 211,
+   "expected": "PUBLICATION_MONITOR_RETIRED"
+  },
+  {
+   "id": "retirement-successors-observed-by-second-without-succession",
+   "bundle": "second",
+   "succession": false,
+   "expected": "PUBLICATION_MONITOR"
+  },
+  {
+   "id": "retirement-successors-observed-by-unlisted",
+   "bundle": "unlisted",
+   "expected": "PUBLICATION_MONITOR"
+  },
+  {
+   "id": "retirement-successors-signed-by-second-log-key",
+   "bundle": "secondLogKey",
+   "logKeys": "listed",
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-successors-signed-by-second-log-key-after-first-key-until",
+   "bundle": "secondLogKey",
+   "logKeys": "listed",
+   "logUntil": 211,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-successors-signed-by-first-log-key-before-its-until",
+   "bundle": "original",
+   "logKeys": "listed",
+   "logUntil": 212,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-successors-signed-by-first-log-key-at-its-until",
+   "bundle": "original",
+   "logKeys": "listed",
+   "logUntil": 211,
+   "expected": "PUBLICATION_LOG_KEY_RETIRED"
+  },
+  {
+   "id": "retirement-successors-signed-by-second-log-key-without-list",
+   "bundle": "secondLogKey",
+   "succession": false,
+   "expected": "PUBLICATION_HEAD"
+  },
+  {
+   "id": "retirement-successors-second-log-key-is-inventory-key",
+   "bundle": "secondLogKey",
+   "logKeys": "inventory",
+   "expected": "RETIREMENT_KEY"
+  },
+  {
+   "id": "retirement-successors-second-log-key-is-archive-key",
+   "bundle": "secondLogKey",
+   "logKeys": "archive",
+   "expected": "RETIREMENT_KEY"
+  }
+ ]
+}

@@ -48,6 +48,14 @@
     {"id":"status-unadmitted-issuer","issuerSha256":"0000000000000000000000000000000000000000000000000000000000000000","expected":"ISSUER_NOT_ADMITTED"},
     {"id":"status-mutated-logged-record","mutateEntry":0,"expected":"PUBLICATION_HEAD"},
     {"id":"status-mtc-crl-resolves","stream":"mtc-crl","head":"mtc-crl","evaluatedAt":1780444800,"premises":{"headObservedAt":1780272300},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1780272200,"facts":1,"history":{"stateAt":1780272100,"knownAt":1780272200,"expected":"SATISFIED"}},
-    {"id":"status-mtc-ocsp-resolves","stream":"mtc-ocsp","head":"mtc-ocsp","evaluatedAt":1780444800,"premises":{"headObservedAt":1780358700},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1780358600,"facts":1,"history":{"stateAt":1780358500,"knownAt":1780358600,"expected":"SATISFIED"}}
+    {"id":"status-mtc-ocsp-resolves","stream":"mtc-ocsp","head":"mtc-ocsp","evaluatedAt":1780444800,"premises":{"headObservedAt":1780358700},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1780358600,"facts":1,"history":{"stateAt":1780358500,"knownAt":1780358600,"expected":"SATISFIED"}},
+    {"id":"status-log-clock-resolves","logClock":true,"premises":{"publicationDeadlineSeconds":0},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1795729200,"facts":1,"history":{"stateAt":1795729200,"knownAt":1795729200,"expected":"SATISFIED"}}
+,
+    {"id":"status-crl-held","stream":"ordinary-crl","head":"crl-held","evaluatedAt":1796049776,"premises":{"headObservedAt":1796046298},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1796046198,"facts":1,"history":{"stateAt":1796046176,"knownAt":1796046198,"expected":"INDETERMINATE","reason":"HISTORY_UNKNOWN"}},
+    {"id":"status-ocsp-held","stream":"ordinary-ocsp","head":"ocsp-held","evaluatedAt":1796050305,"premises":{"headObservedAt":1796046827},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1796046727,"facts":1,"history":{"stateAt":1796046705,"knownAt":1796046727,"expected":"INDETERMINATE"}},
+    {"id":"status-crl-good-and-held-same-time","head":"hold-conflict","evaluatedAt":1796052104,"premises":{"headObservedAt":1796048626},"expected":"HISTORY_STATUS_CONFLICT"},
+    {"id":"status-crl-hold-base-resolves","head":"hold-base","evaluatedAt":1796051504,"premises":{"headObservedAt":1796047426},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1796047326,"facts":1,"history":{"stateAt":1796047304,"knownAt":1796047326,"expected":"SATISFIED"}},
+    {"id":"status-crl-later-held-backdated","head":"hold-base","laterHeads":["hold-later"],"evaluatedAt":1796051504,"premises":{"headObservedAt":1796047426},"expected":"HISTORY_BACKDATED_RECORD"},
+    {"id":"status-crl-held-after-next-update","stream":"ordinary-crl","head":"crl-held","evaluatedAt":1796049776,"premises":{"headObservedAt":1796046298},"expected":"HISTORY_FACTS_RESOLVED","knowledgeThrough":1796046198,"facts":1,"history":{"stateAt":1796218976,"knownAt":1796218976,"expected":"INDETERMINATE","reason":"HISTORY_COVERAGE_MISSING"}}
   ]
 }

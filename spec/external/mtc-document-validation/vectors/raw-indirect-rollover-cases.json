@@ -1,0 +1,93 @@
+{
+  "format": "original-indirect-rollover-cases-v1",
+  "cases": [
+    {
+      "id": "indirect-rollover-new-key-good",
+      "record": "crl-new-key-good",
+      "signer": "signer-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-rollover-new-key-revoked",
+      "record": "crl-new-key-revoked",
+      "signer": "signer-new-key",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-rollover-old-key-with-signer",
+      "record": "crl-old-key-revoked",
+      "signer": "signer-new-key",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "indirect-rollover-signer-name-case-and-space",
+      "record": "crl-new-key-name-variant",
+      "signer": "signer-name-variant",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-rollover-new-key-without-signer",
+      "record": "crl-new-key-good",
+      "signer": null,
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "indirect-rollover-signer-not-admitted",
+      "record": "crl-new-key-good",
+      "signer": "signer-new-key",
+      "admitted": "signer-name-variant",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_NOT_ADMITTED"
+    },
+    {
+      "id": "indirect-rollover-signer-named-as-target-issuer",
+      "record": "crl-new-key-ca-name",
+      "signer": "signer-ca-name",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_NAME"
+    },
+    {
+      "id": "indirect-rollover-signer-same-key",
+      "record": "crl-old-key-revoked",
+      "signer": "signer-same-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_SAME_KEY"
+    },
+    {
+      "id": "indirect-rollover-signer-without-crl-sign",
+      "record": "crl-new-key-good",
+      "signer": "signer-without-crl-sign",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "indirect-rollover-new-key-aki-old",
+      "record": "crl-new-key-aki-old",
+      "signer": "signer-new-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_AKI"
+    },
+    {
+      "id": "indirect-rollover-new-key-without-indirect-flag",
+      "record": "crl-new-key-without-indirect-flag",
+      "signer": "signer-new-key",
+      "expected": "REJECTED",
+      "reason": "CRL_INDIRECT_FLAG_MISSING"
+    },
+    {
+      "id": "indirect-rollover-new-key-target-serial-under-issuer",
+      "record": "crl-new-key-target-under-issuer",
+      "signer": "signer-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "indirect-rollover-target-issuer-signer-in-indirect-role",
+      "record": "crl-new-key-good",
+      "signer": "signer-new-key",
+      "role": "crlSigner",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNER_UNSUPPORTED"
+    }
+  ]
+}

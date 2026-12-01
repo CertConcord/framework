@@ -4,6 +4,7 @@ import { generateKeyPairSync } from 'node:crypto';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import * as m from './mtc.mjs';
+import { rawMTC, rawMTCTBS } from './mtc-raw-fixtures.mjs';
 
 const at = 1792771200,
   profileID = 'CERTCONCORD-PERSON-SIGN-v1',
@@ -21,18 +22,22 @@ for (const mode of ['STANDALONE', 'LANDMARK'])
         algorithm === 'p384'
           ? generateKeyPairSync('ec', { namedCurve: 'secp384r1' })
           : c.generate(algorithm === 'p256' ? 'ec' : algorithm);
-      const tbs = m.createMTCTBS(
-        {
+      const fields = {
           publicKey: key.publicKey,
           subject: p.name('Person signing profile'),
           notBefore: at - 60,
           notAfter: at + 3600,
           profileID,
         },
-        { caID: ca.id, logNumber: 1, index: 0 },
-      );
+        position = { caID: ca.id, logNumber: 1, index: 0 },
+        admitted = algorithm.startsWith('ml-dsa-');
+      // Issuance refuses what the profile's verifier rejects (Labs IG1); the verifier is
+      // then exercised with bytes a conforming CA does not produce.
+      if (!admitted)
+        assert.throws(() => m.createMTCTBS(fields, position), { code: 'MTC_DOCUMENT_KEY_ALGORITHM' });
+      const tbs = admitted ? m.createMTCTBS(fields, position) : rawMTCTBS(fields, position);
       const entries = [m.logEntryFromTBS(tbs)],
-        raw = m.issueMTC(tbs, {
+        raw = (admitted ? m.issueMTC : rawMTC)(tbs, {
           entries,
           index: 0,
           caID: ca.id,

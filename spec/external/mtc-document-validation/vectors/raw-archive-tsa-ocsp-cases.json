@@ -1,0 +1,18 @@
+{
+  "format": "original-archive-tsa-ocsp-cases-v1",
+  "cases": [
+    {"id":"tsa-ocsp-lta-rsa-revoked-by-ocsp-only","format":"cades","item":"lta-rsa-revoked-by-ocsp-only","expected":"ARCHIVE_TSA_REVOKED"},
+    {"id":"tsa-ocsp-lta-rsa-ocsp-compromise-covered-by-mldsa","format":"cades","item":"lta-rsa-ocsp-compromise-covered-by-mldsa","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>1","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"tsa-ocsp-lta-crl-superseded-ocsp-compromise","format":"cades","item":"lta-crl-superseded-ocsp-compromise","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
+    {"id":"tsa-ocsp-lta-mldsa-revoked-by-ocsp","format":"cades","item":"lta-mldsa-revoked-by-ocsp","expected":"ARCHIVE_TSA_REVOKED"},
+    {"id":"tsa-ocsp-lta-ocsp-delegated-responder","format":"cades","item":"lta-ocsp-delegated-responder","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"tsa-ocsp-lta-ocsp-other-certificate","format":"cades","item":"lta-ocsp-other-certificate","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"tsa-ocsp-lta-ocsp-good","format":"cades","item":"lta-ocsp-good","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"tsa-ocsp-lta-ocsp-unknown","format":"cades","item":"lta-ocsp-unknown","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"tsa-ocsp-lta-ocsp-signature-broken","format":"cades","item":"lta-ocsp-signature-broken","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"tsa-ocsp-pades-rsa-revoked-by-ocsp-only","format":"pades","item":"pades-rsa-revoked-by-ocsp-only","expected":"ARCHIVE_TSA_REVOKED"},
+    {"id":"tsa-ocsp-jades-rsa-revoked-by-ocsp-only","format":"jades","item":"jades-rsa-revoked-by-ocsp-only","expected":"ARCHIVE_TSA_REVOKED"},
+    {"id":"tsa-ocsp-ers-mldsa-revoked-by-ocsp-only","format":"ers","item":"ers-mldsa-revoked-by-ocsp-only","expected":"ARCHIVE_TSA_REVOKED"},
+    {"id":"tsa-ocsp-ers-compromised-tsa-by-ocsp-in-cms-crls","format":"ersCades","item":"ers-compromised-tsa-by-ocsp-in-cms-crls","expected":"ARCHIVE_TSA_COMPROMISED"}
+  ]
+}

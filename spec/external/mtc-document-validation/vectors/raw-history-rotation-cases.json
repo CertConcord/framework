@@ -1,0 +1,70 @@
+{
+ "format": "original-history-rotation-cases-v1",
+ "defaults": {
+  "stateAt": 120,
+  "knownAt": 205,
+  "evaluatedAt": 400,
+  "premises": {
+   "sourceRoster": [
+    "issuer-registry-rotating",
+    "action-registry"
+   ],
+   "rosterComplete": true,
+   "noBypass": true,
+   "publicationDeadlineSeconds": 4,
+   "headObservedAt": 209
+  }
+ },
+ "cases": [
+  {
+   "id": "history-rotation-resolves-after-rotation",
+   "head": "rotated",
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "history-rotation-later-record-of-new-key",
+   "head": "rotated",
+   "laterHeads": [
+    "later-new-key"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "history-rotation-later-record-of-retired-key",
+   "head": "rotated",
+   "laterHeads": [
+    "later-retired-key"
+   ],
+   "expected": "AUTHORITY_SIGNATURE"
+  },
+  {
+   "id": "history-rotation-later-rotation",
+   "head": "rotated",
+   "laterHeads": [
+    "later-rotate"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "history-rotation-rotation-after-seal-resolves",
+   "head": "rotated-after-seal",
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "history-rotation-later-record-before-effective",
+   "head": "rotated-after-seal",
+   "laterHeads": [
+    "later-before-effective"
+   ],
+   "expected": "AUTHORITY_SIGNATURE"
+  },
+  {
+   "id": "history-rotation-later-record-at-effective",
+   "head": "rotated-after-seal",
+   "laterHeads": [
+    "later-at-effective"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  }
+ ]
+}

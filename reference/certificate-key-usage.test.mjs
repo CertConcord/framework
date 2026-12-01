@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import * as m from './mtc.mjs';
+import { rawMTC } from './mtc-raw-fixtures.mjs';
 
 const profileID = 'CERTCONCORD-PERSON-SIGN-v1';
 
@@ -73,7 +74,8 @@ for (const representation of ['PKIX', 'MTC']) {
       certify = (value) =>
         representation === 'PKIX'
           ? p.certificateFromTBS(value, 'ml-dsa-87', c.sign(value, ca.privateKey))
-          : m.issueMTC(value, {
+          : // Malformed KeyUsage is refused at issuance; the verifier sees raw-assembled bytes.
+            rawMTC(value, {
               entries: [m.logEntryFromTBS(value)],
               index: 0,
               caID,

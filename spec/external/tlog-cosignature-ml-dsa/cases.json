@@ -1756,6 +1756,181 @@
       "id": "envelope-10000-signature-lines",
       "expected": "CHECKPOINT_SIGNATURE_LIMIT",
       "vector": "vectors/checkpoint-signature-count.json"
+    },
+    {
+      "id": "mixed-mldsa87-selected-and-verified",
+      "expected": "VALID",
+      "vector": "vectors/mixed-parameter-set-checkpoint.json"
+    },
+    {
+      "id": "mixed-mldsa44-key-id-not-selected",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/mixed-parameter-set-checkpoint.json"
+    },
+    {
+      "id": "mixed-mldsa44-signature-under-mldsa87-hint",
+      "expected": "INVALID_SIGNATURE",
+      "vector": "vectors/mixed-parameter-set-checkpoint.json"
+    },
+    {
+      "id": "mixed-mldsa87-signature-under-mldsa44-key-id",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/mixed-parameter-set-checkpoint.json"
+    },
+    {
+      "id": "add-first-cosign-0-to-7",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-extend-7-to-13",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-equal-size-13",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-extend-13-to-20",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-stale-old-size",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-old-greater-than-size",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-bad-proof-byte",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-proof-with-old-zero",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-equal-size-different-root",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-empty-tree-wrong-root",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-unknown-origin",
+      "expected": "HTTP_404",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-no-trusted-log-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-failing-log-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-old-size-leading-zero",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-64-proof-lines",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-extend-8-to-20",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-proof-for-other-old-size",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "add-checkpoint-size-root-mismatch",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-checkpoint.json"
+    },
+    {
+      "id": "monitor-latest",
+      "expected": "HTTP_200",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-never-cosigned",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-uppercase-hash",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-short-hash",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-extra-segment",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "checkpoint-timestamp-zero",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/checkpoint-timestamp-zero.json"
+    },
+    {
+      "id": "checkpoint-timestamp-fresh",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-timestamp-zero.json"
+    },
+    {
+      "id": "request-timestamp-zero",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/checkpoint-timestamp-zero.json"
+    },
+    {
+      "id": "request-timestamp-zero-http",
+      "expected": "HTTP_403",
+      "vector": "vectors/checkpoint-timestamp-zero.json"
+    },
+    {
+      "id": "add-checkpoint-response-timestamp-zero",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/checkpoint-timestamp-zero.json"
+    },
+    {
+      "id": "monitor-max-age-within",
+      "expected": "VALID",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-max-age-stale",
+      "expected": "MONITOR_STALE",
+      "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "monitor-max-age-unset",
+      "expected": "VALID",
+      "vector": "vectors/monitor-checkpoint.json"
     }
   ]
 }

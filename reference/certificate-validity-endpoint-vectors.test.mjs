@@ -138,9 +138,20 @@ for (const fixture of vectors.mtc) {
         m.verifyMTC(standalone, {
           ...options,
           at: vectors.notAfter,
-          caPublicKey: options.members[0].publicKey,
+          caPublicKey: c.generate('ml-dsa-87').publicKey,
         }),
       { code: 'MTC_COSIGNATURE' },
+    );
+    // A configured CA key equal to a mirror key is a key-policy violation, reported before
+    // the failing CA signature is counted.
+    assert.throws(
+      () =>
+        m.verifyMTC(standalone, {
+          ...options,
+          at: vectors.notAfter,
+          caPublicKey: options.members[0].publicKey,
+        }),
+      { code: 'MTC_DUPLICATE_KEY' },
     );
   });
   test(fixture.id + ' endpoint keeps independent cache, revocation and quorum gates', () => {

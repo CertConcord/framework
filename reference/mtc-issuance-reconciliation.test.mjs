@@ -64,6 +64,7 @@ test('an appended request completes after approval expiry from its stored commit
   const f = await fixture();
   try {
     const first = await f.request('Orphan subject');
+    // Unavailable mirrors are a transient failure: the request stays APPENDED (X-01).
     await assert.rejects(f.issuer.issue(first), /MTC_QUORUM/);
     assert.equal(f.rowFor(0).value.state, 'APPENDED');
     f.state.mirrorsUp = true;
@@ -88,6 +89,7 @@ test('a voided appended request is revoked and cannot be completed later', async
     const first = await f.request('Voided subject');
     await assert.rejects(f.issuer.issue(first), /MTC_QUORUM/);
     const { id, value } = f.rowFor(0);
+    assert.equal(value.state, 'APPENDED');
     assert.equal(f.issuer.voidIssuance(id).state, 'VOIDED');
     assert.equal(f.issuer.voidIssuance(id).state, 'VOIDED');
     assert.deepEqual(f.issuer.revokedRanges(), [{ logNumber: 1, start: 0, end: 1 }]);

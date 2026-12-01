@@ -38,8 +38,23 @@ import {
   encodeProof,
   verifyMTC,
   mtcLogID,
+  requireMTCSubjectKey,
+  requireMTCCosignerKeys,
 } from './mtc.mjs';
 
+// Failures after log.append that a retry cannot change: the shared TBS and profile check,
+// the subject key, the entry binding, and an invalid CA signature or cosignature.
+const voidingFailures = new Set([
+  'MTC_ISSUER',
+  'MTC_CA_NOT_ALLOWED',
+  'MTC_UNKNOWN_CRITICAL_EXTENSION',
+  'MTC_CERTIFICATE_PROFILE',
+  'MTC_DOCUMENT_KEY_ALGORITHM',
+  'PASSKEY_CERTIFICATE_BINDING',
+  'DUPLICATE_EXTENSION',
+  'MTC_ENTRY_BINDING',
+  'MTC_COSIGNATURE',
+]);
 export class MTCIssuer {
   constructor({
     journal,
@@ -135,12 +150,17 @@ export class MTCIssuer {
         ? this.keyBindings.forIssuance(a.keyBindingID, { ...a, csr })
         : null;
     if (admission) requireThat(equal(admission.hash, a.keyBindingHash), 'PASSKEY_RA_BINDING');
+    requireMTCCosignerKeys(createPublicKey(this.privateKey), this.members);
     let issuance = this.journal.transaction(() => {
       const old = this.journal.get('mtc-issuance', id);
       if (old) {
         requireThat(equal(old.value.rarHash, sha512(rar)), 'MTC_ISSUANCE_CONFLICT');
         return old.value;
       }
+      // Everything the verifier rejects for this profile is refused before log.append: the
+      // subject key here, the whole TBS in createMTCTBS (-08 section 5.4). A stored request
+      // is checked again on its certification path instead.
+      requireMTCSubjectKey(a.profileID, q.publicKey);
       const index = this.log.head().size,
         tbs = createMTCTBS(
           {
@@ -205,6 +225,25 @@ export class MTCIssuer {
       verifyCosigners(issuance.certificate);
       return issuance.certificate;
     }
+    try {
+      return await this.#certify(issuance, { id, a, csr, admission, committed, verifyCosigners });
+    } catch (error) {
+      // DTI section 16: a deterministic failure after log.append converges to VOIDED in its
+      // own transaction, so the leaf is distributed as a revoked range. A transient failure
+      // (an unavailable cosigner, a timeout, I/O) keeps the request APPENDED; a retry
+      // reconciles it at the same index without a second append. The failure is reported.
+      if (!voidingFailures.has(error?.code)) throw error;
+      try {
+        this.voidIssuance(id, {
+          reason: typeof error?.code === 'string' && error.code ? error.code : 'ISSUANCE_FAILURE',
+        });
+      } catch {
+        // The row stays APPENDED and is reconciled or voided later.
+      }
+      throw error;
+    }
+  }
+  async #certify(issuance, { id, a, csr, admission, committed, verifyCosigners }) {
     const size = this.log.head().size;
     // -08 section 5.4: check every entry in the signed range, whichever path wrote it.
     for (let i = 0; i < size; i++) requireRecognizedLogEntry(this.log.entry(i));

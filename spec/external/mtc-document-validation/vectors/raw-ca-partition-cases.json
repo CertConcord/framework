@@ -1,0 +1,87 @@
+{
+  "format": "original-ca-partition-cases-v1",
+  "cases": [
+    {
+      "id": "ca-partition-ca-target-quiet",
+      "target": "target-ca",
+      "record": "arl-quiet",
+      "expected": "GOOD"
+    },
+    {
+      "id": "ca-partition-ca-target-listed",
+      "target": "target-ca",
+      "record": "arl-lists-target",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "ca-partition-ca-target-without-point",
+      "target": "target-ca",
+      "record": "arl-without-point",
+      "expected": "GOOD"
+    },
+    {
+      "id": "ca-partition-ca-target-delta",
+      "target": "target-ca",
+      "record": "arl-quiet",
+      "delta": "arl-delta-lists-target",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "ca-partition-ca-target-reasons",
+      "target": "target-ca",
+      "record": "arl-compromise-only-quiet",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REASONS_NOT_COVERED"
+    },
+    {
+      "id": "ca-partition-end-entity-target",
+      "target": "target-end-entity",
+      "record": "arl-quiet",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_TARGET_SCOPE_UNPROVEN"
+    },
+    {
+      "id": "ca-partition-ca-false-target",
+      "target": "target-ca-false",
+      "record": "arl-quiet",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_TARGET_SCOPE_UNPROVEN"
+    },
+    {
+      "id": "ca-partition-ca-target-user-only",
+      "target": "target-ca",
+      "record": "crl-user-only",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_TARGET_SCOPE_UNPROVEN"
+    },
+    {
+      "id": "ca-partition-both-kinds",
+      "target": "target-ca",
+      "record": "crl-both-kinds",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "ca-partition-ca-target-other-point",
+      "target": "target-ca",
+      "record": "arl-other-point",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_DISTRIBUTION_NOT_ADMITTED"
+    },
+    {
+      "id": "ca-partition-attribute-only",
+      "target": "target-ca",
+      "record": "crl-attribute-only",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    },
+    {
+      "id": "ca-partition-indirect-arl",
+      "target": "target-indirect",
+      "record": "indirect-arl",
+      "crlIssuer": "indirect-issuer",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    }
+  ]
+}

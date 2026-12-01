@@ -1,0 +1,123 @@
+{
+  "format": "original-mtc08-indirect-crl-cases-v1",
+  "cases": [
+    {
+      "id": "mtc-indirect-crl-standalone-target-standalone-issuer",
+      "target": "standalone",
+      "record": "crl-standalone-issuer-good",
+      "crlIssuer": "crl-issuer-standalone",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-indirect-crl-standalone-target-standalone-issuer-revoked",
+      "target": "standalone",
+      "record": "crl-standalone-issuer-revokes-standalone-target",
+      "crlIssuer": "crl-issuer-standalone",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-crl-relative-target-relative-issuer",
+      "target": "relative",
+      "record": "crl-relative-issuer-good",
+      "crlIssuer": "crl-issuer-relative",
+      "crlIssuerProof": "relative",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-indirect-crl-relative-target-relative-issuer-revoked",
+      "target": "relative",
+      "record": "crl-relative-issuer-revokes-relative-target",
+      "crlIssuer": "crl-issuer-relative",
+      "crlIssuerProof": "relative",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-crl-standalone-target-relative-issuer",
+      "target": "standalone",
+      "record": "crl-relative-issuer-revokes-standalone-target",
+      "crlIssuer": "crl-issuer-relative",
+      "crlIssuerProof": "relative-own",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-crl-relative-target-standalone-issuer",
+      "target": "relative",
+      "record": "crl-standalone-issuer-good",
+      "crlIssuer": "crl-issuer-standalone",
+      "crlIssuerProof": "standalonePolicy",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-indirect-crl-conventional-issuer-cosigner-signed",
+      "target": "standalone",
+      "record": "crl-standalone-issuer-good",
+      "crlIssuer": "crl-issuer-conventional-cosigner-signed",
+      "expected": "REJECTED",
+      "reason": "MTC_STATUS_DELEGATION_DIRECT_SIGNATURE"
+    },
+    {
+      "id": "mtc-indirect-crl-conventional-issuer-other-key",
+      "target": "standalone",
+      "record": "crl-standalone-issuer-good",
+      "crlIssuer": "crl-issuer-conventional-other-key",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_INDIRECT_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-indirect-crl-issuer-key-is-cosigner-key",
+      "target": "standalone",
+      "record": "crl-cosigner-key-issuer-good",
+      "crlIssuer": "crl-issuer-standalone-cosigner-key",
+      "expected": "REJECTED",
+      "reason": "MTC_STATUS_CRL_ISSUER_COSIGNER_KEY"
+    },
+    {
+      "id": "mtc-indirect-crl-issuer-proof-other-mirror",
+      "target": "standalone",
+      "record": "crl-standalone-issuer-good",
+      "crlIssuer": "crl-issuer-standalone-other-mirror",
+      "expected": "REJECTED",
+      "reason": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-indirect-crl-issuer-without-crl-sign",
+      "target": "standalone",
+      "record": "crl-standalone-issuer-good",
+      "crlIssuer": "crl-issuer-standalone-without-crl-sign",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "mtc-indirect-crl-relative-issuer-without-relative-input",
+      "target": "relative",
+      "record": "crl-relative-issuer-good",
+      "crlIssuer": "crl-issuer-relative",
+      "crlIssuerProof": "standalonePolicy",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_INDIRECT_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-indirect-crl-issuer-policy-of-other-ca",
+      "target": "standalone",
+      "record": "crl-standalone-issuer-good",
+      "crlIssuer": "crl-issuer-standalone",
+      "crlIssuerProof": "otherCaPolicy",
+      "expected": "REJECTED",
+      "reason": "MTC_POLICY"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "mtc-indirect-crl-history-relative-revoked",
+      "head": "revoked",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "mtc-indirect-crl-history-without-issuer-proof",
+      "head": "revoked",
+      "withoutProof": true,
+      "expected": "CRL_INDIRECT_UNSUPPORTED"
+    }
+  ]
+}

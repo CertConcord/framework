@@ -1,0 +1,101 @@
+{
+ "format": "original-authority-rotation-cases-v1",
+ "cases": [
+  {
+   "id": "authority-rotation-one-rotation",
+   "stream": "one-rotation",
+   "expected": "BOUND_CLAIMS"
+  },
+  {
+   "id": "authority-rotation-two-rotations",
+   "stream": "two-rotations",
+   "expected": "BOUND_CLAIMS"
+  },
+  {
+   "id": "authority-rotation-ed25519-without-rotation",
+   "stream": "no-rotation-ed25519",
+   "expected": "BOUND_CLAIMS"
+  },
+  {
+   "id": "authority-rotation-rotation-not-allowed",
+   "stream": "one-rotation",
+   "rotationAllowed": false,
+   "expected": "AUTHORITY_ROTATION_UNSUPPORTED"
+  },
+  {
+   "id": "authority-rotation-old-key-after-rotation",
+   "stream": "old-key-after-rotation",
+   "expected": "AUTHORITY_SIGNATURE"
+  },
+  {
+   "id": "authority-rotation-next-key-unknown",
+   "stream": "next-key-unknown",
+   "expected": "AUTHORITY_ROTATION_KEY_UNKNOWN"
+  },
+  {
+   "id": "authority-rotation-next-key-not-supplied",
+   "stream": "one-rotation",
+   "withoutRotationKeys": true,
+   "expected": "AUTHORITY_ROTATION_KEY_UNKNOWN"
+  },
+  {
+   "id": "authority-rotation-effective-before-announced",
+   "stream": "effective-before-announced",
+   "expected": "AUTHORITY_RECORD"
+  },
+  {
+   "id": "authority-rotation-next-key-is-current",
+   "stream": "next-key-is-current",
+   "expected": "AUTHORITY_RECORD"
+  },
+  {
+   "id": "authority-rotation-rotation-link-broken",
+   "stream": "rotation-link-broken",
+   "expected": "AUTHORITY_CHAIN"
+  },
+  {
+   "id": "authority-rotation-record-before-effective",
+   "stream": "record-before-effective",
+   "expected": "AUTHORITY_SIGNATURE"
+  },
+  {
+   "id": "authority-rotation-rotation-by-retired-key",
+   "stream": "rotation-by-retired-key",
+   "expected": "AUTHORITY_CHAIN"
+  },
+  {
+   "id": "authority-rotation-two-rotations-pinned",
+   "stream": "two-rotations",
+   "pin": [
+    "mldsa65",
+    "mldsa87"
+   ],
+   "expected": "BOUND_CLAIMS"
+  },
+  {
+   "id": "authority-rotation-rotation-outside-pin",
+   "stream": "two-rotations",
+   "pin": [
+    "mldsa65"
+   ],
+   "expected": "AUTHORITY_ROTATION_KEY_UNKNOWN"
+  },
+  {
+   "id": "authority-rotation-two-rotations-algorithms-allowed",
+   "stream": "two-rotations",
+   "allowedAlgorithms": [
+    "ml-dsa-65",
+    "ml-dsa-87"
+   ],
+   "expected": "BOUND_CLAIMS"
+  },
+  {
+   "id": "authority-rotation-rotation-algorithm-not-allowed",
+   "stream": "two-rotations",
+   "allowedAlgorithms": [
+    "ml-dsa-65"
+   ],
+   "expected": "AUTHORITY_ROTATION_ALGORITHM"
+  }
+ ]
+}
