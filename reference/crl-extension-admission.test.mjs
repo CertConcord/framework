@@ -6,6 +6,7 @@ import { fixture, decision, loadCAdES } from './cades-fixtures.mjs';
 import { issueCRL, verifyCRL } from './revocation.mjs';
 import { identityCRLValidator } from './identity.mjs';
 import { Journal } from './state.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 
 const freshestOID = '2.5.29.46';
 const nonceOID = '1.3.6.1.5.5.7.48.1.2';
@@ -405,8 +406,14 @@ for (const [name, extension] of [
       journal,
       fetchCRL: async () => negative,
     });
-    await assert.rejects(admit({ certificate: value.certificate, at }),
-      { code: 'STATUS_CRL_EXTENSION_UNSUPPORTED' });
+    // The adapter keeps the status outcome: an unread CRL extension is UNSUPPORTED.
+    await assert.rejects(admit({ certificate: value.certificate, at }), (error) => {
+      assert.deepEqual({ ...verificationOutcome(error) }, {
+        overall: 'UNSUPPORTED',
+        reason: 'STATUS_CRL_EXTENSION_UNSUPPORTED',
+      });
+      return true;
+    });
   } finally {
     journal.close();
   }

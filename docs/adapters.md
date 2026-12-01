@@ -197,7 +197,9 @@ other line verifies; the HTTP handler answers 403. Subtree signatures inside
 certificates and sign-subtree responses keep timestamp zero. C2SP tlog-checkpoint
 defines extension lines as opaque and optional and gives a verifier no rule for them,
 and the subtree schemes do not sign them; a checkpoint with an extension line is
-`UNSUPPORTED` with `CHECKPOINT_EXTENSIONS_UNSUPPORTED`, never `INVALID`.
+`UNSUPPORTED` with `CHECKPOINT_EXTENSIONS_UNSUPPORTED`. The log signature covers the
+extension line, so `verifyPublishedCheckpoint` verifies it first: a checkpoint whose log
+signature fails is `INVALID` with `NOTE_UNTRUSTED_SIGNATURE`.
 
 Witness and mirror admission require the RFC 6962 empty-tree hash for size-zero
 checkpoints before signing or retaining state. Rejection leaves the prior journal

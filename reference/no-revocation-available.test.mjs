@@ -8,6 +8,7 @@ import { issueCRL } from './revocation.mjs';
 import { identityCRLValidator } from './identity.mjs';
 import { requireStatusDecision } from './status-result.mjs';
 import { Journal } from './state.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 
 // RFC 9608 noRevAvail (2.5.29.56): the issuer provides no revocation information for the
 // certificate, so a CRL that omits it or an OCSP good answer cannot show it unrevoked. A
@@ -96,19 +97,21 @@ function identity(markLeaf) {
     c.der(0xa3, c.seq(...issuerExtensions,
       p.extension('2.5.29.15', c.der(3, Buffer.from([1, 0x02])), true))));
   const issuerCertificate = p.certificateFromTBS(issuerTBS, 'ec', c.sign(issuerTBS, key.privateKey));
-  const leafFields = c.parseDER(p.tbsCertificate({
-    publicKey: c.generate('ec').publicKey, issuer: issuerName,
-    subject: p.name('Synthetic noRevAvail holder'), serial: 2, signatureAlgorithm: 'ec',
-    notBefore: at - 3600, notAfter: at + 1800,
-  })).children;
-  const leafExtensions = leafFields.at(-1).children[0].children.map((entry) => entry.raw);
-  const leafTBS = c.seq(...leafFields.slice(0, -1).map((field) => field.raw),
-    c.der(0xa3, c.seq(...leafExtensions,
-      ...(markLeaf ? [p.extension('2.5.29.56', c.der(5, Buffer.alloc(0)))] : []))));
-  const certificate = p.certificateFromTBS(leafTBS, 'ec', c.sign(leafTBS, key.privateKey));
-  const crl = (entries = []) => issueCRL({ issuer: issuerName, privateKey: key.privateKey,
-    number: 7, thisUpdate: at - 60, nextUpdate: at + 600, entries });
-  return { issuerCertificate, certificate, crl };
+  const leaf = (mark) => {
+    const leafFields = c.parseDER(p.tbsCertificate({
+      publicKey: c.generate('ec').publicKey, issuer: issuerName,
+      subject: p.name('Synthetic noRevAvail holder'), serial: 2, signatureAlgorithm: 'ec',
+      notBefore: at - 3600, notAfter: at + 1800,
+    })).children;
+    const leafExtensions = leafFields.at(-1).children[0].children.map((entry) => entry.raw);
+    const leafTBS = c.seq(...leafFields.slice(0, -1).map((field) => field.raw),
+      c.der(0xa3, c.seq(...leafExtensions,
+        ...(mark ? [p.extension('2.5.29.56', c.der(5, Buffer.alloc(0)))] : []))));
+    return p.certificateFromTBS(leafTBS, 'ec', c.sign(leafTBS, key.privateKey));
+  };
+  const crl = (entries = [], thisUpdate = at - 60) => issueCRL({ issuer: issuerName,
+    privateKey: key.privateKey, number: 7, thisUpdate, nextUpdate: at + 600, entries });
+  return { issuerCertificate, certificate: leaf(markLeaf), plainCertificate: leaf(false), crl };
 }
 async function admitIdentity(value, raw) {
   const journal = new Journal();
@@ -122,6 +125,54 @@ async function admitIdentity(value, raw) {
     journal.close();
   }
 }
+const outcome = async (promise) => {
+  try {
+    return (await promise).status;
+  } catch (error) {
+    return { ...verificationOutcome(error) };
+  }
+};
+// noRevAvail only withholds GOOD; it never hides an INVALID finding of the adapter.
+test('identity CRL: a forked or stale CRL stays INVALID when the certificate carries noRevAvail', async () => {
+  const value = identity(true);
+  const journal = new Journal();
+  try {
+    let raw = value.crl();
+    const admit = identityCRLValidator({ issuerCertificate: value.issuerCertificate, journal,
+      fetchCRL: async () => raw });
+    // CRL number 7 is recorded through a certificate without the extension.
+    assert.equal(await outcome(admit({ certificate: value.plainCertificate, at })), 'GOOD');
+    // A different CRL with the same number is a fork.
+    raw = value.crl([], at - 50);
+    assert.deepEqual(await outcome(admit({ certificate: value.certificate, at })),
+      { overall: 'INVALID', reason: 'IDENTITY_CRL_FORK' });
+  } finally {
+    journal.close();
+  }
+  const stale = new Journal();
+  try {
+    const admit = identityCRLValidator({ issuerCertificate: value.issuerCertificate,
+      journal: stale, maxPublicationAge: 30, fetchCRL: async () => value.crl() });
+    assert.deepEqual(await outcome(admit({ certificate: value.certificate, at })),
+      { overall: 'INVALID', reason: 'IDENTITY_CRL_FRESHNESS' });
+  } finally {
+    stale.close();
+  }
+});
+test('identity CRL: a fresh unforked GOOD with noRevAvail is INDETERMINATE and keeps the watermark', async () => {
+  const value = identity(true);
+  const journal = new Journal();
+  try {
+    const admit = identityCRLValidator({ issuerCertificate: value.issuerCertificate, journal,
+      fetchCRL: async () => value.crl() });
+    assert.deepEqual(await outcome(admit({ certificate: value.certificate, at })),
+      { overall: 'INDETERMINATE', reason: 'TARGET_NO_REVOCATION_AVAILABLE' });
+    assert.equal(journal.get('identity-crl-watermark', c.b64u(c.sha512(value.issuerCertificate))),
+      undefined);
+  } finally {
+    journal.close();
+  }
+});
 test('identity CRL status of a certificate carrying noRevAvail is not GOOD', async () => {
   const control = identity(false);
   assert.equal((await admitIdentity(control, control.crl())).status, 'GOOD');

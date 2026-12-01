@@ -38,16 +38,15 @@ export function identityCRLValidator({
         at,
         minNumber: watermark,
       });
-      // RFC 9608 noRevAvail (2.5.29.56): the issuer provides no revocation information for
-      // this certificate, so a CRL that omits it cannot show it unrevoked. A revocation decides.
-      if (status.status === 'GOOD' && leaf.extensions.has('2.5.29.56'))
-        throw new VerificationError('TARGET_NO_REVOCATION_AVAILABLE', 'INDETERMINATE', 'status');
-      // Only authenticated, already-published CRLs carry usable metadata. A
-      // typed failure must retain its reason and must not advance the watermark.
-      requireThat(
-        ['GOOD', 'REVOKED', 'STALE'].includes(status.status),
-        status.reason ?? 'IDENTITY_CRL_STATUS',
-      );
+      // Only authenticated, already-published CRLs carry usable metadata. A typed failure
+      // keeps its reason and its outcome (an unread CRL extension stays UNSUPPORTED) and
+      // does not advance the watermark.
+      if (!['GOOD', 'REVOKED', 'STALE'].includes(status.status))
+        throw new VerificationError(
+          status.reason ?? 'IDENTITY_CRL_STATUS',
+          status.overall ?? 'INVALID',
+          'status',
+        );
       requireThat(at - status.thisUpdate <= maxPublicationAge, 'IDENTITY_CRL_FRESHNESS');
       requireThat(
         !row ||
@@ -55,6 +54,11 @@ export function identityCRLValidator({
           equal(sha512(raw), row.value.digest),
         'IDENTITY_CRL_FORK',
       );
+      // RFC 9608 noRevAvail (2.5.29.56): the issuer provides no revocation information for
+      // this certificate, so a CRL that omits it cannot show it unrevoked. A revocation
+      // decides, and the INVALID checks above come first. The watermark does not advance.
+      if (status.status === 'GOOD' && leaf.extensions.has('2.5.29.56'))
+        throw new VerificationError('TARGET_NO_REVOCATION_AVAILABLE', 'INDETERMINATE', 'status');
       journal.put(
         'identity-crl-watermark',
         watermarkID,

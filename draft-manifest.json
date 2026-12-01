@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 56118,
-      "sha256": "0c599a5ccc1bc84441422f32fa0aeda16dac09bba99074d4149942f6e470d4b3"
+      "bytes": 56283,
+      "sha256": "c7cc7cd9101a98eda0b22cc097a1fbd45623a7e80782e632f5e0e40775302ad9"
     },
     {
       "path": "docs/apple-identity.md",
@@ -170,8 +170,8 @@
     },
     {
       "path": "docs/crl-structure.md",
-      "bytes": 7503,
-      "sha256": "ec67c430984bd1c155f9c4db5b4431dc761d16b8d25e457780a035fdf4d22f8f"
+      "bytes": 7834,
+      "sha256": "a63836bca918094780567fba2e28b9ad995fb543ec3b419eeddd69920ee5fac9"
     },
     {
       "path": "docs/csc.md",
@@ -705,8 +705,8 @@
     },
     {
       "path": "reference/checkpoint-cosignature-timestamp.test.mjs",
-      "bytes": 2338,
-      "sha256": "28b8446d165ef2c2c9a67ec7dca5f3b4316f45dd142246d5ab63a4d42dbe6fd3"
+      "bytes": 3174,
+      "sha256": "3e640e9b0877af039be2cf9aeff33e4730faec9c0bf30b61784dacaedbab9e45"
     },
     {
       "path": "reference/client-auth-error.test.mjs",
@@ -790,8 +790,8 @@
     },
     {
       "path": "reference/crl-extension-admission.test.mjs",
-      "bytes": 32665,
-      "sha256": "b1bac95584caf56bd9bf16c4fae90b67b7278c947beb12ad97fd433305a4e2a4"
+      "bytes": 32956,
+      "sha256": "2060900b04208f9b4a0a8ced6547b684bd51353038f4581a5396c33662aa7ba0"
     },
     {
       "path": "reference/crl-issuer-entry-admission.test.mjs",
@@ -1195,8 +1195,8 @@
     },
     {
       "path": "reference/identity.mjs",
-      "bytes": 10960,
-      "sha256": "024dfce1f0b016c20b5a9d7a9d4e108ba56235d9ef16a731c438ccce018434de"
+      "bytes": 11189,
+      "sha256": "41c356926140942e738264ca7e6895f9f19cb87168aca41f2b816e156551b8c8"
     },
     {
       "path": "reference/independent.test.mjs",
@@ -1220,8 +1220,8 @@
     },
     {
       "path": "reference/issuance.mjs",
-      "bytes": 11696,
-      "sha256": "80c5c2aa4448c45bfc5d33b8b17ce73df10fb4c4b8b73d91a175e1fe9ddedaa3"
+      "bytes": 12353,
+      "sha256": "e4829a55168fcb6a8d9a2cd52fc0a1b45a3552f3d1dd4bfeb60cfaa529b24a16"
     },
     {
       "path": "reference/jose-p256-admission.test.mjs",
@@ -1360,8 +1360,8 @@
     },
     {
       "path": "reference/mtc-issue-verify-consistency.test.mjs",
-      "bytes": 19736,
-      "sha256": "9a7fa8c2a634dd384fde5c6d3f740a7353c54c9dae7619699b1b1b16ecc84d23"
+      "bytes": 20932,
+      "sha256": "a3fa34457c28f526ad6d8c1c7d943699f5c4319c1945e663cfeda7855ae84f6f"
     },
     {
       "path": "reference/mtc-landmark-state.test.mjs",
@@ -1465,8 +1465,8 @@
     },
     {
       "path": "reference/no-revocation-available.test.mjs",
-      "bytes": 6756,
-      "sha256": "71a52ce90ee34a9d297893f41c36ebcd6048ba4e71b429d2e532f97b3fdc0616"
+      "bytes": 8981,
+      "sha256": "a84d659bf6f87f8ec140fc221a3db9d8cc22ddb58c3edf2f6fc3aea24239439a"
     },
     {
       "path": "reference/ocsp-algorithm-admission.test.mjs",
@@ -1505,8 +1505,8 @@
     },
     {
       "path": "reference/offline-replay-keygen.test.mjs",
-      "bytes": 3532,
-      "sha256": "1245e4a0fcb0b20c50f275aa0e0ef388fd0b3c1c7ea022b5d4e621fcbe90bc84"
+      "bytes": 4272,
+      "sha256": "c9991786bc275b62c472bac356d0b435987a0834318352c25f768135de955d5c"
     },
     {
       "path": "reference/oid4vp-request-audience.test.mjs",
@@ -2530,8 +2530,8 @@
     },
     {
       "path": "reference/transparency.mjs",
-      "bytes": 26462,
-      "sha256": "ce15417c84787818fcf7192ef6a92e121fff9ec65f2b517a00af72636040dccd"
+      "bytes": 27796,
+      "sha256": "49603dcce1f016fe91693c5cbb66d48c3d8d0de74617028dbb22260701a47148"
     },
     {
       "path": "reference/transparency.test.mjs",
@@ -2705,8 +2705,8 @@
     },
     {
       "path": "reference/vectors/checkpoint-extension-line.json",
-      "bytes": 749,
-      "sha256": "c4edbbbb59ee8a1f0945b85563cc559ea4075711fc9c60be78e9ea9c9c0bb486"
+      "bytes": 1347,
+      "sha256": "559ff632c5d5b54adf0de6b9ce1076229766e090e5e19fa82d2e5f32dbf37229"
     },
     {
       "path": "reference/vectors/cms-algorithm-protection.json",

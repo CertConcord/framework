@@ -65,6 +65,22 @@ console.log(JSON.stringify({ error, refused }));
   });
 });
 
+test('the SDK organization replay guard refuses a key generated while its public entry loads', (t) => {
+  const directory = fs.mkdtempSync(join(os.tmpdir(), 'offline-replay-guard-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const entry = join(directory, 'generates-key.mjs');
+  fs.writeFileSync(entry, `import { generateKeyPairSync } from 'node:crypto';
+export const key = generateKeyPairSync('ed25519');
+`);
+  const result = spawnSync(
+    process.execPath,
+    [join(import.meta.dirname, 'sdk/organization-consumer.mjs'), entry, entry],
+    { encoding: 'utf8', cwd: directory },
+  );
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /SDK_OFFLINE_FORBIDDEN: generateKeyPairSync/);
+});
+
 test('every offline replay guard refuses key generation without a load-time exception', () => {
   for (const path of [
     './sdk/organization-consumer.mjs',

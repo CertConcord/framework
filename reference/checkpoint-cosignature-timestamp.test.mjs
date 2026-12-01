@@ -37,3 +37,18 @@ test('V1: a validly signed checkpoint with one extension line is UNSUPPORTED', (
       return true;
     });
 });
+
+// The log signature covers the body, extension line included, so it is verified first: a
+// forged checkpoint with an extension line is INVALID, not UNSUPPORTED.
+test('V1: a forged checkpoint with one extension line is INVALID', () => {
+  const vector = JSON.parse(
+    readFileSync(new URL('./vectors/checkpoint-extension-line.json', import.meta.url)),
+  );
+  assert.equal(c.sha256(Buffer.from(vector.forged.note)).toString('hex'), vector.forged.noteSHA256);
+  const log = { name: vector.log.name, scheme: 'ed25519-log',
+    publicKey: createPublicKey({ key: Buffer.from(vector.log.publicKeyHex, 'hex'), type: 'spki', format: 'der' }) };
+  assert.throws(() => verifyPublishedCheckpoint(vector.forged.note, log), (error) => {
+    assert.deepEqual({ ...verificationOutcome(error) }, vector.forged.expected);
+    return true;
+  });
+});

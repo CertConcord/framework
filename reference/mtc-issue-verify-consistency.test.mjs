@@ -184,7 +184,7 @@ test('IG1 LR0/LR1: a landmark-relative certificate is bound to entries[index]', 
 
 // The MTCIssuer flow of the Labs probe: RA control certificate, ISSUER and COSIGNER
 // authorities, one ML-DSA-87 mirror, threshold 1, PERSON-SIGN.
-function issuerFixture(t, { path, mirrorFailure } = {}) {
+function issuerFixture(t, { path, mirrorFailure, caPrivateKey } = {}) {
   const failure = { mode: mirrorFailure };
   const journals = [],
     journal = (file) => {
@@ -220,7 +220,8 @@ function issuerFixture(t, { path, mirrorFailure } = {}) {
           : response;
       },
     },
-    config = { raCertificate: ra.certificate, caID: scope.issuerID, logNumber: 1, privateKey: caControl.privateKey,
+    config = { raCertificate: ra.certificate, caID: scope.issuerID, logNumber: 1,
+      privateKey: caPrivateKey ?? caControl.privateKey,
       policyHash, rtmHash, membershipEpoch: 1, members: [member], threshold: 1, mirrors: [mirror],
       allowedProfiles: [PERSON], issuanceScope: scope, authorityResolver: resolver,
       issuerCertificate: caControl.certificate };
@@ -306,12 +307,13 @@ test('IG1 A1-A3: no Ed25519 entry is appended, retried or carried into a cosigne
 
 // DTI section 16 and Review's IG1 scope ruling: only a deterministic failure after
 // log.append voids the request; a transient one leaves it APPENDED for reconciliation.
-const voidedDurably = async (t, prepare, code) => {
+const voidedDurably = async (t, prepare, code, fixtureOptions = {}) => {
   t.mock.method(Date, 'now', () => at * 1000);
   const directory = mkdtempSync(join(tmpdir(), 'certconcord-ig1-'));
+  const f = issuerFixture(t, { path: join(directory, 'issuer.sqlite'), ...fixtureOptions });
+  // Registered after the fixture, so its journals close before the directory is removed.
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  const f = issuerFixture(t, { path: join(directory, 'issuer.sqlite') }),
-    request = await prepare(f);
+  const request = await prepare(f);
   await assert.rejects(f.state.issuer.issue(request), { code });
   const check = () => {
     assert.equal(f.state.issuer.log.head().size, 1);
@@ -328,11 +330,22 @@ const voidedDurably = async (t, prepare, code) => {
   check();
 };
 
-test('IG1: an invalid cosignature after log.append voids the request durably', (t) =>
+// A CA key that does not match the issuance scope is refused before log.append; a CA signer
+// that produces a cosignature its own key does not verify (fault injected) voids the request.
+test('IG1: a CA cosignature its own key does not verify voids the request durably', (t) =>
   voidedDurably(t, async (f) => {
-    f.failure.mode = 'invalid-signature';
+    t.mock.method(f.state.issuer, 'caCosignature', () => Buffer.alloc(4627));
     return f.approved(c.generate('ml-dsa-65'));
-  }, 'MTC_COSIGNATURE'));
+  }, 'MTC_CA_COSIGNATURE'));
+
+test('IG1: a CA key outside the issuance scope is refused before log.append', async (t) => {
+  t.mock.method(Date, 'now', () => at * 1000);
+  const f = issuerFixture(t, { caPrivateKey: c.generate('ml-dsa-87').privateKey });
+  await assert.rejects(f.state.issuer.issue(await f.approved(c.generate('ml-dsa-65'))),
+    { code: 'ISSUANCE_SCOPE' });
+  assert.equal(f.state.issuer.log.head().size, 0);
+  assert.deepEqual(f.rows(), []);
+});
 
 test('IG1: a retained appended entry the profile rejects is voided on its certification path', (t) =>
   voidedDurably(t, async (f) => {
@@ -349,14 +362,18 @@ test('IG1: a retained appended entry the profile rejects is voided on its certif
     return request;
   }, 'MTC_DOCUMENT_KEY_ALGORITHM'));
 
-test('IG1: a mirror outage keeps the request APPENDED and reconciles it at the same index', async (t) => {
+// A mirror that is unavailable or returns an invalid cosignature is a mirror-side fault a retry
+// can cure: the quorum is short, and the request stays APPENDED for reconciliation.
+for (const [failure, code] of [['unavailable', 'MTC_QUORUM'], ['invalid-signature', 'MTC_COSIGNATURE']])
+test(`IG1: a mirror fault (${failure}) keeps the request APPENDED and reconciles it at the same index`, async (t) => {
   t.mock.method(Date, 'now', () => at * 1000);
   const directory = mkdtempSync(join(tmpdir(), 'certconcord-ig1-'));
+  const f = issuerFixture(t, { path: join(directory, 'issuer.sqlite'), mirrorFailure: failure });
+  // Registered after the fixture, so its journals close before the directory is removed.
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  const f = issuerFixture(t, { path: join(directory, 'issuer.sqlite'), mirrorFailure: 'unavailable' }),
-    request = await f.approved(c.generate('ml-dsa-65'));
-  await assert.rejects(f.state.issuer.issue(request), { code: 'MTC_QUORUM' });
-  await assert.rejects(f.state.issuer.issue(request), { code: 'MTC_QUORUM' });
+  const request = await f.approved(c.generate('ml-dsa-65'));
+  await assert.rejects(f.state.issuer.issue(request), { code });
+  await assert.rejects(f.state.issuer.issue(request), { code });
   assert.deepEqual(f.rows().map((v) => [v.state, v.index]), [['APPENDED', 0]]);
   assert.deepEqual(f.state.issuer.revokedRanges(), []);
   f.reopen();

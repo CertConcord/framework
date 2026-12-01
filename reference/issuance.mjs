@@ -9,6 +9,7 @@ import {
   b64u,
   octet,
   sign,
+  verify,
   dcbor,
   decodeCBOR,
 } from './core.mjs';
@@ -42,8 +43,10 @@ import {
   requireMTCCosignerKeys,
 } from './mtc.mjs';
 
-// Failures after log.append that a retry cannot change: the shared TBS and profile check,
-// the subject key, the entry binding, and an invalid CA signature or cosignature.
+// Failures after log.append that a retry cannot change, all on the CA side: the shared TBS and
+// profile check, the subject key, the entry binding, and a CA cosignature that the CA's own key
+// does not verify. A mirror's missing or invalid cosignature is a mirror fault that a retry
+// can cure, so a quorum short for that reason keeps the request APPENDED.
 const voidingFailures = new Set([
   'MTC_ISSUER',
   'MTC_CA_NOT_ALLOWED',
@@ -53,7 +56,7 @@ const voidingFailures = new Set([
   'PASSKEY_CERTIFICATE_BINDING',
   'DUPLICATE_EXTENSION',
   'MTC_ENTRY_BINDING',
-  'MTC_COSIGNATURE',
+  'MTC_CA_COSIGNATURE',
 ]);
 export class MTCIssuer {
   constructor({
@@ -243,18 +246,25 @@ export class MTCIssuer {
       throw error;
     }
   }
+  /** The CA's own cosignature over a cosigned subtree message. */
+  caCosignature(message) {
+    return sign(message, this.privateKey);
+  }
   async #certify(issuance, { id, a, csr, admission, committed, verifyCosigners }) {
     const size = this.log.head().size;
     // -08 section 5.4: check every entry in the signed range, whichever path wrote it.
     for (let i = 0; i < size; i++) requireRecognizedLogEntry(this.log.entry(i));
     const root = this.log.root(size),
       params = { caID: this.caID, logNumber: this.logNumber, start: 0, end: size, root },
-      signatures = [
-        {
-          cosignerID: this.caID,
-          signature: sign(cosignedMessage({ ...params, cosignerID: this.caID }), this.privateKey),
-        },
-      ];
+      message = cosignedMessage({ ...params, cosignerID: this.caID }),
+      caSignature = this.caCosignature(message);
+    // The CA checks its own cosignature before any mirror is asked; a failure here is a
+    // CA-side deterministic failure and voids the request.
+    requireThat(
+      Buffer.isBuffer(caSignature) && verify(message, caSignature, createPublicKey(this.privateKey)),
+      'MTC_CA_COSIGNATURE',
+    );
+    const signatures = [{ cosignerID: this.caID, signature: caSignature }];
     const responses = await Promise.allSettled(
       this.mirrors.map((m) =>
         m.cosign({ caID: this.caID, logNumber: this.logNumber, source: this.log, size }),

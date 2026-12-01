@@ -182,8 +182,45 @@ function mergeSignatureBlock(note, signatures, identity) {
     signatures
   );
 }
+// The log signature covers the whole body, extension lines included. A checkpoint carrying
+// extension lines is authenticated first, so a forged one is INVALID and only an authentic one
+// is reported UNSUPPORTED.
+function requireLogSignedBody(note, log) {
+  requireThat(
+    log.scheme === 'ed25519-log' && log.publicKey?.asymmetricKeyType === 'ed25519',
+    'NOTE_KEY_SCHEME',
+  );
+  const split = typeof note === 'string' ? note.indexOf('\n\n') : -1;
+  requireThat(split > 0 && note.endsWith('\n'), 'NOTE_FORMAT');
+  const body = Buffer.from(note.slice(0, split + 1)),
+    keyID = noteKeyID(log.name, log.publicKey, log.scheme);
+  const signed = note
+    .slice(split + 2, -1)
+    .split('\n')
+    .some((line) => {
+      const parts = line.split(' ');
+      if (parts.length !== 3 || parts[0] !== '—' || parts[1] !== log.name) return false;
+      let value;
+      try {
+        value = unbase64(parts[2]);
+      } catch {
+        return false;
+      }
+      return (
+        value.length === 68 &&
+        equal(value.subarray(0, 4), keyID) &&
+        verifyCrypto(null, body, log.publicKey, value.subarray(4))
+      );
+    });
+  requireThat(signed, 'NOTE_UNTRUSTED_SIGNATURE');
+}
 export function verifyPublishedCheckpoint(note, log) {
-  parseCheckpoint(note);
+  try {
+    parseCheckpoint(note);
+  } catch (error) {
+    if (error?.code === 'CHECKPOINT_EXTENSIONS_UNSUPPORTED') requireLogSignedBody(note, log);
+    throw error;
+  }
   assertCheckpointLogSignature(note, {
     name: log.name,
     keyID: noteKeyID(log.name, log.publicKey, log.scheme),
