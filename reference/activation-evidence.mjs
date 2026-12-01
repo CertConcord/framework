@@ -129,7 +129,8 @@ function mdocShape(value) {
     const auth = canonical(value.issuer.issuerAuth, 65536);
     requireThat(
       Array.isArray(auth) &&
-        text(value.issuer.nameSpace, 1, 256) &&
+        // The activation elements are issuer-signed in the qualification namespace.
+        value.issuer.nameSpace === NAMESPACE &&
         Array.isArray(value.issuer.items) &&
         value.issuer.items.length >= 1 &&
         value.issuer.items.length <= MDOC_ACTIVATION_ELEMENTS.length,
@@ -483,8 +484,9 @@ export function verifyActivationEvidence(
     throw authorization('ECP_MISSING_OBJECT', 'INDETERMINATE');
   const evidence = decodeActivationEvidence(payload);
   const activation = permit.activation;
+  // HUMAN_WEBAUTHN and HUMAN_MDOC both define a body, so a body of the other kind is wrong.
   if (!proofKinds[permit.proofMode].includes(evidence.kind))
-    throw undefinedBody(permit, evidence) ?? authorization('ACTIVATION_EVIDENCE_KIND');
+    throw authorization('ACTIVATION_EVIDENCE_KIND');
   if (evidence.kind === 'MDOC_PRESENTATION') {
     if (parent) throw authorization('ACTIVATION_EVIDENCE_KIND');
     const failures = verifyMdocEvidence(evidence, {
@@ -545,16 +547,13 @@ export function verifyActivationEvidence(
 /**
  * The activation outcome of a selected non-organization plan for a package verifier:
  * `{activated}` for a body verified in place, or `{deferred}` for an outcome the caller
- * raises after every other selected check. Deferred outcomes are the missing body, a body
- * under a proofMode without a defined body of that kind (UNSUPPORTED, see
- * deferredActivationOutcome) and an INDETERMINATE result of a verified body (missing
- * verifier configuration). An INVALID body failure is thrown at once.
+ * raises after every other selected check. Deferred outcomes are the missing body, any body
+ * under a proofMode without a defined body (UNSUPPORTED, see deferredActivationOutcome) and
+ * an INDETERMINATE result of a verified body (missing verifier configuration). A malformed
+ * body, a body of the wrong kind and every other INVALID body failure are thrown at once.
  */
 export function packageActivationOutcome(payload, options) {
-  const deferred = deferredActivationOutcome(options.permit, {
-    present: payload !== undefined,
-    payload,
-  });
+  const deferred = deferredActivationOutcome(options.permit, { present: payload !== undefined });
   if (deferred) return { deferred };
   try {
     return { activated: verifyActivationEvidence(payload, options) };
@@ -591,37 +590,21 @@ export function missingActivationEvidence(permit) {
     : authorization('ECP_MISSING_OBJECT', 'INDETERMINATE');
 }
 
-// A body whose kind has no definition under the permit's proofMode: any body under
-// HUMAN_SESSION or WORKLOAD, and a WebAuthn body under HUMAN_MDOC. A malformed leaf under
-// HUMAN_MDOC is verified in place and is INVALID ACTIVATION_EVIDENCE_SHAPE.
-function undefinedBody(permit, evidence) {
-  if (permit.proofMode === 'HUMAN_WEBAUTHN') return undefined;
-  if (permit.proofMode === 'HUMAN_MDOC' && !proofKinds.HUMAN_WEBAUTHN.includes(evidence?.kind))
-    return undefined;
-  return authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED');
-}
-function decodedKind(payload) {
-  try {
-    return { kind: decodeCBOR(payload, { maxBytes, maxItems: 20000 })?.kind };
-  } catch {
-    return undefined;
-  }
-}
-
 /**
  * The deferred outcome of a selected plan's activation body: the missing-body outcome when
- * the leaf is absent, UNSUPPORTED when a leaf is present whose kind has no definition under
- * the proofMode (any body under HUMAN_SESSION or WORKLOAD, a WebAuthn body under HUMAN_MDOC),
- * and undefined when the body is verified in place. Anyone can attach a well-formed leaf,
- * so an undefined body is raised with the other UNSUPPORTED outcomes, after every
- * established INVALID, and never before the other selected checks.
+ * the leaf is absent, UNSUPPORTED when any leaf is present under a proofMode without a
+ * defined body (HUMAN_SESSION or WORKLOAD), and undefined when the body is verified in
+ * place. Anyone can attach a leaf, so an undefined body is raised with the other
+ * UNSUPPORTED outcomes, after every established INVALID. Under HUMAN_WEBAUTHN and
+ * HUMAN_MDOC the leaf is decoded and shape-checked once by verifyActivationEvidence: a
+ * malformed body is INVALID ACTIVATION_EVIDENCE_SHAPE and a body of the other defined kind
+ * is INVALID ACTIVATION_EVIDENCE_KIND, on every path.
  */
-export function deferredActivationOutcome(permit, { present, payload }) {
+export function deferredActivationOutcome(permit, { present }) {
   if (!present) return missingActivationEvidence(permit);
-  return undefinedBody(
-    permit,
-    permit.proofMode === 'HUMAN_MDOC' && Buffer.isBuffer(payload) ? decodedKind(payload) : undefined,
-  );
+  return ['HUMAN_SESSION', 'WORKLOAD'].includes(permit.proofMode)
+    ? authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED')
+    : undefined;
 }
 
 /**

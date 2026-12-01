@@ -41,12 +41,12 @@ Negative cases change one input of a positive package or of its trust input:
 | `cms-dc-api-personal-form` | the PERSONAL_MDOC form in a CMS plan | INVALID `ACTIVATION_EVIDENCE_SHAPE` |
 | `mdoc-disclosed-own-personal-mdoc` | the disclosed form presents the package PersonalMdoc itself | INVALID `ACTIVATION_EVIDENCE_SHAPE` |
 | `mdoc-foreign-personal-form` | a PERSONAL_MDOC body of another credential | INVALID `ACTIVATION_EVIDENCE_HASH` |
-| `mdoc-webauthn-body` | a WebAuthn body under the HUMAN_MDOC permit | UNSUPPORTED `ACTIVATION_EVIDENCE_UNSUPPORTED` |
-| `mdoc-webauthn-body-revoked` | as above, and the permit authority is revoked | INVALID `AUTHORITY_REVOKED` |
+| `mdoc-webauthn-body` | a WebAuthn body under the HUMAN_MDOC permit | INVALID `ACTIVATION_EVIDENCE_KIND` |
+| `mdoc-webauthn-body-revoked` | as above, and the permit authority is revoked | INVALID `ACTIVATION_EVIDENCE_KIND` |
 | `mdoc-missing-body` | the ActivationEvidence leaf is absent | INDETERMINATE `ECP_MISSING_OBJECT` |
 | `mdoc-missing-body-revoked` | as above, and the permit authority is revoked | INVALID `AUTHORITY_REVOKED` |
 
-The revoked cases show the ordering rule: an established INVALID outranks an UNSUPPORTED undefined body and an INDETERMINATE missing body or missing verifier configuration.
+The revoked cases show the ordering rule: an established INVALID outranks an INDETERMINATE missing body or missing verifier configuration. HUMAN_MDOC defines a body, so a WebAuthn body is the wrong kind: an INVALID body failure found while the activation body is verified, which is reported before the later permit authority status check, as other INVALID body failures are.
 
 ## Inputs and pinning
 

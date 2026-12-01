@@ -395,6 +395,51 @@ test('HUMAN_MDOC kind, shape and missing-body rules', async () => {
     assert.throws(() => verify(f, body), code('ACTIVATION_EVIDENCE_SHAPE'));
 });
 
+test('a disclosed body outside the qualification namespace is malformed', async () => {
+  const f = await fixture('OPENID4VP_DC_API_JWT');
+  assert.equal(f.body.issuer.nameSpace, 'org.certconcord.rra.1');
+  for (const nameSpace of ['org.certconcord.signer.1', 'eu.europa.ec.eudi.pid.1', 'org.certconcord.rra.2']) {
+    const body = { ...f.body, issuer: { ...f.body.issuer, nameSpace } };
+    // The commitment is recomputed, so only the namespace rule decides.
+    assert.throws(
+      () => verify(f, body, { permit: recommit(f, body) }),
+      code('ACTIVATION_EVIDENCE_SHAPE'),
+    );
+  }
+});
+
+test('HUMAN_MDOC: a WebAuthn body is the wrong kind and a malformed leaf is malformed', async () => {
+  const f = await fixture('OPENID4VP_DC_API_JWT');
+  const webauthn = await runDemo();
+  const body = leaves(webauthn.bundle).ActivationEvidence;
+  const options = { permit: f.permit, policy: f.policy, format: 'CMS' };
+  assert.throws(
+    () => activationEvidence.verifyActivationEvidence(body, options),
+    code('ACTIVATION_EVIDENCE_KIND'),
+  );
+  const malformed = dcbor({ kind: 'WEBAUTHN_ASSERTION', junk: 1 });
+  assert.throws(
+    () => activationEvidence.verifyActivationEvidence(malformed, options),
+    code('ACTIVATION_EVIDENCE_SHAPE'),
+  );
+  // The package path verifies the leaf in place: nothing is deferred.
+  for (const [payload, expected] of [
+    [body, 'ACTIVATION_EVIDENCE_KIND'],
+    [malformed, 'ACTIVATION_EVIDENCE_SHAPE'],
+  ]) {
+    assert.equal(activationEvidence.deferredActivationOutcome(f.permit, { present: true }), undefined);
+    assert.throws(() => activationEvidence.packageActivationOutcome(payload, options), code(expected));
+    const result = createVerifier({ format: 'CMS', trust: f.trust }).verify(
+      dcbor(replaceLeaf(f.bundle, 'ActivationEvidence', payload)),
+    );
+    assert.deepEqual([result.overall, result.reason], ['INVALID', expected]);
+    assert.throws(
+      () => verifySignaturePackage(replaceLeaf(f.bundle, 'ActivationEvidence', payload), f.trust),
+      code(expected),
+    );
+  }
+});
+
 test('CMS HUMAN_MDOC package: SDK outcomes for a malformed body and an untrusted issuer', async () => {
   const f = await fixture('ISO_18013_7_ANNEX_C');
   const verifier = createVerifier({ format: 'CMS', trust: f.trust });

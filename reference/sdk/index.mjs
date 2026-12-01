@@ -300,9 +300,10 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
       return true;
     });
   // The activation body is checked whenever the permit is authenticated, so a broken or
-  // undefined body is reported even while another selected leaf is missing. A body whose kind
-  // has no definition under the proofMode is UNSUPPORTED, and missing verifier configuration
-  // is INDETERMINATE; both are recorded after every other available check.
+  // undefined body is reported even while another selected leaf is missing. Any body under a
+  // proofMode without a defined body is UNSUPPORTED, and missing verifier configuration is
+  // INDETERMINATE; both are recorded after every other available check. A malformed body
+  // or a body of the wrong kind is INVALID at once.
   let undefinedActivationBody;
   if (permit && policy)
     check('authorization', () => {
@@ -317,7 +318,6 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
       ) {
         undefinedActivationBody = deferredActivationOutcome(permit, {
           present: !!values.ActivationEvidence,
-          payload: values.ActivationEvidence,
         });
         if (undefinedActivationBody) return;
         const raw = values.PasskeyRawEvidence && decodeCBOR(values.PasskeyRawEvidence);

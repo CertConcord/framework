@@ -30,8 +30,8 @@ const expected = Object.freeze({
   'cms-dc-api-personal-form': ['INVALID', 'ACTIVATION_EVIDENCE_SHAPE'],
   'mdoc-disclosed-own-personal-mdoc': ['INVALID', 'ACTIVATION_EVIDENCE_SHAPE'],
   'mdoc-foreign-personal-form': ['INVALID', 'ACTIVATION_EVIDENCE_HASH'],
-  'mdoc-webauthn-body': ['UNSUPPORTED', 'ACTIVATION_EVIDENCE_UNSUPPORTED'],
-  'mdoc-webauthn-body-revoked': ['INVALID', 'AUTHORITY_REVOKED'],
+  'mdoc-webauthn-body': ['INVALID', 'ACTIVATION_EVIDENCE_KIND'],
+  'mdoc-webauthn-body-revoked': ['INVALID', 'ACTIVATION_EVIDENCE_KIND'],
   'mdoc-missing-body': ['INDETERMINATE', 'ECP_MISSING_OBJECT'],
   'mdoc-missing-body-revoked': ['INVALID', 'AUTHORITY_REVOKED'],
 });
