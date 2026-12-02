@@ -1089,6 +1089,7 @@ export class PresentationVerifier {
       credential = verifySDJWT(token, issuer.publicKey, {
         issuer: untrusted.iss,
         vct: VC_TYPE,
+        primaryVctOnly: true,
         requireKeyBinding: true,
         audience: mode === 'dc_api.jwt' ? 'origin:' + r.origin : this.clientID,
         nonce: r.request.nonce,

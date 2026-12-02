@@ -151,6 +151,7 @@
       "policy": {
         "issuer": "https://issuer.example",
         "vct": "https://github.com/CertConcord/framework/credentials/trust-qualification/v1",
+        "primaryVctOnly": true,
         "at": 1793116800,
         "requireKeyBinding": true,
         "audience": "https://verifier.example",

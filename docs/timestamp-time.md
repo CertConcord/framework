@@ -1,5 +1,7 @@
 # Timestamp time and interval contract
 
+[DOCUMENT section 4.1](../spec/bindings/DOCUMENT-draft-03.md#41-timestamp-token-profile-normative) states the normative generation-time precision, interval and revocation-cutoff rules. This note explains the helper interface and its test evidence.
+
 The selected `timestamp.mjs` helpers authenticate RFC 3161 CMS tokens for document and preservation evidence. Their Number-valued time interface is separate from the application service's integer-microsecond verifier. Neither interface establishes clock calibration, trustworthy revocation collection or production eligibility.
 
 [RFC 3161 section 2.4.2](https://www.rfc-editor.org/rfc/rfc3161.html#section-2.4.2) requires UTC GeneralizedTime with seconds and canonical fractional seconds: trailing zeroes are omitted, and an all-zero fraction is omitted entirely. The helpers reject invalid calendar dates, normalized midnight/day overflow, empty fractions and trailing fractional zeroes as `TST_TIME`. They support whole seconds and fractions of one to three digits. A canonical finer fraction is `UNSUPPORTED` with `TST_TIME_PRECISION_UNSUPPORTED`; it is never truncated to milliseconds. This is a selected implementation limit, not a restriction imposed by RFC 3161.

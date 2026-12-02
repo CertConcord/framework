@@ -104,6 +104,8 @@ device-binding = {
   keyAdmission: key-admission, ? profileID: tstr,
   epoch: uint, status: tstr, createdAt: time, expiresAt: time
 }
+; In the two native mdoc shapes below, credentialID is the 64-byte mdoc
+; CertificateID H("MdocIssuerAuth", issuerAuth), not the 32-byte credential_id element.
 personal-mdoc-log-entry = {
   schemaVersion: 1, trustDomainID: id32, credentialID: hash64,
   raAuthorizationHash: hash64, documentKeyID: hash64, policyHash: hash64
@@ -118,6 +120,22 @@ mdoc-credential-seal = {
   issuerAuthHash: hash64, policyHash: hash64, documentKeyID: hash64,
   logProof: credential-log-proof, issuedAt: time, expiresAt: time
 }
+; Issuer-signed signer-namespace element issuance_scope (DCP section 4): a copy of
+; the signed RegistrationAuthorization issuanceScope with representation "MDOC".
+mdoc-issuance-scope-element = {
+  trustDomainID: id32, issuerID: tstr, issuerKeyID: hash64, representation: "MDOC"
+}
+; DCP section 12. Relying-party configuration for credential-log-proof
+; verification; not a wire object and never read from evidence.
+note-scheme = "ed25519-log" / "ed25519-cosign" / "mldsa44-cosign" /
+  "CERTCONCORD-MLDSA87-SUBTREE-v1"
+note-signer-fields = (name: tstr, publicKeyDER: bstr, scheme: note-scheme)
+credential-log-trust = {
+  log: {note-signer-fields},
+  members: [+ {note-signer-fields, operatorID: tstr}],
+  threshold: uint
+}
+; 1 <= threshold <= number of members.
 evidence-leaf = {
   id: hash64, type: tstr, payload: bstr
 }
@@ -140,6 +158,14 @@ verification-plan = {
 ; Selected CMS and mdoc plans retain ActivationEvidence unless an OrganizationAuthorization
 ; leaf is the activation body.
 
+; COMMON section 4.1. Role identifiers and their meanings.
+authority-role = "REGISTRATION_AUTHORITY" / "ISSUER" / "PERMIT_AUTHORITY" /
+  "RECEIPT_AUTHORITY" / "STATUS_AUTHORITY" / "TIMESTAMP_AUTHORITY" /
+  "ORGANIZATION_AUTHORITY" / "EXECUTION_BINDING_AUTHORITY" / "KEY_BINDING_AUTHORITY" /
+  "RECOVERY_AUTHORITY" / "DOCUMENT_SEAL" / "TRANSPARENCY_LOG" / "COSIGNER" / "MIRROR" /
+  "ARCHIVE_CUSTODIAN"
+; Text values are nonempty. An appointment scope grants a query scope when every
+; key it contains is present in the query scope with an equal value.
 authority-scope = {
   trustDomainID: id32, ? profileID: tstr, ? issuerID: tstr,
   ? representation: tstr, ? purpose: tstr
@@ -149,10 +175,23 @@ authority-status = {
   status: "GOOD" / "REVOKED" / "UNKNOWN", publishedAt: time, nextUpdate: time,
   ? effectiveTime: time, ? compromiseStart: time, ? critical: [* tstr]
 }
-authority-appointment = {
+authority-appointment-fields = (
   mode: "CERTIFICATE" / "RAW_KEY", ? certificate: bstr, ? publicKeyDER: bstr,
   knownAt: time, validFrom: time, validUntil: time, ? algorithmValidUntil: time,
-  roles: [+ tstr], scopes: [+ authority-scope], status: authority-status
+  roles: [+ authority-role], scopes: [+ authority-scope]
+)
+; Retained or signed appointment (RootTrustManifest): status is mandatory.
+authority-appointment = {authority-appointment-fields, status: authority-status}
+; Directly configured resolver record: an absent status comes from the
+; authenticated status callback, or the decision is INDETERMINATE (COMMON 4.1).
+authority-record = {authority-appointment-fields, ? status: authority-status}
+; CERTIFICATE carries exactly certificate; RAW_KEY carries exactly publicKeyDER.
+; validUntil > validFrom and roles are unique.
+
+; COMMON section 4.2. Inner content of the id-pe-certconcordKeyAssurance
+; extension is D("KeyAssurance", key-assurance-assessment).
+key-assurance-assessment = {
+  level: "KAL1" / "KAL2" / "KAL3", custody: tstr, ? fixedFlags: 5
 }
 root-policy = { roots: [+ {publicKeyDER: bstr, validFrom: time, validUntil: time}], threshold: uint }
 retained-root-trust-manifest = {
@@ -322,6 +361,25 @@ encrypted-document-plaintext = {
   document-delivery-header, createdAt: time, recipients: [1*100 document-recipient-binding],
   documentHash: hash64, document: bstr
 }
+
+; DOCUMENT section 5.1. ML-KEM possession challenge for recipient admission.
+kem-possession-context = {
+  schemaVersion: 1, requestID: id32, keyID: hash64, subjectID: id32,
+  audience: tstr, nonce: id32, expiresAt: time, ciphertextHash: hash64
+}
+kem-possession-challenge = {context: kem-possession-context, ciphertext: bstr}
+; kemPossessionEvidenceHash = H("KEMPossessionEvidence", kem-possession-evidence).
+kem-possession-evidence = {context: kem-possession-context, response: bstr .size 32}
+
+; PRF-KPP section 18. Local chunked vault object.
+aes-gcm-box = {nonce: bstr .size 12, ciphertext: bstr, tag: bstr .size 16}
+vault-header = {
+  schemaVersion: 1, objectID: bstr, objectVersion: uint, rootID: bstr,
+  rootVersion: uint, purpose: tstr, mediaType: tstr, length: uint,
+  chunkSize: 1024..16777216, chunkCount: uint, salt: id32
+}
+vault-chunk-aad = {headerHash: hash64, index: uint, total: uint}
+local-vault = {header: vault-header, wrapped: aes-gcm-box, chunks: [+ aes-gcm-box]}
 
 key-admission = {
   schemaVersion: 1, format: "none" / "android-key" / "apple-managed-acme" / "tpm2-certify",

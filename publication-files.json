@@ -487,6 +487,7 @@
   "reference/timestamp-compat.test.mjs",
   "reference/timestamp-crash-fixture.mjs",
   "reference/timestamp-durability.test.mjs",
+  "reference/timestamp-extensions.test.mjs",
   "reference/timestamp-name.test.mjs",
   "reference/timestamp-protocol.mjs",
   "reference/timestamp-protocol.test.mjs",

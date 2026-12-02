@@ -129,7 +129,21 @@ The PDF adapter adds an incremental revision without rewriting prior bytes. Byte
 
 ## 25. JAdES
 
-Protected RRA headers are certconcord_ctx, certconcord_sim, certconcord_policy and certconcord_cert, with the specified values and mandatory critical handling. sigT is a declared signing time, not trusted time. Detached and RFC 7797 unencoded payload modes are explicit. `b64=false` requires critical processing. Verification checks the exact x5c representation and certificate commitments as well as the signature.
+Protected RRA headers are certconcord_ctx, certconcord_sim, certconcord_policy and certconcord_cert, with the values below and mandatory critical handling. sigT is a declared signing time, not trusted time.
+
+| Protected header | Value |
+| --- | --- |
+| `typ` | `JOSE` |
+| `x5c` | Exactly one element: the standard base64 (RFC 7515 section 4.1.6) DER signer certificate |
+| `x5t#S256` | BASE64URL(SHA-256(certificate DER)) |
+| `certconcord_ctx` | BASE64URL(D("SignatureContext", context)) |
+| `certconcord_sim` | BASE64URL(H("SIM", SIM)) |
+| `certconcord_policy` | BASE64URL(H("SignaturePolicy", policy)) |
+| `certconcord_cert` | BASE64URL(SHA-512(certificate DER)) |
+| `sigT` | Declared UTC signing time; the reference signer emits `YYYY-MM-DDThh:mm:ssZ` |
+| `crit` | Contains `certconcord_ctx`, `certconcord_sim`, `certconcord_policy`, `certconcord_cert` and `sigT` |
+
+BASE64URL is the unpadded base64url encoding of RFC 7515 section 2. A verifier MUST recompute each value from its expected certificate, context, SIM hash and policy hash and MUST compare the header strings exactly; a differently padded or otherwise re-encoded value is rejected with `JADES_BINDING`, and a missing `crit` entry with `JADES_CRIT`. Detached and RFC 7797 unencoded payload modes are explicit. `b64=false` requires critical processing. Verification checks the exact x5c representation and certificate commitments as well as the signature.
 
 ## 26. Time and status
 

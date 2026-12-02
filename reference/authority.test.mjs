@@ -193,6 +193,45 @@ test('direct KEM challenge consumes once and rejects another subject', () => {
     journal.close();
   }
 });
+test('RA rejects a KEM challenge valid for more than 120 seconds or already expired', (t) => {
+  let clock = 1_900_000_000;
+  t.mock.method(Date, 'now', () => clock * 1000);
+  const journal = new Journal(),
+    kem = c.generate('ml-kem-768'),
+    subjectID = c.random(),
+    audience = 'https://ra.example',
+    service = new e.KEMPossessionService({ journal, audience }),
+    attempt = (lifetime, elapsed) => {
+      const ch = service.challenge(kem.publicKey, { subjectID, lifetime }),
+        answer = answerKEMChallenge(kem.privateKey, ch, { audience, at: clock });
+      clock += elapsed;
+      return () => service.verify(ch.context.requestID, answer, { subjectID, publicKey: kem.publicKey });
+    };
+  try {
+    assert.equal(e.KEM_POSSESSION_MAX_LIFETIME, 120);
+    const atBound = attempt(120, 119);
+    assert.equal(atBound().possessionMode, 'DIRECT_PROOF');
+    assert.throws(
+      () => service.challenge(kem.publicKey, { subjectID, lifetime: 121 }),
+      { message: 'KEM_POP_LIFETIME' },
+    );
+    const oversized = service.challenge(kem.publicKey, { subjectID, lifetime: 120 }),
+      oversizedID = c.b64u(oversized.context.requestID),
+      stored = journal.get('kem-pop', oversizedID);
+    journal.put('kem-pop', oversizedID, { ...stored.value, createdAt: stored.value.createdAt - 1 },
+      stored.revision);
+    const oversizedAnswer = answerKEMChallenge(kem.privateKey, oversized, { audience, at: clock });
+    assert.throws(
+      () => service.verify(oversized.context.requestID, oversizedAnswer,
+        { subjectID, publicKey: kem.publicKey }),
+      { message: 'KEM_POP_LIFETIME' },
+    );
+    const expired = attempt(120, 120);
+    assert.throws(expired, { message: 'KEM_POP_INVALID_OR_REPLAY' });
+  } finally {
+    journal.close();
+  }
+});
 test('epoch commit requires the same root and the evidence plan binds its leaf commitments', () => {
   const journal = new Journal(),
     oldPRF = c.random(),
