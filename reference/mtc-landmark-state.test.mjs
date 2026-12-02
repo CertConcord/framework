@@ -472,3 +472,65 @@ test('landmark root scope snapshots survive caller and returned-cache mutation',
     fresh.close();
   }
 });
+
+
+test('landmark mirror membership and nested public keys are fixed at construction', async () => {
+  const at = c.now(), expiry = at + 1000,
+    entries = entriesFor(2, 'member snapshot'),
+    sequence = [{ number: 0, size: 0, expiry: 0 }, { number: 1, size: 2, expiry }],
+    alternate = c.generate('ml-dsa-87');
+  const signedWith = async (first) => {
+    const journals = [new Journal(), new Journal()];
+    const mirrors = [first, members[1]].map((key, index) => new m.Mirror({
+      journal: journals[index], id: members[index].id, privateKey: key.privateKey,
+    }));
+    try {
+      for (const mirror of mirrors) mirror.cosign({ caID, logNumber, entries });
+      return await new LandmarkPublisher({ ...base(), journal: journalOf(sequence),
+        caKey: ca.privateKey, certificate: ca.certificate, mirrors }).publish(entries);
+    } finally {
+      for (const journal of journals) journal.close();
+    }
+  };
+  const signedA = await signedWith(members[0]),
+    signedB = await signedWith(alternate);
+  const configured = members.map(({ id, operatorID, publicKey }) =>
+    ({ id, operatorID, publicKey }));
+  const makeStore = (journal, selected, certificate = ca.certificate) => new LandmarkStore({
+    ...base(), journal, certificate, caPublicKey: ca.publicKey,
+    members: selected, threshold: 2,
+  });
+  const journal = new Journal();
+  try {
+    const callerCertificate = Buffer.from(ca.certificate);
+    const store = makeStore(journal, configured, callerCertificate);
+    assert.equal(code(() => store.accept(signedA, { at })), 'ACCEPT');
+    const before = journal.get('landmark-store', store.id);
+    assert.equal(code(() => store.accept(signedB, { at })), 'LANDMARK_SIGNATURE');
+    assert.deepEqual(journal.get('landmark-store', store.id), before);
+
+    configured[0].publicKey = alternate.publicKey;
+    configured.splice(1, 1, { ...configured[1], publicKey: alternate.publicKey });
+    callerCertificate.fill(0);
+    assert.deepEqual(store.certificate, ca.certificate);
+    const exposed = store.members;
+    exposed[0].publicKey = alternate.publicKey;
+    exposed.pop();
+    assert.equal(code(() => store.accept(signedB, { at })), 'LANDMARK_SIGNATURE');
+    assert.deepEqual(journal.get('landmark-store', store.id), before);
+    assert.equal(code(() => store.accept(signedA, { at })), 'ACCEPT');
+  } finally {
+    journal.close();
+  }
+
+  const rotated = new Journal();
+  try {
+    const selected = members.map(({ id, operatorID, publicKey }, index) =>
+      ({ id, operatorID, publicKey: index === 0 ? alternate.publicKey : publicKey }));
+    const store = makeStore(rotated, selected);
+    assert.equal(code(() => store.accept(signedA, { at })), 'LANDMARK_SIGNATURE');
+    assert.equal(code(() => store.accept(signedB, { at })), 'ACCEPT');
+  } finally {
+    rotated.close();
+  }
+});

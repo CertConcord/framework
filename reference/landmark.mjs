@@ -184,9 +184,23 @@ export class LandmarkPublisher {
   }
 }
 
+const copyCosignerKey = (publicKey) => {
+  if (Buffer.isBuffer(publicKey)) return Buffer.from(publicKey);
+  let der;
+  try {
+    der = Buffer.from(publicKey.export({ type: 'spki', format: 'der' }));
+    return createPublicKey({ key: der, type: 'spki', format: 'der' });
+  } catch {
+    requireThat(false, 'MTC_COSIGNER_SPKI');
+  }
+};
+
 export class LandmarkStore {
   #rtmHash;
   #policyHash;
+  #members;
+  #caPublicKey;
+  #certificate;
 
   constructor({
     journal,
@@ -202,19 +216,38 @@ export class LandmarkStore {
   }) {
     Object.assign(this, {
       journal,
-      certificate,
       caID,
       logNumber,
-      caPublicKey,
-      members,
       threshold,
       membershipEpoch,
     });
+    this.#certificate = Buffer.isBuffer(certificate) ? Buffer.from(certificate) : certificate;
+    this.#caPublicKey = copyCosignerKey(caPublicKey);
+    requireThat(Array.isArray(members) && members.every((member) =>
+      typeof member?.id === 'string' && typeof member?.operatorID === 'string'), 'MTC_POLICY');
+    this.#members = Object.freeze(members.map((member) => Object.freeze({
+      id: member.id,
+      operatorID: member.operatorID,
+      publicKey: copyCosignerKey(member.publicKey),
+    })));
     requireScopeHash(policyHash, { required: true });
     requireScopeHash(rtmHash, { required: true });
     this.#policyHash = Buffer.from(policyHash);
     this.#rtmHash = Buffer.from(rtmHash);
     this.id = caID + ':' + logNumber;
+  }
+  get members() {
+    return this.#members.map((member) => ({
+      id: member.id,
+      operatorID: member.operatorID,
+      publicKey: copyCosignerKey(member.publicKey),
+    }));
+  }
+  get certificate() {
+    return Buffer.isBuffer(this.#certificate) ? Buffer.from(this.#certificate) : this.#certificate;
+  }
+  get caPublicKey() {
+    return copyCosignerKey(this.#caPublicKey);
   }
   get policyHash() {
     return Buffer.from(this.#policyHash);
@@ -226,8 +259,8 @@ export class LandmarkStore {
     requireLandmarkTime(at);
     requireScopeHash(this.#policyHash, { required: true });
     requireScopeHash(this.#rtmHash, { required: true });
-    requireMTCCosignerKeys(this.caPublicKey, this.members);
-    const s = readControl(envelope, 'LandmarkDistribution', this.certificate);
+    requireMTCCosignerKeys(this.#caPublicKey, this.#members);
+    const s = readControl(envelope, 'LandmarkDistribution', this.#certificate);
     requireThat(
       s.adapterID === 'certconcord-mtc-landmarks-v1' &&
         s.schemaVersion === 1 &&
@@ -278,8 +311,8 @@ export class LandmarkStore {
       for (const sig of t.signatures) {
         const m =
           sig.cosignerID === this.caID
-            ? { publicKey: this.caPublicKey, operatorID: 'CA' }
-            : this.members.find((m) => m.id === sig.cosignerID);
+            ? { publicKey: this.#caPublicKey, operatorID: 'CA' }
+            : this.#members.find((m) => m.id === sig.cosignerID);
         if (!m) continue;
         requireThat(!ids.has(sig.cosignerID), 'LANDMARK_KEY_INDEPENDENCE');
         ids.add(sig.cosignerID);
@@ -289,7 +322,7 @@ export class LandmarkStore {
         if (sig.cosignerID !== this.caID) {
           const key = b64u(keyID(m.publicKey));
           requireThat(
-            !keys.has(key) && !equal(keyID(m.publicKey), keyID(this.caPublicKey)),
+            !keys.has(key) && !equal(keyID(m.publicKey), keyID(this.#caPublicKey)),
             'LANDMARK_KEY_INDEPENDENCE',
           );
           keys.add(key);
@@ -343,7 +376,7 @@ export class LandmarkStore {
         if (old && old.value.landmarks === undefined) {
           requireThat(priorAcceptedDistribution !== undefined, 'LANDMARK_MIGRATION_REQUIRED');
           const priorStatement = readControl(
-            priorAcceptedDistribution, 'LandmarkDistribution', this.certificate,
+            priorAcceptedDistribution, 'LandmarkDistribution', this.#certificate,
           );
           requireThat(
             equal(H('LandmarkDistribution', priorStatement), old.value.hash) &&
