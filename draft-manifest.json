@@ -715,8 +715,8 @@
     },
     {
       "path": "reference/cmake-js-tar-compat.test.mjs",
-      "bytes": 2192,
-      "sha256": "68d0c5d4a230a4a4d5c960911fb3508acd900bda9a3f29e4ac11706dbcdae163"
+      "bytes": 5562,
+      "sha256": "3c2035acbd522afe85a5fd33a9d4a0e7d6eb0182c455e89b0dc1d6d3e4a7ad81"
     },
     {
       "path": "reference/cmp.mjs",
@@ -16030,8 +16030,8 @@
     },
     {
       "path": "tools/patch-cmake-js.mjs",
-      "bytes": 2171,
-      "sha256": "65a20e8e430cd4298dfd2a9373f1546ff1ec64bebd9ee5410b2a60516a1df791"
+      "bytes": 2681,
+      "sha256": "f66e5f11b4e0eb851b248b2e4567a13fb7a27fa806c5c9e446486825ec9963e8"
     }
   ]
 }
