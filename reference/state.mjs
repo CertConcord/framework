@@ -365,6 +365,7 @@ export class SigningGateway {
 
 export class TrustStore {
   #domain;
+  #domainID;
   constructor(journal, { domain, pins, threshold }) {
     requireThat(
       Array.isArray(pins) &&
@@ -377,14 +378,17 @@ export class TrustStore {
     requireThat(Buffer.isBuffer(domain) && domain.length === 32, 'TRUST_DOMAIN_ID');
     this.journal = journal;
     this.#domain = Buffer.from(domain);
-    this.domainID = b64u(this.#domain);
+    this.#domainID = b64u(this.#domain);
     this.pins = Object.freeze([...pins]);
     this.threshold = threshold;
   }
   get domain() {
     return Buffer.from(this.#domain);
   }
-  verify(manifest, signatures) {
+  get domainID() {
+    return this.#domainID;
+  }
+  #verifySnapshot(manifest, signedBytes, signatures) {
     requireThat(
       Buffer.isBuffer(manifest?.trustDomainID) && manifest.trustDomainID.length === 32,
       'TRUST_DOMAIN_ID',
@@ -392,7 +396,7 @@ export class TrustStore {
     const good = new Set();
     for (const s of signatures) {
       const k = this.pins.find((k) => equal(keyID(k), s.keyID));
-      if (k && verify(D('RootTrustManifest', manifest), s.signature, k)) good.add(b64u(s.keyID));
+      if (k && verify(signedBytes, s.signature, k)) good.add(b64u(s.keyID));
     }
     requireThat(good.size >= this.threshold, 'ROOT_SIGNATURE_THRESHOLD');
     requireThat(
@@ -402,27 +406,41 @@ export class TrustStore {
         BigInt(manifest.serial) <= 0xffffffffffffffffn,
       'RTM_DOMAIN_OR_SERIAL',
     );
-    return H('RootTrustManifest', manifest);
+    return sha512(signedBytes);
+  }
+  verify(manifest, signatures) {
+    const signedBytes = D('RootTrustManifest', manifest);
+    const snapshot = decodeCBOR(signedBytes)[3];
+    return this.#verifySnapshot(snapshot, signedBytes, signatures);
   }
   accept(manifest, signatures, { mode = 'LIVE', at = now(), knowledgeTime = at } = {}) {
+    // Preserve RTM_TIME for direct API numbers that canonical CBOR cannot encode.
     requireThat(
       ['issuedAt', 'notBefore', 'notAfter'].every(
         (field) => Number.isSafeInteger(manifest[field]) && manifest[field] >= 0,
       ),
       'RTM_TIME',
     );
-    const digest = this.verify(manifest, signatures);
+    const signedBytes = D('RootTrustManifest', manifest);
+    const snapshot = decodeCBOR(signedBytes)[3];
     requireThat(
-      manifest.issuedAt <= knowledgeTime && manifest.notBefore <= at && manifest.notAfter > at,
+      ['issuedAt', 'notBefore', 'notAfter'].every(
+        (field) => Number.isSafeInteger(snapshot[field]) && snapshot[field] >= 0,
+      ),
       'RTM_TIME',
     );
-    if (mode === 'HISTORICAL') return { manifest, digest, mode, stateTime: at, knowledgeTime };
+    const digest = this.#verifySnapshot(snapshot, signedBytes, signatures);
+    requireThat(
+      snapshot.issuedAt <= knowledgeTime && snapshot.notBefore <= at && snapshot.notAfter > at,
+      'RTM_TIME',
+    );
+    if (mode === 'HISTORICAL') return { manifest: snapshot, digest, mode, stateTime: at, knowledgeTime };
     requireThat(mode === 'LIVE', 'VALIDATION_MODE');
     this.journal.transaction(() => {
-      const old = this.journal.get('rtm', this.domainID);
+      const old = this.journal.get('rtm', this.#domainID);
       if (old) {
         // The journal returns serials up to 2^53-1 as Number: compare both sides as BigInt.
-        const serial = BigInt(manifest.serial),
+        const serial = BigInt(snapshot.serial),
           stored = BigInt(old.value.serial);
         requireThat(serial >= stored, 'STALE_RTM');
         if (serial === stored)
@@ -430,12 +448,12 @@ export class TrustStore {
       }
       this.journal.put(
         'rtm',
-        this.domainID,
-        { serial: manifest.serial, digest },
+        this.#domainID,
+        { serial: snapshot.serial, digest },
         old?.revision ?? -1,
       );
     });
-    return { manifest, digest, mode, stateTime: at, knowledgeTime };
+    return { manifest: snapshot, digest, mode, stateTime: at, knowledgeTime };
   }
 }
 

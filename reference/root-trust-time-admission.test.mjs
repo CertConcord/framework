@@ -200,3 +200,58 @@ test('caller mutation cannot redirect root-domain verification or Journal identi
     journal.close();
   }
 });
+
+
+test('signature iterator cannot change the accepted manifest after verification', () => {
+  const valid = vectors.cases.find((entry) => entry.label === 'valid');
+  const signedBytes = Buffer.from(valid.signedBytes, 'base64');
+  const [, , , a] = c.decodeCBOR(signedBytes);
+  const b = { ...a, serial: a.serial + 1 };
+  const signedA = signatureOf(valid.signedBytes, valid.signature);
+  assert(c.verify(signedBytes, signedA[0].signature, publicKey));
+  assert.equal(c.verify(c.D('RootTrustManifest', b), signedA[0].signature, publicKey), false);
+  const options = { at: vectors.at, knowledgeTime: vectors.at };
+  const makeStore = (journal) => new TrustStore(journal, {
+    domain: Buffer.from(validDomain), pins: [publicKey], threshold: 1,
+  });
+
+  const positiveJournal = new Journal();
+  try {
+    const store = makeStore(positiveJournal);
+    const accepted = store.accept(a, signedA, options);
+    assert.equal(accepted.manifest.serial, a.serial);
+    assert.equal(positiveJournal.get('rtm', store.domainID).value.serial, a.serial);
+  } finally {
+    positiveJournal.close();
+  }
+
+  const negativeJournal = new Journal();
+  try {
+    const store = makeStore(negativeJournal);
+    assert.throws(() => store.accept(b, signedA, options), /ROOT_SIGNATURE_THRESHOLD/);
+    assert.equal(negativeJournal.get('rtm', store.domainID), undefined);
+  } finally {
+    negativeJournal.close();
+  }
+
+  const mutationJournal = new Journal();
+  try {
+    const store = makeStore(mutationJournal);
+    const mutable = { ...a };
+    function* lateMutation() {
+      yield signedA[0];
+      mutable.serial = b.serial;
+    }
+    const accepted = store.accept(mutable, lateMutation(), options);
+    assert.equal(mutable.serial, b.serial);
+    assert.equal(accepted.manifest.serial, a.serial);
+    assert.equal(mutationJournal.get('rtm', store.domainID).value.serial, a.serial);
+    assert.deepEqual(accepted.digest, c.sha512(signedBytes));
+    assert.throws(() => store.accept(mutable, signedA, options), /ROOT_SIGNATURE_THRESHOLD/);
+    assert.equal(mutationJournal.get('rtm', store.domainID).value.serial, a.serial);
+    const reopened = makeStore(mutationJournal);
+    assert.deepEqual(reopened.accept(a, signedA, options).digest, accepted.digest);
+  } finally {
+    mutationJournal.close();
+  }
+});

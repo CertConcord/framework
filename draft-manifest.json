@@ -1265,8 +1265,8 @@
     },
     {
       "path": "reference/landmark.mjs",
-      "bytes": 16711,
-      "sha256": "d053533784c3d8a8c68f7039d9d10fb78d0f673c90750b44e12e49a425fa428d"
+      "bytes": 16712,
+      "sha256": "99783c3b26d6ddca08ccd3b3500195cdf572e7b7dce45b13a4e60ed342b7acf6"
     },
     {
       "path": "reference/lifecycle.mjs",
@@ -2110,8 +2110,8 @@
     },
     {
       "path": "reference/root-trust-time-admission.test.mjs",
-      "bytes": 9181,
-      "sha256": "9550a796a956e405860495bd65fd4e8bea767484579087b61fc269be3f6e8321"
+      "bytes": 11468,
+      "sha256": "c04aeaaf5b3324349e252580efe5efdd149e48e7279cd5c3624926c457ffd263"
     },
     {
       "path": "reference/schemas.cddl",
@@ -2335,8 +2335,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 17603,
-      "sha256": "bdecc4f95af518462dfaa7f1e5dc2d729fb421944a0abbf6e58bb529777ca178"
+      "bytes": 18285,
+      "sha256": "8822c60a063e76bffae211831e4919769b9ba1d7f956321893c5a738d400af9a"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -14225,8 +14225,8 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 53465,
-      "sha256": "e7ac40cc798d369cef7f55bb0185179fca1a3b29bce1094d3beb694dc2f20500"
+      "bytes": 53651,
+      "sha256": "47ced2089998376bead8d91ee713518617f30ecbef7f485ba825eae615c76a48"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",

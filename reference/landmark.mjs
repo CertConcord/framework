@@ -178,7 +178,8 @@ export class LandmarkPublisher {
   }
 }
 
-export class LandmarkStore {  #rtmHash;
+export class LandmarkStore {
+  #rtmHash;
   #policyHash;
 
   constructor({
