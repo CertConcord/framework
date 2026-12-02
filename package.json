@@ -28,6 +28,10 @@
     "privacy": "npm run privacy --workspace @certconcord/reference --",
     "sdk:build": "npm run sdk:build --workspace @certconcord/reference --",
     "sdk:test": "npm run sdk:test --workspace @certconcord/reference --",
-    "demo:archive": "npm run demo:archive --workspace @certconcord/reference --"
+    "demo:archive": "npm run demo:archive --workspace @certconcord/reference --",
+    "postinstall": "node tools/patch-cmake-js.mjs"
+  },
+  "overrides": {
+    "tar": "8.0.2"
   }
 }

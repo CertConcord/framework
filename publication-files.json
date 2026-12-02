@@ -141,6 +141,7 @@
   "reference/checkpoint-bounds.test.mjs",
   "reference/checkpoint-cosignature-timestamp.test.mjs",
   "reference/client-auth-error.test.mjs",
+  "reference/cmake-js-tar-compat.test.mjs",
   "reference/cmp.mjs",
   "reference/cms-algorithm-protection-replay.test.mjs",
   "reference/cms-algorithm-protection.test.mjs",
@@ -3202,5 +3203,6 @@
   "tools/freeze-organization-vectors.mjs",
   "tools/freeze-preserved-certificate-status-vectors.mjs",
   "tools/freeze-preserved-delegation-status-vectors.mjs",
-  "tools/manifest.mjs"
+  "tools/manifest.mjs",
+  "tools/patch-cmake-js.mjs"
 ]
