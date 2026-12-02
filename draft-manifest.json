@@ -270,8 +270,8 @@
     },
     {
       "path": "docs/security-claims.md",
-      "bytes": 8386,
-      "sha256": "2f08055363d013f59962621c690c9c066715553ffd750fc33d3b51a42f389f72"
+      "bytes": 8997,
+      "sha256": "f9caa2dc0d2d508ed3fa2149aecc35b6bd8b4a66d4a22acf3797aa5142422ccc"
     },
     {
       "path": "docs/smime-application.md",
@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 339192,
-      "sha256": "ecf9954b1093d8292f75e4fcfe94d2e9604fc0ed15e60533bd6d692ceaa4b717"
+      "bytes": 339283,
+      "sha256": "ef45b9160f5fd0ae38bdeb1e461fc566321c5d81bbe244f2c7f03356f0471f49"
     },
     {
       "path": "reference/README.md",
@@ -1305,13 +1305,18 @@
     },
     {
       "path": "reference/mdoc-signing-pq.mjs",
-      "bytes": 10617,
-      "sha256": "fa7b6969dd16c370055af9f205188124c0811568934b5e0b322eea469621ab41"
+      "bytes": 11173,
+      "sha256": "2f95d796d3a646b848b04ca2a08652baa104e3568ef2e55a7172d5379b43aa7f"
     },
     {
       "path": "reference/mdoc-signing-pq.test.mjs",
       "bytes": 26395,
       "sha256": "a34fc17bc5f1c9961ccd318b181aa53424bb71502d5a5f24718fd6c58b322e00"
+    },
+    {
+      "path": "reference/mdoc-status-history.test.mjs",
+      "bytes": 3838,
+      "sha256": "6f76315d26906725e3ae39107ca157fc7b00eb946cf8c16b98692b7377ca2950"
     },
     {
       "path": "reference/mdoc.mjs",
@@ -8722,6 +8727,11 @@
       "path": "reference/vectors/pkcs11-capability.json",
       "bytes": 19034,
       "sha256": "c5e585f4f0fa889a3d3dec1fab3de21655bd41a6a4a5b2213480f6d4bde49cf9"
+    },
+    {
+      "path": "reference/vectors/pqc-status-history.json",
+      "bytes": 86796,
+      "sha256": "081376bbe8c9e969205150a1033d08df18606312439ec622c4ad8874e4beb478"
     },
     {
       "path": "reference/vectors/preserved-certificate-status-rar2/README.md",

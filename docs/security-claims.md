@@ -24,6 +24,8 @@ For the document example, document signatures, RA controls, MTC signatures, orga
 
 For a native mdoc or Passkey path, the document signature can remain verifiable under a PQ key while a classical identity or activation component is still relevant to the authenticity of the admitted signer. Reports must distinguish retrospective signature integrity from resistance to identity/authorization forgery at operation time. A single blanket “post-quantum workflow” label loses this distinction.
 
+The selected experimental PQ mdoc status adapter authenticates the ML-DSA-65 status token and checks its structure before assessing historical coverage. A current GOOD entry establishes GOOD at the selected `stateTime` only when the signed list covers that instant (`iat <= stateTime < exp`, and `nbf <= stateTime` when present). A later current list without that coverage yields `INDETERMINATE/MDOC_STATUS_UNKNOWN` in both document verification and the complete holder presentation. The selected current-list token does not itself prove status before its issuance or replace external issuer lifecycle policy.
+
 Cryptographic transitions need a new explicit suite or binding, authenticated policy selection, exact old-byte retention and a stated historical-verifier policy. A verifier must not retry a weaker suite after a verification failure. Original suite designs and MTC alternatives require separate analysis and interoperability evidence before promotion.
 
 The [document binding](../spec/bindings/DOCUMENT-draft-03.md) specifies the current composition. [Conformance](../spec/conformance.md) records the remaining independent-implementation, platform and operational gaps.
