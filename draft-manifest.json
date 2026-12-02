@@ -325,18 +325,18 @@
     },
     {
       "path": "package-lock.json",
-      "bytes": 94485,
-      "sha256": "bf9ee76327cd7ddb6f9898d1c62c828dac065da51291acb675e52ac122a1f41a"
+      "bytes": 92354,
+      "sha256": "ad86728efb832d18af422f9aee1edc39f7e2bd8b45d8796d6b8ea7802016ffa7"
     },
     {
       "path": "package.json",
-      "bytes": 1538,
-      "sha256": "b742e476130e6a46e03bb1ec33c526bb0e9f6b117ec9db223a3992830912274f"
+      "bytes": 1631,
+      "sha256": "6c24f33f45a84eccc083acd12230b643c343ce3ed438dd884ad5952619476059"
     },
     {
       "path": "publication-files.json",
-      "bytes": 338963,
-      "sha256": "072715efe6ca60ed41e46001b38110ce71477f449668295dcfa810605d3f4047"
+      "bytes": 339037,
+      "sha256": "64a4ff44cebf3a2a25f4678497ea8f94e853f9e03f239a9d44e3511208c0ad2f"
     },
     {
       "path": "reference/README.md",
@@ -712,6 +712,11 @@
       "path": "reference/client-auth-error.test.mjs",
       "bytes": 5513,
       "sha256": "10cacaffb7f3eb919a5b75877e6a650566a28589fe30f238ebf5fa304cdaa722"
+    },
+    {
+      "path": "reference/cmake-js-tar-compat.test.mjs",
+      "bytes": 1814,
+      "sha256": "4ef3e0b94f5c607eb9c675e5fa0997dcef129b38b93b5fbadf9ff15b9bd58406"
     },
     {
       "path": "reference/cmp.mjs",
@@ -16022,6 +16027,11 @@
       "path": "tools/manifest.mjs",
       "bytes": 2188,
       "sha256": "6054727825f934743a9aa0db3e269f96e3f6fe67e289ebfef008363902310a3e"
+    },
+    {
+      "path": "tools/patch-cmake-js.mjs",
+      "bytes": 1539,
+      "sha256": "0bd175ce0df8b03c9124946fb5221e417dd8ea73b1d70267badc035fe52bffb3"
     }
   ]
 }
