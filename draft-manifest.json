@@ -325,8 +325,8 @@
     },
     {
       "path": "package-lock.json",
-      "bytes": 92354,
-      "sha256": "ad86728efb832d18af422f9aee1edc39f7e2bd8b45d8796d6b8ea7802016ffa7"
+      "bytes": 92353,
+      "sha256": "93c9cf6159c68e4e30a03f20219d385d63f4e1a654cd00b32d1f33feaf998b60"
     },
     {
       "path": "package.json",
@@ -715,8 +715,8 @@
     },
     {
       "path": "reference/cmake-js-tar-compat.test.mjs",
-      "bytes": 1814,
-      "sha256": "4ef3e0b94f5c607eb9c675e5fa0997dcef129b38b93b5fbadf9ff15b9bd58406"
+      "bytes": 2192,
+      "sha256": "68d0c5d4a230a4a4d5c960911fb3508acd900bda9a3f29e4ac11706dbcdae163"
     },
     {
       "path": "reference/cmp.mjs",
@@ -16030,8 +16030,8 @@
     },
     {
       "path": "tools/patch-cmake-js.mjs",
-      "bytes": 1539,
-      "sha256": "0bd175ce0df8b03c9124946fb5221e417dd8ea73b1d70267badc035fe52bffb3"
+      "bytes": 2171,
+      "sha256": "65a20e8e430cd4298dfd2a9373f1546ff1ec64bebd9ee5410b2a60516a1df791"
     }
   ]
 }

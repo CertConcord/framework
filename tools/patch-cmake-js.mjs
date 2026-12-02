@@ -5,7 +5,9 @@ import { dirname, join } from 'node:path';
 
 const require = createRequire(import.meta.url);
 const lib = dirname(require.resolve('cmake-js'));
-const packageInfo = JSON.parse(readFileSync(join(lib, '..', 'package.json'), 'utf8'));
+const packageFile = join(lib, '..', 'package.json');
+const packageSource = readFileSync(packageFile, 'utf8');
+const packageInfo = JSON.parse(packageSource);
 if (packageInfo.version !== '8.0.0') throw Error('cmake-js version changed');
 
 const file = join(lib, 'downloader.js');
@@ -32,9 +34,21 @@ const updated = [
   '\t\t}',
 ].join('\n');
 
-if (source.includes(updated) && !source.includes(old)) process.exit(0);
-if (createHash('sha256').update(source).digest('hex') !== originalHash ||
-    source.split(old).length !== 2) {
-  throw Error('cmake-js downloader source changed');
+if (!source.includes(updated) || source.includes(old)) {
+  if (createHash('sha256').update(source).digest('hex') !== originalHash ||
+      source.split(old).length !== 2) {
+    throw Error('cmake-js downloader source changed');
+  }
+  writeFileSync(file, source.replace(old, updated));
 }
-writeFileSync(file, source.replace(old, updated));
+
+const originalPackageHash = 'fbe6f05aa6f2964468ff263f9f63866f5784305a075972fc3e101f372ee7f7d1';
+const oldDependency = '"tar": "^7.5.6"';
+const updatedDependency = '"tar": "8.0.2"';
+if (!packageSource.includes(updatedDependency) || packageSource.includes(oldDependency)) {
+  if (createHash('sha256').update(packageSource).digest('hex') !== originalPackageHash ||
+      packageSource.split(oldDependency).length !== 2) {
+    throw Error('cmake-js package source changed');
+  }
+  writeFileSync(packageFile, packageSource.replace(oldDependency, updatedDependency));
+}

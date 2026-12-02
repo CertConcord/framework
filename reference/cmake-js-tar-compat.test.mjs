@@ -10,6 +10,12 @@ const require = createRequire(import.meta.url);
 const Downloader = require('cmake-js/lib/downloader.js');
 const tar = require('tar');
 
+assert.equal(require('tar/package.json').version, '8.0.2');
+assert.equal(require('cmake-js/package.json').dependencies.tar, '8.0.2');
+const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+assert.equal(lock.packages['node_modules/tar'].version, '8.0.2');
+assert.equal(lock.packages['node_modules/cmake-js'].dependencies.tar, '8.0.2');
+
 test('cmake-js downloader extracts tar 8 archives and verifies the original compressed bytes', async () => {
   const root = mkdtempSync(join(tmpdir(), 'certconcord-tar-'));
   const source = join(root, 'source');
