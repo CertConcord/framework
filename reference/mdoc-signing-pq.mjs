@@ -43,10 +43,12 @@ const statusResult = (status, reason, algorithm) => ({
 });
 
 // The v3 profile selects an ML-DSA-65 JWT status token under the admitted
-// document signer. Its current-list evidence does not prove historical status
-// coverage or replace the caller's issuer lifecycle decision.
-export function verifyPqMdocStatusList(token, { publicKey, uri, index, at } = {}) {
-  if (!Number.isSafeInteger(at) || at < 0) return statusResult('INVALID', 'MDOC_STATUS_TIME');
+// document signer. Its signed window covers only selected instants within it;
+// the token does not establish pre-issuance status or replace issuer lifecycle policy.
+export function verifyPqMdocStatusList(token, { publicKey, uri, index, at, stateTime } = {}) {
+  if (!Number.isSafeInteger(at) || at < 0 ||
+      (stateTime !== undefined && (!Number.isSafeInteger(stateTime) || stateTime < 0 || stateTime > at)))
+    return statusResult('INVALID', 'MDOC_STATUS_TIME');
   if (publicKey?.asymmetricKeyType !== 'ml-dsa-65')
     return statusResult('INVALID', 'MDOC_PQC_STATUS_KEY');
   if (token === undefined || token === null) return statusResult('MISSING', 'MDOC_STATUS_MISSING');
@@ -66,6 +68,11 @@ export function verifyPqMdocStatusList(token, { publicKey, uri, index, at } = {}
       return statusResult('INVALID', 'MDOC_STATUS_TTL');
     if (assessed.status === 'GOOD' && claims.iat + claims.ttl <= at)
       return statusResult('STALE', 'MDOC_STATUS_TTL_EXPIRED');
+    // A current GOOD observation only covers the selected historical instant
+    // when the authenticated list's validity window includes that instant.
+    if (assessed.status === 'GOOD' && stateTime !== undefined &&
+        (claims.iat > stateTime || claims.nbf > stateTime || stateTime >= claims.exp))
+      return statusResult('UNKNOWN', 'MDOC_STATUS_HISTORICAL_UNKNOWN');
     return statusResult(
       assessed.status,
       assessed.reason,
@@ -83,7 +90,7 @@ export function verifyPqMdocStatusList(token, { publicKey, uri, index, at } = {}
  */
 export function createMdocStatusResolver({ issuerKey, statusURI, legacy = false }) {
   const historical = legacy === true;
-  return ({ reference, evidence, knowledgeTime: time, statusAlgorithm }) => {
+  return ({ reference, evidence, stateTime, knowledgeTime: time, statusAlgorithm }) => {
     if (statusAlgorithm !== (historical ? 'ES256' : 'ML-DSA-65') || reference.uri !== statusURI)
       return statusResult('INVALID', 'MDOC_STATUS_REFERENCE');
     if (!historical)
@@ -92,6 +99,7 @@ export function createMdocStatusResolver({ issuerKey, statusURI, legacy = false 
         uri: statusURI,
         index: reference.idx,
         at: time,
+        stateTime,
       });
     if (evidence === undefined || evidence === null)
       return statusResult('MISSING', 'MDOC_STATUS_MISSING');
