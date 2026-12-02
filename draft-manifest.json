@@ -1265,8 +1265,8 @@
     },
     {
       "path": "reference/landmark.mjs",
-      "bytes": 16362,
-      "sha256": "092a2dcb6d891688029dc9fe24e7ff87df14ba14ac5279323930e395e4df65e1"
+      "bytes": 16529,
+      "sha256": "60d52309e8e362dc3a5b87ab20efba6eaf80d3dbc8ed1855a44615f752b0d769"
     },
     {
       "path": "reference/lifecycle.mjs",
@@ -1375,8 +1375,8 @@
     },
     {
       "path": "reference/mtc-landmark-state.test.mjs",
-      "bytes": 18166,
-      "sha256": "0b831e30a20ef22dde6937db91cc87833a4cae88f4945fd35a7434243447b62f"
+      "bytes": 20973,
+      "sha256": "aad8b61a1cbbeeb62706791b123d421bce29d44f449843ec8f023923bf46e504"
     },
     {
       "path": "reference/mtc-migrated-entry.test.mjs",
@@ -2110,8 +2110,8 @@
     },
     {
       "path": "reference/root-trust-time-admission.test.mjs",
-      "bytes": 6284,
-      "sha256": "8776a4b221327afda2639705180d2a057a740b399abc058e2c327109b03ace82"
+      "bytes": 9181,
+      "sha256": "9550a796a956e405860495bd65fd4e8bea767484579087b61fc269be3f6e8321"
     },
     {
       "path": "reference/schemas.cddl",
@@ -2335,8 +2335,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 17591,
-      "sha256": "959f1c4e6c4df0556d6f470f326859c346f363a36821b43dcdb6a8e2eaf9e395"
+      "bytes": 17603,
+      "sha256": "bdecc4f95af518462dfaa7f1e5dc2d729fb421944a0abbf6e58bb529777ca178"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -14000,8 +14000,8 @@
     },
     {
       "path": "reference/vectors/root-trust-time-admission.json",
-      "bytes": 120157,
-      "sha256": "cd8740c91ade9d234e05939114ecd50588240eee3345f7c73d22767283dbfb05"
+      "bytes": 126644,
+      "sha256": "020c0fe9773f783710e30c4951e6869ef5e15fbda108d538a34343e8c43f86bf"
     },
     {
       "path": "reference/vectors/sd-jwt-hash-claims.json",
@@ -14225,8 +14225,8 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 53337,
-      "sha256": "723a32004d253f2f0cc91627ad1a3c062ab8948b4a88152da500177baa4baa43"
+      "bytes": 53465,
+      "sha256": "e7ac40cc798d369cef7f55bb0185179fca1a3b29bce1094d3beb694dc2f20500"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",
@@ -14250,8 +14250,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 65467,
-      "sha256": "772cd82882e65c478007f2bc8fff6f08f85e5f74f1cb5a7f7bbab72f91a7cb6d"
+      "bytes": 65599,
+      "sha256": "e3fd767acef7a520416c39b9e384706b4ce2e68cce678c7896f2cda50e2d7c72"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",

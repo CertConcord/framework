@@ -7,10 +7,10 @@ import { Journal, TrustStore } from './state.mjs';
 
 const raw = readFileSync(new URL('./vectors/root-trust-time-admission.json', import.meta.url));
 assert.equal(createHash('sha256').update(raw).digest('hex'),
-  'cd8740c91ade9d234e05939114ecd50588240eee3345f7c73d22767283dbfb05');
+  '020c0fe9773f783710e30c4951e6869ef5e15fbda108d538a34343e8c43f86bf');
 const vectors = JSON.parse(raw);
 assert.equal(vectors.schema, 'certconcord.root-trust-time-admission.v1');
-assert.equal(vectors.cases.length, 18);
+assert.equal(vectors.cases.length, 19);
 const publicKey = c.publicFromDER(Buffer.from(vectors.publicKeyDER, 'base64'));
 const validDomain = c.decodeCBOR(Buffer.from(vectors.cases.find(
   (entry) => entry.label === 'valid').signedBytes, 'base64'))[3].trustDomainID;
@@ -136,5 +136,67 @@ test('configured and signed root domains require 32 bytes', () => {
     } finally {
       journal.close();
     }
+  }
+});
+
+
+test('caller mutation cannot redirect root-domain verification or Journal identity', () => {
+  const valid = vectors.cases.find((entry) => entry.label === 'valid');
+  const other = vectors.cases.find((entry) => entry.label === 'valid-other-domain');
+  const [, , , a] = c.decodeCBOR(Buffer.from(valid.signedBytes, 'base64'));
+  const [, , , b] = c.decodeCBOR(Buffer.from(other.signedBytes, 'base64'));
+  assert.equal(a.trustDomainID.length, 32);
+  assert.equal(b.trustDomainID.length, 32);
+  assert.notDeepEqual(a.trustDomainID, b.trustDomainID);
+  const aSignature = signatureOf(valid.signedBytes, valid.signature);
+  const bSignature = signatureOf(other.signedBytes, other.signature);
+  const journal = new Journal();
+  try {
+    const callerDomain = Buffer.from(a.trustDomainID);
+    const aStore = new TrustStore(journal, {
+      domain: callerDomain, pins: [publicKey], threshold: 1,
+    });
+    const aID = aStore.domainID;
+    const accept = (store, manifest, signature) => store.accept(manifest, signature, {
+      at: vectors.at, knowledgeTime: vectors.at,
+    });
+    const first = accept(aStore, a, aSignature);
+    assert.equal(journal.get('rtm', aID).value.digest.toString('hex'),
+      first.digest.toString('hex'));
+    assert.throws(() => accept(aStore, b, bSignature), /RTM_DOMAIN_OR_SERIAL/);
+    assert.equal(journal.get('rtm', aID).value.digest.toString('hex'),
+      first.digest.toString('hex'));
+
+    b.trustDomainID.copy(callerDomain);
+    assert.equal(aStore.domainID, aID);
+    assert.deepEqual(aStore.domain, a.trustDomainID);
+    const exposed = aStore.domain;
+    exposed.fill(0);
+    assert.deepEqual(aStore.domain, a.trustDomainID);
+    assert.throws(() => accept(aStore, b, bSignature), /RTM_DOMAIN_OR_SERIAL/);
+    assert.equal(journal.get('rtm', aID).value.digest.toString('hex'),
+      first.digest.toString('hex'));
+    assert.equal(journal.get('rtm', c.b64u(b.trustDomainID)), undefined);
+
+    const reopenedA = new TrustStore(journal, {
+      domain: Buffer.from(a.trustDomainID), pins: [publicKey], threshold: 1,
+    });
+    assert.equal(reopenedA.domainID, aID);
+    assert.deepEqual(accept(reopenedA, a, aSignature).digest, first.digest);
+    const bStore = new TrustStore(journal, {
+      domain: Buffer.from(b.trustDomainID), pins: [publicKey], threshold: 1,
+    });
+    const acceptedB = accept(bStore, b, bSignature);
+    assert.notEqual(bStore.domainID, aID);
+    assert.equal(journal.get('rtm', bStore.domainID).value.digest.toString('hex'),
+      acceptedB.digest.toString('hex'));
+    assert.equal(journal.get('rtm', aID).value.digest.toString('hex'),
+      first.digest.toString('hex'));
+    const reopenedB = new TrustStore(journal, {
+      domain: Buffer.from(b.trustDomainID), pins: [publicKey], threshold: 1,
+    });
+    assert.deepEqual(accept(reopenedB, b, bSignature).digest, acceptedB.digest);
+  } finally {
+    journal.close();
   }
 });

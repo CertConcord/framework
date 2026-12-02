@@ -178,7 +178,8 @@ export class LandmarkPublisher {
   }
 }
 
-export class LandmarkStore {
+export class LandmarkStore {  #rtmHash;
+
   constructor({
     journal,
     certificate,
@@ -200,14 +201,18 @@ export class LandmarkStore {
       members,
       threshold,
       policyHash,
-      rtmHash,
       membershipEpoch,
     });
+    requireScopeHash(rtmHash, { required: true });
+    this.#rtmHash = Buffer.from(rtmHash);
     this.id = caID + ':' + logNumber;
+  }
+  get rtmHash() {
+    return Buffer.from(this.#rtmHash);
   }
   accept(envelope, { mode = 'LIVE', at = now(), priorAcceptedDistribution } = {}) {
     requireScopeHash(this.policyHash, { required: true });
-    requireScopeHash(this.rtmHash, { required: true });
+    requireScopeHash(this.#rtmHash, { required: true });
     requireMTCCosignerKeys(this.caPublicKey, this.members);
     const s = readControl(envelope, 'LandmarkDistribution', this.certificate);
     requireThat(
@@ -217,7 +222,7 @@ export class LandmarkStore {
         s.logNumber === this.logNumber &&
         s.membershipEpoch === this.membershipEpoch &&
         equal(s.policyHash, this.policyHash) &&
-        equal(s.rtmHash, this.rtmHash) &&
+        equal(s.rtmHash, this.#rtmHash) &&
         s.issuedAt <= at &&
         s.expiresAt > at,
       'LANDMARK_POLICY',
@@ -409,7 +414,7 @@ export class LandmarkStore {
       root: t.root,
       membershipEpoch: this.membershipEpoch,
       policyHash: this.policyHash,
-      rtmHash: this.rtmHash,
+      rtmHash: Buffer.from(this.#rtmHash),
       mode,
       validFrom: s.issuedAt,
       // The landmark is active through its expiry E and a cache window is half-open, so the
