@@ -2110,8 +2110,8 @@
     },
     {
       "path": "reference/root-trust-time-admission.test.mjs",
-      "bytes": 2965,
-      "sha256": "0f28888babfbbf592de68857e9e76d5fe5b9ad1987e8f32f26eb6327116f1e1c"
+      "bytes": 6284,
+      "sha256": "8776a4b221327afda2639705180d2a057a740b399abc058e2c327109b03ace82"
     },
     {
       "path": "reference/schemas.cddl",
@@ -2335,8 +2335,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 17369,
-      "sha256": "dfc660e5ce85ef6a12e4d5c38c042c73722fb41e771dcd68b4afad2c7ae2b1ab"
+      "bytes": 17591,
+      "sha256": "959f1c4e6c4df0556d6f470f326859c346f363a36821b43dcdb6a8e2eaf9e395"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -14000,8 +14000,8 @@
     },
     {
       "path": "reference/vectors/root-trust-time-admission.json",
-      "bytes": 113671,
-      "sha256": "598a5d45ccb31ec5f7f437e7e7a8973fe818ff561263a6943570fef91a5ecdd2"
+      "bytes": 120157,
+      "sha256": "cd8740c91ade9d234e05939114ecd50588240eee3345f7c73d22767283dbfb05"
     },
     {
       "path": "reference/vectors/sd-jwt-hash-claims.json",
@@ -14225,8 +14225,8 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 53064,
-      "sha256": "5d49c02e631905e413cbf3454095db0c1b1c97f5be204a5708e512a44bab98f8"
+      "bytes": 53337,
+      "sha256": "723a32004d253f2f0cc91627ad1a3c062ab8948b4a88152da500177baa4baa43"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",

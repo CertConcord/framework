@@ -373,6 +373,7 @@ export class TrustStore {
         new Set(pins.map((k) => b64u(keyID(k)))).size === pins.length,
       'ROOT_THRESHOLD',
     );
+    requireThat(Buffer.isBuffer(domain) && domain.length === 32, 'TRUST_DOMAIN_ID');
     this.journal = journal;
     this.domain = domain;
     this.domainID = Buffer.isBuffer(domain) ? b64u(domain) : domain;
@@ -380,6 +381,10 @@ export class TrustStore {
     this.threshold = threshold;
   }
   verify(manifest, signatures) {
+    requireThat(
+      Buffer.isBuffer(manifest?.trustDomainID) && manifest.trustDomainID.length === 32,
+      'TRUST_DOMAIN_ID',
+    );
     const good = new Set();
     for (const s of signatures) {
       const k = this.pins.find((k) => equal(keyID(k), s.keyID));
