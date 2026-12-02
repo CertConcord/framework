@@ -255,8 +255,8 @@
     },
     {
       "path": "docs/pades-preservation.md",
-      "bytes": 23781,
-      "sha256": "0dcd86746fdfe274fbcdf74cb1eeb9b2aad7814ef56474ae5014c0e8a3715f93"
+      "bytes": 24247,
+      "sha256": "4bb1edcc3631cd836ca158982256f1c03d715060bb5e4b5621dffa749c4311f4"
     },
     {
       "path": "docs/passkey-signing.md",
@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 339082,
-      "sha256": "82da8152a0f2600144851175f0d8abb0b241b914380e68629c2729b0f05c3033"
+      "bytes": 339192,
+      "sha256": "ecf9954b1093d8292f75e4fcfe94d2e9604fc0ed15e60533bd6d692ceaa4b717"
     },
     {
       "path": "reference/README.md",
@@ -1804,6 +1804,11 @@
       "sha256": "9fcee8f1df1a18be50abe4e240564e83f1d09d73abd46b0cf836868a091583a6"
     },
     {
+      "path": "reference/pades-sigfield-lock-vectors.test.mjs",
+      "bytes": 5927,
+      "sha256": "cb52ddb6152ea98a80d70e6067328630ae2a681435f8ddee2ac46220be5367fb"
+    },
+    {
       "path": "reference/pades-signature-version-admission.test.mjs",
       "bytes": 2878,
       "sha256": "10133a586c16073ce291391433cd834777509faee957d53f03fa937d71722da7"
@@ -1840,8 +1845,8 @@
     },
     {
       "path": "reference/pades-structure.mjs",
-      "bytes": 89834,
-      "sha256": "46dc25c34c236602d44531bae2e805669763eadb99275cb4078f0bf23bb7d865"
+      "bytes": 90871,
+      "sha256": "79affb73ab1b6796430518a5bfc4652c1a65d60cfa6f9c8ebdd0d51fe7bf0ad6"
     },
     {
       "path": "reference/pades-structure.test.mjs",
@@ -8682,6 +8687,11 @@
       "path": "reference/vectors/pades-same-name-visual.json",
       "bytes": 246822,
       "sha256": "123a38ddc24ef503d3365e90692f0e9f51b1366a3e13e385d59a17e58a7543b8"
+    },
+    {
+      "path": "reference/vectors/pades-sigfield-lock-admission.json",
+      "bytes": 53673,
+      "sha256": "b4c6b183a6e301dbabb841edec694c42a415c273a5a132e63d5d8a224b1a9747"
     },
     {
       "path": "reference/vectors/pades-signature-version-admission.json",

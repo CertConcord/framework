@@ -1606,6 +1606,28 @@ function collectSignatures(rev, raw, spans, integerObjects, revisions, index, di
       });
     }
     if (type === 'Sig' && value !== undefined) {
+      const lockReference = get(field, 'Lock');
+      if (lockReference !== undefined) {
+        check(lockReference instanceof PDFRef, 'PADES_SIGFIELD_LOCK_INDIRECT');
+        const lock = rev.resolve(lockReference);
+        check(lock instanceof PDFDict, 'PADES_SIGFIELD_LOCK');
+        const lockType = get(lock, 'Type');
+        check(
+          lockType === undefined || name(rev.resolve(lockType)) === 'SigFieldLock',
+          'PADES_SIGFIELD_LOCK_TYPE',
+        );
+        const action = name(rev.resolve(get(lock, 'Action')));
+        check(['All', 'Include', 'Exclude'].includes(action), 'PADES_SIGFIELD_LOCK_ACTION');
+        if (action !== 'All') {
+          const fields = rev.resolve(get(lock, 'Fields'));
+          check(fields instanceof PDFArray, 'PADES_SIGFIELD_LOCK_FIELDS');
+          for (const item of fields.asArray())
+            check(
+              rev.resolve(item) instanceof PDFString || rev.resolve(item) instanceof PDFHexString,
+              'PADES_SIGFIELD_LOCK_FIELDS',
+            );
+        }
+      }
       if (previousSigned !== undefined) return;
       signedNames.set(qualifiedName, { type, value, defaultValue });
       check(value instanceof PDFRef, 'PADES_SIGNATURE_INDIRECT');
