@@ -110,6 +110,20 @@ test('structural /Include rejects a non-string /Fields member', async () => {
   await assert.rejects(() => inspectPAdESContainer(pdf), /PADES_SIGFIELD_LOCK_FIELDS/);
 });
 
+test('structural unsigned signature-field /Lock remains indirect', async () => {
+  const pdf = load(vectors.signedPDF.positive.pdf);
+  const original = Buffer.from('/Lock 5 0 R');
+  const replacement = Buffer.from('/Lock <<>> ');
+  assert.equal(original.length, replacement.length);
+  const offset = pdf.indexOf(original);
+  assert(offset >= 0);
+  const baseline = await inspectPAdESContainer(pdf);
+  assert.equal(baseline.signatures.length, 1);
+  replacement.copy(pdf, offset);
+  // This byte mutation invalidates CMS; only the PDF dictionary is inspected here.
+  await assert.rejects(() => inspectPAdESContainer(pdf), /PADES_SIGFIELD_LOCK_INDIRECT/);
+});
+
 test('structural signature-field /Lock remains indirect', async () => {
   const pdf = load(vectors.signedPDF.positive.pdf);
   const original = Buffer.from('/Lock 5 0 R');

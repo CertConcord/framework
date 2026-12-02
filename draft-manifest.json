@@ -1805,8 +1805,8 @@
     },
     {
       "path": "reference/pades-sigfield-lock-vectors.test.mjs",
-      "bytes": 6870,
-      "sha256": "a278439c77bf41572cfd931c5b51e2f67ff16ca427cd70efa10059ee2dbf011b"
+      "bytes": 7528,
+      "sha256": "151fedcf43bc5233bae83d8cb6549e5f87fa98b6ba12807e0f8f7083f66348ef"
     },
     {
       "path": "reference/pades-signature-version-admission.test.mjs",
@@ -1845,8 +1845,8 @@
     },
     {
       "path": "reference/pades-structure.mjs",
-      "bytes": 91013,
-      "sha256": "7c28647a8a06f8a6ba59226a45c6cab23c04fdd8fd35e76c6033bfc34c5ff5ca"
+      "bytes": 91045,
+      "sha256": "a9a529f2f0ac3a523916583944c2cc3c9916c74460a0c5db6f3ca66e6fac0f29"
     },
     {
       "path": "reference/pades-structure.test.mjs",
