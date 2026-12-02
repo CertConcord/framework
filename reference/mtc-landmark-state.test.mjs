@@ -364,6 +364,44 @@ test('LW1: a landmark-derived cache entry ends at E + 1, matching the last activ
   assert.equal(run(now, E + 1), 'MTC_SERIAL_OR_TIME');
 });
 
+test('signed landmark window admits only numeric whole-second bounds', async () => {
+  const at = c.now(),
+    entries = entriesFor(2, 'signed window', at + 3600),
+    sequence = [{ number: 0, size: 0, expiry: 0 },
+      { number: 1, size: 2, expiry: at + 3600 }],
+    original = await distribution(entries, sequence),
+    statement = readControl(original, 'LandmarkDistribution', ca.certificate),
+    signWindow = (changes) => p.signCMS({
+      content: c.D('LandmarkDistribution', { ...statement, ...changes }),
+      certificate: ca.certificate,
+    }, ca.privateKey),
+    outcome = (envelope, time, mode) => {
+      const journal = new Journal();
+      try {
+        const store = storeFor(journal),
+          result = code(() => store.accept(envelope, { at: time, mode }));
+        if (result !== 'ACCEPT') assert.equal(journal.get('landmark-store', store.id), undefined);
+        return result;
+      } finally {
+        journal.close();
+      }
+    };
+  for (const mode of ['LIVE', 'HISTORICAL']) {
+    assert.equal(outcome(original, statement.issuedAt, mode), 'ACCEPT');
+    assert.equal(outcome(original, statement.expiresAt - 1, mode), 'ACCEPT');
+    assert.equal(outcome(original, statement.expiresAt, mode), 'LANDMARK_POLICY');
+  }
+  for (const field of ['issuedAt', 'expiresAt']) {
+    for (const value of [String(statement[field]), true, null, -1]) {
+      const signed = signWindow({ [field]: value });
+      for (const mode of ['LIVE', 'HISTORICAL'])
+        assert.equal(outcome(signed, statement.issuedAt, mode), 'LANDMARK_POLICY');
+    }
+    for (const value of [statement[field] + 0.5, Number.MAX_SAFE_INTEGER + 1])
+      assert.equal(code(() => signWindow({ [field]: value })), 'NONINTEGER');
+  }
+});
+
 test('P1: MTCProof and certificate size limits are UNSUPPORTED with coded reasons', () => {
   const at = c.now(),
     tbs = m.createMTCTBS({ publicKey: c.generate('ml-dsa-65').publicKey, subject: p.name('Synthetic size'),
@@ -493,7 +531,11 @@ test('landmark mirror membership and nested public keys are fixed at constructio
     }
   };
   const signedA = await signedWith(members[0]),
-    signedB = await signedWith(alternate);
+    signedB = await signedWith(alternate),
+    acceptanceAt = Math.max(
+      readControl(signedA, 'LandmarkDistribution', ca.certificate).issuedAt,
+      readControl(signedB, 'LandmarkDistribution', ca.certificate).issuedAt,
+    );
   const configured = members.map(({ id, operatorID, publicKey }) =>
     ({ id, operatorID, publicKey }));
   const makeStore = (journal, selected, certificate = ca.certificate) => new LandmarkStore({
@@ -504,9 +546,9 @@ test('landmark mirror membership and nested public keys are fixed at constructio
   try {
     const callerCertificate = Buffer.from(ca.certificate);
     const store = makeStore(journal, configured, callerCertificate);
-    assert.equal(code(() => store.accept(signedA, { at })), 'ACCEPT');
+    assert.equal(code(() => store.accept(signedA, { at: acceptanceAt })), 'ACCEPT');
     const before = journal.get('landmark-store', store.id);
-    assert.equal(code(() => store.accept(signedB, { at })), 'LANDMARK_SIGNATURE');
+    assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'LANDMARK_SIGNATURE');
     assert.deepEqual(journal.get('landmark-store', store.id), before);
 
     configured[0].publicKey = alternate.publicKey;
@@ -516,9 +558,9 @@ test('landmark mirror membership and nested public keys are fixed at constructio
     const exposed = store.members;
     exposed[0].publicKey = alternate.publicKey;
     exposed.pop();
-    assert.equal(code(() => store.accept(signedB, { at })), 'LANDMARK_SIGNATURE');
+    assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'LANDMARK_SIGNATURE');
     assert.deepEqual(journal.get('landmark-store', store.id), before);
-    assert.equal(code(() => store.accept(signedA, { at })), 'ACCEPT');
+    assert.equal(code(() => store.accept(signedA, { at: acceptanceAt })), 'ACCEPT');
   } finally {
     journal.close();
   }
@@ -528,8 +570,8 @@ test('landmark mirror membership and nested public keys are fixed at constructio
     const selected = members.map(({ id, operatorID, publicKey }, index) =>
       ({ id, operatorID, publicKey: index === 0 ? alternate.publicKey : publicKey }));
     const store = makeStore(rotated, selected);
-    assert.equal(code(() => store.accept(signedA, { at })), 'LANDMARK_SIGNATURE');
-    assert.equal(code(() => store.accept(signedB, { at })), 'ACCEPT');
+    assert.equal(code(() => store.accept(signedA, { at: acceptanceAt })), 'LANDMARK_SIGNATURE');
+    assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'ACCEPT');
   } finally {
     rotated.close();
   }

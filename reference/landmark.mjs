@@ -269,6 +269,8 @@ export class LandmarkStore {
         s.membershipEpoch === this.membershipEpoch &&
         equal(s.policyHash, this.#policyHash) &&
         equal(s.rtmHash, this.#rtmHash) &&
+        Number.isSafeInteger(s.issuedAt) && s.issuedAt >= 0 &&
+        Number.isSafeInteger(s.expiresAt) && s.expiresAt >= 0 &&
         s.issuedAt <= at &&
         s.expiresAt > at,
       'LANDMARK_POLICY',

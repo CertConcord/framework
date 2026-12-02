@@ -1265,8 +1265,8 @@
     },
     {
       "path": "reference/landmark.mjs",
-      "bytes": 18218,
-      "sha256": "451058fb8c03476fbe7923d1ed4902f0d9e5c60c32ae2f183654f6bb0c347e49"
+      "bytes": 18346,
+      "sha256": "22b3e31bbab5db14cf83e689300b27c091323b4d895d056fdaa55d9a89d16af9"
     },
     {
       "path": "reference/lifecycle.mjs",
@@ -1375,8 +1375,8 @@
     },
     {
       "path": "reference/mtc-landmark-state.test.mjs",
-      "bytes": 25321,
-      "sha256": "26acf622a347fbcd2ad34e78cf8c0b8ffd2417ae7198d8b6f524af6422726be7"
+      "bytes": 27318,
+      "sha256": "7a86ca5ed5c8dbafb0228dd9dcd17706747da40ea5290a7c0ddf06b32fc6d65e"
     },
     {
       "path": "reference/mtc-migrated-entry.test.mjs",
@@ -14250,8 +14250,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 66467,
-      "sha256": "99bf3c65c695274d5e1b4dc96cf8c20e54ef2dabd0bc002212d95cf5fdce7be6"
+      "bytes": 66605,
+      "sha256": "97c7b4ff146eb9b486de179792ad81f3c5eece3839570826e7b9c1983b05ae72"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
