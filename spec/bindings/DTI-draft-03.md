@@ -94,6 +94,8 @@ Root governance has independent administrative custody and a defined signing thr
 
 The RTM fixes authority and policy object commitments, validity, serial and update locations. Every referenced object is fetched with size/origin restrictions and verified against its commitment. LIVE high-water marks and HISTORICAL reads follow COMMON section 7 (trust state continuity). Missing policy objects cannot be replaced by whatever currently occupies their URLs. Root, CA, mirror and emergency transitions retain both old and new authorizations.
 
+The reference `LandmarkStore.accept`, `parseLandmarks`, and `verifyMTC` accept a finite, nonnegative Number validation instant no greater than `Number.MAX_SAFE_INTEGER`. Fractional seconds are compared directly with safe integer landmark expiries and certificate validity endpoints. A landmark remains active at its exact expiry E and is inactive at E + 0.5; its derived cache window ends at E + 1, while the certificate validity check independently excludes a certificate after its notAfter E. Invalid instant types produce `LANDMARK_TIME` or `MTC_POLICY` before state changes.
+
 ## 7. MTC CA model
 
 The profile combines the selected IETF MTC draft with separately pinned C2SP protocols and CertConcord's RRA governance. MTC certificate/proof and cosigner semantics remain attributable to MTC; RRA authorization, operator independence policy, MQ23/MQ34 selection, document intent and archival obligations are CertConcord requirements. The composition and its ML-DSA-87 C2SP extension are not all part of the IETF MTC standard.

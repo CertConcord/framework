@@ -346,8 +346,19 @@ test('LW1: a landmark-derived cache entry ends at E + 1, matching the last activ
     }
   };
   assert.equal(run(now, E - 1), 'LANDMARK');
+  assert.equal(run(now, E - 0.5), 'LANDMARK');
   assert.equal(run(now, E), 'LANDMARK');
   assert.equal(run(E, E), 'LANDMARK');
+  assert.equal(run(E + 0.5, E + 0.5), 'MTC_SERIAL_OR_TIME');
+  for (const invalidAt of [NaN, Infinity, -1, '0', null]) {
+    assert.equal(run(invalidAt, E), 'LANDMARK_TIME');
+    assert.equal(code(() => m.verifyMTC(relative, { ...base(), members, threshold: 2,
+      caPublicKey: ca.publicKey, profileID: PERSON, at: invalidAt })), 'MTC_POLICY');
+  }
+  assert.equal(parseLandmarks(`1\n2 ${E}\n0 0\n`, { at: E }).length, 2);
+  assert.equal(parseLandmarks(`1\n2 ${E}\n0 0\n`, { at: E + 0.5 }).length, 1);
+  assert.equal(code(() => parseLandmarks(`1\n2 ${E}\n0 0\n`, { at: NaN })),
+    'LANDMARK_TIME');
   // After E the landmark has expired: the signed window (half-open, E + 1) has ended.
   assert.equal(run(E + 1, E + 1), 'LANDMARK_POLICY');
   assert.equal(run(now, E + 1), 'MTC_SERIAL_OR_TIME');

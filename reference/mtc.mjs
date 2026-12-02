@@ -564,6 +564,8 @@ export function verifyMTC(
   requireThat(
     threshold > 0 &&
       threshold <= members.length &&
+      typeof at === 'number' && Number.isFinite(at) &&
+      at >= 0 && at <= Number.MAX_SAFE_INTEGER &&
       Number.isSafeInteger(membershipEpoch) &&
       Array.isArray(trustedSubtrees),
     'MTC_POLICY',

@@ -15,6 +15,7 @@ import {
 import { landmarkRelativeCertificate } from './transparency.mjs';
 
 export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
+  requireLandmarkTime(at);
   requireThat(
     typeof text === 'string' &&
       text.length <= 128 * 1024 &&
@@ -48,8 +49,13 @@ export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
   requireThat(end >= 0, 'LANDMARK_EXPIRED_PREDECESSOR');
   return values.slice(0, end + 1);
 }
-// A landmark is active until its expiration time has passed (-08 sections 6.4.1, 6.4.3).
-const active = (expiry, at) => BigInt(expiry) >= BigInt(at);
+// Landmark expiries are safe integer seconds; at may be between two such seconds.
+const requireLandmarkTime = (at) => requireThat(
+  typeof at === 'number' && Number.isFinite(at) && at >= 0 && at <= Number.MAX_SAFE_INTEGER,
+  'LANDMARK_TIME',
+);
+// A landmark is active through its exact integer-second expiration instant.
+const active = (expiry, at) => Number(expiry) >= at;
 
 export class LandmarkPublisher {
   constructor({
@@ -217,6 +223,7 @@ export class LandmarkStore {
     return Buffer.from(this.#rtmHash);
   }
   accept(envelope, { mode = 'LIVE', at = now(), priorAcceptedDistribution } = {}) {
+    requireLandmarkTime(at);
     requireScopeHash(this.#policyHash, { required: true });
     requireScopeHash(this.#rtmHash, { required: true });
     requireMTCCosignerKeys(this.caPublicKey, this.members);

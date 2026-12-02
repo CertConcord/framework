@@ -1265,8 +1265,8 @@
     },
     {
       "path": "reference/landmark.mjs",
-      "bytes": 16712,
-      "sha256": "99783c3b26d6ddca08ccd3b3500195cdf572e7b7dce45b13a4e60ed342b7acf6"
+      "bytes": 16994,
+      "sha256": "e6fa41eacd7d664eb6551511f51ef18cb4ba4631e9ef9879e3ecd8732a1d533e"
     },
     {
       "path": "reference/lifecycle.mjs",
@@ -1375,8 +1375,8 @@
     },
     {
       "path": "reference/mtc-landmark-state.test.mjs",
-      "bytes": 21864,
-      "sha256": "1e1402741acc2a2cd0a1541984406ae0255147935e568390cbdf32386c5cfe5b"
+      "bytes": 22512,
+      "sha256": "5406a638289e262a71e2030bf8dd6ae4ddbee5e56ebacdf6552942195a7ca714"
     },
     {
       "path": "reference/mtc-migrated-entry.test.mjs",
@@ -1410,8 +1410,8 @@
     },
     {
       "path": "reference/mtc.mjs",
-      "bytes": 25623,
-      "sha256": "44549cb96c18ed3604a2bbf490590bdc7833517935c866aa531a413f54365bcc"
+      "bytes": 25728,
+      "sha256": "3f656226e71156f59f7053c108e32b0dc68f1d9be80f219cf42fe71bb6ddb51a"
     },
     {
       "path": "reference/native-driver.mjs",
@@ -14250,8 +14250,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 65623,
-      "sha256": "75a776ca08df37dcfe30b67a4207f2a377c10725c061912be126d5a845d3df45"
+      "bytes": 66203,
+      "sha256": "7cdcbb31b415be0d793047afeb51f83e4fc5433fbe4cd39003a2ebce57ec06ef"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
