@@ -1618,8 +1618,10 @@ function collectSignatures(rev, raw, spans, integerObjects, revisions, index, di
         );
         const action = name(rev.resolve(get(lock, 'Action')));
         check(['All', 'Include', 'Exclude'].includes(action), 'PADES_SIGFIELD_LOCK_ACTION');
-        if (action !== 'All') {
-          const fields = rev.resolve(get(lock, 'Fields'));
+        const fieldsValue = get(lock, 'Fields');
+        check(action === 'All' || fieldsValue !== undefined, 'PADES_SIGFIELD_LOCK_FIELDS');
+        if (fieldsValue !== undefined) {
+          const fields = rev.resolve(fieldsValue);
           check(fields instanceof PDFArray, 'PADES_SIGFIELD_LOCK_FIELDS');
           for (const item of fields.asArray())
             check(

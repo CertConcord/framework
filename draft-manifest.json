@@ -255,8 +255,8 @@
     },
     {
       "path": "docs/pades-preservation.md",
-      "bytes": 24247,
-      "sha256": "4bb1edcc3631cd836ca158982256f1c03d715060bb5e4b5621dffa749c4311f4"
+      "bytes": 24275,
+      "sha256": "dd68bd1931f70d5070b514cec531d9af571e70c921830fd1b4cf5fe877b2ebb6"
     },
     {
       "path": "docs/passkey-signing.md",
@@ -1805,8 +1805,8 @@
     },
     {
       "path": "reference/pades-sigfield-lock-vectors.test.mjs",
-      "bytes": 5927,
-      "sha256": "cb52ddb6152ea98a80d70e6067328630ae2a681435f8ddee2ac46220be5367fb"
+      "bytes": 6870,
+      "sha256": "a278439c77bf41572cfd931c5b51e2f67ff16ca427cd70efa10059ee2dbf011b"
     },
     {
       "path": "reference/pades-signature-version-admission.test.mjs",
@@ -1845,8 +1845,8 @@
     },
     {
       "path": "reference/pades-structure.mjs",
-      "bytes": 90871,
-      "sha256": "79affb73ab1b6796430518a5bfc4652c1a65d60cfa6f9c8ebdd0d51fe7bf0ad6"
+      "bytes": 91013,
+      "sha256": "7c28647a8a06f8a6ba59226a45c6cab23c04fdd8fd35e76c6033bfc34c5ff5ca"
     },
     {
       "path": "reference/pades-structure.test.mjs",

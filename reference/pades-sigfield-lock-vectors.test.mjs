@@ -121,3 +121,25 @@ test('structural signature-field /Lock remains indirect', async () => {
   replacement.copy(pdf, offset);
   await assert.rejects(() => inspectPAdESContainer(pdf), /PADES_SIGFIELD_LOCK_INDIRECT/);
 });
+
+for (const [label, value, valid] of [
+  ['empty array', '[]', true],
+  ['non-array value', 'true', false],
+  ['non-string member', '[7]', false],
+])
+  test(`structural /All ${valid ? 'accepts' : 'rejects'} an optional /Fields ${label}`, async () => {
+    const pdf = load(vectors.signedPDF.positive.pdf);
+    const original = Buffer.from('<<\n/Type /SigFieldLock\n/Action /All    \n>>');
+    const replacementText = `<<\n/Fields ${value}\n/Action /All\n>>`;
+    assert(replacementText.length <= original.length);
+    const replacement = Buffer.from(replacementText.padEnd(original.length, ' '));
+    const offset = pdf.indexOf(original);
+    assert(offset >= 0);
+    replacement.copy(pdf, offset);
+    if (valid) {
+      const inspected = await inspectPAdESContainer(pdf);
+      assert.equal(inspected.signatures.length, 1);
+    } else {
+      await assert.rejects(() => inspectPAdESContainer(pdf), /PADES_SIGFIELD_LOCK_FIELDS/);
+    }
+  });
