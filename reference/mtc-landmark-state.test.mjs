@@ -382,6 +382,8 @@ test('landmark root scope snapshots survive caller and returned-cache mutation',
   const at = c.now();
   const r0 = Buffer.alloc(64, 0x22);
   const r1 = Buffer.alloc(64, 0x44);
+  const p0 = Buffer.alloc(64, 0x11);
+  const p1 = Buffer.alloc(64, 0x33);
   const tbs = m.createMTCTBS({ publicKey: c.generate('ml-dsa-65').publicKey,
     subject: p.name('Synthetic root scope'), notBefore: at - 60,
     notAfter: at + 3600, profileID: PERSON }, { caID, logNumber, index: 0 });
@@ -390,14 +392,15 @@ test('landmark root scope snapshots survive caller and returned-cache mutation',
     { number: 1, size: 2, expiry: at + 3600 }];
   const d0 = await distribution(entries, sequence, { rtmHash: r0 });
   const d1 = await distribution(entries, sequence, { rtmHash: r1 });
+  const d2 = await distribution(entries, sequence, { rtmHash: r0, policyHash: p1 });
   const relative = p.certificateFromTBS(tbs, p.OID.mtc, m.encodeProof({
     start: 0, end: 1, inclusion: m.inclusionProof(entries, 0, 0, 1),
   }));
-  const outcome = (cache, rtmHash) => {
+  const outcome = (cache, rtmHash, policyHash = p0) => {
     try {
       return m.verifyMTC(relative, {
         caID, caPublicKey: ca.publicKey, members, threshold: 2,
-        membershipEpoch: 1, policyHash: Buffer.alloc(64, 0x11), rtmHash,
+        membershipEpoch: 1, policyHash, rtmHash,
         trustedSubtrees: cache, profileID: PERSON, at,
       }).mode;
     } catch (error) {
@@ -407,30 +410,45 @@ test('landmark root scope snapshots survive caller and returned-cache mutation',
   const journal = new Journal();
   try {
     const selected = Buffer.from(r0);
-    const store = storeFor(journal, { rtmHash: selected });
+    const selectedPolicy = Buffer.from(p0);
+    const store = storeFor(journal, { rtmHash: selected, policyHash: selectedPolicy });
     assert.equal(code(() => store.accept(d1, { at })), 'LANDMARK_POLICY');
+    assert.equal(code(() => store.accept(d2, { at })), 'LANDMARK_POLICY');
     assert.equal(journal.get('landmark-store', store.id), undefined);
     const cache = store.accept(d0, { at });
     assert.equal(outcome(cache, r0), 'LANDMARK');
     assert.equal(outcome(cache, r1), 'MTC_QUORUM');
+    assert.equal(outcome(cache, r0, p1), 'MTC_QUORUM');
     const row = journal.get('landmark-store', store.id);
     assert.equal(row.revision, 0);
     assert.equal(code(() => store.accept(d1, { at })), 'LANDMARK_POLICY');
     selected.set(r1);
+    selectedPolicy.set(p1);
     assert.deepEqual(store.rtmHash, r0);
+    assert.deepEqual(store.policyHash, p0);
     assert.deepEqual(cache[0].rtmHash, r0);
+    assert.deepEqual(cache[0].policyHash, p0);
     assert.equal(outcome(cache, r1), 'MTC_QUORUM');
+    assert.equal(outcome(cache, r0, p1), 'MTC_QUORUM');
     assert.equal(outcome(cache, r0), 'LANDMARK');
     assert.equal(code(() => store.accept(d1, { at })), 'LANDMARK_POLICY');
+    assert.equal(code(() => store.accept(d2, { at })), 'LANDMARK_POLICY');
     assert.deepEqual(journal.get('landmark-store', store.id), row);
     const exposed = store.rtmHash;
     exposed.set(r1);
     assert.deepEqual(store.rtmHash, r0);
+    const exposedPolicy = store.policyHash;
+    exposedPolicy.set(p1);
+    assert.deepEqual(store.policyHash, p0);
     const later = store.accept(d0, { at, mode: 'HISTORICAL' });
     assert.deepEqual(later[0].rtmHash, r0);
+    assert.deepEqual(later[0].policyHash, p0);
     cache[0].rtmHash.set(r1);
+    cache[0].policyHash.set(p1);
     assert.deepEqual(later[0].rtmHash, r0);
+    assert.deepEqual(later[0].policyHash, p0);
     assert.deepEqual(store.rtmHash, r0);
+    assert.deepEqual(store.policyHash, p0);
     assert.deepEqual(journal.get('landmark-store', store.id), row);
   } finally {
     journal.close();

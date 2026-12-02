@@ -179,6 +179,7 @@ export class LandmarkPublisher {
 }
 
 export class LandmarkStore {  #rtmHash;
+  #policyHash;
 
   constructor({
     journal,
@@ -200,18 +201,22 @@ export class LandmarkStore {  #rtmHash;
       caPublicKey,
       members,
       threshold,
-      policyHash,
       membershipEpoch,
     });
+    requireScopeHash(policyHash, { required: true });
     requireScopeHash(rtmHash, { required: true });
+    this.#policyHash = Buffer.from(policyHash);
     this.#rtmHash = Buffer.from(rtmHash);
     this.id = caID + ':' + logNumber;
+  }
+  get policyHash() {
+    return Buffer.from(this.#policyHash);
   }
   get rtmHash() {
     return Buffer.from(this.#rtmHash);
   }
   accept(envelope, { mode = 'LIVE', at = now(), priorAcceptedDistribution } = {}) {
-    requireScopeHash(this.policyHash, { required: true });
+    requireScopeHash(this.#policyHash, { required: true });
     requireScopeHash(this.#rtmHash, { required: true });
     requireMTCCosignerKeys(this.caPublicKey, this.members);
     const s = readControl(envelope, 'LandmarkDistribution', this.certificate);
@@ -221,7 +226,7 @@ export class LandmarkStore {  #rtmHash;
         s.caID === this.caID &&
         s.logNumber === this.logNumber &&
         s.membershipEpoch === this.membershipEpoch &&
-        equal(s.policyHash, this.policyHash) &&
+        equal(s.policyHash, this.#policyHash) &&
         equal(s.rtmHash, this.#rtmHash) &&
         s.issuedAt <= at &&
         s.expiresAt > at,
@@ -413,7 +418,7 @@ export class LandmarkStore {  #rtmHash;
       end: t.end,
       root: t.root,
       membershipEpoch: this.membershipEpoch,
-      policyHash: this.policyHash,
+      policyHash: Buffer.from(this.#policyHash),
       rtmHash: Buffer.from(this.#rtmHash),
       mode,
       validFrom: s.issuedAt,
