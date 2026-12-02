@@ -177,7 +177,7 @@ export function parseTSTInfo(raw) {
   const timeMillis = milliseconds + Number(fraction.padEnd(3, '0')),
     genTime = timeMillis / 1000,
     timeMicros = BigInt(timeMillis) * 1000n;
-  let nonce, accuracyMicros, tsaName;
+  let nonce, accuracyMicros, tsaName, extensions;
   const optionalTags = new Set();
   let previousOptional = -1;
   for (const n of a.slice(5)) {
@@ -206,6 +206,7 @@ export function parseTSTInfo(raw) {
     } else if (n.tag === 2) nonce = intValue(n);
     else if (n.tag === 1) requireThat(equal(n.raw, Buffer.from('0101ff', 'hex')), 'TST_ORDERING');
     else if (n.tag === 0xa0) tsaName = Buffer.from(n.raw);
+    else if (n.tag === 0xa1) extensions = tstExtensions(n);
     else throw Error('TST_UNSUPPORTED_EXTENSION');
   }
   return {
@@ -223,7 +224,31 @@ export function parseTSTInfo(raw) {
     poeUpperBound:
       accuracyMicros === undefined ? undefined : intervalBound(timeMicros + accuracyMicros, 1),
     ...(tsaName ? { tsaName } : {}),
+    ...(extensions ? { extensions } : {}),
   };
+}
+// RFC 3161 [1] IMPLICIT Extensions: a non-empty SEQUENCE of Extension with
+// distinct OIDs and a DER critical flag. No TSTInfo extension is selected, so a
+// well-formed field is reported only after the token's other checks have run.
+function tstExtensions(field) {
+  const list = field.children;
+  requireThat(list?.length > 0, 'TST_EXTENSIONS');
+  const ids = [];
+  for (const extension of list) {
+    const parts = extension.children;
+    requireThat(
+      extension.tag === 0x30 &&
+        (parts?.length === 2 || parts?.length === 3) &&
+        parts[0].tag === 6 &&
+        parts.at(-1).tag === 4 &&
+        (parts.length === 2 || equal(parts[1].raw, Buffer.from('0101ff', 'hex'))),
+      'TST_EXTENSIONS',
+    );
+    const id = oidText(parts[0]);
+    requireThat(!ids.includes(id), 'TST_EXTENSIONS');
+    ids.push(id);
+  }
+  return ids;
 }
 function verifyTSAName(info, certificate) {
   if (!info.tsaName) return;
@@ -284,11 +309,20 @@ function verifyTSAName(info, certificate) {
   );
 }
 
-function verifyRevocationInterval(info, revokedAt) {
-  if (revokedAt === Infinity) return;
-  if (info.accuracy === undefined)
+// Final checks in INVALID, UNSUPPORTED, INDETERMINATE order: a known interval
+// that reaches revocation fails first, then unselected extensions, then a
+// revocation comparison that needs the absent accuracy.
+function rejectKnownRevocation(info, revokedAt) {
+  if (revokedAt !== Infinity && info.accuracy !== undefined)
+    requireThat(info.poeUpperBound < revokedAt, 'TSA_TIME_OR_REVOCATION');
+}
+
+function finishTimestamp(info, revokedAt) {
+  rejectKnownRevocation(info, revokedAt);
+  if (info.extensions)
+    throw new VerificationError('TSA_EXTENSIONS_UNSUPPORTED', 'UNSUPPORTED', 'time');
+  if (revokedAt !== Infinity && info.accuracy === undefined)
     throw new VerificationError('TSA_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
-  requireThat(info.poeUpperBound < revokedAt, 'TSA_TIME_OR_REVOCATION');
 }
 
 /**
@@ -381,8 +415,9 @@ export function verifyTimestampToken(
     profileID: 'CERTCONCORD-TSA-v1',
     deferUnsupported: true,
   });
-  verifyRevocationInterval(info, revokedAt);
+  rejectKnownRevocation(info, revokedAt);
   if (checked.unsupported) throw new VerificationError(checked.unsupported, 'UNSUPPORTED');
+  finishTimestamp(info, revokedAt);
   return info;
 }
 export async function requestTimestamp(
@@ -496,7 +531,8 @@ export function verifyExternalTimestampToken(
     eku?.children.length === 3 && equal(eku.children[1].raw, Buffer.from('0101ff', 'hex')),
     'TSA_EKU_NOT_CRITICAL',
   );
-  verifyRevocationInterval(info, revokedAt);
+  rejectKnownRevocation(info, revokedAt);
   if (result.unsupported) throw new VerificationError(result.unsupported, 'UNSUPPORTED');
+  finishTimestamp(info, revokedAt);
   return info;
 }

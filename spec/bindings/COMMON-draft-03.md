@@ -39,6 +39,8 @@ Labels are case-sensitive. Raw DER, PDF, WebAuthn clientDataJSON/authenticatorDa
 | CertificateRepresentationHash                    | SHA-512 of the complete original DER Certificate, or original IssuerSigned for credentialType=MDOC          |
 | Evidence LeafID                                  | H("EvidenceLeaf", {type, payload: exact payload bytes})                                                     |
 
+For credentialType=MDOC, the CertificateID is the 64-byte value carried by the `credentialID` field of MdocCredentialSeal and PersonalMdocLogEntry (DCP section 12) and by the `certificateID` field of SIM and ActivationContext. It is distinct from the issuer-signed `credential_id` element of the signer mdoc, which is an independent random 32-byte value (DCP section 4), and from a WebAuthn credential ID. The field name `credentialID` in the organization-delegation and passkey shapes of `schemas.cddl` carries WebAuthn credential ID bytes. In the API of the pinned mdoc-signing component (`reference/vendor/mdoc-signing/base.mjs`), the field `credentialID` passed to issuer-authorization and status decisions is the 32-byte `credential_id` element, not the 64-byte mdoc CertificateID.
+
 The verification plan maps each required type to exactly one 64-byte LeafID. There are no dependency edges or nested plan leaves. Time fields are UTC Unix whole seconds. Signed protocols use binary identifiers; JSON API views use unpadded base64url and decimal strings for integers outside JavaScript's safe integer range. Such views are not alternate signing encodings.
 
 The reference limits are: RRA CBOR/DER 16 MiB, ISO CBOR 8 MiB, nesting 32, 100,000 decoded items, ECP aggregate 64 MiB, HTTP body 8 MiB unless an adapter specifies a smaller limit, and PDF 64 MiB. Deployments MUST advertise smaller effective limits and enforce them before expensive cryptography or decompression. Large vault contents have a separate chunked profile.
@@ -70,15 +72,78 @@ Signed RRA controls use CMS SignedData with id-data content containing D(label, 
 | SignaturePolicy signed attribute      | DER OCTET STRING containing H("SignaturePolicy", policy)                 |
 | ActivationEvidence unsigned attribute | Allocated but not used by draft 03; the ECP ActivationEvidence leaf carries the activation evidence body. Never signing authority |
 | AuthorizationID extension             | Inner DER OCTET STRING containing H("RegistrationAuthorization", RAR)    |
-| KeyAssurance extension                | Inner DER OCTET STRING containing D("KeyAssurance", assessment)          |
+| KeyAssurance extension                | Inner DER OCTET STRING containing D("KeyAssurance", assessment); section 4.2 |
 
-Each CMS attribute has one SET OF value. The two X.509 extensions retain the standard outer extnValue OCTET STRING as well as their specified inner OCTET STRING. RRA verifiers MUST interpret their semantics even when a generic PKIX verifier ignores their non-critical encoding. Document SignatureContext contains schemaVersion, trustDomainID, profileID, container and adapterID.
+Each CMS attribute has one SET OF value. The two X.509 extensions retain the standard outer extnValue OCTET STRING as well as their specified inner OCTET STRING. RRA verifiers MUST interpret the AuthorizationID extension even when a generic PKIX verifier ignores its non-critical encoding. This draft does not evaluate the KeyAssurance extension (section 4.2). Document SignatureContext contains schemaVersion, trustDomainID, profileID, container and adapterID.
 
 RegistrationAuthorization uses schema version 2 and MUST sign exactly one `issuanceScope = {trustDomainID, issuerID, issuerKeyID, representation}`. Its domain is 32 bytes; issuerKeyID is the 64-byte commitment to the actual issuing public key; representation is exactly `X509`, `MTC` or `MDOC`. The existing signed profile selects purpose. Every issuer MUST check all scope fields, exact approved subject/key/policy and the issuance interval before consuming the decision. The selected issuer certificate MUST identify the key actually used. An unscoped decision, another issuer or representation, or a changed request cannot reuse the grant. Identical successful retries return the durable original result; uncertainty cannot authorize another issuance.
 
 Cryptographic pins identify authorities but MUST NOT confer unlimited roles. Online admission and offline verification MUST resolve each required authority by identity, role, scope, operation `stateTime` and evidence `knowledgeTime`. Appointments require explicit admission and validity intervals, scope and authenticated status; certificate appointments also enforce the original certificate lifetime. A RAW_KEY appointment requires its own external lifecycle. RA, issuer, status publisher, activation attestor, receipt provider, organizational authority, TSA, recovery authority and the required transparency participants each require their selected role. A known key compromise applies across appointments, roles and certificates wrapping that key. Unknown or stale authority knowledge cannot establish acceptance; an already established violation remains INVALID. [Authority validation](../../docs/authority-validation.md) defines these boundaries.
 
 Where a selected policy admits equivalent public-key encodings, a known applicable key-wide compromise MUST remain effective across those encodings. This negative comparison MUST NOT rewrite signed KeyIDs, admit an unselected identity, or transfer a positive grant or unrelated status. Each status remains bound to its original KeyID and trust domain. This rule does not broaden an algorithm profile or its accepted parameter encodings.
+
+### 4.1. Authority roles and external trust inputs (normative)
+
+An authority query is `{identity, role, scope, stateTime, knowledgeTime}`. The identity is the complete DER certificate or the DER SubjectPublicKeyInfo of the key that verified the evidence. `stateTime` is the instant at which the authority must hold the role and `knowledgeTime` is the information cutoff. Both MUST be nonnegative with `stateTime <= knowledgeTime`; otherwise the decision is INVALID with `AUTHORITY_TIME`. Role identifiers are case-sensitive ASCII strings. A verifier MUST accept only the roles below; any other role is UNSUPPORTED with `AUTHORITY_ROLE_UNSUPPORTED`. A role authorizes only the objects listed for it. When the role takes part in a document verification, a failed decision is reported in the listed result dimension of section 11; quorum failures are reported in `transparency`.
+
+| Role | Authorizes | State time of the query | Dimension |
+| --- | --- | --- | --- |
+| `REGISTRATION_AUTHORITY` | RegistrationAuthorization; with scope purpose `ORGANIZATION_APPROVER_REGISTRATION`, organization approver registrations | The decision's `issuedAt` | `qualification` |
+| `ISSUER` | Issuance with the key committed by `issuanceScope.issuerKeyID` | Issuance services: the issuance instant. CMS/MTC evidence: the RegistrationAuthorization `issuedAt`. Native mdoc: MSO `validityInfo.signed` | `issuerTrust` |
+| `PERMIT_AUTHORITY` | OperationPermit | The verification state time (declared execution time, or the trusted proof upper bound when one is selected) | `authorization` |
+| `RECEIPT_AUTHORITY` | ExecutionReceipt | As for `PERMIT_AUTHORITY` | `authorization` |
+| `EXECUTION_BINDING_AUTHORITY` | EBP ExecutionBinding | The verification state time | `authorization` |
+| `ORGANIZATION_AUTHORITY` | OrganizationAuthorization; with scope purposes `ORGANIZATION_DELEGATION_ROOT`, `ORGANIZATION_DELEGATION_ISSUE` and `ORGANIZATION_FINAL_AUTHORIZATION`, organization delegation objects | The verification state time | `authorization` |
+| `STATUS_AUTHORITY` | CertificateStatus, credential status lists, OrganizationAuthorizationStatus and organization delegation status | The statement's `publishedAt`, plus a revocation probe at its existence upper bound (DOCUMENT section 4) | `status` |
+| `TIMESTAMP_AUTHORITY` | RFC 3161 tokens for document time proofs, retained-history publication and, with scope purpose `ARCHIVE_PRESERVATION`, archive renewal | Document timestamps: both ends of the token's proof interval. History publication and archive renewal: the token's upper bound | `time` |
+| `DOCUMENT_SEAL` | MdocCredentialSeal | The seal's `issuedAt` | `issuerTrust` |
+| `TRANSPARENCY_LOG` | Native credential-log checkpoints (DCP section 12) | The seal's `issuedAt` | `transparency` |
+| `MIRROR` | Native credential-log mirror receipts, counted as a quorum | The seal's `issuedAt` | `transparency` |
+| `COSIGNER` | MTC cosignatures, counted as a quorum | The RegistrationAuthorization `issuedAt` and, under a trusted-time plan, also the proof upper bound | `transparency` |
+| `RECOVERY_AUTHORITY` | Encryption-recovery approvals and result receipts (DOCUMENT section 6) | The recovery execution time | — |
+| `ARCHIVE_CUSTODIAN` | Publication of retained archive heads and custodian history | The publication time | — |
+| `KEY_BINDING_AUTHORITY` | Reserved. An appointment may carry the role, but in draft 03 it grants nothing and no query admits it | — | — |
+
+The organization delegation profile additionally narrows `STATUS_AUTHORITY`, `PERMIT_AUTHORITY`, `RECEIPT_AUTHORITY` and `EXECUTION_BINDING_AUTHORITY` with the scope purposes `ORGANIZATION_DELEGATION_STATUS`, `ORGANIZATION_DELEGATION_PERMIT`, `ORGANIZATION_DELEGATION_RECEIPT` and `ORGANIZATION_DELEGATION_EXECUTION_BINDING`.
+
+A scope is the CDDL `authority-scope`: a 32-byte `trustDomainID` and optional nonempty text `profileID`, `issuerID`, `representation` and `purpose`, with no other keys. Issuance and credential queries use `{trustDomainID, issuerID, representation, profileID}` taken from the selected issuanceScope and the signed profile. An appointment scope grants a query scope when every key present in the appointment scope is present in the query scope with an equal value. A scope containing only `trustDomainID` therefore grants the role throughout that domain, and a deployment MUST state such a grant explicitly.
+
+The relying party supplies authority appointments for one trust domain from an authenticated source that is independent of the evidence. A retained or signed appointment, such as an entry of a retained RootTrustManifest (section 7), is the CDDL `authority-appointment` and MUST carry its status. A directly configured resolver takes records of the CDDL `authority-record`, which have the same fields with `status` optional. A verifier MUST reject the configuration when a record has a field outside its shape, when `mode` is `CERTIFICATE` without exactly a `certificate` or `RAW_KEY` without exactly a `publicKeyDER`, when `knownAt`, `validFrom`, `validUntil` or a present `algorithmValidUntil` is not a nonnegative integer, when `validUntil <= validFrom`, when `roles` is empty, has duplicates or contains an unlisted role, or when `scopes` is empty or names another trust domain. For an `authority-record` without `status`, the status comes from an authenticated status callback for each query; with neither, the decision is INDETERMINATE with `AUTHORITY_STATUS_MISSING`.
+
+The authority's KeyID is SHA-512 of its DER SubjectPublicKeyInfo. A verifier evaluates a query in this order, returning the first decision reached:
+
+1. An appointment for the same KeyID with `knownAt <= knowledgeTime` whose status establishes revocation at `stateTime` yields INVALID with `AUTHORITY_REVOKED`, whatever its role, scope or certificate.
+2. The identity's appointments are the `RAW_KEY` appointments with the same KeyID and the `CERTIFICATE` appointments whose certificate bytes equal the query certificate. None yields INDETERMINATE with `AUTHORITY_MISSING`; none with `knownAt <= knowledgeTime` yields INDETERMINATE with `AUTHORITY_NOT_YET_KNOWN`.
+3. The equivalent-encoding revocation rule of section 4 applies.
+4. No known appointment with the role yields INVALID with `AUTHORITY_ROLE`; none of those with a granting scope yields INVALID with `AUTHORITY_SCOPE`.
+5. An appointment is active when `validFrom <= stateTime < validUntil` and, for `CERTIFICATE`, `notBefore <= stateTime <= notAfter`. With no active appointment, the result is INVALID with `AUTHORITY_NOT_YET_VALID` when every candidate starts after `stateTime`, and INVALID with `AUTHORITY_EXPIRED` otherwise.
+6. An active appointment with `stateTime >= algorithmValidUntil` is INVALID with `AUTHORITY_ALGORITHM_EXPIRED`; otherwise its status MUST evaluate to VALID under the rules below.
+7. An INVALID outcome among the active appointments takes precedence, then UNSUPPORTED. Otherwise, under the current rule, more than one active appointment for the same identity, role and scope is INDETERMINATE with `AUTHORITY_CONFLICT`, including when every one of them is VALID, and a single active appointment yields its own outcome.
+
+An authority status statement is the CDDL `authority-status`, already authenticated by its source. Its `authorityID` and `trustDomainID` MUST equal the appointment's KeyID and domain, `scope` MUST be `AUTHORITY`, and `nextUpdate > publishedAt`; otherwise it is INVALID. At state time `t` and knowledge time `K`: `publishedAt > K` is INDETERMINATE (`AUTHORITY_STATUS_NOT_YET_KNOWN`); a `REVOKED` statement MUST carry `effectiveTime` and is INVALID (`AUTHORITY_REVOKED`) when `min(effectiveTime, compromiseStart) <= t`; a nonempty `critical` list is UNSUPPORTED; `nextUpdate <= K` is INDETERMINATE (`AUTHORITY_STATUS_STALE`); a status other than `GOOD` or `REVOKED` is INDETERMINATE (`AUTHORITY_STATUS_UNKNOWN`). Any other statement is VALID with coverage until `nextUpdate`.
+
+A quorum query names the cryptographically verified members, each with an operator ID and DER SubjectPublicKeyInfo, a threshold, a role, a scope and one or more state times. Member keys MUST be distinct. Each member is evaluated at every state time, and its operator receives that member's worst outcome. An operator counts once, with the best outcome among its members. The quorum is satisfied when at least `threshold` operators are VALID. Otherwise it is INVALID (`<ROLE>_AUTHORITY_QUORUM_REJECTED`) when even the VALID, INDETERMINATE and UNSUPPORTED operators together cannot reach the threshold, UNSUPPORTED (`<ROLE>_AUTHORITY_QUORUM_UNSUPPORTED`) when the VALID and INDETERMINATE operators cannot, and INDETERMINATE (`<ROLE>_AUTHORITY_QUORUM_UNAVAILABLE`) otherwise. Only members whose signatures the transparency verifier has already accepted enter the quorum query; a member that fails its authority decision contributes no VALID vote and cannot veto an otherwise sufficient quorum. Whether a cryptographically invalid signature rejects the proof is defined by the transparency format (DCP section 12.1, DTI).
+
+The other external trust inputs are:
+
+| Input | Shape | Defined in |
+| --- | --- | --- |
+| Control certificate per control label | DER certificate pinned for that label | Section 4 |
+| Issuance scope | `issuance-scope` | Section 4 |
+| Signature policy | Deterministic-CBOR map | DOCUMENT section 9.2 |
+| Retained root policy and history | `root-policy`, `retained-authority-history` | Section 7 |
+| Timestamp authority | DER TSA certificate, issuer, policy OID and a status decision | DOCUMENT section 4 |
+| MTC CA and cosigner trust | CA ID, CA key, cosigner identities, threshold and policy commitments | DTI |
+| Native mdoc issuer roots and seal certificate | DER IACA certificates; DER ML-DSA-87 seal certificate | DCP sections 2 and 12 |
+| Native credential-log trust | `credential-log-trust` | DCP section 12 |
+
+None of these inputs may be read from the evidence being evaluated.
+
+### 4.2. KeyAssurance assessment (normative)
+
+The `id-pe-certconcordKeyAssurance` extension (DOCUMENT section 9.5) is non-critical. Its extnValue contains a DER OCTET STRING whose content is `D("KeyAssurance", assessment)`, and `assessment` is the CDDL `key-assurance-assessment`. `level` is the section 5 key assurance level, `KAL1`, `KAL2` or `KAL3`. `custody` is a text label for the assessed custody boundary. `fixedFlags` is present only for a CERTCONCORD-PERSON-PASSKEY-SIGN-v1 certificate and is the integer 5, the fixed user-presence and user-verification policy that PSCP key admission verified for the generated key. For that profile the issuer MUST copy the `keyAssurance` map of the admitted PasskeySigningBinding unchanged. For other profiles the value is the issuer's configured assessment. The reference X.509 issuer defaults to `{level: "KAL1", custody: "SOFTWARE"}` and the reference MTC issuer states `{level: "KAL1", custody: "UNASSESSED"}`.
+
+The value is the issuer's declaration, not attestation evidence. Draft 03 does not evaluate the extension, and it establishes no key assurance level, custody result or other trust conclusion. A PASSKEY_KEY certificate is bound through the critical `id-pe-certconcordPasskeyBinding` extension and the PasskeySigningBinding leaf, and native mdoc credentials carry their assessment in the issuer-signed `key_admission` element (DCP section 2.2).
 
 ## 5. Independent assurance dimensions
 

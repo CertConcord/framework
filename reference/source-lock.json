@@ -101,9 +101,9 @@
     },
     {
       "id": "sdJWTVC",
-      "url": "https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-19.txt",
-      "sha256": "394c4640c581c301adaf24d1d356238e2c290b5c9e8b130141ca0e28732144fb",
-      "bytes": 154916
+      "url": "https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-28.txt",
+      "sha256": "8f8f1e1d8c27e0f70bb5cd1454a7c74c223457a594094428fbabac07b9fc22e9",
+      "bytes": 169589
     },
     {
       "id": "tokenStatusList",

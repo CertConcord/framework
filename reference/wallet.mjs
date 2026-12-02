@@ -230,6 +230,7 @@ export class OpenIDWallet {
       const verified = verifySDJWT(credential, this.issuerPublicKey, {
         issuer: this.issuer,
         vct: VC_TYPE,
+        primaryVctOnly: true,
       });
       claims = verified.claims;
       holderJWK = verified.holderJWK;

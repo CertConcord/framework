@@ -324,6 +324,7 @@ export function verifySDJWT(
   {
     issuer,
     vct,
+    primaryVctOnly = false,
     at = now(),
     requireKeyBinding = false,
     audience,
@@ -342,7 +343,8 @@ export function verifySDJWT(
   requireThat(
     (!Object.hasOwn(r.claims, '_sd_alg') || r.claims._sd_alg === 'sha-256') &&
       r.claims.cnf?.jwk &&
-      (!vct || r.claims.vct === vct),
+      (!vct || r.claims.vct === vct ||
+        (!primaryVctOnly && r.claims.aka_vcts?.includes(vct))),
     'SD_FORMAT',
   );
   importPublicJWK(r.claims.cnf.jwk);

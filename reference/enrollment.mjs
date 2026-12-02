@@ -54,17 +54,26 @@ function approvalCSR(parsed) {
 }
 
 export const possessionOID = '1.3.6.1.4.1.22112.2.1';
+// DOCUMENT section 5.1: the RA accepts a challenge valid for at most this many seconds.
+export const KEM_POSSESSION_MAX_LIFETIME = 120;
 export class KEMPossessionService {
   constructor({ journal, audience }) {
     Object.assign(this, { journal, audience });
   }
-  challenge(publicKey, { subjectID }) {
-    const result = kemChallenge(publicKey, { subjectID, audience: this.audience }),
+  challenge(publicKey, { subjectID, lifetime = KEM_POSSESSION_MAX_LIFETIME }) {
+    requireThat(Number.isSafeInteger(lifetime) && lifetime > 0 && lifetime <= KEM_POSSESSION_MAX_LIFETIME, 'KEM_POP_LIFETIME');
+    const createdAt = now(),
+      result = kemChallenge(publicKey, {
+        subjectID,
+        audience: this.audience,
+        expiresAt: createdAt + lifetime,
+      }),
       id = b64u(result.challenge.context.requestID);
     this.journal.put('kem-pop', id, {
       context: result.challenge.context,
       spki: spki(publicKey),
       expected: result.expected,
+      createdAt,
       used: false,
     });
     return result.challenge;
@@ -73,6 +82,14 @@ export class KEMPossessionService {
     return this.journal.transaction(() => {
       const id = b64u(requestID),
         r = this.journal.get('kem-pop', id);
+      // The lifetime is measured from the RA's own recorded creation time; a row
+      // without one cannot show its lifetime and is rejected.
+      requireThat(
+        !r ||
+          (Number.isSafeInteger(r.value.createdAt) &&
+            r.value.context.expiresAt - r.value.createdAt <= KEM_POSSESSION_MAX_LIFETIME),
+        'KEM_POP_LIFETIME',
+      );
       requireThat(
         r &&
           !r.value.used &&
@@ -86,7 +103,7 @@ export class KEMPossessionService {
       this.journal.put(
         'kem-pop',
         id,
-        { context: r.value.context, spki: r.value.spki, used: true },
+        { context: r.value.context, spki: r.value.spki, createdAt: r.value.createdAt, used: true },
         r.revision,
       );
       return {

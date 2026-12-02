@@ -1,5 +1,7 @@
 # Timestamp optional fields and signer names
 
+[DOCUMENT section 4.1](../spec/bindings/DOCUMENT-draft-03.md#41-timestamp-token-profile-normative) states the normative field-order and name-binding rules. This note explains them and their test evidence.
+
 The optional `TSTInfo.tsa` GeneralName is a signed name hint. [RFC 3161 section 2.4.2](https://www.rfc-editor.org/rfc/rfc3161.html#section-2.4.2), as updated by [RFC 5816 section 2.2.2](https://www.rfc-editor.org/rfc/rfc5816.html#section-2.2.2), requires it to correspond to a subject name in the certificate used to verify the token. The ESS certificate identifier still selects the signer certificate independently.
 
 Optional TSTInfo fields retain their ASN.1 SEQUENCE order: accuracy, ordering, nonce, tsa, then extensions. A present field cannot appear before an earlier-ranked field; omitted fields do not occupy a position. Duplicate fields remain rejected independently. Unselected extensions remain unsupported. Fully signed out-of-order encodings are rejected even when their fields and cryptographic commitments are otherwise unchanged.

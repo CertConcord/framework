@@ -162,7 +162,7 @@ export const sources = {
     'https://learn.microsoft.com/en-us/windows/win32/api/tbs/nf-tbs-tbsip_submit_command',
   tpmCertify: 'https://tpm2-tools.readthedocs.io/en/latest/man/tpm2_certify.1/',
   acmeProfiles: 'https://www.ietf.org/archive/id/draft-ietf-acme-profiles-02.txt',
-  sdJWTVC: 'https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-19.txt',
+  sdJWTVC: 'https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-28.txt',
   tokenStatusList: 'https://www.ietf.org/archive/id/draft-ietf-oauth-status-list-21.txt',
   digitalCredentialsAPI: 'https://www.w3.org/TR/2026/WD-digital-credentials-20260904/',
   multipazMdoc:

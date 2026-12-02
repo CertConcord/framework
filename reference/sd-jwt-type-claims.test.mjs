@@ -105,10 +105,26 @@ test('SD-JWT VC retains exact additional types, duplicates and case-distinct ide
   assert.equal(result.claims.qualification, 'synthetic');
 });
 
-test('SD-JWT VC aliases do not replace an expected primary type', () => {
-  assert.throws(() => verify(raw({ vct: 'urn:example:other', aka_vcts: [type] }), { vct: type }), {
-    code: 'SD_FORMAT',
-  });
+test('SD-JWT VC matches an explicitly asserted additional type', () => {
+  const credential = raw({ vct: 'urn:example:other', aka_vcts: [type] });
+  assert.equal(verify(credential, { vct: type }).claims.vct, 'urn:example:other');
+  assert.throws(
+    () => verifySDJWT(credential, issuer.publicKey, { at, vct: type, primaryVctOnly: true }),
+    { code: 'SD_FORMAT' },
+  );
+});
+
+test('an omitted additional type is not inferred from an extended primary type', () => {
+  assert.throws(
+    () => verify(raw({ vct: 'urn:example:derived', aka_vcts: undefined }), { vct: type }),
+    { code: 'SD_FORMAT' },
+  );
+});
+
+test('an omitted iss requires an explicit verifier issuer context', () => {
+  const credential = raw({ iss: undefined });
+  assert.equal(verifySDJWT(credential, issuer.publicKey, { at, vct: type }).claims.vct, type);
+  assert.throws(() => verify(credential, { vct: type }), { code: 'JWT_ISSUER' });
 });
 
 test('SD-JWT VC issuer refuses to selectively disclose additional types', () => {

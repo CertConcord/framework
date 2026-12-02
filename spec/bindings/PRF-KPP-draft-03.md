@@ -104,6 +104,18 @@ The reference API is `EpochTransition.commit(id, newPRF, oldPRF)` followed by `r
 
 Each object uses a random 32-byte DEK wrapped under a root-derived key. The authenticated header binds objectID/version, rootID/version, purpose, media type, exact length, chunk size, chunk count and random salt. The reference chunk size is 1 MiB. Each chunk's AAD binds the header hash, zero-based index and total count. Reordering, omission, duplication and truncation fail. Decryption releases the object only after every chunk and final length validate. A streaming consumer MUST quarantine unverified plaintext and commit atomically after final verification.
 
+The vault object is the CDDL `local-vault`, with header `h` of type `vault-header`. `root` is the 32-byte vault root, `salt` is a fresh 32-byte value, `chunkSize` is from 1024 to 16,777,216 bytes, `chunkCount = max(1, ceil(length / chunkSize))`, and the reference encryptor accepts at most 1 GiB. AES-256-GCM uses a fresh 12-byte nonce and a 16-byte tag for every box:
+
+```text
+K         = HKDF-SHA-256(IKM = root, salt = h.salt, info = D("VaultDEK", h), L = 32)
+wrapped   = AES-256-GCM(K, DEK, AAD = D("VaultHeader", h))
+chunks[i] = AES-256-GCM(DEK, plaintext[i * chunkSize, (i + 1) * chunkSize),
+            AAD = D("VaultChunk", {headerHash: H("VaultHeader", h),
+                                   index: i, total: h.chunkCount}))
+```
+
+DEK is a fresh random 32-byte key. A decryptor MUST reject a header with a field outside `vault-header`, a `schemaVersion` other than 1, a length above its configured maximum, a chunk count inconsistent with `length` and `chunkSize`, or a different number of chunks. When the application expects an object or root identifier, a different `objectID` or `rootID` is rejected. Every chunk except the last MUST have exactly `chunkSize` plaintext bytes, and the last MUST complete `length`.
+
 ## 19. Signer receipts
 
 Receipt encryption protects confidentiality and cannot create or replace an ExecutionReceipt signature. The receipt's original signed bytes and evidence links are preserved. Losing a private receipt wrapper may reduce available evidence; it cannot retroactively change a provider's execution history.
