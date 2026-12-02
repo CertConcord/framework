@@ -4,7 +4,7 @@ import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import * as m from './mtc.mjs';
 import { Journal, TrustStore, readControl } from './state.mjs';
-import { LandmarkPublisher, LandmarkStore } from './landmark.mjs';
+import { LandmarkPublisher, LandmarkStore, parseLandmarks } from './landmark.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import { landmarkRelativeCertificate } from './transparency.mjs';
 
@@ -89,6 +89,75 @@ test('LF1: a LIVE landmark store detects every fork after the first acceptance',
     const store = storeFor(fresh);
     assert.equal(code(() => store.accept(L1)), 'ACCEPT');
     assert.equal(code(() => store.accept(L1other)), 'LANDMARK_FORK');
+  } finally {
+    fresh.close();
+  }
+});
+
+test('LF1: legacy Journal requires an authenticated previous distribution before LIVE migration', async () => {
+  const start = c.now(),
+    expiry = start + 1000,
+    sequence = [{ number: 0, size: 0, expiry: 0 }, { number: 1, size: 2, expiry }],
+    entries = entriesFor(4, 'legacy baseline'),
+    baseline = await distribution(entries.slice(0, 2), sequence),
+    successor = await distribution(entries, [...sequence, { number: 2, size: 4, expiry: start + 2000 }]),
+    conflicting = await distribution(entriesFor(2, 'legacy conflict'), sequence),
+    at = c.now(),
+    statement = readControl(baseline, 'LandmarkDistribution', ca.certificate),
+    stored = parseLandmarks(statement.sequence, { at });
+  const legacyJournal = (storedSequence = stored) => {
+    const journal = new Journal();
+    journal.put('landmark-store', caID + ':' + logNumber, {
+      number: storedSequence[0].number, sequence: storedSequence,
+      hash: c.H('LandmarkDistribution', statement),
+    }, -1);
+    return journal;
+  };
+  const journal = legacyJournal();
+  try {
+    const store = storeFor(journal),
+      before = journal.get('landmark-store', store.id);
+    assert.equal(code(() => store.accept(baseline, { at })), 'LANDMARK_MIGRATION_REQUIRED');
+    assert.deepEqual(journal.get('landmark-store', store.id), before);
+    assert.equal(code(() => store.accept(conflicting, {
+      at, priorAcceptedDistribution: baseline,
+    })), 'LANDMARK_FORK');
+    assert.deepEqual(journal.get('landmark-store', store.id), before);
+    assert.equal(code(() => store.accept(baseline, {
+      at, priorAcceptedDistribution: conflicting,
+    })), 'LANDMARK_MIGRATION_PROOF');
+    assert.deepEqual(journal.get('landmark-store', store.id), before);
+    assert.equal(code(() => store.accept(baseline, {
+      at, priorAcceptedDistribution: baseline,
+    })), 'ACCEPT');
+    assert(journal.get('landmark-store', store.id).value.landmarks.some((entry) => entry.digest));
+    assert.equal(code(() => store.accept(conflicting, { at })), 'LANDMARK_FORK');
+  } finally {
+    journal.close();
+  }
+  const truncated = legacyJournal(stored.slice(0, 1));
+  try {
+    assert.equal(code(() => storeFor(truncated).accept(baseline, {
+      at, priorAcceptedDistribution: baseline,
+    })), 'LANDMARK_MIGRATION_PROOF');
+  } finally {
+    truncated.close();
+  }
+  const upgraded = legacyJournal();
+  try {
+    const store = storeFor(upgraded);
+    assert.equal(code(() => store.accept(successor, {
+      at, priorAcceptedDistribution: baseline,
+    })), 'ACCEPT');
+    assert.equal(code(() => store.accept(conflicting, { at })), 'LANDMARK_ROLLBACK');
+  } finally {
+    upgraded.close();
+  }
+  const fresh = new Journal();
+  try {
+    const store = storeFor(fresh);
+    assert.equal(code(() => store.accept(baseline, { at })), 'ACCEPT');
+    assert.equal(code(() => store.accept(conflicting, { at })), 'LANDMARK_FORK');
   } finally {
     fresh.close();
   }

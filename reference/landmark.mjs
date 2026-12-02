@@ -205,7 +205,7 @@ export class LandmarkStore {
     });
     this.id = caID + ':' + logNumber;
   }
-  accept(envelope, { mode = 'LIVE', at = now() } = {}) {
+  accept(envelope, { mode = 'LIVE', at = now(), priorAcceptedDistribution } = {}) {
     requireScopeHash(this.policyHash, { required: true });
     requireScopeHash(this.rtmHash, { required: true });
     requireMTCCosignerKeys(this.caPublicKey, this.members);
@@ -321,8 +321,53 @@ export class LandmarkStore {
     if (mode === 'LIVE')
       this.journal.transaction(() => {
         const old = this.journal.get('landmark-store', this.id);
+        let storedSource = old?.value.landmarks ?? [];
+        if (old && old.value.landmarks === undefined) {
+          requireThat(priorAcceptedDistribution !== undefined, 'LANDMARK_MIGRATION_REQUIRED');
+          const priorStatement = readControl(
+            priorAcceptedDistribution, 'LandmarkDistribution', this.certificate,
+          );
+          requireThat(
+            equal(H('LandmarkDistribution', priorStatement), old.value.hash) &&
+              Number.isSafeInteger(priorStatement.issuedAt) && priorStatement.issuedAt >= 0 &&
+              Array.isArray(old.value.sequence),
+            'LANDMARK_MIGRATION_PROOF',
+          );
+          // Validate the authenticated predecessor under the selected policy at its signed
+          // issue time. Migration never makes the first new distribution the old root.
+          this.accept(priorAcceptedDistribution, {
+            mode: 'HISTORICAL', at: priorStatement.issuedAt,
+          });
+          const priorSequence = parseLandmarks(priorStatement.sequence, {
+            at: priorStatement.issuedAt,
+          });
+          requireThat(
+            old.value.sequence.length === priorSequence.length &&
+              BigInt(old.value.number) === priorSequence[0].number &&
+              old.value.sequence.every((entry, index) => {
+                const prior = priorSequence[index];
+                return prior && BigInt(entry.number) === prior.number &&
+                  BigInt(entry.size) === prior.size && BigInt(entry.expiry) === prior.expiry;
+              }),
+            'LANDMARK_MIGRATION_PROOF',
+          );
+          const priorSubtrees = priorStatement.subtrees.filter(
+            (entry) => active(entry.expiresAt, priorStatement.issuedAt),
+          );
+          storedSource = old.value.sequence.map((entry) => {
+            const subtrees = priorSubtrees.filter(
+              (subtree) => BigInt(subtree.landmark) === BigInt(entry.number),
+            );
+            const digest = subtrees.length
+              ? H('LandmarkSubtrees', subtrees.map((subtree) => ({
+                  start: BigInt(subtree.start), end: BigInt(subtree.end), root: subtree.root,
+                })))
+              : undefined;
+            return digest ? { ...entry, digest } : entry;
+          });
+        }
         // The journal returns small integers as Number: compare every value as BigInt.
-        const stored = (old?.value.landmarks ?? old?.value.sequence ?? []).map((v) => ({
+        const stored = storedSource.map((v) => ({
           number: BigInt(v.number),
           size: BigInt(v.size),
           expiry: BigInt(v.expiry),

@@ -396,6 +396,12 @@ export class TrustStore {
     return H('RootTrustManifest', manifest);
   }
   accept(manifest, signatures, { mode = 'LIVE', at = now(), knowledgeTime = at } = {}) {
+    requireThat(
+      ['issuedAt', 'notBefore', 'notAfter'].every(
+        (field) => Number.isSafeInteger(manifest[field]) && manifest[field] >= 0,
+      ),
+      'RTM_TIME',
+    );
     const digest = this.verify(manifest, signatures);
     requireThat(
       manifest.issuedAt <= knowledgeTime && manifest.notBefore <= at && manifest.notAfter > at,

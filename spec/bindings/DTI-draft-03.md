@@ -178,6 +178,16 @@ A landmark-relative certificate may omit proof signatures only when its subtree 
 
 The distribution service publishes immutable landmark objects and source-to-target consistency material. A mutable `current` pointer is only discovery. Number, interval, root, CA/mirror authorization, policy and sequence continuity must be validated. Distribution responses are bounded and content addressed. An object cannot be replaced at an immutable identity; conflicting content is a fork incident. A consumer processes a landmark sequence only up to its first expired landmark and ignores subtrees of landmarks that expired after publication. A signed distribution's half-open window ends no later than E + 1 for its earliest active landmark expiry E. A LIVE store compares every landmark number it already holds as integers: a different size or expiry, or a different digest of that landmark's subtree roots, is `LANDMARK_FORK`. A landmark covers only entries whose notAfter, read from the logged entry, is not after its expiry.
 
+The selected LIVE Journal can migrate a legacy sequence-only landmark row only when
+`priorAcceptedDistribution` supplies the previously accepted CMS distribution. Its
+verified signed statement must hash to the stored whole-distribution digest and match
+the stored sequence. The store derives per-landmark root digests from that authenticated
+statement and checks overlapping roots before committing the new row. Without this
+predecessor, the store returns `LANDMARK_MIGRATION_REQUIRED`; a mismatched predecessor
+returns `LANDMARK_MIGRATION_PROOF`. An operator without the authenticated predecessor
+must use a separately authenticated checkpoint or rebuild the trust state. The first
+new distribution is never treated as evidence of the old roots.
+
 ## 23. Document signatures
 
 Native mdoc-certified COSE signatures, CMS/CAdES, PAdES and JAdES use their own exact signing inputs and COMMON's ACB bindings. A generic container signature without RRA attributes is not an RRA intentional-signature result. Verification of an MTC certificate requires its MTC policy even when a generic CMS parser accepts the embedded ASN.1.

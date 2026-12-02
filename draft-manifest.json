@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 339283,
-      "sha256": "ef45b9160f5fd0ae38bdeb1e461fc566321c5d81bbe244f2c7f03356f0471f49"
+      "bytes": 339387,
+      "sha256": "695b04be66181ada0763ba45e3fe3837dc60e1cb0fe31e7ae6f5a9746ef512aa"
     },
     {
       "path": "reference/README.md",
@@ -1265,8 +1265,8 @@
     },
     {
       "path": "reference/landmark.mjs",
-      "bytes": 14096,
-      "sha256": "1f79786a5048551ce11c071267f2ebc160454611c152f1b7db9ff516b4a48e58"
+      "bytes": 16362,
+      "sha256": "092a2dcb6d891688029dc9fe24e7ff87df14ba14ac5279323930e395e4df65e1"
     },
     {
       "path": "reference/lifecycle.mjs",
@@ -1375,8 +1375,8 @@
     },
     {
       "path": "reference/mtc-landmark-state.test.mjs",
-      "bytes": 15233,
-      "sha256": "2a0be6dce66386a73ea46aafe88b3acb0043d5fe26239d63eb603a52afe9a4c0"
+      "bytes": 18166,
+      "sha256": "0b831e30a20ef22dde6937db91cc87833a4cae88f4945fd35a7434243447b62f"
     },
     {
       "path": "reference/mtc-migrated-entry.test.mjs",
@@ -2109,6 +2109,11 @@
       "sha256": "faa4ab85de2d75ed30c6641417fbddd4f5e0218f1314199073858dba813b107d"
     },
     {
+      "path": "reference/root-trust-time-admission.test.mjs",
+      "bytes": 2965,
+      "sha256": "0f28888babfbbf592de68857e9e76d5fe5b9ad1987e8f32f26eb6327116f1e1c"
+    },
+    {
       "path": "reference/schemas.cddl",
       "bytes": 27457,
       "sha256": "c25fafa4da10c1c7c4dfd4d945b5cc4ce784b2d9cc71e1f8b4b1676069d96020"
@@ -2330,8 +2335,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 17185,
-      "sha256": "2d7fb985ee1d56a77ea33e64d51c80248aa2b4fcbef4ef23c8c1e5a8024e313b"
+      "bytes": 17369,
+      "sha256": "dfc660e5ce85ef6a12e4d5c38c042c73722fb41e771dcd68b4afad2c7ae2b1ab"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -13994,6 +13999,11 @@
       "sha256": "da081c10f371fbd53f110ced1cfeda7251a404991056b12d36274920a211b8fc"
     },
     {
+      "path": "reference/vectors/root-trust-time-admission.json",
+      "bytes": 113671,
+      "sha256": "598a5d45ccb31ec5f7f437e7e7a8973fe818ff561263a6943570fef91a5ecdd2"
+    },
+    {
       "path": "reference/vectors/sd-jwt-hash-claims.json",
       "bytes": 97925,
       "sha256": "ef4fe1bc53745cc26f08cdfa8c9798b543b247ced82d67307d819b790e85e570"
@@ -14215,8 +14225,8 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 52799,
-      "sha256": "7372d163efb98f21f44ad138d8c943425d62643b80bf179e14fa33d63a3f248d"
+      "bytes": 53064,
+      "sha256": "5d49c02e631905e413cbf3454095db0c1b1c97f5be204a5708e512a44bab98f8"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",
@@ -14240,8 +14250,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 64719,
-      "sha256": "62a9fca6bb500c5f850b282807c60cc07df07c57153033b8de31cfa69e83c094"
+      "bytes": 65467,
+      "sha256": "772cd82882e65c478007f2bc8fff6f08f85e5f74f1cb5a7f7bbab72f91a7cb6d"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
