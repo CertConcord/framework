@@ -206,7 +206,7 @@ export class StatusList {
 export function verifyStatusList(token, options) {
   return evaluateStatusEvidence(() => inspectStatusList(token, options), 'STATUS_LIST');
 }
-function inspectStatusList(token, { publicKey, uri, index, at = now() }) {
+function inspectStatusList(token, { publicKey, uri, index, at = now(), strictZlibStream = false }) {
   requireThat(Number.isSafeInteger(at) && at >= 0, 'STATUS_LIST_TIME');
   if (token === undefined || token === null)
     return Object.freeze({
@@ -233,7 +233,16 @@ function inspectStatusList(token, { publicKey, uri, index, at = now() }) {
       index >= 0,
     'STATUS_LIST_CONTEXT',
   );
-  const b = inflateSync(unb64u(c.status_list.lst), { maxOutputLength: 1048576 });
+  const compressed = unb64u(c.status_list.lst);
+  const inflated = inflateSync(compressed, {
+    maxOutputLength: 1048576,
+    info: strictZlibStream === true,
+  });
+  // The selected PQ mdoc profile admits one complete zlib stream. The generic
+  // OpenID status-list path retains its existing input policy.
+  const b = strictZlibStream === true ? inflated.buffer : inflated;
+  if (strictZlibStream === true)
+    requireThat(inflated.engine.bytesWritten === compressed.length, 'STATUS_LIST_STREAM');
   requireThat(index < b.length * 8, 'STATUS_INDEX');
   if (c.iat > at || (c.nbf !== undefined && c.nbf > at))
     return Object.freeze({

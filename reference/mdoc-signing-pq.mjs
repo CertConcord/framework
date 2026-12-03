@@ -52,8 +52,12 @@ export function verifyPqMdocStatusList(token, { publicKey, uri, index, at, state
   if (publicKey?.asymmetricKeyType !== 'ml-dsa-65')
     return statusResult('INVALID', 'MDOC_PQC_STATUS_KEY');
   if (token === undefined || token === null) return statusResult('MISSING', 'MDOC_STATUS_MISSING');
-  const assessed = verifyStatusList(token, { publicKey, uri, index, at });
-  if (assessed.status === 'INVALID') return statusResult('INVALID', assessed.reason);
+  const assessed = verifyStatusList(token, {
+    publicKey, uri, index, at, strictZlibStream: true,
+  });
+  if (assessed.status === 'INVALID')
+    return statusResult('INVALID',
+      assessed.reason === 'STATUS_LIST_STREAM' ? 'MDOC_STATUS_INVALID' : assessed.reason);
   try {
     const { header, payload } = decodeJWS(token);
     const claims = parseJSON(payload.toString('utf8'));

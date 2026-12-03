@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 339578,
-      "sha256": "035b0b51a2f2b1ebb7536b67a4a4f293f8db94326fbb45e4cf373fbda9abc823"
+      "bytes": 339672,
+      "sha256": "1034174ca35df0f24359e313ecabcb9254c0a23bf14bf71b396726337872f075"
     },
     {
       "path": "reference/README.md",
@@ -1309,9 +1309,14 @@
       "sha256": "6213aeaa8236cb6d22efa4a1240c1d8c91fc1324c8210ce1004c079a2a4ba693"
     },
     {
+      "path": "reference/mdoc-pq-zlib-stream.test.mjs",
+      "bytes": 8291,
+      "sha256": "e440f91c4ec594460c32e864b35e7f6228d71f93d3d549f66f4ba6c0ca6279ca"
+    },
+    {
       "path": "reference/mdoc-signing-pq.mjs",
-      "bytes": 11173,
-      "sha256": "2f95d796d3a646b848b04ca2a08652baa104e3568ef2e55a7172d5379b43aa7f"
+      "bytes": 11281,
+      "sha256": "fb25d65513482a070b79502760239310c06cd5c988dcca99f33a44273da16dba"
     },
     {
       "path": "reference/mdoc-signing-pq.test.mjs",
@@ -1530,8 +1535,8 @@
     },
     {
       "path": "reference/openid.mjs",
-      "bytes": 51403,
-      "sha256": "d682dbfc2e51c5f87dd4e5768202c64514cabd719f39b07558353fbb064aee25"
+      "bytes": 51848,
+      "sha256": "5dfa31723085a0cdf842bd2f776261ac12869f393d15bbb7a5b2ce94b829e616"
     },
     {
       "path": "reference/openssl.test.mjs",
@@ -8747,6 +8752,11 @@
       "path": "reference/vectors/pkcs11-capability.json",
       "bytes": 19034,
       "sha256": "c5e585f4f0fa889a3d3dec1fab3de21655bd41a6a4a5b2213480f6d4bde49cf9"
+    },
+    {
+      "path": "reference/vectors/pq-status-zlib-stream.json",
+      "bytes": 75643,
+      "sha256": "916e261c5cf823844548eb727a8fab5f4bf9cf739b8a000fe1b025abea1219ec"
     },
     {
       "path": "reference/vectors/pqc-status-history.json",
