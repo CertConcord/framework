@@ -70,6 +70,50 @@ test('non-integer direct API inputs fail time admission before signature encodin
     }
 });
 
+test('caller-selected root validation times require nonnegative integer seconds', () => {
+  const valid = vectors.cases.find((entry) => entry.label === 'valid');
+  const signedBytes = Buffer.from(valid.signedBytes, 'base64');
+  const [, , , manifest] = c.decodeCBOR(signedBytes);
+  const signature = signatureOf(signedBytes, valid.signature);
+  const makeStore = (journal) => new TrustStore(journal, {
+    domain: validDomain, pins: [publicKey], threshold: 1,
+  });
+
+  for (const mode of ['LIVE', 'HISTORICAL']) {
+    const journal = new Journal();
+    try {
+      const store = makeStore(journal);
+      const result = store.accept(manifest, signature, {
+        mode, at: vectors.at, knowledgeTime: vectors.at,
+      });
+      assert.equal(result.stateTime, vectors.at);
+      assert.equal(result.knowledgeTime, vectors.at);
+      assert.equal(typeof result.stateTime, 'number');
+      assert.equal(typeof result.knowledgeTime, 'number');
+      assert.equal(journal.get('rtm', store.domainID) === undefined, mode === 'HISTORICAL');
+    } finally {
+      journal.close();
+    }
+  }
+
+  const rejected = [String(vectors.at), vectors.at + 0.5, -1, NaN, Infinity,
+    true, null, Number.MAX_SAFE_INTEGER + 1, 10n];
+  for (const mode of ['LIVE', 'HISTORICAL'])
+    for (const field of ['at', 'knowledgeTime'])
+      for (const value of rejected) {
+        const journal = new Journal();
+        try {
+          const store = makeStore(journal);
+          assert.throws(() => store.accept(manifest, signature, {
+            mode, at: vectors.at, knowledgeTime: vectors.at, [field]: value,
+          }), /RTM_TIME/, `${mode} ${field} ${String(value)}`);
+          assert.equal(journal.get('rtm', store.domainID), undefined);
+        } finally {
+          journal.close();
+        }
+      }
+});
+
 test('signed root validity times use inclusive lower and exclusive upper boundaries', () => {
   const valid = vectors.cases.find((entry) => entry.label === 'valid');
   const signedBytes = Buffer.from(valid.signedBytes, 'base64');

@@ -2115,8 +2115,8 @@
     },
     {
       "path": "reference/root-trust-time-admission.test.mjs",
-      "bytes": 12947,
-      "sha256": "8d59a0ecde6e0195a6e41877c9d3dc33fd022df7379ad72050e5c1925176a9e0"
+      "bytes": 14736,
+      "sha256": "a8c1632f533c69a6a3258355dc3b5628745c53dd72d46f1abdb7579465a1ee6e"
     },
     {
       "path": "reference/schemas.cddl",
@@ -2340,8 +2340,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 18769,
-      "sha256": "e4220036f799d2db65ebb79716fcc8510bdd3a248986ee0bb4e9f1591e71182a"
+      "bytes": 18923,
+      "sha256": "dffcac6e8be1bf8e50e700c393479e03f22e00a391c0a34bcb21f1efb79e0764"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",

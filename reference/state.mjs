@@ -430,6 +430,11 @@ export class TrustStore {
     return this.#verifySnapshot(snapshot, signedBytes, signatures);
   }
   accept(manifest, signatures, { mode = 'LIVE', at = now(), knowledgeTime = at } = {}) {
+    requireThat(
+      Number.isSafeInteger(at) && at >= 0 &&
+        Number.isSafeInteger(knowledgeTime) && knowledgeTime >= 0,
+      'RTM_TIME',
+    );
     // Preserve RTM_TIME for direct API numbers that canonical CBOR cannot encode.
     requireThat(
       ['issuedAt', 'notBefore', 'notAfter'].every(
