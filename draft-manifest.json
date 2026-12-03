@@ -270,8 +270,8 @@
     },
     {
       "path": "docs/security-claims.md",
-      "bytes": 8997,
-      "sha256": "f9caa2dc0d2d508ed3fa2149aecc35b6bd8b4a66d4a22acf3797aa5142422ccc"
+      "bytes": 9302,
+      "sha256": "64c505ce5e6a6190a41c716aa080454ee8667e0b40c43a80ded05bde2cd7bc75"
     },
     {
       "path": "docs/smime-application.md",
