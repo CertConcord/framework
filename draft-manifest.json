@@ -1300,8 +1300,8 @@
     },
     {
       "path": "reference/mdoc-personal-status-history.test.mjs",
-      "bytes": 3948,
-      "sha256": "7c268fd2b028c37b67995bee683c742b069ce10f8c49fca3130267d344778583"
+      "bytes": 4204,
+      "sha256": "2c4b6e89ad5fab277d13b68e8e68ce7ab4015c4179d4a8b226f92e663c1febd1"
     },
     {
       "path": "reference/mdoc-pki.mjs",

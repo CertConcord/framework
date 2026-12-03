@@ -15,8 +15,12 @@ const outcome = (action) => {
   }
 };
 
-test('signed personal mdoc GOOD covers historical state in both exported paths', async () => {
-  await runFoundationDemo({ onComplete: (r) => {
+test('signed personal mdoc v2 and v3 GOOD cover historical state in exported paths', async () => {
+  for (const [profile, nativeMdocSuite] of [['v3', undefined], ['v2', 'legacy-v2']]) {
+    await runFoundationDemo({
+      ...(nativeMdocSuite ? { nativeMdocSuite } : {}),
+      onComplete: (r) => {
+        assert.equal(r.credentialTrust.allowLegacyClassical === true, profile === 'v2');
     const seal = readControl(r.seal, 'MdocCredentialSeal', r.credentialTrust.sealCertificate);
     const stateTime = seal.issuedAt;
     const knowledgeTime = stateTime + 2;
@@ -84,5 +88,7 @@ test('signed personal mdoc GOOD covers historical state in both exported paths',
     assert.deepEqual(outcome(() => verifyMdocSignaturePackage(
       documentWithStatus(revoked), documentTrust)),
     { overall: 'INVALID', reason: 'STATUS_LIST_REVOKED' });
-  } });
+      },
+    });
+  }
 });
