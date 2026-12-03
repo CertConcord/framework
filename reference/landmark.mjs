@@ -15,6 +15,7 @@ import {
 import { landmarkRelativeCertificate } from './transparency.mjs';
 
 export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
+  requireLandmarkTime(at);
   requireThat(
     typeof text === 'string' &&
       text.length <= 128 * 1024 &&
@@ -48,8 +49,13 @@ export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
   requireThat(end >= 0, 'LANDMARK_EXPIRED_PREDECESSOR');
   return values.slice(0, end + 1);
 }
-// A landmark is active until its expiration time has passed (-08 sections 6.4.1, 6.4.3).
-const active = (expiry, at) => BigInt(expiry) >= BigInt(at);
+// Landmark expiries are safe integer seconds; at may be between two such seconds.
+const requireLandmarkTime = (at) => requireThat(
+  typeof at === 'number' && Number.isFinite(at) && at >= 0 && at <= Number.MAX_SAFE_INTEGER,
+  'LANDMARK_TIME',
+);
+// A landmark is active through its exact integer-second expiration instant.
+const active = (expiry, at) => Number(expiry) >= at;
 
 export class LandmarkPublisher {
   constructor({
@@ -178,7 +184,24 @@ export class LandmarkPublisher {
   }
 }
 
+const copyCosignerKey = (publicKey) => {
+  if (Buffer.isBuffer(publicKey)) return Buffer.from(publicKey);
+  let der;
+  try {
+    der = Buffer.from(publicKey.export({ type: 'spki', format: 'der' }));
+    return createPublicKey({ key: der, type: 'spki', format: 'der' });
+  } catch {
+    requireThat(false, 'MTC_COSIGNER_SPKI');
+  }
+};
+
 export class LandmarkStore {
+  #rtmHash;
+  #policyHash;
+  #members;
+  #caPublicKey;
+  #certificate;
+
   constructor({
     journal,
     certificate,
@@ -191,33 +214,64 @@ export class LandmarkStore {
     rtmHash,
     membershipEpoch,
   }) {
-    Object.assign(this, {
-      journal,
-      certificate,
-      caID,
-      logNumber,
-      caPublicKey,
-      members,
-      threshold,
-      policyHash,
-      rtmHash,
-      membershipEpoch,
+    this.journal = journal;
+    // Keep the selected identity and quorum fixed for this verifier instance.
+    Object.defineProperties(this, {
+      caID: { value: caID, enumerable: true },
+      logNumber: { value: logNumber, enumerable: true },
+      threshold: { value: threshold, enumerable: true },
+      membershipEpoch: { value: membershipEpoch, enumerable: true },
+      id: { value: caID + ':' + logNumber, enumerable: true },
     });
-    this.id = caID + ':' + logNumber;
+    this.#certificate = Buffer.isBuffer(certificate) ? Buffer.from(certificate) : certificate;
+    this.#caPublicKey = copyCosignerKey(caPublicKey);
+    requireThat(Array.isArray(members) && members.every((member) =>
+      typeof member?.id === 'string' && typeof member?.operatorID === 'string'), 'MTC_POLICY');
+    this.#members = Object.freeze(members.map((member) => Object.freeze({
+      id: member.id,
+      operatorID: member.operatorID,
+      publicKey: copyCosignerKey(member.publicKey),
+    })));
+    requireScopeHash(policyHash, { required: true });
+    requireScopeHash(rtmHash, { required: true });
+    this.#policyHash = Buffer.from(policyHash);
+    this.#rtmHash = Buffer.from(rtmHash);
   }
-  accept(envelope, { mode = 'LIVE', at = now() } = {}) {
-    requireScopeHash(this.policyHash, { required: true });
-    requireScopeHash(this.rtmHash, { required: true });
-    requireMTCCosignerKeys(this.caPublicKey, this.members);
-    const s = readControl(envelope, 'LandmarkDistribution', this.certificate);
+  get members() {
+    return this.#members.map((member) => ({
+      id: member.id,
+      operatorID: member.operatorID,
+      publicKey: copyCosignerKey(member.publicKey),
+    }));
+  }
+  get certificate() {
+    return Buffer.isBuffer(this.#certificate) ? Buffer.from(this.#certificate) : this.#certificate;
+  }
+  get caPublicKey() {
+    return copyCosignerKey(this.#caPublicKey);
+  }
+  get policyHash() {
+    return Buffer.from(this.#policyHash);
+  }
+  get rtmHash() {
+    return Buffer.from(this.#rtmHash);
+  }
+  accept(envelope, { mode = 'LIVE', at = now(), priorAcceptedDistribution } = {}) {
+    requireLandmarkTime(at);
+    requireScopeHash(this.#policyHash, { required: true });
+    requireScopeHash(this.#rtmHash, { required: true });
+    requireMTCCosignerKeys(this.#caPublicKey, this.#members);
+    const s = readControl(envelope, 'LandmarkDistribution', this.#certificate);
     requireThat(
       s.adapterID === 'certconcord-mtc-landmarks-v1' &&
         s.schemaVersion === 1 &&
         s.caID === this.caID &&
         s.logNumber === this.logNumber &&
         s.membershipEpoch === this.membershipEpoch &&
-        equal(s.policyHash, this.policyHash) &&
-        equal(s.rtmHash, this.rtmHash) &&
+        equal(s.policyHash, this.#policyHash) &&
+        equal(s.rtmHash, this.#rtmHash) &&
+        Number.isSafeInteger(s.issuedAt) && s.issuedAt >= 0 &&
+        Number.isSafeInteger(s.expiresAt) && s.expiresAt >= 0 &&
         s.issuedAt <= at &&
         s.expiresAt > at,
       'LANDMARK_POLICY',
@@ -260,8 +314,8 @@ export class LandmarkStore {
       for (const sig of t.signatures) {
         const m =
           sig.cosignerID === this.caID
-            ? { publicKey: this.caPublicKey, operatorID: 'CA' }
-            : this.members.find((m) => m.id === sig.cosignerID);
+            ? { publicKey: this.#caPublicKey, operatorID: 'CA' }
+            : this.#members.find((m) => m.id === sig.cosignerID);
         if (!m) continue;
         requireThat(!ids.has(sig.cosignerID), 'LANDMARK_KEY_INDEPENDENCE');
         ids.add(sig.cosignerID);
@@ -271,7 +325,7 @@ export class LandmarkStore {
         if (sig.cosignerID !== this.caID) {
           const key = b64u(keyID(m.publicKey));
           requireThat(
-            !keys.has(key) && !equal(keyID(m.publicKey), keyID(this.caPublicKey)),
+            !keys.has(key) && !equal(keyID(m.publicKey), keyID(this.#caPublicKey)),
             'LANDMARK_KEY_INDEPENDENCE',
           );
           keys.add(key);
@@ -321,8 +375,53 @@ export class LandmarkStore {
     if (mode === 'LIVE')
       this.journal.transaction(() => {
         const old = this.journal.get('landmark-store', this.id);
+        let storedSource = old?.value.landmarks ?? [];
+        if (old && old.value.landmarks === undefined) {
+          requireThat(priorAcceptedDistribution !== undefined, 'LANDMARK_MIGRATION_REQUIRED');
+          const priorStatement = readControl(
+            priorAcceptedDistribution, 'LandmarkDistribution', this.#certificate,
+          );
+          requireThat(
+            equal(H('LandmarkDistribution', priorStatement), old.value.hash) &&
+              Number.isSafeInteger(priorStatement.issuedAt) && priorStatement.issuedAt >= 0 &&
+              Array.isArray(old.value.sequence),
+            'LANDMARK_MIGRATION_PROOF',
+          );
+          // Validate the authenticated predecessor under the selected policy at its signed
+          // issue time. Migration never makes the first new distribution the old root.
+          this.accept(priorAcceptedDistribution, {
+            mode: 'HISTORICAL', at: priorStatement.issuedAt,
+          });
+          const priorSequence = parseLandmarks(priorStatement.sequence, {
+            at: priorStatement.issuedAt,
+          });
+          requireThat(
+            old.value.sequence.length === priorSequence.length &&
+              BigInt(old.value.number) === priorSequence[0].number &&
+              old.value.sequence.every((entry, index) => {
+                const prior = priorSequence[index];
+                return prior && BigInt(entry.number) === prior.number &&
+                  BigInt(entry.size) === prior.size && BigInt(entry.expiry) === prior.expiry;
+              }),
+            'LANDMARK_MIGRATION_PROOF',
+          );
+          const priorSubtrees = priorStatement.subtrees.filter(
+            (entry) => active(entry.expiresAt, priorStatement.issuedAt),
+          );
+          storedSource = old.value.sequence.map((entry) => {
+            const subtrees = priorSubtrees.filter(
+              (subtree) => BigInt(subtree.landmark) === BigInt(entry.number),
+            );
+            const digest = subtrees.length
+              ? H('LandmarkSubtrees', subtrees.map((subtree) => ({
+                  start: BigInt(subtree.start), end: BigInt(subtree.end), root: subtree.root,
+                })))
+              : undefined;
+            return digest ? { ...entry, digest } : entry;
+          });
+        }
         // The journal returns small integers as Number: compare every value as BigInt.
-        const stored = (old?.value.landmarks ?? old?.value.sequence ?? []).map((v) => ({
+        const stored = storedSource.map((v) => ({
           number: BigInt(v.number),
           size: BigInt(v.size),
           expiry: BigInt(v.expiry),
@@ -363,8 +462,8 @@ export class LandmarkStore {
       end: t.end,
       root: t.root,
       membershipEpoch: this.membershipEpoch,
-      policyHash: this.policyHash,
-      rtmHash: this.rtmHash,
+      policyHash: Buffer.from(this.#policyHash),
+      rtmHash: Buffer.from(this.#rtmHash),
       mode,
       validFrom: s.issuedAt,
       // The landmark is active through its expiry E and a cache window is half-open, so the

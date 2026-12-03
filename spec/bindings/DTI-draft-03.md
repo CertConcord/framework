@@ -94,6 +94,8 @@ Root governance has independent administrative custody and a defined signing thr
 
 The RTM fixes authority and policy object commitments, validity, serial and update locations. Every referenced object is fetched with size/origin restrictions and verified against its commitment. LIVE high-water marks and HISTORICAL reads follow COMMON section 7 (trust state continuity). Missing policy objects cannot be replaced by whatever currently occupies their URLs. Root, CA, mirror and emergency transitions retain both old and new authorizations.
 
+The reference `LandmarkStore.accept`, `parseLandmarks`, and `verifyMTC` accept a finite, nonnegative Number validation instant no greater than `Number.MAX_SAFE_INTEGER`. Fractional seconds are compared directly with safe integer landmark expiries and certificate validity endpoints. A landmark remains active at its exact expiry E and is inactive at E + 0.5; its derived cache window ends at E + 1, while the certificate validity check independently excludes a certificate after its notAfter E. Invalid instant types produce `LANDMARK_TIME` or `MTC_POLICY` before state changes.
+
 ## 7. MTC CA model
 
 The profile combines the selected IETF MTC draft with separately pinned C2SP protocols and CertConcord's RRA governance. MTC certificate/proof and cosigner semantics remain attributable to MTC; RRA authorization, operator independence policy, MQ23/MQ34 selection, document intent and archival obligations are CertConcord requirements. The composition and its ML-DSA-87 C2SP extension are not all part of the IETF MTC standard.
@@ -172,11 +174,21 @@ A standalone certificate contains its exact TBS and draft-08 proof. CA and mirro
 
 ## 21. Landmark-relative MTC
 
-A landmark-relative certificate may omit proof signatures only when its subtree is already authenticated through an accepted landmark sequence. A cache entry is scoped by CAID, log, subtree interval/root, membership epoch, policy hash, RTM hash and validation mode. Policy and RTM hashes are 64-byte SHA-512 commitments: the cache path, every cache entry, `LandmarkPublisher` and `LandmarkStore` require both, and the standalone path checks them only when present; any other value is `MTC_POLICY`. A cache window is half-open, `validFrom <= at < expiresAt`. A landmark is active through its expiry E, so a landmark-derived cache entry ends at E + 1. An inclusion hash matching an untrusted cache is insufficient. Revocation and CA distrust are checked before cache reuse.
+A landmark-relative certificate may omit proof signatures only when its subtree is already authenticated through an accepted landmark sequence. A cache entry is scoped by CAID, log, subtree interval/root, membership epoch, policy hash, RTM hash and validation mode. `LandmarkStore` copies both configured 64-byte scope hashes, the configured CA certificate and public key, and each mirror identity, operator identity and public key at construction. A retained verifier does not change its cosigner selection when the caller mutates an input member array or nested key; a deliberate rotation constructs a new verifier. Accepted cache entries carry independent policy and RTM hash bytes. Policy and RTM hashes are 64-byte SHA-512 commitments: the cache path, every cache entry, `LandmarkPublisher` and `LandmarkStore` require both, and the standalone path checks them only when present; any other value is `MTC_POLICY`. Signed `LandmarkDistribution.issuedAt` and `.expiresAt` are nonnegative safe-integer Unix seconds in both LIVE and HISTORICAL validation. A cache window is half-open, `validFrom <= at < expiresAt`. A landmark is active through its expiry E, so a landmark-derived cache entry ends at E + 1. An inclusion hash matching an untrusted cache is insufficient. Revocation and CA distrust are checked before cache reuse.
 
 ## 22. Landmark distribution
 
 The distribution service publishes immutable landmark objects and source-to-target consistency material. A mutable `current` pointer is only discovery. Number, interval, root, CA/mirror authorization, policy and sequence continuity must be validated. Distribution responses are bounded and content addressed. An object cannot be replaced at an immutable identity; conflicting content is a fork incident. A consumer processes a landmark sequence only up to its first expired landmark and ignores subtrees of landmarks that expired after publication. A signed distribution's half-open window ends no later than E + 1 for its earliest active landmark expiry E. A LIVE store compares every landmark number it already holds as integers: a different size or expiry, or a different digest of that landmark's subtree roots, is `LANDMARK_FORK`. A landmark covers only entries whose notAfter, read from the logged entry, is not after its expiry.
+
+The selected LIVE Journal can migrate a legacy sequence-only landmark row only when
+`priorAcceptedDistribution` supplies the previously accepted CMS distribution. Its
+verified signed statement must hash to the stored whole-distribution digest and match
+the stored sequence. The store derives per-landmark root digests from that authenticated
+statement and checks overlapping roots before committing the new row. Without this
+predecessor, the store returns `LANDMARK_MIGRATION_REQUIRED`; a mismatched predecessor
+returns `LANDMARK_MIGRATION_PROOF`. An operator without the authenticated predecessor
+must use a separately authenticated checkpoint or rebuild the trust state. The first
+new distribution is never treated as evidence of the old roots.
 
 ## 23. Document signatures
 
