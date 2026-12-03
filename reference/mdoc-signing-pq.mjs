@@ -72,10 +72,12 @@ export function verifyPqMdocStatusList(token, { publicKey, uri, index, at, state
       return statusResult('INVALID', 'MDOC_STATUS_TTL');
     if (assessed.status === 'GOOD' && claims.iat + claims.ttl <= at)
       return statusResult('STALE', 'MDOC_STATUS_TTL_EXPIRED');
-    // A current GOOD observation only covers the selected historical instant
-    // when the authenticated list's validity window includes that instant.
+    // nbf limits when this signed JWT may be processed at knowledge time.
+    if (claims.nbf !== undefined && at < claims.nbf)
+      return statusResult('INVALID', 'MDOC_STATUS_INVALID');
+    // The authenticated iat/exp interval covers the selected historical state.
     if (assessed.status === 'GOOD' && stateTime !== undefined &&
-        (claims.iat > stateTime || claims.nbf > stateTime || stateTime >= claims.exp))
+        (claims.iat > stateTime || stateTime >= claims.exp))
       return statusResult('UNKNOWN', 'MDOC_STATUS_HISTORICAL_UNKNOWN');
     return statusResult(
       assessed.status,
