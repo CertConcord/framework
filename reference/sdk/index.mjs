@@ -477,7 +477,10 @@ const completedReasons = Object.freeze({
 });
 
 /** Construct a verifier from relying-party authority and policy. Evidence cannot supply these inputs. */
-export function createVerifier({ format, trust: suppliedTrust, maxBytes = 16 * 1024 * 1024 }) {
+function createVerifierInternal(
+  { format, trust: suppliedTrust, maxBytes = 16 * 1024 * 1024 },
+  { currentStatusAtKnowledgeTime = false } = {},
+) {
   requireThat(profiles.includes(format), 'SDK_FORMAT');
   const trust = snapshotTrust(suppliedTrust);
   requireThat(
@@ -557,6 +560,7 @@ export function createVerifier({ format, trust: suppliedTrust, maxBytes = 16 * 1
             ),
           },
           evaluation,
+          { currentStatusAtKnowledgeTime },
         );
         for (const [dimension, reason] of Object.entries(completedReasons))
           evaluation.observe(dimension, 'VALID', reason);
@@ -605,4 +609,14 @@ export function createVerifier({ format, trust: suppliedTrust, maxBytes = 16 * 1
       }
     },
   });
+}
+
+export function createVerifier(options) {
+  return createVerifierInternal(options);
+}
+
+// Used only for the current K assessment in a preserved document. The original
+// historical authorization is evaluated separately with the public verifier.
+export function createPreservedCurrentVerifier(options) {
+  return createVerifierInternal(options, { currentStatusAtKnowledgeTime: true });
 }

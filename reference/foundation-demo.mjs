@@ -824,6 +824,7 @@ export async function runFoundationDemo({
             publicKey: documentKey.publicKey,
           })
         : new SigningGateway(gatewayOptions),
+      statusTokenAtSigning = issuer.status.token(),
       result = passkeyRegistry
         ? await (async () => {
             const service = new PasskeySigningService({
@@ -875,7 +876,7 @@ export async function runFoundationDemo({
         credential,
         registrationAuthorization: identity.rar,
         seal,
-        statusToken: issuer.status.token(),
+        statusToken: statusTokenAtSigning,
         sim,
         policy,
         permit,

@@ -476,7 +476,9 @@ export class PersonalMdocCA extends CredentialIssuer {
   }
 }
 
-function inspectPersonalMdoc(credential, trust, evaluation) {
+function inspectPersonalMdoc(
+  credential, trust, evaluation, statusCoverageTime = trust.at ?? trust.knowledgeTime,
+) {
   // The historical selection is read from the relying party's own trust fields only;
   // an inherited value cannot select a classical profile.
   const ownTrust = (name) => (Object.hasOwn(trust, name) ? trust[name] : undefined);
@@ -486,6 +488,7 @@ function inspectPersonalMdoc(credential, trust, evaluation) {
     ownTrust('allowLegacyClassical') === true,
     ownTrust('legacyProfileID'),
     evaluation,
+    statusCoverageTime,
   );
 }
 function inspectSelectedPersonalMdoc(
@@ -511,10 +514,13 @@ function inspectSelectedPersonalMdoc(
   legacySelected,
   legacyProfileID,
   evaluation,
+  statusCoverageTime,
 ) {
   requireThat(
     Number.isSafeInteger(knowledgeTime) && knowledgeTime >= 0 &&
-      Number.isSafeInteger(at) && at >= 0 && at <= knowledgeTime,
+      Number.isSafeInteger(at) && at >= 0 && at <= knowledgeTime &&
+      Number.isSafeInteger(statusCoverageTime) &&
+      statusCoverageTime >= 0 && statusCoverageTime <= knowledgeTime,
     'PERSONAL_MDOC_KNOWLEDGE_TIME',
   );
   evaluationPhase(evaluation, 'issuerTrust');
@@ -656,7 +662,7 @@ function inspectSelectedPersonalMdoc(
     'MDOC_STATUS_REFERENCE',
   );
   requireThat(status.uri === statusURI, 'PERSONAL_MDOC_STATUS');
-  const assessment = verifyMdocStatusList(statusToken, {
+  let assessment = verifyMdocStatusList(statusToken, {
     publicKey: issuerPublicKey,
     uri: statusURI,
     index: status.idx,
@@ -664,6 +670,19 @@ function inspectSelectedPersonalMdoc(
     evaluateStatusList: verifyStatusList,
     allowLegacyClassical: legacy,
   });
+  // A verified GOOD at knowledge time establishes historical GOOD only while
+  // its signed effective interval covers the selected state time.
+  if (assessment.status === 'GOOD') {
+    const { iat, nbf, exp } = parseJSON(decodeJWS(statusToken).payload.toString('utf8'));
+    if (iat > statusCoverageTime ||
+        (nbf !== undefined && nbf > statusCoverageTime) ||
+        exp <= statusCoverageTime)
+      assessment = Object.freeze({
+        status: 'UNKNOWN',
+        overall: 'INDETERMINATE',
+        reason: 'MDOC_STATUS_HISTORY_UNKNOWN',
+      });
+  }
   if (assessment.overall !== 'VALID')
     evaluated(evaluation, 'status', assessment.overall, assessment.reason);
   requireThat(assessment.overall !== 'INVALID', assessment.reason);
@@ -897,7 +916,9 @@ export function createMdocSignaturePackage({
     objects,
   );
 }
-export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
+export function verifyMdocSignaturePackage(
+  bundle, trust, evaluation, { currentStatusAtKnowledgeTime = false } = {},
+) {
   evaluationPhase(evaluation, 'integrity');
   const { plan, values: preliminaryValues } = verifyEvidencePackage(bundle);
   const document = Object.hasOwn(documentPlans, plan?.profile);
@@ -960,6 +981,7 @@ export function verifyMdocSignaturePackage(bundle, trust, evaluation) {
         knowledgeTime,
       },
       evaluation,
+      currentStatusAtKnowledgeTime ? knowledgeTime : stateTime,
     );
     authorityQueries.push(
       ...inspected.authorityQueries,
