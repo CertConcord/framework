@@ -1375,8 +1375,8 @@
     },
     {
       "path": "reference/mtc-landmark-state.test.mjs",
-      "bytes": 27732,
-      "sha256": "3c8c3e468b8ac382c5760fe9beea518208ea7871fc892ff7a0c2157b887c0efa"
+      "bytes": 29288,
+      "sha256": "77173edf7353c6ac91dc793a22680e7fc0d35da9afa581bcf7a5a29ce11e709b"
     },
     {
       "path": "reference/mtc-migrated-entry.test.mjs",

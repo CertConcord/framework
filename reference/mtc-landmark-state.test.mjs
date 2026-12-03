@@ -584,3 +584,36 @@ test('landmark mirror membership and nested public keys are fixed at constructio
     rotated.close();
   }
 });
+
+test('landmark verifier keeps the selected quorum after construction', async () => {
+  const now = c.now(), expiry = now + 1000,
+    entries = entriesFor(2, 'quorum snapshot'),
+    sequence = [{ number: 0, size: 0, expiry: 0 }, { number: 1, size: 2, expiry }],
+    mirrorJournal = new Journal(), journal = new Journal();
+  try {
+    const mirror = new m.Mirror({
+      journal: mirrorJournal, id: members[0].id, privateKey: members[0].privateKey,
+    });
+    mirror.cosign({ caID, logNumber, entries });
+    const one = await new LandmarkPublisher({
+      ...base(), journal: journalOf(sequence), caKey: ca.privateKey,
+      certificate: ca.certificate, mirrors: [mirror],
+    }).publish(entries);
+    const both = await distribution(entries, sequence);
+    const at = Math.max(
+      readControl(one, 'LandmarkDistribution', ca.certificate).issuedAt,
+      readControl(both, 'LandmarkDistribution', ca.certificate).issuedAt,
+    );
+    const store = storeFor(journal);
+    assert.equal(code(() => store.accept(one, { at })), 'LANDMARK_QUORUM');
+    assert.equal(journal.get('landmark-store', store.id), undefined);
+    assert.throws(() => { store.threshold = 1; }, TypeError);
+    assert.throws(() => Object.defineProperty(store, 'threshold', { value: 1 }), TypeError);
+    assert.equal(code(() => store.accept(one, { at })), 'LANDMARK_QUORUM');
+    assert.equal(journal.get('landmark-store', store.id), undefined);
+    assert.equal(code(() => store.accept(both, { at })), 'ACCEPT');
+  } finally {
+    mirrorJournal.close();
+    journal.close();
+  }
+});
