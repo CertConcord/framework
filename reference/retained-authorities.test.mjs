@@ -60,6 +60,25 @@ function fixture(t) {
     resolver: (history, overrides = {}) => createRetainedAuthorityResolver({ ...configuration, history, ...overrides }) };
 }
 
+test('retained history rejects an authenticated manifest with an unlisted security member', (t) => {
+  const f = fixture(t), entry = f.snapshot();
+  const valid = authenticateRetainedAuthorityEntry({
+    ...f.configuration, entry, knowledgeTime: f.start + 20, strictRecords: true,
+  });
+  assert.equal(valid.serial, 0);
+  const manifest = { ...entry.manifest, allowUnverifiedAuthority: true };
+  const signatures = [{
+    keyID: c.keyID(f.root.publicKey),
+    signature: c.sign(c.D('RootTrustManifest', manifest), f.root.privateKey),
+  }];
+  const altered = { manifest, signatures };
+  const request = timestampRequest(manifestPublicationImprint(altered), { policy: f.tsa.policy });
+  altered.publicationProof = tokenFromResponse(f.tsa.issue(request.der));
+  assert.throws(() => authenticateRetainedAuthorityEntry({
+    ...f.configuration, entry: altered, knowledgeTime: f.start + 20, strictRecords: true,
+  }), { code: 'UNKNOWN_FIELD' });
+});
+
 test('retained publication accepts authenticated data decisions and exact fractional knowledge bounds', (t) => {
   const f = fixture(t), entry = f.snapshot(), published = f.start + 0.5;
   for (const prototype of [Object.prototype, null]) {

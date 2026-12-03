@@ -8,6 +8,7 @@ import {
   decodeCBOR,
   sha512,
   equal,
+  fields,
   requireThat,
   b64u,
   now,
@@ -389,6 +390,13 @@ export class TrustStore {
     return this.#domainID;
   }
   #verifySnapshot(manifest, signedBytes, signatures) {
+    if (manifest?.schemaVersion === 2)
+      fields(manifest, [
+        'schemaVersion', 'trustDomainID', 'serial', 'previousHash', 'issuedAt',
+        'notBefore', 'notAfter', 'coverageUntil', 'authorities',
+      ], ['successor']);
+    else
+      fields(manifest, ['trustDomainID', 'serial', 'issuedAt', 'notBefore', 'notAfter']);
     requireThat(
       Buffer.isBuffer(manifest?.trustDomainID) && manifest.trustDomainID.length === 32,
       'TRUST_DOMAIN_ID',

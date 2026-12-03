@@ -193,6 +193,10 @@ authority-record = {authority-appointment-fields, ? status: authority-status}
 key-assurance-assessment = {
   level: "KAL1" / "KAL2" / "KAL3", custody: tstr, ? fixedFlags: 5
 }
+; Direct bootstrap only. Rich retained history has the separate schema-2 shape below.
+bootstrap-root-trust-manifest = {
+  trustDomainID: id32, serial: uint, issuedAt: time, notBefore: time, notAfter: time
+}
 root-policy = { roots: [+ {publicKeyDER: bstr, validFrom: time, validUntil: time}], threshold: uint }
 retained-root-trust-manifest = {
   schemaVersion: 2, trustDomainID: id32, serial: uint, previousHash: hash64 / null,

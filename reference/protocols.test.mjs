@@ -342,10 +342,11 @@ test('ACB persists single dispatch before signing, replay returns saved result, 
 test('trust LIVE watermark, historical reads, fork and stale decisions', () => {
   const j = new s.Journal(),
     k = c.generate('ml-dsa-87'),
-    store = new s.TrustStore(j, { domain: 'example', pins: [k.publicKey], threshold: 1 }),
+    domain = c.random(),
+    store = new s.TrustStore(j, { domain, pins: [k.publicKey], threshold: 1 }),
     ts = c.now();
   const manifest = {
-    trustDomainID: 'example',
+    trustDomainID: domain,
     serial: 2,
     issuedAt: ts - 10,
     notBefore: ts - 10,
