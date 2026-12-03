@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 const dir = 'dist/sdk';
 await mkdir(dir, { recursive: true });
 const result = await build({
-  entryPoints: ['sdk/index.mjs'],
+  entryPoints: ['sdk/public.mjs'],
   bundle: true,
   format: 'esm',
   platform: 'node',

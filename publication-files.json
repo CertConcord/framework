@@ -441,6 +441,7 @@
   "reference/sdk/package.json",
   "reference/sdk/preserved-certificate-status-consumer.mjs",
   "reference/sdk/preserved-delegation-status-consumer.mjs",
+  "reference/sdk/public.mjs",
   "reference/sdk/trust-snapshot.mjs",
   "reference/security-engineering.test.mjs",
   "reference/server.mjs",

@@ -335,8 +335,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 339548,
-      "sha256": "7a4061ff5af8ae4a6ceea14e31cb3799a8aa15614f474ae8f64aaceb766fe752"
+      "bytes": 339578,
+      "sha256": "035b0b51a2f2b1ebb7536b67a4a4f293f8db94326fbb45e4cf373fbda9abc823"
     },
     {
       "path": "reference/README.md",
@@ -2170,8 +2170,8 @@
     },
     {
       "path": "reference/sdk/build.mjs",
-      "bytes": 4129,
-      "sha256": "dffcb491e303f7dcd966dd5afce61b9a296b12b67965604a28f7e84ce1336f15"
+      "bytes": 4130,
+      "sha256": "521347db9cddc28b48cb01c5edb8f9ceb40126e3d9eaa215868ef174b6336a4b"
     },
     {
       "path": "reference/sdk/consumer-test.mjs",
@@ -2212,6 +2212,11 @@
       "path": "reference/sdk/preserved-delegation-status-consumer.mjs",
       "bytes": 6880,
       "sha256": "76c2ba7b4b2de9542d21550dc848862c25ec2ebb85474ee535bedce792e4fd0e"
+    },
+    {
+      "path": "reference/sdk/public.mjs",
+      "bytes": 164,
+      "sha256": "1a1513c0a200e9d55d9fb28c310750ae4c5cccd1186ba8fb2f9a0cc394d59f9e"
     },
     {
       "path": "reference/sdk/trust-snapshot.mjs",
