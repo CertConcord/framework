@@ -258,6 +258,7 @@
   "reference/mdoc-certified-contract.test.mjs",
   "reference/mdoc-document-boundary.test.mjs",
   "reference/mdoc-native-v3.test.mjs",
+  "reference/mdoc-personal-status-history.test.mjs",
   "reference/mdoc-pki.mjs",
   "reference/mdoc-signing-pq.mjs",
   "reference/mdoc-signing-pq.test.mjs",

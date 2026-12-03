@@ -113,11 +113,12 @@ for (const [label, format, type, demo] of variants)
             documentTimestampImprint(format, r.bundle.objects),
           );
           const bytes = c.dcbor(replacement);
-          assert.equal(
-            createVerifier({ format, trust: { ...r.trust, knowledgeTime: H } }).verify(bytes)
-              .overall,
-            'VALID',
-          );
+          const direct = createVerifier({
+            format, trust: { ...r.trust, knowledgeTime: H },
+          }).verify(bytes);
+          assert.equal(direct.overall, format === 'MDOC' ? 'INDETERMINATE' : 'VALID');
+          if (format === 'MDOC')
+            assert.equal(direct.reason, 'MDOC_STATUS_HISTORY_UNKNOWN');
           const result = verifyPreservedDocument({
             ...options,
             originalBytes: bytes,

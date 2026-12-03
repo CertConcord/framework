@@ -1,7 +1,7 @@
 import { originalStatusContext, verifyOriginalStatusProof } from './original-status-proof.mjs';
 import { decodeCBOR, equal, requireThat } from './core.mjs';
 import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
-import { createVerifier } from './sdk/index.mjs';
+import { createPreservedCurrentVerifier, createVerifier } from './sdk/index.mjs';
 import { documentTimestampImprint } from './document-evidence.mjs';
 import { requireAuthorities } from './control-authority.mjs';
 import { isRevocationProbe } from './authority-history.mjs';
@@ -227,15 +227,22 @@ export function verifyPreservedDocument({
   );
   const order = ['VALID', 'INDETERMINATE', 'UNSUPPORTED', 'INVALID'];
   const stronger = (a, b) => order.indexOf(a.overall) > order.indexOf(b?.overall ?? 'VALID');
+  // A selected mdoc status window cannot mask missing original-byte visibility.
+  // Other formats retain their existing reason precedence.
+  const visibilityDominates = (other) =>
+    stronger(historicalBytesVisibility, other) ||
+    (format === 'MDOC' &&
+      historicalBytesVisibility.overall === 'INDETERMINATE' &&
+      other?.reason === 'MDOC_STATUS_HISTORY_UNKNOWN');
   const historicalAuthorization =
     historicalBytesVisibility.overall === 'VALID'
       ? historical
       : verificationResult({
           ...historical,
-          ...(stronger(historicalBytesVisibility, historical) ? historicalBytesVisibility : {}),
+          ...(visibilityDominates(historical) ? historicalBytesVisibility : {}),
           dimensions: {
             ...historical.dimensions,
-            ...(stronger(historicalBytesVisibility, historical.dimensions?.time)
+            ...(visibilityDominates(historical.dimensions?.time)
               ? { time: historicalBytesVisibility }
               : {}),
           },
@@ -243,7 +250,7 @@ export function verifyPreservedDocument({
   const currentAdmissibility =
     binding.overall === 'VALID'
       ? evaluate(() =>
-          createVerifier({
+          createPreservedCurrentVerifier({
             format,
             trust: { ...currentTrust, authorityResolver, knowledgeTime: currentKnowledgeTime },
           }).verify(currentBytes),
