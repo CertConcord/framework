@@ -367,6 +367,8 @@ export class SigningGateway {
 export class TrustStore {
   #domain;
   #domainID;
+  #pins;
+  #threshold;
   constructor(journal, { domain, pins, threshold }) {
     requireThat(
       Array.isArray(pins) &&
@@ -380,8 +382,14 @@ export class TrustStore {
     this.journal = journal;
     this.#domain = Buffer.from(domain);
     this.#domainID = b64u(this.#domain);
-    this.pins = Object.freeze([...pins]);
-    this.threshold = threshold;
+    this.#pins = Object.freeze([...pins]);
+    this.#threshold = threshold;
+  }
+  get pins() {
+    return Object.freeze([...this.#pins]);
+  }
+  get threshold() {
+    return this.#threshold;
   }
   get domain() {
     return Buffer.from(this.#domain);
@@ -403,10 +411,10 @@ export class TrustStore {
     );
     const good = new Set();
     for (const s of signatures) {
-      const k = this.pins.find((k) => equal(keyID(k), s.keyID));
+      const k = this.#pins.find((k) => equal(keyID(k), s.keyID));
       if (k && verify(signedBytes, s.signature, k)) good.add(b64u(s.keyID));
     }
-    requireThat(good.size >= this.threshold, 'ROOT_SIGNATURE_THRESHOLD');
+    requireThat(good.size >= this.#threshold, 'ROOT_SIGNATURE_THRESHOLD');
     requireThat(
       equal(manifest.trustDomainID, this.#domain) &&
         (typeof manifest.serial === 'bigint' || Number.isSafeInteger(manifest.serial)) &&

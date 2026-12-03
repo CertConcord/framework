@@ -547,6 +547,14 @@ test('landmark mirror membership and nested public keys are fixed at constructio
     const callerCertificate = Buffer.from(ca.certificate);
     const store = makeStore(journal, configured, callerCertificate);
     assert.equal(code(() => store.accept(signedA, { at: acceptanceAt })), 'ACCEPT');
+    for (const [field, value] of [
+      ['caID', 'different-ca'], ['logNumber', 2], ['threshold', 0],
+      ['membershipEpoch', 2], ['id', 'different-ca:2'],
+      ['policyHash', Buffer.alloc(64)], ['rtmHash', Buffer.alloc(64)],
+      ['members', []], ['caPublicKey', alternate.publicKey],
+    ]) assert.throws(() => { store[field] = value; }, TypeError);
+    store.policyHash.fill(0);
+    store.rtmHash.fill(0);
     const before = journal.get('landmark-store', store.id);
     assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'LANDMARK_SIGNATURE');
     assert.deepEqual(journal.get('landmark-store', store.id), before);

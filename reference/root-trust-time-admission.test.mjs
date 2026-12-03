@@ -255,3 +255,37 @@ test('signature iterator cannot change the accepted manifest after verification'
     mutationJournal.close();
   }
 });
+
+test('a root verifier keeps its selected pins and quorum after construction', () => {
+  const valid = vectors.cases.find((entry) => entry.label === 'valid');
+  const signedBytes = Buffer.from(valid.signedBytes, 'base64');
+  const [, , , manifest] = c.decodeCBOR(signedBytes);
+  const other = c.generate('ml-dsa-87');
+  const journal = new Journal();
+  try {
+    const selectedPins = [publicKey, other.publicKey];
+    const store = new TrustStore(journal, {
+      domain: validDomain, pins: selectedPins, threshold: 2,
+    });
+    selectedPins.splice(0, 2, other.publicKey);
+    assert.throws(() => store.pins.pop(), TypeError);
+    const one = signatureOf(signedBytes, valid.signature);
+    assert.throws(() => store.verify(manifest, one), /ROOT_SIGNATURE_THRESHOLD/);
+    assert.throws(() => { store.threshold = 1; }, TypeError);
+    assert.throws(() => { store.pins = [publicKey]; }, TypeError);
+    assert.throws(() => store.verify(manifest, one), /ROOT_SIGNATURE_THRESHOLD/);
+    assert.throws(() => store.accept(manifest, one, {
+      at: vectors.at, knowledgeTime: vectors.at,
+    }), /ROOT_SIGNATURE_THRESHOLD/);
+    assert.equal(journal.get('rtm', store.domainID), undefined);
+    const both = [...one, {
+      keyID: c.keyID(other.publicKey),
+      signature: c.sign(signedBytes, other.privateKey),
+    }];
+    assert.equal(store.accept(manifest, both, {
+      at: vectors.at, knowledgeTime: vectors.at,
+    }).mode, 'LIVE');
+  } finally {
+    journal.close();
+  }
+});

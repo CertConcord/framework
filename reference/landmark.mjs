@@ -214,12 +214,14 @@ export class LandmarkStore {
     rtmHash,
     membershipEpoch,
   }) {
-    Object.assign(this, {
-      journal,
-      caID,
-      logNumber,
-      threshold,
-      membershipEpoch,
+    this.journal = journal;
+    // Keep the selected identity and quorum fixed for this verifier instance.
+    Object.defineProperties(this, {
+      caID: { value: caID, enumerable: true },
+      logNumber: { value: logNumber, enumerable: true },
+      threshold: { value: threshold, enumerable: true },
+      membershipEpoch: { value: membershipEpoch, enumerable: true },
+      id: { value: caID + ':' + logNumber, enumerable: true },
     });
     this.#certificate = Buffer.isBuffer(certificate) ? Buffer.from(certificate) : certificate;
     this.#caPublicKey = copyCosignerKey(caPublicKey);
@@ -234,7 +236,6 @@ export class LandmarkStore {
     requireScopeHash(rtmHash, { required: true });
     this.#policyHash = Buffer.from(policyHash);
     this.#rtmHash = Buffer.from(rtmHash);
-    this.id = caID + ':' + logNumber;
   }
   get members() {
     return this.#members.map((member) => ({
