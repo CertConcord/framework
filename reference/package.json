@@ -34,7 +34,7 @@
     "cbor-x": "1.6.9",
     "koffi": "3.3.8",
     "libmime": "5.6.5",
-    "nodemailer": "10.6.1",
+    "nodemailer": "10.6.3",
     "pdf-lib": "1.17.1",
     "pg": "8.23.1",
     "xml-crypto": "6.4.0"
@@ -42,8 +42,8 @@
   "devDependencies": {
     "@jazzer.js/core": "4.0.0",
     "esbuild": "0.28.2",
-    "jose": "6.2.18",
-    "prettier": "3.10.1"
+    "jose": "6.3.0",
+    "prettier": "3.10.2"
   },
   "license": "Apache-2.0"
 }
