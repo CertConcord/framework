@@ -27,15 +27,12 @@ import {
 import { verifyExternalCMS } from './external-cms.mjs';
 import { readBody } from './transport.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
+import { postQuantumSubsetKey, postQuantumSubsetSelected } from './post-quantum-subset.mjs';
 const hashes = { [OID.sha256]: sha256, [OID.sha512]: sha512 };
 
-/**
- * Relying-party selection of the post-quantum subset, set as `postQuantumSubset` on a
- * timestamp trust entry beside `signatureProfile`. It is verifier configuration, never
- * signed evidence. Without it, timestamp verification is unchanged.
- */
-export const POST_QUANTUM_SUBSET = 'CERTCONCORD-PQ-SUBSET-v1';
-const postQuantumTimestampKeys = new Set(['ml-dsa-65', 'ml-dsa-87']);
+// The post-quantum subset is selected as `postQuantumSubset` on a timestamp trust entry beside
+// `signatureProfile`. It is verifier configuration, never signed evidence.
+export { POST_QUANTUM_SUBSET } from './post-quantum-subset.mjs';
 // CERTCONCORD-PQ failures by which a token that follows RFC 3161, RFC 5035 and RFC 5280 can
 // lie outside the closed CMS and CERTCONCORD-TSA-v1 certificate profile without being forged.
 // CERTIFICATE_EKU and CERTIFICATE_SIGNATURE are not profile shape and stay INVALID.
@@ -49,10 +46,6 @@ const profileShapeCodes = new Set([
 ]);
 const profileShapeFailure = (error) =>
   profileShapeCodes.has(error?.code) && verificationOutcome(error).overall === 'INVALID';
-function postQuantumSubsetSelected(value) {
-  requireThat(value === undefined || value === POST_QUANTUM_SUBSET, 'TSA_POST_QUANTUM_SUBSET');
-  return value === POST_QUANTUM_SUBSET;
-}
 
 /**
  * The one signer classification for timestamp tokens, shared by the closed-profile fallback
@@ -72,10 +65,7 @@ function classifyTimestampSignature({ selected, external, certificate, subset = 
   }
   if (external !== undefined) return external;
   // Reached only after every algorithm-independent check and the signature itself passed.
-  if (
-    subset &&
-    !postQuantumTimestampKeys.has(parseCertificate(certificate).publicKey.asymmetricKeyType)
-  )
+  if (subset && !postQuantumSubsetKey(parseCertificate(certificate).publicKey))
     return new VerificationError('PQ_SUBSET_CLASSICAL_TIMESTAMP', 'UNSUPPORTED', 'time');
 }
 
@@ -83,6 +73,8 @@ function classifyTimestampSignature({ selected, external, certificate, subset = 
 // with the same pinned certificate, issuer key and trusted issuer name. Without a configured
 // name, the pinned certificate's own issuer name is the trusted name; the issuer key still
 // has to verify the certificate signature. Trust is never relaxed.
+// Returns { failure, info }. For TSA_SIGNATURE_PROFILE_NOT_SELECTED, info is the TSTInfo that the
+// external verifier read under that trust.
 function outsideSelectedProfile(error, token, options) {
   const { certificate, issuerKey, certReq, trustedIssuerName } = options;
   if (
@@ -91,17 +83,21 @@ function outsideSelectedProfile(error, token, options) {
     !issuerKey ||
     (certReq !== undefined && certReq !== true)
   )
-    return error;
-  let external;
+    return { failure: error };
+  let external, info;
   try {
-    verifyExternalTimestampToken(token, {
+    info = verifyExternalTimestampToken(token, {
       ...options,
       trustedIssuerName: trustedIssuerName ?? Buffer.from(parseCertificate(certificate).issuer),
     });
   } catch (failure) {
     external = failure;
   }
-  return classifyTimestampSignature({ selected: error, external });
+  const failure = classifyTimestampSignature({ selected: error, external });
+  if (failure.code === 'TSA_SIGNATURE_PROFILE_NOT_SELECTED' && info === undefined)
+    // The external verifier passed every check but the signature algorithm, which it defers.
+    info = timestampTokenInfo(token, { certificate, signatureProfile: 'EXTERNAL-RFC3161' });
+  return { failure, info };
 }
 
 function embeddedCertificates(token) {
@@ -466,10 +462,15 @@ export function timestampTokenInfo(token, { certificate, signatureProfile = 'CER
  * instead of raising it, so that a caller can finish its own algorithm-independent checks
  * first: INVALID still outranks it, and it outranks INDETERMINATE.
  * Returns { info, subsetFailure }.
+ *
+ * With `collectProfileFailure`, a token outside the selected CERTCONCORD-PQ profile that the
+ * external verifier accepts, or rejects only for its signature algorithm, is returned as
+ * { info, profileFailure } instead of raising TSA_SIGNATURE_PROFILE_NOT_SELECTED, so that an
+ * evidence-record walk can verify its later layers first.
  */
-export function evaluateTimestampToken(token, options) {
+export function evaluateTimestampToken(token, options, { collectProfileFailure = false } = {}) {
   const { signatureProfile = 'CERTCONCORD-PQ', postQuantumSubset, certificate } = options;
-  const subset = postQuantumSubsetSelected(postQuantumSubset);
+  const subset = postQuantumSubsetSelected(postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
   let info, external;
   if (signatureProfile === 'EXTERNAL-RFC3161') {
     try {
@@ -482,7 +483,10 @@ export function evaluateTimestampToken(token, options) {
     try {
       info = verifySelectedTimestampToken(token, options);
     } catch (error) {
-      throw outsideSelectedProfile(error, token, options);
+      const { failure, info: outside } = outsideSelectedProfile(error, token, options);
+      if (collectProfileFailure && failure.code === 'TSA_SIGNATURE_PROFILE_NOT_SELECTED')
+        return { info: outside, profileFailure: failure };
+      throw failure;
     }
   }
   const failure = classifyTimestampSignature({ external, certificate, subset });

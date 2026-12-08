@@ -10,13 +10,14 @@ import { createCSR, issueRAR, RegistrationAuthority, AuthorizedIssuer } from './
 import { MTCIssuer } from './issuance.mjs';
 import { Mirror, verifyMTC } from './mtc.mjs';
 import { SoftwareProvider } from './providers.mjs';
-import { createSignaturePackage } from './evidence.mjs';
+import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
 import { createVerifier } from './sdk/index.mjs';
 import { authorizeHumanActivation } from './webauthn.mjs';
 import { exampleAssertion } from './example-authenticator.mjs';
 import { exampleTimestamp } from './example-timestamp.mjs';
 import { POST_QUANTUM_SUBSET } from './timestamp.mjs';
 import { classicalTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
+import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import { DOCUMENT_EVIDENCE_PROFILE } from './document-evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
@@ -581,6 +582,10 @@ test('MTC WebAuthn document accepts a current permit authority and trusted times
   );
 });
 
+const declaredStatus =
+  (...evidenceAlgorithms) =>
+  () => ({ overall: 'VALID', reason: 'TSA_STATUS_GOOD', evidenceAlgorithms });
+
 test('the post-quantum subset reports a valid classical document timestamp as UNSUPPORTED', async (t) => {
   const subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
   const classical = classicalTimestampAuthority({ accuracySeconds: 0 }),
@@ -607,15 +612,112 @@ test('the post-quantum subset reports a valid classical document timestamp as UN
   const lapsed = verify({ ...trust.timestamp, ...subset, status: () => false });
   assert.equal(lapsed.overall, 'INVALID');
   assert.equal(lapsed.reason, 'DOCUMENT_TIMESTAMP_STATUS');
-  // The ML-DSA document timestamp keeps the post-quantum path under the same flag.
+  // The ML-DSA document timestamp keeps the post-quantum path under the same flag, with a
+  // status decision that declares ML-DSA status evidence.
   const selected = await documentFixture(t),
     pq = selected.pack(await selected.execute()),
     result = createVerifier({
       format: 'CMS',
-      trust: { ...pq.trust, timestamp: { ...pq.trust.timestamp, ...subset } },
+      trust: {
+        ...pq.trust,
+        timestamp: { ...pq.trust.timestamp, ...subset, status: declaredStatus('ML-DSA-87') },
+      },
     }).verify(c.dcbor(pq.bundle));
   assert.equal(result.overall, 'VALID');
   assert.equal(result.time, 'TRUSTED_PROOF_OF_EXISTENCE');
+});
+
+test('the post-quantum subset requires a declared ML-DSA status for the document TSA', async (t) => {
+  const subset = { postQuantumSubset: POST_QUANTUM_SUBSET },
+    fixture = await documentFixture(t),
+    { bundle, trust } = fixture.pack(await fixture.execute()),
+    verify = (status, flag = subset) =>
+      createVerifier({
+        format: 'CMS',
+        trust: { ...trust, timestamp: { ...trust.timestamp, ...flag, status } },
+      }).verify(c.dcbor(bundle)),
+    decided = (overall, reason, evidenceAlgorithms) => () => ({
+      overall,
+      reason,
+      ...(evidenceAlgorithms ? { evidenceAlgorithms } : {}),
+    });
+  // [status decision, without the subset, with the subset]
+  for (const [status, off, on] of [
+    [() => true, 'VALID', 'INDETERMINATE PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED'],
+    [decided('VALID', 'TSA_STATUS_GOOD'), 'VALID', 'INDETERMINATE PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED'],
+    [decided('VALID', 'TSA_STATUS_GOOD', ['ML-DSA-87']), 'VALID', 'VALID'],
+    [decided('VALID', 'TSA_STATUS_GOOD', ['ECDSA']), 'VALID', 'UNSUPPORTED PQ_SUBSET_CLASSICAL_STATUS'],
+    [decided('INVALID', 'AUTHORITY_REVOKED', ['RSA']), 'INVALID AUTHORITY_REVOKED', 'INVALID AUTHORITY_REVOKED'],
+    [() => false, 'INVALID DOCUMENT_TIMESTAMP_STATUS', 'INVALID DOCUMENT_TIMESTAMP_STATUS'],
+  ]) {
+    for (const [flag, expected] of [
+      [{}, off],
+      [subset, on],
+    ]) {
+      const result = verify(status, flag);
+      assert.equal(
+        result.overall === 'VALID' ? 'VALID' : `${result.overall} ${result.reason}`,
+        expected,
+      );
+    }
+  }
+  const undeclared = verify(() => true);
+  assert.deepEqual(undeclared.dimensions.time, {
+    overall: 'INDETERMINATE',
+    reason: 'PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED',
+  });
+});
+
+test('a classical document timestamp under the subset outranks later INDETERMINATE and yields to INVALID', async (t) => {
+  const subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
+  const classical = classicalTimestampAuthority({ accuracySeconds: 0 }),
+    fixture = await documentFixture(t, {
+      timestamp: {
+        issue: (imprint) => classical.issue(imprint),
+        trust: { ...classical.trust, status: () => true },
+      },
+    }),
+    { bundle, trust } = fixture.pack(await fixture.execute()),
+    selectedTrust = (flag, role, decide) => ({
+      ...trust,
+      timestamp: { ...trust.timestamp, ...flag },
+      authorityResolver: (query) =>
+        query.role === role ? decide(query) : trust.authorityResolver(query),
+    }),
+    verify = (...selection) =>
+      createVerifier({ format: 'CMS', trust: selectedTrust(...selection) }).verify(
+        c.dcbor(bundle),
+      ),
+    direct = (...selection) => {
+      try {
+        verifySignaturePackage(bundle, selectedTrust(...selection));
+        return 'VALID';
+      } catch (error) {
+        const { overall, reason } = verificationOutcome(error);
+        return `${overall} ${reason}`;
+      }
+    };
+  // The TSA authority is resolved after the time block. A resolver that cannot answer for it
+  // no longer surfaces ahead of the subset result.
+  const offline = () => {
+    throw new VerificationError('TSA_AUTHORITY_OFFLINE', 'INDETERMINATE', 'time');
+  };
+  assert.equal(direct({}, 'TIMESTAMP_AUTHORITY', offline), 'INDETERMINATE TSA_AUTHORITY_OFFLINE');
+  assert.equal(
+    direct(subset, 'TIMESTAMP_AUTHORITY', offline),
+    'UNSUPPORTED PQ_SUBSET_CLASSICAL_TIMESTAMP',
+  );
+  const refused = verify(subset, 'TIMESTAMP_AUTHORITY', offline);
+  assert.equal(refused.overall, 'UNSUPPORTED');
+  assert.equal(refused.reason, 'PQ_SUBSET_CLASSICAL_TIMESTAMP');
+  // An INVALID issuer authority, decided outside the document evidence, still wins.
+  const revoked = () => ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
+  for (const flag of [{}, subset]) {
+    const result = verify(flag, 'ISSUER', revoked);
+    assert.equal(result.overall, 'INVALID');
+    assert.equal(result.reason, 'AUTHORITY_REVOKED');
+    assert.equal(direct(flag, 'ISSUER', revoked), 'INVALID AUTHORITY_REVOKED');
+  }
 });
 
 test('gateway rejects an expired permit authority before invoking the document signer', async (t) => {

@@ -103,10 +103,27 @@ export function requireAuthorities(
       failures.push(error);
     }
   }
-  for (const quorum of quorums)
+  // A post-quantum subset quorum repeats a quorum over its ML-DSA-87 members only. When
+  // they cannot reach it, the members outside the subset carried it: UNSUPPORTED.
+  for (const { postQuantumSubset, ...quorum } of quorums)
     collectAuthorityFailure(
       () =>
-        evaluatedCheck(evaluation, 'transparency', () => requireAuthorityQuorum(resolver, quorum)),
+        evaluatedCheck(evaluation, 'transparency', () => {
+          try {
+            return requireAuthorityQuorum(resolver, quorum);
+          } catch (error) {
+            if (
+              postQuantumSubset &&
+              error instanceof AuthorityError &&
+              error.overall !== 'INDETERMINATE'
+            )
+              throw new AuthorityError({
+                overall: 'UNSUPPORTED',
+                reason: 'PQ_SUBSET_CLASSICAL_TRANSPARENCY',
+              });
+            throw error;
+          }
+        }),
       failures,
     );
   const failure =

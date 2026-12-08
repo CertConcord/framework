@@ -29,9 +29,29 @@ The [composition review](../docs/composition-review.md) records where existing s
 
 ## Post-quantum subset
 
-`CERTCONCORD-PQ-SUBSET-v1` is the part of the selected [MTC Document Validation draft-103](external/mtc-document-validation/draft.md) allowances on which a CertConcord post-quantum claim may depend. A relying party selects it in its own trust configuration by setting `postQuantumSubset: "CERTCONCORD-PQ-SUBSET-v1"` on a timestamp trust entry, beside `signatureProfile`: the document `trust.timestamp`, each entry that an evidence-record `resolveTimestamp` returns, and each organization-history timestamp pin. The selection is not part of the SignaturePolicy and changes no signed byte or policy hash. Without it, verification is unchanged. A relying party that makes the claim sets it on every timestamp entry the claim depends on; any other value is rejected.
+`CERTCONCORD-PQ-SUBSET-v1` is the part of the selected [MTC Document Validation draft-103](external/mtc-document-validation/draft.md) allowances on which a CertConcord post-quantum claim may depend. A relying party selects it in its own trust configuration by setting `postQuantumSubset: "CERTCONCORD-PQ-SUBSET-v1"` on each trust entry that configures a dependency of the claim:
 
-With the subset selected, a timestamp token that passes every algorithm-independent check and its signature under `EXTERNAL-RFC3161`, but whose TSA key is not ML-DSA-65 or ML-DSA-87, is `UNSUPPORTED/PQ_SUBSET_CLASSICAL_TIMESTAMP`. This applies to the DOCUMENT timestamp, every evidence-record layer and organization-history timestamp pins. The caller's own time checks run first: an INVALID result still takes precedence, and the subset result takes precedence over INDETERMINATE. An ML-DSA-65 or ML-DSA-87 token is unaffected. Independently of the subset, a token that follows RFC 3161, RFC 5035 and RFC 5280 outside the closed `CERTCONCORD-PQ` CMS and TSA certificate profile is `UNSUPPORTED/TSA_SIGNATURE_PROFILE_NOT_SELECTED` once the external verifier accepts it under the same pinned trust ([timestamp compatibility](../docs/timestamp-rfc3161-compat.md)).
+- a timestamp trust entry, beside `signatureProfile`: the document `trust.timestamp`, each entry that an evidence-record `resolveTimestamp` returns, and each organization-history timestamp pin. It covers the TSA signature and the TSA status decision of that entry;
+- the CMS verifier trust beside `issuerPublicKey`, for an X.509 document certificate;
+- the native mdoc `credentialLogTrust`, for credential-log mirrors.
+
+The selection is not part of the SignaturePolicy and changes no signed byte or policy hash. Without it, verification is unchanged. A relying party that makes the claim sets it on every entry the claim depends on. Any other value is an INVALID configuration: `TSA_POST_QUANTUM_SUBSET` on a timestamp entry, `ECP_POST_QUANTUM_SUBSET` on the CMS trust and `CREDENTIAL_LOG_POST_QUANTUM_SUBSET` on `credentialLogTrust`.
+
+With the subset selected, the verifier refuses these dependencies:
+
+| Dependency | Refused under the subset | Result |
+| --- | --- | --- |
+| TSA signature | A token that passes every algorithm-independent check and its signature, but whose TSA key is not ML-DSA-65 or ML-DSA-87, under either signature profile | `UNSUPPORTED/PQ_SUBSET_CLASSICAL_TIMESTAMP` |
+| TSA status | A status decision whose declared `evidenceAlgorithms` name anything other than ML-DSA-65 or ML-DSA-87 | `UNSUPPORTED/PQ_SUBSET_CLASSICAL_STATUS` |
+| TSA status | A VALID status decision, or a legacy `true`, that declares no `evidenceAlgorithms` | `INDETERMINATE/PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED` |
+| X.509 document certificate | A certificate outside MTC, issued under a key other than ML-DSA-65 or ML-DSA-87, that passes every other check | `UNSUPPORTED/PQ_SUBSET_CLASSICAL_ISSUER` |
+| Credential-log mirrors | A proof, or a mirror authority quorum, that reaches the threshold only when mirrors outside `CERTCONCORD-MLDSA87-SUBTREE-v1` are counted | `UNSUPPORTED/PQ_SUBSET_CLASSICAL_TRANSPARENCY` |
+
+The timestamp rule applies to the DOCUMENT timestamp, every evidence-record layer and organization-history timestamp pins. Every subset result is reported after the algorithm-independent checks of the same verification, the signature mathematics included: an INVALID result, such as a revoked TSA or issuer authority, a REVOKED status decision, a forged mirror cosignature or a quorum missed with every mirror counted, still takes precedence. A subset result takes precedence over INDETERMINATE wherever the later checks raise it, and the DOCUMENT path reports the timestamp result ahead of an INDETERMINATE raised after its time checks, a TSA authority that cannot be resolved included. An evaluator's own UNSUPPORTED status decision keeps its reason.
+
+`evidenceAlgorithms` is a non-empty list of signature algorithm names, such as `ML-DSA-87`, `RSA` or `ECDSA`, that the relying party's status evaluator declares for the status evidence it relied on. It is a declaration by the caller: Framework does not see the CRL, OCSP response or other status evidence and cannot verify it. A malformed declaration is `INVALID` with the call site's `_DECISION` code. Framework admits no CRL or OCSP field for this purpose. An organization-history evidence-record pin takes its TSA status from the retained history, which declares no algorithm, so the subset on such a pin is `INDETERMINATE/PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED`.
+
+Independently of the subset, a token that follows RFC 3161, RFC 5035 and RFC 5280 outside the closed `CERTCONCORD-PQ` CMS and TSA certificate profile is `UNSUPPORTED/TSA_SIGNATURE_PROFILE_NOT_SELECTED` once the external verifier accepts it under the same pinned trust ([timestamp compatibility](../docs/timestamp-rfc3161-compat.md)). An evidence record reports that result for a layer only after every later layer is verified, so a later INVALID layer takes precedence.
 
 The subset excludes these draft-103 allowances:
 
@@ -40,7 +60,9 @@ The subset excludes these draft-103 allowances:
 | 3.3 Original signed authority-source claims | Ed25519 and ML-DSA-44 source keys | ML-DSA-65 or ML-DSA-87 | Not a Framework runtime path; the component reference is mirrored for review only |
 | 3.4 Original standalone MTC issuance proof | ML-DSA-44 cosigners, Ed25519 cosigners by policy, Ed25519 and ML-DSA-44 CA keys | ML-DSA-87 CA and cosigners | MTC verification already reports another cosigner key as `UNSUPPORTED/MTC_COSIGNER_ALGORITHM` |
 | 4.1 Original RFC 3161 timestamp claims | RSA PKCS #1 v1.5, ECDSA and ML-DSA-44 TSA signers | ML-DSA-65 or ML-DSA-87 | Enforced by the subset selection; ML-DSA-44 is UNSUPPORTED in both timestamp profiles |
-| 4.3 Original TSA retirement CRL and OCSP observation | RSA and ECDSA CRL and OCSP signers | No classical status evidence | Not evaluated: TSA status reaches the verifier as the relying party's status decision, which names no algorithm |
+| 4.3 Original TSA retirement CRL and OCSP observation | RSA and ECDSA CRL and OCSP signers | No classical status evidence | Enforced on the status evaluator's declaration of its evidence algorithms, which Framework cannot verify |
 | 6.1 CAdES signature with an MTC signing certificate | Ed25519 and ML-DSA-44 CMS signers | ML-DSA-65 or ML-DSA-87 | The CertConcord CMS profile selects ML-DSA-65 and ML-DSA-87; the Passkey P-256 signer is a separately reported classical path |
 
-Under CC-CORE-08 the subset declares one classical dependency that carries no part of the claim: the `ed25519-log` key that signs credential-log checkpoints. It provides split-view resistance only. The post-quantum claim for credential issuance rests on the threshold of ML-DSA-87 mirror cosignatures (`CERTCONCORD-MLDSA87-SUBTREE-v1`). The relying party configures the credential-log log and mirror schemes; the subset selection does not check them in this draft.
+Outside draft-103, the CertConcord CMS path also admits an X.509 document certificate under a relying-party issuer key, which may be P-256 or Ed25519; the subset refuses that issuer as above.
+
+Under CC-CORE-08 the subset declares one classical dependency that carries no part of the claim: the `ed25519-log` key that signs credential-log checkpoints. It provides split-view resistance only and is not restricted by the selection. The post-quantum claim for credential issuance rests on the threshold of ML-DSA-87 mirror cosignatures (`CERTCONCORD-MLDSA87-SUBTREE-v1`): with the subset selected on `credentialLogTrust`, every receipt is still verified, but only those mirrors count toward the cryptographic threshold and the mirror authority quorum.

@@ -13,6 +13,10 @@ import {
   verifyERS,
   verifyERSOriginalProof,
   verifyERSPreservation,
+  createXMLERS,
+  renewXMLERS,
+  verifyXMLERS,
+  verifyXMLERSPreservation,
 } from './archive.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import {
@@ -294,7 +298,10 @@ const ersTrust = (profile, flag = {}, extra = {}) => (token) => {
   return {
     ...pinned(entry, profile),
     validUntil: 2_000_000_000,
-    status: () => true,
+    // Under the subset the status decision declares its evidence algorithms.
+    status: flag.postQuantumSubset
+      ? () => ({ overall: 'VALID', reason: 'TSA_STATUS_GOOD', evidenceAlgorithms: ['ML-DSA-87'] })
+      : () => true,
     ...flag,
     ...extra,
   };
@@ -351,4 +358,103 @@ test('every evidence-record layer reports a classical token under the subset aft
   const trust = { ...external()(classical.token), ...later };
   assert.equal(outcome(() => verifyERS(records.classical, labs.data, trust)), 'VALID');
   assert.equal(outcome(() => verifyERS(records.classical, labs.data, { ...trust, ...subset })), CLASSICAL);
+});
+
+// FW-3: an evidence-record walk verifies every layer before it reports an intact token outside
+// the selected CERTCONCORD-PQ profile. A later layer's INVALID result is not masked.
+test('an evidence-record layer outside the selected profile yields to a later INVALID layer', async () => {
+  // One ML-DSA-65 TSA whose renewal token follows the first one by 10 seconds.
+  let clock;
+  const layers = selectedTimestampAuthority({ at, clock: () => clock }),
+    resignLayer = (token) =>
+      rfc5035Token(token, layers.certificate, (signed) => c.sign(signed, layers.key.privateKey)),
+    data = Buffer.from('layered evidence record'),
+    later = at + 60,
+    certificates = new Map(),
+    // Layer 1 is accepted by the external verifier (RFC 5035), or rejected by it only for the
+    // ML-DSA-44 signature algorithm.
+    firstLayers = {
+      rfc5035: (h) => resignLayer(layers.issue(h)),
+      mldsa44: (h) => {
+        const { token, certificate } = mldsa44Token(layers, h);
+        certificates.set(token.toString('hex'), certificate);
+        return token;
+      },
+    },
+    lastLayers = {
+      intact: (h) => layers.issue(h),
+      tampered: (h) => flipSignature(layers.issue(h)),
+    };
+  const certificateOf = (token) =>
+      certificates.get(Buffer.from(token).toString('hex')) ?? layers.certificate,
+    trustFor = (certificate, flag) => ({
+      certificate,
+      issuerKey: layers.root.publicKey,
+      policy: layers.policy,
+      signatureProfile: 'CERTCONCORD-PQ',
+      validUntil: 2_000_000_000,
+      status: flag.postQuantumSubset
+        ? () => ({ overall: 'VALID', reason: 'TSA_STATUS_GOOD', evidenceAlgorithms: ['ML-DSA-87'] })
+        : () => true,
+      ...flag,
+    }),
+    policy = (flag) => ({
+      at: later,
+      dataValidUntil: 2_000_000_000,
+      hashValidUntil: { [p.OID.sha512]: 2_000_000_000 },
+      resolveTimestamp: (token) => trustFor(certificateOf(token), flag),
+    });
+  const build = async (create, renew, first, last) => {
+    let lastToken;
+    clock = at;
+    const record = await create(data, { tsa: async (h) => first(h) });
+    clock = at + 10;
+    const renewed = await renew(record, data, {
+      tsa: async (h) => {
+        lastToken = { token: last(h), imprint: h };
+        return lastToken.token;
+      },
+    });
+    return { renewed, lastToken };
+  };
+  for (const [firstName, first] of Object.entries(firstLayers))
+    for (const [lastName, last] of Object.entries(lastLayers)) {
+      const binary = await build(createERS, renewERS, first, last),
+        xml = await build(createXMLERS, renewXMLERS, first, last);
+      const expected = (lastToken) => {
+        if (lastName === 'intact') return NOT_SELECTED;
+        const invalid = outcome(() =>
+          verifyTimestampToken(lastToken.token, {
+            ...trustFor(layers.certificate, {}),
+            imprint: lastToken.imprint,
+            at: later,
+          }),
+        );
+        assert.match(invalid, /^INVALID /);
+        return invalid;
+      };
+      for (const flag of [{}, subset]) {
+        const label = `${firstName} then ${lastName}${flag.postQuantumSubset ? ' with the subset' : ''}`;
+        assert.equal(
+          outcome(() => verifyERSPreservation(binary.renewed, data, policy(flag))),
+          expected(binary.lastToken),
+          label,
+        );
+        assert.equal(
+          outcome(() => verifyXMLERSPreservation(xml.renewed, data, policy(flag))),
+          expected(xml.lastToken),
+          label,
+        );
+        // verifyERS and verifyXMLERS take one trust entry for every layer.
+        if (firstName === 'rfc5035') {
+          const trust = { ...trustFor(layers.certificate, flag), at: later };
+          assert.equal(outcome(() => verifyERS(binary.renewed, data, trust)), expected(binary.lastToken), label);
+          assert.equal(outcome(() => verifyXMLERS(xml.renewed, data, trust)), expected(xml.lastToken), label);
+        }
+      }
+    }
+  // The single-layer original proof keeps its classification.
+  clock = at;
+  const single = await createERS(data, { tsa: async (h) => firstLayers.rfc5035(h) });
+  assert.equal(outcome(() => verifyERSOriginalProof(single, data, policy({}))), NOT_SELECTED);
 });

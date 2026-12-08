@@ -48,7 +48,13 @@ import {
   evaluationMissing,
   evaluated,
   evaluatedCheck,
+  verificationOutcome,
 } from './verification-result.mjs';
+import {
+  collectPostQuantumSubsetFailure,
+  postQuantumSubsetKey,
+  postQuantumSubsetSelected,
+} from './post-quantum-subset.mjs';
 
 const types = [
   'Document',
@@ -155,10 +161,13 @@ export function verifySignaturePackage(
     executionBindingCertificate,
     executionStatus,
     qualificationIssuers,
+    postQuantumSubset,
     ...documentTrust
   },
   evaluation,
 ) {
+  // Relying-party selection of the post-quantum subset for the X.509 issuer key below.
+  const subset = postQuantumSubsetSelected(postQuantumSubset, 'ECP_POST_QUANTUM_SUBSET');
   evaluationPhase(evaluation, 'integrity');
   const { plan, values: preliminaryValues } = verifyEvidencePackage(bundle);
   if (plan.profile === ORGANIZATION_PLAN)
@@ -434,12 +443,36 @@ export function verifySignaturePackage(
     );
   };
   verifyState(at);
+  // Under the post-quantum subset, an X.509 document certificate issued under a key other than
+  // ML-DSA-65 or ML-DSA-87 is reported after every algorithm-independent check: an INVALID
+  // result still wins, and the subset result outranks INDETERMINATE. Subset results of the
+  // nested checks below are ranked with this function's own failures.
+  const issuerSubsetFailure =
+    subset && cert.algorithm !== OID.mtc && !postQuantumSubsetKey(issuerPublicKey)
+      ? new VerificationError('PQ_SUBSET_CLASSICAL_ISSUER', 'UNSUPPORTED', 'issuerTrust')
+      : undefined;
+  const subsetPrecedence = (check) => {
+    try {
+      return check();
+    } catch (error) {
+      throw issuerSubsetFailure && verificationOutcome(error).overall === 'INDETERMINATE'
+        ? issuerSubsetFailure
+        : error;
+    }
+  };
+  const nested = (check) =>
+    subsetPrecedence(() =>
+      collectPostQuantumSubsetFailure(
+        () => collectAuthorityFailure(check, authorityFailures),
+        authorityFailures,
+      ),
+    );
   evaluationPhase(evaluation, 'authorization');
   if (passkey) {
     const binding = decodeCBOR(values.PasskeySigningBinding),
       raw = decodeCBOR(values.PasskeyRawEvidence);
     requireThat(equal(sim.subjectID, binding.subjectID), 'ECP_PASSKEY_SUBJECT');
-    const operation = collectAuthorityFailure(
+    const operation = nested(
       () =>
         verifyPasskeyOperation(
           {
@@ -470,12 +503,11 @@ export function verifySignaturePackage(
               passkeyStatus(b, { at, knowledgeTime }) === true,
           },
         ),
-      authorityFailures,
     );
     signatureCounters = operation?.signatureCounters;
   }
   const executionResult = execution
-    ? collectAuthorityFailure(
+    ? nested(
         () =>
           verifyExecutionEvidence(
             {
@@ -499,10 +531,9 @@ export function verifySignaturePackage(
               status: executionStatus,
             },
           ),
-        authorityFailures,
       )
     : undefined;
-  const documentResult = collectAuthorityFailure(
+  const documentResult = nested(
     () =>
       verifyDocumentEvidence(
         {
@@ -519,7 +550,6 @@ export function verifySignaturePackage(
         { ...documentTrust, issuanceScope, authorityResolver, statusExistenceUpperBound },
         evaluation,
       ),
-    authorityFailures,
   );
   // Timestamp/status/log proofs have their own dimensions. Every selected
   // document, credential and control signature/binding above has completed.
@@ -528,13 +558,19 @@ export function verifySignaturePackage(
   // An undefined body for the proofMode ranks with the other UNSUPPORTED outcomes: after every
   // INVALID and before INDETERMINATE. A missing body is INDETERMINATE and is raised last.
   if (activationGap?.overall === 'UNSUPPORTED') authorityFailures.push(activationGap);
-  requireAuthorities(
-    authorityResolver,
-    authorityQueries,
-    unavailable,
-    authorityFailures,
-    authorityQuorums,
-    evaluation,
+  if (issuerSubsetFailure) {
+    evaluated(evaluation, 'issuerTrust', issuerSubsetFailure.overall, issuerSubsetFailure.code);
+    authorityFailures.push(issuerSubsetFailure);
+  }
+  subsetPrecedence(() =>
+    requireAuthorities(
+      authorityResolver,
+      authorityQueries,
+      unavailable,
+      authorityFailures,
+      authorityQuorums,
+      evaluation,
+    ),
   );
   if (cert.algorithm === OID.mtc)
     evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');

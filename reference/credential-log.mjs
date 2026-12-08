@@ -3,6 +3,11 @@ import { evaluateInclusion, leafHash } from './mtc.mjs';
 import { witnessRequest, verifyNote } from './transparency.mjs';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
 import { checkpointBody, noteSignature, indexedMirrorUpload } from './transparency.mjs';
+import { VerificationError } from './verification-result.mjs';
+import {
+  POST_QUANTUM_SUBSET_MIRROR_SCHEME,
+  postQuantumSubsetSelected,
+} from './post-quantum-subset.mjs';
 
 // Native mdoc entries have their own domain; they are not draft-07 TBSCertificateLogEntry values.
 export class CredentialLog {
@@ -62,11 +67,25 @@ export class CredentialLog {
   }
 }
 
-export function verifyCredentialLog(
+/**
+ * Verify a credential-log proof, but return a post-quantum subset failure instead of raising
+ * it. With `postQuantumSubset` selected on the credential-log trust, only mirror cosignatures
+ * under CERTCONCORD-MLDSA87-SUBTREE-v1 count toward the threshold. Every mirror cosignature is
+ * still verified first, and a proof that misses the threshold with all mirrors counted keeps
+ * INVALID CREDENTIAL_LOG_QUORUM. One that reaches it only with classical mirrors counted is
+ * UNSUPPORTED PQ_SUBSET_CLASSICAL_TRANSPARENCY. The log key, ed25519-log, is a declared
+ * classical dependency that carries no part of the claim and is not restricted.
+ * Returns { result, subsetMirrors, subsetFailure }; subsetMirrors is present under the subset.
+ */
+export function evaluateCredentialLog(
   proof,
   expectedEntry,
-  { log, members, threshold, knowledgeTime = now() },
+  { log, members, threshold, knowledgeTime = now(), postQuantumSubset },
 ) {
+  const subset = postQuantumSubsetSelected(
+    postQuantumSubset,
+    'CREDENTIAL_LOG_POST_QUANTUM_SUBSET',
+  );
   requireThat(
     proof.schemaVersion === 1 &&
       proof.adapterID === 'certconcord-mdoc-issuance-log-v1' &&
@@ -91,8 +110,10 @@ export function verifyCredentialLog(
     'CREDENTIAL_LOG_INCLUSION',
   );
   const operators = new Set(),
+    subsetOperators = new Set(),
     keys = new Set(),
-    verifiedMirrors = [];
+    verifiedMirrors = [],
+    subsetMirrors = [];
   for (const receipt of proof.receipts) {
     const member = members.find((m) => m.operatorID === receipt.operatorID);
     if (!member) continue;
@@ -108,13 +129,38 @@ export function verifyCredentialLog(
     );
     keys.add(id);
     operators.add(member.operatorID);
-    verifiedMirrors.push({ operatorID: member.operatorID, publicKeyDER: spki(member.publicKey) });
+    const mirror = { operatorID: member.operatorID, publicKeyDER: spki(member.publicKey) };
+    verifiedMirrors.push(mirror);
+    if (member.scheme === POST_QUANTUM_SUBSET_MIRROR_SCHEME) {
+      subsetOperators.add(member.operatorID);
+      subsetMirrors.push(mirror);
+    }
   }
   requireThat(operators.size >= threshold, 'CREDENTIAL_LOG_QUORUM');
-  return {
+  const result = {
     status: 'VALID',
     operatorCount: operators.size,
     logPublicKeyDER: spki(log.publicKey),
     verifiedMirrors,
   };
+  if (!subset) return { result };
+  return {
+    result,
+    subsetMirrors,
+    ...(subsetOperators.size < threshold
+      ? {
+          subsetFailure: new VerificationError(
+            'PQ_SUBSET_CLASSICAL_TRANSPARENCY',
+            'UNSUPPORTED',
+            'transparency',
+          ),
+        }
+      : {}),
+  };
+}
+
+export function verifyCredentialLog(proof, expectedEntry, trust) {
+  const { result, subsetFailure } = evaluateCredentialLog(proof, expectedEntry, trust);
+  if (subsetFailure) throw subsetFailure;
+  return result;
 }
