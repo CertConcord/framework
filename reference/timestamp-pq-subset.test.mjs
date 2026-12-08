@@ -706,3 +706,80 @@ test('an external evidence-record layer with an unselected signature algorithm y
     deferred,
   );
 });
+
+// K1-S1 B1: a post-quantum layer renewed by a classical layer depends on that renewal once its
+// own lifetime ends before the next post-quantum layer. The preserved bound is therefore that of
+// the first covering layer after the last classical layer.
+test('a classical layer after a post-quantum layer moves the preserved bound past the last classical layer', async () => {
+  let clock;
+  const validity = { notBefore: at - 600, notAfter: at + 3600 },
+    authorities = {
+      classical: classicalTimestampAuthority({ clock: () => clock, validity }),
+      pqA: selectedTimestampAuthority({ at, clock: () => clock }),
+      pqB: selectedTimestampAuthority({ at, clock: () => clock }),
+      pqC: selectedTimestampAuthority({ at, keyType: 'ml-dsa-87', clock: () => clock }),
+    },
+    data = Buffer.from('post-quantum layer renewed by a classical layer'),
+    issued = [];
+  const nameOf = (token) => issued.find((entry) => entry.token.equals(Buffer.from(token))).name;
+  const upperBound = (token) =>
+    timestampTokenInfo(token, {
+      certificate: authorities[nameOf(token)].certificate,
+      signatureProfile: authorities[nameOf(token)].trust.signatureProfile,
+    }).poeUpperBound;
+  const policy = (flag, validUntil) => ({
+    at: at + 60,
+    dataValidUntil: 2_000_000_000,
+    hashValidUntil: { [p.OID.sha512]: 2_000_000_000 },
+    resolveTimestamp: (token) => {
+      const name = nameOf(token);
+      return {
+        ...authorities[name].trust,
+        validUntil: validUntil[name] ?? 2_000_000_000,
+        status: flag.postQuantumSubset
+          ? () => ({ overall: 'VALID', reason: 'TSA_STATUS_GOOD', evidenceAlgorithms: ['ML-DSA-87'] })
+          : () => true,
+        ...flag,
+      };
+    },
+  });
+  // [label, authorities in walk order, lifetimes that end before the next PQ layer, covering layer]
+  const chains = [
+    ['PQ, classical, PQ', ['pqA', 'classical', 'pqC'], { pqA: at + 15 }, 2],
+    ['classical, PQ, classical, PQ', ['classical', 'pqB', 'classical', 'pqC'], { pqB: at + 25 }, 3],
+  ];
+  for (const [create, renew, verify, format] of [
+    [createERS, renewERS, verifyERSPreservation, 'ERS'],
+    [createXMLERS, renewXMLERS, verifyXMLERSPreservation, 'XMLERS'],
+  ])
+    for (const kind of ['stamp', 'tree'])
+      for (const [label, names, validUntil, covering] of chains) {
+        const tokens = [];
+        let record;
+        for (const [index, name] of names.entries()) {
+          const tsa = async (h) => {
+            clock = at + 10 * index;
+            const token = authorities[name].issue(h);
+            issued.push({ name, token });
+            tokens.push(token);
+            return token;
+          };
+          record =
+            index === 0
+              ? await create(data, { tsa })
+              : await renew(record, data, { tsa, hashRenewal: kind === 'tree' });
+        }
+        const bound = (flag) => {
+          let result;
+          const status = outcome(() => {
+            result = verify(record, data, policy(flag, validUntil));
+          });
+          return status === 'VALID' ? result.proofOfExistenceUpperBound : status;
+        };
+        const name = `${format} ${kind} ${label}`;
+        assert.equal(bound(subset), upperBound(tokens[covering]), name);
+        assert(upperBound(tokens[covering]) > upperBound(tokens[covering - 1]), name);
+        // Without the subset the record keeps its first layer's bound.
+        assert.equal(bound({}), upperBound(tokens[0]), `${name} without the subset`);
+      }
+});

@@ -539,8 +539,9 @@ function verifyPreservation(
     failures.unshift(missing ? new VerificationError(error.code, 'INDETERMINATE', 'time') : error);
   }
   // A classical layer that a later post-quantum layer covers does not fail the preservation
-  // result; the record's existence is then proven at the earliest covering layer's upper bound
-  // T_r. Any other classical layer is refused. A walk that stops at a later layer, before that
+  // result. The record's existence is then proven at the upper bound T_r of the first covering
+  // layer after the last classical layer: every later layer is post-quantum, and the lifetime
+  // rule chains them. Any other classical layer is refused. A walk that stops at a later layer, before that
   // layer is verified, leaves the earlier layer's coverage undetermined; the stop decides.
   const coveredAt = (index) =>
     layers.slice(index + 1).find((layer) => layer.postQuantum)?.poeUpperBound;
@@ -554,13 +555,15 @@ function verifyPreservation(
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
     if (failure) throw failure;
   }
-  const { chains, records } = verified;
+  const { chains, records } = verified,
+    lastClassical = layers.findLastIndex((layer) => layer.classical);
   return {
     chains,
     timestamps: records.length,
     integrity: 'VALID',
     preservation: 'VALID',
-    proofOfExistenceUpperBound: layers[0].classical ? coveredAt(0) : records[0].poeUpperBound,
+    proofOfExistenceUpperBound:
+      lastClassical < 0 ? records[0].poeUpperBound : coveredAt(lastClassical),
     latestRenewalUpperBound: records.at(-1).poeUpperBound,
     verifiedAt: at,
   };

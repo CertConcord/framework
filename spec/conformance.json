@@ -349,6 +349,10 @@
         },
         {
           "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "a classical layer after a post-quantum layer moves the preserved bound past the last classical layer"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
           "name": "an external evidence-record layer with an unselected signature algorithm yields to a later INVALID layer"
         },
         {
@@ -388,7 +392,7 @@
           "name": "the post-quantum subset code table is closed and specified"
         }
       ],
-      "gap": "A per-assertion security-claim matrix is documented, and the post-quantum subset refuses classical timestamp signatures, classical X.509 document certificate issuers and classical credential-log mirrors. An evidence-record preservation result admits a classical layer that a later ML-DSA layer covers, at that layer's upper bound. Its TSA status rule rests on the status evaluator's declaration of its evidence algorithms, which Framework cannot verify. Independent composition and cryptanalytic review remain open."
+      "gap": "A per-assertion security-claim matrix is documented, and the post-quantum subset refuses classical timestamp signatures, classical X.509 document certificate issuers and classical credential-log mirrors. An evidence-record preservation result admits a classical layer that a later ML-DSA layer covers, at the upper bound of the first covering layer after the last classical layer. Its TSA status rule rests on the status evaluator's declaration of its evidence algorithms, which Framework cannot verify. Independent composition and cryptanalytic review remain open."
     },
     {
       "id": "CC-CORE-09",
