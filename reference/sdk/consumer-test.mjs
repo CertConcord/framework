@@ -10,6 +10,7 @@ import { runDocumentDemo } from '../document-demo.mjs';
 import { dcbor, decodeCBOR } from '../core.mjs';
 import { runDocumentVectors } from '../verify-vectors.mjs';
 import { runHumanMdocVectors } from '../human-mdoc-vectors.mjs';
+import { runMtc08CmsDocumentVectors } from '../mtc08-cms-vectors.mjs';
 import { createIndependentOrganizationHistoryFixture } from '../fixtures-history-independent.mjs';
 const cwd = resolve('.runtime/sdk-consumer');
 const sdkPackage = JSON.parse(await readFile('sdk/package.json'));
@@ -90,6 +91,10 @@ assert.equal(
 );
 // The frozen HUMAN_MDOC activation evidence cases replay through the installed package.
 const humanMdocVectors = runHumanMdocVectors({ createVerifier: sdk.createVerifier });
+// The MTC -08 CMS original-byte cases replay through the installed package against their
+// manifest expectations.
+const mtc08CmsVectors = runMtc08CmsDocumentVectors({ createVerifier: sdk.createVerifier });
+assert.equal(mtc08CmsVectors[0].actual.overall, 'VALID');
 const savedHistoryReplay = spawnSync(
   process.execPath,
   [
@@ -341,7 +346,9 @@ console.log(
     publicVectors.length +
     ' public document vectors, ' +
     humanMdocVectors.length +
-    ' HUMAN_MDOC activation vectors and ' +
+    ' HUMAN_MDOC activation vectors, ' +
+    mtc08CmsVectors.length +
+    ' MTC -08 CMS document vectors and ' +
     savedHistory.cases +
     ' saved organization history vectors reproduced through the installed package',
 );

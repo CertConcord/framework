@@ -928,6 +928,22 @@
           "name": "published HUMAN_MDOC activation vectors replay to their exact expectations"
         },
         {
+          "file": "reference/mtc08-cms-vectors.test.mjs",
+          "name": "published MTC -08 CMS vectors replay to their manifest expectations"
+        },
+        {
+          "file": "reference/mtc08-cms-vectors.test.mjs",
+          "name": "published MTC -08 CMS vectors give the same decision through verifySignaturePackage"
+        },
+        {
+          "file": "reference/mtc08-cms-vectors.test.mjs",
+          "name": "published MTC -08 CMS retained cases separate preservation, H and current K"
+        },
+        {
+          "file": "reference/mtc08-cms-vectors.test.mjs",
+          "name": "MTC -08 CMS vector time choices are explicit and replay ignores the clock"
+        },
+        {
           "file": "reference/document-vectors.test.mjs",
           "name": "published negative documents preserve exact typed outcomes"
         },
@@ -992,7 +1008,7 @@
           "name": "pre-contract RAR2 corpus keeps its original profile and bytes"
         }
       ],
-      "gap": "The public original-byte corpus, external trust schema, fixed knowledge times and offline runner reproduce selected CMS/MTC and native mdoc document results, ERS renewal and separate historical/current decisions. The installed SDK replays the document cases through its public export. The published originals predate the retained ActivationEvidence leaf, so its positive cases are INDETERMINATE/ECP_MISSING_OBJECT until a corpus revision with activation bodies; generated tests cover the verified WebAuthn bodies meanwhile. This is draft acceptance evidence; a second independently developed complete implementation and recorded interoperability remain later stability requirements."
+      "gap": "The public original-byte corpus, external trust schema, fixed knowledge times and offline runner reproduce selected CMS/MTC and native mdoc document results, ERS renewal and separate historical/current decisions. The installed SDK replays the document cases through its public export. Those originals predate the retained ActivationEvidence leaf and keep their historical replay, so their positive cases are INDETERMINATE/ECP_MISSING_OBJECT. The separately versioned MTC -08 CMS corpus retains signed WebAuthn activation bodies: its manifest alone reproduces the VALID document result through the SDK and verifySignaturePackage and the VALID retained renewal, with missing, altered, wrong-role and late controls. Native mdoc packages have no such revised corpus yet. This is draft acceptance evidence; a second independently developed complete implementation and recorded interoperability remain later stability requirements."
     },
     {
       "id": "CC-MDOC-01",

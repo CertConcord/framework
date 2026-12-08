@@ -255,7 +255,11 @@ function timestampStatus(certificate, record) {
   };
 }
 
-function loadTrust(corpus, name) {
+/**
+ * Materialize one public document trust input of a loaded corpus: the relying party trust,
+ * a resolver built from its explicit authority appointments and the document TSA status.
+ */
+export function loadTrust(corpus, name) {
   const input = corpus.config(name);
   keys(input, ['schemaVersion', 'trust', 'authorities', 'timestampStatus']);
   need(input.schemaVersion === 1 && instant(input.trust?.knowledgeTime), 'VECTOR_TRUST_TIME');
@@ -1063,7 +1067,11 @@ function captured(action) {
     return { outcome: 'THREW', code: error.code ?? error.message };
   }
 }
-function archivePolicy(input, resolver, domain) {
+/**
+ * The RFC 4998 preservation policy of a public input. TSA status comes from the retained
+ * resolver when one is given, otherwise from the input's own status record.
+ */
+export function archivePolicy(input, resolver, domain) {
   keys(input, ['at', 'dataValidUntil', 'hashValidUntil', 'timestampAuthorities']);
   need(
     instant(input.at) &&
