@@ -15,6 +15,7 @@ import {
 } from './mtc.mjs';
 import { LandmarkPublisher, LandmarkStore } from './landmark.mjs';
 import { Journal } from './state.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 
 // MTC -08 section 7.2 step 12 and COMMON section 135: a sufficient set of valid cosignatures
 // stands; a recognized cosigner's failing signature is not counted and cannot veto it.
@@ -318,5 +319,59 @@ test('a landmark store counts only valid recognized cosignatures', async () => {
   assert.equal(
     accept(firstHolderFails, [members[0], { ...members[1], publicKey: mirrorA.publicKey }]),
     'LANDMARK_KEY_INDEPENDENCE',
+  );
+});
+
+// K3-2: a cosigner policy that no member set can satisfy, an empty member list or an integer
+// threshold above the member count, is missing relying-party trust input. Every other malformed
+// threshold or member list, and any other structural policy error, keeps its INVALID code.
+test('an unreachable independent cosigner policy is INDETERMINATE missing trust input', () => {
+  const x0 = Buffer.from(vectors.cases[0].certificate, 'base64'),
+    result = (trust) => {
+      try {
+        verifyMTC(x0, trust);
+        return 'VALID';
+      } catch (error) {
+        const { overall, reason } = verificationOutcome(error);
+        return `${overall} ${reason}${error.dimension ? ' ' + error.dimension : ''}`;
+      }
+    },
+    required = 'INDETERMINATE MTC_INDEPENDENT_POLICY_REQUIRED transparency';
+  assert.equal(result(policy), 'VALID');
+  for (const [label, change] of [
+    ['empty member list', { members: [], threshold: 1 }],
+    ['threshold above the member count', { threshold: policy.members.length + 1 }],
+    ['one member, threshold 2', { members: policy.members.slice(0, 1), threshold: 2 }],
+  ])
+    assert.equal(result({ ...policy, ...change }), required, label);
+  // A reachable threshold that the carried cosignatures do not meet is still a quorum failure.
+  assert.equal(result({ ...policy, members: policy.members.slice(0, 1), threshold: 1 }), 'VALID');
+  assert.equal(result({ ...policy, threshold: 3 }), 'INVALID MTC_QUORUM');
+  for (const [label, change] of [
+    ['zero threshold', { members: [], threshold: 0 }],
+    ['negative threshold', { threshold: -1 }],
+    ['fractional threshold', { members: [], threshold: 0.5 }],
+    ['fractional threshold above the count', { threshold: policy.members.length + 0.5 }],
+    ['string threshold', { members: [], threshold: '1' }],
+    ['missing threshold', { members: [], threshold: undefined }],
+    ['empty member list with a malformed time', { members: [], at: Number.NaN }],
+    ['empty member list with a malformed epoch', { members: [], membershipEpoch: 1.5 }],
+    ['empty member list with a malformed scope hash', { members: [], policyHash: Buffer.alloc(32) }],
+    ['empty member list with malformed revoked ranges', { members: [], revokedRanges: {} }],
+  ])
+    assert.equal(result({ ...policy, ...change }), 'INVALID MTC_POLICY', label);
+  // A member key or identifier error keeps its own result ahead of the missing policy.
+  const malformedMember = [{ ...policy.members[0], publicKey: c.generate('ec').publicKey }];
+  assert.equal(
+    result({ ...policy, members: malformedMember, threshold: 2 }),
+    result({ ...policy, members: malformedMember, threshold: 1 }),
+  );
+  assert.equal(
+    result({ ...policy, members: malformedMember, threshold: 2 }),
+    'UNSUPPORTED MTC_COSIGNER_ALGORITHM transparency',
+  );
+  assert.equal(
+    result({ ...policy, caID: 'not an id', members: [] }),
+    result({ ...policy, caID: 'not an id' }),
   );
 });

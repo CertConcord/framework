@@ -16,7 +16,12 @@ import { authorizeHumanActivation } from './webauthn.mjs';
 import { exampleAssertion } from './example-authenticator.mjs';
 import { exampleTimestamp } from './example-timestamp.mjs';
 import { POST_QUANTUM_SUBSET } from './timestamp.mjs';
-import { classicalTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
+import {
+  classicalTimestampAuthority,
+  selectedTimestampAuthority,
+} from './timestamp-pq-subset-fixtures.mjs';
+import { createERS, renewERS, verifyERSPreservation } from './archive.mjs';
+import { verifyPreservedDocument } from './historical-validation.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import { DOCUMENT_EVIDENCE_PROFILE } from './document-evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
@@ -718,6 +723,102 @@ test('a classical document timestamp under the subset outranks later INDETERMINA
     assert.equal(result.reason, 'AUTHORITY_REVOKED');
     assert.equal(direct(flag, 'ISSUER', revoked), 'INVALID AUTHORITY_REVOKED');
   }
+});
+
+// K1-S1: a classical evidence-record layer covered by a later ML-DSA layer moves only the ERS
+// preservation result to T_r. The DOCUMENT timestamp and the original proof, which supplies the
+// existence time compared with the signing window, keep the strict subset rule.
+test('a covered classical evidence-record layer leaves the document and its signing window strict', async (t) => {
+  const subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
+  const classical = classicalTimestampAuthority({ accuracySeconds: 0 }),
+    fixture = await documentFixture(t, {
+      timestamp: {
+        issue: (imprint) => classical.issue(imprint),
+        trust: { ...classical.trust, status: () => true },
+      },
+    }),
+    { bundle, trust } = fixture.pack(await fixture.execute()),
+    originalBytes = c.dcbor(bundle),
+    start = c.now();
+  // The DOCUMENT path: the classical document timestamp is still refused under the subset.
+  const documentResult = createVerifier({
+    format: 'CMS',
+    trust: { ...trust, timestamp: { ...trust.timestamp, ...subset } },
+  }).verify(originalBytes);
+  assert.equal(`${documentResult.overall} ${documentResult.reason}`, 'UNSUPPORTED PQ_SUBSET_CLASSICAL_TIMESTAMP');
+  // An evidence record over the same bytes: classical first, then an ML-DSA-65 renewal.
+  let clock = start;
+  const pq = selectedTimestampAuthority({ at: start, clock: () => clock, accuracySeconds: 0 }),
+    record = await renewERS(
+      await createERS(originalBytes, { tsa: async (h) => classical.issue(h) }),
+      originalBytes,
+      {
+        tsa: async (h) => {
+          clock = start + 20;
+          return pq.issue(h);
+        },
+      },
+    ),
+    K = start + 30,
+    declared = () => ({ overall: 'VALID', reason: 'TSA_STATUS_GOOD', evidenceAlgorithms: ['ML-DSA-87'] });
+  const preservationPolicy = (flag) => ({
+    dataValidUntil: K + 600,
+    hashValidUntil: { [p.OID.sha512]: K + 600 },
+    resolveTimestamp: (token) => ({
+      ...(Buffer.from(token).includes(pq.certificate) ? pq.trust : classical.trust),
+      validUntil: K + 600,
+      status: flag.postQuantumSubset ? declared : () => true,
+      ...flag,
+    }),
+  });
+  const preserved = (flag) =>
+    verifyPreservedDocument({
+      format: 'CMS',
+      originalBytes,
+      evidenceRecord: record,
+      historicalTrust: trust,
+      currentTrust: trust,
+      authorityResolver: trust.authorityResolver,
+      historicalKnowledgeTime: K,
+      currentKnowledgeTime: K,
+      preservationPolicy: preservationPolicy(flag),
+    });
+  const off = preserved({}),
+    on = preserved(subset),
+    direct = verifyERSPreservation(record, originalBytes, { ...preservationPolicy(subset), at: K });
+  assert.equal(off.preservation.overall, 'VALID');
+  assert.equal(off.originalProof.overall, 'VALID');
+  const T0 = off.preservation.proofOfExistenceUpperBound;
+  assert.equal(off.originalProof.proofOfExistenceUpperBound, T0);
+  // Under the subset the preservation result is VALID at T_r, after T_0.
+  assert.equal(on.preservation.overall, 'VALID');
+  assert.equal(on.preservation.proofOfExistenceUpperBound, start + 20);
+  assert.equal(direct.proofOfExistenceUpperBound, start + 20);
+  assert(start + 20 > T0);
+  // The original proof, and so every comparison of P with the signing window, stays strict.
+  assert.equal(`${on.originalProof.overall} ${on.originalProof.reason}`, 'UNSUPPORTED PQ_SUBSET_CLASSICAL_TIMESTAMP');
+  assert.notEqual(on.overall, 'VALID');
+});
+
+// K3-2: an MTC cosigner policy that no member set can satisfy is missing trust input.
+test('an unreachable MTC cosigner policy is INDETERMINATE through the SDK', async (t) => {
+  const fixture = await documentFixture(t),
+    { bundle, trust } = fixture.pack(await fixture.execute()),
+    verify = (mtc) =>
+      createVerifier({ format: 'CMS', trust: { ...trust, mtc: { ...trust.mtc, ...mtc } } }).verify(
+        c.dcbor(bundle),
+      );
+  assert.equal(verify({}).overall, 'VALID');
+  for (const change of [{ members: [], threshold: 1 }, { threshold: trust.mtc.members.length + 1 }]) {
+    const result = verify(change);
+    assert.equal(`${result.overall} ${result.reason}`, 'INDETERMINATE MTC_INDEPENDENT_POLICY_REQUIRED');
+    assert.deepEqual(result.dimensions.transparency, {
+      overall: 'INDETERMINATE',
+      reason: 'MTC_INDEPENDENT_POLICY_REQUIRED',
+    });
+  }
+  const malformed = verify({ members: [], threshold: 0 });
+  assert.equal(`${malformed.overall} ${malformed.reason}`, 'INVALID MTC_POLICY');
 });
 
 test('gateway rejects an expired permit authority before invoking the document signer', async (t) => {

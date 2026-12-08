@@ -307,6 +307,14 @@
         {
           "file": "reference/verification-envelope.test.mjs",
           "name": "shared verification envelope accepts four outcomes without fabricating positive checks"
+        },
+        {
+          "file": "reference/mtc-extra-invalid-cosignature.test.mjs",
+          "name": "an unreachable independent cosigner policy is INDETERMINATE missing trust input"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "an unreachable MTC cosigner policy is INDETERMINATE through the SDK"
         }
       ],
       "gap": "Selected CMS/MTC and native mdoc SDK paths provide stable identity/reason fields, bounded evaluated dimensions and explicit malformed, missing, unsupported and invalid precedence. This record covers the named selected boundaries, not all algorithms, containers or future extensions. Independent implementation, complete external parser assessment and stability review remain separate evidence."
@@ -334,6 +342,22 @@
         {
           "file": "reference/timestamp-pq-subset.test.mjs",
           "name": "an evidence-record layer outside the selected profile yields to a later INVALID layer"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "a classical evidence-record layer covered by a later post-quantum layer is preserved at T_r"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "a classical layer after a post-quantum layer moves the preserved bound past the last classical layer"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "an external evidence-record layer with an unselected signature algorithm yields to a later INVALID layer"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "a covered classical evidence-record layer leaves the document and its signing window strict"
         },
         {
           "file": "reference/audit-regressions.test.mjs",
@@ -368,7 +392,7 @@
           "name": "the post-quantum subset code table is closed and specified"
         }
       ],
-      "gap": "A per-assertion security-claim matrix is documented, and the post-quantum subset refuses classical timestamp signatures, classical X.509 document certificate issuers and classical credential-log mirrors. Its TSA status rule rests on the status evaluator's declaration of its evidence algorithms, which Framework cannot verify. Independent composition and cryptanalytic review remain open."
+      "gap": "A per-assertion security-claim matrix is documented, and the post-quantum subset refuses classical timestamp signatures, classical X.509 document certificate issuers and classical credential-log mirrors. An evidence-record preservation result admits a classical layer that a later ML-DSA layer covers, at the upper bound of the first covering layer after the last classical layer. Its TSA status rule rests on the status evaluator's declaration of its evidence algorithms, which Framework cannot verify. Independent composition and cryptanalytic review remain open."
     },
     {
       "id": "CC-CORE-09",

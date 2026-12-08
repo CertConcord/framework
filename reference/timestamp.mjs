@@ -422,6 +422,11 @@ function rejectKnownRevocation(info, revokedAt) {
     requireThat(info.poeUpperBound < revokedAt, 'TSA_TIME_OR_REVOCATION');
 }
 
+// An external UNSUPPORTED result raised only for an unselected signature algorithm, after every
+// other check of the token passed, mapped to the TSTInfo those checks authenticated except for
+// the signature itself.
+const deferredSignatureAlgorithm = new WeakMap();
+
 function finishTimestamp(info, revokedAt) {
   rejectKnownRevocation(info, revokedAt);
   if (info.extensions)
@@ -466,7 +471,9 @@ export function timestampTokenInfo(token, { certificate, signatureProfile = 'CER
  * With `collectProfileFailure`, a token outside the selected CERTCONCORD-PQ profile that the
  * external verifier accepts, or rejects only for its signature algorithm, is returned as
  * { info, profileFailure } instead of raising TSA_SIGNATURE_PROFILE_NOT_SELECTED, so that an
- * evidence-record walk can verify its later layers first.
+ * evidence-record walk can verify its later layers first. Under EXTERNAL-RFC3161, a token whose
+ * only failure is an unselected signature algorithm is returned the same way, with that
+ * UNSUPPORTED result as profileFailure.
  */
 export function evaluateTimestampToken(token, options, { collectProfileFailure = false } = {}) {
   const { signatureProfile = 'CERTCONCORD-PQ', postQuantumSubset, certificate } = options;
@@ -476,6 +483,8 @@ export function evaluateTimestampToken(token, options, { collectProfileFailure =
     try {
       info = verifyExternalTimestampToken(token, options);
     } catch (error) {
+      if (collectProfileFailure && deferredSignatureAlgorithm.has(error))
+        return { info: deferredSignatureAlgorithm.get(error), profileFailure: error };
       external = error;
     }
   } else {
@@ -671,7 +680,11 @@ export function verifyExternalTimestampToken(
     'TSA_EKU_NOT_CRITICAL',
   );
   rejectKnownRevocation(info, revokedAt);
-  if (result.unsupported) throw new VerificationError(result.unsupported, 'UNSUPPORTED');
+  if (result.unsupported) {
+    const error = new VerificationError(result.unsupported, 'UNSUPPORTED');
+    deferredSignatureAlgorithm.set(error, info);
+    throw error;
+  }
   finishTimestamp(info, revokedAt);
   return info;
 }

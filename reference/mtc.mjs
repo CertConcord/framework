@@ -561,9 +561,14 @@ export function verifyMTC(
     profileID,
   },
 ) {
+  // An empty member list, or an integer threshold above the member count, is a cosigner policy
+  // that no member set can satisfy. It is missing relying-party trust input, reported after the
+  // structural checks of the policy; any other malformed threshold or member list is MTC_POLICY.
+  const unreachable =
+    Array.isArray(members) && Number.isSafeInteger(threshold) && threshold > members.length;
   requireThat(
     threshold > 0 &&
-      threshold <= members.length &&
+      (threshold <= members.length || unreachable) &&
       typeof at === 'number' && Number.isFinite(at) &&
       at >= 0 && at <= Number.MAX_SAFE_INTEGER &&
       Number.isSafeInteger(membershipEpoch) &&
@@ -591,6 +596,8 @@ export function verifyMTC(
   trustAnchorID(caID);
   for (const member of members) trustAnchorID(member.id);
   requireMTCCosignerKeys(caPublicKey, members);
+  if (unreachable)
+    throw new VerificationError('MTC_INDEPENDENT_POLICY_REQUIRED', 'INDETERMINATE', 'transparency');
   if (bytes(raw).length > MTC_CERTIFICATE_LIMIT) throw unsupported('MTC_CERTIFICATE_SIZE_LIMIT');
   const c = parseCertificate(raw);
   requireMTCTBS(c, { caID, profileID });

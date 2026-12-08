@@ -26,6 +26,7 @@ import {
   equal,
 } from './core.mjs';
 import { algID, OID, parseCertificate, verifyCMS } from './pki.mjs';
+import { POST_QUANTUM_SUBSET, postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import { requireStatusDecision } from './status-result.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 
@@ -48,9 +49,10 @@ import {
   timestampTokenInfo,
 } from './timestamp.mjs';
 
-// A classical token under the post-quantum subset, and an intact token outside the selected
-// CERTCONCORD-PQ profile, are collected here in layer order and reported only after every
-// later layer and the record's other checks, in INVALID, UNSUPPORTED, INDETERMINATE order.
+// A classical token under the post-quantum subset, an intact token outside the selected
+// CERTCONCORD-PQ profile, and an EXTERNAL-RFC3161 token whose only failure is an unselected
+// signature algorithm, are collected here in layer order and reported only after every later
+// layer and the record's other checks, in INVALID, UNSUPPORTED, INDETERMINATE order.
 function timestampLayer(token, options, subsetFailures) {
   const { info, subsetFailure, profileFailure } = evaluateTimestampToken(token, options, {
     collectProfileFailure: true,
@@ -438,10 +440,13 @@ function verifyPreservation(
     'ERS_PRESERVATION_POLICY',
   );
   const failures = [],
-    subsetFailures = [];
-  let verified;
+    layers = [];
+  let verified,
+    walked = false;
   try {
     verified = walk(raw, data, (token, binding) => {
+      const layer = {};
+      layers.push(layer);
       const trust = resolveTimestamp(Buffer.from(token));
       requireThat(
         trust?.certificate &&
@@ -452,12 +457,14 @@ function verifyPreservation(
           typeof trust.status === 'function',
         'ERS_TSA_TRUST_REQUIRED',
       );
-      const info = timestampLayer(
+      const { info, subsetFailure, profileFailure } = evaluateTimestampToken(
           token,
           { ...trust, ...binding, at, maxFutureSkew: 0 },
-          subsetFailures,
+          { collectProfileFailure: true },
         ),
         cert = parseCertificate(trust.certificate);
+      layer.profileFailure = profileFailure;
+      layer.classical = subsetFailure;
       requireThat(
         Number.isFinite(info.accuracy) && info.accuracy >= 0 && Number.isFinite(info.poeUpperBound),
         'ERS_ACCURACY_REQUIRED',
@@ -488,8 +495,17 @@ function verifyPreservation(
       }
       const validUntil = Math.min(cert.notAfter, trust.validUntil, trust.revokedAt ?? Infinity);
       requireThat(info.poeUpperBound < validUntil, 'ERS_TIMESTAMP_LIFETIME');
+      // A layer under the subset whose TSA key is ML-DSA-65 or ML-DSA-87 and that is inside
+      // the selected profile covers every earlier layer at its own upper bound.
+      layer.postQuantum =
+        !subsetFailure &&
+        !profileFailure &&
+        trust.postQuantumSubset === POST_QUANTUM_SUBSET &&
+        postQuantumSubsetKey(cert.publicKey);
+      layer.poeUpperBound = info.poeUpperBound;
       return { ...info, validUntil };
     });
+    walked = true;
     // The selected component's rules take exact signed microseconds, not rounded bounds.
     assertPreservationLifetimesMicros(
       verified.records.map((r) => ({
@@ -522,18 +538,32 @@ function verifyPreservation(
       );
     failures.unshift(missing ? new VerificationError(error.code, 'INDETERMINATE', 'time') : error);
   }
-  failures.push(...subsetFailures);
+  // A classical layer that a later post-quantum layer covers does not fail the preservation
+  // result. The record's existence is then proven at the upper bound T_r of the first covering
+  // layer after the last classical layer: every later layer is post-quantum, and the lifetime
+  // rule chains them. Any other classical layer is refused. A walk that stops at a later layer, before that
+  // layer is verified, leaves the earlier layer's coverage undetermined; the stop decides.
+  const coveredAt = (index) =>
+    layers.slice(index + 1).find((layer) => layer.postQuantum)?.poeUpperBound;
+  for (const [index, layer] of layers.entries()) {
+    if (layer.profileFailure) failures.push(layer.profileFailure);
+    const undetermined = !walked && index < layers.length - 1;
+    if (layer.classical && !undetermined && coveredAt(index) === undefined)
+      failures.push(layer.classical);
+  }
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
     if (failure) throw failure;
   }
-  const { chains, records } = verified;
+  const { chains, records } = verified,
+    lastClassical = layers.findLastIndex((layer) => layer.classical);
   return {
     chains,
     timestamps: records.length,
     integrity: 'VALID',
     preservation: 'VALID',
-    proofOfExistenceUpperBound: records[0].poeUpperBound,
+    proofOfExistenceUpperBound:
+      lastClassical < 0 ? records[0].poeUpperBound : coveredAt(lastClassical),
     latestRenewalUpperBound: records.at(-1).poeUpperBound,
     verifiedAt: at,
   };
