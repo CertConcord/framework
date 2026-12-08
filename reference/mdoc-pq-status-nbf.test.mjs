@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { X509Certificate, verify } from 'node:crypto';
+import { deflateSync } from 'node:zlib';
 import { evaluateMdocSigningDocument, verifyPqMdocStatusList } from './mdoc-signing-pq.mjs';
+import { generate, b64u } from './core.mjs';
+import { signJWS } from './jose.mjs';
 
 // Preserve the component's original signed status tokens and complete mdoc bytes.
 const vector = JSON.parse(readFileSync(new URL('./vectors/pq-status-nbf-time.json', import.meta.url)));
@@ -94,6 +97,25 @@ test('signature, issuance, freshness and issuer policy still gate selected PQ st
     'INVALID');
 });
 
+
+test('a signed token that is both before nbf and past its TTL is INVALID, not STALE', () => {
+  const { privateKey, publicKey } = generate('ml-dsa-65');
+  const uri = 'https://example.invalid/pq-status';
+  const token = (claims) => signJWS({
+    iss: uri, sub: uri, iat: 100, ttl: 60, exp: 300,
+    status_list: { bits: 1, lst: b64u(deflateSync(Buffer.from([0]))) },
+    ...claims,
+  }, privateKey, { typ: 'statuslist+jwt' });
+  const status = (evidence, at) => verifyPqMdocStatusList(evidence, {
+    publicKey, uri, index: 0, at, stateTime: 120,
+  });
+  // The TTL ends at 160 and nbf is 200: at 180 the token is both expired and early.
+  assert.deepEqual(status(token({ nbf: 200 }), 180),
+    { status: 'INVALID', overall: 'INVALID', reason: 'MDOC_STATUS_INVALID' });
+  // Controls: without nbf, or once nbf has passed, the expired TTL is STALE.
+  assert.equal(status(token({}), 180).reason, 'MDOC_STATUS_TTL_EXPIRED');
+  assert.equal(status(token({ nbf: 200 }), 250).reason, 'MDOC_STATUS_TTL_EXPIRED');
+});
 
 test('signed status expires at its exclusive bound', () => {
   const token = caseByID('pq-status-token-not-before-knowledge').evidence;

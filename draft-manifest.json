@@ -1310,8 +1310,8 @@
     },
     {
       "path": "reference/mdoc-pq-status-nbf.test.mjs",
-      "bytes": 4446,
-      "sha256": "fec139a7bb57dafaf6143ab679077f99327b54333af49facc0fa97e512fa4194"
+      "bytes": 5581,
+      "sha256": "53c7256436a91afa11b330391bc38030aba051f3e88b08d26df57aeb4b716d16"
     },
     {
       "path": "reference/mdoc-pq-zlib-stream.test.mjs",
@@ -1320,8 +1320,8 @@
     },
     {
       "path": "reference/mdoc-signing-pq.mjs",
-      "bytes": 11370,
-      "sha256": "1229611d7a4ad4d9019d09ee0a5f0355c5d47d9046ade0be29d707e5c4526673"
+      "bytes": 11471,
+      "sha256": "913455945e4c73ac427cccccd8e752d6cf17ff0e3374ca53b5f3a501163b7c35"
     },
     {
       "path": "reference/mdoc-signing-pq.test.mjs",
