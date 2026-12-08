@@ -5,8 +5,13 @@ import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs'
 import { parseCertificate, RRA } from './pki.mjs';
 import { readControl, evaluateStatus } from './state.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
-import { verifyTimestampToken } from './timestamp.mjs';
-import { evaluationPhase, evaluated, evaluatedCheck } from './verification-result.mjs';
+import { evaluateTimestampToken } from './timestamp.mjs';
+import {
+  evaluationPhase,
+  evaluated,
+  evaluatedCheck,
+  verificationOutcome,
+} from './verification-result.mjs';
 import { requireStatusDecision } from './status-result.mjs';
 import {
   ORGANIZATION_PROFILE,
@@ -342,13 +347,17 @@ export function verifyDocumentEvidence(
       'DOCUMENT_TIMESTAMP_TRUST_REQUIRED',
     );
     const objects = Object.entries(values).map(([type, payload]) => ({ type, payload }));
-    timeResult = verifyTimestampToken(values.DocumentTimestamp, {
+    // A classical token under the post-quantum subset is reported after the remaining
+    // time checks: an INVALID result still wins, and the subset outranks missing information.
+    let subsetFailure;
+    ({ info: timeResult, subsetFailure } = evaluateTimestampToken(values.DocumentTimestamp, {
       ...trust.timestamp,
       imprint: documentTimestampImprint(format, objects),
       at: knowledgeTime,
       maxFutureSkew: 0,
-    });
+    }));
     const tsa = parseCertificate(trust.timestamp.certificate);
+    if (subsetFailure && timeResult.accuracy === undefined) throw subsetFailure;
     requireThat(timeResult.accuracy !== undefined, 'DOCUMENT_TIMESTAMP_ACCURACY_REQUIRED');
     requireThat(
       Number.isFinite(timeResult.poeUpperBound) &&
@@ -391,7 +400,17 @@ export function verifyDocumentEvidence(
         permit.expiresAt > stateTime,
       'DOCUMENT_TIMESTAMP_OPERATION_WINDOW',
     );
-    verifyState(stateTime, { proofOfExistenceUpperBound: stateTime });
+    try {
+      verifyState(stateTime, { proofOfExistenceUpperBound: stateTime });
+    } catch (error) {
+      throw subsetFailure && verificationOutcome(error).overall === 'INDETERMINATE'
+        ? subsetFailure
+        : error;
+    }
+    if (subsetFailure) {
+      evaluated(evaluation, 'time', subsetFailure.overall, subsetFailure.code);
+      authorityFailures.push(subsetFailure);
+    }
     time = 'TRUSTED_PROOF_OF_EXISTENCE';
   }
   if (org) {

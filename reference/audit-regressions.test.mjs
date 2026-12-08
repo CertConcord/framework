@@ -15,6 +15,8 @@ import { createVerifier } from './sdk/index.mjs';
 import { authorizeHumanActivation } from './webauthn.mjs';
 import { exampleAssertion } from './example-authenticator.mjs';
 import { exampleTimestamp } from './example-timestamp.mjs';
+import { POST_QUANTUM_SUBSET } from './timestamp.mjs';
+import { classicalTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
 import { DOCUMENT_EVIDENCE_PROFILE } from './document-evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
@@ -271,7 +273,7 @@ for (const representation of ['X509', 'MTC']) {
   });
 }
 
-async function documentFixture(t, { expiredPermitAuthority = false } = {}) {
+async function documentFixture(t, { expiredPermitAuthority = false, timestamp } = {}) {
   const makeJournal = journalsFor(t),
     journal = makeJournal(),
     ca = c.generate('ml-dsa-87'),
@@ -498,7 +500,7 @@ async function documentFixture(t, { expiredPermitAuthority = false } = {}) {
         },
         statusKey.privateKey,
       ),
-      tsa = exampleTimestamp(journal),
+      tsa = timestamp ?? exampleTimestamp(journal),
       bundle = createSignaturePackage({
         document,
         certificate,
@@ -577,6 +579,43 @@ test('MTC WebAuthn document accepts a current permit authority and trusted times
     verifyMTC(bundle.objects.find((o) => o.type === 'Certificate').payload, trust.mtc).mode,
     'STANDALONE',
   );
+});
+
+test('the post-quantum subset reports a valid classical document timestamp as UNSUPPORTED', async (t) => {
+  const subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
+  const classical = classicalTimestampAuthority({ accuracySeconds: 0 }),
+    fixture = await documentFixture(t, {
+      timestamp: {
+        issue: (imprint) => classical.issue(imprint),
+        trust: { ...classical.trust, status: () => true },
+      },
+    }),
+    { bundle, trust } = fixture.pack(await fixture.execute()),
+    verify = (timestamp) =>
+      createVerifier({ format: 'CMS', trust: { ...trust, timestamp } }).verify(c.dcbor(bundle));
+  const accepted = verify(trust.timestamp);
+  assert.equal(accepted.overall, 'VALID');
+  assert.equal(accepted.time, 'TRUSTED_PROOF_OF_EXISTENCE');
+  const refused = verify({ ...trust.timestamp, ...subset });
+  assert.equal(refused.overall, 'UNSUPPORTED');
+  assert.equal(refused.reason, 'PQ_SUBSET_CLASSICAL_TIMESTAMP');
+  assert.deepEqual(refused.dimensions.time, {
+    overall: 'UNSUPPORTED',
+    reason: 'PQ_SUBSET_CLASSICAL_TIMESTAMP',
+  });
+  // An INVALID time check still outranks the subset result.
+  const lapsed = verify({ ...trust.timestamp, ...subset, status: () => false });
+  assert.equal(lapsed.overall, 'INVALID');
+  assert.equal(lapsed.reason, 'DOCUMENT_TIMESTAMP_STATUS');
+  // The ML-DSA document timestamp keeps the post-quantum path under the same flag.
+  const selected = await documentFixture(t),
+    pq = selected.pack(await selected.execute()),
+    result = createVerifier({
+      format: 'CMS',
+      trust: { ...pq.trust, timestamp: { ...pq.trust.timestamp, ...subset } },
+    }).verify(c.dcbor(pq.bundle));
+  assert.equal(result.overall, 'VALID');
+  assert.equal(result.time, 'TRUSTED_PROOF_OF_EXISTENCE');
 });
 
 test('gateway rejects an expired permit authority before invoking the document signer', async (t) => {

@@ -326,9 +326,17 @@
         {
           "file": "reference/openssl.test.mjs",
           "name": "independent OpenSSL and reference exchange ML-KEM AuthEnvelopedData in both directions"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "every evidence-record layer reports a classical token under the subset after its checks"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "the post-quantum subset reports a valid classical document timestamp as UNSUPPORTED"
         }
       ],
-      "gap": "A per-assertion security-claim matrix is documented; independent composition and cryptanalytic review remain open."
+      "gap": "A per-assertion security-claim matrix is documented, and the post-quantum subset excludes classical timestamp signatures. Its TSA status and credential-log mirror rules, independent composition and cryptanalytic review remain open."
     },
     {
       "id": "CC-CORE-09",

@@ -11,7 +11,7 @@ import {
   sha256,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
-import { verifyTimestampToken } from './timestamp.mjs';
+import { POST_QUANTUM_SUBSET, evaluateTimestampToken } from './timestamp.mjs';
 import {
   createRetainedAuthorityResolver,
   createPublicationAuthorityResolver,
@@ -94,8 +94,10 @@ function timestampPins(values, publication) {
         ...(pin.signatureProfile === 'EXTERNAL-RFC3161' ? ['trustedIssuerName'] : []),
         ...(publication ? ['validFrom', 'knowledgeValidUntil'] : []),
       ],
-      ['revokedAt'],
+      ['revokedAt', 'postQuantumSubset'],
     );
+    if (Object.hasOwn(pin, 'postQuantumSubset'))
+      need(pin.postQuantumSubset === POST_QUANTUM_SUBSET, 'ORG_HISTORY_SOURCE_TIMESTAMP_POLICY');
     binary(pin.certificate, 65536);
     const certificate = parseCertificate(pin.certificate);
     if (pin.signatureProfile === 'EXTERNAL-RFC3161') {
@@ -282,7 +284,26 @@ function selectTimestamp(token, pins) {
 }
 function publicationProof(proof, imprint, at, knowledgeTime, selected) {
   const pin = selectTimestamp(proof, selected.publication);
-  const info = verifyTimestampToken(proof, { ...pin, imprint, at, maxFutureSkew: 0 });
+  const { info, subsetFailure } = evaluateTimestampToken(proof, {
+    ...pin,
+    imprint,
+    at,
+    maxFutureSkew: 0,
+  });
+  // A classical token under the post-quantum subset is reported after the publication checks:
+  // an INVALID result still wins, and the subset outranks missing information.
+  let result;
+  try {
+    result = publicationChecks(pin, info, knowledgeTime, selected);
+  } catch (error) {
+    throw subsetFailure && verificationOutcome(error).overall === 'INDETERMINATE'
+      ? subsetFailure
+      : error;
+  }
+  if (subsetFailure) throw subsetFailure;
+  return result;
+}
+function publicationChecks(pin, info, knowledgeTime, selected) {
   need(
     Number.isFinite(info.accuracy) && info.accuracy >= 0 && Number.isFinite(info.poeUpperBound),
     'ORG_HISTORY_PUBLICATION_ACCURACY',
