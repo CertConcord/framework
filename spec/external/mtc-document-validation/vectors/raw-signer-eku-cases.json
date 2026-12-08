@@ -1,0 +1,348 @@
+{
+  "format": "original-signer-eku-cases-v1",
+  "corpus": "raw-signer-eku.json",
+  "cases": [
+    {
+      "id": "signer-eku-cades-b-t-document-signing",
+      "item": "cades-b-t-document-signing",
+      "scenario": "document-signing",
+      "level": "b-t",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-cades-b-t-document-signing-critical",
+      "item": "cades-b-t-document-signing-critical",
+      "scenario": "document-signing-critical",
+      "level": "b-t",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-cades-b-t-document-signing-and-server-auth",
+      "item": "cades-b-t-document-signing-and-server-auth",
+      "scenario": "document-signing-and-server-auth",
+      "level": "b-t",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-cades-b-t-server-auth-only",
+      "item": "cades-b-t-server-auth-only",
+      "scenario": "server-auth-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-cades-b-t-server-auth-critical",
+      "item": "cades-b-t-server-auth-critical",
+      "scenario": "server-auth-critical",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-cades-b-t-client-auth-only",
+      "item": "cades-b-t-client-auth-only",
+      "scenario": "client-auth-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-cades-b-t-any-only",
+      "item": "cades-b-t-any-only",
+      "scenario": "any-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-cades-b-t-any-and-document-signing",
+      "item": "cades-b-t-any-and-document-signing",
+      "scenario": "any-and-document-signing",
+      "level": "b-t",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-cades-b-t-email-protection-only",
+      "item": "cades-b-t-email-protection-only",
+      "scenario": "email-protection-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-cades-b-t-code-signing-only",
+      "item": "cades-b-t-code-signing-only",
+      "scenario": "code-signing-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-cades-b-t-empty",
+      "item": "cades-b-t-empty",
+      "scenario": "empty",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-eku-cades-b-t-non-oid-element",
+      "item": "cades-b-t-non-oid-element",
+      "scenario": "non-oid-element",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-eku-cades-b-t-absent",
+      "item": "cades-b-t-absent",
+      "scenario": "absent",
+      "level": "b-t",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-cades-b-b-document-signing",
+      "item": "cades-b-b-document-signing",
+      "scenario": "document-signing",
+      "level": "b-b",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-cades-b-b-server-auth-only",
+      "item": "cades-b-b-server-auth-only",
+      "scenario": "server-auth-only",
+      "level": "b-b",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-jades-b-t-document-signing",
+      "item": "jades-b-t-document-signing",
+      "scenario": "document-signing",
+      "level": "b-t",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-jades-b-t-document-signing-critical",
+      "item": "jades-b-t-document-signing-critical",
+      "scenario": "document-signing-critical",
+      "level": "b-t",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-jades-b-t-document-signing-and-server-auth",
+      "item": "jades-b-t-document-signing-and-server-auth",
+      "scenario": "document-signing-and-server-auth",
+      "level": "b-t",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-jades-b-t-server-auth-only",
+      "item": "jades-b-t-server-auth-only",
+      "scenario": "server-auth-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-jades-b-t-server-auth-critical",
+      "item": "jades-b-t-server-auth-critical",
+      "scenario": "server-auth-critical",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-jades-b-t-client-auth-only",
+      "item": "jades-b-t-client-auth-only",
+      "scenario": "client-auth-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-jades-b-t-any-only",
+      "item": "jades-b-t-any-only",
+      "scenario": "any-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-jades-b-t-any-and-document-signing",
+      "item": "jades-b-t-any-and-document-signing",
+      "scenario": "any-and-document-signing",
+      "level": "b-t",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-jades-b-t-email-protection-only",
+      "item": "jades-b-t-email-protection-only",
+      "scenario": "email-protection-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-jades-b-t-code-signing-only",
+      "item": "jades-b-t-code-signing-only",
+      "scenario": "code-signing-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-jades-b-t-empty",
+      "item": "jades-b-t-empty",
+      "scenario": "empty",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-eku-jades-b-t-non-oid-element",
+      "item": "jades-b-t-non-oid-element",
+      "scenario": "non-oid-element",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-eku-jades-b-t-absent",
+      "item": "jades-b-t-absent",
+      "scenario": "absent",
+      "level": "b-t",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-jades-b-b-document-signing",
+      "item": "jades-b-b-document-signing",
+      "scenario": "document-signing",
+      "level": "b-b",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-jades-b-b-server-auth-only",
+      "item": "jades-b-b-server-auth-only",
+      "scenario": "server-auth-only",
+      "level": "b-b",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-pades-b-t-document-signing",
+      "item": "pades-b-t-document-signing",
+      "scenario": "document-signing",
+      "level": "b-t",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-pades-b-t-document-signing-critical",
+      "item": "pades-b-t-document-signing-critical",
+      "scenario": "document-signing-critical",
+      "level": "b-t",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-pades-b-t-document-signing-and-server-auth",
+      "item": "pades-b-t-document-signing-and-server-auth",
+      "scenario": "document-signing-and-server-auth",
+      "level": "b-t",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-pades-b-t-server-auth-only",
+      "item": "pades-b-t-server-auth-only",
+      "scenario": "server-auth-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-pades-b-t-server-auth-critical",
+      "item": "pades-b-t-server-auth-critical",
+      "scenario": "server-auth-critical",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-pades-b-t-client-auth-only",
+      "item": "pades-b-t-client-auth-only",
+      "scenario": "client-auth-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-pades-b-t-any-only",
+      "item": "pades-b-t-any-only",
+      "scenario": "any-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-pades-b-t-any-and-document-signing",
+      "item": "pades-b-t-any-and-document-signing",
+      "scenario": "any-and-document-signing",
+      "level": "b-t",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-pades-b-t-email-protection-only",
+      "item": "pades-b-t-email-protection-only",
+      "scenario": "email-protection-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-pades-b-t-code-signing-only",
+      "item": "pades-b-t-code-signing-only",
+      "scenario": "code-signing-only",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-pades-b-t-empty",
+      "item": "pades-b-t-empty",
+      "scenario": "empty",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-eku-pades-b-t-non-oid-element",
+      "item": "pades-b-t-non-oid-element",
+      "scenario": "non-oid-element",
+      "level": "b-t",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-eku-pades-b-t-absent",
+      "item": "pades-b-t-absent",
+      "scenario": "absent",
+      "level": "b-t",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-pades-b-b-document-signing",
+      "item": "pades-b-b-document-signing",
+      "scenario": "document-signing",
+      "level": "b-b",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-pades-b-b-server-auth-only",
+      "item": "pades-b-b-server-auth-only",
+      "scenario": "server-auth-only",
+      "level": "b-b",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    }
+  ]
+}

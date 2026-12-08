@@ -659,6 +659,11 @@
     { "id": "pqc-distinct-document-key-from-ca-path", "overall": "VALID", "vector": "vectors/pqc-ca-key-role.json", "scope": "Three-certificate PQ path with a separate ML-DSA document key." },
     { "id": "pqc-reject-root-ca-document-key", "overall": "INVALID", "reason": "MDOC_KEY_ROLE_COLLISION", "vector": "vectors/pqc-ca-key-role.json", "scope": "Mathematically valid detached document signature uses the selected root CA key." },
     { "id": "pqc-reject-intermediate-ca-document-key", "overall": "INVALID", "reason": "MDOC_KEY_ROLE_COLLISION", "vector": "vectors/pqc-ca-key-role.json", "scope": "Mathematically valid detached document signature uses an issuer-path intermediate CA key." },
+    { "id": "pqc-status-issued-after-selected-state", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN", "vector": "vectors/pqc-ca-key-role.json", "scope": "Validly signed selected status token was issued after the requested historical state time under an otherwise valid PQ path and detached document signature." },
+    { "id": "distinct-root-and-issuer-keys", "overall": "VALID", "vector": "vectors/pqc-root-issuer-key-role.json", "scope": "A separate root and document issuer key complete the default v3 PQ chain with signed status, holder proof and detached document signature." },
+    { "id": "root-ca-key-reused-as-issuer-leaf", "overall": "INVALID", "reason": "MDOC_KEY_ROLE_COLLISION", "vector": "vectors/pqc-root-issuer-key-role.json", "scope": "A different issuer leaf certificate reuses the selected root CA public key while every signature remains valid." },
+    { "id": "distinct-intermediate-and-issuer-keys", "overall": "VALID", "vector": "vectors/pqc-intermediate-issuer-key-role.json", "scope": "A separate intermediate CA and document issuer key complete the three-certificate PQ path and both full entries." },
+    { "id": "intermediate-ca-key-reused-as-issuer-leaf", "overall": "INVALID", "reason": "MDOC_KEY_ROLE_COLLISION", "vector": "vectors/pqc-intermediate-issuer-key-role.json", "scope": "A validly signed document issuer leaf reuses its intermediate CA public key in a three-certificate PQ path." },
     { "id": "pqc-distinct-holder-key-from-ca-path", "overall": "VALID", "vector": "vectors/pqc-holder-ca-key-role.json", "scope": "Three-certificate PQ path with separate holder and document keys and mathematically valid device and document signatures." },
     { "id": "pqc-reject-root-ca-holder-key", "overall": "INVALID", "reason": "MDOC_KEY_ROLE_COLLISION", "vector": "vectors/pqc-holder-ca-key-role.json", "scope": "Mathematically valid DeviceSignature uses the selected root CA key while the document key remains independent." },
     { "id": "pqc-reject-intermediate-ca-holder-key", "overall": "INVALID", "reason": "MDOC_KEY_ROLE_COLLISION", "vector": "vectors/pqc-holder-ca-key-role.json", "scope": "Mathematically valid DeviceSignature uses an issuer-path intermediate CA key while the document key remains independent." },
@@ -675,7 +680,7 @@
     { "id": "pqc-status-result-then-read-error", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNAVAILABLE", "vector": "vectors/pqc-base.json", "scope": "A throwing then getter formerly escaped as a forged VALID outcome before status result snapshotting." },
     { "id": "pqc-reject-classic-status-token", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-base.json" },
     { "id": "pqc-status-revoked", "overall": "INVALID", "reason": "MDOC_STATUS_REVOKED", "vector": "vectors/pqc-base.json" },
-    { "id": "pqc-status-stale", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_STALE", "vector": "vectors/pqc-base.json" },
+    { "id": "pqc-status-stale", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-base.json", "scope": "The signed token was issued before the selected PQ status signing leaf became valid." },
     { "id": "pqc-status-invalid-ttl", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-base.json" },
     { "id": "pqc-issuer-not-admitted", "overall": "INVALID", "reason": "MDOC_ISSUER_AUTHORIZATION", "vector": "vectors/pqc-base.json" },
     { "id": "pqc-trust-anchor-missing", "overall": "INDETERMINATE", "reason": "MDOC_PQC_TRUST_ANCHOR_MISSING", "vector": "vectors/pqc-base.json" },
@@ -698,7 +703,7 @@
     { "id": "pqc-status-binding-wrong-sub", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-status-binding.json", "scope": "Valid ML-DSA-65 status signature with a wrong subject URI." },
     { "id": "pqc-status-binding-wrong-iss", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-status-binding.json", "scope": "Valid ML-DSA-65 status signature with an issuer URI rejected by this profile." },
     { "id": "pqc-status-binding-other-pq-signer", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-status-binding.json", "scope": "Valid alternate ML-DSA-65 signature from a signer outside the selected issuer policy." },
-    { "id": "pqc-status-binding-ttl-stale-before-exp", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_STALE", "vector": "vectors/pqc-status-binding.json", "scope": "Valid ML-DSA-65 token past the profile ttl gate while exp remains live." },
+    { "id": "pqc-status-binding-ttl-stale-before-exp", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-status-binding.json", "scope": "A mathematically valid token issued before the selected signing leaf became valid is rejected before TTL classification." },
     { "id": "pqc-status-binding-bad-signature", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-status-binding.json" },
     { "id": "pqc-issuer-canonical-protected", "overall": "VALID", "vector": "vectors/pqc-issuer-headers.json", "scope": "Low-level ML-DSA-65 issuer mathematics; no authority verdict." },
     { "id": "pqc-issuer-reordered-protected-signed", "overall": "VALID", "vector": "vectors/pqc-issuer-headers.json", "scope": "Same protected parameters and payload with a separately valid signature over received reversed-order bytes." },
@@ -824,6 +829,488 @@
       "reason": "COSE_KEY",
       "vector": "vectors/pqc-holder-parameter-set.json",
       "scope": "A mathematically valid ML-DSA-44 DeviceSigned proof by an issuer-signed ML-DSA-44 device key fails COSE_Key selection."
-    }
+    },
+    {
+      "id": "presented-pq-complete-ml-dsa-65",
+      "overall": "VALID",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "One entry validates the ML-DSA-65 issuer path, MSO, holder proof, status token and independent detached document signature."
+    },
+    {
+      "id": "presented-pq-complete-ml-dsa-87-document",
+      "overall": "VALID",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "The same presented PQ chain accepts an independently certified ML-DSA-87 document key."
+    },
+    {
+      "id": "presented-pq-holder-signature-changed",
+      "overall": "INVALID",
+      "reason": "MDOC_HOLDER_SIGNATURE",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-session-changed",
+      "overall": "INVALID",
+      "reason": "MDOC_HOLDER_SIGNATURE",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-holder-missing",
+      "overall": "INVALID",
+      "reason": "CBOR_LIMIT",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-issuer-signature-changed",
+      "overall": "INVALID",
+      "reason": "COSE_SIGNATURE",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-document-changed",
+      "overall": "INVALID",
+      "reason": "MDOC_DOCUMENT_SIGNATURE",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-status-revoked",
+      "overall": "INVALID",
+      "reason": "MDOC_STATUS_REVOKED",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-status-missing",
+      "overall": "INDETERMINATE",
+      "reason": "MDOC_STATUS_MISSING",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-missing-status-document-bytes-changed",
+      "overall": "INVALID",
+      "reason": "MDOC_DOCUMENT_SIGNATURE",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "The document bytes change while the original detached signature bytes remain fixed; their mathematical mismatch precedes a selected MISSING status result."
+    },
+    {
+      "id": "presented-pq-missing-status-holder-signature-bytes-changed",
+      "overall": "INVALID",
+      "reason": "MDOC_HOLDER_SIGNATURE",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "The session-bound DeviceSignature bytes change while the document signature stays valid; the holder signature failure precedes a selected MISSING status result."
+    },
+    {
+      "id": "presented-pq-missing-status-document-bytes-and-holder-signature-bytes-changed",
+      "overall": "INVALID",
+      "reason": "MDOC_DOCUMENT_SIGNATURE",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "Changed document bytes invalidate the retained detached signature, and changed DeviceSignature bytes invalidate the holder proof; the document signature failure precedes the holder failure."
+    },
+    {
+      "id": "presented-pq-status-expired",
+      "overall": "INVALID",
+      "reason": "MDOC_STATUS_INVALID",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "An authenticated token issued before the selected PQ status signing leaf became valid is rejected."
+    },
+    {
+      "id": "presented-pq-status-uri-mismatch",
+      "overall": "INVALID",
+      "reason": "MDOC_STATUS_INVALID",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "The authenticated status reference must match the selected status URI."
+    },
+    {
+      "id": "presented-pq-status-signature-changed",
+      "overall": "INVALID",
+      "reason": "MDOC_STATUS_INVALID",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "A changed status signature is invalid before freshness is considered."
+    },
+    {
+      "id": "presented-pq-required-header-complete",
+      "overall": "VALID",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "The complete PQ presentation includes an application-required protected document header."
+    },
+    {
+      "id": "presented-pq-status-ttl-stale",
+      "overall": "INDETERMINATE",
+      "reason": "MDOC_STATUS_STALE",
+      "vector": "vectors/pqc-presented-document.json",
+      "scope": "An authenticated unexpired status token past its TTL is stale."
+    },
+    {
+      "id": "presented-pq-classical-holder",
+      "overall": "INVALID",
+      "reason": "MDOC_PQC_AUTHENTICATION_REQUIRED",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-classical-holder-legacy-flag",
+      "overall": "INVALID",
+      "reason": "MDOC_PQC_AUTHENTICATION_REQUIRED",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "presented-pq-wrong-anchor",
+      "overall": "INVALID",
+      "reason": "MDOC_PQC_TRUST_PATH",
+      "vector": "vectors/pqc-presented-document.json"
+    },
+    {
+      "id": "pqc-status-token-issued-after-state",
+      "overall": "INDETERMINATE",
+      "reason": "MDOC_STATUS_UNKNOWN",
+      "vector": "vectors/pqc-status-history.json",
+      "scope": "A signed GOOD list issued after the selected historical state time cannot cover that state."
+    },
+    {
+      "id": "pqc-status-token-covers-state",
+      "overall": "VALID",
+      "vector": "vectors/pqc-status-history.json",
+      "scope": "The same signed GOOD list covers a selected state time inside its authenticated validity interval."
+    },
+    {
+      "id": "pqc-status-token-unselected-bits-outside-state",
+      "overall": "INVALID",
+      "reason": "MDOC_STATUS_INVALID",
+      "vector": "vectors/pqc-status-history.json",
+      "scope": "A signed bits=2 list allowed by the public draft is outside this profile's bits=1 selection, even when its time window does not cover the selected state."
+    },
+    {
+      "id": "cbor-map-reused-entry-text-order",
+      "overall": "VALID",
+      "vector": "vectors/cbor-map-iterator.json",
+      "scope": "A Map iterator that reuses one pair array produces the same core deterministic bytes for distinct text keys."
+    },
+    {
+      "id": "cbor-map-reused-entry-distinct-key-types",
+      "overall": "VALID",
+      "vector": "vectors/cbor-map-iterator.json",
+      "scope": "Reusing one pair array preserves distinct integer and text keys with the same spelling."
+    },
+    {
+      "id": "cbor-map-reused-entry-duplicate-label",
+      "overall": "INVALID",
+      "reason": "CBOR_DUPLICATE",
+      "vector": "vectors/cbor-map-iterator.json",
+      "scope": "Repeated selected map labels remain invalid after each iterator pair is captured."
+    },
+    {
+      "id": "cbor-native-map-foreign-text-order",
+      "overall": "VALID",
+      "vector": "vectors/cbor-native-map.json",
+      "scope": "A genuine Map from another Node.js context encodes with the same selected key order."
+    },
+    {
+      "id": "cbor-native-map-foreign-nested",
+      "overall": "VALID",
+      "vector": "vectors/cbor-native-map.json",
+      "scope": "A nested genuine Map from another Node.js context encodes recursively."
+    },
+    {
+      "id": "cbor-native-map-prototype-spoof",
+      "overall": "INVALID",
+      "reason": "CBOR_TYPE",
+      "vector": "vectors/cbor-native-map.json",
+      "scope": "An object inheriting Map.prototype without native Map storage is not an encodable Map."
+    },
+    {
+      "id": "issuer-native-map-local",
+      "overall": "VALID",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A local native Map issues and verifies mathematical issuer facts using a synthetic historical fixture; this does not admit an issuer."
+    },
+    {
+      "id": "issuer-native-map-plain-object",
+      "overall": "VALID",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "The issuer helper still accepts ordinary namespace and claim objects."
+    },
+    {
+      "id": "issuer-native-map-foreign-plain-object",
+      "overall": "VALID",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A plain namespace and claim object from another Node.js context remains a valid input."
+    },
+    {
+      "id": "issuer-native-map-null-prototype-object",
+      "overall": "VALID",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A null-prototype namespace record retains the ordinary object input path."
+    },
+    {
+      "id": "issuer-native-map-null-prototype-tagged-inner",
+      "overall": "VALID",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A non-enumerable display tag on a null-prototype claim record does not change its selected claims."
+    },
+    {
+      "id": "issuer-native-map-null-prototype-tagged-outer",
+      "overall": "VALID",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A non-enumerable display tag on a null-prototype namespace record does not change its selected namespace."
+    },
+    {
+      "id": "issuer-native-map-foreign-outer",
+      "overall": "VALID",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A foreign-context native namespace Map issues the same selected claim without a representation error."
+    },
+    {
+      "id": "issuer-native-map-foreign-inner",
+      "overall": "VALID",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A foreign-context native claim Map inside a local namespace Map issues the selected claim."
+    },
+    {
+      "id": "issuer-native-map-prototype-spoof",
+      "overall": "INVALID",
+      "reason": "MDOC_NAMESPACES",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "An object that only inherits Map.prototype is rejected by the issuer helper as non-native input."
+    },
+    {
+      "id": "issuer-native-map-foreign-prototype-spoof-outer",
+      "overall": "INVALID",
+      "reason": "MDOC_NAMESPACES",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "An outer object inheriting another realm's Map.prototype cannot become a plain namespace record."
+    },
+    {
+      "id": "issuer-native-map-foreign-prototype-spoof-outer-masked",
+      "overall": "INVALID",
+      "reason": "MDOC_NAMESPACES",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "Masking the instance's Map tag does not turn an outer foreign Map-prototype impostor into a plain record."
+    },
+    {
+      "id": "issuer-native-map-foreign-prototype-spoof-inner",
+      "overall": "INVALID",
+      "reason": "MDOC_DIGEST_TABLE",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "An inner claim object inheriting another realm's Map.prototype cannot become a plain claim record."
+    },
+    {
+      "id": "issuer-native-map-duplicate-namespace-same",
+      "overall": "INVALID",
+      "reason": "MDOC_NAMESPACES",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A native Map iterator repeating one namespace and the same claim value cannot silently overwrite it."
+    },
+    {
+      "id": "issuer-native-map-duplicate-namespace-conflict",
+      "overall": "INVALID",
+      "reason": "MDOC_NAMESPACES",
+      "vector": "vectors/issuer-native-map.json",
+      "scope": "A native Map iterator repeating one namespace with a changed claim value cannot silently replace it."
+    },
+    {
+      "id": "pqc-document-native-map-local",
+      "overall": "VALID",
+      "vector": "vectors/pqc-document-native-map.json",
+      "scope": "A local required-header Map reproduces the pinned detached ML-DSA-65 document signature."
+    },
+    {
+      "id": "pqc-document-native-map-foreign",
+      "overall": "VALID",
+      "vector": "vectors/pqc-document-native-map.json",
+      "scope": "A foreign-context native required-header Map prepares and verifies the same pinned detached signature."
+    },
+    {
+      "id": "pqc-document-native-map-prototype-spoof",
+      "overall": "INVALID",
+      "reason": "MDOC_REQUIRED_HEADERS",
+      "vector": "vectors/pqc-document-native-map.json",
+      "scope": "An iterable object with Map.prototype but no native Map storage cannot select required protected headers."
+    },
+    {
+      "id": "pqc-document-native-map-foreign-prototype-spoof",
+      "overall": "INVALID",
+      "reason": "MDOC_REQUIRED_HEADERS",
+      "vector": "vectors/pqc-document-native-map.json",
+      "scope": "A foreign-context iterable Map prototype impostor cannot select required protected headers."
+    },
+    {
+      "id": "pqc-document-native-map-foreign-prototype-spoof-masked",
+      "overall": "INVALID",
+      "reason": "MDOC_REQUIRED_HEADERS",
+      "vector": "vectors/pqc-document-native-map.json",
+      "scope": "A foreign-context Map prototype impostor with its own Map display tag cannot select required protected headers."
+    },
+    {
+      "id": "status-evidence-preflight-oversized-string",
+      "overall": "INVALID",
+      "reason": "CBOR_SIZE",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "An external status string above the CBOR snapshot limit is rejected before its large byte allocation."
+    },
+    {
+      "id": "status-evidence-preflight-oversized-bytes",
+      "overall": "INVALID",
+      "reason": "CBOR_SIZE",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "An external status byte view above the CBOR snapshot limit is rejected before copying it."
+    },
+    {
+      "id": "status-evidence-preflight-aggregate-array",
+      "overall": "INVALID",
+      "reason": "CBOR_SIZE",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A bounded array snapshot rejects its aggregate CBOR size before concatenation."
+    },
+    {
+      "id": "status-evidence-preflight-aggregate-map",
+      "overall": "INVALID",
+      "reason": "CBOR_SIZE",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A bounded map snapshot rejects its aggregate CBOR size before concatenation."
+    },
+    {
+      "id": "status-evidence-preflight-item-budget",
+      "overall": "INVALID",
+      "reason": "CBOR_ITEM_BUDGET",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A bounded array snapshot checks the decoder's item budget before encoding its elements."
+    },
+    {
+      "id": "status-evidence-preflight-resizable-bytes",
+      "overall": "VALID",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A growing backing buffer cannot change the admitted native byte span after its length check."
+    },
+    {
+      "id": "status-evidence-preflight-growing-array",
+      "overall": "VALID",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "An element getter cannot append encoded items beyond the original CBOR array header."
+    },
+    {
+      "id": "status-evidence-preflight-record-item-budget",
+      "overall": "INVALID",
+      "reason": "CBOR_ITEM_BUDGET",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A plain record above the item budget is refused before reading its values."
+    },
+    {
+      "id": "status-evidence-preflight-direct-header-iterator-budget",
+      "overall": "INVALID",
+      "reason": "CBOR_ITEM_BUDGET",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "The direct document primitive stops collecting configured protected headers at the item budget."
+    },
+    {
+      "id": "status-evidence-preflight-deleted-record-key",
+      "overall": "VALID",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A plain record getter that deletes a following key retains ordinary Object.entries encoding behavior."
+    },
+    {
+      "id": "status-evidence-preflight-proxy-array-length",
+      "overall": "INVALID",
+      "reason": "CBOR_ARRAY_LENGTH",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A proxy array must report a nonnegative safe integer length before any element is read."
+    },
+    {
+      "id": "status-evidence-preflight-map-extra-pair",
+      "overall": "INVALID",
+      "reason": "CBOR_ITEM_BUDGET",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "The first over-budget Map pair is not destructured before rejection."
+    },
+    {
+      "id": "status-evidence-preflight-promoted-record-key",
+      "overall": "VALID",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A previously hidden own key promoted before its turn encodes with ordinary Object.entries bytes."
+    },
+    {
+      "id": "status-evidence-preflight-promoted-record-over-budget",
+      "overall": "INVALID",
+      "reason": "CBOR_ITEM_BUDGET",
+      "vector": "vectors/status-evidence-preflight.json",
+      "scope": "A promoted key beyond the admitted item count is rejected before its value is read."
+    },
+    { "id": "pq-status-token-selected-good", "overall": "VALID", "vector": "vectors/pq-status-token.json", "scope": "A selected ML-DSA-65 certificate verifies a signed, fresh status-list token covering the selected historical state time." },
+    { "id": "pq-status-token-no-nbf-knowledge-plus-one", "overall": "VALID", "vector": "vectors/pq-status-token.json", "scope": "The unchanged signed status token without not-before remains GOOD one second after the original knowledge time." },
+    { "id": "pq-status-token-no-nbf-knowledge-plus-two", "overall": "VALID", "vector": "vectors/pq-status-token.json", "scope": "The unchanged signed status token without not-before remains GOOD two seconds after the original knowledge time." },
+    { "id": "pq-status-zlib-selected-good", "overall": "VALID", "vector": "vectors/pq-status-zlib.json", "scope": "A signed selected status list consumes its complete zlib input and covers the selected historical state time." },
+    { "id": "pq-status-zlib-trailing-bytes", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-zlib.json", "scope": "A correctly signed status token with an extra byte after the zlib stream is rejected by the selected profile." },
+    { "id": "pq-status-leaf-before-not-before", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-leaf-iat.json", "scope": "A mathematically valid selected status token issued before its actual signing leaf becomes valid is rejected." },
+    { "id": "pq-status-leaf-in-window", "overall": "VALID", "vector": "vectors/pq-status-leaf-iat.json", "scope": "A selected status token issued inside the actual signing leaf certificate's validity interval is accepted." },
+    { "id": "pq-status-leaf-last-valid-second", "overall": "VALID", "vector": "vectors/pq-status-leaf-iat.json", "scope": "A selected status token issued one second before the signing leaf's validity end is accepted." },
+    { "id": "pq-status-leaf-at-not-after", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-leaf-iat.json", "scope": "A mathematically valid selected status token issued at the signing leaf's validity end is rejected." },
+    { "id": "pq-status-leaf-window-ttl-stale", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_STALE", "vector": "vectors/pq-status-leaf-iat.json", "scope": "A token issued inside the signing leaf's valid interval remains stale when its TTL has elapsed before exp." },
+    { "id": "pq-status-token-non-exact-certificate", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "The verifier rejects a selected certificate with trailing bytes even when the status token signature is valid." },
+    { "id": "pq-status-token-duplicate-protected-alg", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "A mathematically valid JWS with two identical protected algorithm members is rejected." },
+    { "id": "pq-status-token-escaped-duplicate-alg", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "A signed protected header cannot hide a repeated algorithm label behind a Unicode escape." },
+    { "id": "pq-status-token-unencoded-payload-header", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "An explicit b64=false header is outside the selected encoded-payload JWT profile." },
+    { "id": "pq-status-token-explicit-encoded-payload-header", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "Even an explicit b64=true header is outside the selected protected-header profile." },
+    { "id": "pq-status-token-duplicate-issued-at", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "A mathematically valid JWT with two identical issued-at claims is rejected." },
+    { "id": "pq-status-token-duplicate-list-bits", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "A mathematically valid JWT with two identical nested status-list width members is rejected." },
+    { "id": "pq-status-token-unselected-bits", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "A signed two-bit list is outside the selected binary status profile." },
+    { "id": "pq-status-token-unselected-audience", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "A signed audience claim excludes the externally selected relying party." },
+    { "id": "pq-status-token-selected-audience", "overall": "VALID", "vector": "vectors/pq-status-token.json", "scope": "A signed audience list includes the externally selected relying party." },
+    { "id": "pq-status-token-not-before-knowledge", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "A signed not-before claim later than knowledge time cannot authorize the token." },
+    { "id": "pq-status-token-nbf-at-knowledge", "overall": "VALID", "vector": "vectors/pq-status-token.json", "scope": "A selected signed status token becomes processable at its not-before time while the authenticated iat-to-exp interval covers the earlier state time." },
+    { "id": "pq-status-token-nbf-before-knowledge", "overall": "VALID", "vector": "vectors/pq-status-token.json", "scope": "A selected signed status token processed after not-before still covers an earlier state time inside its authenticated iat-to-exp interval." },
+    { "id": "pq-status-token-after-state", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN", "vector": "vectors/pq-status-token.json", "scope": "A fresh signed token issued after the historical state time does not cover that time." },
+    { "id": "pq-status-token-ttl-stale", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_STALE", "vector": "vectors/pq-status-token.json", "scope": "A signed token past the selected TTL is stale before its expiration time." },
+    { "id": "pq-status-token-damaged-signature", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-token.json", "scope": "A changed signature cannot establish a selected status result." },
+    { "id": "external-status-correct-roles", "overall": "VALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A separate status leaf with the registered status-signing EKU and explicit list authority validates under the document issuer's selected PQ root." },
+    { "id": "external-status-wrong-token-signer", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A status JWT signed by the document issuer key cannot substitute for the selected status leaf." },
+    { "id": "external-status-status-leaf-as-document-issuer", "overall": "INVALID", "reason": "MDOC_ISSUER_AUTHORIZATION", "vector": "vectors/pqc-external-status-issuer.json", "scope": "The status-signing leaf cannot issue a document-signing credential under the same root." },
+    { "id": "external-status-wrong-issuer-claim", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A correctly signed status JWT with an unselected issuer identity cannot establish status." },
+    { "id": "external-status-wrong-subject", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A correctly signed status JWT subject must match the issuer-authenticated list URI." },
+    { "id": "external-status-missing-list-authorization", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A selected status leaf without permission for the selected list cannot establish status." },
+    { "id": "external-status-no-opt-in", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "The default verifier does not infer external status-signer authority from a valid JWT." },
+    { "id": "external-status-missing-policy-callback", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "An explicit external status-signer selection requires an authorization callback." },
+    { "id": "external-status-missing-status-eku", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A mathematically valid status signature under a leaf without the registered status EKU fails the selected role check." },
+    { "id": "external-status-different-root", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A separately trusted status leaf from another PQ root cannot inherit the selected document issuer root's status authority." },
+    { "id": "external-status-root-certificate-alias", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A second self-signed certificate with the selected root's public key cannot replace its exact authenticated trust anchor." },
+    { "id": "external-status-document-key-reused", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A second certificate cannot reuse the document issuer public key for the external status role." },
+    { "id": "external-status-history-uncovered", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN", "vector": "vectors/pqc-external-status-issuer.json", "scope": "A separately signed token issued after the selected historical state does not cover it." },
+    { "id": "external-status-legacy-default", "overall": "VALID", "vector": "vectors/pqc-external-status-issuer.json", "scope": "The existing default status-signer selection remains valid for its original issuer and URI binding." },
+    { "id": "external-nbf-before-knowledge", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-external-status-nbf.json", "scope": "An authorized, separately signed PQ status JWT cannot be processed before its authenticated nbf, even when the historical state lies in its iat-to-exp interval." },
+    { "id": "external-nbf-at-knowledge", "overall": "VALID", "vector": "vectors/pqc-external-status-nbf.json", "scope": "The same separately signed PQ status JWT becomes processable at nbf while the earlier selected state remains covered." },
+    { "id": "external-nbf-after-knowledge", "overall": "VALID", "vector": "vectors/pqc-external-status-nbf.json", "scope": "The same separately signed PQ status JWT remains processable one second after nbf for the covered historical state." },
+    { "id": "external-no-nbf-before", "overall": "VALID", "vector": "vectors/pqc-external-status-nbf.json", "scope": "A separately signed PQ status JWT without nbf covers the same state at the first selected knowledge time." },
+    { "id": "external-no-nbf-at", "overall": "VALID", "vector": "vectors/pqc-external-status-nbf.json", "scope": "The same no-nbf status JWT covers the state at the next selected knowledge time." },
+    { "id": "external-no-nbf-after", "overall": "VALID", "vector": "vectors/pqc-external-status-nbf.json", "scope": "The same no-nbf status JWT covers the state at the third selected knowledge time." },
+    { "id": "shared-intermediate-correct-roles", "overall": "VALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "One selected PQ intermediate directly certifies separate document and status leaves with explicit list authority." },
+    { "id": "shared-intermediate-not-selected", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The direct-root option does not infer a shared intermediate path from the credential." },
+    { "id": "shared-intermediate-default-status", "overall": "VALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The existing default status mode remains valid for a credential with an intermediate issuer path." },
+    { "id": "shared-intermediate-direct-status-leaf", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "A root-signed status leaf cannot replace the selected shared intermediate as its direct issuer." },
+    { "id": "shared-intermediate-alias-certificate", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "Another intermediate certificate with the same public key cannot replace the exact verified intermediate DER." },
+    { "id": "shared-intermediate-alias-root", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "Another root certificate with the same public key cannot replace the exact authenticated root DER." },
+    { "id": "shared-intermediate-wrong-status-eku", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "A status leaf with only document-signing purpose cannot publish the selected list." },
+    { "id": "shared-intermediate-ca-key-as-status-key", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "A status leaf cannot reuse the intermediate CA public key even with a mathematically valid token signature." },
+    { "id": "shared-intermediate-document-key-as-status-key", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The selected status leaf cannot reuse the independent document-signing key." },
+    { "id": "shared-intermediate-holder-key-as-status-key", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The selected status leaf cannot reuse the MSO holder key." },
+    { "id": "root-direct-document-key-as-status-key", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The direct-root status option also rejects reuse of the document-signing key." },
+    { "id": "root-direct-holder-key-as-status-key", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The direct-root status option also rejects reuse of the MSO holder key." },
+    { "id": "root-direct-ca-key-as-status-key", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "A directly issued status leaf cannot reuse the selected root CA public key even with a valid token signature." },
+    { "id": "shared-intermediate-denied-list-authority", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "A valid shared CA path does not grant permission for the selected status list." },
+    { "id": "shared-intermediate-missing-list-authority", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "Shared CA mathematics cannot replace an explicit list authorization callback." },
+    { "id": "shared-intermediate-status-issued-before-ca-valid", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The intermediate must be valid when the selected status token is issued." },
+    { "id": "shared-intermediate-state-before-ca-valid", "overall": "INVALID", "reason": "MDOC_PQC_TRUST_PATH", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The credential path intermediate must be valid at the selected historical state time." },
+    { "id": "shared-intermediate-non-ca-signer", "overall": "INVALID", "reason": "MDOC_PQC_TRUST_PATH", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "A non-CA intermediate cannot certify the document issuer path." },
+    { "id": "shared-intermediate-status-cert-expired-at-knowledge", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The status leaf must remain valid at the selected knowledge time." },
+    { "id": "shared-intermediate-history-uncovered", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "A valid token issued after the selected state time leaves its historical status unknown." },
+    { "id": "shared-intermediate-status-leaf-used-for-document", "overall": "INVALID", "reason": "MDOC_ISSUER_AUTHORIZATION", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "The status-signing leaf cannot issue the document credential under the shared intermediate." },
+    { "id": "shared-intermediate-wrong-status-identity", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pqc-shared-intermediate-status.json", "scope": "A correctly signed token with another status issuer identity cannot establish the selected list state." },
+    { "id": "pq-status-list-current-valid", "overall": "VALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-current-bits-two", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-current-invalid-zlib", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-current-index-outside-list", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-ttl-cutoff-valid", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_STALE", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-ttl-cutoff-bits-two", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-ttl-cutoff-invalid-zlib", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-ttl-cutoff-index-outside-list", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-exp-cutoff-valid", "overall": "INDETERMINATE", "reason": "MDOC_STATUS_STALE", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-exp-cutoff-bits-two", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-exp-cutoff-invalid-zlib", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" },
+    { "id": "pq-status-list-exp-cutoff-index-outside-list", "overall": "INVALID", "reason": "MDOC_STATUS_INVALID", "vector": "vectors/pq-status-validity-priority.json" }
   ]
 }

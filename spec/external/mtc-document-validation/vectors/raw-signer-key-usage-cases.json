@@ -1,0 +1,98 @@
+{
+  "format": "original-signer-key-usage-cases-v1",
+  "corpora": {
+    "cades": "raw-signer-key-usage-cades.json",
+    "jades": "raw-signer-key-usage-jades.json",
+    "pades": "raw-signer-key-usage-pades.json",
+    "jades-archive": "raw-archive-key-usage-jades.json"
+  },
+  "cases": [
+    {
+      "id": "signer-key-usage-cades-not-started-at-upper-bound",
+      "format": "cades",
+      "scenario": "pkup-future",
+      "item": "cades-b-lt-signer-pkup-future",
+      "expected": "REJECTED",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_NOT_STARTED"
+    },
+    {
+      "id": "signer-key-usage-cades-ended-before-upper-bound",
+      "format": "cades",
+      "scenario": "pkup-ended",
+      "item": "cades-b-lt-signer-pkup-ended",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_UNPROVEN"
+    },
+    {
+      "id": "signer-key-usage-cades-malformed",
+      "format": "cades",
+      "scenario": "pkup-malformed",
+      "item": "cades-b-lt-signer-pkup-malformed",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-key-usage-jades-not-started-at-upper-bound",
+      "format": "jades",
+      "scenario": "pkup-future",
+      "item": "jades-b-lt-signer-pkup-future",
+      "expected": "REJECTED",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_NOT_STARTED"
+    },
+    {
+      "id": "signer-key-usage-jades-ended-before-upper-bound",
+      "format": "jades",
+      "scenario": "pkup-ended",
+      "item": "jades-b-lt-signer-pkup-ended",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_UNPROVEN"
+    },
+    {
+      "id": "signer-key-usage-jades-malformed",
+      "format": "jades",
+      "scenario": "pkup-malformed",
+      "item": "jades-b-lt-signer-pkup-malformed",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-key-usage-pades-not-started-at-upper-bound",
+      "format": "pades",
+      "scenario": "pkup-future",
+      "item": "pades-b-lt-signer-pkup-future",
+      "expected": "REJECTED",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_NOT_STARTED"
+    },
+    {
+      "id": "signer-key-usage-pades-ended-before-upper-bound",
+      "format": "pades",
+      "scenario": "pkup-ended",
+      "item": "pades-b-lt-signer-pkup-ended",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_UNPROVEN"
+    },
+    {
+      "id": "signer-key-usage-pades-malformed",
+      "format": "pades",
+      "scenario": "pkup-malformed",
+      "item": "pades-b-lt-signer-pkup-malformed",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "archive-tsa-key-usage-ended",
+      "format": "jades-archive",
+      "scenario": "archive-ended",
+      "item": "jades-b-lta-archive-tsa-archive-ended",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_TSA_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "archive-tsa-key-usage-in-period",
+      "format": "jades-archive",
+      "scenario": "archive-in-period",
+      "item": "jades-b-lta-archive-tsa-archive-in-period",
+      "expected": "JADES_LTA_BOUND_CLAIMS"
+    }
+  ]
+}

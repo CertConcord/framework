@@ -1,0 +1,14 @@
+{
+  "scope": "Exact Ed25519 SPKI DER admission for the synthetic compact JWS",
+  "canonicalSpkiDerHex": "302a300506032b65700321001057ecf0f5fa7b50f7f2d2cb60cf049a53fbc89b7580cbbb5a60218376d00f70",
+  "canonicalCompactSha256": "8fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7",
+  "rejected": [
+    {"id": "trailing-zero", "spkiDerHex": "302a300506032b65700321001057ecf0f5fa7b50f7f2d2cb60cf049a53fbc89b7580cbbb5a60218376d00f7000"},
+    {"id": "trailing-sequence", "spkiDerHex": "302a300506032b65700321001057ecf0f5fa7b50f7f2d2cb60cf049a53fbc89b7580cbbb5a60218376d00f703000"},
+    {"id": "nonminimal-outer-length", "spkiDerHex": "30812a300506032b65700321001057ecf0f5fa7b50f7f2d2cb60cf049a53fbc89b7580cbbb5a60218376d00f70"},
+    {"id": "null-algorithm-parameters", "spkiDerHex": "302c300706032b657005000321001057ecf0f5fa7b50f7f2d2cb60cf049a53fbc89b7580cbbb5a60218376d00f70"},
+    {"id": "truncated", "spkiDerHex": "302a300506032b65700321001057ecf0f5fa7b50f7f2d2cb60cf049a53fbc89b7580cbbb5a60218376d00f"},
+    {"id": "wrong-oid", "spkiDerHex": "302a300506032b656e0321001057ecf0f5fa7b50f7f2d2cb60cf049a53fbc89b7580cbbb5a60218376d00f70"},
+    {"id": "nonzero-unused-bits", "spkiDerHex": "302a300506032b65700321011057ecf0f5fa7b50f7f2d2cb60cf049a53fbc89b7580cbbb5a60218376d00f70"}
+  ]
+}

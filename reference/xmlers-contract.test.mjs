@@ -344,12 +344,17 @@ test('XMLERS preservation evaluates the entire signed accuracy interval', async 
     'INVALID',
     'TSA_TIME_OR_REVOCATION',
   );
+  // The renewal covers the first timestamp's hash, so overlapping accuracy intervals are
+  // consistent; only an interval that ends before the previous one begins contradicts it.
   f.clock(start + 3);
   const overlapping = await a.renewXMLERS(first, data, { tsa: f.tsa });
+  assert.equal(a.verifyXMLERSPreservation(overlapping, data, policy).preservation, 'VALID');
+  f.clock(start - 5);
+  const contradicting = await a.renewXMLERS(first, data, { tsa: f.tsa });
   rejects(
-    () => a.verifyXMLERSPreservation(overlapping, data, policy),
+    () => a.verifyXMLERSPreservation(contradicting, data, policy),
     'INVALID',
-    'ERS_INTERVAL_ORDER',
+    'XMLERS_TIME_ORDER',
   );
 });
 

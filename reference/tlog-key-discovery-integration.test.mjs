@@ -14,6 +14,9 @@ const keys = Object.fromEntries(
     createPublicKey({ key: Buffer.from(hex, 'hex'), format: 'der', type: 'spki' }),
   ]),
 );
+// The component returns its admitted snapshot of the selected key, not the caller's object,
+// so the selection is compared by its exported SPKI.
+const spkiOf = (key) => key.export({ format: 'der', type: 'spki' });
 const root = Buffer.from(prefix.context.root, 'hex');
 const timestamp = Buffer.alloc(8);
 timestamp.writeBigUInt64BE(BigInt(prefix.context.timestamp));
@@ -36,7 +39,7 @@ test('selected component key discovery feeds Framework witness-note verification
     { name: discovery.name, publicKey: keys.second },
     { name: discovery.name, publicKey: keys.primary },
   ]);
-  assert.equal(key, keys.primary);
+  assert.deepEqual(spkiOf(key), spkiOf(keys.primary));
   const signer = { name: discovery.name, scheme: discovery.profile, publicKey: key };
   assert.equal(verifyNote(note, signer, { knowledgeTime: prefix.context.timestamp, maxFutureSkew: 0 }).size,
     BigInt(prefix.context.end));
@@ -59,7 +62,7 @@ for (const item of discovery.cases) {
       Buffer.from(item.keyHint ?? discovery.keyHint, 'hex'),
       candidates,
     );
-    if (item.expected === 'primary') assert.equal(select(), keys.primary);
+    if (item.expected === 'primary') assert.deepEqual(spkiOf(select()), spkiOf(keys.primary));
     else assert.throws(select, { code: item.expected });
   });
 }

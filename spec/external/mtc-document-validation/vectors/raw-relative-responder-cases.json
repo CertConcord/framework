@@ -33,6 +33,12 @@
       "record": "ocsp-relative-target-by-ca",
       "expected": "GOOD"
     },
+    {"id":"mtc09-relative-target-direct-ca-ocsp","mtcRevision":"09","targetFormat":"mtc-08-section-6.4.3-lf","target":"relative","issuer":"ca-signing","record":"ocsp-relative-target-by-ca","expected":"GOOD"},
+    {"id":"mtc09-relative-target-delegated-ocsp","mtcRevision":"09","targetFormat":"mtc-08-section-6.4.3-lf","target":"relative","record":"ocsp-relative-target-by-relative-responder","responder":"responder-relative","responderRelative":"responderCheckpoints","expected":"GOOD"},
+    {"id":"mtc09-standalone-target-relative-responder","mtcRevision":"09","responderFormat":"mtc-08-section-6.4.3-lf","target":"standalone","record":"ocsp-standalone-target-by-relative-responder","responder":"responder-relative","responderRelative":"responderCheckpoints","responderRelativeOwn":true,"expected":"GOOD"},
+    {"id":"mtc09-relative-target-delegate-other-format","mtcRevision":"09","targetFormat":"mtc-08-section-6.4.3-lf","responderFormat":"other-service-format","target":"relative","record":"ocsp-relative-target-by-relative-responder","responder":"responder-relative","responderRelative":"responderCheckpoints","responderRelativeOwn":true,"expected":"REJECTED","reason":"MTC_POLICY"},
+    {"id":"mtc08-relative-target-ignores-unselected-format","targetFormat":"other-service-format","target":"relative","issuer":"ca-signing","record":"ocsp-relative-target-by-ca","expected":"GOOD"},
+    {"id":"mtc09-standalone-target-ignores-unselected-format","mtcRevision":"09","targetFormat":"other-service-format","responderFormat":"mtc-08-section-6.4.3-lf","target":"standalone","record":"ocsp-standalone-target-by-relative-responder","responder":"responder-relative","responderRelative":"responderCheckpoints","responderRelativeOwn":true,"expected":"GOOD"},
     {
       "id": "relative-responder-standalone-policy-other-cosigner-key",
       "target": "relative",

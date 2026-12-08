@@ -1,0 +1,177 @@
+{
+  "format": "original-ca-key-usage-cases-v1",
+  "cases": [
+    {
+      "id": "ca-key-usage-crl-inside-period",
+      "issuer": "ca-period-ends-before",
+      "kind": "CRL",
+      "record": "crl-at-12-09",
+      "stateAt": 1796796000,
+      "expected": "GOOD"
+    },
+    {
+      "id": "ca-key-usage-crl-after-period",
+      "issuer": "ca-period-ends-before",
+      "kind": "CRL",
+      "record": "crl-at-12-10",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "ca-key-usage-crl-before-period",
+      "issuer": "ca-period-starts-after",
+      "kind": "CRL",
+      "record": "crl-at-12-10",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "ca-key-usage-crl-inverted-period",
+      "issuer": "ca-period-inverted",
+      "kind": "CRL",
+      "record": "crl-at-12-10",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "ca-key-usage-crl-extra-element",
+      "issuer": "ca-period-extra-element",
+      "kind": "CRL",
+      "record": "crl-at-12-10",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "ca-key-usage-crl-critical-period",
+      "issuer": "ca-period-critical",
+      "kind": "CRL",
+      "record": "crl-at-12-10",
+      "expected": "UNSUPPORTED",
+      "reason": "ISSUER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "ca-key-usage-ocsp-inside-period",
+      "issuer": "ca-period-ends-after",
+      "kind": "OCSP",
+      "record": "ocsp-at-12-10",
+      "expected": "GOOD"
+    },
+    {
+      "id": "ca-key-usage-ocsp-after-period",
+      "issuer": "ca-period-ends-before",
+      "kind": "OCSP",
+      "record": "ocsp-at-12-10",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "ca-key-usage-issuer-no-rev-avail",
+      "issuer": "ca-no-rev-avail",
+      "kind": "CRL",
+      "record": "crl-at-12-10",
+      "expected": "REJECTED",
+      "reason": "ISSUER_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "ca-key-usage-crl-signer-no-rev-avail",
+      "issuer": "ca-period-ends-after",
+      "kind": "CRL",
+      "record": "crl-at-12-10",
+      "crlSigner": "new-key-signer-no-rev-avail",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "ca-key-usage-ocsp-signer-no-rev-avail",
+      "issuer": "ca-period-ends-after",
+      "kind": "OCSP",
+      "record": "ocsp-at-12-10",
+      "ocspSigner": "new-key-signer-no-rev-avail",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "ca-key-usage-crl-issuer-no-rev-avail",
+      "issuer": "ca-period-ends-after",
+      "kind": "CRL",
+      "record": "crl-at-12-10",
+      "crlIssuer": "crl-issuer-no-rev-avail",
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "ca-key-usage-crl-new-key-signer-after-period",
+      "issuer": "ca-period-ends-after",
+      "kind": "CRL",
+      "record": "crl-by-new-key",
+      "crlSigner": "new-key-signer-period-ends-before",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "ca-key-usage-crl-indirect-issuer-after-period",
+      "issuer": "ca-period-ends-after",
+      "kind": "CRL",
+      "record": "crl-by-indirect-issuer",
+      "crlIssuer": "crl-issuer-period-ends-before",
+      "target": "target-indirect",
+      "distributionPoint": "http://status.example.test/ca-key-usage-indirect.crl",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "ca-key-usage-mtc-crl-after-period",
+      "form": "mtc",
+      "issuer": "mtc-ca-period-ends-before",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "ca-key-usage-mtc-ca-no-rev-avail",
+      "form": "mtc",
+      "issuer": "mtc-ca-no-rev-avail",
+      "expected": "REJECTED",
+      "reason": "MTC_CA_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "ca-key-usage-tsa-issuer-no-rev-avail",
+      "form": "tsa",
+      "issuer": "tsa-ca-no-rev-avail",
+      "record": "tsa-crl-revoking",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_ISSUER_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "ca-key-usage-tsa-ocsp-after-period-falls-back-to-delegates",
+      "form": "tsa",
+      "issuer": "tsa-ca-period-ends-before",
+      "record": "tsa-ocsp",
+      "ocsp": true,
+      "expected": "REJECTED",
+      "reason": "TSA_OCSP_RESPONDER"
+    },
+    {
+      "id": "ca-key-usage-tsa-crl-after-period",
+      "form": "tsa",
+      "issuer": "tsa-ca-period-ends-before",
+      "record": "tsa-crl-revoking",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "ca-key-usage-archive-negative-evidence-after-period-unused",
+      "form": "archive",
+      "issuer": "tsa-ca-period-ends-before",
+      "record": "tsa-crl-revoking",
+      "expected": "NOT_REVOKED_IN_EVIDENCE"
+    },
+    {
+      "id": "ca-key-usage-archive-negative-evidence-inside-period",
+      "form": "archive",
+      "issuer": "tsa-ca-period-ends-after",
+      "record": "tsa-crl-revoking",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_REVOKED"
+    }
+  ]
+}

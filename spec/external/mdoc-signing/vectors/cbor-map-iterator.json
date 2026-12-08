@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "source": "RFC 8949 section 4.2.1 core deterministic map encoding",
+  "cases": [
+    {
+      "id": "cbor-map-reused-entry-text-order",
+      "entries": [["b", 2], ["a", 1]],
+      "wire": "a2616101616202",
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "cbor-map-reused-entry-distinct-key-types",
+      "entries": [[1, true], ["1", false]],
+      "wire": "a201f56131f4",
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "cbor-map-reused-entry-duplicate-label",
+      "entries": [["a", 1], ["a", 2]],
+      "expected": { "overall": "INVALID", "reason": "CBOR_DUPLICATE" }
+    }
+  ]
+}

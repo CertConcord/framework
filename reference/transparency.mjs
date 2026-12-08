@@ -57,15 +57,22 @@ export function checkpointBody(origin, size, root) {
 }
 // C2SP tlog-checkpoint defines extension lines as opaque and optional and gives a verifier no
 // rule for them; the subtree cosignature schemes do not cover them. A checkpoint carrying one
-// is outside this implementation and is UNSUPPORTED, never INVALID.
+// is outside this implementation and is UNSUPPORTED, never INVALID. The selected cosignature
+// component admits opaque extension lines; this profile is narrower and refuses them before the
+// component parses the note, at the point where the component once did, so every other
+// encoding error keeps its earlier code.
 export function parseCheckpoint(note) {
-  try {
-    return parseCheckpointEnvelope(note);
-  } catch (error) {
-    if (error?.code === 'CHECKPOINT_EXTENSIONS_UNSUPPORTED')
+  if (
+    typeof note === 'string' &&
+    Buffer.byteLength(note) <= 1048576 &&
+    !note.includes('\r') &&
+    note.endsWith('\n')
+  ) {
+    const cut = note.indexOf('\n\n');
+    if (cut > 0 && note.slice(0, cut).split('\n').length !== 3)
       throw new VerificationError('CHECKPOINT_EXTENSIONS_UNSUPPORTED', 'UNSUPPORTED', 'transparency');
-    throw error;
   }
+  return parseCheckpointEnvelope(note);
 }
 const rawKey = (k) => parseDER(spki(k)).children[1].value.subarray(1);
 export function noteKeyID(name, key, scheme) {

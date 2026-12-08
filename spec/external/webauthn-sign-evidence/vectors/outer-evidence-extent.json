@@ -1,0 +1,26 @@
+{
+  "scope": "Synthetic outer byte snapshots; source contents stay stable during each copy.",
+  "growthByteHex": "41",
+  "cases": {
+    "compactJws": {
+      "length": 136,
+      "sha256": "8fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7"
+    },
+    "timestampRequest": {
+      "length": 59,
+      "sha256": "314c6ef0ceca23a70a20cf6d336ad689b971e1b53e3fe2e354cee8954f949593"
+    },
+    "timestampResponse": {
+      "length": 1559,
+      "sha256": "3826957e52deb2b3675f4e8eb0d04199c60c353ed65fdfa61ac2f17118b53ae3"
+    },
+    "unverifiedLogArtifact": {
+      "length": 18,
+      "sha256": "74a921f8f2186d03c5229820bc64f8e25fef3fcb1e8cc7dc1c0ee7017a23ecad"
+    }
+  },
+  "expected": {
+    "growAfterAdmission": "retain exactly the original bytes and digest",
+    "shrinkAfterAdmission": "reject before retaining a partial field"
+  }
+}

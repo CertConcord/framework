@@ -1,4 +1,4 @@
-import { mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
+import { admitMlDsa87PublicKey, mlDsa87KeyID, subtreeInput, verifyCosignature } from './extension.mjs';
 import { c2spNameBytes } from './name.mjs';
 import { createHash } from 'node:crypto';
 import { types as utilTypes } from 'node:util';
@@ -7,16 +7,34 @@ import { types as utilTypes } from 'node:util';
 export const SUBTREE_WIRE_PROFILE = 'C2SP-20261007-MLDSA87-v2';
 const typedArrayProto = Object.getPrototypeOf(Uint8Array.prototype);
 const nativeByteLength = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteLength').get;
+const nativeByteOffset = Object.getOwnPropertyDescriptor(typedArrayProto, 'byteOffset').get;
+const nativeBuffer = Object.getOwnPropertyDescriptor(typedArrayProto, 'buffer').get;
+const NativeUint8Array = Uint8Array;
 const nativeSet = Uint8Array.prototype.set;
 const requireValue = (condition, code) => {
   if (!condition) { const error = new Error(code); error.code = code; throw error; }
 };
+function copyNativeSpan(value, length, code) {
+  try {
+    const backing = Reflect.apply(nativeBuffer, value, []);
+    const offset = Reflect.apply(nativeByteOffset, value, []);
+    const admitted = new NativeUint8Array(backing, offset, length);
+    const copy = Buffer.alloc(length);
+    Reflect.apply(nativeSet, copy, [admitted]);
+    return copy;
+  } catch { requireValue(false, code); }
+}
 const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
 const nameOK = value => c2spNameBytes(value) !== null;
 const maxCheckpointSignatures = 64;
-function signatureLineCount(text) {
+const maxCheckpointBytes = 1048576;
+// A successful 1 MiB add-checkpoint POST has at least seven prefix bytes.
+// The retained note can add one 6,449-byte witness line: 4-byte line prefix,
+// 255-byte name, one space, 6,188 base64 characters and one LF.
+export const maxMonitorCheckpointBytes = maxCheckpointBytes - 7 + 6449;
+function signatureLineCount(text, limit) {
   let count = 1;
-  for (let at = text.indexOf('\n'); at >= 0 && count <= maxCheckpointSignatures; at = text.indexOf('\n', at + 1)) count++;
+  for (let at = text.indexOf('\n'); at >= 0 && count <= limit; at = text.indexOf('\n', at + 1)) count++;
   return count;
 }
 function unbase64(text) {
@@ -37,9 +55,7 @@ function requestDecimal(value) {
 }
 function copiedHash(value) {
   requireValue(!utilTypes.isProxy(value) && Buffer.isBuffer(value) && utilTypes.isUint8Array(value) && Reflect.apply(nativeByteLength, value, []) === 32, 'SUBTREE_REQUEST');
-  const hash = Buffer.alloc(32);
-  Reflect.apply(nativeSet, hash, [value]);
-  return hash;
+  return copyNativeSpan(value, 32, 'SUBTREE_REQUEST');
 }
 function checkedProof(proof) {
   requireValue(!utilTypes.isProxy(proof) && Array.isArray(proof), 'SUBTREE_REQUEST');
@@ -61,6 +77,7 @@ const joinedHash = (left, right) => createHash('sha256').update(Buffer.concat([B
 function validSubtreeProof(request, checkpoint) {
   const { start, end, root: nodeHash, proof } = request;
   const { size: n, root: rootHash } = checkpoint;
+  if (n === 0n && !same(rootHash, emptyHash)) return false;
   if (start === end) return proof.length === 0 && same(nodeHash, emptyHash);
 
   let fn = start, sn = end - 1n, tn = n - 1n;
@@ -91,19 +108,22 @@ function validSubtreeProof(request, checkpoint) {
   return tn === 0n && same(fr, nodeHash) && same(sr, rootHash);
 }
 
-function parseCheckpoint(note, oneSignature) {
-  requireValue(typeof note === 'string' && Buffer.byteLength(note) <= 1048576 && !note.includes('\r') && note.endsWith('\n'), 'CHECKPOINT_ENCODING');
+function parseCheckpoint(note, oneSignature, maxSignatures = maxCheckpointSignatures,
+                         maxBytes = maxCheckpointBytes) {
+  requireValue(typeof note === 'string' && Buffer.byteLength(note) <= maxBytes && !note.includes('\r') && note.endsWith('\n'), 'CHECKPOINT_ENCODING');
   const cut = note.indexOf('\n\n');
   requireValue(cut > 0, 'CHECKPOINT_ENCODING');
   const body = note.slice(0, cut + 1), lines = body.slice(0, -1).split('\n');
-  requireValue(lines.length === 3, 'CHECKPOINT_EXTENSIONS_UNSUPPORTED');
+  requireValue(lines.length >= 3 && lines.slice(3).every(line =>
+    line.length > 0 && !/[\u0000-\u001f]/u.test(line) && Buffer.from(line, 'utf8').toString('utf8') === line),
+  'CHECKPOINT_ENCODING');
   requireValue(nameOK(lines[0]), 'SUBTREE_NAME');
   const size = decimal(lines[1]), root = unbase64(lines[2]);
   requireValue(root.length === 32, 'CHECKPOINT_ROOT');
   const seen = new Set();
   const signatureLines = note.slice(cut + 2, -1);
   if (oneSignature) requireValue(!signatureLines.includes('\n'), 'SUBTREE_ONE_WITNESS');
-  else requireValue(signatureLineCount(signatureLines) <= maxCheckpointSignatures, 'CHECKPOINT_SIGNATURE_LIMIT');
+  else requireValue(signatureLineCount(signatureLines, maxSignatures) <= maxSignatures, 'CHECKPOINT_SIGNATURE_LIMIT');
   const signatures = signatureLines.split('\n').map(line => {
     const match = /^— (.+) ([A-Za-z0-9+/=]+)$/u.exec(line);
     requireValue(match && nameOK(match[1]), 'CHECKPOINT_SIGNATURE');
@@ -120,13 +140,18 @@ export function parseCheckpointEnvelope(note) {
   return parseCheckpoint(note, false);
 }
 
+// A monitor record can add one witness signature to an admitted 64-line log
+// checkpoint. Keep the generic checkpoint and request limit unchanged.
+export function parseMonitorCheckpointEnvelope(note) {
+  return parseCheckpoint(note, false, maxCheckpointSignatures + 1, maxMonitorCheckpointBytes);
+}
+
 // This is a structural gate. Applications MUST also verify the log signature
 // cryptographically with their externally admitted log key before accepting it.
 export function assertCheckpointLogSignature(checkpoint, { name, keyID }) {
   const cp = parseCheckpointEnvelope(checkpoint);
   requireValue(nameOK(name) && !utilTypes.isProxy(keyID) && Buffer.isBuffer(keyID) && utilTypes.isUint8Array(keyID) && Reflect.apply(nativeByteLength, keyID, []) === 4, 'CHECKPOINT_LOG_KEY');
-  const admittedID = Buffer.alloc(4);
-  Reflect.apply(nativeSet, admittedID, [keyID]);
+  const admittedID = copyNativeSpan(keyID, 4, 'CHECKPOINT_LOG_KEY');
   requireValue(cp.signatures.some(signature => signature.name === name && same(signature.keyID, admittedID)), 'CHECKPOINT_LOG_SIGNATURE_REQUIRED');
   return cp;
 }
@@ -172,33 +197,47 @@ export function parseSubtreeRequest(text) {
 
 // Validates a complete request under the configured witness key. The caller
 // still enforces durable witnessed-log state and origin authorization.
-export function verifySubtreeRequest(text, witness) {
+function checkedSubtreeRequest(text, witness, snapshotKey) {
   const request = parseSubtreeRequest(text);
-  const checkpoint = verifySubtreeCheckpoint(request.checkpoint, witness);
-  requireValue(validSubtreeProof(request, checkpoint), 'SUBTREE_PROOF');
-  return request;
+  const checked = checkedSubtreeCheckpoint(request.checkpoint, witness, snapshotKey);
+  requireValue(validSubtreeProof(request, checked.checkpoint), 'SUBTREE_PROOF');
+  return { request, publicKey: checked.publicKey };
+}
+export function verifySubtreeRequest(text, witness) {
+  return checkedSubtreeRequest(text, witness, false).request;
+}
+// HTTP captures a fixed native-key copy without delegating key selection to a caller.
+export function verifySubtreeRequestForHttp(text, witness) {
+  return checkedSubtreeRequest(text, witness, true);
 }
 
 // Callers verify subtree consistency separately before signing. This validates
 // the request's one checkpoint signature under the same selected response key.
-export function verifySubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFutureSkew = 30 }) {
+function checkedSubtreeCheckpoint(checkpoint, { name, publicKey, at, maxFutureSkew = 30 }, snapshotKey) {
   requireValue(Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(maxFutureSkew) && maxFutureSkew >= 0, 'CHECKPOINT_TIME');
   const cp = parseCheckpoint(checkpoint, true);
   requireValue(cp.signatures.length === 1, 'SUBTREE_ONE_WITNESS');
   const selected = cp.signatures[0];
-  requireValue(selected.name === name && same(selected.keyID, mlDsa87KeyID(name, publicKey)), 'SUBTREE_WITNESS_KEY');
+  requireValue(selected.name === name, 'SUBTREE_WITNESS_KEY');
+  if (snapshotKey) requireValue(c2spNameBytes(name) !== null, 'SUBTREE_NAME');
+  const native = snapshotKey && utilTypes.isKeyObject(publicKey);
+  let selectedKey = native ? admitMlDsa87PublicKey(publicKey) : publicKey;
+  requireValue(same(selected.keyID, mlDsa87KeyID(name, selectedKey)), 'SUBTREE_WITNESS_KEY');
   requireValue(selected.signature.length === 8 + 4627, 'CHECKPOINT_SIGNATURE');
   const timestamp = selected.signature.readBigUInt64BE(0);
   // A zero timestamp makes the signed bytes those of a [0, size) subtree cosignature.
   requireValue(timestamp !== 0n, 'CHECKPOINT_TIMESTAMP_ZERO');
   requireValue(timestamp <= BigInt(at) + BigInt(maxFutureSkew), 'CHECKPOINT_FUTURE');
-  requireValue(verifyCosignature({ name, origin: cp.origin, start: 0n, end: cp.size, root: cp.root, timestamp }, selected.signature.subarray(8), publicKey), 'CHECKPOINT_SIGNATURE');
-  return cp;
+  if (snapshotKey && !native) selectedKey = admitMlDsa87PublicKey(publicKey);
+  requireValue(verifyCosignature({ name, origin: cp.origin, start: 0n, end: cp.size, root: cp.root, timestamp }, selected.signature.subarray(8), selectedKey), 'CHECKPOINT_SIGNATURE');
+  return { checkpoint: cp, publicKey: selectedKey };
+}
+export function verifySubtreeCheckpoint(checkpoint, witness) {
+  return checkedSubtreeCheckpoint(checkpoint, witness, false).checkpoint;
 }
 export function encodeSubtreeResponse(signature) {
   requireValue(!utilTypes.isProxy(signature) && Buffer.isBuffer(signature) && utilTypes.isUint8Array(signature) && Reflect.apply(nativeByteLength, signature, []) === 4627, 'SUBTREE_SIGNATURE_LENGTH');
-  const bytes = Buffer.alloc(4627);
-  Reflect.apply(nativeSet, bytes, [signature]);
+  const bytes = copyNativeSpan(signature, 4627, 'SUBTREE_SIGNATURE_LENGTH');
   return bytes.toString('base64') + '\n';
 }
 export function parseSubtreeResponse(text) {

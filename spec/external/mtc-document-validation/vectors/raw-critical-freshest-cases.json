@@ -1,0 +1,90 @@
+{
+  "format": "original-critical-freshest-cases-v1",
+  "cases": [
+    {
+      "id": "critical-freshest-base-only",
+      "target": "target-critical",
+      "kind": "CRL",
+      "record": "crl-base",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_FRESHEST_REQUIRED"
+    },
+    {
+      "id": "critical-freshest-base-and-delta",
+      "target": "target-critical",
+      "kind": "CRL",
+      "record": "crl-base",
+      "delta": "crl-delta",
+      "expected": "GOOD"
+    },
+    {
+      "id": "critical-freshest-base-listing",
+      "target": "target-critical",
+      "kind": "CRL",
+      "record": "crl-base-listing",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "critical-freshest-ocsp-good",
+      "target": "target-critical",
+      "kind": "OCSP",
+      "record": "ocsp-good-target-critical",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_FRESHEST_REQUIRED"
+    },
+    {
+      "id": "critical-freshest-ocsp-revoked",
+      "target": "target-critical",
+      "kind": "OCSP",
+      "record": "ocsp-revoked-target-critical",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "critical-freshest-non-critical-base-only",
+      "target": "target-non-critical",
+      "kind": "CRL",
+      "record": "crl-base",
+      "expected": "GOOD"
+    },
+    {
+      "id": "critical-freshest-responder-crl-route",
+      "form": "responder",
+      "expected": "UNSUPPORTED",
+      "reason": "RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "critical-freshest-mtc-base-only",
+      "form": "mtc",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_FRESHEST_REQUIRED"
+    },
+    {
+      "id": "critical-freshest-mtc-negative-evidence-base-only",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "expected": "GOOD"
+    },
+    {
+      "id": "critical-freshest-tsa-crl-complete",
+      "form": "tsa",
+      "record": "crl-complete-tsa-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "TIMESTAMP_TSA_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "critical-freshest-tsa-ocsp-good",
+      "form": "tsa",
+      "record": "ocsp-good-tsa-critical",
+      "ocsp": true,
+      "expected": "UNSUPPORTED",
+      "reason": "TIMESTAMP_TSA_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "critical-freshest-tsa-crl-revoking",
+      "form": "tsa",
+      "record": "crl-revoking-tsa-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "TIMESTAMP_TSA_CRITICAL_EXTENSION_UNSUPPORTED"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "format": "original-external-responder-history-v1",
+  "description": "A previously signed MTC OCSP response without carried certificates and an ordinary RSA OCSP response whose optional embedded certificate was removed without changing its signed ResponseData or signature. For each original one-entry publication, the log key signed the head and a distinct monitor key signed an observation binding that head digest; private keys were discarded. The ordinary source response and responder certificate remain pinned in raw-ordinary-history-delegate.json. The MTC relative target, responder and direct status originals remain pinned in raw-ldp-relative-document-status.json.",
+  "mtc": {
+    "baseCorpus": "raw-ldp-relative-document-status.json",
+    "recordId": "good",
+    "recordSha256": "9a3375441be7a4f917f0853d998c21ab7ea394236ead660cdb4194853db01c14",
+    "targetSha256": "10e4c5d550599a9a9919e180fade6ff63db07b94870b738165207376bcc33e1d",
+    "responderSha256": "084ae9366fe65be7d049d87a3d4c3ef580e3c3cb9bf70e1b109b95467c335e8f",
+    "statusPolicy": {
+      "profileId": "documents:v1",
+      "role": "certificate-status",
+      "subjectId": "certificate:10e4c5d550599a9a9919e180fade6ff63db07b94870b738165207376bcc33e1d",
+      "scope": "issuer:2514d713a089211cfe7942d1c5cc4a8c5c923354eb6a6b187f57449031817a36",
+      "sourceId": "independent-status-archive",
+      "kind": "OCSP",
+      "compromiseMode": "use-invalidity-date",
+      "issuerSha256": "2514d713a089211cfe7942d1c5cc4a8c5c923354eb6a6b187f57449031817a36"
+    },
+    "publicationPolicy": {
+      "logId": "external-responder-history-log-A",
+      "monitorId": "external-responder-history-monitor-A",
+      "logPublicKeySpkiBase64": "MCowBQYDK2VwAyEAFymow4JyHU0H1BrH8YbtC9yDBKc+PnVE1g93UwzOz+o=",
+      "monitorPublicKeySpkiBase64": "MCowBQYDK2VwAyEAwoI5nMYfil/hk/bg05ujI7SjDLWs6oHbjx6kdzIFg/k="
+    },
+    "premises": {
+      "sourceRoster": [
+        "independent-status-archive"
+      ],
+      "rosterComplete": true,
+      "noBypass": true,
+      "publicationDeadlineSeconds": 0,
+      "logClock": true
+    },
+    "resolutionHead": {
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6ImV4dGVybmFsLXJlc3BvbmRlci1oaXN0b3J5LWxvZy1BIiwidHJlZVNpemUiOjEsInJvb3RTaGEyNTYiOiI3Njk0ZWM0Zjk4Y2JmZGUzM2E4YzExYjAxMTgwYjlhZDllNjJjZjYxYWI2NTAwMDRhMzgwMmZmYTNkODRiMzUyIiwiaXNzdWVkQXQiOjE3OTYwODMyMDB9",
+        "rawSha256": "68cfc6ffbfe717f58f01e9056450c53d8010a01e3444f469d741af2af2c260a9",
+        "signatureBase64": "/MQdlpb1QEBvLJF0BlnLhwjGe2eJGMw12AXiCmwkHgV10gDMNpjDnpwpE48l+TIJg9eNB6Za041Jzo05hJI7DQ==",
+        "signatureSha256": "3afa8cc69a4e1513f34067a0bf60b776ef60be5441cf78c7d0549ce38d5425e9"
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJleHRlcm5hbC1yZXNwb25kZXItaGlzdG9yeS1tb25pdG9yLUEiLCJsb2dJZCI6ImV4dGVybmFsLXJlc3BvbmRlci1oaXN0b3J5LWxvZy1BIiwiaGVhZFNoYTI1NiI6IjY4Y2ZjNmZmYmZlNzE3ZjU4ZjAxZTkwNTY0NTBjNTNkODAxMGEwMWUzNDQ0ZjQ2OWQ3NDFhZjJhZjJjMjYwYTkiLCJvYnNlcnZlZEF0IjoxNzk2MDgzMjAyfQ==",
+        "rawSha256": "8ac830a8726fcccfb6f29d880df4af64ad83407d18d1e6b3c4d4f29df154fe07",
+        "signatureBase64": "0AMmMqJQLQdhM4PFjqeUrtO/I8zpQLn53Linwqb2icQtZsZQFC2Obszt3ZgsfKs4auLg6Xbx78AplBsKWFCeCg==",
+        "signatureSha256": "cba54ff57e70fbac2cf5d609e9f429c647cd02eb8e99846ca3c5bfffe7fcbb2d"
+      }
+    },
+    "stateAt": 1796002200,
+    "knownAt": 1796083200,
+    "evaluatedAt": 1796083230,
+    "expectedKnowledgeThrough": 1796083200
+  },
+  "ordinary": {
+    "baseCorpus": "raw-ordinary-history-delegate.json",
+    "sourceRecordId": "ocsp-delegate-nocheck",
+    "sourceRecordSha256": "5203582cf5995c2d27e2108d11ab26f3ac5e8141f04c13348f8350f5907dd8c5",
+    "record": {
+      "base64": "MIIB8woBAKCCAewwggHoBgkrBgEFBQcwAQEEggHZMIIB1TCBvqEqMCgxJjAkBgNVBAMMHUhpc3RvcnkgZGVsZWdhdGUgd2l0aCBub2NoZWNrGA8yMDI2MTIxMDAwMDAwMFowfzB9MFUwCwYJYIZIAWUDBAIBBCB2Z6Vy3IZkPGplpKcfyI2pEKesGtznDLknJ/9OzJkb1QQgFAeby3W53SpTVWiaPX6il+KpFcrlW+PvL7ZT2on4CG0CAh+lgAAYDzIwMjYxMjA5MDAwMDAwWqARGA8yMDI2MTIxNjAwMDAwMFowDQYJKoZIhvcNAQELBQADggEBAJC9T7eTjKI9B7+jApXAMPDJyFzk7lpGdeRnCENG27UhBkVuROrPQQHWCSivFiVEGlU6Xi91OFcbAmSo12BZLipn22AwukxqJ7VZdH1C1Wx2Ut6z1nthsyr3u7vagEkoETDT+fSSIgw5ZrCa7LsYQKb4NRh4JCye962n5L9e6wq5eoqbIZ9Zlbh+VdsCjqx0wykCh11JU8RniQYSTiMcyhdWolQLo56aAP9lcSf8qLKyP1f0DhDmkeP4FggtxDMbRUbaVp7r9+Qvs9Dxfboo+EX0B53LcsV0JpWF1yMf1Cjxdvio/bR9r+WKLPbra51NIBhnrp9oeJ0p+ko9dN/Wq+o=",
+      "sha256": "807ef758b8442930c3577aa4bd2ef1653a81da4f30bf8aaf7fd3985b1ef7f19a",
+      "bytes": 503
+    },
+    "targetSha256": "cf2c2f24d7cdbd2b00037938f03b449a78ace306a81d897f469b1608ebd7f606",
+    "issuerSha256": "0f21ed5feefc7970924e2f346d0a8a1ef8a8cf9283f3780da4ca6dbd1085c46a",
+    "responderSha256": "ceec2aa2195b619591d9141fe0a08bdf0ddc2d17f78bb24cc74074ca6f9b6e2c",
+    "statusPolicy": {
+      "profileId": "documents:v1",
+      "role": "certificate-status",
+      "subjectId": "serial:8101",
+      "scope": "issuer:fixture-ca",
+      "sourceId": "ordinary-ocsp",
+      "kind": "OCSP",
+      "compromiseMode": "use-invalidity-date",
+      "issuerSha256": "0f21ed5feefc7970924e2f346d0a8a1ef8a8cf9283f3780da4ca6dbd1085c46a"
+    },
+    "publicationPolicy": {
+      "logId": "ordinary-external-responder-log",
+      "monitorId": "ordinary-external-responder-monitor",
+      "logPublicKeySpkiBase64": "MCowBQYDK2VwAyEAIKXN/47PUQLkTW1aHEuGvq7OTyWMwPGqGUNlSyUFJWk=",
+      "monitorPublicKeySpkiBase64": "MCowBQYDK2VwAyEA/spsWIDOXbgXn0o9xRvILorU3y7+TPaYAKDFF/RQNFg="
+    },
+    "premises": {
+      "sourceRoster": [
+        "ordinary-ocsp"
+      ],
+      "rosterComplete": true,
+      "noBypass": true,
+      "publicationDeadlineSeconds": 60,
+      "headObservedAt": 1796868060
+    },
+    "resolutionHead": {
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6Im9yZGluYXJ5LWV4dGVybmFsLXJlc3BvbmRlci1sb2ciLCJ0cmVlU2l6ZSI6MSwicm9vdFNoYTI1NiI6ImQxOTU1YmE1ZGUxZWNjMDFlOTE3YjJlMTE2NGM4YzhjYzFiOTUyZjk5NmRlNGVjOTU1MmQyNGYwYjYxZDdkYzIiLCJpc3N1ZWRBdCI6MTc5Njg2ODAwMH0=",
+        "rawSha256": "85b48b26514a7dd738d4600fafad47670d0459673b029af10644c33fc3e99adb",
+        "signatureBase64": "az8WN4eaMKdwpKEbyuIKDw08KrhTqVTHnLZsbqPRthMZV4dKJdZuU4GDWx/5hEUMPk+o+RJ/L7kkgmDmC9FUAA==",
+        "signatureSha256": "1a8bb6958cb67561a6ab82e25b6def1c3a23f02ef87fcdec4fee8d1f79a11b02"
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJvcmRpbmFyeS1leHRlcm5hbC1yZXNwb25kZXItbW9uaXRvciIsImxvZ0lkIjoib3JkaW5hcnktZXh0ZXJuYWwtcmVzcG9uZGVyLWxvZyIsImhlYWRTaGEyNTYiOiI4NWI0OGIyNjUxNGE3ZGQ3MzhkNDYwMGZhZmFkNDc2NzBkMDQ1OTY3M2IwMjlhZjEwNjQ0YzMzZmMzZTk5YWRiIiwib2JzZXJ2ZWRBdCI6MTc5Njg2ODAwMX0=",
+        "rawSha256": "9c18f8a7666346dbbf898059bddc3ae660d36d95f61fb1e0ca1cfe012322a29f",
+        "signatureBase64": "axk0HMSQ56LLnVeIairHSbrhh2ry49qGZJ8bolgo6ZTyv4OvTHb8eK9pNKQRLtJqljvgvx1MngxteQhDrTEXAQ==",
+        "signatureSha256": "cf368a891e139d3481c5521ef30fab356a4db1c91b85783407b9f69ec13ce0ce"
+      }
+    },
+    "evaluatedAt": 1797033600,
+    "expectedKnowledgeThrough": 1796868000
+  }
+}

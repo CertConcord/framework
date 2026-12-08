@@ -243,10 +243,20 @@ export async function renewERS(raw, data, { tsa, hashRenewal = false, hashOID = 
   }
   return ersEncode([...new Set([...e.algorithms, hashOID])], chains);
 }
+// Each archive timestamp covers the previous one's hash (RFC 4998 sections 5.1 and 5.3), so
+// the structure orders them and overlapping accuracy intervals are consistent (RFC 3161
+// section 2.4.2). Only a timestamp whose interval ends before the previous one begins
+// contradicts that order. A token without accuracy is its exact genTime.
+function orderInterval(record) {
+  const at = BigInt(record.genTimeMicros),
+    accuracy = BigInt(record.accuracyMicros ?? 0);
+  return { lower: at - accuracy, upper: at + accuracy };
+}
+const contradictsOrder = (previous, next) =>
+  previous !== undefined && orderInterval(next).upper < orderInterval(previous).lower;
 function walkERS(raw, data, verifyToken) {
   const e = parseERS(raw);
-  let previousTime = -Infinity,
-    latest;
+  let previous, latest;
   const records = [],
     unsupported = [...e.unsupported];
   for (let i = 0; i < e.chains.length; i++) {
@@ -284,14 +294,15 @@ function walkERS(raw, data, verifyToken) {
         }
       }
       latest = verifyToken(a.token, { imprint: expected, hashOID });
-      requireThat(latest.genTime >= previousTime, 'ERS_TIME_ORDER');
-      previousTime = latest.genTime;
+      requireThat(!contradictsOrder(previous, latest), 'ERS_TIME_ORDER');
+      previous = latest;
       records.push({ ...latest, chain: i, hashOID });
     }
   }
   return { chains: e.chains.length, records, unsupported };
 }
-const unsupportedFailures = (codes = []) => codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
+const unsupportedFailures = (codes = []) =>
+  codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
 export function verifyERS(raw, data, trust) {
   const subsetFailures = [];
   const { chains, records, unsupported } = collectedWalk(
@@ -541,8 +552,9 @@ function verifyPreservation(
   // A classical layer that a later post-quantum layer covers does not fail the preservation
   // result. The record's existence is then proven at the upper bound T_r of the first covering
   // layer after the last classical layer: every later layer is post-quantum, and the lifetime
-  // rule chains them. Any other classical layer is refused. A walk that stops at a later layer, before that
-  // layer is verified, leaves the earlier layer's coverage undetermined; the stop decides.
+  // rule chains them. Any other classical layer is refused. A walk that stops at a later
+  // layer, before that layer is verified, leaves the earlier layer's coverage undetermined;
+  // the stop decides.
   const coveredAt = (index) =>
     layers.slice(index + 1).find((layer) => layer.postQuantum)?.poeUpperBound;
   for (const [index, layer] of layers.entries()) {
@@ -605,18 +617,26 @@ function canonical(node) {
   return Buffer.from(new C14nCanonicalization().process(copy, {}));
 }
 function tokenXML(token) {
-  return `<TimeStamp><TimeStampToken Type="RFC3161">${token.toString('base64')}</TimeStampToken></TimeStamp>`;
+  const encoded = token.toString('base64');
+  return `<TimeStamp><TimeStampToken Type="RFC3161">${encoded}</TimeStampToken></TimeStamp>`;
 }
 function atsXML(token, order, tree = '') {
   return `<ArchiveTimeStamp Order="${order}">${tree}${tokenXML(token)}</ArchiveTimeStamp>`;
 }
 function chainXML(content, order, hashOID) {
-  return `<ArchiveTimeStampChain Order="${order}"><DigestMethod Algorithm="${XMLHASH[hashOID]}"/><CanonicalizationMethod Algorithm="${C14N}"/>${content}</ArchiveTimeStampChain>`;
+  return (
+    `<ArchiveTimeStampChain Order="${order}"><DigestMethod Algorithm="${XMLHASH[hashOID]}"/>` +
+    `<CanonicalizationMethod Algorithm="${C14N}"/>${content}</ArchiveTimeStampChain>`
+  );
 }
 export async function createXMLERS(data, { tsa, hashOID = OID.sha512 }) {
   requireThat(hashes[hashOID], 'XMLERS_HASH');
   const token = await tsa(hashes[hashOID](data), hashOID);
-  return `<EvidenceRecord xmlns="${XMLNS}" Version="1.0"><ArchiveTimeStampSequence>${chainXML(atsXML(token, 1), 1, hashOID)}</ArchiveTimeStampSequence></EvidenceRecord>`;
+  const chain = chainXML(atsXML(token, 1), 1, hashOID);
+  return (
+    `<EvidenceRecord xmlns="${XMLNS}" Version="1.0">` +
+    `<ArchiveTimeStampSequence>${chain}</ArchiveTimeStampSequence></EvidenceRecord>`
+  );
 }
 export async function renewXMLERS(xml, data, { tsa, hashRenewal = false, hashOID = OID.sha512 }) {
   const doc = xmlDocument(xml),
@@ -631,7 +651,8 @@ export async function renewXMLERS(xml, data, { tsa, hashRenewal = false, hashOID
     const values = [h(data), h(canonical(sequence))].sort(Buffer.compare),
       imprint = h(Buffer.concat(values)),
       token = await tsa(imprint, hashOID),
-      tree = `<HashTree><Sequence Order="1">${values.map((v) => `<DigestValue>${v.toString('base64')}</DigestValue>`).join('')}</Sequence></HashTree>`;
+      digests = values.map((v) => `<DigestValue>${v.toString('base64')}</DigestValue>`).join(''),
+      tree = `<HashTree><Sequence Order="1">${digests}</Sequence></HashTree>`;
     addition = chainXML(atsXML(token, 1, tree), chains.length + 1, hashOID);
     const fragment = xmlDocument(`<EvidenceRecord xmlns="${XMLNS}">${addition}</EvidenceRecord>`);
     sequence.appendChild(doc.importNode(fragment.documentElement.firstChild, true));
@@ -663,8 +684,7 @@ function walkXMLERS(xml, data, verifyToken) {
   const sequence = child(root, 'ArchiveTimeStampSequence'),
     chains = children(sequence);
   requireThat(chains.length > 0 && chains.length <= 64, 'XMLERS_LIMIT');
-  let latest,
-    lastTime = -Infinity;
+  let latest, previous;
   const records = [];
   for (let i = 0; i < chains.length; i++) {
     const chain = chains[i];
@@ -753,8 +773,8 @@ function walkXMLERS(xml, data, verifyToken) {
         imprint: expected,
         hashOID,
       });
-      requireThat(latest.genTime >= lastTime, 'XMLERS_TIME_ORDER');
-      lastTime = latest.genTime;
+      requireThat(!contradictsOrder(previous, latest), 'XMLERS_TIME_ORDER');
+      previous = latest;
       records.push({ ...latest, chain: i, hashOID });
     }
   }

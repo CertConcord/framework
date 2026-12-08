@@ -1931,6 +1931,1466 @@
       "id": "monitor-max-age-unset",
       "expected": "VALID",
       "vector": "vectors/monitor-checkpoint.json"
+    },
+    {
+      "id": "future-skew-monitor-exact-sum-accept",
+      "expected": "VALID",
+      "vector": "vectors/future-skew-boundaries.json"
+    },
+    {
+      "id": "future-skew-add-exact-sum-accept",
+      "expected": "VALID",
+      "vector": "vectors/future-skew-boundaries.json"
+    },
+    {
+      "id": "future-skew-monitor-rounded-sum-reject",
+      "expected": "MONITOR_WITNESS_TIME",
+      "vector": "vectors/future-skew-boundaries.json"
+    },
+    {
+      "id": "future-skew-add-rounded-sum-reject",
+      "expected": "ADD_CHECKPOINT_RESPONSE_TIME",
+      "vector": "vectors/future-skew-boundaries.json"
+    },
+    {
+      "id": "monitor-origin-ascii",
+      "expected": "VALID",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-255-byte-multibyte",
+      "expected": "VALID",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-composed",
+      "expected": "VALID",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-decomposed",
+      "expected": "VALID",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-unpaired-surrogate",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-plus",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-unicode-space",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-control",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-256-ascii-bytes",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "monitor-origin-256-multibyte-bytes",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/monitor-origin-bounds.json"
+    },
+    {
+      "id": "duplicate-log-key-single",
+      "expected": "VALID",
+      "vector": "vectors/duplicate-log-key.json"
+    },
+    {
+      "id": "duplicate-log-key-pair",
+      "expected": "VALID",
+      "vector": "vectors/duplicate-log-key.json"
+    },
+    {
+      "id": "duplicate-log-key-triplet",
+      "expected": "VALID",
+      "vector": "vectors/duplicate-log-key.json"
+    },
+    {
+      "id": "duplicate-log-key-historical-note",
+      "expected": "CHECKPOINT_DUPLICATE_SIGNATURE",
+      "vector": "vectors/duplicate-log-key.json"
+    },
+    {
+      "id": "monitor-65-64-log-request",
+      "expected": "VALID",
+      "vector": "vectors/monitor-65-signatures.json"
+    },
+    {
+      "id": "monitor-65-65-log-request",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/monitor-65-signatures.json"
+    },
+    {
+      "id": "monitor-65-64-log-plus-witness",
+      "expected": "VALID",
+      "vector": "vectors/monitor-65-signatures.json"
+    },
+    {
+      "id": "monitor-65-65-log-plus-witness",
+      "expected": "CHECKPOINT_SIGNATURE_LIMIT",
+      "vector": "vectors/monitor-65-signatures.json"
+    },
+    {
+      "id": "monitor-key-correct-then-wrong",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-wrong-then-correct",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-correct-then-empty",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-wrong-then-empty",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-multiple-admitted",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-duplicate-admitted",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-correct-entry-replaced",
+      "expected": "VALID",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-wrong-entry-replaced",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-valid-404",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-empty-policy",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-invalid-material",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "monitor-key-revoked-list",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-key-snapshot.json"
+    },
+    {
+      "id": "add-log-native-valid",
+      "expected": "VALID",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-native-duplicate",
+      "expected": "VALID",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-multiple-keys-old-first",
+      "expected": "VALID",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-multiple-keys-new-first",
+      "expected": "VALID",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-shaped-object",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-revoked-list",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-empty-list",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-wrong-native-key",
+      "expected": "HTTP_403",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-tampered-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-malformed-old-size",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-log-unknown-origin",
+      "expected": "HTTP_404",
+      "vector": "vectors/add-log-key-policy.json"
+    },
+    {
+      "id": "add-state-ordinary-size-7",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-snapshot.json"
+    },
+    {
+      "id": "add-state-changing-size-7-then-99",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-snapshot.json"
+    },
+    {
+      "id": "add-state-conflict-size-8-then-7",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-snapshot.json"
+    },
+    {
+      "id": "add-state-invalid-size-string",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-snapshot.json"
+    },
+    {
+      "id": "add-state-size-negative",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-over-u64",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-zero",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-eight",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-max-u64",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-size-seven",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-domain.json"
+    },
+    {
+      "id": "add-state-root-stable",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-valid-then-wrong",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-wrong-then-valid",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-short",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-spoofed-buffer",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-proxy",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-offset-buffer",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-conflict",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-invalid-conflict",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-state-root-zero",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-state-root.json"
+    },
+    {
+      "id": "add-root-cas-same-size-and-root",
+      "expected": "COMMITTED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-same-size-different-root",
+      "expected": "DISCARDED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-size-changed",
+      "expected": "DISCARDED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-origin-changed",
+      "expected": "DISCARDED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-zero-empty-root",
+      "expected": "COMMITTED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-zero-changed-root",
+      "expected": "DISCARDED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-root-cas-private-root-copy",
+      "expected": "COMMITTED",
+      "vector": "vectors/add-state-root-cas.json"
+    },
+    {
+      "id": "add-zero-root-canonical",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-zero-root-storage.json"
+    },
+    {
+      "id": "add-zero-root-wrong",
+      "expected": "HTTP_422",
+      "vector": "vectors/add-zero-root-storage.json"
+    },
+    {
+      "id": "add-raw-utf8-valid",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-invalid-origin",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-invalid-key-name",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-overlong",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-bom",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-non-byte",
+      "expected": "ADD_CHECKPOINT_REQUEST_BYTES",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-non-byte-view",
+      "expected": "ADD_CHECKPOINT_REQUEST_BYTES",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-revoked-proxy",
+      "expected": "ADD_CHECKPOINT_REQUEST_BYTES",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-shadowed-length",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-offset-view",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-invalid-settings",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "add-raw-utf8-growing-shared-view",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-raw-utf8.json"
+    },
+    {
+      "id": "subtree-raw-callback-single-read",
+      "expected": "HTTP_200",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "subtree-raw-sign-getter-substitution",
+      "expected": "HTTP_200",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "subtree-raw-growing-shared-view",
+      "expected": "HTTP_200",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "subtree-raw-invalid-utf8",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "subtree-raw-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/raw-subtree-adapter.json"
+    },
+    {
+      "id": "canonical-zero-checkpoint",
+      "expected": "HTTP_200",
+      "vector": "vectors/zero-checkpoint-root.json"
+    },
+    {
+      "id": "noncanonical-zero-checkpoint",
+      "expected": "HTTP_422",
+      "vector": "vectors/zero-checkpoint-root.json"
+    },
+    {
+      "id": "nonzero-tree-empty-range",
+      "expected": "HTTP_200",
+      "vector": "vectors/zero-checkpoint-root.json"
+    },
+    {
+      "id": "extension-none",
+      "expected": "HTTP_200",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-one",
+      "expected": "HTTP_200",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-multiple",
+      "expected": "HTTP_200",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-tampered-log-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-maximum-post",
+      "expected": "HTTP_200",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-maximum-monitor-get",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-post-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "extension-monitor-over-limit",
+      "expected": "MONITOR_RESPONSE",
+      "vector": "vectors/checkpoint-extensions.json"
+    },
+    {
+      "id": "combined-maximum-post",
+      "expected": "HTTP_200",
+      "vector": "vectors/combined-capacity.json"
+    },
+    {
+      "id": "combined-maximum-monitor-get",
+      "expected": "VALID",
+      "vector": "vectors/combined-capacity.json"
+    },
+    {
+      "id": "combined-post-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/combined-capacity.json"
+    },
+    {
+      "id": "combined-monitor-over-limit",
+      "expected": "MONITOR_RESPONSE",
+      "vector": "vectors/combined-capacity.json"
+    },
+    {
+      "id": "add-signature-ordinary",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-valueof-shadow",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-invalid-native",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-short-native",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-growing-offset",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-signature-shrinking-offset",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/add-signature-snapshot.json"
+    },
+    {
+      "id": "add-root-extent-ordinary-success",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-offset-stable",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-growing-success",
+      "expected": "HTTP_200",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-shrinking-success",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-growing-conflict",
+      "expected": "HTTP_409",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "add-root-extent-shrinking-conflict",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/add-root-extent.json"
+    },
+    {
+      "id": "native-span-key-hint-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-key-hint-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-key-hint-shrink",
+      "expected": "NOTE_KEY_ID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-context-root-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-context-root-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-context-root-shrink",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-signature-verify-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-signature-verify-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-signature-verify-shrink",
+      "expected": "INVALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-root-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-root-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-root-shrink",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-proof-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-proof-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-request-proof-shrink",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-checkpoint-key-id-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-checkpoint-key-id-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-checkpoint-key-id-shrink",
+      "expected": "CHECKPOINT_LOG_KEY",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-response-signature-stable",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-response-signature-grow",
+      "expected": "VALID",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "native-span-response-signature-shrink",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/native-span.json"
+    },
+    {
+      "id": "add-witness-key-text-valid",
+      "expected": "VALID",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-private",
+      "expected": "VALID",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-missing",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-ml-dsa-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-der-bytes",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-text-nonstandard-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-valid",
+      "expected": "VALID",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-private",
+      "expected": "VALID",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-missing",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-ml-dsa-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-der-bytes",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-witness-key-raw-nonstandard-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/add-witness-preflight.json"
+    },
+    {
+      "id": "add-log-key-id-collision-single",
+      "expected": "VALID",
+      "vector": "vectors/log-key-collision.json"
+    },
+    {
+      "id": "add-log-key-id-collision-both",
+      "expected": "HTTP_403",
+      "vector": "vectors/log-key-collision.json"
+    },
+    {
+      "id": "add-log-key-id-collision-reversed",
+      "expected": "HTTP_403",
+      "vector": "vectors/log-key-collision.json"
+    },
+    {
+      "id": "monitor-witness-preflight-public",
+      "expected": "VALID",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-private",
+      "expected": "VALID",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-public-404",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-private-404",
+      "expected": "HTTP_404",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-missing",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-der-object",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-ml-dsa-44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-nonstandard-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-shaped",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-prototype-only-public",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-bad-origin",
+      "expected": "MONITOR_HTTP_URL",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-bad-time",
+      "expected": "MONITOR_TIME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-bad-log-policy",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-bad-name",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "monitor-witness-preflight-held-prototype-change",
+      "expected": "VALID",
+      "vector": "vectors/monitor-witness-preflight.json"
+    },
+    {
+      "id": "direct-key-hint-public",
+      "expected": "VALID",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-private",
+      "expected": "VALID",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-der-config",
+      "expected": "VALID",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-prototype-only",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-invalid-name-first",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-legacy44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-log-key-public",
+      "expected": "VALID",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-log-key-prototype-only",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-log-key-wrong-algorithm",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-key-hint-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-key-brand.json"
+    },
+    {
+      "id": "direct-config-der-valid",
+      "expected": "VALID",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-native-public",
+      "expected": "VALID",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-native-private",
+      "expected": "VALID",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-der-truncated",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-der-wrong-tag",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-der-empty",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-name-first",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "direct-config-legacy44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/direct-config-import.json"
+    },
+    {
+      "id": "sign-public-stable",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-public-inflight",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-private-stable",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-private-inflight",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-der-before-send",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-legacy44-before-send",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-bad-response",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-bad-url",
+      "expected": "SUBTREE_HTTP_URL",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-bad-time",
+      "expected": "CHECKPOINT_TIME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-public-stable",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-public-inflight",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-private-stable",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-private-inflight",
+      "expected": "VALID",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-der-200",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-der-409",
+      "expected": "CONFLICT",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-invalid-der",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-legacy44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-bad-response",
+      "expected": "ADD_CHECKPOINT_SIGNATURE",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-bad-409",
+      "expected": "ADD_CHECKPOINT_CONFLICT_BODY",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-bad-url",
+      "expected": "ADD_CHECKPOINT_HTTP_URL",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-bad-time",
+      "expected": "ADD_CHECKPOINT_TIME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "add-name-before-key",
+      "expected": "SUBTREE_NAME",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-name-before-key",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-request-before-time",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-der-other-hint",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "sign-der-future-before-key",
+      "expected": "CHECKPOINT_FUTURE",
+      "vector": "vectors/http-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-public-none",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-public-originKnown",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-public-sign",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-private-none",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-private-originKnown",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-private-sign",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-bad-signer",
+      "expected": "SUBTREE_SIGNER_SIGNATURE",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-short-signer",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-unknown-origin",
+      "expected": "HTTP_404",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-legacy44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-invalid-proof",
+      "expected": "HTTP_422",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-invalid-checkpoint",
+      "expected": "HTTP_403",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-malformed",
+      "expected": "HTTP_400",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-public-none",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-public-originKnown",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-public-sign",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-private-none",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-private-originKnown",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-private-sign",
+      "expected": "VALID",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-bad-signer",
+      "expected": "SUBTREE_SIGNER_SIGNATURE",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-short-signer",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-unknown-origin",
+      "expected": "HTTP_404",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-symmetric",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-legacy44",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-invalid-proof",
+      "expected": "HTTP_422",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-invalid-checkpoint",
+      "expected": "HTTP_403",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-malformed",
+      "expected": "HTTP_400",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-text-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "server-key-bytes-ed25519",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/server-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-single",
+      "expected": "VALID",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-later-getter-mutation",
+      "expected": "VALID",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-post-return-mutation",
+      "expected": "VALID",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-duplicate-object",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-duplicate-spki",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-legacy44-only",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-wrong-hint",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "selected-key-65-candidates",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/selected-key-snapshot.json"
+    },
+    {
+      "id": "consistency-zero-empty",
+      "expected": "VALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-to-one",
+      "expected": "VALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-wrong-old-empty",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-wrong-new-empty",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-wrong-old-growth",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-nonempty-proof",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-zero-unverified-new-root",
+      "expected": "VALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-one-equal",
+      "expected": "VALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "consistency-one-mismatched-root",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-zero-root.json"
+    },
+    {
+      "id": "candidate-container-ordinary",
+      "expected": "VALID",
+      "vector": "vectors/candidate-container.json"
+    },
+    {
+      "id": "candidate-container-legacy44",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/candidate-container.json"
+    },
+    {
+      "id": "candidate-container-active-proxy",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-container.json"
+    },
+    {
+      "id": "candidate-container-revoked-proxy",
+      "expected": "NOTE_KEY_CANDIDATES",
+      "vector": "vectors/candidate-container.json"
+    },
+    {
+      "id": "key-hint-collision-first-only",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "key-hint-collision-second-only",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "key-hint-collision-first-second",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "key-hint-collision-second-first",
+      "expected": "NOTE_KEY_AMBIGUOUS",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "key-hint-collision-first-with-legacy44",
+      "expected": "VALID",
+      "vector": "vectors/key-hint-collision.json"
+    },
+    {
+      "id": "ordinary-zero-empty",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "ordinary-zero-growth",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "ordinary-one-two",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "ordinary-one-equal",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "old-root-active-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "old-root-revoked-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "new-root-active-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "new-root-revoked-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-active-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-revoked-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-node-active-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-node-revoked-proxy",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-sparse",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-node-getter-once",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-grows-during-read",
+      "expected": "VALID",
+      "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "proof-array-shrinks-during-read",
+      "expected": "INVALID",
+      "vector": "vectors/consistency-proxy.json"
     }
   ]
 }

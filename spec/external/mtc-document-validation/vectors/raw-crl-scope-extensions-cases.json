@@ -1,0 +1,224 @@
+{
+  "format": "original-crl-scope-extensions-cases-v1",
+  "cases": [
+    {
+      "id": "crl-scope-extensions-status-referrals-critical",
+      "record": "crl-status-referrals-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_STATUS_REFERRAL_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-status-referrals-non-critical",
+      "record": "crl-status-referrals-non-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_STATUS_REFERRAL_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-crl-scope-critical",
+      "record": "crl-scope-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-crl-scope-non-critical",
+      "record": "crl-scope-non-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-aa-idp-critical",
+      "record": "crl-aa-idp-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-aa-idp-non-critical",
+      "record": "crl-aa-idp-non-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-stream-on-a-single-crl",
+      "record": "crl-stream-single",
+      "expected": "GOOD"
+    },
+    {
+      "id": "crl-scope-extensions-delta-same-stream",
+      "record": "crl-base-stream-1",
+      "delta": "crl-delta-stream-1",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "crl-scope-extensions-delta-other-stream",
+      "record": "crl-base-stream-1",
+      "delta": "crl-delta-stream-2",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-delta-stream-on-base-only",
+      "record": "crl-base-stream-1",
+      "delta": "crl-delta-plain",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-delta-stream-on-delta-only",
+      "record": "crl-base-plain",
+      "delta": "crl-delta-stream-1",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-delta-no-stream",
+      "record": "crl-base-plain",
+      "delta": "crl-delta-plain",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "crl-scope-extensions-delta-same-stream-other-issuer",
+      "record": "crl-base-stream-1",
+      "delta": "crl-delta-stream-1-other-issuer",
+      "expected": "REJECTED",
+      "reason": "CRL_ISSUER_MISMATCH"
+    },
+    {
+      "id": "crl-scope-extensions-reason-partitions",
+      "record": "crl-reasons-compromise-scope",
+      "parts": [
+        "crl-reasons-rest"
+      ],
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-responder-crl",
+      "record": "responder-crl",
+      "form": "responder",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-mtc-status-referrals",
+      "record": "mtc-crl-status-referrals",
+      "form": "mtc",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_STATUS_REFERRAL_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-mtc-crl-scope",
+      "record": "mtc-crl-scope",
+      "form": "mtc",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-mtc-negative-evidence-status-referrals",
+      "record": "mtc-crl-status-referrals-listing",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_STATUS_REFERRAL_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-mtc-negative-evidence-crl-scope",
+      "record": "mtc-crl-scope-listing",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-mtc-negative-evidence-aa-idp",
+      "record": "mtc-crl-aa-idp-listing",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_PARTITION_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-tsa-retirement-status-referrals",
+      "record": "tsa-crl-status-referrals",
+      "form": "tsa",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_STATUS_REFERRAL_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-tsa-retirement-crl-scope",
+      "record": "tsa-crl-scope",
+      "form": "tsa",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-archive-tsa-status-referrals-unused",
+      "record": "tsa-crl-status-referrals-listing",
+      "form": "archive",
+      "expected": "NOT_REVOKED_IN_EVIDENCE"
+    },
+    {
+      "id": "crl-scope-extensions-archive-tsa-crl-scope-listing",
+      "record": "tsa-crl-scope-listing",
+      "form": "archive",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-archive-tsa-aa-idp-listing-unused",
+      "record": "tsa-crl-aa-idp-listing",
+      "form": "archive",
+      "expected": "NOT_REVOKED_IN_EVIDENCE"
+    },
+    {
+      "id": "crl-scope-extensions-archive-tsa-plain-listing",
+      "record": "tsa-crl-plain-listing",
+      "form": "archive",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "crl-scope-extensions-long-term-status-referrals",
+      "record": "mtc-crl-status-referrals",
+      "form": "long-term",
+      "expected": "FAILED",
+      "reason": "CRL_STATUS_REFERRAL_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-long-term-crl-scope",
+      "record": "mtc-crl-scope",
+      "form": "long-term",
+      "expected": "FAILED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-long-term-later-status-referrals-unused",
+      "record": "mtc-crl-plain",
+      "form": "long-term",
+      "later": "mtc-crl-status-referrals-listing",
+      "expected": "CADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "crl-scope-extensions-long-term-later-crl-scope-listing",
+      "record": "mtc-crl-plain",
+      "form": "long-term",
+      "later": "mtc-crl-scope-listing",
+      "expected": "FAILED",
+      "reason": "CRL_SCOPE_UNSUPPORTED"
+    },
+    {
+      "id": "crl-scope-extensions-long-term-later-aa-idp-unused",
+      "record": "mtc-crl-plain",
+      "form": "long-term",
+      "later": "mtc-crl-aa-idp-listing",
+      "expected": "CADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "crl-scope-extensions-long-term-later-plain-listing",
+      "record": "mtc-crl-plain",
+      "form": "long-term",
+      "later": "mtc-crl-plain-listing",
+      "expected": "FAILED",
+      "reason": "CADES_LT_STATUS_CONFLICT"
+    }
+  ]
+}

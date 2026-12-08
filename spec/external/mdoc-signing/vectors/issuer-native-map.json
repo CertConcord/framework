@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "source": "Node.js util.types.isMap intrinsic native Map recognition; synthetic historical ES256 issuer fixture exercises a suite-independent input boundary",
+  "fixture": {
+    "certificate": "308201a130820147a0030201020214540532329e8cde168b483ccb6f6a2c86b10d2fc9300a06082a8648ce3d04030230263124302206035504030c1b43657274436f6e636f7264206e6174697665204d61702074657374301e170d3236313230323037343834385a170d3237313230323037343834385a30263124302206035504030c1b43657274436f6e636f7264206e6174697665204d617020746573743059301306072a8648ce3d020106082a8648ce3d03010703420004288fca395bd9fd3b6d50ca3c3ebc67e3fef3cc24dbc8ba66b88e5f1470c1fcd798aa1a848246ec98c338930e28b4f8342d67d977051a3e6b29ba5dd24f9ae516a3533051301d0603551d0e0416041416d93a58e7b03d4293e083b8147f161a0b93d7cb301f0603551d2304183016801416d93a58e7b03d4293e083b8147f161a0b93d7cb300f0603551d130101ff040530030101ff300a06082a8648ce3d04030203480030450221008f452f83c7368ff75ae708146c461d0589a2b0c7afe642ecbc133dd8d5bfe0b702207a885eed50cfa19b3a568de931e10ab4e2f0b9ca971dab44eedd7ee0a0976dbc",
+    "issuerPrivateJWK": {
+      "kty": "EC",
+      "x": "KI_KOVvZ_TttUMo8Prxn4_7zzCTbyLpmuI5fFHDB_Nc",
+      "y": "mKoahIJG7JjDOJMOKLT4NC1n2XcFGj5rKbpd0k-a5RY",
+      "crv": "P-256",
+      "d": "CZLy8JKy4GNGFS3C-KGZS6I4FH7cijlq_0xZjLuulH4"
+    }
+  },
+  "cases": [
+    {
+      "id": "issuer-native-map-local",
+      "kind": "local",
+      "expected": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "issuer-native-map-plain-object",
+      "kind": "plain-object",
+      "expected": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "issuer-native-map-foreign-plain-object",
+      "kind": "foreign-plain-object",
+      "expected": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "issuer-native-map-null-prototype-object",
+      "kind": "null-prototype-object",
+      "expected": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "issuer-native-map-null-prototype-tagged-inner",
+      "kind": "null-prototype-tagged-inner",
+      "expected": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "issuer-native-map-null-prototype-tagged-outer",
+      "kind": "null-prototype-tagged-outer",
+      "expected": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "issuer-native-map-foreign-outer",
+      "kind": "foreign-outer",
+      "expected": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "issuer-native-map-foreign-inner",
+      "kind": "foreign-inner",
+      "expected": {
+        "outcome": "RETURNED"
+      }
+    },
+    {
+      "id": "issuer-native-map-prototype-spoof",
+      "kind": "prototype-spoof",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "MDOC_NAMESPACES"
+      }
+    },
+    {
+      "id": "issuer-native-map-foreign-prototype-spoof-outer",
+      "kind": "foreign-prototype-spoof-outer",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "MDOC_NAMESPACES"
+      }
+    },
+    {
+      "id": "issuer-native-map-foreign-prototype-spoof-outer-masked",
+      "kind": "foreign-prototype-spoof-outer-masked",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "MDOC_NAMESPACES"
+      }
+    },
+    {
+      "id": "issuer-native-map-foreign-prototype-spoof-inner",
+      "kind": "foreign-prototype-spoof-inner",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "MDOC_DIGEST_TABLE"
+      }
+    },
+    {
+      "id": "issuer-native-map-duplicate-namespace-same",
+      "kind": "duplicate-namespace-same",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "MDOC_NAMESPACES"
+      }
+    },
+    {
+      "id": "issuer-native-map-duplicate-namespace-conflict",
+      "kind": "duplicate-namespace-conflict",
+      "expected": {
+        "overall": "INVALID",
+        "reason": "MDOC_NAMESPACES"
+      }
+    }
+  ]
+}

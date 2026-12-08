@@ -5,9 +5,32 @@ import {parseMtcLandmarkPublication,
   selectMtcLandmarkSubtree} from './raw-mtc-landmark.mjs';
 import {verifyMtcReferenceCheckpoint} from './raw-mtc-checkpoint.mjs';
 import {verifyMtcSubtreeConsistencyProof} from './raw-mtc-consistency.mjs';
+import {assessRawMtcLdpResponse} from './raw-mtc-ldp.mjs';
+import {MAX_MTC_LDP_RESPONSE_BYTES} from './raw-mtc-ldp.mjs';
+import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 
 const fail = code => { throw new DerError(code); };
 const decimal = value => typeof value === 'string' && /^(?:0|[1-9][0-9]*)$/.test(value);
+// Capture the caller's proof selection once. PAdES passes this captured input
+// to CAdES, so both containers and the issuer verifier use the same bytes.
+export function captureMtcSignerRelative(relative) {
+  if (!relative || typeof relative !== 'object')
+    return {relative, ldp: false, mixed: false};
+  const suppliedResponse = relative.ldpResponseBytes;
+  const response = suppliedResponse === undefined ? undefined :
+    snapshotMtcBuffer(suppliedResponse, 'MTC_LDP_INPUT', MAX_MTC_LDP_RESPONSE_BYTES);
+  let policy;
+  try { policy = structuredClone(relative.policy); }
+  catch { policy = null; }
+  const direct = {landmarkPublication: relative.landmarkPublication,
+    referenceCheckpoint: relative.referenceCheckpoint,
+    checkpointSignatures: relative.checkpointSignatures,
+    subtreeConsistencyProof: relative.subtreeConsistencyProof};
+  const ldp = response !== undefined;
+  const captured = {policy, ...direct, ...(ldp ? {ldpResponseBytes: response} : {})};
+  return {relative: captured, ldp,
+    mixed: ldp && Object.values(direct).some(value => value !== undefined)};
+}
 
 // This bounded path authenticates one relative certificate's selected
 // landmark subtree against a directly cosigned reference checkpoint.
@@ -56,6 +79,7 @@ export function assessRawMtcRelativeIssuance({certificateDer, policy,
     });
     return {decision: 'RELATIVE_ISSUANCE_BOUND', reason: null,
       certificateSha256, mtcRevision: candidate.admitted.mtcRevision,
+      landmarkPublicationFormat: candidate.admitted.landmarkPublicationFormat,
       logNumber: candidate.logNumber,
       index: candidate.index, landmarkNumber: selection.landmarkNumber,
       landmarkPublicationSha256: publication.publicationSha256,
@@ -73,8 +97,8 @@ export function assessRawMtcRelativeIssuance({certificateDer, policy,
 }
 
 // Section 6: the issuance of a document signing certificate, standalone under section 3.4
-// (mtcPolicy) or landmark-relative under section 3.5 (relative: its policy, landmark
-// publication, reference checkpoint, checkpoint signatures and subtree consistency proof).
+// (mtcPolicy) or landmark-relative under section 3.5 (relative: its policy and
+// either the retained LDP response or the direct checkpoint proof inputs).
 // Exactly one is given; otherwise null, which the container reports as its input error.
 export function assessMtcSignerIssuance({certificateDer, mtcPolicy, relative}) {
   if ((mtcPolicy === undefined) === (relative === undefined)) return null;
@@ -83,13 +107,23 @@ export function assessMtcSignerIssuance({certificateDer, mtcPolicy, relative}) {
     return {proven: result.decision === 'ISSUANCE_PROVEN', result, details: {issuance: 'STANDALONE'}};
   }
   if (!relative || typeof relative !== 'object') return null;
-  const result = assessRawMtcRelativeIssuance({certificateDer, policy: relative.policy,
-    landmarkPublication: relative.landmarkPublication, referenceCheckpoint: relative.referenceCheckpoint,
-    checkpointSignatures: relative.checkpointSignatures,
-    subtreeConsistencyProof: relative.subtreeConsistencyProof});
-  const proven = result.decision === 'RELATIVE_ISSUANCE_BOUND';
+  const captured = captureMtcSignerRelative(relative);
+  if (captured.mixed) return null;
+  relative = captured.relative;
+  const ldp = captured.ldp;
+  const result = ldp
+    ? assessRawMtcLdpResponse({certificateDer, policy: relative.policy,
+      responseBytes: relative.ldpResponseBytes})
+    : assessRawMtcRelativeIssuance({certificateDer, policy: relative.policy,
+      landmarkPublication: relative.landmarkPublication, referenceCheckpoint: relative.referenceCheckpoint,
+      checkpointSignatures: relative.checkpointSignatures,
+      subtreeConsistencyProof: relative.subtreeConsistencyProof});
+  const proven = result.decision === (ldp ? 'LDP_RELATIVE_ISSUANCE_BOUND' : 'RELATIVE_ISSUANCE_BOUND');
   return {proven, result, details: proven ? {issuance: 'RELATIVE', relativeIssuance: {
     landmarkNumber: result.landmarkNumber, landmarkPublicationSha256: result.landmarkPublicationSha256,
-    referenceTreeSize: result.referenceTreeSize, admittedRoles: result.admittedRoles,
+    referenceTreeSize: ldp ? result.checkpointTreeSize : result.referenceTreeSize,
+    ...(ldp ? {proofSource: 'LDP_RESPONSE', responseSha256: result.responseSha256,
+      checkpointTimestamp: result.checkpointTimestamp, proofCount: result.proofCount} : {}),
+    admittedRoles: result.admittedRoles,
     cosignatures: result.cosignatures}} : {}};
 }

@@ -1,23 +1,83 @@
 {
-  "reviewDate": "2026-10-05",
+  "reviewDate": "2026-12-02",
   "sources": [
     {
-      "id": "rawSigningV5",
-      "url": "https://raw.githubusercontent.com/yubicolabs/webauthn-sign-extension/812b911a2a5d737d2ebdb91ead8bfd78f8277710/index.bs",
-      "sha256": "b4f2e8972d6e8d6ef786eba852eba2c834baf665293c1f74cf0d46c70b869f43",
-      "bytes": 738213
+      "id": "rawSigningV6",
+      "url": "https://raw.githubusercontent.com/yubicolabs/webauthn-sign-extension/7dcd66cb9a4a75c9f2a654ba90cfdbcf8e22e24f/index.bs",
+      "sha256": "b7245023b9bb17fc7092de5d5958bfeed4a14ce91da53a5d990b5f9f56ba7e2c",
+      "bytes": 757213
+    },
+    {
+      "id": "rawSigningExplainerV6",
+      "url": "https://raw.githubusercontent.com/yubicolabs/webauthn-sign-extension/7dcd66cb9a4a75c9f2a654ba90cfdbcf8e22e24f/explainers/raw-signing-extension.md",
+      "sha256": "1a238c521c126f853bb92d8c41ef98418a468c45d621d5982f03b6c9ad922236",
+      "bytes": 25063
     },
     {
       "id": "webauthnPR2078",
-      "url": "https://raw.githubusercontent.com/w3c/webauthn/28e878d6b31130a3621c0eb793529a65bf3dc162/index.bs",
-      "sha256": "afa96f650bfaafa309cb62a5d1a01d39fc6b00e026b8bd66def4509f431c5fc3",
-      "bytes": 696191
+      "url": "https://raw.githubusercontent.com/w3c/webauthn/f2a5c86f6a093964d1cf471abadc1ab6ee4bc90d/index.bs",
+      "sha256": "60801523aafa52809fff1842a01c6519e8436ad2bbf436ea0f7e93cf2b026dfe",
+      "bytes": 763696
+    },
+    {
+      "id": "webIdlUnsignedLong",
+      "url": "https://raw.githubusercontent.com/whatwg/webidl/54a5f2de6a34e27a517a49370bc07d8943b0be11/index.bs",
+      "sha256": "509e0a51d5664c904baba12afff443a110a82d492f6388a24b9fb5fc9feccee7",
+      "bytes": 694480
+    },
+    {
+      "id": "webCryptoRec2017",
+      "url": "https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/",
+      "sha256": "55f2fc292f774c7dd0cb84e80daafd110f9109a793b555dda8a3882281bc4d86",
+      "bytes": 838260
     },
     {
       "id": "webKitRemoteKeys",
+      "url": "https://raw.githubusercontent.com/WebKit/explainers/af446c6d3c0fccf62d65e858dd73bb480e27aba2/remote-cryptokeys/README.md",
+      "sha256": "f2468ad1eab92dc7d1824beae50d4733e02a47779a352e2a7d3985a9774c9074",
+      "bytes": 10384
+    },
+    {
+      "id": "webKitRemoteKeysPrior",
       "url": "https://raw.githubusercontent.com/WebKit/explainers/6ce73fa4f91bbe7fb1990b6c1e7276c8dbd12609/remote-cryptokeys/README.md",
       "sha256": "f2468ad1eab92dc7d1824beae50d4733e02a47779a352e2a7d3985a9774c9074",
       "bytes": 10384
+    },
+    {
+      "id": "cscApi2200",
+      "url": "https://cloudsignatureconsortium.org/wp-content/uploads/2025/11/csc-api.pdf",
+      "sha256": "339cb9905a9ae3779e4a99ff2dc57a3f5243528dfb3578ee5c91745929fa76c1",
+      "bytes": 4143407
+    },
+    {
+      "id": "cscDataModel100",
+      "url": "https://cloudsignatureconsortium.org/wp-content/uploads/2025/10/csc-dm.pdf",
+      "sha256": "15d19fbe2d6078ce5f3247d52a3c43d28f801115091940f9cebe860858e956bb",
+      "bytes": 623417
+    },
+    {
+      "id": "rfc8017",
+      "url": "https://www.rfc-editor.org/rfc/rfc8017.txt",
+      "sha256": "1e72dc473d18df3fc5598cdc12795a9f18f36f1aef15abc23a55eb0d58151d11",
+      "bytes": 154696
+    },
+    {
+      "id": "rfc8610",
+      "url": "https://www.rfc-editor.org/rfc/rfc8610.txt",
+      "sha256": "3713f2a50e23a2bea0a6147ad6c4433605a00c3d00a868bfa86a42b204997089",
+      "bytes": 125233
+    },
+    {
+      "id": "rfc4055",
+      "url": "https://www.rfc-editor.org/rfc/rfc4055.txt",
+      "sha256": "b8a1ef3fb135c32aed4eee121264f3ec83a46def746c8fe68e05bd1b60324e9a",
+      "bytes": 57479
+    },
+    {
+      "id": "rfc9396",
+      "url": "https://www.rfc-editor.org/rfc/rfc9396.txt",
+      "sha256": "d6a8f032d8a585daae1c33a8c7b6e539d199f886ec8cc1c7898436f7f2eed29c",
+      "bytes": 65926
     }
   ]
 }

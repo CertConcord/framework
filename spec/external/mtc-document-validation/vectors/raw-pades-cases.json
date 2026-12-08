@@ -84,6 +84,7 @@
     {"id":"pades-comment-between-objects","pdf":"pades-comment-between-objects","timestamp":true,"lt":true,"expected":"PADES_XREF"},
     {"id":"pades-unlisted-object-body","pdf":"pades-unlisted-object-body","timestamp":true,"lt":true,"expected":"PADES_XREF"},
     {"id":"pades-text-before-xref","pdf":"pades-text-before-xref","timestamp":true,"lt":true,"expected":"PADES_XREF"},
-    {"id":"pades-signed-xref-into-later-revision","pdf":"pades-signed-xref-into-later-revision","timestamp":true,"lt":true,"expected":"PADES_XREF"}
+    {"id":"pades-signed-xref-into-later-revision","pdf":"pades-signed-xref-into-later-revision","timestamp":true,"lt":true,"expected":"PADES_XREF"},
+    {"id":"pades-dts-overlapping-signature-timestamp","pdf":"pades-dts-overlapping-signature-timestamp","timestamp":true,"lt":true,"archive":true,"expected":"PADES_LTA_BOUND_CLAIMS","documentTimestampGenTimes":[1796000001],"description":"Derived from pades-b-lt: its signed revision (CMS with signature timestamp genTime 1796000000, accuracy 1 s, lower 1795999999, upper 1796000001) and DSS revision, then one document timestamp revision built like pades-b-lta whose token has genTime 1796000001, accuracy 1 s, lower 1796000000, upper 1796000002. The intervals overlap; the document timestamp upper bound 1796000002 is not before the signature timestamp lower bound 1795999999, so the order holds."}
   ]
 }

@@ -2,7 +2,8 @@
   "entries": [
     "reference/base.mjs",
     "reference/cbor.mjs",
-    "reference/holder-auth.mjs"
+    "reference/holder-auth.mjs",
+    "reference/pq-status-token.mjs"
   ],
   "modules": [
     "reference/base.mjs",
@@ -10,6 +11,7 @@
     "reference/errors.mjs",
     "reference/holder-auth.mjs",
     "reference/key-relation.mjs",
-    "reference/native-bytes.mjs"
+    "reference/native-bytes.mjs",
+    "reference/pq-status-token.mjs"
   ]
 }

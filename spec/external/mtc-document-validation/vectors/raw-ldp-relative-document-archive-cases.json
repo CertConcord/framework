@@ -1,0 +1,64 @@
+{
+  "format": "original-ldp-relative-document-archive-cases-v1",
+  "cases": [
+    {
+      "id": "ldp-relative-archive-cades-protected-mixed-status",
+      "format": "cades",
+      "item": "good",
+      "issuer": "caSigning",
+      "expected": "CADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-relative-archive-cades-omitted-responder-index",
+      "format": "cades",
+      "item": "omittedResponderIndex",
+      "issuer": "caSigning",
+      "expected": "CADES_LT_CERTIFICATES"
+    },
+    {
+      "id": "ldp-relative-archive-cades-later-ca-revoked",
+      "format": "cades",
+      "item": "laterDirectRevoked",
+      "issuer": "caSigning",
+      "expected": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "ldp-relative-archive-pades-document-timestamp",
+      "format": "pades",
+      "item": "good",
+      "expected": "PADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-relative-archive-pades-wrong-covered-bytes",
+      "format": "pades",
+      "item": "wrongCoverage",
+      "expected": "TIMESTAMP_IMPRINT_MISMATCH"
+    },
+    {
+      "id": "ldp-relative-archive-jades-protected-status",
+      "format": "jades",
+      "item": "good",
+      "expected": "JADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-relative-archive-jades-omitted-rvals-imprint",
+      "format": "jades",
+      "item": "omittedRvals",
+      "expected": "TIMESTAMP_IMPRINT_MISMATCH"
+    },
+    {
+      "id": "ldp-relative-archive-jades-mixed-protected-status",
+      "format": "jades",
+      "item": "mixed",
+      "issuer": "caSigning",
+      "expected": "JADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-relative-archive-jades-later-ca-revoked",
+      "format": "jades",
+      "item": "laterRevoked",
+      "issuer": "caSigning",
+      "expected": "CADES_LT_REVOKED"
+    }
+  ]
+}

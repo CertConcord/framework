@@ -199,7 +199,9 @@ defines extension lines as opaque and optional and gives a verifier no rule for 
 and the subtree schemes do not sign them; a checkpoint with an extension line is
 `UNSUPPORTED` with `CHECKPOINT_EXTENSIONS_UNSUPPORTED`. The log signature covers the
 extension line, so `verifyPublishedCheckpoint` verifies it first: a checkpoint whose log
-signature fails is `INVALID` with `NOTE_UNTRUSTED_SIGNATURE`.
+signature fails is `INVALID` with `NOTE_UNTRUSTED_SIGNATURE`. The selected cosignature
+component, draft-37 at b9837599, admits opaque extension lines; the framework profile is
+narrower here and refuses them before the component parses the checkpoint.
 
 Witness and mirror admission require the RFC 6962 empty-tree hash for size-zero
 checkpoints before signing or retaining state. Rejection leaves the prior journal

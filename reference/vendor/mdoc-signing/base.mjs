@@ -1,6 +1,6 @@
 import { createHash, createPublicKey, KeyObject, randomBytes, sign, verify, X509Certificate } from 'node:crypto';
 import { types } from 'node:util';
-import { Tag, boundedCborView, encode, decode, get, embedded, unembed, coseKey, coseJWK } from './cbor.mjs';
+import { Tag, DEFAULT_CBOR_MAX_ITEMS, boundedCborView, encode, encodeBounded, decode, get, embedded, unembed, coseKey, coseJWK } from './cbor.mjs';
 import { documentKeyRelation } from './key-relation.mjs';
 import { requireThat, validationFailure } from './errors.mjs';
 import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
@@ -17,10 +17,21 @@ const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
 const ownedBytes = value => { const bytes = Buffer.alloc(value.length); value.copy(bytes); return bytes; };
 const spki = key => key.export({ format: 'der', type: 'spki' });
 const nativeKeyEquals = KeyObject.prototype.equals;
-const copy = value => decode(encode(value));
+const copy = value => decode(encodeBounded(value));
 const text = value => typeof value === 'string' && value.length > 0;
 const integer = value => Number.isSafeInteger(value) && value >= 0;
 const coseLabel = value => Number.isSafeInteger(value) || typeof value === 'bigint' || typeof value === 'string';
+function issuerEntries(value, code) {
+  if (types.isMap(value)) return value;
+  let plain = false;
+  try {
+    const prototype = Object.getPrototypeOf(value);
+    plain = value !== null && typeof value === 'object' &&
+      (prototype === null || Object.getPrototypeOf(prototype) === null);
+  } catch { /* Reject an unreadable object shape as issuer input. */ }
+  requireThat(plain, code);
+  return Object.entries(value);
+}
 const stamp = value => new Tag(0, new Date(value * 1000).toISOString().replace('.000Z', 'Z'));
 // Finite key/suite incompatibility table, not an implementation of the COSE registry.
 const knownIssuerAlgorithms = new Set([-7, -35, -36, -8, -19, -53, -48, -49, -50, -51, -52]);
@@ -62,6 +73,9 @@ function verifyPqcCertificatePath(chain, trustAnchorCertificate, at) {
       child.verify(parent.publicKey) && child.validFromDate.getTime() / 1000 <= at &&
       at < child.validToDate.getTime() / 1000 && (i === 0 ? !child.ca : child.ca), 'MDOC_PQC_TRUST_PATH');
   }
+  const issuerKey = spki(certificates[0].publicKey);
+  requireThat([root, ...certificates.slice(1)].every(ca =>
+    !same(issuerKey, spki(ca.publicKey))), 'MDOC_KEY_ROLE_COLLISION');
   return { trustAnchorCertificate: ownedBytes(root.raw), path: certificates.map(value => ownedBytes(value.raw)) };
 }
 function issuerAuth(value) {
@@ -170,8 +184,9 @@ export function issueIssuerSigned({ namespaces, holderJWK, certificate, privateK
   const algorithm = issuerAlgorithm(issuerKey);
   requireThat(algorithm && same(spki(ds.publicKey), spki(issuerKey)), 'MDOC_ISSUER_KEY');
   const nameSpaces = new Map(), valueDigests = new Map();
-  for (const [namespace, data] of namespaces instanceof Map ? namespaces : Object.entries(namespaces)) {
-    const values = data instanceof Map ? data : new Map(Object.entries(data));
+  for (const [namespace, data] of issuerEntries(namespaces, 'MDOC_NAMESPACES')) {
+    requireThat(!nameSpaces.has(namespace), 'MDOC_NAMESPACES');
+    const values = types.isMap(data) ? data : new Map(issuerEntries(data, 'MDOC_DIGEST_TABLE'));
     const items = [], digests = new Map(); let id = 0;
     for (const [elementIdentifier, elementValue] of values) {
       const item = embedded({ digestID: id, random: randomBytes(32), elementIdentifier, elementValue });
@@ -197,12 +212,18 @@ function externalDecision(callback, input, code) {
   requireThat(snapshot && ['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(snapshot.overall), code + '_RESULT');
   return snapshot;
 }
-export function verifySigningCredential(credential, {
+const selectedMissingStatusFailures = new WeakSet();
+export const isDeferredMissingStatusFailure = error => selectedMissingStatusFailures.has(error);
+function throwSelectedMissingStatus() {
+  try { requireThat(false, 'MDOC_STATUS_MISSING', 'INDETERMINATE'); }
+  catch (error) { selectedMissingStatusFailures.add(error); throw error; }
+}
+function verifySigningCredentialInternal(credential, {
   issuerKey, certificate, docType = SIGNING_DOCTYPE, namespace = SIGNING_NAMESPACE,
   profileID = BASE_PROFILE, documentKeyMode = 'INDEPENDENT_PQ', authorizeIssuer, resolveStatus,
   stateTime, knowledgeTime, statusEvidence, trustAnchorCertificate,
   allowLegacyClassical = false,
-} = {}) {
+} = {}, deferMissingStatus = false) {
   requireThat(integer(stateTime) && integer(knowledgeTime) && stateTime <= knowledgeTime, 'MDOC_VALIDATION_TIME');
   const retainedStatusEvidence = statusEvidence === undefined ? undefined : copy(statusEvidence);
   const validated = verifyIssuerSigned(credential, { issuerKey, certificate, docType, at: stateTime, allowPartial: false });
@@ -252,24 +273,41 @@ export function verifySigningCredential(credential, {
     trustAnchorCertificate: pqPath && ownedBytes(pqPath.trustAnchorCertificate),
     credentialID: ownedBytes(claims.get('credential_id')) }, 'MDOC_ISSUER_AUTHORIZATION');
   requireThat(authorization.overall === 'VALID', 'MDOC_ISSUER_AUTHORIZATION', authorization.overall);
-  const decision = externalDecision(resolveStatus, { ...common, reference: { uri: reference.get('uri'), idx: reference.get('idx') }, credentialID: ownedBytes(claims.get('credential_id')), certificate: ownedBytes(validated.certificateBytes), evidence: retainedStatusEvidence }, 'MDOC_STATUS');
+  const decision = externalDecision(resolveStatus, { ...common, reference: { uri: reference.get('uri'), idx: reference.get('idx') }, credentialID: ownedBytes(claims.get('credential_id')), certificate: ownedBytes(validated.certificateBytes),
+    ...(pqPath ? { documentPublicKey: ownedBytes(keyBytes),
+      holderPublicKey: ownedBytes(holderKeyBytes) } : {}),
+    ...(pqPath ? { certificateChain: pqPath.path.map(ownedBytes) } : {}),
+    ...(pqPath ? { trustAnchorCertificate: ownedBytes(pqPath.trustAnchorCertificate) } : {}),
+    evidence: retainedStatusEvidence }, 'MDOC_STATUS');
   const outcomes = { GOOD: 'VALID', REVOKED: 'INVALID', INVALID: 'INVALID', STALE: 'INDETERMINATE', MISSING: 'INDETERMINATE', UNKNOWN: 'INDETERMINATE', CONFLICTING: 'INDETERMINATE', UNSUPPORTED: 'UNSUPPORTED' };
   requireThat(typeof decision.status === 'string' && Object.hasOwn(outcomes, decision.status) &&
     outcomes[decision.status] === decision.overall, 'MDOC_STATUS_RESULT');
   if (pqProfile && decision.status === 'GOOD') requireThat(decision.algorithm === 'ML-DSA-65', 'MDOC_PQC_STATUS_REQUIRED');
-  requireThat(decision.overall === 'VALID', 'MDOC_STATUS_' + decision.status, decision.overall);
-  return { ...validated, overall: 'VALID', signingClaims: claims, publicKey, documentKeyMode, status: decision,
-    authorization, pqPath, representationHash: hash('sha512', validated.credential) };
+  const pendingStatusMissing = deferMissingStatus && pqProfile && decision.status === 'MISSING';
+  if (!pendingStatusMissing)
+    requireThat(decision.overall === 'VALID', 'MDOC_STATUS_' + decision.status, decision.overall);
+  return { result: { ...validated, overall: decision.overall, signingClaims: claims, publicKey, documentKeyMode,
+    status: decision, authorization, pqPath, representationHash: hash('sha512', validated.credential) },
+    pendingStatusMissing };
+}
+
+export function verifySigningCredential(credential, options) {
+  return verifySigningCredentialInternal(credential, options).result;
 }
 
 function signatureParameters(document, { credential, publicKey, requiredProtectedHeaders = new Map() }) {
   requireThat(isNativeBuffer(document) && isNativeBuffer(credential), 'MDOC_DOCUMENT_BYTES');
   const algorithm = { 'ml-dsa-65': -49, 'ml-dsa-87': -50, ec: -7 }[publicKey?.asymmetricKeyType];
   requireThat(algorithm && (algorithm !== -7 || p256(publicKey)), 'MDOC_DOCUMENT_ALGORITHM', 'UNSUPPORTED');
-  requireThat(requiredProtectedHeaders instanceof Map, 'MDOC_REQUIRED_HEADERS');
+  requireThat(types.isMap(requiredProtectedHeaders), 'MDOC_REQUIRED_HEADERS');
   // Capture each pair before advancing an iterator that may reuse its entry array.
   const selectedEntries = [];
-  for (const [key, value] of requiredProtectedHeaders) selectedEntries.push([key, value]);
+  const maxHeaderEntries = Math.floor((DEFAULT_CBOR_MAX_ITEMS - 1) / 2);
+  for (const pair of requiredProtectedHeaders) {
+    requireThat(selectedEntries.length < maxHeaderEntries, 'CBOR_ITEM_BUDGET');
+    const [key, value] = pair;
+    selectedEntries.push([key, value]);
+  }
   const selectedHeaders = new Map(selectedEntries);
   requireThat(selectedHeaders.size === selectedEntries.length, 'MDOC_REQUIRED_HEADERS');
   const eligibleLabel = key => text(key) || Number.isSafeInteger(key) ||
@@ -322,28 +360,49 @@ export function verifySignedDocument(document, signature, credential, options) {
     retainedDocument = nativeUint8Copy(document);
     retainedSignature = nativeUint8Copy(signatureView);
     retainedCredential = nativeUint8Copy(credentialView);
+    // Fix the selected header policy before reading another caller-defined property.
+    const configuredHeaders = options.requiredProtectedHeaders;
+    const retainedHeaders = copy(configuredHeaders ?? new Map());
+    const configuredCertificate = options.certificate;
+    if (!types.isUint8Array(configuredCertificate))
+      throw new Error('Configured certificate bytes are not a native byte view');
+    const retainedCertificate = nativeUint8Copy(configuredCertificate);
+    const configuredAnchor = options.trustAnchorCertificate;
+    if (configuredAnchor !== undefined && !types.isUint8Array(configuredAnchor))
+      throw new Error('Configured trust anchor bytes are not a native byte view');
+    const retainedAnchor = configuredAnchor === undefined ? undefined : nativeUint8Copy(configuredAnchor);
+    // Fix each remaining mutable selection before reading another property.
+    const configuredStatusEvidence = options.statusEvidence;
+    const retainedStatus = configuredStatusEvidence === undefined ? undefined : copy(configuredStatusEvidence);
     // Caller contract: trusted configuration supplies a genuine native public KeyObject.
-    const { issuerKey: configuredIssuerKey, certificate: configuredCertificate,
-      trustAnchorCertificate: configuredAnchor, requiredProtectedHeaders: configuredHeaders,
-      statusEvidence: configuredStatusEvidence, ...otherOptions } = options;
+    const configuredIssuerKey = options.issuerKey;
     const issuerKey = configuredIssuerKey === undefined ? undefined : createPublicKey({
       key: configuredIssuerKey.export({ format: 'der', type: 'spki' }), type: 'spki', format: 'der',
     });
     if (issuerKey && !nativeKeyEquals.call(configuredIssuerKey, issuerKey))
       throw new Error('Configured issuer key differs from exported key');
-    if (!types.isUint8Array(configuredCertificate) ||
-      (configuredAnchor !== undefined && !types.isUint8Array(configuredAnchor)))
-      throw new Error('Configured certificate bytes are not a native byte view');
-    const retainedCertificate = nativeUint8Copy(configuredCertificate);
-    const retainedAnchor = configuredAnchor === undefined ? undefined : nativeUint8Copy(configuredAnchor);
-    const retainedHeaders = copy(configuredHeaders ?? new Map());
-    const retainedStatus = configuredStatusEvidence === undefined ? undefined : copy(configuredStatusEvidence);
-    retainedOptions = { ...otherOptions, certificate: retainedCertificate, issuerKey,
+    const { docType, namespace, profileID, documentKeyMode, authorizeIssuer,
+      resolveStatus, stateTime, knowledgeTime, allowLegacyClassical } = options;
+    retainedOptions = { certificate: retainedCertificate, issuerKey,
       trustAnchorCertificate: retainedAnchor, requiredProtectedHeaders: retainedHeaders,
-      statusEvidence: retainedStatus };
+      statusEvidence: retainedStatus, docType, namespace, profileID,
+      documentKeyMode, authorizeIssuer, resolveStatus, stateTime,
+      knowledgeTime, allowLegacyClassical };
   } catch { throw new Error('Untrusted document inputs could not be copied'); }
-  const validated = verifySigningCredential(retainedCredential, retainedOptions);
-  const documentSignature = verifyDocumentSignature(retainedSignature, retainedDocument, { credential: validated.credential, publicKey: validated.publicKey, requiredProtectedHeaders: retainedOptions.requiredProtectedHeaders });
+  const { result: validated, pendingStatusMissing } =
+    verifySigningCredentialInternal(retainedCredential, retainedOptions, true);
+  let documentSignature;
+  try {
+    documentSignature = verifyDocumentSignature(retainedSignature, retainedDocument,
+      { credential: validated.credential, publicKey: validated.publicKey,
+        requiredProtectedHeaders: retainedOptions.requiredProtectedHeaders });
+  } catch (error) {
+    const failure = validationFailure(error);
+    if (!pendingStatusMissing ||
+      (failure?.overall === 'INVALID' && failure.reason === 'MDOC_DOCUMENT_SIGNATURE')) throw error;
+    requireThat(false, 'MDOC_STATUS_MISSING', 'INDETERMINATE');
+  }
+  if (pendingStatusMissing) throwSelectedMissingStatus();
   return { ...validated, documentSignature };
 }
 export function evaluateSignedDocument(...arguments_) {

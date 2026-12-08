@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "source": "Node.js native Map representation boundary; detached ML-DSA-65 document header fixture is pinned in pqc-document-headers.json",
+  "fixture": {
+    "vector": "vectors/pqc-document-headers.json",
+    "signatureCase": "pqc-document-critical-canonical"
+  },
+  "cases": [
+    {
+      "id": "pqc-document-native-map-local",
+      "kind": "local",
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "pqc-document-native-map-foreign",
+      "kind": "foreign",
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "pqc-document-native-map-prototype-spoof",
+      "kind": "prototype-spoof",
+      "expected": { "overall": "INVALID", "reason": "MDOC_REQUIRED_HEADERS" }
+    },
+    {
+      "id": "pqc-document-native-map-foreign-prototype-spoof",
+      "kind": "foreign-prototype-spoof",
+      "expected": { "overall": "INVALID", "reason": "MDOC_REQUIRED_HEADERS" }
+    },
+    {
+      "id": "pqc-document-native-map-foreign-prototype-spoof-masked",
+      "kind": "foreign-prototype-spoof-masked",
+      "expected": { "overall": "INVALID", "reason": "MDOC_REQUIRED_HEADERS" }
+    }
+  ]
+}

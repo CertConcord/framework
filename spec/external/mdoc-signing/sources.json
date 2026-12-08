@@ -1,6 +1,38 @@
 {
-  "reviewDate": "2026-11-27",
+  "reviewDate": "2026-12-02",
   "sources": [
+    {
+      "id": "rfc1950",
+      "url": "https://www.rfc-editor.org/rfc/rfc1950.txt",
+      "sha256": "8f0475a5c984657bf26277f73df9456c9b97f175084f0c1748f1eb1f0b9b10b9",
+      "bytes": 20502,
+      "retrievedAt": "2026-12-02",
+      "license": "RFC 1950 copyright notice"
+    },
+    {
+      "id": "rfc7515",
+      "url": "https://www.rfc-editor.org/rfc/rfc7515.txt",
+      "sha256": "ecbf84674118e62526511c1237e1deaa86aada86d25b247623a2a7e04ae62e40",
+      "bytes": 131110,
+      "retrievedAt": "2026-12-02T11:36:53Z",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "rfc7519",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+      "sha256": "fecd930e9ccf2276b95c0017c6c4ff5d09352e4bc3c7629946447894e0f97248",
+      "bytes": 63039,
+      "retrievedAt": "2026-12-02T11:36:54Z",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "rfc7797",
+      "url": "https://www.rfc-editor.org/rfc/rfc7797.txt",
+      "sha256": "5bbed0e2df28126e147f79dde99058fd1ca18977b7f9f0e5e75626d8efa31138",
+      "bytes": 23108,
+      "retrievedAt": "2026-12-02",
+      "license": "IETF Trust"
+    },
     {
       "id": "rfc8949",
       "url": "https://www.rfc-editor.org/rfc/rfc8949.txt",
@@ -53,6 +85,14 @@
       "retrievedAt": "2026-11-29"
     },
     {
+      "id": "rfc5280",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280.txt",
+      "sha256": "a2f2628c0a83b873fc4786abd921f9b2c02395954b655d190bf16b831633345d",
+      "bytes": 352580,
+      "retrievedAt": "2026-12-02",
+      "license": "IETF Trust"
+    },
+    {
       "id": "rfc9881",
       "url": "https://www.rfc-editor.org/rfc/rfc9881.txt",
       "sha256": "20ae3b519bc69e32989fa6e625ab8746453eddf457e20ddbfd79d841a44237a2",
@@ -100,9 +140,20 @@
       "bytes": 59140,
       "retrievedAt": "2026-11-27T14:57:41.320Z",
       "registryLastUpdated": "2026-11-13"
+    },
+    {
+      "id": "ianaStatusSigningEku",
+      "url": "https://www.iana.org/assignments/smi-numbers/smi-numbers.txt",
+      "sha256": "99e3ad6d26e8bd7240233d509e8004721bb226dc5cb1daa4785a543f4cb83ecc",
+      "bytes": 233875,
+      "retrievedAt": "2026-12-02",
+      "registryLastUpdated": "2026-11-23"
     }
   ],
   "reviewScope": [
+    "RFC 1950 zlib stream boundary for the selected status-list input",
+    "RFC 7515 section 4 and RFC 7519 section 4 duplicate member rejection option",
+    "RFC 7797 sections 3 and 7 encoded-payload JWT selection",
     "RFC 8949 section 4.2.1 core deterministic encoded-key byte ordering",
     "RFC 9053 section 7.1.1 EC2 P-256 coordinate CBOR types",
     "ISO catalog metadata",
@@ -114,6 +165,7 @@
     "RFC 10073 composite ML-DSA PKIX identifiers and separation from pure ML-DSA",
     "NIST FIPS 204 pure ML-DSA",
     "IANA COSE Algorithms registry snapshot retrieved 2026-11-27",
+    "IANA PKIX Extended Key Purpose registry status-signing OID snapshot retrieved 2026-12-02",
     "public WG10 algorithm-suite boundary for issuerAuth and DeviceAuth"
   ],
   "publishedBaseline": {
