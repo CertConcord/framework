@@ -20,7 +20,7 @@ import { readControl, evaluateStatus, validateActivation } from '../state.mjs';
 import { verifyCMS, parseCertificate, OID } from '../pki.mjs';
 import { inspectIssuerSigned, verifyIssuerSigned } from '../mdoc.mjs';
 import { verifyExternalCMS } from '../external-cms.mjs';
-import { verifyTimestampToken } from '../timestamp.mjs';
+import { readTimestampOutsideProfile, verifyTimestampToken } from '../timestamp.mjs';
 import {
   requireAuthority, AuthorityError, statusAuthorityQueries, copyRevocationProbe,
 } from '../authority-history.mjs';
@@ -207,15 +207,24 @@ function availableChecks(format, values, trust, evaluation, imprintComplete) {
         ['CERTCONCORD-PQ', 'EXTERNAL-RFC3161'].includes(profile),
         'TSA_SIGNATURE_PROFILE',
       );
-      return profile === 'EXTERNAL-RFC3161'
-        ? verifyExternalCMS(values.DocumentTimestamp, {
-            certificate: trust.timestamp.certificate,
-            expectedContentType: OID.tstInfo,
-          })
-        : verifyCMS(values.DocumentTimestamp, {
-            expectedCertificate: trust.timestamp.certificate,
-            expectedContentType: OID.tstInfo,
-          });
+      if (profile === 'EXTERNAL-RFC3161')
+        return verifyExternalCMS(values.DocumentTimestamp, {
+          certificate: trust.timestamp.certificate,
+          expectedContentType: OID.tstInfo,
+        });
+      try {
+        return verifyCMS(values.DocumentTimestamp, {
+          expectedCertificate: trust.timestamp.certificate,
+          expectedContentType: OID.tstInfo,
+        });
+      } catch (error) {
+        // A token outside the closed CMS profile is classified by verifyTimestampToken.
+        return readTimestampOutsideProfile(
+          error,
+          values.DocumentTimestamp,
+          trust.timestamp.certificate,
+        );
+      }
     });
     if (math && imprintComplete)
       check('time', () =>

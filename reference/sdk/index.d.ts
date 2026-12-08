@@ -100,6 +100,12 @@ export interface CommonTrust {
       stateTime: number;
       knowledgeTime: number;
     }) => boolean | AuthorityDecision;
+    /**
+     * Relying-party selection of the post-quantum subset. A token outside it that passes
+     * every other check, such as a valid classical EXTERNAL-RFC3161 token, is UNSUPPORTED
+     * PQ_SUBSET_CLASSICAL_TIMESTAMP. Absent, verification is unchanged.
+     */
+    postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
   } & (
     | { signatureProfile?: 'CERTCONCORD-PQ'; trustedIssuerName?: never }
     | { signatureProfile: 'EXTERNAL-RFC3161'; trustedIssuerName: Buffer }
@@ -305,6 +311,8 @@ export type OrganizationHistoryTimestampTrust = {
     stateTime: number;
     knowledgeTime: number;
   }) => boolean | AuthorityDecision;
+  /** Relying-party selection of the post-quantum subset for this timestamp authority. */
+  postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
 } & (
   | { signatureProfile?: 'CERTCONCORD-PQ'; trustedIssuerName?: never }
   | { signatureProfile: 'EXTERNAL-RFC3161'; trustedIssuerName: Buffer }
@@ -341,6 +349,8 @@ export type OrganizationHistoryTimestampPin = {
   policy: string;
   validUntil: number;
   revokedAt?: number;
+  /** Relying-party selection of the post-quantum subset for this timestamp authority. */
+  postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
 } & (
   | { signatureProfile: 'CERTCONCORD-PQ'; trustedIssuerName?: never }
   | { signatureProfile: 'EXTERNAL-RFC3161'; trustedIssuerName: Buffer }

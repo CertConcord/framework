@@ -92,6 +92,21 @@ function verify(value = descriptor(), input = fixture.input) {
   }
 }
 
+test('timestamp source pins may select the post-quantum subset by its exact identifier', () => {
+  const expected = verify();
+  assert.equal(expected.overall, 'VALID');
+  const value = descriptor(),
+    pins = [
+      ...value.configuration.retainedAuthorities.publication.timestampAuthorities,
+      ...value.configuration.preservation.timestampAuthorities,
+    ];
+  // The synthetic history and its evidence record use ML-DSA timestamps only.
+  for (const pin of pins) pin.postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v1';
+  assert.deepEqual(verify(value), expected);
+  pins[0].postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v2';
+  assert.throws(() => sourceFor(value), { code: 'ORG_HISTORY_SOURCE_TIMESTAMP_POLICY' });
+});
+
 test('external timestamp source pins require a trusted issuer Name paired with the issuer key', () => {
   const value = descriptor();
   const pin = value.configuration.preservation.timestampAuthorities[0];

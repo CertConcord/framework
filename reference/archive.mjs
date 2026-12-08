@@ -41,7 +41,20 @@ export {
   cmsTimestampAttribute,
   verifyExternalTimestampToken,
 } from './timestamp.mjs';
-import { verifyTimestampToken, parseTSTInfo, timestampTokenInfo } from './timestamp.mjs';
+import {
+  evaluateTimestampToken,
+  parseTSTInfo,
+  readTimestampOutsideProfile,
+  timestampTokenInfo,
+} from './timestamp.mjs';
+
+// A classical token under the post-quantum subset is collected here and reported only
+// after the record's other checks, in INVALID, UNSUPPORTED, INDETERMINATE order.
+function timestampLayer(token, options, subsetFailures) {
+  const { info, subsetFailure } = evaluateTimestampToken(token, options);
+  if (subsetFailure) subsetFailures.push(subsetFailure);
+  return info;
+}
 
 // RFC 4998 optional fields outside the selected profile. A grammatically valid record that
 // uses one is UNSUPPORTED after every checkable token and hash chain has been verified.
@@ -161,10 +174,17 @@ function atsParts(n) {
     } else requireThat(false, 'ERS_ATS_STRUCTURE');
   }
   const token = a.at(-1).raw;
-  // Reading the hash algorithm defers an unselected signature algorithm to verifyTimestampToken.
-  hashOID ??= parseTSTInfo(
-    verifyCMS(token, { expectedContentType: OID.tstInfo, deferUnsupported: true }).content,
-  ).hashOID;
+  // Reading the hash algorithm defers an unselected signature algorithm, and a token outside
+  // the closed CMS profile, to verifyTimestampToken.
+  if (hashOID == null) {
+    let read;
+    try {
+      read = verifyCMS(token, { expectedContentType: OID.tstInfo, deferUnsupported: true });
+    } catch (error) {
+      read = readTimestampOutsideProfile(error, token);
+    }
+    hashOID = parseTSTInfo(read.content).hashOID;
+  }
   return { hashOID, reduced, token, attributes };
 }
 // RFC 4998 Figure 4; erratum 7411 reports the conflicting prose in section 5.2.
@@ -256,10 +276,12 @@ function walkERS(raw, data, verifyToken) {
 }
 const unsupportedFailures = (codes = []) => codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
 export function verifyERS(raw, data, trust) {
+  const subsetFailures = [];
   const { chains, records, unsupported } = walkERS(raw, data, (token, binding) =>
-    verifyTimestampToken(token, { ...trust, ...binding }),
+    timestampLayer(token, { ...trust, ...binding }, subsetFailures),
   );
   if (unsupported.length) throw unsupportedFailures(unsupported)[0];
+  if (subsetFailures.length) throw subsetFailures[0];
   return {
     chains,
     poeUpperBound: records.at(-1).poeUpperBound,
@@ -299,7 +321,8 @@ export function verifyERSOriginalProof(
   if (!Number.isFinite(candidate.poeUpperBound) || !Number.isFinite(candidate.accuracy))
     throw new VerificationError('ERS_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
   const P = candidate.poeUpperBound,
-    failures = [];
+    failures = [],
+    subsetFailures = [];
   failures.push(...unsupportedFailures(parsed.unsupported));
   const { records, unsupported: firstUnsupported } = walkERS(
     ersEncode(parsed.algorithms, [seq(first.raw)]),
@@ -315,7 +338,11 @@ export function verifyERSOriginalProof(
         typeof trust.status === 'function'
       ))
         throw new VerificationError('ERS_TSA_TRUST_REQUIRED', 'INDETERMINATE', 'time');
-      const info = verifyTimestampToken(token, { ...trust, ...binding, at: P, maxFutureSkew: 0 });
+      const info = timestampLayer(
+        token,
+        { ...trust, ...binding, at: P, maxFutureSkew: 0 },
+        subsetFailures,
+      );
       const cert = parseCertificate(trust.certificate);
       requireThat(
         info.poeUpperBound === P &&
@@ -355,6 +382,7 @@ export function verifyERSOriginalProof(
   );
   failures.push(
     ...unsupportedFailures(firstUnsupported.filter((code) => !parsed.unsupported.includes(code))),
+    ...subsetFailures,
   );
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
@@ -388,7 +416,8 @@ function verifyPreservation(
       typeof resolveTimestamp === 'function',
     'ERS_PRESERVATION_POLICY',
   );
-  const failures = [];
+  const failures = [],
+    subsetFailures = [];
   let verified;
   try {
     verified = walk(raw, data, (token, binding) => {
@@ -402,7 +431,11 @@ function verifyPreservation(
           typeof trust.status === 'function',
         'ERS_TSA_TRUST_REQUIRED',
       );
-      const info = verifyTimestampToken(token, { ...trust, ...binding, at, maxFutureSkew: 0 }),
+      const info = timestampLayer(
+          token,
+          { ...trust, ...binding, at, maxFutureSkew: 0 },
+          subsetFailures,
+        ),
         cert = parseCertificate(trust.certificate);
       requireThat(
         Number.isFinite(info.accuracy) && info.accuracy >= 0 && Number.isFinite(info.poeUpperBound),
@@ -466,6 +499,7 @@ function verifyPreservation(
       );
     failures.unshift(missing ? new VerificationError(error.code, 'INDETERMINATE', 'time') : error);
   }
+  failures.push(...subsetFailures);
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
     if (failure) throw failure;
@@ -675,9 +709,11 @@ function walkXMLERS(xml, data, verifyToken) {
 }
 
 export function verifyXMLERS(xml, data, trust) {
+  const subsetFailures = [];
   const { chains, records } = walkXMLERS(xml, data, (token, binding) =>
-    verifyTimestampToken(token, { ...trust, ...binding }),
+    timestampLayer(token, { ...trust, ...binding }, subsetFailures),
   );
+  if (subsetFailures.length) throw subsetFailures[0];
   return {
     chains,
     poeUpperBound: records.at(-1).poeUpperBound,
