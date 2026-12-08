@@ -76,6 +76,16 @@ export interface AuthorityDecision {
   reason: string;
   [field: string]: unknown;
 }
+/**
+ * A TSA status decision. Under the post-quantum subset it declares evidenceAlgorithms, the
+ * signature algorithms of the status evidence relied on. The declaration is the evaluator's
+ * own and cannot be checked by the verifier. Undeclared, a VALID decision is INDETERMINATE
+ * PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED; a name other than ML-DSA-65 or ML-DSA-87 is
+ * UNSUPPORTED PQ_SUBSET_CLASSICAL_STATUS; an INVALID decision keeps its outcome.
+ */
+export interface TimestampStatusDecision extends AuthorityDecision {
+  evidenceAlgorithms?: string[];
+}
 export interface CommonTrust {
   trustDomainID: Buffer;
   issuanceScope: IssuanceScope;
@@ -99,11 +109,12 @@ export interface CommonTrust {
       genTime: number;
       stateTime: number;
       knowledgeTime: number;
-    }) => boolean | AuthorityDecision;
+    }) => boolean | TimestampStatusDecision;
     /**
      * Relying-party selection of the post-quantum subset. A token outside it that passes
      * every other check, such as a valid classical EXTERNAL-RFC3161 token, is UNSUPPORTED
-     * PQ_SUBSET_CLASSICAL_TIMESTAMP. Absent, verification is unchanged.
+     * PQ_SUBSET_CLASSICAL_TIMESTAMP, and the status decision declares its evidence algorithms.
+     * Absent, verification is unchanged.
      */
     postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
   } & (
@@ -122,7 +133,17 @@ export interface CommonTrust {
    */
   qualificationIssuers?: { certificate: Buffer; certificateProfile?: string }[];
 }
-export type CMSTrust = CommonTrust & { statusCertificate: Buffer; issuerCertificate?: Buffer } & (
+export type CMSTrust = CommonTrust & {
+  statusCertificate: Buffer;
+  issuerCertificate?: Buffer;
+  /**
+   * Relying-party selection of the post-quantum subset for the X.509 issuer key. An X.509
+   * document certificate issued under a key other than ML-DSA-65 or ML-DSA-87 that passes
+   * every other check is UNSUPPORTED PQ_SUBSET_CLASSICAL_ISSUER. Absent, verification is
+   * unchanged.
+   */
+  postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
+} & (
     | { mtc: MTCTrust; issuerPublicKey?: never }
     | { issuerPublicKey: KeyObject; mtc?: never }
   );
@@ -132,7 +153,17 @@ export interface MdocTrust extends CommonTrust {
   issuerRoots: X509Certificate[];
   sealCertificate: Buffer;
   statusURI: string;
-  credentialLogTrust: { log: LogSigner; members: LogSigner[]; threshold: number };
+  credentialLogTrust: {
+    log: LogSigner;
+    members: LogSigner[];
+    threshold: number;
+    /**
+     * Relying-party selection of the post-quantum subset: only CERTCONCORD-MLDSA87-SUBTREE-v1
+     * mirror cosignatures count toward the threshold; a proof that reaches it only with other
+     * mirrors is UNSUPPORTED PQ_SUBSET_CLASSICAL_TRANSPARENCY. The ed25519-log key is allowed.
+     */
+    postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
+  };
   docType?: string;
   /** Defaults from the pinned issuer key: MDOC_SIGNING_PQ_V3 for ML-DSA-65, otherwise ISO_MDOC. */
   certificateProfile?: string;
@@ -310,8 +341,11 @@ export type OrganizationHistoryTimestampTrust = {
     genTime: number;
     stateTime: number;
     knowledgeTime: number;
-  }) => boolean | AuthorityDecision;
-  /** Relying-party selection of the post-quantum subset for this timestamp authority. */
+  }) => boolean | TimestampStatusDecision;
+  /**
+   * Relying-party selection of the post-quantum subset for this timestamp authority; the
+   * status decision then declares its evidence algorithms.
+   */
   postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
 } & (
   | { signatureProfile?: 'CERTCONCORD-PQ'; trustedIssuerName?: never }

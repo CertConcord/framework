@@ -89,6 +89,7 @@ export function verifyOriginalStatusProof(context, selection, H, K) {
                 // The shared helper verifies the initial proof before its renewal chain.
                 initialStatus ??= {
                   evaluate: selected.status,
+                  postQuantumSubset: selected.postQuantumSubset,
                   query: { ...query, certificate: Buffer.from(query.certificate) },
                 };
                 return selected.status(query);
@@ -118,6 +119,8 @@ export function verifyOriginalStatusProof(context, selection, H, K) {
     initialStatus.evaluate,
     { ...initialStatus.query, knowledgeTime: H },
     'ORIGINAL_STATUS_TSA',
+    'time',
+    { postQuantumSubset: initialStatus.postQuantumSubset },
   );
   return {
     overall: 'VALID',

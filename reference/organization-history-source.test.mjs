@@ -6,6 +6,9 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createIndependentOrganizationHistoryFixture } from './fixtures-history-independent.mjs';
+import { classicalTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
+import { manifestPublicationImprint } from './retained-authorities.mjs';
+import { createAuthorityResolver } from './authority-history.mjs';
 import {
   createOrganizationHistorySource,
   createOrganizationHistoryVerifier,
@@ -96,15 +99,80 @@ test('timestamp source pins may select the post-quantum subset by its exact iden
   const expected = verify();
   assert.equal(expected.overall, 'VALID');
   const value = descriptor(),
-    pins = [
-      ...value.configuration.retainedAuthorities.publication.timestampAuthorities,
-      ...value.configuration.preservation.timestampAuthorities,
-    ];
+    publication = value.configuration.retainedAuthorities.publication.timestampAuthorities,
+    preservation = value.configuration.preservation.timestampAuthorities;
   // The synthetic history and its evidence record use ML-DSA timestamps only.
-  for (const pin of pins) pin.postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v1';
+  for (const pin of publication) pin.postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v1';
   assert.deepEqual(verify(value), expected);
-  pins[0].postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v2';
+  // A preservation TSA status comes from the retained history, which declares no evidence
+  // algorithm, so the subset cannot rest on it.
+  for (const pin of preservation) pin.postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v1';
+  const undeclared = verify(value);
+  assert.equal(undeclared.overall, 'INDETERMINATE');
+  assert.equal(undeclared.reason, 'PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED');
+  publication[0].postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v2';
   assert.throws(() => sourceFor(value), { code: 'ORG_HISTORY_SOURCE_TIMESTAMP_POLICY' });
+});
+
+// The retained history republished under a synthetic classical EXTERNAL-RFC3161 TSA, with the
+// publication pin and the external appointment moved to it.
+function classicalPublication(f = fixture) {
+  const value = descriptor(f),
+    pins = value.configuration.retainedAuthorities.publication.timestampAuthorities,
+    original = pins[0];
+  let genTime;
+  const classical = classicalTimestampAuthority({
+    clock: () => genTime,
+    policy: original.policy,
+    accuracySeconds: 0,
+    validity: { notBefore: f.A - 120, notAfter: f.end + 60 },
+  });
+  value.knowledge.authorityHistory = f.history.map((entry) => {
+    genTime = entry.manifest.issuedAt;
+    return {
+      manifest: c.dcbor(entry.manifest),
+      signatures: entry.signatures,
+      publicationProof: classical.issue(manifestPublicationImprint(entry)),
+    };
+  });
+  pins[0] = {
+    ...original,
+    certificate: classical.certificate,
+    issuerPublicKeyDER: c.spki(classical.trust.issuerKey),
+    signatureProfile: 'EXTERNAL-RFC3161',
+    trustedIssuerName: classical.trust.trustedIssuerName,
+  };
+  const authorityID = c.keyID(p.parseCertificate(classical.certificate).publicKey);
+  value.publicationAuthorityResolver = createAuthorityResolver({
+    trustDomainID: f.trust.trustDomainID,
+    authorities: copy(f.publicationAppointment.authorities).map((authority) => ({
+      ...authority,
+      certificate: classical.certificate,
+      status: { ...authority.status, authorityID },
+    })),
+  });
+  return { value, pin: pins[0] };
+}
+
+test('a classical publication timestamp under the subset is UNSUPPORTED after its checks', () => {
+  const { value, pin } = classicalPublication();
+  assert.equal(verify(value).overall, 'VALID');
+  pin.postQuantumSubset = 'CERTCONCORD-PQ-SUBSET-v1';
+  const refused = verify(value);
+  assert.equal(refused.overall, 'UNSUPPORTED');
+  assert.equal(refused.reason, 'PQ_SUBSET_CLASSICAL_TIMESTAMP');
+  // An INVALID publication interval still outranks the subset result.
+  pin.revokedAt = fixture.A - 31;
+  const revoked = verify(value);
+  assert.equal(revoked.overall, 'INVALID', JSON.stringify(revoked.checks));
+  // Missing coverage information does not hide it.
+  delete pin.revokedAt;
+  pin.knowledgeValidUntil = fixture.K - 1;
+  const uncovered = verify(value);
+  assert.equal(uncovered.overall, 'UNSUPPORTED');
+  assert.equal(uncovered.reason, 'PQ_SUBSET_CLASSICAL_TIMESTAMP');
+  delete pin.postQuantumSubset;
+  assert.equal(verify(value).overall, 'INDETERMINATE');
 });
 
 test('external timestamp source pins require a trusted issuer Name paired with the issuer key', () => {

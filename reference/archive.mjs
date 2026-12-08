@@ -48,12 +48,27 @@ import {
   timestampTokenInfo,
 } from './timestamp.mjs';
 
-// A classical token under the post-quantum subset is collected here and reported only
-// after the record's other checks, in INVALID, UNSUPPORTED, INDETERMINATE order.
+// A classical token under the post-quantum subset, and an intact token outside the selected
+// CERTCONCORD-PQ profile, are collected here in layer order and reported only after every
+// later layer and the record's other checks, in INVALID, UNSUPPORTED, INDETERMINATE order.
 function timestampLayer(token, options, subsetFailures) {
-  const { info, subsetFailure } = evaluateTimestampToken(token, options);
+  const { info, subsetFailure, profileFailure } = evaluateTimestampToken(token, options, {
+    collectProfileFailure: true,
+  });
+  if (profileFailure) subsetFailures.push(profileFailure);
   if (subsetFailure) subsetFailures.push(subsetFailure);
   return info;
+}
+// A walk that stops at a later layer still reports an INVALID result first; a collected
+// layer result outranks an INDETERMINATE one.
+function collectedWalk(walk, subsetFailures) {
+  try {
+    return walk();
+  } catch (error) {
+    throw subsetFailures.length && verificationOutcome(error).overall === 'INDETERMINATE'
+      ? subsetFailures[0]
+      : error;
+  }
 }
 
 // RFC 4998 optional fields outside the selected profile. A grammatically valid record that
@@ -277,8 +292,12 @@ function walkERS(raw, data, verifyToken) {
 const unsupportedFailures = (codes = []) => codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
 export function verifyERS(raw, data, trust) {
   const subsetFailures = [];
-  const { chains, records, unsupported } = walkERS(raw, data, (token, binding) =>
-    timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+  const { chains, records, unsupported } = collectedWalk(
+    () =>
+      walkERS(raw, data, (token, binding) =>
+        timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+      ),
+    subsetFailures,
   );
   if (unsupported.length) throw unsupportedFailures(unsupported)[0];
   if (subsetFailures.length) throw subsetFailures[0];
@@ -361,6 +380,8 @@ export function verifyERSOriginalProof(
             knowledgeTime: P,
           },
           'ERS_TSA_STATUS',
+          'time',
+          { postQuantumSubset: trust.postQuantumSubset },
         );
       } catch (error) {
         failures.push(error);
@@ -457,6 +478,8 @@ function verifyPreservation(
             knowledgeTime: at,
           },
           'ERS_TSA_STATUS',
+          'time',
+          { postQuantumSubset: trust.postQuantumSubset },
         );
       } catch (error) {
         // Continue checking the remaining signed tokens and protection intervals.
@@ -710,8 +733,12 @@ function walkXMLERS(xml, data, verifyToken) {
 
 export function verifyXMLERS(xml, data, trust) {
   const subsetFailures = [];
-  const { chains, records } = walkXMLERS(xml, data, (token, binding) =>
-    timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+  const { chains, records } = collectedWalk(
+    () =>
+      walkXMLERS(xml, data, (token, binding) =>
+        timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+      ),
+    subsetFailures,
   );
   if (subsetFailures.length) throw subsetFailures[0];
   return {

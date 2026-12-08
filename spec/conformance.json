@@ -332,11 +332,43 @@
           "name": "every evidence-record layer reports a classical token under the subset after its checks"
         },
         {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "an evidence-record layer outside the selected profile yields to a later INVALID layer"
+        },
+        {
           "file": "reference/audit-regressions.test.mjs",
           "name": "the post-quantum subset reports a valid classical document timestamp as UNSUPPORTED"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "a classical document timestamp under the subset outranks later INDETERMINATE and yields to INVALID"
+        },
+        {
+          "file": "reference/organization-history-source.test.mjs",
+          "name": "a classical publication timestamp under the subset is UNSUPPORTED after its checks"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "the post-quantum subset reports an X.509 document certificate under a classical issuer"
+        },
+        {
+          "file": "reference/post-quantum-subset.test.mjs",
+          "name": "status decisions under the subset follow the declared evidence-algorithm table"
+        },
+        {
+          "file": "reference/post-quantum-subset.test.mjs",
+          "name": "credential-log mirrors count toward a subset threshold only under ML-DSA-87"
+        },
+        {
+          "file": "reference/post-quantum-subset.test.mjs",
+          "name": "native mdoc verification refuses a credential log carried by classical mirrors"
+        },
+        {
+          "file": "reference/post-quantum-subset.test.mjs",
+          "name": "the post-quantum subset code table is closed and specified"
         }
       ],
-      "gap": "A per-assertion security-claim matrix is documented, and the post-quantum subset excludes classical timestamp signatures. Its TSA status and credential-log mirror rules, independent composition and cryptanalytic review remain open."
+      "gap": "A per-assertion security-claim matrix is documented, and the post-quantum subset refuses classical timestamp signatures, classical X.509 document certificate issuers and classical credential-log mirrors. Its TSA status rule rests on the status evaluator's declaration of its evidence algorithms, which Framework cannot verify. Independent composition and cryptanalytic review remain open."
     },
     {
       "id": "CC-CORE-09",

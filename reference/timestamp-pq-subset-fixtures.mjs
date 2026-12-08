@@ -92,6 +92,7 @@ export function selectedTimestampAuthority({
   profileID = 'CERTCONCORD-TSA-v1',
   policy = '1.3.6.1.4.1.32473.90.7',
   accuracySeconds = 1,
+  clock = () => at,
 } = {}) {
   const root = c.generate('ml-dsa-87'),
     key = c.generate(keyType);
@@ -112,7 +113,7 @@ export function selectedTimestampAuthority({
     privateKey: key.privateKey,
     policy,
     journal: { put() {} },
-    clock: () => at,
+    clock,
     accuracySeconds,
   });
   return {
@@ -159,6 +160,7 @@ export function classicalTimestampAuthority({
   clock = c.now,
   policy = '1.3.6.1.4.1.32473.90.8',
   accuracySeconds = 1,
+  validity = {},
 } = {}) {
   const root = c.generate('ml-dsa-87'),
     key = c.generate('ec');
@@ -169,6 +171,7 @@ export function classicalTimestampAuthority({
       issuer: p.name('Synthetic classical TSA root'),
       subject: p.name('Synthetic classical TSA'),
       profileID: 'CERTCONCORD-TSA-v1',
+      ...validity,
     },
     root.privateKey,
   );

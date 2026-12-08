@@ -32,7 +32,7 @@ import { exampleAssertion } from './example-authenticator.mjs';
 import { webauthnActivationEvidence } from './webauthn.mjs';
 import { activationEvidenceCommitment, verifyActivationEvidence } from './activation-evidence.mjs';
 import { AuthorityError, requireAuthority } from './authority-history.mjs';
-import { VerificationEvaluation } from './verification-result.mjs';
+import { VerificationError, VerificationEvaluation } from './verification-result.mjs';
 
 const fixtures = new Map();
 function fixture(format, trustedTime = false) {
@@ -725,8 +725,10 @@ test('missing registration preserves only authenticated subject-bound certificat
 
 // `activationMode` selects another signed policy mode; a mode without a WebAuthn body
 // produces a package without an ActivationEvidence leaf.
-function x509Fixture(f, at = now(), { activationMode } = {}) {
+function x509Fixture(f, at = now(), { activationMode, issuerAlgorithm } = {}) {
   const ca = c.generate('ml-dsa-87'),
+    // The document certificate issuer; the control certificates stay under the ML-DSA-87 CA.
+    issuer = issuerAlgorithm ? c.generate(issuerAlgorithm) : ca,
     key = c.generate('ml-dsa-87'),
     control = c.generate('ml-dsa-87');
   const policy = activationMode
@@ -746,7 +748,7 @@ function x509Fixture(f, at = now(), { activationMode } = {}) {
   const issuanceScope = {
     trustDomainID,
     issuerID: '32473.90',
-    issuerKeyID: c.keyID(ca.publicKey),
+    issuerKeyID: c.keyID(issuer.publicKey),
     representation: 'X509',
   };
   const original = readControl(
@@ -780,7 +782,7 @@ function x509Fixture(f, at = now(), { activationMode } = {}) {
         ),
       ],
     },
-    ca.privateKey,
+    issuer.privateKey,
   );
   const cert = p.parseCertificate(certificate),
     document = payload(f.bundle, 'Document');
@@ -890,7 +892,7 @@ function x509Fixture(f, at = now(), { activationMode } = {}) {
     expectedPolicy: policy,
     trustDomainID,
     issuanceScope,
-    issuerPublicKey: ca.publicKey,
+    issuerPublicKey: issuer.publicKey,
     raCertificate: controlCertificate,
     permitCertificate: controlCertificate,
     receiptCertificate: controlCertificate,
@@ -910,7 +912,7 @@ function x509Fixture(f, at = now(), { activationMode } = {}) {
         },
         {
           mode: 'RAW_KEY',
-          publicKeyDER: c.spki(ca.publicKey),
+          publicKeyDER: c.spki(issuer.publicKey),
           roles: ['ISSUER'],
           knownAt: at - 60,
           validFrom: at - 60,
@@ -1508,4 +1510,67 @@ test('native credential fallback never borrows an unbound receipt time', async (
     assert.equal(result.reason, 'COSE_SIGNATURE');
     assert.equal(result.dimensions.integrity?.overall, 'INVALID');
   });
+});
+
+test('the post-quantum subset reports an X.509 document certificate under a classical issuer', async () => {
+  const base = await fixture('CMS'),
+    subset = { postQuantumSubset: 'CERTCONCORD-PQ-SUBSET-v1' },
+    issuerDecision = (f, decide) => (query) =>
+      query.role === 'ISSUER' ? decide(query) : f.trust.authorityResolver(query);
+  for (const issuerAlgorithm of ['ec', 'ed25519']) {
+    const f = x509Fixture(base, now(), { issuerAlgorithm }),
+      check = (trust) => verdict('CMS', f, f.bundle, { ...f.trust, ...trust });
+    // Without the selection the classical issuer path is unchanged.
+    assert.equal(check({}).overall, 'VALID', issuerAlgorithm);
+    const refused = check(subset);
+    assert.equal(refused.overall, 'UNSUPPORTED', issuerAlgorithm);
+    assert.equal(refused.reason, 'PQ_SUBSET_CLASSICAL_ISSUER');
+    assert.deepEqual(refused.dimensions.issuerTrust, {
+      overall: 'UNSUPPORTED',
+      reason: 'PQ_SUBSET_CLASSICAL_ISSUER',
+    });
+    // A revoked issuer authority is INVALID ahead of the subset result.
+    const revoked = check({
+      ...subset,
+      authorityResolver: issuerDecision(f, () => ({
+        overall: 'INVALID',
+        reason: 'AUTHORITY_REVOKED',
+      })),
+    });
+    assert.equal(revoked.overall, 'INVALID');
+    assert.equal(revoked.reason, 'AUTHORITY_REVOKED');
+    // Missing issuer authority information, returned or thrown, does not hide it.
+    for (const decide of [
+      () => ({ overall: 'INDETERMINATE', reason: 'AUTHORITY_STATUS_UNKNOWN' }),
+      () => {
+        throw new VerificationError('ISSUER_AUTHORITY_OFFLINE', 'INDETERMINATE', 'issuerTrust');
+      },
+    ]) {
+      assert.equal(check({ authorityResolver: issuerDecision(f, decide) }).overall, 'INDETERMINATE');
+      const unknown = check({ ...subset, authorityResolver: issuerDecision(f, decide) });
+      assert.equal(unknown.overall, 'UNSUPPORTED');
+      assert.equal(unknown.reason, 'PQ_SUBSET_CLASSICAL_ISSUER');
+    }
+    // A document certificate that the configured issuer key did not sign stays INVALID.
+    const other = x509Fixture(base, now(), { issuerAlgorithm });
+    assert.equal(
+      verdict('CMS', other, other.bundle, {
+        ...other.trust,
+        ...subset,
+        issuerPublicKey: f.trust.issuerPublicKey,
+        issuanceScope: f.trust.issuanceScope,
+      }).overall,
+      'INVALID',
+    );
+  }
+  for (const issuerAlgorithm of ['ml-dsa-65', 'ml-dsa-87']) {
+    const f = x509Fixture(base, now(), { issuerAlgorithm });
+    assert.equal(verdict('CMS', f, f.bundle, { ...f.trust, ...subset }).overall, 'VALID');
+  }
+  const f = x509Fixture(base);
+  assert.equal(
+    verdict('CMS', f, f.bundle, { ...f.trust, postQuantumSubset: 'CERTCONCORD-PQ-SUBSET-v2' })
+      .reason,
+    'ECP_POST_QUANTUM_SUBSET',
+  );
 });

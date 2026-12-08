@@ -40,7 +40,8 @@ import {
 import { signCMS, parseCertificate } from './pki.mjs';
 import { readControl, validateActivation } from './state.mjs';
 import { evidenceLeaf, createEvidencePackage, verifyEvidencePackage } from './evidence-plan.mjs';
-import { verifyCredentialLog } from './credential-log.mjs';
+import { evaluateCredentialLog, verifyCredentialLog } from './credential-log.mjs';
+import { collectPostQuantumSubsetFailure } from './post-quantum-subset.mjs';
 import { PASSKEY_SIGN_PROFILE } from './raw-signing.mjs';
 import { verifyPasskeyOperation } from './passkey-credentials.mjs';
 import { executionRequirement, verifyExecutionEvidence } from './execution-binding.mjs';
@@ -633,8 +634,12 @@ function inspectSelectedPersonalMdoc(
     );
   }
   validateAdmissionAssessment(claims.key_admission, holderPublicKey, at);
-  const verifiedLog = evaluatedCheck(evaluation, 'transparency', () =>
-    verifyCredentialLog(
+  const {
+    result: verifiedLog,
+    subsetMirrors,
+    subsetFailure: logSubsetFailure,
+  } = evaluatedCheck(evaluation, 'transparency', () =>
+    evaluateCredentialLog(
       s.logProof,
       {
         schemaVersion: 1,
@@ -709,15 +714,20 @@ function inspectSelectedPersonalMdoc(
       knowledgeTime,
     },
   ];
+  const mirrorQuorum = {
+    threshold: credentialLogTrust.threshold,
+    role: 'MIRROR',
+    scope,
+    stateTime: s.issuedAt,
+    knowledgeTime,
+  };
+  // Under the post-quantum subset the authority quorum over every verified mirror stays the
+  // algorithm-independent check; the ML-DSA-87 mirrors alone have to reach it again.
   const authorityQuorums = [
-    {
-      members: verifiedLog.verifiedMirrors,
-      threshold: credentialLogTrust.threshold,
-      role: 'MIRROR',
-      scope,
-      stateTime: s.issuedAt,
-      knowledgeTime,
-    },
+    { ...mirrorQuorum, members: verifiedLog.verifiedMirrors },
+    ...(subsetMirrors && !logSubsetFailure
+      ? [{ ...mirrorQuorum, members: subsetMirrors, postQuantumSubset: true }]
+      : []),
   ];
   if (statusToken !== undefined && statusToken !== null) {
     const publishedAt = parseJSON(decodeJWS(statusToken).payload.toString('utf8')).iat;
@@ -726,6 +736,11 @@ function inspectSelectedPersonalMdoc(
   }
   const authorityFailures =
     assessment.overall === 'UNSUPPORTED' ? [new AuthorityError(assessment)] : [];
+  if (logSubsetFailure) {
+    // Ranked by requireAuthorities after every INVALID and before INDETERMINATE.
+    evaluated(evaluation, 'transparency', logSubsetFailure.overall, logSubsetFailure.code);
+    authorityFailures.push(logSubsetFailure);
+  }
   if (unselected) {
     // Ranked by requireAuthorities after every INVALID and before INDETERMINATE.
     evaluated(evaluation, 'issuerTrust', 'UNSUPPORTED', 'MDOC_PROFILE_UNSUPPORTED');
@@ -1206,23 +1221,28 @@ export function verifyMdocSignaturePackage(
         authorityFailures,
       )
     : undefined;
-  const documentResult = collectAuthorityFailure(
+  // A post-quantum subset result of the document evidence is ranked with the failures here.
+  const documentResult = collectPostQuantumSubsetFailure(
     () =>
-      verifyDocumentEvidence(
-        {
-          format: 'MDOC',
-          values: value,
-          sim,
-          policy,
-          activation,
-          permit,
-          receipt,
-          knowledgeTime,
-          verifyState,
-          credential: v,
-        },
-        trust,
-        evaluation,
+      collectAuthorityFailure(
+        () =>
+          verifyDocumentEvidence(
+            {
+              format: 'MDOC',
+              values: value,
+              sim,
+              policy,
+              activation,
+              permit,
+              receipt,
+              knowledgeTime,
+              verifyState,
+              credential: v,
+            },
+            trust,
+            evaluation,
+          ),
+        authorityFailures,
       ),
     authorityFailures,
   );

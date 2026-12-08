@@ -72,6 +72,9 @@ export async function runFoundationDemo({
   // Only the selected v3 suite satisfies a post-quantum policy; tests may sign a
   // stricter policy for a historical fixture to show that it is refused.
   requirePostQuantumDocument = nativeMdocSuite === 'v3',
+  // Credential-log mirror cosignature schemes: CERTCONCORD-MLDSA87-SUBTREE-v1 or, for tests of
+  // classical mirrors, ed25519-cosign.
+  mirrorSchemes = Array(3).fill('CERTCONCORD-MLDSA87-SUBTREE-v1'),
 } = {}) {
   c.requireThat(['v3', 'legacy-v2'].includes(nativeMdocSuite), 'NATIVE_MDOC_SUITE');
   const v3 = nativeMdocSuite === 'v3';
@@ -135,10 +138,10 @@ export async function runFoundationDemo({
       scheme: 'ed25519-log',
     },
     members = mirrorJournals.map((_, i) => ({
-      ...c.generate('ml-dsa-87'),
+      ...c.generate(mirrorSchemes[i] === 'ed25519-cosign' ? 'ed25519' : 'ml-dsa-87'),
       name: 'synthetic-mirror-' + i,
       operatorID: 'synthetic-operator-' + i,
-      scheme: 'CERTCONCORD-MLDSA87-SUBTREE-v1',
+      scheme: mirrorSchemes[i],
     })),
     credentialLogTrust = { log, members, threshold: 2 },
     credentialLog = new CredentialLog({

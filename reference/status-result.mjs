@@ -1,5 +1,6 @@
 import { requireThat, parseDER, oidText } from './core.mjs';
 import { VerificationError } from './verification-result.mjs';
+import { declaredStatusAlgorithms, postQuantumSubsetSelected } from './post-quantum-subset.mjs';
 import { isPromise, isProxy } from 'node:util/types';
 
 // RFC 9608 noRevAvail (2.5.29.56) in a certificate's extensions.
@@ -14,8 +15,23 @@ function carriesNoRevocationAvailable(certificate) {
  * evaluate a TSA certificate. When `query.certificate` carries noRevAvail, its issuer provides
  * no revocation information, so a VALID decision is not admitted; a non-VALID one keeps its
  * outcome.
+ *
+ * With the post-quantum subset selected on the TSA trust entry, the decision also declares
+ * `evidenceAlgorithms`, the signature algorithms of the status evidence it relied on. The
+ * declaration is the evaluator's own; the verifier cannot check it. An INVALID decision keeps
+ * its outcome. A declaration outside ML-DSA-65 and ML-DSA-87 is UNSUPPORTED
+ * PQ_SUBSET_CLASSICAL_STATUS and outranks an INDETERMINATE decision. A VALID decision without
+ * a declaration, a legacy `true` included, is INDETERMINATE
+ * PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED. Without the subset the field is not read.
  */
-export function requireStatusDecision(evaluate, query, code, dimension = 'time') {
+export function requireStatusDecision(
+  evaluate,
+  query,
+  code,
+  dimension = 'time',
+  { postQuantumSubset } = {},
+) {
+  const subset = postQuantumSubsetSelected(postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
   let decision;
   try {
     decision = evaluate(query);
@@ -31,8 +47,14 @@ export function requireStatusDecision(evaluate, query, code, dimension = 'time')
         carriesNoRevocationAvailable(Buffer.from(certificate)))
       throw new VerificationError('TSA_NO_REVOCATION_AVAILABLE', 'INDETERMINATE', dimension);
   };
+  const undeclared = () =>
+    new VerificationError('PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED', 'INDETERMINATE', dimension);
   // Legacy booleans cannot distinguish missing information from a rejection.
-  if (decision === true) return requireRevocationAvailable();
+  if (decision === true) {
+    requireRevocationAvailable();
+    if (subset) throw undeclared();
+    return;
+  }
   if (decision === false) throw new VerificationError(code, 'INVALID', dimension);
   if (isProxy(decision))
     throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
@@ -42,7 +64,7 @@ export function requireStatusDecision(evaluate, query, code, dimension = 'time')
     catch { /* Custom constructors/species can prevent rejection observation. */ }
     throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
   }
-  let overall, reason;
+  let overall, reason, algorithms;
   try {
     const prototype = decision && Object.getPrototypeOf(decision);
     const selected = decision && Object.getOwnPropertyDescriptor(decision, 'overall');
@@ -63,11 +85,22 @@ export function requireStatusDecision(evaluate, query, code, dimension = 'time')
       throw new Error('Invalid status decision');
     overall = selected.value;
     reason = explanation.value;
+    if (subset) {
+      const declared = Object.getOwnPropertyDescriptor(decision, 'evidenceAlgorithms');
+      if (declared && (!Object.hasOwn(declared, 'value') || isProxy(declared.value)))
+        throw new Error('Invalid status decision');
+      algorithms = declaredStatusAlgorithms(declared?.value);
+      if (algorithms === 'MALFORMED') throw new Error('Invalid status decision');
+    }
   } catch {
     throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
   }
+  if (overall === 'INVALID') throw new VerificationError(reason, overall, dimension);
+  if (algorithms === 'OUTSIDE' && overall !== 'UNSUPPORTED')
+    throw new VerificationError('PQ_SUBSET_CLASSICAL_STATUS', 'UNSUPPORTED', dimension);
   if (overall !== 'VALID') throw new VerificationError(reason, overall, dimension);
   requireRevocationAvailable();
+  if (algorithms === 'UNDECLARED') throw undeclared();
 }
 
 /** Shared decision boundary for authenticated status evidence. */

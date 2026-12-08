@@ -336,7 +336,20 @@ export function verifyDocumentEvidence(
   }
   let stateTime = receipt.executedAt,
     time = 'DECLARED_EXECUTION_TIME',
-    timeResult;
+    timeResult,
+    subsetFailure;
+  // A classical token under the post-quantum subset is reported after every remaining check:
+  // an INVALID result still wins, and the subset result outranks INDETERMINATE wherever the
+  // later checks raise it.
+  const subsetPrecedence = (callback) => {
+    try {
+      return callback();
+    } catch (error) {
+      throw subsetFailure && verificationOutcome(error).overall === 'INDETERMINATE'
+        ? subsetFailure
+        : error;
+    }
+  };
   if (policy.requireTrustedTime) {
     evaluationPhase(evaluation, 'time');
     requireThat(
@@ -347,9 +360,6 @@ export function verifyDocumentEvidence(
       'DOCUMENT_TIMESTAMP_TRUST_REQUIRED',
     );
     const objects = Object.entries(values).map(([type, payload]) => ({ type, payload }));
-    // A classical token under the post-quantum subset is reported after the remaining
-    // time checks: an INVALID result still wins, and the subset outranks missing information.
-    let subsetFailure;
     ({ info: timeResult, subsetFailure } = evaluateTimestampToken(values.DocumentTimestamp, {
       ...trust.timestamp,
       imprint: documentTimestampImprint(format, objects),
@@ -376,6 +386,8 @@ export function verifyDocumentEvidence(
           knowledgeTime,
         },
         'DOCUMENT_TIMESTAMP_STATUS',
+        'time',
+        { postQuantumSubset: trust.timestamp.postQuantumSubset },
       );
     } catch (error) {
       evaluated(evaluation, 'time', error.overall, error.code);
@@ -400,20 +412,15 @@ export function verifyDocumentEvidence(
         permit.expiresAt > stateTime,
       'DOCUMENT_TIMESTAMP_OPERATION_WINDOW',
     );
-    try {
-      verifyState(stateTime, { proofOfExistenceUpperBound: stateTime });
-    } catch (error) {
-      throw subsetFailure && verificationOutcome(error).overall === 'INDETERMINATE'
-        ? subsetFailure
-        : error;
-    }
+    subsetPrecedence(() => verifyState(stateTime, { proofOfExistenceUpperBound: stateTime }));
     if (subsetFailure) {
       evaluated(evaluation, 'time', subsetFailure.overall, subsetFailure.code);
       authorityFailures.push(subsetFailure);
     }
     time = 'TRUSTED_PROOF_OF_EXISTENCE';
   }
-  if (org) {
+  subsetPrecedence(() => {
+    if (!org) return;
     evaluationPhase(evaluation, 'authorization');
     requireThat(
       authorization.issuedAt <= stateTime && authorization.expiresAt > stateTime,
@@ -455,9 +462,11 @@ export function verifyDocumentEvidence(
       authorityFailures.push(
         new AuthorityError({ ...result, reason: 'DOCUMENT_ORGANIZATION_' + result.reason }),
       );
-  }
+  });
   evaluationPhase(evaluation, undefined);
-  requireAuthorities(trust.authorityResolver, authorityQueries, unavailable, authorityFailures);
+  subsetPrecedence(() =>
+    requireAuthorities(trust.authorityResolver, authorityQueries, unavailable, authorityFailures),
+  );
   return {
     time,
     stateTime,

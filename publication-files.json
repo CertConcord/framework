@@ -397,6 +397,8 @@
   "reference/pkcs11-capability.test.mjs",
   "reference/pkcs11.mjs",
   "reference/pki.mjs",
+  "reference/post-quantum-subset.mjs",
+  "reference/post-quantum-subset.test.mjs",
   "reference/postgres-rpc.test.mjs",
   "reference/preserved-certificate-status-semantics.mjs",
   "reference/preserved-certificate-status.test.mjs",

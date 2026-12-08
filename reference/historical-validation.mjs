@@ -71,6 +71,7 @@ export function verifyPreservedDocument({
             status(query) {
               timestampStatuses.push({
                 evaluate: selected.status,
+                postQuantumSubset: selected.postQuantumSubset,
                 query: { ...query, certificate: Buffer.from(query.certificate) },
               });
               return selected.status(query);
@@ -110,6 +111,8 @@ export function verifyPreservedDocument({
         status.evaluate,
         { ...status.query, knowledgeTime: historicalKnowledgeTime },
         'ERS_TSA_STATUS',
+        'time',
+        { postQuantumSubset: status.postQuantumSubset },
       );
     return { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' };
   });
