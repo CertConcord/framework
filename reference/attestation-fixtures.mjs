@@ -3,6 +3,7 @@ import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { ANDROID_KEY_OID, APPLE_NONCE_OID } from './key-attestation.mjs';
 import { derToP1363 } from './ecdsa.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 export const explicitTag = (tag, value) =>
   tag < 31
     ? c.der(0xa0 + tag, value)
@@ -15,7 +16,7 @@ const status = (_certificate, { at = c.now() } = {}) => ({
   evidenceHash: c.H('SyntheticAttestationStatus', {}),
 });
 export function syntheticAttestationCA() {
-  const key = c.generate('ec'),
+  const key = classicalFixtureKey('ec'),
     subject = p.name('Synthetic attestation root');
   const certificate = p.issueCertificate(
     { publicKey: key.publicKey, subject, issuer: subject, serial: 1, ca: true },
@@ -143,7 +144,7 @@ const u32 = (n) => {
 };
 const sized = (bytes) => Buffer.concat([u16(bytes.length), bytes]);
 export function tpmFixture(holderPublicKey, challenge, changes = {}) {
-  const ak = c.generate('ec'),
+  const ak = classicalFixtureKey('ec'),
     jwk = holderPublicKey.export({ format: 'jwk' }),
     qualifiedName = Buffer.concat([u16(0x0b), c.random()]),
     pubArea = Buffer.concat([

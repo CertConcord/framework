@@ -11,7 +11,18 @@ export { SUBTREE_WIRE_PROFILE } from './vendor/tlog-cosignature-ml-dsa/transport
 export { parseSubtreeRequest };
 import { sign as signCrypto, verify as verifyCrypto, createPublicKey } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
-import { requireThat, sha256, spki, parseDER, equal, now, b64u, H, D } from './core.mjs';
+import {
+  requireThat,
+  sha256,
+  spki,
+  parseDER,
+  equal,
+  now,
+  b64u,
+  H,
+  D,
+  requireClassicalOutput,
+} from './core.mjs';
 import {
   treeHash,
   leafHash,
@@ -134,6 +145,8 @@ export function noteSignature(body, signer, { timestamp = now() } = {}) {
           : 'ml-dsa-87'),
     'NOTE_KEY_SCHEME',
   );
+  // Ed25519 note signatures (ed25519-log, ed25519-cosign) are verify-only outside fixtures.
+  requireClassicalOutput(signer.privateKey, 'transparency.noteSignature');
   const signature = signCrypto(null, signingInput(body, signer, timestamp), signer.privateKey),
     encoded = scheme === 'ed25519-log' ? signature : Buffer.concat([uint(timestamp, 8), signature]);
   return `— ${signer.name} ${base64(Buffer.concat([noteKeyID(signer.name, pub, scheme), encoded]))}\n`;

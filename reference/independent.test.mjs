@@ -7,10 +7,15 @@ import { parseVPRequest, PresentationVerifier } from './openid.mjs';
 import { issueCertificate, name } from './pki.mjs';
 import { X509Certificate } from 'node:crypto';
 import { Journal } from './state.mjs';
+import {
+  classicalFixtureKey,
+  fixtureKey,
+  CLASSICAL_VERIFICATION_FIXTURE,
+} from './classical-fixtures.mjs';
 
 test('independent JOSE library verifies ES256 and ML-DSA; ECDH-ES JWE interoperates both directions', async () => {
   for (const type of ['ec', 'ml-dsa-65', 'ml-dsa-87']) {
-    const k = c.generate(type),
+    const k = fixtureKey(type),
       token = signJWS(Buffer.from('independent bytes'), k.privateKey),
       v = await compactVerify(token, k.publicKey);
     assert.equal(Buffer.from(v.payload).toString(), 'independent bytes');
@@ -20,9 +25,11 @@ test('independent JOSE library verifies ES256 and ML-DSA; ECDH-ES JWE interopera
         .sign(k.privateKey);
     assert.equal(verifyJWS(external, k.publicKey).payload.toString(), 'external bytes');
   }
-  const k = c.generate('ec'),
+  const k = classicalFixtureKey('ec'),
     value = { message: 'independent JWE' },
-    ours = encryptJWE(value, publicJWK(k.publicKey));
+    ours = encryptJWE(value, publicJWK(k.publicKey), {
+      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
+    });
   assert.deepEqual(
     JSON.parse(Buffer.from((await compactDecrypt(ours, k.privateKey)).plaintext)),
     value,
@@ -34,8 +41,8 @@ test('independent JOSE library verifies ES256 and ML-DSA; ECDH-ES JWE interopera
 });
 
 test('DC API unsigned and multisigned requests enforce origin, authenticated client identity and signature', () => {
-  const ca = c.generate('ec'),
-    key = c.generate('ec'),
+  const ca = classicalFixtureKey('ec'),
+    key = classicalFixtureKey('ec'),
     root = issueCertificate(
       { publicKey: ca.publicKey, issuer: name('Root'), subject: name('Root'), serial: 1, ca: true },
       ca.privateKey,

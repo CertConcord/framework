@@ -11,6 +11,7 @@ import { createVerifier } from './sdk/index.mjs';
 import { verifySignaturePackage } from './evidence.mjs';
 import { runDemo } from './demo.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 // Each admitted transport is exercised on a real presentation: the CMS demo presents a
 // separate RRA qualification credential, so its package retains the disclosed form.
@@ -283,7 +284,7 @@ for (const transport of Object.keys(transports)) {
     const personalMdoc = {
       ...personalFrom(f.body),
       issuerAuth: encode([Buffer.alloc(3), new Map(), Buffer.alloc(1), Buffer.alloc(1)]),
-      holderPublicKey: generate('ec').publicKey,
+      holderPublicKey: classicalFixtureKey('ec').publicKey,
     };
     assert.throws(
       () => verify(f, f.body, { format: 'MDOC', personalMdoc }),

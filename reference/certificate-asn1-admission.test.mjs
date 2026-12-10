@@ -5,6 +5,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { readFileSync } from 'node:fs';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/certificate-asn1-admission.json', import.meta.url)),
@@ -255,8 +256,8 @@ test('certificate ASN.1 rejects malformed input before native public-key import'
 });
 
 test('certificate issuer omits UniqueIdentifier fields', () => {
-  const issuer = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-  const subject = generateKeyPairSync('ed25519');
+  const issuer = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
+  const subject = bindClassicalFixture(generateKeyPairSync('ed25519'));
   const raw = p.issueCertificate(
     {
       publicKey: subject.publicKey,

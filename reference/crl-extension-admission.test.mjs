@@ -7,6 +7,7 @@ import { issueCRL, verifyCRL } from './revocation.mjs';
 import { identityCRLValidator } from './identity.mjs';
 import { Journal } from './state.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const freshestOID = '2.5.29.46';
 const nonceOID = '1.3.6.1.5.5.7.48.1.2';
@@ -312,7 +313,7 @@ for (const [name, extensions, overall, reason] of [
 
 const at = 1792530000;
 function identityFixture() {
-  const key = c.generate('ec');
+  const key = classicalFixtureKey('ec');
   const issuerName = p.name('Synthetic CRL critical extension issuer');
   const fields = c.parseDER(p.tbsCertificate({
     publicKey: key.publicKey, issuer: issuerName, subject: issuerName,
@@ -327,7 +328,7 @@ function identityFixture() {
       p.extension('2.5.29.15', c.der(3, Buffer.from([1, 0x02])), true))));
   const issuerCertificate = p.certificateFromTBS(tbs, 'ec', c.sign(tbs, key.privateKey));
   const certificate = p.issueCertificate({
-    publicKey: c.generate('ec').publicKey,
+    publicKey: classicalFixtureKey('ec').publicKey,
     issuer: issuerName, subject: p.name('Synthetic document signer'),
     serial: 2, notBefore: at - 3600, notAfter: at + 1800,
   }, key.privateKey);

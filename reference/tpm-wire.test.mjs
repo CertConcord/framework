@@ -12,6 +12,7 @@ import {
 } from './tpm-wire.mjs';
 import { tpmFixture } from './attestation-fixtures.mjs';
 import { verifyTPMCertify } from './key-attestation.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 test('TPM commands use separate object and AK authorization handles with two PW sessions', () => {
   assert.equal(readPublicCommand(0x81000001).toString('hex'), '80010000000e0000017381000001');
   const b = certifyCommand({
@@ -26,7 +27,7 @@ test('TPM commands use separate object and AK authorization handles with two PW 
   assert.equal(b.subarray(40).toString('hex'), '0020' + '55'.repeat(32) + '0018000b');
 });
 test('TPM response framing reaches independent attestation checks and rejects malformed framing', () => {
-  const key = c.generate('ec'),
+  const key = classicalFixtureKey('ec'),
     challenge = c.b64u(c.random()),
     fixture = tpmFixture(key.publicKey, challenge);
   const packet = (tag, parameters, auth = Buffer.alloc(0)) =>

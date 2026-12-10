@@ -4,8 +4,9 @@ import { generateKeyPairSync, sign } from 'node:crypto';
 import { bit, der, integer, octet, parseDER, seq } from './core.mjs';
 import { generalizedTime, name } from './pki.mjs';
 import { issueOCSP, ocspRequest, verifyOCSP } from './revocation.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
-const key = generateKeyPairSync('ec', { namedCurve: 'prime256v1' }),
+const key = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' })),
   issuer = name('Synthetic OCSP reason issuer'), serial = 47n,
   base = Date.parse('2026-02-02T00:00:00Z') / 1000,
   thisUpdate = base + 120, nextUpdate = base + 300, revokedAt = base + 60,

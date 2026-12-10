@@ -1,4 +1,10 @@
 import * as crypto from 'node:crypto';
+import {
+  CLASSICAL_OUTPUT_UNSUPPORTED,
+  CLASSICAL_EXCEPTION_UNKNOWN,
+  classicalExceptionKnown,
+  classicalExceptionCovers,
+} from './classical-exceptions.mjs';
 
 export class ProtocolError extends Error {
   constructor(code, detail = code) {
@@ -291,15 +297,74 @@ export const ALG = Object.freeze({
   'ml-kem-768': { oid: '2.16.840.1.101.3.4.4.2' },
   'ml-kem-1024': { oid: '2.16.840.1.101.3.4.4.3' },
 });
-export function generate(algorithm = 'ml-dsa-65') {
+// Classical output gate. A classical key is generated, or used to sign or encrypt, only under a
+// named exception from classical-exceptions.mjs that covers the primitive; otherwise the call
+// fails with CLASSICAL_OUTPUT_UNSUPPORTED. The exception is named when the key is generated or
+// bound, or passed explicitly by the caller. Verification is never gated.
+const classicalBindings = new WeakMap();
+export const isClassicalKey = (key) =>
+  typeof key?.asymmetricKeyType === 'string' &&
+  !/^(ml-dsa-|ml-kem-|slh-dsa-)/.test(key.asymmetricKeyType);
+function requireClassicalException(id) {
+  requireThat(classicalExceptionKnown(id), CLASSICAL_EXCEPTION_UNKNOWN);
+  return id;
+}
+/** Binds a classical key object to a named exception; a key is bound to at most one. */
+export function bindClassicalException(key, id) {
+  requireClassicalException(id);
+  requireThat(isClassicalKey(key), 'CLASSICAL_KEY_REQUIRED');
+  const bound = classicalBindings.get(key);
+  requireThat(bound === undefined || bound === id, CLASSICAL_OUTPUT_UNSUPPORTED);
+  classicalBindings.set(key, id);
+  return key;
+}
+/** The named exception a classical key object is bound to, if any. */
+export const classicalExceptionOf = (key) => classicalBindings.get(key);
+/**
+ * Refuses classical output through `primitive` unless the named exception given by the caller,
+ * or the one the key is bound to, covers it. Returns the exception, or undefined for a
+ * post-quantum key. A key that is not a key object is refused.
+ */
+export function requireClassicalOutput(key, primitive, exception) {
+  requireThat(typeof key?.asymmetricKeyType === 'string', CLASSICAL_OUTPUT_UNSUPPORTED);
+  if (!isClassicalKey(key)) return undefined;
+  if (exception !== undefined) requireClassicalException(exception);
+  const bound = classicalBindings.get(key),
+    id = exception ?? bound;
+  requireThat(
+    id !== undefined &&
+      (bound === undefined || bound === id) &&
+      classicalExceptionCovers(id, primitive),
+    CLASSICAL_OUTPUT_UNSUPPORTED,
+  );
+  return id;
+}
+/** Refuses a classical operation that has no key object of its own (for example an ephemeral key). */
+export function requireClassicalPrimitive(primitive, exception) {
+  if (exception !== undefined) requireClassicalException(exception);
+  requireThat(classicalExceptionCovers(exception, primitive), CLASSICAL_OUTPUT_UNSUPPORTED);
+  return exception;
+}
+export function generate(algorithm = 'ml-dsa-65', { classicalException } = {}) {
   requireThat(Object.hasOwn(ALG, algorithm), 'UNSUPPORTED_ALGORITHM');
-  return crypto.generateKeyPairSync(algorithm, algorithm === 'ec' ? { namedCurve: 'P-256' } : {});
+  const classical = algorithm === 'ec' || algorithm === 'ed25519';
+  if (classical) requireClassicalPrimitive('core.generate', classicalException);
+  const pair = crypto.generateKeyPairSync(
+    algorithm,
+    algorithm === 'ec' ? { namedCurve: 'P-256' } : {},
+  );
+  if (classical) {
+    classicalBindings.set(pair.privateKey, classicalException);
+    classicalBindings.set(pair.publicKey, classicalException);
+  }
+  return pair;
 }
 export const spki = (publicKey) => publicKey.export({ type: 'spki', format: 'der' });
 export const keyID = (publicKey) => sha512(spki(publicKey));
-export function sign(data, key) {
-  const a = ALG[key.asymmetricKeyType];
+export function sign(data, key, { primitive = 'core.sign', classicalException } = {}) {
+  const a = ALG[key?.asymmetricKeyType];
   requireThat(a && Object.hasOwn(a, 'hash'), 'NOT_SIGNING_KEY');
+  requireClassicalOutput(key, primitive, classicalException);
   return crypto.sign(a.hash, data, key);
 }
 export function verify(data, signature, key) {

@@ -290,6 +290,7 @@ export async function preparePAdESSignature(
     signatureBytes = 32768,
     fieldName,
     algorithmProfile = 'ES256',
+    classicalException,
   } = {},
 ) {
   pdf = bytes(pdf, 'PADES_PDF_REQUIRED');
@@ -311,6 +312,7 @@ export async function preparePAdESSignature(
     certificates,
     detached: true,
     algorithmProfile,
+    classicalException,
   });
   return Object.freeze({
     tbs: Buffer.from(signing.tbs),

@@ -16,6 +16,7 @@ import { issueIACA, issueMdocCertificate, validateMdocCertificate } from './mdoc
 import { PresentationVerifier } from './openid.mjs';
 import { AnnexCVerifier } from './annex-verifier.mjs';
 import { Journal } from './state.mjs';
+import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 test('WebAuthn activation authorizes the MTC/CMS document path', async () => {
   const { verification, summary } = await runDemo({ activationMode: 'HUMAN_WEBAUTHN' });
@@ -40,6 +41,7 @@ for (const documentKeyMode of ['INDEPENDENT_PQ', 'DEVICE_KEY'])
     // A fixed clock before the classical signature deadline (S2).
     t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
     const { summary, verification, bundle, trust } = await runFoundationDemo({
+      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       identityType: 'pid',
       issuerModel: 'direct',
       activationMode: 'HUMAN_WEBAUTHN',
@@ -99,8 +101,8 @@ test('identity schemas preserve namespace, type, disclosure scope and version co
 for (const Verifier of [PresentationVerifier, AnnexCVerifier])
   test(`${Verifier.name}: changed rulebooks and expired assessments prevent identity consumption`, async () => {
     const journal = new Journal(),
-      rootKey = generate('ec'),
-      key = generate('ec'),
+      rootKey = classicalFixtureKey('ec'),
+      key = classicalFixtureKey('ec'),
       root = issueIACA({
         ...rootKey,
         subject: name('Example IACA'),
@@ -198,8 +200,8 @@ for (const Verifier of [PresentationVerifier, AnnexCVerifier])
   });
 
 test('PID and mdoc document-signer and reader EKUs are selected by trusted profile', () => {
-  const rootKey = generate('ec'),
-    key = generate('ec'),
+  const rootKey = classicalFixtureKey('ec'),
+    key = classicalFixtureKey('ec'),
     root = issueIACA({
       ...rootKey,
       subject: name('Example IACA'),

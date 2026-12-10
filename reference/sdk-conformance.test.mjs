@@ -33,6 +33,7 @@ import { webauthnActivationEvidence } from './webauthn.mjs';
 import { activationEvidenceCommitment, verifyActivationEvidence } from './activation-evidence.mjs';
 import { AuthorityError, requireAuthority } from './authority-history.mjs';
 import { VerificationError, VerificationEvaluation } from './verification-result.mjs';
+import { fixtureKey } from './classical-fixtures.mjs';
 
 const fixtures = new Map();
 function fixture(format, trustedTime = false) {
@@ -728,7 +729,7 @@ test('missing registration preserves only authenticated subject-bound certificat
 function x509Fixture(f, at = now(), { activationMode, issuerAlgorithm } = {}) {
   const ca = c.generate('ml-dsa-87'),
     // The document certificate issuer; the control certificates stay under the ML-DSA-87 CA.
-    issuer = issuerAlgorithm ? c.generate(issuerAlgorithm) : ca,
+    issuer = issuerAlgorithm ? fixtureKey(issuerAlgorithm) : ca,
     key = c.generate('ml-dsa-87'),
     control = c.generate('ml-dsa-87');
   const policy = activationMode

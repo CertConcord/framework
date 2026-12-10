@@ -20,11 +20,12 @@ import { verifySignaturePackage } from './evidence.mjs';
 import { verifyMdocSignaturePackage } from './signer-mdoc.mjs';
 import { createVerifier } from './sdk/index.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
+import { fixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 function fixture({ path, algorithm = 'ml-dsa-65' } = {}) {
   if (path) mkdirSync('.runtime', { recursive: true });
   const journal = new Journal(path),
-    document = c.generate(algorithm),
+    document = fixtureKey(algorithm),
     authority = c.generate('ml-dsa-87');
   const certificate = p.issueCertificate(
     {
@@ -241,7 +242,7 @@ test('execution binding denies false/absent policy decisions and Passkey evidenc
     }
   }
   await assert.rejects(
-    runFoundationDemo({
+    runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       executionBinding: true,
       documentKeyMode: 'PASSKEY_KEY',
       activationMode: 'HUMAN_WEBAUTHN',
@@ -939,7 +940,7 @@ test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory a
     const r =
       mode === 'CMS'
         ? await runDemo({ executionBinding: true, activationMode: 'HUMAN_WEBAUTHN' })
-        : await runFoundationDemo({
+        : await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
             executionBinding: true,
             documentKeyMode: mode,
             activationMode: 'HUMAN_WEBAUTHN',

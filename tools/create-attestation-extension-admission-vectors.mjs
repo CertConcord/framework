@@ -7,6 +7,7 @@ import { encode, decode } from '../reference/cose.mjs';
 import { androidFixture } from '../reference/attestation-fixtures.mjs';
 import { examplePasskey } from '../reference/example-passkey.mjs';
 import { createRawSigningKey } from '../reference/browser.mjs';
+import { classicalFixtureKey } from '../reference/classical-fixtures.mjs';
 
 const at = 1800000000,
   challenge = 'synthetic attestation extension admission';
@@ -14,7 +15,7 @@ const nonceOID = '1.2.840.113635.100.8.11.1',
   osOID = '1.2.840.113635.100.8.10.1';
 const os = Buffer.from('synthetic platform version');
 const keys = Object.fromEntries(
-  ['root', 'ca', 'leaf', 'wrong'].map((id) => [id, c.generate('ec')]),
+  ['root', 'ca', 'leaf', 'wrong'].map((id) => [id, classicalFixtureKey('ec')]),
 );
 const names = Object.fromEntries(
   ['root', 'ca', 'leaf'].map((id) => [id, p.name('Synthetic extension ' + id)]),

@@ -14,6 +14,7 @@ import {
   assertVerdict,
   cmsView,
 } from './timestamp-application-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 let f;
 before(() => {
@@ -54,6 +55,7 @@ function harness(t, overrides = {}) {
       },
     },
     policyOID: O.policy,
+    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     clock: {
       read: async () => {
         state.clocks++;
@@ -113,6 +115,7 @@ test('constructor binds the actual signing public key to the configured TSU cert
   assert.throws(
     () =>
       new TimestampService({
+        classicalException: CLASSICAL_VERIFICATION_FIXTURE,
         ...h.options,
         signer: { ...h.options.signer, publicKeyDER: c.spki(f.successor.publicKey) },
       }),
@@ -521,6 +524,7 @@ test('policy withdrawal during the asynchronous clock read is rechecked before s
   h.options.clock.read = async () => h.state.reading;
   const base = h.state.context.policy.authorityResolver;
   const service = new TimestampService({
+    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     ...h.options,
     clock: {
       read: async () => {
@@ -540,6 +544,7 @@ test('policy withdrawal during the asynchronous clock read is rechecked before s
 test('a failing admitted clock callback produces timeNotAvailable without signing', async (t) => {
   const h = harness(t),
     service = new TimestampService({
+      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       ...h.options,
       clock: {
         read: async () => {

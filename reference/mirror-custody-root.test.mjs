@@ -4,13 +4,18 @@ import { generate } from './core.mjs';
 import { Journal } from './state.mjs';
 import { consistencyProof, treeHash } from './mtc.mjs';
 import * as tlog from './transparency.mjs';
+import { classicalFixtureKey, fixtureKey } from './classical-fixtures.mjs';
 
 function fixture(t, algorithm = 'ed25519') {
   const journal = new Journal();
   t.after(() => journal.close());
-  const log = { ...generate('ed25519'), name: 'log.example/root', scheme: 'ed25519-log' };
+  const log = {
+    ...classicalFixtureKey('ed25519'),
+    name: 'log.example/root',
+    scheme: 'ed25519-log',
+  };
   const signer = {
-    ...generate(algorithm),
+    ...fixtureKey(algorithm),
     name: 'mirror.example/root',
     scheme: algorithm === 'ed25519' ? 'ed25519-cosign' : 'CERTCONCORD-MLDSA87-SUBTREE-v1',
   };

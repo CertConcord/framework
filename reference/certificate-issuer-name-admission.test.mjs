@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign, verify, X509Certificate } from 'node:crypto';
 import { der, parseDER, seq, ProtocolError } from './core.mjs';
 import { issueCertificate, name, parseCertificate, validateCertificate } from './pki.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const at = Date.parse('2026-11-10T19:00:00Z') / 1000;
 
@@ -19,7 +20,7 @@ function signedCertificate(issuerField, issuerKey, canonical) {
 }
 
 test('certificate issuer Name requires a nonempty RDNSequence before native key import', () => {
-  const issuerKey = generateKeyPairSync('ed25519');
+  const issuerKey = bindClassicalFixture(generateKeyPairSync('ed25519'));
   const issuer = name('Synthetic issuer Name admission');
   const canonical = issueCertificate(
     {

@@ -20,6 +20,7 @@ import {
   hash,
 } from './pades-fixtures.mjs';
 import { requestFields } from './cades-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const api = await loadPAdES();
 const selected = { skip: !api && absentCapability };
@@ -264,6 +265,7 @@ test(
       certificate = Buffer.from(f.signer.der),
       roots = [Buffer.from(f.root.der)];
     const pending = api.preparePAdESSignature(input, {
+      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       certificate,
       certificates: roots,
       signingTime: epoch + 10,

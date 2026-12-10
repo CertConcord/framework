@@ -17,6 +17,7 @@ import { LandmarkStore } from './landmark.mjs';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import { rawMTCTBS } from './mtc-raw-fixtures.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 // Labs IG1 (and its matrix, landmark, MTCIssuer, residue and void supplements): issuance
 // admits only what verifyMTC accepts for the same profile, and refuses it before log.append.
@@ -88,10 +89,10 @@ const fields = (key, extra = {}) => ({
 
 test('IG1 H0-H3: PERSON-SIGN issuance refuses classical subject keys before an entry exists', () => {
   const holders = {
-    H0: generateKeyPairSync('ml-dsa-65'),
-    H1: generateKeyPairSync('ed25519'),
-    H2: generateKeyPairSync('ec', { namedCurve: 'P-256' }),
-    H3: generateKeyPairSync('ec', { namedCurve: 'P-384' }),
+    H0: bindClassicalFixture(generateKeyPairSync('ml-dsa-65')),
+    H1: bindClassicalFixture(generateKeyPairSync('ed25519')),
+    H2: bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-256' })),
+    H3: bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-384' })),
   };
   for (const [name, h] of Object.entries(holders)) {
     if (name === 'H0') {
@@ -122,8 +123,8 @@ test('IG1 H0-H3: PERSON-SIGN issuance refuses classical subject keys before an e
 });
 
 test('IG1 G0-G5: the TBS checks of verifyMTC run before log.append', () => {
-  const ml65 = () => generateKeyPairSync('ml-dsa-65'),
-    p256 = () => generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const ml65 = () => bindClassicalFixture(generateKeyPairSync('ml-dsa-65')),
+    p256 = () => bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-256' }));
   const cases = [
     ['G0', fields(ml65()), 'ISSUED'],
     ['G1', fields(ml65(), { ca: true }), 'MTC_CA_NOT_ALLOWED'],
@@ -162,7 +163,7 @@ test('IG1 G0-G5: the TBS checks of verifyMTC run before log.append', () => {
 
 test('IG1 LR0/LR1: a landmark-relative certificate is bound to entries[index]', () => {
   const tbsAt = (index) =>
-    m.createMTCTBS(fields(generateKeyPairSync('ml-dsa-65')), { caID, logNumber, index });
+    m.createMTCTBS(fields(bindClassicalFixture(generateKeyPairSync('ml-dsa-65'))), { caID, logNumber, index });
   const tbs = Array.from({ length: 8 }, (_, i) => tbsAt(i)),
     entries = tbs.map((v) => m.logEntryFromTBS(v));
   const cache = [{ caID, logNumber, start: 4, end: 8, root: m.treeHash(entries.slice(4, 8)), membershipEpoch: 1,
@@ -258,9 +259,9 @@ function issuerFixture(t, { path, mirrorFailure, caPrivateKey } = {}) {
 }
 
 const classical = {
-  S2: () => generateKeyPairSync('ed25519'),
-  S3: () => generateKeyPairSync('ec', { namedCurve: 'P-256' }),
-  S4: () => generateKeyPairSync('ec', { namedCurve: 'P-384' }),
+  S2: () => bindClassicalFixture(generateKeyPairSync('ed25519')),
+  S3: () => bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-256' })),
+  S4: () => bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-384' })),
 };
 
 test('IG1 S0-S4: MTCIssuer refuses a profile-invalid subject key with the log head at 0', async (t) => {
@@ -288,7 +289,7 @@ test('IG1 S0-S4: MTCIssuer refuses a profile-invalid subject key with the log he
 test('IG1 A1-A3: no Ed25519 entry is appended, retried or carried into a cosigned range', async (t) => {
   t.mock.method(Date, 'now', () => at * 1000);
   const f = issuerFixture(t),
-    a1 = f.signedWithoutRACheck(generateKeyPairSync('ed25519'));
+    a1 = f.signedWithoutRACheck(bindClassicalFixture(generateKeyPairSync('ed25519')));
   await assert.rejects(f.state.issuer.issue(a1), { code: 'MTC_DOCUMENT_KEY_ALGORITHM' });
   assert.equal(f.state.issuer.log.head().size, 0);
   await assert.rejects(f.state.issuer.issue(a1), { code: 'MTC_DOCUMENT_KEY_ALGORITHM' });
@@ -350,7 +351,7 @@ test('IG1: a CA key outside the issuance scope is refused before log.append', as
 test('IG1: a retained appended entry the profile rejects is voided on its certification path', (t) =>
   voidedDurably(t, async (f) => {
     // The residue of the earlier issuer (Labs A1): an Ed25519 PERSON-SIGN entry, APPENDED.
-    const key = generateKeyPairSync('ed25519'),
+    const key = bindClassicalFixture(generateKeyPairSync('ed25519')),
       request = f.signedWithoutRACheck(key),
       authorization = readControl(request.rar, 'RegistrationAuthorization', f.ra.certificate),
       id = issuanceRequestID(authorization),
@@ -391,13 +392,13 @@ test(`IG1: a mirror fault (${failure}) keeps the request APPENDED and reconciles
 test('K1: CA and mirror cosigners admit ML-DSA-87 only, decided from the SPKI before signatures', () => {
   const tbs = m.createMTCTBS(fields(c.generate('ml-dsa-65')), { caID, logNumber, index: 0 }),
     entries = [m.logEntryFromTBS(tbs)],
-    unknown = { id: '32473.99', privateKey: generateKeyPairSync('ed25519').privateKey },
+    unknown = { id: '32473.99', privateKey: bindClassicalFixture(generateKeyPairSync('ed25519')).privateKey },
     raw = m.issueMTC(tbs, { entries, index: 0, caID, logNumber, cosigners: [...cosigners, unknown] });
   // Control: all ML-DSA-87; an unknown cosigner ID is ignored whatever its algorithm.
   assert.equal(m.verifyMTC(raw, trust).mode, 'STANDALONE');
   const unsupported = { code: 'MTC_COSIGNER_ALGORITHM', overall: 'UNSUPPORTED' };
   for (const type of ['ml-dsa-44', 'ml-dsa-65', 'ed25519']) {
-    const other = generateKeyPairSync(type).publicKey;
+    const other = bindClassicalFixture(generateKeyPairSync(type)).publicKey;
     assert.throws(() => m.verifyMTC(raw, { ...trust, caPublicKey: other }), unsupported, type);
     // A recognized mirror outside the set makes the policy unsupported even with a quorum left.
     assert.throws(
@@ -411,7 +412,7 @@ test('K1: CA and mirror cosigners admit ML-DSA-87 only, decided from the SPKI be
   for (const der of [Buffer.from('3000', 'hex'), c.spki(ca.publicKey).subarray(0, 100), Buffer.alloc(0)])
     assert.throws(() => m.verifyMTC(raw, { ...trust, caPublicKey: der }), { code: 'MTC_COSIGNER_SPKI' });
   const store = new LandmarkStore({ journal: undefined, caID, logNumber, caPublicKey: ca.publicKey,
-    members: [mirrors[0], { ...mirrors[1], publicKey: generateKeyPairSync('ed25519').publicKey }], threshold: 2,
+    members: [mirrors[0], { ...mirrors[1], publicKey: bindClassicalFixture(generateKeyPairSync('ed25519')).publicKey }], threshold: 2,
     policyHash, rtmHash, membershipEpoch: 1 });
   assert.throws(() => store.accept(Buffer.alloc(0)), unsupported);
 });

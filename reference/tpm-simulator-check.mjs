@@ -11,6 +11,7 @@ import {
   certifyResponse,
 } from './tpm-wire.mjs';
 import { verifyTPMCertify } from './key-attestation.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 // An isolated software TPM validates command and attestation interoperability.
 // The process never connects to a host TPM or imports this fixture into an issuer.
@@ -155,7 +156,7 @@ try {
   assert.throws(
     () =>
       verifyTPMCertify(evidence, {
-        holderPublicKey: c.generate('ec').publicKey,
+        holderPublicKey: classicalFixtureKey('ec').publicKey,
         challenge,
         policy,
       }),

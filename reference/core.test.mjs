@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
+import { fixtureKey } from './classical-fixtures.mjs';
 
 test('draft 03 domain has fixed bytes and rejects another domain revision', () => {
   const value = { test: true }, input = c.D('example', value);
@@ -56,7 +57,7 @@ test('RFC 5869 test case 1', () => {
 });
 for (const algorithm of ['ml-dsa-65', 'ml-dsa-87', 'ec', 'ed25519'])
   test(`${algorithm}: actual signature and substitution rejection`, () => {
-    const k = c.generate(algorithm),
+    const k = fixtureKey(algorithm),
       message = Buffer.from('VeriCommons public test');
     const s = c.sign(message, k.privateKey);
     assert(c.verify(message, s, k.publicKey));

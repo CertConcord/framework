@@ -4,10 +4,11 @@ import { createServer } from 'node:http';
 import * as c from './core.mjs';
 import { RemoteCryptoKey } from './providers.mjs';
 import { readBody, sendJSON } from './transport.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 // Synthetic RRA peer over real HTTP; no external provider interoperability claim.
 async function fixture(t) {
-  const key = c.generate('ec'),
+  const key = classicalFixtureKey('ec'),
     tbs = Buffer.from('Retained exact remote signing input'),
     operationID = c.b64u(c.random()),
     completed = {
@@ -67,7 +68,7 @@ test('Remote CryptoKey result queries verify completed signatures against retain
 
 test('Remote CryptoKey result queries reject substituted operation, message and signing key', async (t) => {
   const f = await fixture(t),
-    other = c.generate('ec'),
+    other = classicalFixtureKey('ec'),
     changed = Buffer.from('Another remote signing input'),
     cases = [
       [{ operationID: c.b64u(c.random()) }, 'REMOTE_RESPONSE_BINDING'],

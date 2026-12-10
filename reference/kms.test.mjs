@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import { GoogleKMSProvider } from './providers.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { GOOGLE_CLOUD_KMS } from './classical-exceptions.mjs';
 
 // Fixed Google REST endpoint; synthetic responses exercise validation without cloud keys.
 test('Google KMS binds the immutable version, HSM mode, SPKI, SHA-256 input and integrity checks', async (t) => {
-  const key = c.generate('ec'),
-    other = c.generate('ec'),
+  const key = classicalFixtureKey('ec'),
+    other = classicalFixtureKey('ec'),
     keyRef =
       'projects/synthetic/locations/global/keyRings/test/cryptoKeys/holder/cryptoKeyVersions/1',
     pem = key.publicKey.export({ type: 'spki', format: 'pem' }),
@@ -52,6 +54,7 @@ test('Google KMS binds the immutable version, HSM mode, SPKI, SHA-256 input and 
     );
   });
   const provider = new GoogleKMSProvider({
+    classicalException: GOOGLE_CLOUD_KMS,
     credentials: new Map([[keyRef, { publicKey: key.publicKey }]]),
     accessToken: async () => 'synthetic-access',
   });

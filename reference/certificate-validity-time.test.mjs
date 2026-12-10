@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { X509Certificate } from 'node:crypto';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
-const issuer = c.generate('ec'),
+const issuer = classicalFixtureKey('ec'),
   subject = p.name('Synthetic certificate validity'),
   periods = [
     [

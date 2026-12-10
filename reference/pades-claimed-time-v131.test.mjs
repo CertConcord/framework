@@ -7,6 +7,7 @@ import {
   O, attr, epoch, independentApproval, padesFixture, pdfSignatures, plainPDF,
   appendRevision,
 } from './pades-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 let f;
 before(() => { f = padesFixture(); });
@@ -25,7 +26,7 @@ const verify = (pdf) => verifyPAdES(pdf, {
 });
 
 test('the PDF 1.7 generator still emits M without CMS signing-time', async () => {
-  const prepared = await preparePAdESSignature(f.pdf, {
+  const prepared = await preparePAdESSignature(f.pdf, { classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     certificate: f.signer.der, certificates: [f.root.der], signingTime: claimed,
     signatureBytes: 8192,
   });

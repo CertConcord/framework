@@ -7,13 +7,18 @@ import { generate } from './core.mjs';
 import { Journal } from './state.mjs';
 import { consistencyProof } from './mtc.mjs';
 import * as tlog from './transparency.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), 'certconcord mirror checkpoint '));
   const file = join(directory, 'mirror.sqlite');
-  const log = { ...generate('ed25519'), name: 'log.example/atomic', scheme: 'ed25519-log' };
+  const log = {
+    ...classicalFixtureKey('ed25519'),
+    name: 'log.example/atomic',
+    scheme: 'ed25519-log',
+  };
   const signer = {
-    ...generate('ed25519'),
+    ...classicalFixtureKey('ed25519'),
     name: 'mirror.example/atomic',
     scheme: 'ed25519-cosign',
   };

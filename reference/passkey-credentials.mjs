@@ -17,6 +17,7 @@ import {
   parseDER,
   dcbor,
   decodeCBOR,
+  requireClassicalPrimitive,
 } from './core.mjs';
 import { prepareCSR, completeCSR, verifyCSR } from './enrollment.mjs';
 import { RRA, extension, parseCertificate, signCMS } from './pki.mjs';
@@ -74,7 +75,11 @@ export class PasskeySigningRegistry {
     certificateVerifier,
     mdocVerifier,
     maxValidity = 90 * 86400,
+    classicalException,
   }) {
+    // Passkey raw signatures (ESP256, ESP256-split, ARKG-P256) are computed by an external
+    // WebAuthn authenticator: a named exception the caller states (inventory P07).
+    requireClassicalPrimitive('passkey.rawSigning', classicalException);
     requireThat(
       (typeof certificateVerifier === 'function' || typeof mdocVerifier === 'function') &&
         maxValidity > 0 &&

@@ -14,6 +14,7 @@ import {
   keyID,
 } from './core.mjs';
 import { OID, algID, attribute } from './pki.mjs';
+import { classicalExceptionKnown, classicalExceptionCovers } from './classical-exceptions.mjs';
 import { parseTSTInfo } from './timestamp.mjs';
 import { sameDistinguishedName } from './x509-name.mjs';
 
@@ -786,8 +787,22 @@ export function prepareAdESSignature({
   additionalSignedAttributes = [],
   algorithmProfile = 'ES256',
   includeCertificates = true,
+  classicalException,
 }) {
   check(['CADES', 'PADES', 'RFC3161'].includes(profile), 'ADES_PROFILE_UNSUPPORTED', 'UNSUPPORTED');
+  // The only signing suite is ES256: the bare CAdES/PAdES signing side and the standalone
+  // timestamp application are verify-only (inventory P21, P22). Fixtures name the test
+  // exception to build material for the retained verification.
+  check(
+    classicalException === undefined || classicalExceptionKnown(classicalException),
+    'CLASSICAL_EXCEPTION_UNKNOWN',
+    'UNSUPPORTED',
+  );
+  check(
+    classicalExceptionCovers(classicalException, 'ades-cms.prepareAdESSignature'),
+    'CLASSICAL_OUTPUT_UNSUPPORTED',
+    'UNSUPPORTED',
+  );
   check(profile !== 'PADES' || detached, 'PADES_DETACHED_CONTENT_REQUIRED');
   check(
     typeof includeCertificates === 'boolean' && (profile === 'RFC3161' || includeCertificates),

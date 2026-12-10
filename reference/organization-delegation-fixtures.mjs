@@ -10,6 +10,7 @@ import {
   issueExecutionBinding,
 } from './execution-binding.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
+import { classicalFixtureKey, bindClassicalFixture } from './classical-fixtures.mjs';
 
 export const ORGANIZATION_PROFILE = 'certconcord-organization-delegation-v1';
 export const ORGANIZATION_PLAN = 'certconcord-ecp-cms-organization-delegation-v1';
@@ -205,7 +206,7 @@ function material({ at, pathLength, people }) {
   );
   const persons = Array.from({ length: people }, (_, i) => {
     const name = `person${i}`,
-      key = c.generate('ec');
+      key = classicalFixtureKey('ec');
     keys[name] = key;
     const body = {
       schemaVersion: 1,
@@ -328,11 +329,13 @@ export function createOrganizationFixture({
     m = copy(c.decodeCBOR(snapshot, { maxBytes: 8 * 1024 * 1024 }));
     m.keys = Object.fromEntries(
       Object.entries(m.keys).map(([name, value]) => {
-        const privateKey = createPrivateKey({
-          key: value.privateKey,
-          type: 'pkcs8',
-          format: 'der',
-        });
+        const privateKey = bindClassicalFixture(
+          createPrivateKey({
+            key: value.privateKey,
+            type: 'pkcs8',
+            format: 'der',
+          }),
+        );
         return [name, { ...value, privateKey, publicKey: createPublicKey(privateKey) }];
       }),
     );

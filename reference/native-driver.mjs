@@ -2,12 +2,24 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
 import { createPublicKey } from 'node:crypto';
-import { requireThat, b64u, unb64u, sha256, spki, equal, verify } from './core.mjs';
+import {
+  requireThat,
+  b64u,
+  unb64u,
+  sha256,
+  spki,
+  equal,
+  verify,
+  requireClassicalPrimitive,
+} from './core.mjs';
 import { parseJSON } from './json.mjs';
 import { p1363ToDER, derToP1363 } from './providers.mjs';
 
 export class AppleNativeProvider {
-  constructor({ executable, executableSHA256, keys = new Map(), reason }) {
+  // Secure Enclave keys are ECDSA P-256 only and served only the historical v2 holder: not
+  // available by default (inventory P28). The code stays.
+  constructor({ executable, executableSHA256, keys = new Map(), reason, classicalException }) {
+    requireClassicalPrimitive('native-driver.AppleNativeProvider', classicalException);
     requireThat(
       process.platform === 'darwin' &&
         isAbsolute(executable) &&

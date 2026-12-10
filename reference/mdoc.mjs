@@ -18,7 +18,18 @@ import {
   verify1,
   prepareSign1,
 } from './cose.mjs';
-import { random, sha256, now, requireThat, equal, b64u, unb64u, generate } from './core.mjs';
+import {
+  random,
+  sha256,
+  now,
+  requireThat,
+  equal,
+  b64u,
+  unb64u,
+  generate,
+  requireClassicalOutput,
+} from './core.mjs';
+import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { publicJWK, thumbprint, decodeJWS } from './jose.mjs';
 import { parseJSON } from './json.mjs';
 
@@ -41,6 +52,8 @@ export function issueMdoc({
   validFrom,
   validUntil,
 }) {
+  // ES256 issuerAuth is the ISO 18013 identity exception; the selected issuer key is ML-DSA-65.
+  requireClassicalOutput(privateKey, 'mdoc.issueMdoc');
   const signed = now(),
     beginsAt = validFrom ?? signed,
     ds = validateMdocCertificate(certificate, { certificateProfile, at: signed }),
@@ -323,7 +336,8 @@ export function annexCRequest({
   activationHash,
   displayText,
 }) {
-  const keys = generate('ec'),
+  // The Annex C HPKE recipient key is ISO 18013-7 transport (named exception).
+  const keys = generate('ec', { classicalException: ISO_18013_IDENTITY }),
     info = b64u(
       encode([
         'dcapi',

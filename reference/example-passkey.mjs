@@ -18,6 +18,11 @@ import { issueCertificate, name } from './pki.mjs';
 import { encode, decode } from './cose.mjs';
 import { p1363ToDER } from './ecdsa.mjs';
 import { rawExtension } from './raw-signing.mjs';
+import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
+
+// The simulated authenticator holds its keys under the external-authenticator exception.
+const authenticatorKey = () =>
+  generate('ec', { classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR });
 
 // Software authenticator for protocol examples and negative tests. All keys are ephemeral test keys.
 export function examplePasskey({
@@ -27,11 +32,11 @@ export function examplePasskey({
   algorithm = -9,
   handle = random(),
 } = {}) {
-  const parent = generate('ec'),
-    document = generate('ec'),
-    kem = generate('ec');
-  const root = generate('ec'),
-    attestor = generate('ec'),
+  const parent = authenticatorKey(),
+    document = authenticatorKey(),
+    kem = authenticatorKey();
+  const root = authenticatorKey(),
+    attestor = authenticatorKey(),
     credentialID = random(),
     keyHandle = handle;
   const aaguid = random(16),

@@ -7,9 +7,10 @@ import { issueCRL, verifyCRL, ocspRequest, issueOCSP, verifyOCSP } from './revoc
 import { evaluateStatus } from './state.mjs';
 import { signJWS } from './jose.mjs';
 import { verifyStatusList } from './openid.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 test('CRL, OCSP, Status List and experimental status share authenticated result semantics', () => {
-  const at = c.now(), key = c.generate('ec'), issuer = p.name('Synthetic status issuer'), serial = 7n,
+  const at = c.now(), key = classicalFixtureKey('ec'), issuer = p.name('Synthetic status issuer'), serial = 7n,
     uri = 'https://status.example/list';
   const variants = {
     CRL: (kind, knowledgeTime, bad = false) => {
@@ -30,7 +31,7 @@ test('CRL, OCSP, Status List and experimental status share authenticated result 
       const bytes = Buffer.alloc(1024); if (kind === 'REVOKED') bytes[0] = 1;
       const token = signJWS({ iss: uri, sub: uri, iat: at, exp: at + 100,
         status_list: { bits: 1, lst: c.b64u(deflateSync(bytes)) } },
-      bad ? c.generate('ec').privateKey : key.privateKey, { typ: 'statuslist+jwt' });
+      bad ? classicalFixtureKey('ec').privateKey : key.privateKey, { typ: 'statuslist+jwt' });
       return verifyStatusList(token, { publicKey: key.publicKey, uri, index: 0, at: knowledgeTime });
     },
     EXPERIMENTAL: (kind, knowledgeTime, bad = false) => evaluateStatus({
@@ -49,7 +50,7 @@ test('CRL, OCSP, Status List and experimental status share authenticated result 
 });
 
 test('missing, future and unknown critical status cannot authorize acceptance', () => {
-  const at = c.now(), key = c.generate('ec'), issuer = p.name('Synthetic status issuer'), serial = 9n;
+  const at = c.now(), key = classicalFixtureKey('ec'), issuer = p.name('Synthetic status issuer'), serial = 9n;
   for (const missing of [verifyCRL(undefined, {}), verifyOCSP(undefined, {}),
     verifyStatusList(undefined, { at }), evaluateStatus(undefined, {})])
     assert.equal(missing.overall, 'INDETERMINATE');

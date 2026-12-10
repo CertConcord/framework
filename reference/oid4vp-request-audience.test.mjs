@@ -20,13 +20,14 @@ import { issueCertificate, name } from './pki.mjs';
 import { Journal } from './state.mjs';
 import { signJWS, verifyJWT, publicJWK, issueSDJWT, decryptJWE } from './jose.mjs';
 import { openidTranscript } from './mdoc.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/oid4vp-request-audience.json', import.meta.url)),
 );
 const A = 'https://self-issued.me/v2';
 const origin = 'https://reader.example.invalid';
-const key = () => generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const key = () => bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
 // Compare JSON claim values independently of the safe parser's null prototypes.
 const jsonClaims = (value) => JSON.parse(JSON.stringify(value));
@@ -513,11 +514,13 @@ for (const mode of ['direct_post.jwt', 'dc_api.jwt']) {
         origin,
       });
       const row = f.journal.get('vp', r.id);
-      const privateKey = createPrivateKey({
-        key: Buffer.from(row.value.privateKey),
-        format: 'der',
-        type: 'pkcs8',
-      });
+      const privateKey = bindClassicalFixture(
+        createPrivateKey({
+          key: Buffer.from(row.value.privateKey),
+          format: 'der',
+          type: 'pkcs8',
+        }),
+      );
       const decoded = decryptJWE(response.response, privateKey);
       assert.equal(decoded.state, r.request.state);
       const token = decoded.vp_token.qualification[0].split('~').at(-1);

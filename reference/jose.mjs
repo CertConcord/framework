@@ -19,6 +19,8 @@ import {
   seal,
   open,
   D,
+  requireClassicalOutput,
+  requireClassicalPrimitive,
 } from './core.mjs';
 import { uint, vector } from './mtc.mjs';
 export function joseAlgorithm(key) {
@@ -77,6 +79,7 @@ export function thumbprint(jwk) {
 function signBytes(data, key) {
   const alg = joseAlgorithm(key);
   requireThat(alg, 'JOSE_ALGORITHM');
+  requireClassicalOutput(key, 'jose.signJWS');
   return crypto.sign(
     alg === 'ES256' ? 'sha256' : null,
     data,
@@ -528,7 +531,7 @@ function concatKDF(shared, enc, apu, apv, length) {
 export function encryptJWE(
   value,
   recipientJWK,
-  { enc = 'A256GCM', apu = random(16), apv = Buffer.alloc(0), kid } = {},
+  { enc = 'A256GCM', apu = random(16), apv = Buffer.alloc(0), kid, classicalException } = {},
 ) {
   requireThat(
     ['A128GCM', 'A256GCM'].includes(enc) &&
@@ -536,6 +539,8 @@ export function encryptJWE(
       recipientJWK.crv === 'P-256',
     'JWE_ALGORITHM',
   );
+  // ECDH-ES P-256 is classical output; only a named exception (OpenID transport) reaches it.
+  requireClassicalPrimitive('jose.encryptJWE', classicalException);
   const recipient = importPublicJWK(recipientJWK),
     ephemeral = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' }),
     shared = crypto.diffieHellman({ privateKey: ephemeral.privateKey, publicKey: recipient });

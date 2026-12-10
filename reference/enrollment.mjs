@@ -136,7 +136,11 @@ export function createCSR({
     spki(publicKey),
     der(0xa0, parseDER(set(...attributes)).value),
   );
-  return seq(info, algID(privateKey.asymmetricKeyType), bit(sign(info, privateKey)));
+  return seq(
+    info,
+    algID(privateKey.asymmetricKeyType),
+    bit(sign(info, privateKey, { primitive: 'enrollment.createCSR' })),
+  );
 }
 export function prepareCSR({ subject, publicKey, attributes = [] }) {
   const info = seq(

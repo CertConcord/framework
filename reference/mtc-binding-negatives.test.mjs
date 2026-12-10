@@ -6,6 +6,7 @@ import { Journal } from './state.mjs';
 import { consistencyProof, treeHash, verifyConsistency, createMTCTBS, issueMTC, logEntryFromTBS,
   verifyMTC } from './mtc.mjs';
 import { TlogWitness, witnessRequest, signedCheckpoint } from './transparency.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 test('a consistency proof binds the old root when the old size is not a complete subtree', () => {
   const entries = Array.from({ length: 7 }, (_, i) => Buffer.from('entry ' + i));
@@ -16,8 +17,8 @@ test('a consistency proof binds the old root when the old size is not a complete
   // A witness that saw size 3 must not cosign size 7 over a rewritten prefix.
   const journal = new Journal();
   try {
-    const log = { ...c.generate('ed25519'), name: 'log.example/fork', scheme: 'ed25519-log' };
-    const witness = { ...c.generate('ed25519'), name: 'witness.example/fork', scheme: 'ed25519-cosign' };
+    const log = { ...classicalFixtureKey('ed25519'), name: 'log.example/fork', scheme: 'ed25519-log' };
+    const witness = { ...classicalFixtureKey('ed25519'), name: 'witness.example/fork', scheme: 'ed25519-cosign' };
     const w = new TlogWitness({ journal, signer: witness, logs: new Map([[log.name, log]]) });
     w.addCheckpoint(witnessRequest(0, [], signedCheckpoint({ origin: log.name, entries: entries.slice(0, 3), signer: log })));
     const forked = entries.map((e, i) => (i < 3 ? Buffer.from('rewritten ' + i) : e));

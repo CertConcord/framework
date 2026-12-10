@@ -18,6 +18,7 @@ import {
   expectOverall,
 } from './pades-fixtures.mjs';
 import { rewriteCMS } from './cades-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const api = await loadPAdES(),
   selected = { skip: !api && absentCapability };
@@ -33,6 +34,7 @@ after(() => f?.close());
 const rejectPreparation = async (pdf) =>
   assert.rejects(
     api.preparePAdESSignature(pdf, {
+      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       certificate: f.signer.der,
       certificates: [f.root.der],
       signingTime: epoch + 10,

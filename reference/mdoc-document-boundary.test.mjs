@@ -29,6 +29,7 @@ import { createVerifier } from './sdk/index.mjs';
 import { checkpointBody, noteSignature, verifyNote } from './transparency.mjs';
 import { verifyCredentialLog } from './credential-log.mjs';
 import { leafHash } from './mtc.mjs';
+import { classicalFixtureKey, fixtureKey } from './classical-fixtures.mjs';
 
 const labels = {
   context: 'urn:certconcord:context:1',
@@ -51,7 +52,7 @@ const modes = [
 const fixtures = new Map();
 function fixture(label, algorithm, profileID) {
   if (!fixtures.has(label)) {
-    const key = generate(algorithm),
+    const key = fixtureKey(algorithm),
       document = Buffer.from('A detached document with exact original bytes.\r\n'),
       // This primitive hashes the credential bytes. Issuer admission is tested
       // separately by the complete SDK fixture below, not claimed by this input.
@@ -264,7 +265,11 @@ test('native document verification uses declared knowledge time independently of
 });
 
 test('timestamped notes retain their future limit at explicit knowledge time', () => {
-  const signer = { ...generate('ed25519'), name: 'clock.example/mirror', scheme: 'ed25519-cosign' },
+  const signer = {
+      ...classicalFixtureKey('ed25519'),
+      name: 'clock.example/mirror',
+      scheme: 'ed25519-cosign',
+    },
     knowledgeTime = 1_800_000_000,
     body = checkpointBody('clock.example/log', 1, random(32)),
     note = (timestamp) => body + '\n' + noteSignature(body, signer, { timestamp });
@@ -285,9 +290,13 @@ test('timestamped notes retain their future limit at explicit knowledge time', (
 });
 
 test('credential log checkpoint and mirror checks share explicit knowledge time', () => {
-  const log = { ...generate('ed25519'), name: 'clock.example/log', scheme: 'ed25519-cosign' },
+  const log = {
+      ...classicalFixtureKey('ed25519'),
+      name: 'clock.example/log',
+      scheme: 'ed25519-cosign',
+    },
     mirror = {
-      ...generate('ed25519'),
+      ...classicalFixtureKey('ed25519'),
       name: 'clock.example/mirror',
       operatorID: 'independent-mirror',
       scheme: 'ed25519-cosign',

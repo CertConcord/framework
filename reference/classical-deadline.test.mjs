@@ -37,6 +37,7 @@ import {
   mldsa44Token,
   selectedTimestampAuthority,
 } from './timestamp-pq-subset-fixtures.mjs';
+import { classicalFixtureKey, fixtureKey, bindClassicalFixture } from './classical-fixtures.mjs';
 
 // S2: per-algorithm classical signature deadlines on the verification side. Every key and
 // signature here is generated per run; the times sit around the default deadline D.
@@ -81,7 +82,7 @@ function certify(publicKey, profileID = 'CERTCONCORD-SERVICE-SIGN-v1') {
     return p.issueCertificate({ ...options, publicKey }, root.privateKey);
   const template = c
     .parseDER(
-      p.parseCertificate(p.issueCertificate({ ...options, publicKey: c.generate('ec').publicKey }, root.privateKey)).tbs,
+      p.parseCertificate(p.issueCertificate({ ...options, publicKey: classicalFixtureKey('ec').publicKey }, root.privateKey)).tbs,
     )
     .children.map((n) => n.raw);
   template[6] = c.spki(publicKey);
@@ -91,19 +92,19 @@ function certify(publicKey, profileID = 'CERTCONCORD-SERVICE-SIGN-v1') {
 
 const signers = {
   'ecdsa-p256': () => {
-    const key = c.generate('ec');
+    const key = classicalFixtureKey('ec');
     return { key, hashOID: p.OID.sha256, hash: 'sha256', sigAlg: c.seq(c.oid('1.2.840.10045.4.3.2')) };
   },
   'ecdsa-p384': () => {
-    const key = generateKeyPairSync('ec', { namedCurve: 'P-384' });
+    const key = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-384' }));
     return { key, hashOID: OID_SHA384, hash: 'sha384', sigAlg: c.seq(c.oid('1.2.840.10045.4.3.3')) };
   },
   'ecdsa-secp256k1': () => {
-    const key = generateKeyPairSync('ec', { namedCurve: 'secp256k1' });
+    const key = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'secp256k1' }));
     return { key, hashOID: p.OID.sha256, hash: 'sha256', sigAlg: c.seq(c.oid('1.2.840.10045.4.3.2')) };
   },
   rsa: () => {
-    const key = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const key = bindClassicalFixture(generateKeyPairSync('rsa', { modulusLength: 2048 }));
     return {
       key,
       hashOID: p.OID.sha256,
@@ -540,10 +541,10 @@ test('S2 reports UNSUPPORTED before the deadline result, and an earlier INVALID 
 // A classical key outside the five S2 identifiers has no deadline: UNSUPPORTED at any time.
 test('S2 out-of-table classical keys are UNSUPPORTED CLASSICAL_ALGORITHM_UNSUPPORTED', () => {
   const keys = {
-    ed448: generateKeyPairSync('ed448').publicKey,
-    dsa: generateKeyPairSync('dsa', { modulusLength: 2048, divisorLength: 256 }).publicKey,
-    secp256k1: generateKeyPairSync('ec', { namedCurve: 'secp256k1' }).publicKey,
-    'P-192': generateKeyPairSync('ec', { namedCurve: 'prime192v1' }).publicKey,
+    ed448: bindClassicalFixture(generateKeyPairSync('ed448')).publicKey,
+    dsa: bindClassicalFixture(generateKeyPairSync('dsa', { modulusLength: 2048, divisorLength: 256 })).publicKey,
+    secp256k1: bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'secp256k1' })).publicKey,
+    'P-192': bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime192v1' })).publicKey,
   };
   const s2 = classicalDeadlinePolicy();
   for (const [label, key] of Object.entries(keys)) {
@@ -563,7 +564,7 @@ test('S2 out-of-table classical keys are UNSUPPORTED CLASSICAL_ALGORITHM_UNSUPPO
     }
   }
   // The five identifiers and post-quantum keys keep their results.
-  assert.equal(classicalKeyAlgorithm(generateKeyPairSync('ec', { namedCurve: 'P-384' }).publicKey), 'ecdsa-p384');
+  assert.equal(classicalKeyAlgorithm(bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-384' })).publicKey), 'ecdsa-p384');
   assert.equal(classicalKeyAlgorithm(c.generate('ml-dsa-65').publicKey), undefined);
 });
 
@@ -681,7 +682,7 @@ function credentialLog(t) {
     for (const journal of journals) journal.close();
   });
   const log = { ...c.generate('ml-dsa-87'), name: 'synthetic/s2-log', scheme: 'mldsa87-log' },
-    legacyLog = { ...c.generate('ed25519'), name: log.name, scheme: 'ed25519-log' },
+    legacyLog = { ...classicalFixtureKey('ed25519'), name: log.name, scheme: 'ed25519-log' },
     schemes = [
       'CERTCONCORD-MLDSA87-SUBTREE-v1',
       'CERTCONCORD-MLDSA87-SUBTREE-v1',
@@ -689,7 +690,7 @@ function credentialLog(t) {
       'ed25519-cosign',
     ],
     members = schemes.map((scheme, i) => ({
-      ...c.generate(scheme === 'ed25519-cosign' ? 'ed25519' : 'ml-dsa-87'),
+      ...fixtureKey(scheme === 'ed25519-cosign' ? 'ed25519' : 'ml-dsa-87'),
       name: 'synthetic-s2-mirror-' + i,
       operatorID: 's2-operator-' + i,
       scheme,
@@ -1019,7 +1020,7 @@ function rsaSignedData(certificate, signed, signature) {
   );
 }
 function rsaDocument(text, ess = (certificate) => certificate) {
-  const key = generateKeyPairSync('rsa', { modulusLength: 2048 }),
+  const key = bindClassicalFixture(generateKeyPairSync('rsa', { modulusLength: 2048 })),
     certificate = certify(key.publicKey),
     content = Buffer.from(text),
     signed = rsaAttributes(content, ess(certificate)),

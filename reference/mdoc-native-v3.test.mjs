@@ -19,6 +19,7 @@ import { readControl } from './state.mjs';
 import { SIGNER_NAMESPACE } from './signer-mdoc.mjs';
 import { decodeJWS as decodeJOSE } from './jose.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const outcomeOf = (action) => {
   try {
@@ -93,7 +94,7 @@ function reissue(r, { holderJWK, resign } = {}) {
 test('signer mdoc: an established INVALID outranks the unselected v2 profile', async (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  await runFoundationDemo({
+  await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     nativeMdocSuite: 'legacy-v2',
     activationMode: 'HUMAN_WEBAUTHN',
     onComplete: (r) => {
@@ -152,7 +153,7 @@ test('signer mdoc: a v3 issuer with a classical holder key is INVALID', async ()
   await runFoundationDemo({
     activationMode: 'HUMAN_WEBAUTHN',
     onComplete: (r) => {
-      const classical = reissue(r, { holderJWK: publicJWK(c.generate('ec').publicKey) });
+      const classical = reissue(r, { holderJWK: publicJWK(classicalFixtureKey('ec').publicKey) });
       for (const allowLegacyClassical of [false, true])
         assert.deepEqual(
           outcomeOf(() =>
@@ -211,7 +212,7 @@ test('historical v2 native mdoc is reachable only with explicit Boolean allowLeg
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   let complete;
-  const { bundle, trust, verification } = await runFoundationDemo({
+  const { bundle, trust, verification } = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     nativeMdocSuite: 'legacy-v2',
     onComplete: (value) => {
       complete = value;
@@ -255,7 +256,7 @@ test('historical v2 native mdoc is reachable only with explicit Boolean allowLeg
 test('an explicitly selected v2 result is labelled legacy and never satisfies the v3 policy', async (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const { bundle, trust, verification } = await runFoundationDemo({ nativeMdocSuite: 'legacy-v2' });
+  const { bundle, trust, verification } = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE, nativeMdocSuite: 'legacy-v2' });
   assert.equal(verification.mdocProfile, 'MDOC-SIGNING-PERSON-PQ-v2');
   assert.equal(verification.mdocProfileClass, 'LEGACY_CLASSICAL');
   assert.equal(verification.legacyClassical, true);
@@ -269,10 +270,10 @@ test('an explicitly selected v2 result is labelled legacy and never satisfies th
   // A policy signed with requirePostQuantumDocument is not satisfied by v2, even
   // though its document key is ML-DSA and the legacy selection is explicit.
   await assert.rejects(
-    runFoundationDemo({ nativeMdocSuite: 'legacy-v2', requirePostQuantumDocument: true }),
+    runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE, nativeMdocSuite: 'legacy-v2', requirePostQuantumDocument: true }),
     { code: 'MDOC_ECP_ASSURANCE' },
   );
-  const device = await runFoundationDemo({ documentKeyMode: 'DEVICE_KEY' });
+  const device = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE, documentKeyMode: 'DEVICE_KEY' });
   assert.equal(device.verification.mdocProfile, 'MDOC-SIGNING-PERSON-DEVICE-v2');
   assert.equal(device.verification.satisfiesSelectedPolicy, false);
 });

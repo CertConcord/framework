@@ -1,4 +1,4 @@
-import { H, sha512, equal, random, now, b64u, requireThat } from './core.mjs';
+import { H, sha512, equal, random, now, b64u, requireThat, requireClassicalPrimitive } from './core.mjs';
 import { verifyCSR, issueRAR } from './enrollment.mjs';
 import { snapshotIssuanceScope } from './enrollment-scope.mjs';
 import { verifyCRL } from './revocation.mjs';
@@ -184,8 +184,15 @@ export class IdentityAdmission {
     profileID = 'CERTCONCORD-PERSON-SIGN-v1',
     mode = 'dc_api.jwt',
     keyBindingID,
+    classicalException,
   }) {
     const parsed = verifyCSR(csr);
+    // DEVICE_KEY and PASSKEY_KEY document keys of the personal mdoc are removed (inventory P05);
+    // a test fixture names the test exception to build historical v2 material.
+    if (
+      ['CERTCONCORD-PERSON-DEVICE-SIGN-v1', 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1'].includes(profileID)
+    )
+      requireClassicalPrimitive('identity.classicalDocumentKey', classicalException);
     requireThat(
       ['CERTCONCORD-PERSON-DEVICE-SIGN-v1', 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1'].includes(profileID)
         ? parsed.publicKey.asymmetricKeyType === 'ec' &&

@@ -10,6 +10,7 @@ import * as br from './browser.mjs';
 import * as wa from './webauthn.mjs';
 import { examplePasskey } from './example-passkey.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
+import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
 
 // PSCP draft-03 section 10: a late or abandoned raw-signing ceremony leaves the binding
 // locked until the admitting registration authority signs a governed resolution.
@@ -40,7 +41,7 @@ test('a governed resolution releases a binding locked by a late passkey response
       { certificate: receiptControl.certificate, roles: ['RECEIPT_AUTHORITY'] },
       { mode: 'RAW_KEY', publicKeyDER: c.spki(ca.publicKey), knownAt: c.now() - 60, validFrom: c.now() - 60,
         validUntil: c.now() + 86400, roles: ['ISSUER'] }] });
-    const registry = new pc.PasskeySigningRegistry({ journal, trustDomainID, policyHash, rpID, origin,
+    const registry = new pc.PasskeySigningRegistry({ classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR, journal, trustDomainID, policyHash, rpID, origin,
       attestationPolicy: authenticator.attestationPolicy, registrationAuthorityCertificate: raControl.certificate,
       certificateVerifier: (rawCert, options) => { p.validateCertificate(rawCert, ca.publicKey, options); return true; } });
     const enrollment = registry.begin({ subjectID, subject: p.name('Synthetic Person'), identityEvidenceHash, version,
@@ -76,7 +77,7 @@ test('a governed resolution releases a binding locked by a late passkey response
           digestAlgorithm: 'SHA-512', digest: c.sha512(document), scope: 'CMS_CONTENT', displayName: 'Synthetic agreement' }],
         purpose: 'Approve the agreement', displayText: 'Approve the exact synthetic agreement.', origin, policyHash,
         issuedAt: c.now(), expiresAt: c.now() + 120, nonce: c.random() };
-      const prepared = p.prepareCMS({ content: document, certificate: cert, detached: true, context: { schemaVersion: 1,
+      const prepared = p.prepareCMS({ classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR, content: document, certificate: cert, detached: true, context: { schemaVersion: 1,
         trustDomainID, profileID, container: 'CMS', adapterID: 'certconcord-cms-passkey-v1' }, simHash: c.H('SIM', sim), policyHash });
       const activation = st.activationContext({ trustDomainID, tbsKind: 'CMS_SIGNED_ATTRS_DER', tbs: prepared.tbs, publicKey: s.publicKey,
         simHash: c.H('SIM', sim), certificateID: s.certificateID, certificateRepresentationHash: s.representationHash,

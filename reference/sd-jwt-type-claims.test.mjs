@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, generateKeyPairSync } from 'node:crypto';
 import { issueSDJWT, verifySDJWT, signJWS, decodeJWS } from './jose.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
-const issuer = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-const holder = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const issuer = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
+const holder = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
 const holderJWK = holder.publicKey.export({ format: 'jwk' });
 const type = 'urn:example:qualification';
 const alias = 'urn:example:additional-qualification';

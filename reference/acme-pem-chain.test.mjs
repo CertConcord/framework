@@ -6,6 +6,7 @@ import { generate } from './core.mjs';
 import { name, issueCertificate } from './pki.mjs';
 import { createCSR } from './enrollment.mjs';
 import { ACMEClient } from './acme.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const directoryURL = 'https://acme.example/directory';
 const finalizeURL = 'https://acme.example/finalize/one';
@@ -13,9 +14,9 @@ const certificateURL = 'https://acme.example/certificate/one';
 const vector = JSON.parse(readFileSync(new URL('./vectors/acme-pem-chain.json', import.meta.url)));
 
 function fixture(body, mediaType = 'application/pem-certificate-chain') {
-  const account = generate('ec');
-  const holder = generate('ec');
-  const issuer = generate('ec');
+  const account = classicalFixtureKey('ec');
+  const holder = classicalFixtureKey('ec');
+  const issuer = classicalFixtureKey('ec');
   const csr = createCSR({
     subject: name('PEM chain holder'), publicKey: holder.publicKey, privateKey: holder.privateKey,
   });

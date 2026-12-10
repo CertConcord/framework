@@ -10,6 +10,7 @@ import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
 import { parseTimestampRequest } from './timestamp.mjs';
+import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 export const O = Object.freeze({
   data: '1.2.840.113549.1.7.1',
@@ -186,7 +187,7 @@ export function fixture({
       extraExtensions = '',
     } = {},
   ) => {
-    key ??= c.generate('ec');
+    key ??= classicalFixtureKey('ec');
     const prefix = `${name.replace(/[^A-Za-z0-9_-]/g, '-')}-${serial++}`;
     writeFileSync(file(prefix + '.key'), key.privateKey.export({ type: 'pkcs8', format: 'pem' }));
     run(
@@ -421,6 +422,7 @@ export function fixture({
     { detached = true, signingTime = epoch + 10, additionalSignedAttributes = [], ...rest } = {},
   ) => {
     const prepared = api.prepareCAdESSignature({
+      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       content,
       certificate: signer.der,
       certificates: [root.der],

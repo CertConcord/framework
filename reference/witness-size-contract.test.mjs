@@ -6,12 +6,21 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { generate } from './core.mjs';
 import { Journal } from './state.mjs';
 import * as tlog from './transparency.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 function fixture(t, kind) {
   const directory = mkdtempSync(join(tmpdir(), 'certconcord witness size '));
   const file = join(directory, 'state.sqlite');
-  const log = { ...generate('ed25519'), name: 'log.example/size', scheme: 'ed25519-log' };
-  const signer = { ...generate('ed25519'), name: 'witness.example/size', scheme: 'ed25519-cosign' };
+  const log = {
+    ...classicalFixtureKey('ed25519'),
+    name: 'log.example/size',
+    scheme: 'ed25519-log',
+  };
+  const signer = {
+    ...classicalFixtureKey('ed25519'),
+    name: 'witness.example/size',
+    scheme: 'ed25519-cosign',
+  };
   const logs = new Map([[log.name, log]]);
   let journal = new Journal(file);
   t.after(() => {

@@ -7,13 +7,18 @@ import { generate } from './core.mjs';
 import { Journal } from './state.mjs';
 import { treeHash } from './mtc.mjs';
 import * as tlog from './transparency.mjs';
+import { classicalFixtureKey, fixtureKey } from './classical-fixtures.mjs';
 
 function fixture(t, algorithm) {
   const directory = mkdtempSync(join(tmpdir(), 'certconcord witness empty '));
   const file = join(directory, 'witness.sqlite');
-  const log = { ...generate('ed25519'), name: 'log.example/empty', scheme: 'ed25519-log' };
+  const log = {
+    ...classicalFixtureKey('ed25519'),
+    name: 'log.example/empty',
+    scheme: 'ed25519-log',
+  };
   const signer = {
-    ...generate(algorithm),
+    ...fixtureKey(algorithm),
     name: 'witness.example/empty',
     scheme: algorithm === 'ed25519' ? 'ed25519-cosign' : 'CERTCONCORD-MLDSA87-SUBTREE-v1',
   };

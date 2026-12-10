@@ -2,6 +2,7 @@ import { X509Certificate, createHash, createPublicKey } from 'node:crypto';
 import { verificationResult } from './verification-result.mjs';
 import { ProtocolError, parseDER, intValue, equal, dcbor } from './core.mjs';
 import { OID } from './pki.mjs';
+import { classicalExceptionCovers } from './classical-exceptions.mjs';
 import {
   parseTimestampRequest,
   parseTimestampResponse,
@@ -653,6 +654,9 @@ export class TimestampService {
   #certificate;
   #certificates;
   #policyOID;
+  #classicalException;
+  // The standalone timestamp application signs only ES256 under a P-256 direct root: it is
+  // verify-only on main (inventory P21). Fixtures name the test exception.
   constructor(options) {
     fields(
       options,
@@ -665,9 +669,16 @@ export class TimestampService {
         'policyOID',
         'clock',
         'readContext',
+        'classicalException',
       ],
       ['journal', 'serviceID', 'certificate', 'signer', 'policyOID', 'clock', 'readContext'],
     );
+    check(
+      classicalExceptionCovers(options.classicalException, 'timestamp-service.TimestampService'),
+      'CLASSICAL_OUTPUT_UNSUPPORTED',
+      'UNSUPPORTED',
+    );
+    this.#classicalException = options.classicalException;
     fields(options.signer, ['publicKeyDER', 'sign'], ['publicKeyDER', 'sign']);
     this.#certificate = bytes(options.certificate, 1048576, 'CERTIFICATE');
     this.#certificates = copy(options.certificates ?? []);
@@ -901,6 +912,7 @@ export class TimestampService {
           certificate: this.#certificate,
           certificates: this.#certificates,
           includeCertificates: request.certReq,
+          classicalException: this.#classicalException,
         });
         this.#store.journal.put(
           this.#store.namespace,
@@ -984,6 +996,7 @@ export class TimestampService {
       certificate: reserved.certificate,
       certificates: reserved.certificates,
       includeCertificates: reserved.certReq,
+      classicalException: this.#classicalException,
     });
     check(equal(prepared.tbs, reserved.tbs), 'TSP_RESERVED_TBS_BINDING');
     const tokenDER = prepared.finish(signature);

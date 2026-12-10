@@ -4,9 +4,10 @@ import { deflateSync } from 'node:zlib';
 import { b64u, generate, now } from './core.mjs';
 import { signJWS, verifyJWT } from './jose.mjs';
 import { verifyStatusList } from './openid.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 function fixture() {
-  const key = generate('ec'),
+  const key = classicalFixtureKey('ec'),
     at = now(),
     uri = 'https://synthetic.example/status/1',
     options = { publicKey: key.publicKey, uri, index: 0, at },
@@ -64,7 +65,7 @@ test('Status List preserves an established revocation even after the evidence re
 test('Staleness cannot hide invalid signatures, bindings, encodings or status indices', () => {
   const { options, claims, token } = fixture(),
     stale = { ...options, at: claims.exp + 1 };
-  assert.equal(verifyStatusList(token({}, generate('ec').privateKey), stale).reason, 'JWS_SIGNATURE');
+  assert.equal(verifyStatusList(token({}, classicalFixtureKey('ec').privateKey), stale).reason, 'JWS_SIGNATURE');
   for (const changes of [
     { sub: 'https://other.example/status/1' },
     { iat: '0' },

@@ -24,6 +24,7 @@ import { Journal } from './state.mjs';
 import { ACMEService } from './acme.mjs';
 import { signJWS, publicJWK, thumbprint } from './jose.mjs';
 import { fuzz as fuzzParsers } from './fuzz/parsers.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 test('CBOR differential decoding preserves special map keys without prototype mutation', () => {
   const input = Buffer.from('AKJhaQFpX19wcm90b19fcXFxcXFxcQMAAHFxcXFxcXEA', 'base64');
@@ -36,9 +37,9 @@ test('CBOR differential decoding preserves special map keys without prototype mu
 
 test('ACME key-change routing cannot bypass old-account authentication or nested new-key proof', async () => {
   const journal = new Journal(),
-    old = generate('ec'),
-    next = generate('ec'),
-    attacker = generate('ec'),
+    old = classicalFixtureKey('ec'),
+    next = classicalFixtureKey('ec'),
+    attacker = classicalFixtureKey('ec'),
     baseURL = 'https://ca.example',
     kid = baseURL + '/account/one',
     url = baseURL + '/key-change';

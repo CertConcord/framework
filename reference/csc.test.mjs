@@ -5,6 +5,8 @@ import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { CSCProvider } from './providers.mjs';
 import { readBody, sendJSON } from './transport.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { CSC_REMOTE_SIGNING } from './classical-exceptions.mjs';
 
 const credentialID = 'synthetic-key',
   signAlgo = '1.2.840.10045.4.3.2',
@@ -12,8 +14,8 @@ const credentialID = 'synthetic-key',
   authData = [{ id: 'PIN', value: 'synthetic-password' }];
 
 async function fixture(t) {
-  const key = c.generate('ec'),
-    root = c.generate('ec'),
+  const key = classicalFixtureKey('ec'),
+    root = classicalFixtureKey('ec'),
     certificate = p.issueCertificate(
       {
         publicKey: key.publicKey,
@@ -64,6 +66,7 @@ async function fixture(t) {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise((resolve) => server.close(resolve)));
   f.provider = new CSCProvider({
+    classicalException: CSC_REMOTE_SIGNING,
     url: 'http://127.0.0.1:' + server.address().port,
     accessToken: 'synthetic-test-token',
     allowLoopback: true,
@@ -241,7 +244,7 @@ test('CSC 2.2 rejects HTTP 202 even if a SAD is present and does not retry', asy
 
 test('CSC 2.2 checks the pinned public key against the pinned certificate', async (t) => {
   const f = await fixture(t);
-  f.provider.credentials.get(credentialID).publicKey = c.generate('ec').publicKey;
+  f.provider.credentials.get(credentialID).publicKey = classicalFixtureKey('ec').publicKey;
   await assert.rejects(f.provider.sign(f.operation), { code: 'CSC_PUBLIC_KEY_PIN' });
   assert.equal(f.requests.at(-1).path, 'credentials/info');
 });

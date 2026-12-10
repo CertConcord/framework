@@ -6,12 +6,13 @@ import * as c from './core.mjs';
 import { checkpointBody, noteSignature, verifyNote, verifyPublishedCheckpoint, parseCheckpoint }
   from './transparency.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 // MTC08 W1: draft-08 sections 5.3.1-5.3.2. A zero timestamp makes no statement about the
 // signer's view, so it is never counted as a checkpoint cosignature (tlog component 377fd987).
 test('W1: a subtree-scheme checkpoint cosignature with timestamp zero is not counted', () => {
   const at = c.now(),
-    log = { name: 'log.example/w1', scheme: 'ed25519-log', ...c.generate('ed25519') },
+    log = { name: 'log.example/w1', scheme: 'ed25519-log', ...classicalFixtureKey('ed25519') },
     body = checkpointBody('log.example/w1', 4, Buffer.alloc(32, 9));
   for (const scheme of ['CERTCONCORD-MLDSA87-SUBTREE-v1', 'mldsa44-cosign']) {
     const witness = { name: 'witness.example/w1', scheme,

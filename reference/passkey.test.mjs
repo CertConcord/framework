@@ -31,6 +31,8 @@ import { runFoundationDemo } from './foundation-demo.mjs';
 import { verifyMdocSignaturePackage } from './signer-mdoc.mjs';
 import { verifyPersonalMdoc } from './signer-mdoc.mjs';
 import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
+import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
+import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
 
 const version5 = 'previewSign5-2026-09-09',
   origin = 'https://website.example',
@@ -351,7 +353,7 @@ test('registry consumes enrollment once and rejects issuance with a different su
     const subjectID = c.random(),
       identityEvidenceHash = c.random(64),
       policyHash = c.random(64);
-    const registry = new PasskeySigningRegistry({
+    const registry = new PasskeySigningRegistry({ classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR,
       journal,
       trustDomainID: c.random(),
       policyHash,
@@ -411,7 +413,7 @@ test('registry consumes enrollment once and rejects issuance with a different su
     };
     assert.throws(
       () =>
-        registry.stage({ ...secondInput, registration: { publicKey: c.generate('ec').publicKey } }),
+        registry.stage({ ...secondInput, registration: { publicKey: classicalFixtureKey('ec').publicKey } }),
       /PARENT_REGISTRATION/,
     );
     const secondStage = registry.stage(secondInput);
@@ -666,7 +668,7 @@ for (const [identityType, version, algorithm] of [
     async (t) => {
       // A fixed clock before the classical signature deadline (S2).
       t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-      const result = await runFoundationDemo({
+      const result = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
         identityType,
         documentKeyMode: 'PASSKEY_KEY',
         activationMode: 'HUMAN_WEBAUTHN',
@@ -731,7 +733,10 @@ test('WebKit remote key adapter checks capability, usage, exact public key and r
     { userIdentifier: 'synthetic', keyId: 'example-key' },
     { subtle },
   );
-  const signature = await remoteCryptoSign({ key, tbs: c.random(80), publicKeySPKI }, { subtle });
+  const signature = await remoteCryptoSign(
+    { key, tbs: c.random(80), publicKeySPKI },
+    { subtle, classicalException: CLASSICAL_VERIFICATION_FIXTURE },
+  );
   assert.equal(signature.length, 64);
   await assert.rejects(
     () => getRemoteSigningKey({ userIdentifier: 'synthetic' }, { subtle: webcrypto.subtle }),
@@ -741,15 +746,15 @@ test('WebKit remote key adapter checks capability, usage, exact public key and r
     () =>
       remoteCryptoSign(
         { key: { ...key, extractable: true }, tbs: c.random(), publicKeySPKI },
-        { subtle },
+        { subtle, classicalException: CLASSICAL_VERIFICATION_FIXTURE },
       ),
     /BINDING/,
   );
   await assert.rejects(
     () =>
       remoteCryptoSign(
-        { key, tbs: c.random(), publicKeySPKI: c.spki(c.generate('ec').publicKey) },
-        { subtle },
+        { key, tbs: c.random(), publicKeySPKI: c.spki(classicalFixtureKey('ec').publicKey) },
+        { subtle, classicalException: CLASSICAL_VERIFICATION_FIXTURE },
       ),
     /SIGNATURE/,
   );
@@ -758,7 +763,7 @@ test('WebKit remote key adapter checks capability, usage, exact public key and r
 test('mdoc status publication consumes binding revocation and invalidates the issued signing credential', async (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  await runFoundationDemo({
+  await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     identityType: 'custom',
     documentKeyMode: 'PASSKEY_KEY',
     activationMode: 'HUMAN_WEBAUTHN',

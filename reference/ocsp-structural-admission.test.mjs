@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs';
 import { generate, parseDER, der, seq, octet } from './core.mjs';
 import { name } from './pki.mjs';
 import { issueOCSP, ocspRequest, verifyOCSP } from './revocation.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 function fixture() {
   const issuer = name('Synthetic OCSP Issuer');
-  const key = generate('ec');
+  const key = classicalFixtureKey('ec');
   const at = 1_800_000_000;
   const request = ocspRequest(
     { issuer, issuerPublicKey: key.publicKey, serial: 41n },

@@ -11,6 +11,7 @@ import {
   hash,
   expectOverall,
 } from './cades-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 export { O, epoch, attr, cmsView, hash, expectOverall };
 
 const bytes = (value) =>
@@ -394,7 +395,7 @@ export function padesFixture(options) {
   let nonce = 900n;
   const base = plainPDF();
   const sign = async (api, { pdf = base, ...options } = {}) => {
-    const prepared = await api.preparePAdESSignature(pdf, {
+    const prepared = await api.preparePAdESSignature(pdf, { classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       certificate: f.signer.der,
       certificates: [f.root.der],
       signingTime: epoch + 10,

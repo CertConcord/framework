@@ -4,6 +4,7 @@ import { decodeCBOR, dcbor, sign } from './core.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
 import { Journal } from './state.mjs';
 import { TimestampService, TimestampClient } from './timestamp-service.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE, bindClassicalFixture } from './classical-fixtures.mjs';
 
 const [configurationPath, mode] = process.argv.slice(2);
 const config = decodeCBOR(readFileSync(configurationPath));
@@ -17,8 +18,11 @@ const persistThenStop = (value) => {
   process.kill(process.pid, 'SIGKILL');
 };
 if (mode === 'sign') {
-  const privateKey = createPrivateKey({ key: config.privateKeyDER, format: 'der', type: 'pkcs8' });
+  const privateKey = bindClassicalFixture(
+    createPrivateKey({ key: config.privateKeyDER, format: 'der', type: 'pkcs8' }),
+  );
   const service = new TimestampService({
+    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     journal,
     serviceID: 'crash-service',
     certificate: config.certificate,

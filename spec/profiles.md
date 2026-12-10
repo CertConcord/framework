@@ -69,6 +69,28 @@ Outside draft-106, the CertConcord CMS path also admits an X.509 document certif
 
 Credential-log checkpoints are signed with ML-DSA-87 (`mldsa87-log`). An Ed25519 log key (`ed25519-log`) is verify-only: checkpoints it signed earlier still verify, and the reference log refuses to sign new ones with it (`UNSUPPORTED/CREDENTIAL_LOG_CLASSICAL_SIGNING`). Under CC-CORE-08 such a key is a declared classical dependency that carries no part of the claim. It provides split-view resistance only and is not restricted by the selection. The post-quantum claim for credential issuance rests on the threshold of ML-DSA-87 mirror cosignatures (`CERTCONCORD-MLDSA87-SUBTREE-v1`): with the subset selected on `credentialLogTrust`, every receipt is still verified, but only those mirrors count toward the cryptographic threshold and the mirror authority quorum.
 
+## Classical output
+
+Framework produces no new classical signature, key or encryption except through a named exception. Every classical generation and signing primitive refuses with `CLASSICAL_OUTPUT_UNSUPPORTED` unless the key was generated under, or the caller passes, an exception identifier from the single registry in `reference/classical-exceptions.mjs` that covers that primitive. An identifier outside the registry is `CLASSICAL_EXCEPTION_UNKNOWN`. A key bound to one exception cannot be used under another. Verification is never gated: a classical signature, certificate, CRL, OCSP response or token made earlier still verifies, and the classical signature deadlines below still apply to it.
+
+The gated primitives are `generate` and `sign` in `core.mjs`, `issueCertificate`, `signCMS` and `prepareCMS` in `pki.mjs`, `issueCRL` and `issueOCSP`, `createCSR`, the CMP protection, `signJWS`, `encryptJWE`, COSE_Sign1, note signatures, `issueMdoc`, `SoftwareProvider`, `CSCProvider`, `GoogleKMSProvider`, `PKCS11Provider` for P-256 keys, `WindowsTPMProvider`, `AppleNativeProvider`, `remoteCryptoSign`, the AdES signing side, `TimestampService` and `PasskeySigningRegistry`. The CAdES, PAdES and timestamp entries report the refusal as `UNSUPPORTED/CLASSICAL_OUTPUT_UNSUPPORTED`.
+
+| Exception | Inventory rows | Covers | Isolation |
+| --- | --- | --- | --- |
+| `ISO-18013-IDENTITY` | P10, P14, P16, V05 | The IACA, reader and Annex C transport keys (the HPKE module as a whole, used only by `mdoc.mjs`), the ISO mdoc identity credential, its CRL, its DeviceAuth and an issuer's explicit acceptance of ES256 holder proofs | The identity credential and its transport; never a signing credential or document signature |
+| `OPENID-TRANSPORT` | P13, P15 | Wallet attestation, DPoP, key proofs, request objects and response encryption | Transport only; carries no document signature |
+| `WEBAUTHN-EXTERNAL-AUTHENTICATOR` | P07, V08, V18 | Passkey raw signing (ESP256, ESP256-split, ARKG-P256), the Passkey certificate subject key (its issuer is ML-DSA), the authenticator vendor's P-256 attestation chain and the Passkey CMS container | The authenticator computes the signature value; bound by the `ecdsa-p256` deadline; no post-quantum claim |
+| `HARDWARE-KEY-ATTESTATION` | V13 | No output | Platform attestation chains are verified only |
+| `CSC-REMOTE-SIGNING` | P25 | `CSCProvider` | The remote service holds the key |
+| `GOOGLE-CLOUD-KMS` | P25 | `GoogleKMSProvider` | The remote service holds the key |
+| `ACME-TLS-ACQUISITION` | P30 | ACME account and order keys and the TLS certificate request | TLS server certificates for the deployment; never document evidence |
+
+No exception makes a post-quantum claim, and an exception releases only the primitives it lists: a key bound to one is refused on every other gated primitive. No identifier releases classical output for test fixtures. The fixtures that build classical material for the retained verification hold an unforgeable token from `classicalFixtureBinder`, which only the test module `classical-fixtures.mjs` imports; the package exports no generator for it and the SDK bundle does not contain one.
+
+The OpenID4VCI `CredentialIssuer` accepts ML-DSA-65 holder proofs by default. It accepts ES256 holder proofs only when it is configured with `mdocProofAlgorithms: ['ES256']` and `classicalException: 'ISO-18013-IDENTITY'`.
+
+The `DEVICE_KEY` and `PASSKEY_KEY` document-key modes, the historical v2 mdoc issuance and its automatic fallback, Ed25519 mirror cosignatures, the bare CAdES and PAdES signing side and the standalone timestamp application's ES256 issuance are removed from output; their verification is unchanged. The demonstration options `--device-key`, `--raw-passkey` and `--direct`, and a hardware attestation factory, therefore refuse with `CLASSICAL_OUTPUT_UNSUPPORTED`. Hardware providers whose keys are P-256 only (PKCS #11 P-256 keys, Windows TPM, Secure Enclave and a browser-held key) keep their code and refuse by default.
+
 ## Classical signature deadlines
 
 A relying party relies on a classical signature only until the deadline of its algorithm. Before the deadline a classical signature stands alone. At or after it, the signature counts only if post-quantum evidence shows that its signature value existed strictly before the deadline. ETSI EN 319 102-1 calls the missing proof `CRYPTO_CONSTRAINTS_FAILURE_NO_POE`; Framework reports it as `INDETERMINATE/CLASSICAL_DEADLINE_NO_POE`.

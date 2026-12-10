@@ -5,6 +5,7 @@ import { verifyPersonalMdoc, verifyMdocSignaturePackage } from './signer-mdoc.mj
 import { evidenceLeaf, createEvidencePackage } from './evidence-plan.mjs';
 import { readControl } from './state.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const outcome = (action) => {
   try {
@@ -19,7 +20,7 @@ test('signed personal mdoc v2 and v3 GOOD cover historical state in exported pat
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   for (const [profile, nativeMdocSuite] of [['v3', undefined], ['v2', 'legacy-v2']]) {
-    await runFoundationDemo({
+    await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       ...(nativeMdocSuite ? { nativeMdocSuite } : {}),
       onComplete: (r) => {
         assert.equal(r.credentialTrust.allowLegacyClassical === true, profile === 'v2');

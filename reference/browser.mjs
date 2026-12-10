@@ -1,3 +1,4 @@
+import { classicalExceptionCovers } from './classical-exceptions.mjs';
 // Browser-only drivers. PRF outputs and local vault secrets remain on the client.
 const u8 = (v) =>
     ArrayBuffer.isView(v)
@@ -407,8 +408,11 @@ export async function getRemoteSigningKey(
 }
 export async function remoteCryptoSign(
   { key, tbs, publicKeySPKI },
-  { subtle = globalThis.crypto?.subtle } = {},
+  { subtle = globalThis.crypto?.subtle, classicalException } = {},
 ) {
+  // A browser-held ECDSA P-256 key is project-controlled classical output (inventory P29).
+  if (!classicalExceptionCovers(classicalException, 'browser.remoteCryptoSign'))
+    throw Error('CLASSICAL_OUTPUT_UNSUPPORTED');
   if (
     typeof subtle?.sign !== 'function' ||
     typeof subtle?.verify !== 'function' ||

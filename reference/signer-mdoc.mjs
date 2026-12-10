@@ -17,6 +17,8 @@ import {
   dcbor,
   decodeCBOR,
   fields,
+  classicalExceptionOf,
+  requireClassicalPrimitive,
 } from './core.mjs';
 import { encode, decode, get, coseJWK, sign1SignatureValue } from './cose.mjs';
 import { importPublicJWK, decodeJWS } from './jose.mjs';
@@ -180,11 +182,19 @@ export class PersonalMdocCA extends CredentialIssuer {
     // Boolean selection. The selected v3 issuer key is ML-DSA-65.
     const issuerPublicKey = parseCertificate(options.certificate).publicKey,
       legacy = requireMdocSuiteSelection(issuerPublicKey, allowLegacyClassical);
+    // Historical v2 issuance (ES256 issuerAuth and status token) is not available on main. Only
+    // a test fixture key reaches it, to exercise the retained v2 verification.
+    if (legacy)
+      requireClassicalPrimitive(
+        'signer-mdoc.legacyIssuance',
+        classicalExceptionOf(options.privateKey),
+      );
     super({
       ...options,
       mdocDocType: docType,
       mdocNamespace: SIGNER_NAMESPACE,
       mdocProofAlgorithms: [legacy ? 'ES256' : 'ML-DSA-65'],
+      ...(legacy ? { classicalException: classicalExceptionOf(options.privateKey) } : {}),
       authorizeCredential: ({ offer, holderJWK }) => {
         bindings.authorizeCredential({ offer, holderJWK });
         requireThat(offer.expiresAt > now(), 'PERSONAL_MDOC_GRANT_EXPIRED');
@@ -817,9 +827,17 @@ function documentSignatureOptions({ credential, publicKey, context, simHash, pol
     ]),
   };
 }
-export function prepareMdocDocument(document, options) {
-  const prepared = prepareDocumentSignature(document, documentSignatureOptions(options)),
-    classical = options.publicKey.asymmetricKeyType === 'ec';
+export function prepareMdocDocument(document, { classicalException, ...options }) {
+  const classical = options.publicKey.asymmetricKeyType === 'ec',
+    signatureOptions = documentSignatureOptions(options);
+  // DEVICE_KEY and PASSKEY_KEY ES256 document signatures are removed (inventory P05, P08); a
+  // test fixture may still build one for the retained v2 verification.
+  if (classical)
+    requireClassicalPrimitive(
+      'signer-mdoc.prepareMdocDocument',
+      classicalException ?? classicalExceptionOf(options.publicKey),
+    );
+  const prepared = prepareDocumentSignature(document, signatureOptions);
   return {
     tbs: prepared.tbs,
     finish(signature) {

@@ -12,8 +12,10 @@ import { Journal } from './state.mjs';
 import { CredentialIssuer, PresentationVerifier, walletMdocPresentation } from './openid.mjs';
 import { signJWS, dpopProof } from './jose.mjs';
 import { now } from './core.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 function fixture() {
-  const ca = generate('ec'),
+  const ca = classicalFixtureKey('ec'),
     root = issueIACA({
       publicKey: ca.publicKey,
       privateKey: ca.privateKey,
@@ -22,9 +24,9 @@ function fixture() {
       issuerAltName: 'https://issuer.example',
       crlURL: 'https://issuer.example/iaca.crl',
     }),
-    issuer = generate('ec'),
-    holder = generate('ec'),
-    reader = generate('ec'),
+    issuer = classicalFixtureKey('ec'),
+    holder = classicalFixtureKey('ec'),
+    reader = classicalFixtureKey('ec'),
     cert = issueMdocCertificate({
       publicKey: issuer.publicKey,
       subject: name('Synthetic Document Signer'),
@@ -133,7 +135,7 @@ test('shortened mdoc credential validity excludes its endpoint before certificat
 });
 test('mdoc issuer digest, selective disclosure and OpenID4VP device binding', async () => {
   const f = fixture(),
-    recipient = generate('ec'),
+    recipient = classicalFixtureKey('ec'),
     transcript = m.openidTranscript({
       clientID: 'x509_hash:synthetic',
       nonce: b64u(random()),
@@ -184,7 +186,7 @@ test('mdoc issuer digest, selective disclosure and OpenID4VP device binding', as
 
 test('mdoc public keys are bound to their certificate and holder roles', async () => {
   const f = fixture(),
-    stranger = generate('ec'),
+    stranger = classicalFixtureKey('ec'),
     issue = {
       claims: { name: 'Synthetic Holder' },
       holderJWK: publicJWK(f.holder.publicKey),
@@ -292,12 +294,12 @@ test('Annex C reader authentication and HPKE binds exact origin and encryptionIn
 });
 test('OpenID issuance -> mdoc holder -> encrypted website presentation -> RRA activation', async () => {
   const journal = new Journal(),
-    ca = generate('ec'),
-    issuerKey = generate('ec'),
-    reader = generate('ec'),
-    wallet = generate('ec'),
-    holder = generate('ec'),
-    dp = generate('ec');
+    ca = classicalFixtureKey('ec'),
+    issuerKey = classicalFixtureKey('ec'),
+    reader = classicalFixtureKey('ec'),
+    wallet = classicalFixtureKey('ec'),
+    holder = classicalFixtureKey('ec'),
+    dp = classicalFixtureKey('ec');
   const root = issueIACA({
       publicKey: ca.publicKey,
       privateKey: ca.privateKey,
@@ -325,6 +327,9 @@ test('OpenID issuance -> mdoc holder -> encrypted website presentation -> RRA ac
     journal,
     privateKey: issuerKey.privateKey,
     certificate: issuerCert,
+    // An ISO mdoc identity credential with a P-256 holder: ES256 proofs by explicit selection.
+    mdocProofAlgorithms: ['ES256'],
+    classicalException: ISO_18013_IDENTITY,
     clients: new Map([
       [clientID, { publicKey: wallet.publicKey, redirectURIs: ['https://wallet.example/return'] }],
     ]),

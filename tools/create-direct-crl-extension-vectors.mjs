@@ -5,6 +5,7 @@ import * as c from '../reference/core.mjs';
 import * as p from '../reference/pki.mjs';
 import { epoch, fixture, loadCAdES } from '../reference/cades-fixtures.mjs';
 import { issueCRL } from '../reference/revocation.mjs';
+import { classicalFixtureKey } from '../reference/classical-fixtures.mjs';
 
 const output = process.argv[2];
 assert(output && process.argv.length === 3, 'Provide one new output JSON path');
@@ -254,7 +255,7 @@ try {
 }
 
 const at = 1792530000;
-const key = c.generate('ec');
+const key = classicalFixtureKey('ec');
 const issuerName = p.name('Synthetic frozen CRL critical issuer');
 const fields = c.parseDER(p.tbsCertificate({
   publicKey: key.publicKey, issuer: issuerName, subject: issuerName,
@@ -269,7 +270,7 @@ const tbs = c.seq(...fields.slice(0, -1).map(field => field.raw),
     p.extension('2.5.29.15', c.der(3, Buffer.from([1, 0x02])), true))));
 const issuerCertificate = p.certificateFromTBS(tbs, 'ec', c.sign(tbs, key.privateKey));
 const certificate = p.issueCertificate({
-  publicKey: c.generate('ec').publicKey,
+  publicKey: classicalFixtureKey('ec').publicKey,
   issuer: issuerName, subject: p.name('Synthetic frozen document signer'),
   serial: 2, notBefore: at - 3600, notAfter: at + 1800,
 }, key.privateKey);

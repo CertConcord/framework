@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { issueCRL, verifyCRL } from './revocation.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const at = 1793188800;
 function fixture(authorityKeyIdentifier) {
-  const key = c.generate('ec'), issuer = p.name('Synthetic CRL key identifier issuer');
+  const key = classicalFixtureKey('ec'), issuer = p.name('Synthetic CRL key identifier issuer');
   const raw = issueCRL({ issuer, privateKey: key.privateKey, number: 3,
     thisUpdate: at - 60, nextUpdate: at + 600, authorityKeyIdentifier });
   return { key, issuer, raw };

@@ -10,6 +10,7 @@ import {
 import { readFileSync } from 'node:fs';
 import { importPublicJWK, joseAlgorithm, signJWS, thumbprint, verifyJWS } from './jose.mjs';
 import { OpenIDWallet } from './wallet.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/jose-p256-admission.json', import.meta.url)),
@@ -100,7 +101,7 @@ for (const row of vectors.cases.filter((row) => !row.id.startsWith('wallet-'))) 
 
 for (const curve of ['secp384r1', 'secp521r1', 'secp256k1']) {
   test('JOSE P-256 producer rejects unsupported curve ' + curve, () => {
-    const pair = generateKeyPairSync('ec', { namedCurve: curve });
+    const pair = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: curve }));
     assert.equal(joseAlgorithm(pair.publicKey), undefined);
     assert.equal(joseAlgorithm(pair.privateKey), undefined);
     assert.throws(() => signJWS({ value: 'new message' }, pair.privateKey, { alg: 'ES256' }), {
@@ -110,7 +111,7 @@ for (const curve of ['secp384r1', 'secp521r1', 'secp256k1']) {
 }
 for (const curve of ['P-256', 'prime256v1']) {
   test('JOSE P-256 producer verifies independently for alias ' + curve, () => {
-    const pair = generateKeyPairSync('ec', { namedCurve: curve });
+    const pair = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: curve }));
     assert.equal(joseAlgorithm(pair.privateKey), 'ES256');
     const token = signJWS({ value: 'fresh signed message' }, pair.privateKey);
     const parts = token.split('.');
@@ -133,7 +134,7 @@ for (const curve of ['P-256', 'prime256v1']) {
 }
 for (const algorithm of ['ed25519', 'ml-dsa-65', 'ml-dsa-87']) {
   test('JOSE P-256 admission preserves ' + algorithm, () => {
-    const pair = generateKeyPairSync(algorithm);
+    const pair = bindClassicalFixture(generateKeyPairSync(algorithm));
     const token = signJWS({ value: algorithm }, pair.privateKey);
     const parts = token.split('.');
     assert(

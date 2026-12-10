@@ -16,6 +16,7 @@ import {
   decision,
   expectOverall,
 } from './cades-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 const api = await loadCAdES(),
   selected = { skip: !api && absentCapability };
 let f, original;
@@ -135,6 +136,7 @@ test('B before certificate notBefore without historical proof is INDETERMINATE',
     notAfter: epoch + 500,
   });
   const prepared = api.prepareCAdESSignature({
+    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     content: f.content,
     certificate: future.der,
     certificates: [f.root.der],

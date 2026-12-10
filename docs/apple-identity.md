@@ -68,7 +68,7 @@ Two compositions satisfy this boundary:
 - Present identity or qualification through the system route, then obtain a separate HUMAN_WEBAUTHN approval for the frozen document operation.
 - Use a separately authenticated wallet document-approval flow that validates the same SIM, ActivationContext and QTB before signing. If the platform interface cannot display or validate the required transaction, stop the signing flow or select another explicitly supported activation route.
 
-The system presentment API does not supply exact-key hardware attestation or an arbitrary document-signing API for a third party's credential. DCP key admission remains necessary. INDEPENDENT_PQ retains its separate ML-DSA key; DEVICE_KEY requires explicit issuer authorization and provider access to the same attested P-256 key for a distinct document signature. PRF-KPP continues to protect local roots, receipts and private evidence. Neither a registration nor a successful disclosure proves fresh UV for an unrelated signing operation.
+The system presentment API does not supply exact-key hardware attestation or an arbitrary document-signing API for a third party's credential. DCP key admission remains necessary. INDEPENDENT_PQ retains its separate ML-DSA key; the former DEVICE_KEY document signature with the same attested P-256 key is removed from output. PRF-KPP continues to protect local roots, receipts and private evidence. Neither a registration nor a successful disclosure proves fresh UV for an unrelated signing operation.
 
 ## Apple-issued Digital ID as external evidence
 

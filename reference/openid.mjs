@@ -25,6 +25,7 @@ import {
   dcbor,
   parseDER,
   intValue,
+  requireClassicalPrimitive,
 } from './core.mjs';
 import {
   signJWS,
@@ -42,6 +43,7 @@ import {
   decryptJWE,
 } from './jose.mjs';
 import { parseCertificate } from './pki.mjs';
+import { OPENID_TRANSPORT } from './classical-exceptions.mjs';
 import {
   MDOC_CONFIG,
   DOCTYPE,
@@ -277,9 +279,10 @@ export class CredentialIssuer {
     mintCredential,
     mdocDocType = DOCTYPE,
     mdocNamespace = NAMESPACE,
-    // The ISO mdoc configuration keeps the P-256 holder proof. The native signer
-    // mdoc v3 issuer selects an ML-DSA-65 holder proof instead.
-    mdocProofAlgorithms = ['ES256'],
+    // The selected holder proof is ML-DSA-65. An ES256 holder proof for an ISO mdoc holder is
+    // accepted only when the issuer selects it and names the ISO 18013 identity exception.
+    mdocProofAlgorithms = ['ML-DSA-65'],
+    classicalException,
   }) {
     requireThat(
       Array.isArray(mdocProofAlgorithms) &&
@@ -287,6 +290,8 @@ export class CredentialIssuer {
         ['ES256', 'ML-DSA-65'].includes(mdocProofAlgorithms[0]),
       'MDOC_PROOF_ALGORITHM',
     );
+    if (mdocProofAlgorithms[0] === 'ES256')
+      requireClassicalPrimitive('openid.mdocProofES256', classicalException);
     Object.assign(this, {
       issuer,
       statusURI,
@@ -781,7 +786,13 @@ export class CredentialIssuer {
     if (params.credential_response_encryption) {
       const e = params.credential_response_encryption;
       requireThat(!e.zip, 'encryption_parameters_not_supported');
-      return remember(encryptJWE(response, e.jwk, { enc: e.enc, kid: e.jwk.kid }));
+      return remember(
+        encryptJWE(response, e.jwk, {
+          enc: e.enc,
+          kid: e.jwk.kid,
+          classicalException: OPENID_TRANSPORT,
+        }),
+      );
     }
     return remember(response);
   }
@@ -801,6 +812,7 @@ export class CredentialIssuer {
       ? encryptJWE(row.value.response, row.value.encryption.jwk, {
           enc: row.value.encryption.enc,
           kid: row.value.encryption.jwk.kid,
+          classicalException: OPENID_TRANSPORT,
         })
       : row.value.response;
   }
@@ -887,7 +899,8 @@ export class PresentationVerifier {
     const id = b64u(random()),
       nonce = b64u(random()),
       state = b64u(random()),
-      encryption = generate('ec'),
+      // ECDH-ES P-256 response encryption is OpenID transport (named exception).
+      encryption = generate('ec', { classicalException: OPENID_TRANSPORT }),
       kid = b64u(random(16));
     const request = {
       client_id: this.clientID,
@@ -1271,6 +1284,7 @@ export function walletPresentation(
     response: encryptJWE({ state: r.state, vp_token: { [q.id]: [vp] } }, recipient, {
       enc,
       kid: recipient.kid,
+      classicalException: OPENID_TRANSPORT,
     }),
     responseURI: r.response_uri,
   };
@@ -1357,6 +1371,7 @@ export async function walletMdocPresentation(
         ? 'A256GCM'
         : 'A128GCM',
       kid: recipient.kid,
+      classicalException: OPENID_TRANSPORT,
     }),
     responseURI: r.response_uri,
   };

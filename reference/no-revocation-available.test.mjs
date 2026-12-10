@@ -9,6 +9,7 @@ import { identityCRLValidator } from './identity.mjs';
 import { requireStatusDecision } from './status-result.mjs';
 import { Journal } from './state.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 // RFC 9608 noRevAvail (2.5.29.56): the issuer provides no revocation information for the
 // certificate, so a CRL that omits it or an OCSP good answer cannot show it unrevoked. A
@@ -83,7 +84,7 @@ test('CAdES timestamp signer carrying noRevAvail and listed on the CRL stays rev
 // The external-identity CRL adapter evaluates the credential issuer's certificate status.
 const at = 1792530000;
 function identity(markLeaf) {
-  const key = c.generate('ec');
+  const key = classicalFixtureKey('ec');
   const issuerName = p.name('Synthetic noRevAvail issuer');
   const fields = c.parseDER(p.tbsCertificate({
     publicKey: key.publicKey, issuer: issuerName, subject: issuerName,
@@ -99,7 +100,7 @@ function identity(markLeaf) {
   const issuerCertificate = p.certificateFromTBS(issuerTBS, 'ec', c.sign(issuerTBS, key.privateKey));
   const leaf = (mark) => {
     const leafFields = c.parseDER(p.tbsCertificate({
-      publicKey: c.generate('ec').publicKey, issuer: issuerName,
+      publicKey: classicalFixtureKey('ec').publicKey, issuer: issuerName,
       subject: p.name('Synthetic noRevAvail holder'), serial: 2, signatureAlgorithm: 'ec',
       notBefore: at - 3600, notAfter: at + 1800,
     })).children;
