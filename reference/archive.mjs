@@ -29,6 +29,13 @@ import { algID, OID, parseCertificate, verifyCMS } from './pki.mjs';
 import { POST_QUANTUM_SUBSET, postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import { requireStatusDecision } from './status-result.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
+import {
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+  classicalSignatureCounts,
+  cmsSignatureValue,
+  timestampUpperMicros,
+} from './classical-deadline.mjs';
 
 const hashes = { [OID.sha256]: sha256, [OID.sha512]: sha512 };
 export {
@@ -326,13 +333,14 @@ export function verifyERS(raw, data, trust) {
 export function verifyERSOriginalProof(
   raw,
   data,
-  { dataValidUntil, hashValidUntil, resolveTimestamp },
+  { dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
 ) {
   const deadline = (value) => Number.isSafeInteger(value) && value > 0;
   requireThat(
     deadline(dataValidUntil) && hashValidUntil && typeof resolveTimestamp === 'function',
     'ERS_PRESERVATION_POLICY',
   );
+  const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
   const parsed = parseERS(raw),
     first = parsed.chains[0].children[0],
     parts = atsParts(first);
@@ -411,6 +419,20 @@ export function verifyERSOriginalProof(
         failures.push(new VerificationError('ERS_HASH_LIFETIME_REQUIRED', 'INDETERMINATE', 'time'));
       else if (!(P < hashValidUntil[binding.hashOID]))
         failures.push(new ProtocolError('ERS_HASH_EXPIRED'));
+      // S2 at the evaluation instant P. Only the original layer is evaluated here, so a
+      // classical TSA has no covering layer and only the relying party's coverage source
+      // can show that the token existed before its algorithm deadline.
+      if (
+        !classicalSignatureCounts(
+          {
+            algorithm: classicalKeyAlgorithm(cert.publicKey),
+            role: 'ERS_TIMESTAMP',
+            signature: () => cmsSignatureValue(token),
+          },
+          { at: P, policy: s2 },
+        )
+      )
+        failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
       return info;
     },
   );
@@ -432,6 +454,17 @@ export function verifyERSOriginalProof(
 
 /** Evaluate preservation under externally supplied authority and security lifetimes. */
 export function verifyERSPreservation(raw, data, policy) {
+  return verifyPreservation(walkERS, raw, data, policy).result;
+}
+
+/**
+ * verifyERSPreservation, also returning `postQuantumCoverMicros`: the exact upper bound, in
+ * integer microseconds, of the first layer whose TSA key is ML-DSA-65 or ML-DSA-87 and that
+ * is inside the selected profile. Every layer covers the data, so that bound is post-quantum
+ * proof of existence of the data and of every signature value inside it. It is undefined
+ * when no such layer exists.
+ */
+export function evaluateERSPreservation(raw, data, policy) {
   return verifyPreservation(walkERS, raw, data, policy);
 }
 
@@ -439,7 +472,7 @@ function verifyPreservation(
   walk,
   raw,
   data,
-  { at, dataValidUntil, hashValidUntil, resolveTimestamp },
+  { at, dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
 ) {
   const deadline = (v) => Number.isSafeInteger(v) && v > 0;
   requireThat(
@@ -450,6 +483,7 @@ function verifyPreservation(
       typeof resolveTimestamp === 'function',
     'ERS_PRESERVATION_POLICY',
   );
+  const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
   const failures = [],
     layers = [];
   let verified,
@@ -514,6 +548,14 @@ function verifyPreservation(
         trust.postQuantumSubset === POST_QUANTUM_SUBSET &&
         postQuantumSubsetKey(cert.publicKey);
       layer.poeUpperBound = info.poeUpperBound;
+      // S2 inputs. Coverage needs only a post-quantum TSA key inside the selected profile;
+      // the subset selection is a separate relying-party choice.
+      layer.algorithm = classicalKeyAlgorithm(cert.publicKey);
+      layer.signature = () => cmsSignatureValue(token);
+      layer.postQuantumCover =
+        !profileFailure && postQuantumSubsetKey(cert.publicKey)
+          ? timestampUpperMicros(info)
+          : undefined;
       return { ...info, validUntil };
     });
     walked = true;
@@ -563,13 +605,34 @@ function verifyPreservation(
     if (layer.classical && !undetermined && coveredAt(index) === undefined)
       failures.push(layer.classical);
   }
+  // S2 at the validation time `at`: a classical layer counts only if a later post-quantum
+  // layer, which covers its signature value, has an exact upper bound before the deadline, or
+  // the relying party's coverage source shows one. Evaluated once the walk has completed.
+  const postQuantumCover = (index) =>
+    layers.slice(index + 1).find((layer) => layer.postQuantumCover !== undefined)
+      ?.postQuantumCover;
+  if (
+    walked &&
+    !layers.every((layer, index) =>
+      classicalSignatureCounts(
+        {
+          algorithm: layer.algorithm,
+          role: 'ERS_TIMESTAMP',
+          signature: layer.signature,
+          cover: postQuantumCover(index),
+        },
+        { at, policy: s2 },
+      ),
+    )
+  )
+    failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
     if (failure) throw failure;
   }
   const { chains, records } = verified,
     lastClassical = layers.findLastIndex((layer) => layer.classical);
-  return {
+  const result = {
     chains,
     timestamps: records.length,
     integrity: 'VALID',
@@ -579,6 +642,7 @@ function verifyPreservation(
     latestRenewalUpperBound: records.at(-1).poeUpperBound,
     verifiedAt: at,
   };
+  return { result, postQuantumCoverMicros: postQuantumCover(-1) };
 }
 
 const XMLNS = 'urn:ietf:params:xml:ns:ers',
@@ -801,5 +865,5 @@ export function verifyXMLERS(xml, data, trust) {
 
 /** Apply the same external preservation policy to the selected XMLERS encoding. */
 export function verifyXMLERSPreservation(xml, data, policy) {
-  return verifyPreservation(walkXMLERS, xml, data, policy);
+  return verifyPreservation(walkXMLERS, xml, data, policy).result;
 }

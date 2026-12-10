@@ -232,7 +232,7 @@ export function tokenFromResponse(response) {
 }
 // Project integer microseconds outward to binary64 seconds. Comparing the exact
 // binary value avoids moving already-exact endpoints or rounding an interval inward.
-function intervalBound(microseconds, direction) {
+export function intervalBound(microseconds, direction) {
   const value = Number(microseconds + 'e-6'),
     view = new DataView(new ArrayBuffer(8));
   view.setFloat64(0, value);

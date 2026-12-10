@@ -122,7 +122,13 @@ export function noteSignature(body, signer, { timestamp = now() } = {}) {
     encoded = scheme === 'ed25519-log' ? signature : Buffer.concat([uint(timestamp, 8), signature]);
   return `— ${signer.name} ${base64(Buffer.concat([noteKeyID(signer.name, pub, scheme), encoded]))}\n`;
 }
-export function verifyNote(note, signer, { maxFutureSkew = 30, knowledgeTime = now() } = {}) {
+// `verified`, when given, receives each signature value that verified, without the
+// cosignature timestamp, for the S2 classical deadline evaluation of the caller.
+export function verifyNote(
+  note,
+  signer,
+  { maxFutureSkew = 30, knowledgeTime = now(), verified } = {},
+) {
   requireThat(
     Number.isSafeInteger(knowledgeTime) &&
       knowledgeTime >= 0 &&
@@ -159,8 +165,10 @@ export function verifyNote(note, signer, { maxFutureSkew = 30, knowledgeTime = n
     if (
       timestamp <= BigInt(knowledgeTime + maxFutureSkew) &&
       verifyCrypto(null, signingInput(cp.body, signer, timestamp), signer.publicKey, sig)
-    )
+    ) {
       good = true;
+      verified?.push(Buffer.from(sig));
+    }
   }
   requireThat(good || !zeroTimestamp, 'CHECKPOINT_TIMESTAMP_ZERO');
   requireThat(good, 'NOTE_UNTRUSTED_SIGNATURE');

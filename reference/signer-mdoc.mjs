@@ -18,7 +18,7 @@ import {
   decodeCBOR,
   fields,
 } from './core.mjs';
-import { encode, decode, get, coseJWK } from './cose.mjs';
+import { encode, decode, get, coseJWK, sign1SignatureValue } from './cose.mjs';
 import { importPublicJWK, decodeJWS } from './jose.mjs';
 import { parseJSON } from './json.mjs';
 import { derToP1363, p1363ToDER } from './ecdsa.mjs';
@@ -40,8 +40,16 @@ import {
 import { signCMS, parseCertificate } from './pki.mjs';
 import { readControl, validateActivation } from './state.mjs';
 import { evidenceLeaf, createEvidencePackage, verifyEvidencePackage } from './evidence-plan.mjs';
-import { evaluateCredentialLog, verifyCredentialLog } from './credential-log.mjs';
-import { collectPostQuantumSubsetFailure } from './post-quantum-subset.mjs';
+import {
+  credentialLogClassicalFailure,
+  evaluateCredentialLog,
+  verifyCredentialLog,
+} from './credential-log.mjs';
+import {
+  classicalDeadlineFailure,
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+} from './classical-deadline.mjs';import { collectPostQuantumSubsetFailure } from './post-quantum-subset.mjs';
 import { PASSKEY_SIGN_PROFILE } from './raw-signing.mjs';
 import { verifyPasskeyOperation } from './passkey-credentials.mjs';
 import { executionRequirement, verifyExecutionEvidence } from './execution-binding.mjs';
@@ -638,6 +646,7 @@ function inspectSelectedPersonalMdoc(
     result: verifiedLog,
     subsetMirrors,
     subsetFailure: logSubsetFailure,
+    classical: classicalLog,
   } = evaluatedCheck(evaluation, 'transparency', () =>
     evaluateCredentialLog(
       s.logProof,
@@ -748,7 +757,7 @@ function inspectSelectedPersonalMdoc(
       new AuthorityError({ overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' }),
     );
   }
-  return {
+  const inspected = {
     ...v,
     authorityQueries,
     authorityQuorums,
@@ -764,6 +773,9 @@ function inspectSelectedPersonalMdoc(
     credentialID,
     representationHash: sha512(credential),
   };
+  // S2 inputs for the package verifier, kept out of every reported result.
+  Object.defineProperty(inspected, 'classicalLog', { value: classicalLog });
+  return inspected;
 }
 
 export function verifyPersonalMdoc(credential, trust) {
@@ -934,6 +946,9 @@ export function createMdocSignaturePackage({
 export function verifyMdocSignaturePackage(
   bundle, trust, evaluation, { currentStatusAtKnowledgeTime = false } = {},
 ) {
+  // Relying-party S2 configuration: per-algorithm deadlines of classical signatures.
+  const s2 = classicalDeadlinePolicy(trust),
+    classical = { signatures: [], cover: undefined };
   evaluationPhase(evaluation, 'integrity');
   const { plan, values: preliminaryValues } = verifyEvidencePackage(bundle);
   const document = Object.hasOwn(documentPlans, plan?.profile);
@@ -1182,6 +1197,7 @@ export function verifyMdocSignaturePackage(
             receiptCertificate: trust.receiptCertificate,
             mdocVerifier: () => v,
             deferMissingActivation: activationMissing,
+            deferClassicalDeadline: true,
             audience: policy.audience,
             at,
             status: ({ binding }) =>
@@ -1238,6 +1254,7 @@ export function verifyMdocSignaturePackage(
               knowledgeTime,
               verifyState,
               credential: v,
+              classical,
             },
             trust,
             evaluation,
@@ -1262,6 +1279,41 @@ export function verifyMdocSignaturePackage(
   evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   requireThat(v.statusAssessment.overall === 'VALID', v.statusAssessment.reason);
+  // S2 at the validation time knowledgeTime, after every INVALID and UNSUPPORTED result above.
+  // A post-quantum DOCUMENT timestamp covers issuerAuth, the document signature and the
+  // credential-log proof; the status token is a mutable leaf and is not covered by it.
+  const classicalFailure =
+    classicalDeadlineFailure(
+      [
+        {
+          algorithm: classicalKeyAlgorithm(trust.issuerPublicKey),
+          role: 'MDOC_ISSUER_AUTH',
+          signature: () => sign1SignatureValue(get(decode(value.PersonalMdoc), 'issuerAuth')),
+          cover: classical.cover,
+        },
+        {
+          algorithm: classicalKeyAlgorithm(v.publicKey),
+          role: 'DOCUMENT_SIGNATURE',
+          signature: () => sign1SignatureValue(value.COSE),
+          cover: classical.cover,
+        },
+        {
+          algorithm: classicalKeyAlgorithm(trust.issuerPublicKey),
+          role: 'MDOC_STATUS',
+          // JOSE: the base64url-decoded signature of the compact status token.
+          signature: () =>
+            Buffer.from(value.CredentialStatusList.toString('utf8').split('.')[2], 'base64url'),
+        },
+        ...classical.signatures,
+      ],
+      { at: knowledgeTime, policy: s2 },
+    ) ??
+    credentialLogClassicalFailure(v.classicalLog, {
+      at: knowledgeTime,
+      policy: s2,
+      cover: classical.cover,
+    });
+  if (classicalFailure) throw classicalFailure;
   if (activationGap) throw activationGap;
   return {
     ...(executionResult ? { execution: executionResult } : {}),

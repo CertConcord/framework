@@ -137,11 +137,10 @@ export function verifyExternalCMS(
     messageDigest = attrs.get(OID.messageDigest);
   requireThat(contentType && messageDigest, 'CMS_CONTENT_DIGEST');
   requireThat(contentType.tag === 0x06 && messageDigest.tag === 0x04, 'CMS_ATTRIBUTE_STRUCTURE');
-  requireThat(
-    oidText(contentType) === expectedContentType &&
-      equal(messageDigest.value, digest(hash, content)),
-    'CMS_CONTENT_DIGEST',
-  );
+  // RFC 5652 section 11.1 and draft-housley-lamps-rfc3161-update-02 section 5: the
+  // content-type attribute must name the eContentType, id-ct-TSTInfo for a timestamp token.
+  requireThat(oidText(contentType) === expectedContentType, 'CMS_CONTENT_TYPE_ATTRIBUTE');
+  requireThat(equal(messageDigest.value, digest(hash, content)), 'CMS_CONTENT_DIGEST');
   const ess = attrs.get(OID.ess);
   requireThat(ess?.children?.[0]?.children?.length >= 1, 'CMS_ESS_REQUIRED');
   const id = ess.children[0].children[0].children;

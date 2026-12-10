@@ -465,6 +465,57 @@ test('historical v2 mdoc profiles are reachable only with explicit Boolean selec
   assert.equal(selected.holderProof.signature.length, 64);
 });
 
+// S2 on the ES256 adapter path: after the ecdsa-p256 deadline the issuerAuth, document and
+// status signatures count only with coverage from the relying party's source. The v2 holder
+// proof is ISO 18013 identity and transport, outside S2.
+test('S2: a selected v2 mdoc document after its ecdsa-p256 deadline', () => {
+  const bundle = { ...legacyBundle(), allowLegacyClassical: true };
+  const passed = { 'ecdsa-p256': bundle.knowledgeTime - 1 };
+  const roles = [];
+  const covering = (covered) => (query) => {
+    roles.push(query.role);
+    return covered.includes(query.role) ? { coverUpperBound: query.deadline - 1 } : undefined;
+  };
+  assert.equal(evaluateMdocSigningDocument(bundle).overall, 'VALID');
+  assert.deepEqual(evaluateMdocSigningDocument({ ...bundle, classicalDeadlines: passed }), {
+    overall: 'INDETERMINATE',
+    reason: 'CLASSICAL_DEADLINE_NO_POE',
+  });
+  assert.deepEqual(
+    outcome(
+      evaluateMdocSigningDocument({
+        ...bundle,
+        classicalDeadlines: passed,
+        classicalCoverage: covering(['MDOC_ISSUER_AUTH', 'DOCUMENT_SIGNATURE']),
+      }),
+    ),
+    { overall: 'INDETERMINATE', reason: 'CLASSICAL_DEADLINE_NO_POE' },
+  );
+  roles.length = 0;
+  const covered = evaluateMdocSigningDocument({
+    ...bundle,
+    classicalDeadlines: passed,
+    classicalCoverage: covering(['MDOC_ISSUER_AUTH', 'DOCUMENT_SIGNATURE', 'MDOC_STATUS']),
+  });
+  assert.equal(covered.overall, 'VALID', JSON.stringify(outcome(covered)));
+  assert.deepEqual(roles, ['MDOC_ISSUER_AUTH', 'DOCUMENT_SIGNATURE', 'MDOC_STATUS']);
+  assert.deepEqual(evaluateMdocSigningDocument({ ...bundle, classicalDeadlines: { ES256: 0 } }), {
+    overall: 'INVALID',
+    reason: 'CLASSICAL_DEADLINE_CONFIG',
+  });
+  // INVALID first: a tampered valueDigest keeps its code after the deadline.
+  assert.deepEqual(
+    outcome(
+      evaluateMdocSigningDocument({
+        ...legacyBundle({ tamperDigest: true }),
+        allowLegacyClassical: true,
+        classicalDeadlines: passed,
+      }),
+    ),
+    { overall: 'INVALID', reason: 'MDOC_DIGEST' },
+  );
+});
+
 // An established INVALID outranks the unselected-profile UNSUPPORTED.
 test('INVALID first: unselected v2 credential with a tampered valueDigest', () => {
   const bundle = legacyBundle({ tamperDigest: true });

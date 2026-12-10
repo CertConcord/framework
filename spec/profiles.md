@@ -68,3 +68,81 @@ The subset excludes these draft-106 profile allowances:
 Outside draft-106, the CertConcord CMS path also admits an X.509 document certificate under a relying-party issuer key, which may be P-256 or Ed25519; the subset refuses that issuer as above.
 
 Under CC-CORE-08 the subset declares one classical dependency that carries no part of the claim: the `ed25519-log` key that signs credential-log checkpoints. It provides split-view resistance only and is not restricted by the selection. The post-quantum claim for credential issuance rests on the threshold of ML-DSA-87 mirror cosignatures (`CERTCONCORD-MLDSA87-SUBTREE-v1`): with the subset selected on `credentialLogTrust`, every receipt is still verified, but only those mirrors count toward the cryptographic threshold and the mirror authority quorum.
+
+## Classical signature deadlines
+
+A relying party relies on a classical signature only until the deadline of its algorithm. Before the deadline a classical signature stands alone. At or after it, the signature counts only if post-quantum evidence shows that its signature value existed strictly before the deadline. ETSI EN 319 102-1 calls the missing proof `CRYPTO_CONSTRAINTS_FAILURE_NO_POE`; Framework reports it as `INDETERMINATE/CLASSICAL_DEADLINE_NO_POE`.
+
+The relying party configures the deadlines as `classicalDeadlines` and may add an external coverage source as `classicalCoverage`. Both are verifier configuration, never evidence, and change no signed byte or policy hash. They are read from:
+
+| Entry | Configuration | Validation time T |
+| --- | --- | --- |
+| `createVerifier`, `verifySignaturePackage`, `verifyMdocSignaturePackage` | the verifier trust | `knowledgeTime` |
+| `verifyPreservedDocument` | `historicalTrust` and `currentTrust` | each verification's knowledge time |
+| `verifyERSPreservation`, `verifyXMLERSPreservation` | the preservation policy | `at` |
+| `verifyERSOriginalProof` | its policy | the existence time P |
+| `verifyCredentialLog` | `credentialLogTrust` | its `knowledgeTime` |
+| `verifyPasskeyOperation` | its trust | `knowledgeTime` |
+| `evaluateMdocSigningDocument` | its input | `knowledgeTime` |
+| `verifyClassicalCMS` | its options | `at` |
+
+### Deadlines
+
+`classicalDeadlines` maps an algorithm identifier to its deadline in Unix seconds. Every classical algorithm without an entry, an unlisted one included, takes the default 1805068800 (2027-03-15T00:00:00Z). A configured value may be earlier or later than the default.
+
+| Identifier | Signatures |
+| --- | --- |
+| `ed25519` | Ed25519 |
+| `ecdsa-p256` | ECDSA on P-256, ES256 and the passkey raw-signing algorithms ESP256, ESP256-split and ARKG-P256 |
+| `ecdsa-p384` | ECDSA on P-384 |
+| `ecdsa-p521` | ECDSA on P-521 |
+| `rsa` | RSA PKCS #1 v1.5 and RSASSA-PSS of every modulus length |
+
+Another classical algorithm, such as Ed448 or ECDSA on another curve, takes the default and has no identifier. ML-DSA and SLH-DSA signatures are not classical and have no deadline here.
+
+`classicalDeadlines` must be a plain object: its prototype is `Object.prototype` or null, and it is not an array or a proxy. Every own key is checked. A key outside the table, a symbol or non-enumerable key, an accessor, or a value that is not a non-negative safe integer is a configuration error, as is a `classicalCoverage` that is not a function. The configuration is read once, into a frozen snapshot, before any evidence is evaluated. A configuration error is `INVALID/CLASSICAL_DEADLINE_CONFIG`, raised as `TSA_POST_QUANTUM_SUBSET` and the other trust-configuration codes are; `evaluateMdocSigningDocument`, which returns outcomes, returns it.
+
+### Boundary
+
+For a classical signature with deadline D, verified at validation time T:
+
+- T < D: the signature counts, and the result is unchanged by this section.
+- T >= D: the signature counts only with a cover upper bound U < D. U = D does not cover.
+
+U is compared with D exactly. A timestamp bound is its exact `genTime` plus `accuracy` in microseconds, never truncated; a timestamp without `accuracy` has no bound and covers nothing. A bound converted to seconds is rounded up only. The strict comparison follows draft-morrison-pq-durable-statements-00, section 8, which accepts a binding shown to have existed before its cut-over date. That draft names the cut-over date as the date after which a classical component no longer suffices and leaves the cut-over instant itself open; Framework treats a validation at the deadline instant as after it.
+
+### Coverage
+
+Coverage is post-quantum evidence over the signature value, under a TSA key of ML-DSA-65 or ML-DSA-87 inside the selected signature profile. Framework derives it:
+
+- the DOCUMENT timestamp covers every signature inside the leaves its imprint commits to. Its mutable leaves (status, the DOCUMENT timestamp itself) are not covered by it;
+- a signature timestamp over the hash of a CMS signature value covers that signature (`verifyClassicalCMS`, as for an RFC 5126 signature-time-stamp);
+- an evidence-record layer covers every earlier layer and the data (RFC 4998 section 5.3). In a preservation result, a classical layer counts after its deadline only under a later post-quantum layer bound before that deadline. An evidence record over a classical CMS covers its signature (`verifyClassicalCMS`). `verifyPreservedDocument` offers a valid record's first post-quantum layer as coverage for the signatures inside leaves that a refresh cannot change, when that layer's bound is not later than the verification's knowledge time.
+
+A classical TSA, classical evidence-record layer or classical signature timestamp is itself a classical signature under this section. Coverage does not move `proofOfExistenceUpperBound`.
+
+`classicalCoverage` is asked only after the deadline and only for a signature that Framework-derived evidence does not cover. It receives a frozen `{ algorithm, role, signatureHash, deadline }` and returns `{ coverUpperBound }` in seconds, or undefined for no coverage. `coverUpperBound` may carry a fraction and is compared exactly. A thrown exception is no coverage. Any other answer (another field, a non-number, a negative or non-finite value) is `INVALID/CLASSICAL_COVERAGE_DECISION`.
+
+`signatureHash` is the lowercase hexadecimal SHA-256 of the signature value bytes only, never of the whole CMS, COSE or JWS object:
+
+| Role | Signature value |
+| --- | --- |
+| `DOCUMENT_SIGNATURE` | the CMS `SignerInfo.signature` OCTET STRING content, the COSE_Sign1 signature bstr content, or the passkey raw signature |
+| `CERTIFICATE_ISSUER` | the X.509 document certificate `signatureValue` BIT STRING content after its unused-bits octet, outside MTC |
+| `MDOC_ISSUER_AUTH` | the issuerAuth COSE_Sign1 signature bstr content |
+| `MDOC_STATUS` | the base64url-decoded third part of the status list JWS |
+| `DOCUMENT_TIMESTAMP`, `ERS_TIMESTAMP`, `SIGNATURE_TIMESTAMP` | the timestamp token's own `SignerInfo.signature` content |
+| `CREDENTIAL_LOG_CHECKPOINT`, `CREDENTIAL_LOG_MIRROR` | the checkpoint note signature, without its cosignature timestamp |
+| `PASSKEY_RAW_SIGNATURE` | the passkey raw signature in `verifyPasskeyOperation` |
+
+A credential-log proof counts after the deadline when its checkpoint counts and the mirrors that count reach the threshold: ML-DSA-87 mirrors always, classical mirrors only with coverage.
+
+### Precedence
+
+The result ranks INVALID, then UNSUPPORTED, then INDETERMINATE. The deadline result is reported after every algorithm-independent check of the same verification, the signature mathematics included, and after the post-quantum subset results: a forged or tampered signature stays INVALID at any time, and an unselected algorithm stays UNSUPPORTED. Before the deadline, every result is unchanged.
+
+### Scope
+
+The rule applies where Framework verifies a classical signature on a document claim: document CMS and COSE signatures, classical X.509 document certificate issuers, classical TSA and evidence-record layers, Ed25519 credential-log checkpoints and classical mirrors, the ES256 mdoc adapter path (issuerAuth, document signature and status token) and passkey raw signatures. Passkey raw signatures are an external-authenticator exception that carries no post-quantum claim; in a package they are evaluated once, as the document signature.
+
+These classical uses authenticate a live protocol step, not a durable document claim, and are outside the rule: ISO 18013 holder authentication and transport, DPoP, OAuth client assertions, JWE, ACME and hardware key attestation. Their classical use ends with their retirement in the algorithm inventory. The CAdES and PAdES validation reports already apply the relying party's ETSI algorithm deadlines and protection times, and the rule is not applied to them again; MTC cosigner algorithms are the MTC component's. `verifyERS` and `verifyXMLERS`, which check integrity without a validation time, are unchanged.

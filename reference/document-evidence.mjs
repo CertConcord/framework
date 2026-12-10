@@ -13,6 +13,12 @@ import {
   verificationOutcome,
 } from './verification-result.mjs';
 import { requireStatusDecision } from './status-result.mjs';
+import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
+import {
+  classicalKeyAlgorithm,
+  cmsSignatureValue,
+  timestampUpperMicros,
+} from './classical-deadline.mjs';
 import {
   ORGANIZATION_PROFILE,
   ORGANIZATION_PLAN,
@@ -231,6 +237,7 @@ export function verifyDocumentEvidence(
     knowledgeTime,
     verifyState,
     credential,
+    classical,
   },
   trust,
   evaluation,
@@ -376,6 +383,20 @@ export function verifyDocumentEvidence(
         tsa.notAfter > timeResult.poeUpperBound,
       'DOCUMENT_TIMESTAMP_INTERVAL',
     );
+    // S2 inputs for the caller. The imprint covers every leaf except the mutable ones, so a
+    // post-quantum token covers the signature values inside them at its exact upper bound;
+    // a classical token is itself a classical signature with no covering layer here.
+    if (classical) {
+      const algorithm = classicalKeyAlgorithm(tsa.publicKey);
+      if (algorithm)
+        classical.signatures.push({
+          algorithm,
+          role: 'DOCUMENT_TIMESTAMP',
+          signature: () => cmsSignatureValue(values.DocumentTimestamp),
+        });
+      else if (postQuantumSubsetKey(tsa.publicKey))
+        classical.cover = timestampUpperMicros(timeResult);
+    }
     try {
       requireStatusDecision(
         trust.timestamp.status,

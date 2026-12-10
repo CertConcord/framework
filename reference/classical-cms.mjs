@@ -1,0 +1,172 @@
+import { createHash } from 'node:crypto';
+import { requireThat } from './core.mjs';
+import { OID, parseCertificate } from './pki.mjs';
+import { verifyExternalCMS } from './external-cms.mjs';
+import { evaluateTimestampToken } from './timestamp.mjs';
+import { evaluateERSPreservation } from './archive.mjs';
+import { requireStatusDecision } from './status-result.mjs';
+import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
+import { VerificationError, verificationOutcome } from './verification-result.mjs';
+import {
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+  classicalSignatureCounts,
+  cmsSignatureValue,
+  signatureValueHash,
+  timestampUpperMicros,
+} from './classical-deadline.mjs';
+
+const imprintHashes = { [OID.sha256]: 'sha256', [OID.sha512]: 'sha512' };
+const earlier = (a, b) => (a === undefined ? b : b === undefined || a < b ? a : b);
+
+/**
+ * Verify one RFC 5652 SignedData signature under a pinned signer certificate, with optional
+ * post-quantum evidence over its signature value, and apply S2 at the validation time `at`.
+ * This is the shape of a classical-signed document renewed under post-quantum evidence.
+ *
+ * - `signatureTimestamp`: { token, trust }, an RFC 3161 token whose message imprint is the
+ *   hash (trust.hashOID, SHA-512 by default) of the signature value, the content of the
+ *   SignerInfo.signature OCTET STRING, as for an RFC 5126 signature-time-stamp. `trust` is a
+ *   timestamp trust entry: certificate, issuerKey, policy, status and signatureProfile.
+ * - `evidenceRecord`: { record, policy }, an RFC 4998 record over the complete CMS bytes,
+ *   evaluated by verifyERSPreservation at `at` under `policy`.
+ *
+ * Coverage of the signature is the earliest exact upper bound among a post-quantum signature
+ * timestamp and the first post-quantum layer of the record. A classical signature timestamp
+ * is itself evaluated under S2 and is covered only by the relying party's source. The signer
+ * certificate is the caller's pin: its path and status are not evaluated here.
+ *
+ * Results are ranked INVALID, UNSUPPORTED, INDETERMINATE; the S2 result comes last.
+ */
+export function verifyClassicalCMS(
+  cms,
+  {
+    content,
+    certificate,
+    expectedContentType = OID.data,
+    at,
+    signatureTimestamp,
+    evidenceRecord,
+    classicalDeadlines,
+    classicalCoverage,
+  } = {},
+) {
+  const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
+  requireThat(Number.isSafeInteger(at) && at >= 0, 'CLASSICAL_CMS_TIME');
+  requireThat(Buffer.isBuffer(certificate), 'CLASSICAL_CMS_TRUST_REQUIRED');
+  const verified = verifyExternalCMS(cms, {
+    certificate,
+    expectedContentType,
+    content,
+    deferUnsupported: true,
+  });
+  const failures = verified.unsupported
+    ? [new VerificationError(verified.unsupported, 'UNSUPPORTED', 'integrity')]
+    : [];
+  const signature = Buffer.from(verified.signature),
+    signerKey = parseCertificate(certificate).publicKey;
+  const signatures = [
+    { algorithm: classicalKeyAlgorithm(signerKey), role: 'DOCUMENT_SIGNATURE', signature },
+  ];
+  let cover, timestampInfo;
+  const collect = (check) => {
+    try {
+      return check();
+    } catch (error) {
+      failures.push(error);
+      return undefined;
+    }
+  };
+  if (signatureTimestamp !== undefined)
+    collect(() => {
+      const { token, trust } = signatureTimestamp;
+      requireThat(
+        Buffer.isBuffer(token) &&
+          Buffer.isBuffer(trust?.certificate) &&
+          trust.issuerKey &&
+          typeof trust.policy === 'string' &&
+          typeof trust.status === 'function',
+        'SIGNATURE_TIMESTAMP_TRUST_REQUIRED',
+      );
+      const hashOID = trust.hashOID ?? OID.sha512;
+      requireThat(imprintHashes[hashOID], 'SIGNATURE_TIMESTAMP_TRUST_REQUIRED');
+      const { info, subsetFailure } = evaluateTimestampToken(token, {
+        ...trust,
+        hashOID,
+        imprint: createHash(imprintHashes[hashOID]).update(signature).digest(),
+        at,
+        maxFutureSkew: 0,
+      });
+      if (subsetFailure) failures.push(subsetFailure);
+      if (info.accuracy === undefined)
+        throw new VerificationError('SIGNATURE_TIMESTAMP_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
+      const tsa = parseCertificate(trust.certificate);
+      requireThat(
+        info.poeUpperBound <= at &&
+          tsa.notBefore <= info.poeLowerBound &&
+          tsa.notAfter > info.poeUpperBound,
+        'SIGNATURE_TIMESTAMP_INTERVAL',
+      );
+      requireStatusDecision(
+        trust.status,
+        {
+          certificate: trust.certificate,
+          genTime: info.genTime,
+          stateTime: info.poeUpperBound,
+          knowledgeTime: at,
+        },
+        'SIGNATURE_TIMESTAMP_STATUS',
+        'time',
+        { postQuantumSubset: trust.postQuantumSubset },
+      );
+      timestampInfo = info;
+      const algorithm = classicalKeyAlgorithm(tsa.publicKey);
+      if (algorithm)
+        signatures.push({
+          algorithm,
+          role: 'SIGNATURE_TIMESTAMP',
+          signature: () => cmsSignatureValue(token),
+        });
+      else if (postQuantumSubsetKey(tsa.publicKey)) cover = timestampUpperMicros(info);
+    });
+  let preservation;
+  if (evidenceRecord !== undefined)
+    collect(() => {
+      requireThat(Buffer.isBuffer(evidenceRecord?.record), 'CLASSICAL_CMS_RECORD_REQUIRED');
+      const evaluated = evaluateERSPreservation(evidenceRecord.record, cms, {
+        ...evidenceRecord.policy,
+        classicalDeadlines,
+        classicalCoverage,
+        at,
+      });
+      preservation = evaluated.result;
+      cover = earlier(cover, evaluated.postQuantumCoverMicros);
+    });
+  for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
+    const failure = failures.find((error) => verificationOutcome(error).overall === overall);
+    if (failure) throw failure;
+  }
+  if (
+    !signatures.every((entry) =>
+      classicalSignatureCounts({ ...entry, cover }, { at, policy: s2 }),
+    )
+  )
+    throw new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time');
+  const algorithm = signatures[0].algorithm;
+  return Object.freeze({
+    overall: 'VALID',
+    algorithm: algorithm ?? signerKey.asymmetricKeyType,
+    algorithmAssurance: algorithm ? 'CLASSICAL' : 'POST_QUANTUM',
+    signatureHash: signatureValueHash(signature),
+    ...(algorithm
+      ? {
+          deadline: s2.deadline(algorithm),
+          classicalDeadline: at < s2.deadline(algorithm) ? 'NOT_REACHED' : 'COVERED',
+        }
+      : {}),
+    ...(cover !== undefined ? { postQuantumCoverMicros: cover.toString() } : {}),
+    ...(timestampInfo ? { timestampGenerationTime: timestampInfo.genTime } : {}),
+    ...(preservation ? { preservation } : {}),
+    validatedAt: at,
+  });
+}

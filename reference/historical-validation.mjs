@@ -1,6 +1,7 @@
 import { originalStatusContext, verifyOriginalStatusProof } from './original-status-proof.mjs';
 import { decodeCBOR, equal, requireThat } from './core.mjs';
-import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
+import { evaluateERSPreservation, verifyERSOriginalProof } from './archive.mjs';
+import { intervalBound } from './timestamp.mjs';
 import { createPreservedCurrentVerifier, createVerifier } from './sdk/index.mjs';
 import { documentTimestampImprint } from './document-evidence.mjs';
 import { requireAuthorities } from './control-authority.mjs';
@@ -13,6 +14,15 @@ import {
   verificationResult,
 } from './verification-result.mjs';
 
+// S2 roles whose signature values lie in leaves that a refresh of the retained evidence
+// cannot change, so an evidence record over the original bytes covers them.
+const recordCoveredRoles = new Set([
+  'DOCUMENT_SIGNATURE',
+  'CERTIFICATE_ISSUER',
+  'MDOC_ISSUER_AUTH',
+  'CREDENTIAL_LOG_CHECKPOINT',
+  'CREDENTIAL_LOG_MIRROR',
+]);
 function failure(error) {
   return verificationOutcome(error);
 }
@@ -45,13 +55,41 @@ export function verifyPreservedDocument({
       typeof authorityResolver === 'function',
     'HISTORICAL_POLICY',
   );
-  const preservation = evaluate(() => ({
-    overall: 'VALID',
-    ...verifyERSPreservation(evidenceRecord, originalBytes, {
-      ...preservationPolicy,
-      at: currentKnowledgeTime,
-    }),
-  }));
+  const record = {};
+  const preservation = evaluate(() => {
+    const { result, postQuantumCoverMicros } = evaluateERSPreservation(
+      evidenceRecord,
+      originalBytes,
+      { ...preservationPolicy, at: currentKnowledgeTime },
+    );
+    record.cover = postQuantumCoverMicros;
+    return { overall: 'VALID', ...result };
+  });
+  // S2: a valid evidence record whose first post-quantum layer is bound before a deadline
+  // covers every signature value inside the original bytes. It is offered to the document
+  // verifiers as coverage for the signatures of leaves that a refresh cannot change; the
+  // mutable leaves (status, DOCUMENT timestamp) are left to the relying party's own source.
+  // Evidence counts for a verification only if its bound is not later than that knowledge
+  // time. A malformed relying-party source is passed on unchanged, so it is still refused.
+  const withRecordCoverage = (trust, knowledgeTime) => {
+    const own = trust?.classicalCoverage;
+    if (
+      preservation.overall !== 'VALID' ||
+      record.cover === undefined ||
+      (own !== undefined && typeof own !== 'function')
+    )
+      return trust;
+    const bound = intervalBound(record.cover, 1);
+    if (!(bound <= knowledgeTime)) return trust;
+    return {
+      ...trust,
+      classicalCoverage(query) {
+        if (recordCoveredRoles.has(query.role) && bound < query.deadline)
+          return { coverUpperBound: bound };
+        return own?.(query);
+      },
+    };
+  };
   const timestampStatuses = [];
   const originalProof = evaluate(() => {
     if (
@@ -136,7 +174,7 @@ export function verifyPreservedDocument({
     createVerifier({
       format,
       trust: {
-        ...historicalTrust,
+        ...withRecordCoverage(historicalTrust, historicalKnowledgeTime),
         knowledgeTime: historicalKnowledgeTime,
         // The preserved original bytes, or a selected earlier status proof, bound the
         // original status statement's existence.
@@ -255,7 +293,11 @@ export function verifyPreservedDocument({
       ? evaluate(() =>
           createPreservedCurrentVerifier({
             format,
-            trust: { ...currentTrust, authorityResolver, knowledgeTime: currentKnowledgeTime },
+            trust: {
+              ...withRecordCoverage(currentTrust, currentKnowledgeTime),
+              authorityResolver,
+              knowledgeTime: currentKnowledgeTime,
+            },
           }).verify(currentBytes),
         )
       : binding;

@@ -41,6 +41,16 @@ export function sign1(payload, key, settings = {}) {
     p = prepareSign1(payload, { ...settings, algorithm });
   return p.finish(sign(suites.get(algorithm).digest, p.tbs, options(algorithm, key)));
 }
+/**
+ * The content of the signature bstr of a COSE_Sign1, given encoded or decoded, tagged or
+ * untagged. Used for the S2 signatureHash; the message itself is verified elsewhere.
+ */
+export function sign1SignatureValue(message) {
+  let value = message instanceof Uint8Array ? decode(message) : message;
+  if (value instanceof Tag) value = value.value;
+  requireThat(Array.isArray(value) && value[3] instanceof Uint8Array, 'COSE_SIGN1');
+  return Buffer.from(value[3]);
+}
 export function verify1(value, key, { detached } = {}) {
   const c = value instanceof Tag && value.tag === 18 ? value.value : value;
   requireThat(

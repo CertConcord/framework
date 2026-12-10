@@ -31,6 +31,11 @@ import {
 import { deriveARKG, ARKG_OPERATION } from './arkg.mjs';
 import { issueCRL } from './revocation.mjs';
 import { verifyActivationEvidence, requireParentCounterOrder } from './activation-evidence.mjs';
+import {
+  classicalDeadlineFailure,
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+} from './classical-deadline.mjs';
 
 const savedParent = (r) => ({
   credentialID: r.credentialID,
@@ -848,8 +853,16 @@ export function verifyPasskeyOperation(
     status,
     // A package verifier that reports a missing body after its other checks sets this.
     deferMissingActivation = false,
+    classicalDeadlines,
+    classicalCoverage,
+    // A package verifier evaluates the same signature value as its document signature, with
+    // the coverage it derives, after its own checks; it sets this.
+    deferClassicalDeadline = false,
   },
 ) {
+  // S2 configuration. The raw signature is a named external-authenticator exception bound by
+  // the ecdsa-p256 deadline; it carries no post-quantum claim.
+  const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
   requireThat(
     typeof status === 'function' && status({ binding, certificate, credential, at }) === true,
     'PASSKEY_EVIDENCE_TRUST',
@@ -933,6 +946,22 @@ export function verifyPasskeyOperation(
   );
   requireOperationAuthorities({ permitCertificate, receiptCertificate, authorityResolver },
     { trustDomainID: binding.trustDomainID, profileID: PASSKEY_SIGN_PROFILE }, at, knowledgeTime);
+  // S2 at the validation time knowledgeTime, after every other check of the operation. This
+  // entry holds no post-quantum evidence over the raw signature, so after the deadline only
+  // the relying party's coverage source can show that it existed before.
+  if (!deferClassicalDeadline) {
+    const classicalFailure = classicalDeadlineFailure(
+      [
+        {
+          algorithm: classicalKeyAlgorithm(cert.publicKey),
+          role: 'PASSKEY_RAW_SIGNATURE',
+          signature,
+        },
+      ],
+      { at: knowledgeTime, policy: s2 },
+    );
+    if (classicalFailure) throw classicalFailure;
+  }
   return {
     cryptographicValidity: 'VALID',
     authorization: 'PREAUTHORIZED_EVIDENCE',
