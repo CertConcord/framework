@@ -1,0 +1,26 @@
+{
+  "format": "original-cross-format-transfer-cases-v1",
+  "sourceCorpus": "vectors/coherent-relative-cross-format-transfer.json",
+  "cases": [
+    {"id":"transfer-pades-two-handoffs","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"BOUND_CLAIMS"},
+    {"id":"transfer-pades-cross-document","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"transfer-pades-cross-archive-token","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"transfer-pades-missing-document","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"INDETERMINATE","expectedReason":"TRANSFER_ITEM_MISSING"},
+    {"id":"transfer-pades-missing-archive-token","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"INDETERMINATE","expectedReason":"TRANSFER_ITEM_MISSING"},
+    {"id":"transfer-pades-missing-observation","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"INDETERMINATE","expectedReason":"TRANSFER_ITEM_MISSING"},
+    {"id":"transfer-pades-signed-wrong-digest","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"transfer-pades-gap","expectedResponsibility":"INDETERMINATE","expectedObservation":"BOUND_CLAIMS","expectedReason":"TRANSFER_RESPONSIBILITY_GAP"},
+    {"id":"transfer-pades-bad-signature","expectedError":"TRANSFER_HANDOFF_SIGNATURE"},
+    {"id":"transfer-pades-old-cades-set","expectedError":"TRANSFER_SET_ANCHOR"},
+    {"id":"transfer-jades-two-handoffs","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"BOUND_CLAIMS"},
+    {"id":"transfer-jades-cross-document","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"transfer-jades-cross-archive-token","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"transfer-jades-missing-document","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"INDETERMINATE","expectedReason":"TRANSFER_ITEM_MISSING"},
+    {"id":"transfer-jades-missing-archive-token","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"INDETERMINATE","expectedReason":"TRANSFER_ITEM_MISSING"},
+    {"id":"transfer-jades-missing-observation","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"INDETERMINATE","expectedReason":"TRANSFER_ITEM_MISSING"},
+    {"id":"transfer-jades-signed-wrong-digest","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"transfer-jades-gap","expectedResponsibility":"INDETERMINATE","expectedObservation":"BOUND_CLAIMS","expectedReason":"TRANSFER_RESPONSIBILITY_GAP"},
+    {"id":"transfer-jades-bad-signature","expectedError":"TRANSFER_HANDOFF_SIGNATURE"},
+    {"id":"transfer-jades-old-cades-set","expectedError":"TRANSFER_SET_ANCHOR"}
+  ]
+}

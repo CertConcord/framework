@@ -1,0 +1,15 @@
+{
+  "scope": "Synthetic log entry digest over one complete compact JWS byte snapshot; source contents stay stable during copying.",
+  "inputLength": 136,
+  "inputSha256": "8fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7",
+  "entryHex": "434357534c31008fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7",
+  "entrySha256": "30b70c351394ab52d1296b2465ec9a647dabc1c6a402f71f89fc650eeb34374b",
+  "legacyCopyEntrySha256": {
+    "grow": "417b8fca6179d812d6b395c30231b3aba2dc14de7d641a16f1e322906403f2e0",
+    "shrink": "35103d7bd429f4c90fd8db4dafb938a7b0860ff9a79039f4351bf1946d62a18d"
+  },
+  "expected": {
+    "growAfterAdmission": "retain the original 39-byte entry",
+    "shrinkAfterAdmission": "reject before computing an entry from partial JWS bytes"
+  }
+}

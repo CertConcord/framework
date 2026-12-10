@@ -26,6 +26,7 @@
     {"id":"cades-lta-document-substituted","signedData":"lta-one-archive","otherDocument":true,"expected":"CADES_MESSAGE_DIGEST"},
     {"id":"cades-lta-without-archive-timestamp","ltSignedData":"lt-ocsp-and-crl-good","expected":"CADES_LTA_ARCHIVE_MISSING"},
     {"id":"cades-lta-archive-without-lta-admission","signedData":"lta-one-archive","withoutArchive":true,"expected":"CADES_UNSIGNED_ATTRIBUTE"},
-    {"id":"cades-lta-index-on-default-timestamp-path","signedData":"lta-one-archive","timestampDefault":true,"expected":"TIMESTAMP_SIGNER_UNSUPPORTED"}
+    {"id":"cades-lta-index-on-default-timestamp-path","signedData":"lta-one-archive","timestampDefault":true,"expected":"TIMESTAMP_SIGNER_UNSUPPORTED"},
+    {"id":"cades-lta-overlapping-signature-timestamp","signedData":"lta-overlapping-signature-timestamp","archiveTimes":[1795984828],"description":"Derived from lta-one-archive: archive-time-stamp-v3 replaced by one at genTime 1795984828 (T + 1 s, accuracy 1 s, interval [1795984827, 1795984829]) that covers the signature timestamp (genTime 1795984827, accuracy 1 s, interval [1795984826, 1795984828]) in its ats-hash-index-v3; the intervals overlap and the archive upper bound is not before the signature timestamp lower bound.","expected":"CADES_LTA_BOUND_CLAIMS"}
   ]
 }

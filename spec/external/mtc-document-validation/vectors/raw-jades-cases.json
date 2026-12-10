@@ -78,6 +78,7 @@
     {"id":"jades-arctst-token-before-sigtst","jws":"jades-arctst-token-before-sigtst","timestamp":true,"lt":true,"archive":true,"archiveTsas":"both","expected":"JADES_LTA_TIME_ORDER"},
     {"id":"jades-arctst-five-tokens","jws":"jades-arctst-five-tokens","timestamp":true,"lt":true,"archive":true,"archiveTsas":"both","expected":"JADES_ARCHIVE_TOKENS_UNSUPPORTED"},
     {"id":"jades-arctst-before-previous-max","jws":"jades-arctst-before-previous-max","timestamp":true,"lt":true,"archive":true,"archiveTsas":"both","expected":"JADES_LTA_TIME_ORDER"},
-    {"id":"jades-archive-admission-same-tsa-twice","jws":"jades-b-lta","timestamp":true,"lt":true,"archive":true,"archiveTsas":"duplicate","expected":"JADES_INPUT"}
+    {"id":"jades-archive-admission-same-tsa-twice","jws":"jades-b-lta","timestamp":true,"lt":true,"archive":true,"archiveTsas":"duplicate","expected":"JADES_INPUT"},
+    {"id":"jades-arctst-overlapping-sigtst","jws":"jades-arctst-overlapping-sigtst","timestamp":true,"lt":true,"archive":true,"archiveGenTimes":[1796000001],"description":"Derived from jades-b-lta: protected header, payload, signature, sigTst, tstVD, xVals and rVals unchanged; the arcTst token is replaced by one from the retained test TSA key over the clause 5.3.6.2.3 input with 7a). sigTst genTime 1796000000 accuracy 1 s (lower 1795999999, upper 1796000001); arcTst genTime 1796000001 accuracy 1 s (lower 1796000000, upper 1796000002). The intervals overlap and the arcTst upper bound is not before the sigTst lower bound.","expected":"JADES_LTA_BOUND_CLAIMS"}
   ]
 }

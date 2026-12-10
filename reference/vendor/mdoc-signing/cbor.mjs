@@ -23,6 +23,7 @@ export class Tag {
 }
 export const embedded = (value) => new Tag(24, encode(value));
 export const DEFAULT_CBOR_MAX_BYTES = 8 * 1024 * 1024;
+export const DEFAULT_CBOR_MAX_ITEMS = 100000;
 export function boundedCborView(input, maxBytes = DEFAULT_CBOR_MAX_BYTES) {
   requireThat(types.isUint8Array(input), 'CBOR_TYPE');
   const view = intrinsicUint8View(input);
@@ -41,6 +42,105 @@ function head(m, v) {
     n >>= 8n;
   }
   return b;
+}
+function encodeValue(v, depth, maxBytes, budget) {
+  requireThat(depth < 32, 'CBOR_DEPTH');
+  if (budget) {
+    requireThat(budget.items > 0, 'CBOR_LIMIT');
+    budget.items--;
+  }
+  const within = length => requireThat(length <= maxBytes, 'CBOR_SIZE');
+  if (v === null) { within(1); return Buffer.from([246]); }
+  if (typeof v === 'boolean') { within(1); return Buffer.from([v ? 245 : 244]); }
+  if (typeof v === 'number') requireThat(Number.isSafeInteger(v), 'CBOR_INTEGER');
+  if (typeof v === 'number' || typeof v === 'bigint') {
+    const bytes = BigInt(v) >= 0n ? head(0, v) : head(1, -1n - BigInt(v));
+    within(bytes.length);
+    return bytes;
+  }
+  if (v instanceof Tag) {
+    const prefix = head(6, v.tag);
+    within(prefix.length);
+    const value = encodeValue(v.value, depth + 1, maxBytes - prefix.length, budget);
+    return Buffer.concat([prefix, value], prefix.length + value.length);
+  }
+  if (types.isUint8Array(v)) {
+    const view = intrinsicUint8View(v);
+    const length = view.byteLength;
+    const prefix = head(2, length);
+    within(prefix.length + length);
+    const bytes = nativeUint8Copy(view);
+    requireThat(bytes.length === length, 'CBOR_SIZE');
+    return Buffer.concat([prefix, bytes], prefix.length + bytes.length);
+  }
+  if (typeof v === 'string') {
+    const length = Buffer.byteLength(v);
+    const prefix = head(3, length);
+    within(prefix.length + length);
+    const b = Buffer.from(v);
+    requireThat(new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(b) === v, 'CBOR_TEXT');
+    return Buffer.concat([prefix, b], prefix.length + b.length);
+  }
+  if (Array.isArray(v)) {
+    const count = v.length;
+    requireThat(Number.isSafeInteger(count) && count >= 0, 'CBOR_ARRAY_LENGTH');
+    if (budget) requireThat(count <= budget.items, 'CBOR_ITEM_BUDGET');
+    const prefix = head(4, count);
+    within(prefix.length);
+    const parts = [prefix];
+    let length = prefix.length;
+    for (let i = 0; i < count; i++) {
+      const item = encodeValue(v[i], depth + 1, maxBytes - length, budget);
+      length += item.length;
+      parts.push(item);
+    }
+    return Buffer.concat(parts, length);
+  }
+  const nativeMap = types.isMap(v);
+  requireThat(nativeMap || (v && [Object.prototype, null].includes(Object.getPrototypeOf(v))), 'CBOR_TYPE');
+  const entries = [];
+  let keyBytes = 0;
+  const entryLimit = budget ? Math.floor(budget.items / 2) : Infinity;
+  // For plain records, check the key count before invoking any value getters.
+  const keys = nativeMap ? undefined : Reflect.ownKeys(v).filter(key => typeof key === 'string');
+  if (keys) {
+    let initiallyEnumerable = 0;
+    for (const key of keys)
+      if (Object.prototype.propertyIsEnumerable.call(v, key)) initiallyEnumerable++;
+    requireThat(initiallyEnumerable <= entryLimit, 'CBOR_ITEM_BUDGET');
+  }
+  const pairs = nativeMap ? v.entries() : (function* () {
+    for (const key of keys) {
+      if (!Object.prototype.propertyIsEnumerable.call(v, key)) continue;
+      requireThat(entries.length < entryLimit, 'CBOR_ITEM_BUDGET');
+      yield [key, v[key]];
+    }
+  })();
+  // Capture each key and value before advancing an iterator that reuses its pair.
+  for (const pair of pairs) {
+    requireThat(entries.length < entryLimit, 'CBOR_ITEM_BUDGET');
+    const [k, x] = pair;
+    requireThat(typeof k === 'string' || Number.isSafeInteger(k) || typeof k === 'bigint', 'CBOR_MAP_KEY');
+    const key = encodeValue(k, depth + 1, maxBytes - keyBytes, budget);
+    keyBytes += key.length;
+    entries.push([key, x]);
+  }
+  // RFC 8949 section 4.2.1 core deterministic order, not legacy length-first order.
+  entries.sort((a, b) => Buffer.compare(a[0], b[0]));
+  for (let i = 1; i < entries.length; i++)
+    requireThat(!entries[i - 1][0].equals(entries[i][0]), 'CBOR_DUPLICATE');
+  const prefix = head(5, entries.length);
+  within(prefix.length + keyBytes);
+  const parts = [prefix];
+  let length = prefix.length;
+  for (const [key, value] of entries) {
+    parts.push(key);
+    length += key.length;
+    const item = encodeValue(value, depth + 1, maxBytes - length, budget);
+    length += item.length;
+    parts.push(item);
+  }
+  return Buffer.concat(parts, length);
 }
 export function encode(v, depth = 0) {
   requireThat(depth < 32, 'CBOR_DEPTH');
@@ -61,20 +161,23 @@ export function encode(v, depth = 0) {
     return Buffer.concat([head(3, b.length), b]);
   }
   if (Array.isArray(v)) return Buffer.concat([head(4, v.length), ...v.map(e)]);
-  requireThat(
-    v instanceof Map || (v && [Object.prototype, null].includes(Object.getPrototypeOf(v))),
-    'CBOR_TYPE',
-  );
-  const entries = [...(v instanceof Map ? v.entries() : Object.entries(v))]
-    .map(([k, x]) => {
-      requireThat(typeof k === 'string' || Number.isSafeInteger(k) || typeof k === 'bigint', 'CBOR_MAP_KEY');
-      return [e(k), x];
-    })
-    // RFC 8949 section 4.2.1 core deterministic order, not legacy length-first order.
-    .sort((a, b) => Buffer.compare(a[0], b[0]));
+  const nativeMap = types.isMap(v);
+  requireThat(nativeMap || (v && [Object.prototype, null].includes(Object.getPrototypeOf(v))), 'CBOR_TYPE');
+  const entries = [];
+  // Capture each key and value before advancing an iterator that reuses its pair.
+  for (const [k, x] of nativeMap ? v.entries() : Object.entries(v)) {
+    requireThat(typeof k === 'string' || Number.isSafeInteger(k) || typeof k === 'bigint', 'CBOR_MAP_KEY');
+    entries.push([e(k), x]);
+  }
+  // RFC 8949 section 4.2.1 core deterministic order, not legacy length-first order.
+  entries.sort((a, b) => Buffer.compare(a[0], b[0]));
   for (let i = 1; i < entries.length; i++)
     requireThat(!entries[i - 1][0].equals(entries[i][0]), 'CBOR_DUPLICATE');
   return Buffer.concat([head(5, entries.length), ...entries.flatMap(([k, x]) => [k, e(x)])]);
+}
+export function encodeBounded(value, maxBytes = DEFAULT_CBOR_MAX_BYTES) {
+  requireThat(Number.isSafeInteger(maxBytes) && maxBytes >= 0, 'CBOR_SIZE');
+  return encodeValue(value, 0, maxBytes, { items: DEFAULT_CBOR_MAX_ITEMS });
 }
 export function decode(
   input,
@@ -144,7 +247,7 @@ export function decode(
   return allowTrailing ? { value: result, bytesRead: p } : result;
 }
 export function get(map, key) {
-  requireThat(map instanceof Map && map.has(key), 'CBOR_FIELD_' + key);
+  requireThat(types.isMap(map) && map.has(key), 'CBOR_FIELD_' + key);
   return map.get(key);
 }
 export function unembed(value) {

@@ -48,7 +48,10 @@ function check(records, policy, fields, parseTime, fail) {
   for (let i = 0; i < admitted.length; i++) {
     const r = admitted[i], next = admitted[i + 1];
     if (next) {
-      need(r.upper <= next.genTime - next.accuracy, 'ERS_INTERVAL_ORDER');
+      // The next timestamp covers this one's hash (RFC 4998 sections 5.1, 5.3), so overlapping accuracy
+      // intervals are consistent (RFC 3161 section 2.4.2); only a next upper bound before this lower bound
+      // contradicts that order.
+      need(next.upper >= r.genTime - r.accuracy, 'ERS_INTERVAL_ORDER');
       need(next.upper < r.validUntil, 'ERS_RENEWAL_LATE');
     } else need(at < r.validUntil, 'ERS_FINAL_PROTECTION_EXPIRED');
     const nextChain = admitted.find(n => n.chain > r.chain);

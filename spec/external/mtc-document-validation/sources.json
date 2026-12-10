@@ -1,12 +1,61 @@
 {
-  "reviewDate": "2026-11-30",
+  "reviewDate": "2026-12-03",
   "sources": [
+    {
+      "id": "c2spMtcTlogV010",
+      "url": "https://c2sp.org/mtc-tlog@v0.1.0",
+      "sha256": "0bce5961b9a01fcdae99cec05f13baf253836ca3e28bcf3eb715d731f1a84fcd",
+      "bytes": 11218,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "c2spSignedNoteV110",
+      "url": "https://c2sp.org/signed-note@v1.1.0",
+      "sha256": "353c15cb3463149e56e32f2f6b8505179421f99b206d1ea6a6094b4bbbed2976",
+      "bytes": 11228,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "c2spTlogCheckpointV110",
+      "url": "https://c2sp.org/tlog-checkpoint@v1.1.0",
+      "sha256": "94056be00db3394157836a4275b1511e81ee5f5092505ba238eeb630738a8355",
+      "bytes": 9484,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "c2spTlogCosignatureV110",
+      "url": "https://c2sp.org/tlog-cosignature@v1.1.0",
+      "sha256": "1550af3bad33d6edfc3542d5ca173f7d6f09cf8ea089a730289ee01ce7282695",
+      "bytes": 14741,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "mtcRevision09",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-09.txt",
+      "sha256": "45235b15b62b4a8a163183e8bf66782b4f96f15eca6614cffddc6c7b1197659c",
+      "bytes": 234091,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "trustAnchorIdsForMtc09",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-08.txt",
+      "sha256": "4c2ab3ecbbec0efc3f538a9f049669f6602f8fcce3676ebc842863be75190140",
+      "bytes": 101445,
+      "retrievedAt": "2026-12-03"
+    },
     {
       "id": "mtc",
       "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-08.txt",
       "sha256": "fe50c3576e3f6f6891e43324a0dc16aa6ca56869ae5a6b9c94051ebd0895b9d1",
       "bytes": 232748,
       "retrievedAt": "2026-11-29T16:59:43Z"
+    },
+    {
+      "id": "mtcLdp00",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-ldp-00.txt",
+      "sha256": "672428026af35a880d526c85b642c9ff3198e5db590c08bbc1ec18c6fab25d87",
+      "bytes": 27730,
+      "retrievedAt": "2026-12-02"
     },
     {
       "id": "mtcRevision07",
@@ -111,11 +160,25 @@
       "retrievedAt": "2026-11-26T21:59:40Z"
     },
     {
+      "id": "rfc9336",
+      "url": "https://www.rfc-editor.org/rfc/rfc9336.txt",
+      "sha256": "7084b2b1654e121bc948f112d269fdfcba8bbb2de9e5dc4a782576006a464509",
+      "bytes": 15868,
+      "retrievedAt": "2026-12-01T00:00:00Z"
+    },
+    {
       "id": "rfc6960",
       "url": "https://www.rfc-editor.org/rfc/rfc6960.txt",
       "sha256": "7e63ffa1ea2ce2737d9aaf895a63776e9105ddbdfc97b8ae4029e3e825b4cdea",
       "bytes": 82037,
       "retrievedAt": "2026-11-26T21:59:40Z"
+    },
+    {
+      "id": "rfc9608",
+      "url": "https://www.rfc-editor.org/rfc/rfc9608.txt",
+      "sha256": "4952984e5b76585753daf6bf7fc83ad891e6fc40488a2df19752fa90c9abb0c5",
+      "bytes": 20344,
+      "retrievedAt": "2026-11-30T22:59:06Z"
     },
     {
       "id": "rfc8410",
@@ -252,10 +315,19 @@
       "sha256": "00a595325447ff6a45e51cbb1667bb45f93ede0b669c59762ec22b92496edf5a",
       "bytes": 1438040,
       "retrievedAt": "2026-11-30T21:11:00Z"
+    },
+    {
+      "id": "pqwsTrustAsia",
+      "url": "https://www.ietf.org/slides/slides-pqws-s26-00.pdf",
+      "sha256": "9969df4b62615bb9d00349d9a40211ca66b4d502ff24ffb5a422a145d0638205",
+      "bytes": 14020,
+      "retrievedAt": "2026-12-07T00:00:00Z"
     }
   ],
   "reviewNotes": [
-    "Selected MTC revision 08 is a published Internet-Draft, not an RFC, published on 2 November 2026. Its change log states that revisions 07 and 08 have compatible wire formats and moves id-rdna-trustAnchorID to Trust Anchor IDs revision 07 section 4.1, which also limits a trust anchor ID to 1 to 32 RELATIVE-OID contents octets. Revision 07 remains an admissible exact revision for evidence selected under it, with Trust Anchor IDs revision 06.",
+    "C2SP mtc-tlog v0.1.0 defines the retained signed checkpoint-note profile with ML-DSA-44 MTC cosignatures. Signed-note v1.1.0, tlog-checkpoint v1.1.0 and tlog-cosignature v1.1.0 supply the explicitly selected note, checkpoint and binary-signature grammar. The released mtc-tlog active-landmark publication clause links to MTC 07 section 6.4.3 and names a landmark resource; independent application policy selects the MTC 08 section 6.4.3 LF bytes for MTC 09 relative verification. The fixed note corpus contains locally signed offline original bytes and their verified CA and mirror signatures.",
+    "MTC revision 09 and Trust Anchor IDs revision 08 are WG Internet-Drafts published on 2 December 2026, admitted here only when an independent application policy selects revision 09. The selected baseline remains MTC 08 with Trust Anchor IDs 07. MTC 09 section 6.4.3 no longer defines active-landmark publication bytes; the application format selector mtc-08-section-6.4.3-lf explicitly selects the MTC 08 section 6.4.3 LF grammar for relative and LDP verification. LDP 00 sections 5.3 and 6 refer to MTC 08 through the section 11 normative bibliography; application of its retained publication grammar to a selected MTC 09 verifier is an explicit adaptation. Trust Anchor IDs 08 uses TLS extension 51764; its offline CA name OID and 32-byte RELATIVE-OID limit remain as in revision 07. The original 07/08 signed vectors replay under the compared 09 wire definitions; they are not certificates newly issued under revision 09.",
+    "MTC revision 07 section 5.1 defines id-rdna-trustAnchorID for its CA issuer name; Trust Anchor IDs revision 06 section 4 bounds trust anchor IDs to 32 RELATIVE-OID contents octets. Selected MTC revision 08, published on 2 November 2026 as an Internet-Draft, moves the CA-name attribute OID to Trust Anchor IDs revision 07 section 4.1, which also retains the 32-byte bound; the MTC 08 change log says 07 and 08 wire formats are compatible. Optional MTC revision 09 uses Trust Anchor IDs revision 08 section 4.1 for the same CA-name attribute and 32-byte bound. Original evidence selected under MTC 07 remains admissible with Trust Anchor IDs 06.",
     "Revision 07 assigned PKIX OIDs after revision 06 placeholders. Existing signed bytes must not be rewritten merely because a newer draft is published.",
     "The retained mtcEditor snapshot is a historical comparison, not the latest published baseline.",
     "The selected deployment-use-cases source for the amendment is informational WG draft-01, published on 2 November 2026. Its section 3.5.5 gives general archival-plan guidance; draft-00's explicit all-published-heads validity floor and separate-infrastructure requirement are historical comparison only. A stricter retention floor requires independent CertConcord application-policy selection.",

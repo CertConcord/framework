@@ -2,10 +2,13 @@ import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError, bitString, children, expect, one, positiveInteger, raw} from './der.mjs';
 import {MTC_ALGORITHMS, certificate} from './cert-der.mjs';
 
-// A bounded certificate-signature check for MTC revisions 07 and 08, which
-// share one wire format. It does not perform PKIX path, status,
+// A bounded certificate-signature check for the selected MTC 07, 08 and 09
+// wire definitions. It does not perform PKIX path, status,
 // document-signature, time, or archive validation.
-const MTC_REVISIONS = new Set(['07', '08']);
+const MTC_REVISIONS = new Set(['07', '08', '09']);
+// Revision 09 does not define a landmark publication syntax. This application
+// profile preserves the exact LF grammar published in MTC 08 section 6.4.3.
+export const MTC_LANDMARK_FORMAT_08 = 'mtc-08-section-6.4.3-lf';
 const MTC_ALGORITHM = Buffer.from('300a06082b06010505070643', 'hex');
 const CA_NAME_OID = Buffer.from('06082b06010505071903', 'hex');
 const LABEL = Buffer.from('subtree/v1\n\0', 'ascii');
@@ -18,7 +21,7 @@ const hash = (...parts) => createHash('sha256').update(Buffer.concat(parts)).dig
 const hex = value => typeof value === 'string' && /^(?:[a-f0-9]{2})+$/.test(value);
 const decimal = value => typeof value === 'string' && /^(?:0|[1-9][0-9]*)$/.test(value);
 
-function relativeOid(bytes, errorCode = 'MTC_POLICY') {
+export function relativeOid(bytes, errorCode = 'MTC_POLICY') {
   if (!bytes.length || bytes.length > 32) fail(errorCode);
   const arcs = [];
   let value = 0n;
@@ -62,15 +65,20 @@ export function mtcCaName(caId) {
 }
 
 export function admittedPolicy(policy, representation = 'standalone') {
-  if (!policy || typeof policy.mtcRevision !== 'string' ||
+  const mtcRevision = policy?.mtcRevision;
+  if (!policy || typeof mtcRevision !== 'string' ||
       typeof policy.logHash !== 'string' ||
       policy.representation !== representation ||
       !hex(policy.caIdHex) || !Array.isArray(policy.cosigners) ||
       !Array.isArray(policy.requiredRoles) || !Array.isArray(policy.revokedRanges) ||
       !decimal(policy.minSerial) || !decimal(policy.maxSerial))
     fail('MTC_POLICY');
-  if (!MTC_REVISIONS.has(policy.mtcRevision) || policy.logHash !== 'sha256')
+  if (!MTC_REVISIONS.has(mtcRevision) || policy.logHash !== 'sha256')
     fail('MTC_UNSUPPORTED');
+  const relative09 = mtcRevision === '09' && representation === 'relative';
+  const landmarkPublicationFormat = relative09 ? policy.landmarkPublicationFormat : null;
+  if (relative09 && landmarkPublicationFormat !== MTC_LANDMARK_FORMAT_08)
+    fail('MTC_POLICY');
   const minSerial = BigInt(policy.minSerial);
   const maxSerial = BigInt(policy.maxSerial);
   if (minSerial < (1n << 48n) || maxSerial > (1n << 64n) - 1n ||
@@ -109,7 +117,9 @@ export function admittedPolicy(policy, representation = 'standalone') {
     if (start < 0n || end > (1n << 64n) || start >= end) fail('MTC_POLICY');
     return {start, end};
   });
-  return {mtcRevision: policy.mtcRevision, caId, cosigners,
+  return {mtcRevision,
+    landmarkPublicationFormat: landmarkPublicationFormat ?? null,
+    caId, cosigners,
     requiredRoles: policy.requiredRoles, minSerial, maxSerial, revokedRanges};
 }
 

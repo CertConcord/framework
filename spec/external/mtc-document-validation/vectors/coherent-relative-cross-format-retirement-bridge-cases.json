@@ -1,0 +1,28 @@
+{
+  "format": "original-cross-format-retirement-bridge-cases-v1",
+  "sourceCorpus": "vectors/coherent-relative-cross-format-retirement-bridge.json",
+  "cases": [
+    {"id":"retirement-bridge-pades-good","expected":"BOUND_RETIREMENT_RETRIEVAL_CLAIMS"},
+    {"id":"retirement-bridge-pades-audit-missing","expected":"INDETERMINATE"},
+    {"id":"retirement-bridge-pades-receipt-missing","expected":"INDETERMINATE"},
+    {"id":"retirement-bridge-pades-cross-format-audit","expected":"REJECTED"},
+    {"id":"retirement-bridge-pades-prior-manifest-missing","expected":"INDETERMINATE"},
+    {"id":"retirement-bridge-pades-prior-manifest-substituted","expected":"REJECTED"},
+    {"id":"retirement-bridge-pades-wrong-link","expected":"RETIREMENT_CHAIN_BROKEN"},
+    {"id":"retirement-bridge-pades-v1-substituted","expected":"RETIREMENT_CHAIN_BROKEN"},
+    {"id":"retirement-bridge-pades-prior-original-digest","expected":"RETIREMENT_CHAIN_SCOPE_CHANGED"},
+    {"id":"retirement-bridge-pades-selected-set-digest","expected":"RETIREMENT_TRANSFER_SCOPE"},
+    {"id":"retirement-bridge-pades-old-archive-receipt","expected":"INDETERMINATE"},
+    {"id":"retirement-bridge-jades-good","expected":"BOUND_RETIREMENT_RETRIEVAL_CLAIMS"},
+    {"id":"retirement-bridge-jades-audit-missing","expected":"INDETERMINATE"},
+    {"id":"retirement-bridge-jades-receipt-missing","expected":"INDETERMINATE"},
+    {"id":"retirement-bridge-jades-cross-format-audit","expected":"REJECTED"},
+    {"id":"retirement-bridge-jades-prior-manifest-missing","expected":"INDETERMINATE"},
+    {"id":"retirement-bridge-jades-prior-manifest-substituted","expected":"REJECTED"},
+    {"id":"retirement-bridge-jades-wrong-link","expected":"RETIREMENT_CHAIN_BROKEN"},
+    {"id":"retirement-bridge-jades-v1-substituted","expected":"RETIREMENT_CHAIN_BROKEN"},
+    {"id":"retirement-bridge-jades-prior-original-digest","expected":"RETIREMENT_CHAIN_SCOPE_CHANGED"},
+    {"id":"retirement-bridge-jades-selected-set-digest","expected":"RETIREMENT_TRANSFER_SCOPE"},
+    {"id":"retirement-bridge-jades-old-archive-receipt","expected":"INDETERMINATE"}
+  ]
+}

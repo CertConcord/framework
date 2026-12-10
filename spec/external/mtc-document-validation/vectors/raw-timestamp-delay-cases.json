@@ -1,0 +1,315 @@
+{
+  "format": "original-timestamp-delay-cases-v1",
+  "corpus": "raw-timestamp-delay.json",
+  "cases": [
+    {
+      "id": "timestamp-delay-cades-no-constraint",
+      "item": "cades-b-t",
+      "level": "b-t",
+      "scenario": "valid",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-cades-signing-time-missing",
+      "item": "cades-b-t",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 3600,
+      "expected": "INDETERMINATE",
+      "reason": "TIMESTAMP_DELAY_SIGNING_TIME_MISSING"
+    },
+    {
+      "id": "timestamp-delay-cades-zero-delay-signing-time-missing",
+      "item": "cades-b-t",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 0,
+      "expected": "INDETERMINATE",
+      "reason": "TIMESTAMP_DELAY_SIGNING_TIME_MISSING"
+    },
+    {
+      "id": "timestamp-delay-cades-lt-status-rejected-first",
+      "item": "cades-b-lt-expired",
+      "level": "b-lt",
+      "scenario": "expired",
+      "delaySeconds": 3600,
+      "expected": "REJECTED",
+      "reason": "TARGET_TIME_OUTSIDE_CERTIFICATE"
+    },
+    {
+      "id": "timestamp-delay-jades-no-constraint",
+      "item": "jades-b-t-iat-before",
+      "level": "b-t",
+      "scenario": "valid",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-jades-delay-after-upper",
+      "item": "jades-b-t-iat-before",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-jades-delay-at-upper",
+      "item": "jades-b-t-iat-before",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 61,
+      "expected": "INDETERMINATE",
+      "reason": "TIMESTAMP_DELAY_EXCEEDED"
+    },
+    {
+      "id": "timestamp-delay-jades-zero-delay-iat-after-upper",
+      "item": "jades-b-t-iat-after",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 0,
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-jades-zero-delay-iat-before-upper",
+      "item": "jades-b-t-iat-before",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 0,
+      "expected": "INDETERMINATE",
+      "reason": "TIMESTAMP_DELAY_EXCEEDED"
+    },
+    {
+      "id": "timestamp-delay-jades-lt-status-rejected-first",
+      "item": "jades-b-lt-expired",
+      "level": "b-lt",
+      "scenario": "expired",
+      "delaySeconds": 61,
+      "expected": "REJECTED",
+      "reason": "TARGET_TIME_OUTSIDE_CERTIFICATE"
+    },
+    {
+      "id": "timestamp-delay-pades-no-constraint",
+      "item": "pades-b-t-utc",
+      "level": "b-t",
+      "scenario": "valid",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-pades-delay-after-upper",
+      "item": "pades-b-t-utc",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-pades-delay-at-upper",
+      "item": "pades-b-t-utc",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 61,
+      "expected": "INDETERMINATE",
+      "reason": "TIMESTAMP_DELAY_EXCEEDED"
+    },
+    {
+      "id": "timestamp-delay-pades-zero-delay",
+      "item": "pades-b-t-utc",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 0,
+      "expected": "INDETERMINATE",
+      "reason": "TIMESTAMP_DELAY_EXCEEDED"
+    },
+    {
+      "id": "timestamp-delay-pades-east-offset-at-upper",
+      "item": "pades-b-t-east",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 61,
+      "expected": "INDETERMINATE",
+      "reason": "TIMESTAMP_DELAY_EXCEEDED"
+    },
+    {
+      "id": "timestamp-delay-pades-east-offset-after-upper",
+      "item": "pades-b-t-east",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-pades-west-offset-after-upper",
+      "item": "pades-b-t-west",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-pades-month-13-constrained",
+      "item": "pades-b-t-month-13",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "REJECTED",
+      "reason": "PADES_SIGNING_TIME"
+    },
+    {
+      "id": "timestamp-delay-pades-month-13-unconstrained",
+      "item": "pades-b-t-month-13",
+      "level": "b-t",
+      "scenario": "valid",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-pades-february-29-non-leap-constrained",
+      "item": "pades-b-t-feb-29-2026",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "REJECTED",
+      "reason": "PADES_SIGNING_TIME"
+    },
+    {
+      "id": "timestamp-delay-pades-february-29-leap-constrained",
+      "item": "pades-b-t-feb-29-2028",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 0,
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-pades-hour-24-constrained",
+      "item": "pades-b-t-hour-24",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "REJECTED",
+      "reason": "PADES_SIGNING_TIME"
+    },
+    {
+      "id": "timestamp-delay-pades-offset-hour-24-constrained",
+      "item": "pades-b-t-offset-hour-24",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "REJECTED",
+      "reason": "PADES_SIGNING_TIME"
+    },
+    {
+      "id": "timestamp-delay-pades-offset-minute-60-constrained",
+      "item": "pades-b-t-offset-minute-60",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62,
+      "expected": "REJECTED",
+      "reason": "PADES_SIGNING_TIME"
+    },
+    {
+      "id": "timestamp-delay-pades-year-50-at-upper",
+      "item": "pades-b-t-year-0050",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62385296001,
+      "expected": "INDETERMINATE",
+      "reason": "TIMESTAMP_DELAY_EXCEEDED"
+    },
+    {
+      "id": "timestamp-delay-pades-year-50-after-upper",
+      "item": "pades-b-t-year-0050",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 62385296002,
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "timestamp-delay-pades-lt-status-rejected-first",
+      "item": "pades-b-lt-expired",
+      "level": "b-lt",
+      "scenario": "expired",
+      "delaySeconds": 61,
+      "expected": "REJECTED",
+      "reason": "TARGET_TIME_OUTSIDE_CERTIFICATE"
+    },
+    {
+      "id": "timestamp-delay-cades-input-negative",
+      "item": "cades-b-t",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": -1,
+      "expected": "THROWS",
+      "reason": "CADES_INPUT"
+    },
+    {
+      "id": "timestamp-delay-cades-input-fractional",
+      "item": "cades-b-t",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 1.5,
+      "expected": "THROWS",
+      "reason": "CADES_INPUT"
+    },
+    {
+      "id": "timestamp-delay-cades-input-without-timestamp",
+      "item": "cades-b-b",
+      "level": "b-b",
+      "scenario": "valid",
+      "delaySeconds": 60,
+      "expected": "THROWS",
+      "reason": "CADES_INPUT"
+    },
+    {
+      "id": "timestamp-delay-jades-input-negative",
+      "item": "jades-b-t-iat-before",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": -1,
+      "expected": "THROWS",
+      "reason": "JADES_INPUT"
+    },
+    {
+      "id": "timestamp-delay-jades-input-fractional",
+      "item": "jades-b-t-iat-before",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 1.5,
+      "expected": "THROWS",
+      "reason": "JADES_INPUT"
+    },
+    {
+      "id": "timestamp-delay-jades-input-without-timestamp",
+      "item": "jades-b-b",
+      "level": "b-b",
+      "scenario": "valid",
+      "delaySeconds": 60,
+      "expected": "THROWS",
+      "reason": "JADES_INPUT"
+    },
+    {
+      "id": "timestamp-delay-pades-input-negative",
+      "item": "pades-b-t-utc",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": -1,
+      "expected": "THROWS",
+      "reason": "PADES_INPUT"
+    },
+    {
+      "id": "timestamp-delay-pades-input-fractional",
+      "item": "pades-b-t-utc",
+      "level": "b-t",
+      "scenario": "valid",
+      "delaySeconds": 1.5,
+      "expected": "THROWS",
+      "reason": "PADES_INPUT"
+    },
+    {
+      "id": "timestamp-delay-pades-input-without-timestamp",
+      "item": "pades-b-b",
+      "level": "b-b",
+      "scenario": "valid",
+      "delaySeconds": 60,
+      "expected": "THROWS",
+      "reason": "PADES_INPUT"
+    }
+  ]
+}

@@ -38,7 +38,7 @@
     {"id":"original-ers-renewal-deadline-equals-upper","source":"directHashRenewal","recordPatch":{"index":0,"field":"validUntilMicros","value":"1795734712500000"},"expected":"ERS_RENEWAL_LATE"},
     {"id":"original-ers-final-deadline-equals-evaluation","source":"directHashRenewal","policyPatch":{"atMicros":"1795737000000000"},"expected":"ERS_FINAL_PROTECTION_EXPIRED"},
     {"id":"original-ers-hash-deadline-equals-replacement","source":"directHashRenewal","policyPatch":{"hashValidUntilMicros":{"sha256":"1795735644500000"}},"expected":"ERS_HASH_RENEWAL_LATE"},
-    {"id":"original-ers-signed-overlapping-renewal","source":"overlappingHashRenewal","expected":"ERS_INTERVAL_ORDER"},
+    {"id":"original-ers-signed-overlapping-renewal","source":"overlappingHashRenewal","expected":"SATISFIED"},
     {"id":"original-ers-claimed-upper-altered","source":"directHashRenewal","recordPatch":{"index":2,"field":"poeUpperBoundMicros","value":"1795735644500001"},"expected":"ERS_RECORD_FACTS"},
     {"id":"original-ers-hash-deadline-missing","source":"directHashRenewal","policyPatch":{"hashValidUntilMicros":{}},"expected":"ERS_HASH_LIFETIME_REQUIRED"},
     {"id":"original-ers-noncanonical-microsecond-time","source":"directHashRenewal","policyPatch":{"atMicros":"01795735650000000"},"expected":"ERS_PRESERVATION_POLICY"},

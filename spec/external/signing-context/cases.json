@@ -1,12 +1,1768 @@
-{"cases":[
-  {"id":"same-id-same-completed-input","expected":"return original authenticated result without invoking the key"},
-  {"id":"same-id-changed-input","expected":"reject"},
-  {"id":"lost-response-after-dispatch","expected":"unresolved until original outcome is reconciled"},
-  {"id":"crash-before-dispatch","expected":"recover according to durable reservation; do not restore spent authority"},
-  {"id":"provider-or-key-substitution","expected":"new authorization required"},
-  {"id":"expired-authorization-before-dispatch","expected":"reject"},
-  {"id":"unattested-protected-enforcement-claim","expected":"reject claim; preserve narrower declared capability"},
-  {"id":"context-added-only-to-unsigned-response","expected":"no protected-enforcement evidence"},
-  {"id":"cancellation-after-dispatch","expected":"must not claim non-execution"},
-  {"id":"recovery-resets-replay-state","expected":"reject"}
-]}
+{
+  "format": "synthetic-protected-signing-v1",
+  "sourceMessageHex": "68656c6c6f",
+  "baseRequest": {
+    "service": "https://sign.example/csc/v2",
+    "audience": "client.example",
+    "credentialID": "credential-01",
+    "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+    "authorizationRef": "grant-01",
+    "inputKind": "digest",
+    "hashes": ["LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="],
+    "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1",
+    "signAlgo": "1.2.840.113549.1.1.1",
+    "signAlgoParams": null,
+    "operationMode": "A",
+    "validity_period": 60000,
+    "response_uri": "https://client.example/signing-events",
+    "policyEpoch": 7
+  },
+  "baseAuthorization": {
+    "service": "https://sign.example/csc/v2",
+    "audience": "client.example",
+    "credentialID": "credential-01",
+    "authorizationRef": "grant-01",
+    "inputKind": "digest",
+    "hashes": ["LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="],
+    "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1",
+    "signAlgo": "1.2.840.113549.1.1.1",
+    "signAlgoParams": null,
+    "operationMode": "A",
+    "validity_period": 60000,
+    "response_uri": "https://client.example/signing-events",
+    "policyEpoch": 7,
+    "owner": "owner-01",
+    "expiresAt": 50,
+    "numSignatures": 1,
+    "eventId": "authorization-event-01",
+    "grant": "credentials/authorize"
+  },
+  "baseSelection": {
+    "providerIdentity": "provider-instance-01",
+    "keyIdentity": "key-version-01"
+  },
+  "baseAuthorizationSelection": {
+    "providerIdentity": "provider-instance-01",
+    "keyIdentity": "key-version-01"
+  },
+  "baseCredentialStatus": "enabled",
+  "baseSelectedKeyEvidence": {
+    "verified": true,
+    "credentialID": "credential-01",
+    "providerIdentity": "provider-instance-01",
+    "keyIdentity": "key-version-01",
+    "keyLenBits": 2048,
+    "keyAlgos": ["1.2.840.113549.1.1.1"],
+    "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.1",
+    "certifiedSpkiParamsBase64": "BQA="
+  },
+  "baseServiceInfo": {
+    "methods": ["signatures/signHash", "signatures/signPolling"],
+    "asynchronousOperationMode": true,
+    "signAlgorithms": {"algos": ["1.2.840.113549.1.1.1"]}
+  },
+  "baseAuthenticatedCaller": {
+    "authenticated": true,
+    "service": "https://sign.example/csc/v2",
+    "audience": "client.example",
+    "authorizationMode": "user-specific",
+    "owner": "owner-01",
+    "tokenScope": "service"
+  },
+  "baseCapability": {
+    "profile": "sc1",
+    "evidence": "authenticated-service-policy",
+    "boundary": "service",
+    "durableReservation": true,
+    "clientLookup": true
+  },
+  "cases": [
+    {
+      "id": "completed-original-and-same-request",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "submit", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "completed-outcome-expires-but-id-and-grant-stay-spent",
+      "authorizationPatch": {"expiresAt": 120000},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 60001, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed:synthetic-signature-01"},
+        {"action": "restart", "expect": "completed:synthetic-signature-01"},
+        {"action": "advance", "now": 60002, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "submit", "expect": "unknown"},
+        {"action": "submit", "requestPatch": {"hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="]}, "expect": "collision"},
+        {"action": "submit", "requestPatch": {"clientData": "sc1:EBESExQVFhcYGRobHB0eHw"}, "expect": "grant-spent"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "invalid-transition"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "omitted-validity-without-declared-default-is-unsupported",
+      "omitValidityPeriod": true,
+      "steps": [
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "omitted-validity-with-zero-default-is-unsupported",
+      "omitValidityPeriod": true,
+      "capabilityPatch": {"defaultValidityPeriod": 0},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "omitted-validity-uses-admitted-default-and-expires",
+      "omitValidityPeriod": true,
+      "capabilityPatch": {"defaultValidityPeriod": 2},
+      "authorizationPatch": {"expiresAt": 100},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "changeDefaultValidityPeriod", "value": 100000, "expect": "policy-changed"},
+        {"action": "submit", "expect": "completed:synthetic-signature-01"},
+        {"action": "advance", "now": 3, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "advance", "now": 4, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "submit", "expect": "unknown"},
+        {"action": "restart", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "explicit-validity-overrides-shorter-policy-default",
+      "capabilityPatch": {"defaultValidityPeriod": 2},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 4, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "zero-validity-cannot-claim-bounded-recovery",
+      "authorizationPatch": {"validity_period": 0},
+      "steps": [
+        {"action": "submit", "requestPatch": {"validity_period": 0}, "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-id-changed-digest",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "requestPatch": {"hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="]}, "expect": "collision"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-id-changed-algorithm",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10"}, "expect": "collision"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-id-changed-parameters",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "requestPatch": {"signAlgoParams": "saltLength=32"}, "expect": "collision"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-id-changed-validity-period",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "requestPatch": {"validity_period": 120000}, "expect": "collision"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-id-changed-response-uri",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "requestPatch": {"response_uri": "https://other.example/receive"}, "expect": "collision"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-changed-validity-period",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "effectiveRequestPatch": {"validity_period": 120000}, "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-changed-response-uri",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "effectiveRequestPatch": {"response_uri": "https://other.example/receive"}, "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "changed-digest-after-dispatch",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "submit", "requestPatch": {"hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="]}, "expect": "collision"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "duplicate-admission-before-dispatch",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "submit", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "key-replaced-at-execution-boundary",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "effectiveRequestPatch": {"credentialID": "credential-02"}, "expect": "boundary-mismatch"},
+        {"action": "lookup", "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "service-without-signhash-cannot-admit",
+      "serviceInfoPatch": {"methods": ["signatures/signPolling"]},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "service-without-polling-cannot-claim-recovery",
+      "serviceInfoPatch": {"methods": ["signatures/signHash"]},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "synchronous-only-service-cannot-admit-async-profile",
+      "serviceInfoPatch": {"asynchronousOperationMode": false},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "omitted-async-support-defaults-to-synchronous-only",
+      "omitAsyncSupport": true,
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "service-without-requested-sign-algorithm-cannot-admit",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.10045.4.3.2"]}},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "unadvertised-signature-parameters-cannot-admit",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEQ"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "advertised-signature-parameters-preserve-same-request-recovery",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "missing-signature-parameter-advertisement-cannot-admit",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "signature-parameter-support-lost-before-dispatch-blocks-invocation",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "changeServiceInfo", "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEQ"]}}, "expect": "service-info-changed"},
+        {"action": "dispatch", "expect": "service-unavailable"},
+        {"action": "lookup", "expect": "service-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "signature-parameters-changed-at-key-boundary-are-rejected",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg", "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEQ"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "dispatch", "effectiveRequestPatch": {"signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEQ"}, "expect": "boundary-mismatch"},
+        {"action": "lookup", "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "signature-parameter-support-lost-after-dispatch-does-not-reinvoke",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "changeServiceInfo", "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEQ"]}}, "expect": "service-info-changed"},
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "real-pss-sha256-parameters-match-declared-digest",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "pss-implied-sha256-allows-omitted-hash-oid",
+      "omitHashAlgorithmOID": true,
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "pss-present-null-hash-oid-is-not-omission",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg", "hashAlgorithmOID": null},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg", "hashAlgorithmOID": null}, "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "real-pss-sha384-parameters-match-digest",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2", "hashes": ["WeF0h3dEjGnea4ANejO7+5/xtGPkQ1TDVTvNucZm+pASWjx5+QOXvfX2oT3oKGhP"]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2", "hashes": ["WeF0h3dEjGnea4ANejO7+5/xtGPkQ1TDVTvNucZm+pASWjx5+QOXvfX2oT3oKGhP"]}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "selected-pss-sha256-key-rejects-sha384-signature",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2", "hashes": ["WeF0h3dEjGnea4ANejO7+5/xtGPkQ1TDVTvNucZm+pASWjx5+QOXvfX2oT3oKGhP"]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2", "hashes": ["WeF0h3dEjGnea4ANejO7+5/xtGPkQ1TDVTvNucZm+pASWjx5+QOXvfX2oT3oKGhP"]}, "expect": "key-incompatible"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "selected-pss-sha256-key-allows-matching-signature",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "selected-pss-key-rejects-signature-salt-below-minimum",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEQ"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEQ"},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEQ"}, "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "selected-pss-key-allows-signature-salt-above-minimum",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEw"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEw"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEw"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "selected-key-pss-restriction-changes-before-dispatch",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "changeSelectedKeyEvidence", "selectedKeyPatch": {"certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw"}, "expect": "selected-key-evidence-changed"},
+        {"action": "dispatch", "expect": "key-incompatible"},
+        {"action": "lookup", "expect": "key-incompatible"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "selected-key-change-after-dispatch-does-not-reinvoke",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "changeSelectedKeyEvidence", "selectedKeyPatch": {"certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw"}, "expect": "selected-key-evidence-changed"},
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unverified-selected-key-evidence-cannot-admit",
+      "selectedKeyPatch": {"verified": false},
+      "steps": [{"action": "submit", "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "pss-restricted-selected-key-rejects-generic-rsa-signature",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [{"action": "submit", "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "pss-key-with-absent-certified-parameters-allows-sha384",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": null},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2", "hashes": ["WeF0h3dEjGnea4ANejO7+5/xtGPkQ1TDVTvNucZm+pASWjx5+QOXvfX2oT3oKGhP"]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2", "hashes": ["WeF0h3dEjGnea4ANejO7+5/xtGPkQ1TDVTvNucZm+pASWjx5+QOXvfX2oT3oKGhP"]}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "selected-pss-key-rejects-mgf1-hash-mismatch",
+      "selectedKeyPatch": {"keyAlgos": ["1.2.840.113549.1.1.10"], "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10", "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEg"},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"}, "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "selected-key-evidence-must-match-resolved-identity",
+      "selectedKeyPatch": {"keyIdentity": "key-version-02"},
+      "steps": [{"action": "submit", "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "selected-key-evidence-must-match-credential",
+      "selectedKeyPatch": {"credentialID": "credential-02"},
+      "steps": [{"action": "submit", "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "real-pss-sha512-parameters-match-digest",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "pss-sha512-salt64-cannot-fit-selected-1024-bit-key",
+      "selectedKeyPatch": {"keyLenBits": 1024},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "key-incompatible"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "pss-sha512-salt64-fails-at-1033-bit-boundary",
+      "selectedKeyPatch": {"keyLenBits": 1033},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "pss-sha512-salt64-fits-at-1034-bit-boundary",
+      "selectedKeyPatch": {"keyLenBits": 1034},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unknown-selected-key-length-cannot-admit-pss",
+      "selectedKeyPatch": {"keyLenBits": null},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "unsafe-selected-key-length-cannot-admit-pss",
+      "selectedKeyPatch": {"keyLenBits": 9007199254740992},
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "key-incompatible"}],
+      "invocations": 0
+    },
+    {
+      "id": "selected-key-length-evidence-lost-before-pss-dispatch",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "reserved"},
+        {"action": "changeSelectedKeyEvidence", "selectedKeyPatch": {"keyLenBits": null}, "expect": "selected-key-evidence-changed"},
+        {"action": "dispatch", "expect": "key-incompatible"},
+        {"action": "lookup", "expect": "key-incompatible"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "selected-key-length-evidence-lost-after-pss-dispatch",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "changeSelectedKeyEvidence", "selectedKeyPatch": {"keyLenBits": null}, "expect": "selected-key-evidence-changed"},
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "pss-sha256-parameters-contradict-sha384-oid",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2"},
+      "steps": [
+        {"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg", "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2"}, "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "sha512-oid-with-sha256-sized-digest-is-rejected",
+      "authorizationPatch": {"hashAlgorithmOID": "2.16.840.1.101.3.4.2.3"},
+      "steps": [{"action": "submit", "requestPatch": {"hashAlgorithmOID": "2.16.840.1.101.3.4.2.3"}, "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "parameter-free-rsa-requires-declared-hash-oid",
+      "omitHashAlgorithmOID": true,
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "pss-without-required-parameters-cannot-admit",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10"},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10"}, "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "sha512-oid-with-sha512-digest-is-admitted",
+      "authorizationPatch": {"hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]},
+      "steps": [
+        {"action": "submit", "requestPatch": {"hashAlgorithmOID": "2.16.840.1.101.3.4.2.3", "hashes": ["m3HSJL1i83hdltRq0+o9czGb+8KJDKra4t/3JRlnPKcjI8PZm6XBHXx6zG4UuMXaDEZjR1wuXDre9G9zvN7AQw=="]}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "advertised-nonder-pss-parameters-cannot-admit",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["fixture:pss-sha256"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "fixture:pss-sha256"},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "fixture:pss-sha256"}, "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "pss-default-sha1-parameters-are-outside-profile",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MAA="]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MAA="},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MAA="}, "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "pss-explicit-default-salt-is-not-der",
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["1.2.840.113549.1.1.10"], "algoParams": ["MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEU"]}},
+      "authorizationPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEU"},
+      "steps": [{"action": "submit", "requestPatch": {"signAlgo": "1.2.840.113549.1.1.10", "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEU"}, "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "sha384-oid-change-at-key-boundary-is-rejected",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "effectiveRequestPatch": {"hashAlgorithmOID": "2.16.840.1.101.3.4.2.2"}, "expect": "boundary-mismatch"},
+        {"action": "lookup", "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "async-capability-lost-before-dispatch-blocks-invocation",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "changeServiceInfo", "serviceInfoPatch": {"asynchronousOperationMode": false}, "expect": "service-info-changed"},
+        {"action": "dispatch", "expect": "service-unavailable"},
+        {"action": "lookup", "expect": "service-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "async-capability-lost-after-dispatch-does-not-reinvoke",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "changeServiceInfo", "serviceInfoPatch": {"asynchronousOperationMode": false}, "expect": "service-info-changed"},
+        {"action": "submit", "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "enabled-credential-can-dispatch",
+      "initialCredentialStatus": "enabled",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "disabled-credential-cannot-admit",
+      "initialCredentialStatus": "disabled",
+      "steps": [
+        {"action": "submit", "expect": "key-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "unknown-credential-status-cannot-admit",
+      "initialCredentialStatus": "unknown",
+      "steps": [
+        {"action": "submit", "expect": "key-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "missing-credential-status-cannot-admit",
+      "initialCredentialStatus": null,
+      "steps": [
+        {"action": "submit", "expect": "key-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "credential-disabled-after-reservation-blocks-dispatch",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "changeCredentialStatus", "status": "disabled", "expect": "credential-status-changed"},
+        {"action": "dispatch", "expect": "key-unavailable"},
+        {"action": "lookup", "expect": "key-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "credential-disabled-after-dispatch-does-not-reinvoke",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "changeCredentialStatus", "status": "disabled", "expect": "credential-status-changed"},
+        {"action": "submit", "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "same-credential-selects-other-key-before-admission",
+      "selectionPatch": {"keyIdentity": "key-version-02"},
+      "steps": [{"action": "submit", "expect": "unauthorized"}],
+      "invocations": 0
+    },
+    {
+      "id": "same-credential-remapped-to-other-key-at-boundary",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "effectiveSelectionPatch": {"keyIdentity": "key-version-02"}, "expect": "boundary-mismatch"},
+        {"action": "lookup", "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-service-routes-to-other-provider-at-boundary",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "effectiveSelectionPatch": {"providerIdentity": "provider-instance-02"}, "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "digest-replaced-at-execution-boundary",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "effectiveRequestPatch": {"hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="]}, "expect": "boundary-mismatch"},
+        {"action": "lookup", "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "provider-replaced-at-execution-boundary",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "effectiveRequestPatch": {"service": "https://other.example/csc/v2"}, "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "different-key-with-same-grant",
+      "steps": [
+        {"action": "submit", "requestPatch": {"credentialID": "credential-02"}, "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "different-provider-with-same-grant",
+      "steps": [
+        {"action": "submit", "requestPatch": {"service": "https://other.example/csc/v2"}, "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "message-instead-of-digest",
+      "steps": [
+        {"action": "submit", "requestPatch": {"inputKind": "message"}, "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "other-client-cannot-query",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "lookup", "callerPatch": {"audience": "other.example"}, "expect": "unknown"},
+        {"action": "lookup", "callerPatch": {"audience": "other.example"}, "clientData": "sc1:EBESExQVFhcYGRobHB0eHw", "expect": "unknown"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "other-client-same-id-submit-does-not-reveal-collision",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "callerPatch": {"audience": "other.example"}, "expect": "unauthorized"},
+        {"action": "submit", "callerPatch": {"audience": "other.example"}, "requestPatch": {"audience": "other.example"}, "expect": "unauthorized"},
+        {"action": "submit", "callerPatch": {"audience": "other.example"}, "requestPatch": {"audience": "other.example", "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"}, "expect": "unauthorized"},
+        {"action": "lookup", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "other-service-same-id-submit-does-not-reveal-collision",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "callerPatch": {"service": "https://other.example/csc/v2"}, "requestPatch": {"service": "https://other.example/csc/v2"}, "expect": "unauthorized"},
+        {"action": "submit", "callerPatch": {"service": "https://other.example/csc/v2"}, "requestPatch": {"service": "https://other.example/csc/v2", "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"}, "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "other-service-same-id-cannot-query",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "lookup", "callerPatch": {"service": "https://other.example/csc/v2"}, "expect": "unknown"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "unauthenticated-caller-cannot-submit-or-query",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "callerPatch": {"authenticated": false}, "expect": "access-denied"},
+        {"action": "lookup", "callerPatch": {"authenticated": false}, "expect": "access-denied"},
+        {"action": "lookup", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "other-client-id-cannot-query",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "lookup", "clientData": "sc1:EBESExQVFhcYGRobHB0eHw", "expect": "unknown"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "lost-initial-response-after-dispatch",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "restart", "expect": "unresolved"},
+        {"action": "submit", "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "lost-response-retry-after-key-alias-remap",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "restart", "expect": "unresolved"},
+        {"action": "remap", "selectionPatch": {"keyIdentity": "key-version-02"}, "expect": "selection-changed"},
+        {"action": "submit", "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "authorized-result-retrievable-after-grant-expiry",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "submit", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "crash-before-dispatch-does-not-reuse-grant",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "restart", "expect": "reserved"},
+        {"action": "submit", "requestPatch": {"clientData": "sc1:EBESExQVFhcYGRobHB0eHw"}, "expect": "grant-spent"},
+        {"action": "lookup", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "expired-authorization-before-dispatch",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "dispatch", "expect": "authorization-expired"},
+        {"action": "lookup", "expect": "authorization-expired"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "revoked-authorization-before-dispatch",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "revoke", "expect": "revoked"},
+        {"action": "dispatch", "expect": "authorization-revoked"},
+        {"action": "restart", "expect": "authorization-revoked"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "cancel-after-dispatch-is-unresolved",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "cancel", "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "foreign-caller-cannot-probe-cancellation-status",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "cancel", "callerPatch": {"audience": "other.example"}, "expect": "unknown"},
+        {"action": "cancel", "callerPatch": {"service": "https://other.example/csc/v2"}, "expect": "unknown"},
+        {"action": "cancel", "callerPatch": {"authenticated": false}, "expect": "access-denied"},
+        {"action": "cancel", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unsigned-result-is-not-protected-evidence",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": false, "expect": "unauthenticated-result"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "authenticated-result-for-other-key-is-rejected",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-02", "authenticated": true, "resultBindingPatch": {"credentialID": "credential-02"}, "expect": "outcome-mismatch"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "authenticated-result-for-remapped-key-is-rejected",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-02", "authenticated": true, "resultSelectionPatch": {"keyIdentity": "key-version-02"}, "expect": "outcome-mismatch"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "authenticated-result-for-other-input-is-rejected",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-02", "authenticated": true, "resultBindingPatch": {"hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="]}, "expect": "outcome-mismatch"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "completed-outcome-is-immutable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "complete", "result": "synthetic-signature-02", "authenticated": true, "expect": "immutable-result"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unauthenticated-repeat-completion-cannot-read-outcome",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": false, "expect": "unauthenticated-result"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "repeat-completion-for-other-key-cannot-read-outcome",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "resultSelectionPatch": {"keyIdentity": "key-version-02"}, "expect": "outcome-mismatch"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "claim-with-unsigned-policy",
+      "capabilityPatch": {"evidence": "unsigned-client-text"},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "application-only-preauthorization",
+      "capabilityPatch": {"boundary": "application"},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "no-durable-recovery-capability",
+      "capabilityPatch": {"durableReservation": false},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "no-client-known-lookup",
+      "capabilityPatch": {"clientLookup": false},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "unnegotiated-profile",
+      "capabilityPatch": {"profile": "ordinary-csc"},
+      "steps": [{"action": "submit", "expect": "unsupported"}],
+      "invocations": 0
+    },
+    {
+      "id": "batch-outside-bounded-profile",
+      "steps": [
+        {"action": "submit", "requestPatch": {"hashes": ["LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", "NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="]}, "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-client-id-poll-lifecycle",
+      "wireFixture": true,
+      "authorizationPatch": {"expiresAt": 120000},
+      "steps": [
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "clientData": "unrelated-poll-metadata", "expect": {"httpStatus": 202, "body": null}},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "restart", "expect": "unresolved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"outcomeState": "unresolved"}}},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}, "expectSignatureHex": "01020304"},
+        {"action": "advance", "now": 60002, "expect": "time-advanced"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "submit", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "profile-client-id-poll-stopped-before-dispatch",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "remap", "selectionPatch": {"keyIdentity": "key-version-02"}, "expect": "selection-changed"},
+        {"action": "dispatch", "expect": "boundary-mismatch"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"outcomeState": "not-invoked"}}},
+        {"action": "restart", "expect": "boundary-mismatch"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"outcomeState": "not-invoked"}}}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-client-id-poll-hides-other-requester-and-wrong-id",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "callerPatch": {"audience": "other.example"}, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "callerPatch": {"service": "https://other.example/csc/v2"}, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:EBESExQVFhcYGRobHB0eHw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:EBESExQVFhcYGRobHB0eHw", "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-client-id-poll-requires-request-id-field",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "poll", "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": null, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:not-base64", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-client-id-poll-unauthenticated-caller",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "callerPatch": {"authenticated": false}, "expect": {"httpStatus": 401, "body": {"error": "invalid_token"}}},
+        {"action": "poll", "requestID": "sc1:EBESExQVFhcYGRobHB0eHw", "callerPatch": {"authenticated": false}, "expect": {"httpStatus": 401, "body": {"error": "invalid_token"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-client-id-poll-unnegotiated",
+      "wireFixture": true,
+      "capabilityPatch": {"profile": "ordinary-csc"},
+      "steps": [
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "unknown-client-id-is-not-proof-of-nonexecution",
+      "steps": [{"action": "lookup", "expect": "unknown"}],
+      "invocations": 0
+    },
+    {
+      "id": "profile-poll-same-client-other-owner-is-opaque",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "callerPatch": {"owner": "owner-02"}, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "lookup", "callerPatch": {"owner": "owner-02"}, "expect": "unknown"},
+        {"action": "submit", "callerPatch": {"owner": "owner-02"}, "expect": "unauthorized"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-poll-rejects-user-id-in-user-specific-mode",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "userID": "owner-01", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "userID": null, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-poll-rejects-non-user-specific-mode",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "callerPatch": {"authorizationMode": "service"}, "expect": "unauthorized"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "callerPatch": {"authorizationMode": "service"}, "userID": "owner-01", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-poll-rejects-non-string-client-data-before-result",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "clientData": null, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "clientData": 7, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "clientData": {}, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "clientData": "unrelated-metadata", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}, "expectSignatureHex": "01020304"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "profile-poll-completed-signature-bytes-are-immutable",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed:synthetic-signature-01"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020305", "authenticated": true, "expect": "immutable-result"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}, "expectSignatureHex": "01020304"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "profile-poll-requires-authenticated-owner",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "callerPatch": {"owner": null}, "expect": "unauthorized"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "callerPatch": {"owner": null}, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "profile-poll-missing-completion-bytes-stays-unresolved",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "outcome-mismatch"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"outcomeState": "unresolved"}}},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}, "expectSignatureHex": "01020304"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "profile-poll-expiry-erases-all-result-material",
+      "wireFixture": true,
+      "authorizationPatch": {"expiresAt": 120000},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 60001, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "advance", "now": 60002, "expect": "time-advanced"},
+        {"action": "inspectDurable", "expect": {"status": "expired", "result": null, "signatureBytesHex": null, "resultAvailableUntil": null, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "inspectDurable", "expect": {"status": "expired", "result": null, "signatureBytesHex": null, "resultAvailableUntil": null, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "submit", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "authorization-event-multi-signature-count-declines",
+      "authorizationPatch": {"numSignatures": 2},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-event-zero-count-declines",
+      "authorizationPatch": {"numSignatures": 0},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-event-non-integer-count-declines",
+      "authorizationPatch": {"numSignatures": "1"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-event-absent-count-declines",
+      "authorizationPatch": {"numSignatures": null},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-event-unlinked-hash-declines",
+      "authorizationPatch": {"hashes": null},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-event-two-linked-hashes-declines",
+      "authorizationPatch": {"hashes": ["LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", "NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewed-sad-same-id-retry-returns-original-status",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "renew", "newRef": "grant-01-renewed", "hashes": ["LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="], "expect": "renewed"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "renewed-sad-new-id-finds-event-slot-spent",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"},
+        {"action": "submit", "requestPatch": {"clientData": "sc1:EBESExQVFhcYGRobHB0eHw", "authorizationRef": "grant-01-renewed"}, "expect": "grant-spent"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewal-linking-another-hash-declines",
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="], "expect": "renewal-declined"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed", "hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="]}, "expect": "unauthorized"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "unauthorized"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "expired-sad-renewal-declines",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 200, "expect": "renewal-declined"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "unauthorized"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "superseded-sad-renewal-declines",
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"},
+        {"action": "renew", "authorizationRef": "grant-01", "newRef": "grant-01-second", "expect": "renewal-declined"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-second"}, "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewal-before-reservation-reserves-once",
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 120, "expect": "renewed"},
+        {"action": "advance", "now": 60, "expect": "time-advanced"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "requestPatch": {"clientData": "sc1:EBESExQVFhcYGRobHB0eHw"}, "expect": "unauthorized"},
+        {"action": "submit", "requestPatch": {"clientData": "sc1:EBESExQVFhcYGRobHB0eHw", "authorizationRef": "grant-01-renewed"}, "expect": "grant-spent"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "revoked-authorization-renewal-declines",
+      "steps": [
+        {"action": "revoke", "expect": "revoked"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-default-dtbsr-digest-reserves",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"label": "Example Contract", "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}]},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "authorization-details-explicit-dtbsr-digest-reserves",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"label": "Example Contract", "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", "hashType": "dtbsr"}]},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "authorization-details-sdr-digest-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"label": "Example Contract", "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", "hashType": "sdr"}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-sodr-digest-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"label": "Example Contract", "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", "hashType": "sodr"}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-unknown-hash-type-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"label": "Example Contract", "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", "hashType": "dtbs"}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-mixed-with-hashes-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "documentDigests": [{"label": "Example Contract", "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-qualifier-only-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"label": "Example Contract", "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "credentialID": null, "signatureQualifier": "eu_eidas_qes"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-two-digests-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="},{"hash": "NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-other-digest-unauthorized",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"hash": "NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="}]},
+      "steps": [
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-renewal-keeps-dtbsr-digest",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"label": "Example Contract", "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}]},
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="], "expect": "renewal-declined"},
+        {"action": "renew", "newRef": "grant-01-renewed", "hashes": ["LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="], "expect": "renewed"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "credential-scope-bearer-submission-declines",
+      "steps": [
+        {"action": "submit", "callerPatch": {"tokenScope": "credential"}, "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "absent-token-scope-submission-declines",
+      "steps": [
+        {"action": "submit", "callerPatch": {"tokenScope": null}, "expect": "unsupported"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "credential-scope-bearer-lookup-reveals-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "lookup", "callerPatch": {"tokenScope": "credential"}, "expect": "unknown"},
+        {"action": "cancel", "callerPatch": {"tokenScope": "credential"}, "expect": "unknown"},
+        {"action": "submit", "callerPatch": {"tokenScope": "credential"}, "expect": "unsupported"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "profile-poll-requires-service-scope-token",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "callerPatch": {"tokenScope": "credential"}, "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}, "expectSignatureHex": "01020304"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "renewal-state-survives-restart",
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 120, "expect": "renewed"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "advance", "now": 60, "expect": "time-advanced"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"},
+        {"action": "restart", "expect": "reserved"},
+        {"action": "renew", "authorizationRef": "grant-01", "newRef": "grant-01-again", "expect": "renewal-declined"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-dtbsr-with-signed-props-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", "hashType": "dtbsr", "signed_props": [{"commitment-type-indication": "1.2.840.113549.1.9.16.6.5"}]}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "authorization-details-dtbsr-with-circumstantial-data-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=", "circumstantialData": "c2lnbmluZ1RpbWU9MjAyNjExMjk="}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "approval-short-credential-type-reserves",
+      "authorizationPatch": {"hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "type": "credential"},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "approval-missing-type-declines",
+      "authorizationPatch": {"hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "approval-other-type-declines",
+      "authorizationPatch": {"hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "type": "credential-creation"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "approval-locations-naming-service-reserves",
+      "authorizationPatch": {"hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "type": "https://cloudsignatureconsortium.org/2025/credential", "locations": ["https://other.example/csc/v2", "https://sign.example/csc/v2"]},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "approval-locations-for-another-service-unauthorized",
+      "authorizationPatch": {"hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "type": "https://cloudsignatureconsortium.org/2025/credential", "locations": ["https://other.example/csc/v2"]},
+      "steps": [
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "approval-locations-compare-exactly",
+      "authorizationPatch": {"hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "type": "https://cloudsignatureconsortium.org/2025/credential", "locations": ["https://sign.example/csc/v2/", "HTTPS://sign.example/csc/v2"]},
+      "steps": [
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "approval-malformed-locations-declines",
+      "authorizationPatch": {"hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "type": "https://cloudsignatureconsortium.org/2025/credential", "locations": "https://sign.example/csc/v2"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "approval-with-second-credential-entry-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "otherDetails": [{"type": "https://cloudsignatureconsortium.org/2025/credential", "credentialID": "credential-01", "numSignatures": 1, "documentDigests": [{"hash": "NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="}], "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "approval-with-repeated-credential-entry-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "otherDetails": [{"type": "credential", "credentialID": "credential-01", "numSignatures": 1, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "approval-with-unrelated-detail-entry-reserves",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "otherDetails": [{"type": "https://other.example/api/read", "locations": ["https://other.example/api"]}]},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "approval-with-malformed-detail-entry-declines",
+      "authorizationPatch": {"type": "https://cloudsignatureconsortium.org/2025/credential", "hashes": null, "documentDigests": [{"hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="}], "otherDetails": [{"locations": ["https://other.example/api"]}]},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "validity-above-declared-maximum-declines",
+      "capabilityPatch": {"maxValidityPeriod": 30000},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "validity-at-declared-maximum-reserves",
+      "capabilityPatch": {"maxValidityPeriod": 60000},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "omitted-validity-default-within-maximum-reserves",
+      "omitValidityPeriod": true,
+      "capabilityPatch": {"defaultValidityPeriod": 20000, "maxValidityPeriod": 30000},
+      "steps": [
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "omitted-validity-default-above-maximum-declines",
+      "omitValidityPeriod": true,
+      "capabilityPatch": {"defaultValidityPeriod": 40000, "maxValidityPeriod": 30000},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "malformed-declared-maximum-declines",
+      "capabilityPatch": {"maxValidityPeriod": "60000"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "lowered-maximum-keeps-admitted-retention",
+      "capabilityPatch": {"maxValidityPeriod": 60000},
+      "authorizationPatch": {"expiresAt": 120000},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "changeMaxValidityPeriod", "value": 10, "expect": "policy-changed"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 60001, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "advance", "now": 60002, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "oauth2-credential-scope-grant-reserves",
+      "authorizationPatch": {"grant": "oauth2/authorize:credential"},
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "service-token-without-credential-event-declines",
+      "authorizationPatch": {"grant": "access-token:service"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "credential-creation-grant-declines",
+      "authorizationPatch": {"grant": "oauth2/authorize:credential-creation"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "credential-deletion-grant-declines",
+      "authorizationPatch": {"grant": "oauth2/authorize:credential-deletion"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "absent-grant-declines",
+      "authorizationPatch": {"grant": null},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "parameter-form-qualifier-only-declines",
+      "authorizationPatch": {"credentialID": null, "signatureQualifier": "eu_eidas_qes"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-id-retry-returns-original-response-id",
+      "steps": [
+        {"action": "responseID", "expect": null},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "responseID", "expect": "srv-000001"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "responseID", "expect": "srv-000001"},
+        {"action": "restart", "expect": "reserved"},
+        {"action": "responseID", "expect": "srv-000001"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "response-id-in-client-id-namespace-declines",
+      "capabilityPatch": {"responseIdPrefix": "sc1:"},
+      "steps": [
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "responseID", "expect": null}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-id-synchronous-retry-declines",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "submit", "requestPatch": {"operationMode": "S"}, "expect": "unsupported"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "submit", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    }
+  ]
+}

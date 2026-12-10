@@ -166,7 +166,12 @@ test('ERS preservation uses whole accuracy intervals and the timestamp hash when
   first = await a.createERS(data, { tsa: f.tsa, hashOID: p.OID.sha256 });
   f.clock(f.start + 3);
   record = await a.renewERS(first, data, { tsa: f.tsa, hashRenewal: true });
-  assert.throws(() => a.verifyERSPreservation(record, data, f.preservation), /ERS_INTERVAL_ORDER/);
+  // The renewal covers the first timestamp's hash, so overlapping accuracy intervals are
+  // consistent; only an interval that ends before the previous one begins contradicts it.
+  assert.equal(a.verifyERSPreservation(record, data, f.preservation).preservation, 'VALID');
+  f.clock(f.start - 5);
+  record = await a.renewERS(first, data, { tsa: f.tsa, hashRenewal: true });
+  assert.throws(() => a.verifyERSPreservation(record, data, f.preservation), /ERS_TIME_ORDER/);
 });
 
 test('ERS reduced trees use sibling-only later levels and reject empty chains', async (t) => {

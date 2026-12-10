@@ -27,6 +27,28 @@ const legacyModes = Object.freeze({
   'MDOC-SIGNING-PERSON-ASSOCIATED-v2': 'PASSKEY_KEY',
 });
 
+const admitsAudience = (claims, audience) => {
+  if (!Object.hasOwn(claims, 'aud')) return true;
+  if (typeof audience !== 'string' || audience.length === 0) return false;
+  const named = claims.aud;
+  return typeof named === 'string'
+    ? named === audience
+    : Array.isArray(named) && named.length > 0 &&
+        named.every((value) => typeof value === 'string') && named.includes(audience);
+};
+
+// The adapter admits only the exact DER of the signing leaf; a re-encodable variant, such
+// as one with trailing bytes, is not the selected certificate.
+const exactCertificate = (value) => {
+  if (!types.isUint8Array(value)) return false;
+  try {
+    const bytes = nativeUint8Copy(value);
+    return new X509Certificate(bytes).raw.equals(Buffer.from(bytes));
+  } catch {
+    return false;
+  }
+};
+
 const statusResult = (status, reason, algorithm) => ({
   status,
   overall: {
@@ -45,7 +67,18 @@ const statusResult = (status, reason, algorithm) => ({
 // The v3 profile selects an ML-DSA-65 JWT status token under the admitted
 // document signer. Its signed window covers only selected instants within it;
 // the token does not establish pre-issuance status or replace issuer lifecycle policy.
-export function verifyPqMdocStatusList(token, { publicKey, uri, index, at, stateTime } = {}) {
+// With `signingCertificate` (DER bytes of the document signing leaf, as the selected entry
+// supplies), the authenticated iat must fall within that leaf's validity, [notBefore, notAfter).
+/**
+ * Verifies one selected v3 status token under the admitted issuer key.
+ * The leaf-validity check on iat runs only when `signingCertificate` is given.
+ * A token whose protected header carries `b64`, or whose claims carry `aud` that does not
+ * name the selected `audience`, is INVALID; without a selected audience any `aud` is refused.
+ */
+export function verifyPqMdocStatusList(
+  token,
+  { publicKey, uri, index, at, stateTime, signingCertificate, audience } = {},
+) {
   if (!Number.isSafeInteger(at) || at < 0 ||
       (stateTime !== undefined && (!Number.isSafeInteger(stateTime) || stateTime < 0 || stateTime > at)))
     return statusResult('INVALID', 'MDOC_STATUS_TIME');
@@ -70,6 +103,22 @@ export function verifyPqMdocStatusList(token, { publicKey, uri, index, at, state
       !Number.isSafeInteger(claims.iat + claims.ttl)
     )
       return statusResult('INVALID', 'MDOC_STATUS_TTL');
+    // mdoc-signing pq-status-token: the selected token is always base64url-encoded, so a
+    // protected b64 parameter is refused whatever its value, and an audience claim must name
+    // the audience the relying party selected.
+    if (Object.hasOwn(header, 'b64') || !admitsAudience(claims, audience))
+      return statusResult('INVALID', 'MDOC_STATUS_INVALID');
+    // mdoc-signing #55: a token issued outside its signing leaf's validity is INVALID, ahead of
+    // any freshness result, so an expired TTL cannot turn it into STALE.
+    if (signingCertificate !== undefined) {
+      const leaf = new X509Certificate(nativeUint8Copy(signingCertificate));
+      if (
+        !Number.isSafeInteger(claims.iat) ||
+        claims.iat < leaf.validFromDate.getTime() / 1000 ||
+        claims.iat >= leaf.validToDate.getTime() / 1000
+      )
+        return statusResult('INVALID', 'MDOC_STATUS_INVALID');
+    }
     // nbf limits when this signed JWT may be processed at knowledge time. It is checked
     // before the TTL so a token that is both early and expired is INVALID, not STALE.
     if (claims.nbf !== undefined && at < claims.nbf)
@@ -95,19 +144,28 @@ export function verifyPqMdocStatusList(token, { publicKey, uri, index, at, state
  * ML-DSA-65 token under the pinned issuer key; the ES256 adapter exists only for
  * an explicitly selected historical v2 profile.
  */
-export function createMdocStatusResolver({ issuerKey, statusURI, legacy = false }) {
+export function createMdocStatusResolver({ issuerKey, statusURI, statusAudience, legacy = false }) {
   const historical = legacy === true;
-  return ({ reference, evidence, stateTime, knowledgeTime: time, statusAlgorithm }) => {
+  return ({
+    reference, evidence, stateTime, knowledgeTime: time, statusAlgorithm, certificate,
+  }) => {
     if (statusAlgorithm !== (historical ? 'ES256' : 'ML-DSA-65') || reference.uri !== statusURI)
       return statusResult('INVALID', 'MDOC_STATUS_REFERENCE');
-    if (!historical)
+    if (!historical) {
+      // The selected entry always supplies the exact signing leaf; without it the iat rule
+      // cannot be applied, so a presented token is not accepted.
+      if (evidence !== undefined && evidence !== null && !exactCertificate(certificate))
+        return statusResult('INVALID', 'MDOC_STATUS_INVALID');
       return verifyPqMdocStatusList(evidence, {
         publicKey: issuerKey,
         uri: statusURI,
         index: reference.idx,
         at: time,
         stateTime,
+        signingCertificate: certificate,
+        audience: statusAudience,
       });
+    }
     if (evidence === undefined || evidence === null)
       return statusResult('MISSING', 'MDOC_STATUS_MISSING');
     const assessed = verifyMdocStatusList(evidence, {
@@ -166,6 +224,7 @@ export function evaluateMdocSigningDocument(input) {
       knowledgeTime,
       statusEvidence,
       statusURI,
+      statusAudience,
       authorizeIssuer,
       documentKeyMode,
     } = source;
@@ -211,7 +270,12 @@ export function evaluateMdocSigningDocument(input) {
         knowledgeTime,
         statusEvidence,
         authorizeIssuer,
-        resolveStatus: createMdocStatusResolver({ issuerKey, statusURI, legacy: historical }),
+        resolveStatus: createMdocStatusResolver({
+          issuerKey,
+          statusURI,
+          statusAudience,
+          legacy: historical,
+        }),
       });
       if (signed.overall !== 'VALID') return { signed };
       try {

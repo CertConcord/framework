@@ -2,6 +2,7 @@ import {X509Certificate, createHash} from 'node:crypto';
 import {capturePremises, captureHead, headObservation, laterHeadEntries, witnessHead, capturePublicationPolicy} from './history-resolution.mjs';
 import {assessRawMtcStatus, assessRawStatus} from './raw-status.mjs';
 import {carriedDelegates, ocspSignedBy} from './ocsp-der.mjs';
+import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 
 const fail = code => { const e = new Error(code); e.code = code; throw e; };
 const instant = value => Number.isSafeInteger(value) && value >= 0;
@@ -40,29 +41,62 @@ function captureStream(value) {
 const spkiOf = der => { try { return new X509Certificate(der).publicKey.export({format: 'der', type: 'spki'}); } catch { return null; } };
 
 // Reasons of a CA attempt that say only that the CA did not sign the record, or may not sign OCSP.
-const SIGNER_REASONS = new Set(['OCSP_RESPONDER_ID_MISMATCH', 'OCSP_SIGNER_CERT_TIME', 'OCSP_SIGNATURE_INVALID',
+const SIGNER_REASONS = new Set(['OCSP_RESPONDER_ID_MISMATCH', 'OCSP_SIGNER_CERT_TIME', 'OCSP_SIGNER_PRIVATE_KEY_USAGE', 'OCSP_SIGNATURE_INVALID',
   'OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED', 'OCSP_SIGNING_KEY_USAGE']);
 const signerFailure = reason => SIGNER_REASONS.has(reason);
 
-// A stream's section 3.2 responder proofs: each a certificate SHA-256 with a standalone mtcPolicy or the
-// relative checkpoint inputs, so that a renewed responder certificate has its own proof.
-function captureResponderProofs(value) {
+// An MTC stream binds each selected responder certificate to its own issuance
+// proof. An ordinary stream uses the optional digest list only as an allowlist;
+// legacy proof fields on an ordinary row do not establish authorization.
+function captureResponderProofs(value, mtc) {
   if (value === undefined) return undefined;
   if (!Array.isArray(value)) fail('HISTORY_INPUT');
   const proofs = new Map();
   for (let i = 0, n = value.length; i < n; i++) {
     const row = value[i];
-    if (!row || typeof row !== 'object' || typeof row.certificateSha256 !== 'string' ||
-        !/^[a-f0-9]{64}$/.test(row.certificateSha256) || proofs.has(row.certificateSha256) ||
-        (row.mtcPolicy === undefined) === (row.relative === undefined)) fail('HISTORY_INPUT');
-    proofs.set(row.certificateSha256, row.mtcPolicy === undefined ? {relative: row.relative} : {mtcPolicy: row.mtcPolicy});
+    if (!row || typeof row !== 'object') fail('HISTORY_INPUT');
+    let digest, standalone, relative;
+    try {
+      digest = row.certificateSha256;
+      standalone = row.mtcPolicy;
+      relative = row.relative;
+    } catch { fail('HISTORY_INPUT'); }
+    const hasStandalone = standalone !== undefined;
+    const hasRelative = relative !== undefined;
+    if (typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest) ||
+        proofs.has(digest) || (mtc ? hasStandalone === hasRelative : hasStandalone && hasRelative))
+      fail('HISTORY_INPUT');
+    proofs.set(digest, mtc ? hasStandalone ? {mtcPolicy: standalone} : {relative} : {});
   }
   return proofs;
 }
 
+// Retained responder certificates need not be carried inside BasicOCSPResponse.
+// Capture each caller-supplied original once; an exact duplicate in the response
+// is handled at signer selection rather than counted as a second signer.
+function captureResponderCertificates(value, kind) {
+  if (value === undefined) return [];
+  if (kind !== 'OCSP') fail('HISTORY_INPUT');
+  let count;
+  try {
+    if (!Array.isArray(value)) fail('HISTORY_INPUT');
+    count = value.length;
+  } catch { fail('HISTORY_INPUT'); }
+  if (!Number.isSafeInteger(count) || count < 0) fail('HISTORY_INPUT');
+  const certificates = [];
+  for (let i = 0; i < count; i++) {
+    let candidate;
+    try { candidate = value[i]; } catch { fail('HISTORY_INPUT'); }
+    const certificate = snapshotMtcBuffer(candidate, 'HISTORY_INPUT');
+    if (certificates.some(previous => previous.equals(certificate))) fail('HISTORY_INPUT');
+    certificates.push(certificate);
+  }
+  return certificates;
+}
+
 // Each logged entry is one original DER record of the stream's admitted kind.
 function observe(entry, context) {
-  const {stream, targetDer, issuerDer, crlIssuerDer, crlIssuerProof, crlIssuerSignerDer, crlIssuerSignerProof, responderCrlDer, crlSignerDer, ocspSignerDer, mtcPolicy, relative, responderProofs, evaluatedAt} = context;
+  const {stream, targetDer, issuerDer, crlIssuerDer, crlIssuerProof, crlIssuerSignerDer, crlIssuerSignerProof, responderCrlDer, crlSignerDer, ocspSignerDer, mtcPolicy, relative, responderProofs, responderCertificates, evaluatedAt} = context;
   // The monitored head is the receipt; evaluatedAt bounds every record time.
   const input = {kind: stream.kind, recordDer: entry, targetDer, issuerDer,
     ...(crlIssuerDer === undefined ? {} : {crlIssuerDer}),
@@ -110,20 +144,25 @@ function observe(entry, context) {
     newKeySigned = true;
     result = assess(undefined, {}, ocspSignerDer);
   }
-  // An MTC OCSP record is tried as signed by the CA first. Only when the CA did not sign it, or may not sign
-  // OCSP, is each certificate the record carries tried as its section 3.2 delegated responder: exactly one
-  // whose key verifies the record's signature is selected (as on the section 4.3 TSA paths), two are
-  // ambiguous, and the selected one is then checked under every section 3.2 rule. When the stream lists
-  // responder proofs, keyed by certificate SHA-256, the selected certificate must be listed.
-  // Ordinary streams select a carried delegate by the same rule (draft-87).
+  // Try the CA before any delegate. Then select one signing certificate from
+  // the response's certs and independently retained responder originals. The
+  // selected delegate still passes every section 3.2 check, including its
+  // certificate-specific issuance proof when the stream lists such proofs.
   if (stream.kind === 'OCSP' && !newKeySigned && signerFailure(result.reasons[0])) {
-    // A carried certificate of the CA's own key is the CA, not a delegate: the CA attempt already decided it.
+    // A certificate of the CA's own key is the CA, not a delegate: its attempt already decided it.
     // Both CA keys, the target issuer's and a rolled-over one the stream names, are the CA, not delegates.
     const caKeys = [spkiOf(issuerDer), ...(ocspSignerDer === undefined ? [] : [spkiOf(ocspSignerDer)])].filter(Boolean);
-    const {signers, selected} = carriedDelegates(entry, der => ({der, signs: ocspSignedBy(entry, der,
+    const carried = carriedDelegates(entry, der => ({der, signs: ocspSignedBy(entry, der,
       {directMtcCa: relative !== undefined || mtcPolicy !== undefined})}),
       x => x.signs && !caKeys.some(k => spkiOf(x.der)?.equals(k)));
+    const external = responderCertificates.filter(der =>
+      !carried.outcomes.some(row => row.der.equals(der))).map(der => ({der,
+        signs: ocspSignedBy(entry, der,
+          {directMtcCa: relative !== undefined || mtcPolicy !== undefined})})).filter(x =>
+      x.signs && !caKeys.some(k => spkiOf(x.der)?.equals(k)));
+    const signers = [...carried.signers, ...external];
     if (signers.length > 1) fail('OCSP_RESPONDER_AMBIGUOUS');
+    const selected = signers[0];
     if (selected) {
       let proof = {};
       if (responderProofs !== undefined) {
@@ -134,6 +173,8 @@ function observe(entry, context) {
     }
   }
   if (OTHER_TARGET.includes(result.reasons[0])) return null;
+  // A record about a noRevAvail target shows no state unless it revokes it (draft-105).
+  if (result.reasons[0] === 'TARGET_NO_REVOCATION_AVAILABLE') return {status: 'NO_REVOCATION_AVAILABLE', reason: result.reasons[0]};
   // A CRL issued after the target expired that may have dropped it shows nothing about the target (draft-99).
   if (['CRL_TARGET_EXPIRED_BEFORE_CRL', 'OCSP_TARGET_EXPIRED_BEFORE_RESPONSE'].includes(result.reasons[0]))
     return {status: 'EXPIRED_BEFORE_RECORD', reason: result.reasons[0], issuedAt: stream.kind === 'OCSP' ? result.producedAt : result.thisUpdate, thisUpdate: result.thisUpdate,
@@ -159,15 +200,20 @@ function effectiveRevocation(record, mode) {
 // section 3.3.2. Without them the publication result is returned unchanged.
 export function resolveStatusHistory(input) {
   if (!input || typeof input !== 'object') fail('HISTORY_INPUT');
+  const suppliedResponderCertificates = input.responderCertificates;
+  const suppliedResponderProofs = input.responderProofs;
+  const mtcPolicy = input.mtcPolicy;
+  const relative = input.relative;
   const {evaluatedAt} = input;
   const stream = captureStream(input.statusPolicy);
+  const responderCertificates = captureResponderCertificates(suppliedResponderCertificates, stream.kind);
   const premises = capturePremises(input.premises);
   const resolutionHead = captureHead(input.resolutionHead);
   const laterInput = input.laterHeads === undefined ? [] : input.laterHeads;
   const publicationPolicy = capturePublicationPolicy(input.publicationPolicy);
   if (!Buffer.isBuffer(input.targetDer) || !Buffer.isBuffer(input.issuerDer) ||
       !Array.isArray(laterInput) || !instant(evaluatedAt) || !publicationPolicy ||
-      (input.mtcPolicy !== undefined && input.relative !== undefined) ||
+      (mtcPolicy !== undefined && relative !== undefined) ||
       (input.crlIssuerDer !== undefined && (stream.crlIssuerSha256 === undefined || !Buffer.isBuffer(input.crlIssuerDer))) ||
       (input.crlIssuerProof !== undefined && (input.crlIssuerDer === undefined || !input.crlIssuerProof || typeof input.crlIssuerProof !== 'object')) ||
       (input.crlIssuerSignerProof !== undefined && (input.crlIssuerSignerDer === undefined || stream.crlIssuerSignerSha256 === undefined ||
@@ -180,13 +226,15 @@ export function resolveStatusHistory(input) {
   const context = {stream, targetDer: Buffer.from(input.targetDer),
     targetNotBefore: Math.floor(targetCert.validFromDate.getTime() / 1000),
     targetNotAfter: Math.floor(targetCert.validToDate.getTime() / 1000),
-    issuerDer: Buffer.from(input.issuerDer), mtcPolicy: input.mtcPolicy, relative: input.relative,
+    issuerDer: Buffer.from(input.issuerDer), mtcPolicy, relative,
     ...(stream.crlIssuerSha256 === undefined || !Buffer.isBuffer(input.crlIssuerDer) ? {} : {crlIssuerDer: Buffer.from(input.crlIssuerDer)}),
     ...(input.crlIssuerProof === undefined ? {} : {crlIssuerProof: {mtcPolicy: input.crlIssuerProof?.mtcPolicy,
       relative: input.crlIssuerProof?.relative}}),
     ...(input.crlIssuerSignerProof === undefined ? {} : {crlIssuerSignerProof: {mtcPolicy: input.crlIssuerSignerProof?.mtcPolicy,
       relative: input.crlIssuerSignerProof?.relative}}),
-    responderProofs: captureResponderProofs(input.responderProofs),
+    responderProofs: captureResponderProofs(suppliedResponderProofs,
+      mtcPolicy !== undefined || relative !== undefined),
+    responderCertificates,
     ...(stream.crlSignerSha256 === undefined || !Buffer.isBuffer(input.crlSignerDer) ? {} : {crlSignerDer: Buffer.from(input.crlSignerDer)}),
     ...(stream.crlIssuerSignerSha256 === undefined || !Buffer.isBuffer(input.crlIssuerSignerDer) || !Buffer.isBuffer(input.crlIssuerDer) ? {}
       : {crlIssuerSignerDer: Buffer.from(input.crlIssuerSignerDer)}),
@@ -204,7 +252,7 @@ export function resolveStatusHistory(input) {
 
   const observed = logged.entries.map(entry => observe(entry, context)).filter(Boolean);
   // A CRL issued after the target expired that may have dropped it is not evidence and displaces no earlier record.
-  const records = observed.filter(r => r.status !== 'EXPIRED_BEFORE_RECORD');
+  const records = observed.filter(r => !['EXPIRED_BEFORE_RECORD', 'NO_REVOCATION_AVAILABLE'].includes(r.status));
   if (!records.length) return bounded(observed.length ? observed[0].reason : 'HISTORY_STATUS_NOT_LOGGED');
   const latestTime = Math.max(...records.map(r => r.issuedAt));
   const latest = records.filter(r => r.issuedAt === latestTime);

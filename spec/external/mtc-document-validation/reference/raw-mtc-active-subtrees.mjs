@@ -124,7 +124,8 @@ export function assessRawMtcActiveSubtreeSet({policy, sourceAdmission,
     if (acceptedHeadNumber === null) {
       if (subtreeProofs.length !== 0) fail('MTC_ACTIVE_SUBTREES');
       return {decision: 'NO_ADMITTED_SUBTREES', reason: null,
-        mtcRevision: admitted.mtcRevision, source,
+        mtcRevision: admitted.mtcRevision,
+        landmarkPublicationFormat: admitted.landmarkPublicationFormat, source,
         publishedLatest: publication.latest,
         activeLandmarks: active.map(row => row.number),
         acceptedLandmarks: [], droppedLatestLandmarks:
@@ -174,7 +175,8 @@ export function assessRawMtcActiveSubtreeSet({policy, sourceAdmission,
     }
     return {decision: first === 0 ? 'ACTIVE_SUBTREE_SET_BOUND' :
         'ACTIVE_SUBTREE_SUFFIX_BOUND', reason: null,
-      mtcRevision: admitted.mtcRevision, source,
+      mtcRevision: admitted.mtcRevision,
+      landmarkPublicationFormat: admitted.landmarkPublicationFormat, source,
       publishedLatest: publication.latest,
       activeLandmarks: active.map(row => row.number),
       acceptedLandmarks: accepted.map(row => row.number),

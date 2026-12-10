@@ -1,0 +1,454 @@
+{
+  "format": "synthetic-same-client-origin-v1",
+  "baseOrigin": "https://sign.example",
+  "baseRequest": {"rpId": "sign.example", "credentialId": "credential-A", "keyHandle": "key-handle-A", "tbs": "tbs-01"},
+  "attestedKeyRetentions": [
+    {"rpId": "sign.example", "credentialId": "credential-A", "keyHandle": "key-handle-A", "retention": 600, "verified": true},
+    {"rpId": "sign.example", "credentialId": "credential-B", "keyHandle": "key-handle-B", "retention": 30, "verified": true}
+  ],
+  "cases": [
+    {
+      "id": "same-origin-fresh-challenge-recovers-after-reload",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "reload", "expect": "reloaded"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "expect": "completed", "exposes": true, "challenge": "102132435465768798a9bacbdcedfe0f"},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-accepted"},
+        {"action": "rpIssue", "alias": "one", "challenge": "2031425364758697a8b9cadbecfd0e1f", "expect": "rp-issued"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true, "challenge": "2031425364758697a8b9cadbecfd0e1f"},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-accepted"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "other-eligible-origin-cannot-use-either-result-path",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "status", "alias": "one", "callerOrigin": "https://other.sign.example", "expect": "origin-denied"},
+        {"action": "sign", "alias": "one", "callerOrigin": "https://other.sign.example", "expect": "origin-denied"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "expect": "completed", "exposes": true, "challenge": "102132435465768798a9bacbdcedfe0f"},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-accepted"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "script-claimed-original-origin-does-not-override-browser-origin",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "status", "alias": "one", "callerOrigin": "https://other.sign.example", "requestPatch": {"origin": "https://sign.example"}, "expect": "origin-denied"},
+        {"action": "sign", "alias": "one", "callerOrigin": "https://other.sign.example", "requestPatch": {"origin": "https://sign.example"}, "expect": "origin-denied"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unavailable-trusted-origin-withholds-both-result-paths",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "callerOrigin": null, "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "origin-denied"},
+        {"action": "sign", "alias": "one", "callerOrigin": null, "expect": "origin-denied"},
+        {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-accepted"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "lost-browser-binding-does-not-reclaim-old-operation",
+      "steps": [
+        {"action": "rpIssue", "alias": "old", "challenge": "11223344556677889900aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "old", "expect": "reserved", "requestChallenge": "11223344556677889900aabbccddeeff"},
+        {"action": "sign", "alias": "old", "lost": true, "expect": "lost"},
+        {"action": "reset", "expect": "reset"},
+        {"action": "status", "alias": "old", "expect": "unknown-binding"},
+        {"action": "sign", "alias": "old", "expect": "unknown-binding"},
+        {"action": "rpIssue", "alias": "new", "challenge": "223344556677889900aabbccddeeff11", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "new", "expect": "reserved", "requestChallenge": "223344556677889900aabbccddeeff11"},
+        {"action": "sign", "alias": "new", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "retained-authenticator-result-before-first-dispatch-is-not-adopted",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "foreign-result", "alias": "one", "expect": "foreign-result-injected"},
+        {"action": "sign", "alias": "one", "expect": "foreign-result"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "expect": "unknown", "challenge": "102132435465768798a9bacbdcedfe0f"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "lost-authenticator-outcome-remains-unresolved",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "outcomeUnknown": true, "expect": "unresolved"},
+        {"action": "lose-authenticator-result", "alias": "one", "expect": "result-unresolved"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "expect": "unresolved", "challenge": "102132435465768798a9bacbdcedfe0f"},
+        {"action": "sign", "alias": "one", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "selected-input-must-match-the-pre-dispatch-reservation",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "requestPatch": {"tbs": "tbs-02"}, "expect": "input-mismatch"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "selected-credential-and-key-must-match-reservation",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "requestPatch": {"credentialId": "credential-B"}, "expect": "scope-mismatch"},
+        {"action": "sign", "alias": "one", "requestPatch": {"keyHandle": "key-handle-B"}, "expect": "scope-mismatch"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "raw-argument-presence-and-bytes-are-reserved",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestPatch": {"args": [160]}, "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "expect": "input-mismatch"},
+        {"action": "sign", "alias": "one", "requestPatch": {"args": [161]}, "expect": "input-mismatch"},
+        {"action": "sign", "alias": "one", "requestPatch": {"args": [160]}, "lost": true, "expect": "lost"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "requestPatch": {"args": [160]}, "expect": "completed", "exposes": true, "signature": "sig:key-handle-A:tbs-01:args=a0", "challenge": "102132435465768798a9bacbdcedfe0f"},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-accepted"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "expired-result-keeps-operation-spent",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true},
+        {"action": "advance", "now": 600, "expect": "time-advanced"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "expect": "unknown", "challenge": "102132435465768798a9bacbdcedfe0f"},
+        {"action": "sign", "alias": "one", "expect": "spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "caller-cannot-select-an-operation-id-at-reservation",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "pageOperationId": "ffeeddccbbaa99887766554433221100", "expect": "invalid-reservation", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "expect": "unknown-binding"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "initial-challenge-must-use-reserved-operation-id",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "expect": "reserved", "requestChallenge": "00112233445566778899aabbccddeeff"},
+        {"action": "sign", "alias": "one", "expect": "challenge-mismatch", "challenge": "ffeeddccbbaa99887766554433221100"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "two-rp-challenges-cannot-cross-operation-reservations",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "rpIssue", "alias": "two", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "two", "requestChallenge": "102132435465768798a9bacbdcedfe0f", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "challengeAlias": "two", "expect": "challenge-mismatch"},
+        {"action": "sign", "alias": "two", "challengeAlias": "one", "expect": "challenge-mismatch"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-accepted"},
+        {"action": "sign", "alias": "two", "expect": "completed", "exposes": true},
+        {"action": "rpVerify", "alias": "two", "assertionVerified": true, "expect": "rp-accepted"}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "rp-independently-rejects-page-swapped-challenge",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "ffeeddccbbaa99887766554433221100", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-rejected"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "rp-rejects-unverified-assertion-even-with-matching-challenge",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": false, "expect": "rp-rejected"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "rp-rejects-wrong-fresh-challenge-with-correct-original-operation",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "2031425364758697a8b9cadbecfd0e1f", "expect": "completed", "exposes": true},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-rejected"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "rp-rejects-original-operation-mismatch-after-fresh-challenge",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "ffeeddccbbaa99887766554433221100", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+        {"action": "rpVerify", "alias": "one", "assertionVerified": true, "expect": "rp-rejected"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "rp-rejects-missing-assertion-verification-evidence",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true},
+        {"action": "rpVerify", "alias": "one", "expect": "rp-rejected"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "retained-status-before-nonzero-deadline-and-hidden-at-deadline",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "clockNow": 100, "lost": true, "expect": "lost"},
+        {"action": "reload", "expect": "reloaded"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 699, "expect": "completed", "exposes": true},
+        {"action": "rpIssue", "alias": "one", "challenge": "2031425364758697a8b9cadbecfd0e1f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "2031425364758697a8b9cadbecfd0e1f", "clockNow": 700, "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "retained-sign-retry-before-nonzero-deadline-and-spent-at-deadline",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "clockNow": 100, "lost": true, "expect": "lost"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 699, "expect": "completed", "exposes": true},
+        {"action": "rpIssue", "alias": "one", "challenge": "2031425364758697a8b9cadbecfd0e1f", "expect": "rp-issued"},
+        {"action": "sign", "alias": "one", "challenge": "2031425364758697a8b9cadbecfd0e1f", "clockNow": 700, "expect": "spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "origin-reservation-needs-selected-key-retention-proof",
+      "attestedKeyRetentions": [],
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "requestPatch": {"retention": 600}, "expect": "invalid-retention"},
+        {"action": "sign", "alias": "one", "expect": "unknown-binding"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "origin-reservation-rejects-unverified-retention-proof",
+      "attestedKeyRetentions": [
+        {"rpId": "sign.example", "credentialId": "credential-A", "keyHandle": "key-handle-A", "retention": 600, "verified": false}
+      ],
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "invalid-retention"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "origin-reservation-rejects-ambiguous-retention-proof",
+      "attestedKeyRetentions": [
+        {"rpId": "sign.example", "credentialId": "credential-A", "keyHandle": "key-handle-A", "retention": 600, "verified": true},
+        {"rpId": "sign.example", "credentialId": "credential-A", "keyHandle": "key-handle-A", "retention": 30, "verified": true}
+      ],
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "invalid-retention"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "origin-reservation-rejects-out-of-domain-retention",
+      "attestedKeyRetentions": [
+        {"rpId": "sign.example", "credentialId": "credential-A", "keyHandle": "key-handle-A", "retention": 4294967296, "verified": true}
+      ],
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "invalid-retention"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "origin-reservation-does-not-borrow-another-rp-period",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "requestPatch": {"rpId": "other.example"}, "expect": "invalid-retention"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "origin-reservation-does-not-borrow-another-key-handle-period",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "requestPatch": {"keyHandle": "key-handle-B"}, "expect": "invalid-retention"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "origin-second-selected-key-uses-shorter-attested-period",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "requestPatch": {"credentialId": "credential-B", "keyHandle": "key-handle-B"}, "expect": "reserved"},
+        {"action": "sign", "alias": "one", "requestPatch": {"credentialId": "credential-B", "keyHandle": "key-handle-B"}, "clockNow": 100, "lost": true, "expect": "lost"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "requestPatch": {"credentialId": "credential-B", "keyHandle": "key-handle-B"}, "clockNow": 129, "expect": "completed", "exposes": true, "signature": "sig:key-handle-B:tbs-01"},
+        {"action": "rpIssue", "alias": "one", "challenge": "2031425364758697a8b9cadbecfd0e1f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "2031425364758697a8b9cadbecfd0e1f", "requestPatch": {"credentialId": "credential-B", "keyHandle": "key-handle-B"}, "clockNow": 130, "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "origin-caller-retention-field-cannot-extend-result",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "requestPatch": {"retention": 1200}, "expect": "reserved"},
+        {"action": "sign", "alias": "one", "requestPatch": {"retention": 1200}, "lost": true, "expect": "lost"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "requestPatch": {"retention": 1200}, "clockNow": 600, "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "origin-null-rp-id-cannot-match-an-attestation",
+      "attestedKeyRetentions": [
+        {"rpId": null, "credentialId": "credential-A", "keyHandle": "key-handle-A", "retention": 600, "verified": true}
+      ],
+      "steps": [
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "requestPatch": {"rpId": null}, "expect": "invalid-reservation"},
+        {"action": "sign", "alias": "one", "expect": "unknown-binding"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "origin-empty-credential-id-cannot-match-an-attestation",
+      "attestedKeyRetentions": [
+        {"rpId": "sign.example", "credentialId": "", "keyHandle": "key-handle-A", "retention": 600, "verified": true}
+      ],
+      "steps": [
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "requestPatch": {"credentialId": ""}, "expect": "invalid-reservation"},
+        {"action": "sign", "alias": "one", "expect": "unknown-binding"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "origin-null-key-handle-cannot-match-an-attestation",
+      "attestedKeyRetentions": [
+        {"rpId": "sign.example", "credentialId": "credential-A", "keyHandle": null, "retention": 600, "verified": true}
+      ],
+      "steps": [
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "requestPatch": {"keyHandle": null}, "expect": "invalid-reservation"},
+        {"action": "sign", "alias": "one", "expect": "unknown-binding"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "foreign-event-after-dispatch-cannot-replace-completed-result",
+      "steps": [
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "foreign-result", "alias": "one", "expect": "event-rejected"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "loss-event-cannot-erase-a-completed-result",
+      "steps": [
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "lose-authenticator-result", "alias": "one", "expect": "event-rejected"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "events-cannot-revive-an-expired-spent-operation",
+      "steps": [
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "lost": true, "expect": "lost"},
+        {"action": "advance", "now": 600, "expect": "time-advanced"},
+        {"action": "foreign-result", "alias": "one", "expect": "event-rejected"},
+        {"action": "lose-authenticator-result", "alias": "one", "expect": "event-rejected"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+        {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "loss-event-before-dispatch-cannot-create-an-unresolved-record",
+      "steps": [
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "lose-authenticator-result", "alias": "one", "expect": "event-rejected"},
+        {"action": "sign", "alias": "one", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "foreign-event-cannot-replace-an-unresolved-dispatch",
+      "steps": [
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "outcomeUnknown": true, "expect": "unresolved"},
+        {"action": "foreign-result", "alias": "one", "expect": "event-rejected"},
+        {"action": "rpIssue", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "rp-issued"},
+        {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unresolved"},
+        {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "origin-unrepresentable-deadline-does-not-invoke",
+      "steps": [
+        {"action": "rpIssue", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "rp-issued"},
+        {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+        {"action": "sign", "alias": "one", "clockNow": 9007199254740900, "expect": "deadline-unrepresentable"},
+        {"action": "sign", "alias": "one", "expect": "spent"}
+      ],
+      "invocations": 0
+    }
+  ]
+}

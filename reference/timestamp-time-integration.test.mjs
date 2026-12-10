@@ -106,7 +106,7 @@ for (const format of ['DER', 'XML']) {
         code: 'TSA_TIME_OR_REVOCATION',
       });
   });
-  test(`${format} renewal preserves representable adjacent intervals and rejects true overlap`, async () => {
+  test(`${format} renewal accepts adjacent and overlapping intervals and rejects a contradiction`, async () => {
     const f = fixture(),
       data = Buffer.from('Preserved interval ordering'),
       first = await create(data, {
@@ -117,10 +117,22 @@ for (const format of ['DER', 'XML']) {
       tsa: (imprint, hashOID) => f.sign(imprint, hashOID, { millis: 375, accuracyMicros: 125000 }),
     });
     assert.equal(verify(adjacent, data, f.preservation).preservation, 'VALID');
+    // The renewal covers the first timestamp's hash, so overlapping intervals are consistent.
     const overlap = await renew(first, data, {
       tsa: (imprint, hashOID) => f.sign(imprint, hashOID, { millis: 374, accuracyMicros: 125001 }),
     });
-    assert.throws(() => verify(overlap, data, f.preservation), { code: 'ERS_INTERVAL_ORDER' });
+    assert.equal(verify(overlap, data, f.preservation).preservation, 'VALID');
+    // A renewal interval that ends before the first one begins contradicts that order.
+    const later = await create(data, {
+        tsa: (imprint, hashOID) =>
+          f.sign(imprint, hashOID, { millis: 500, accuracyMicros: 100000 }),
+      }),
+      contradiction = await renew(later, data, {
+        tsa: (imprint, hashOID) => f.sign(imprint, hashOID, { millis: 200, accuracyMicros: 1000 }),
+      });
+    assert.throws(() => verify(contradiction, data, f.preservation), {
+      code: format === 'DER' ? 'ERS_TIME_ORDER' : 'XMLERS_TIME_ORDER',
+    });
   });
   test(`${format} renewal accepts exactly adjacent signed intervals at a non-binary boundary`, async () => {
     // The common endpoint .002 s has no exact binary64 value; exact microseconds keep it.
@@ -136,7 +148,7 @@ for (const format of ['DER', 'XML']) {
     const overlap = await renew(first, data, {
       tsa: (imprint, hashOID) => f.sign(imprint, hashOID, { millis: 3, accuracyMicros: 1001 }),
     });
-    assert.throws(() => verify(overlap, data, f.preservation), { code: 'ERS_INTERVAL_ORDER' });
+    assert.equal(verify(overlap, data, f.preservation).preservation, 'VALID');
   });
   test(`${format} preservation takes hash lifetimes only from own policy entries`, async () => {
     const f = fixture(),
@@ -289,12 +301,17 @@ test('selected component lifetime rules retain each independent chain and protec
       hashValidUntilMicros: { [p.OID.sha512]: s(35) },
     };
   assert.equal(assertPreservationLifetimesMicros(records, policy), true);
+  // Overlapping intervals [9, 11] and [10.5, 12.5] are consistent: the next timestamp covers
+  // the previous one's hash. Only [6, 8], ending before 9, contradicts the order below.
+  const overlap = structuredClone(records);
+  Object.assign(overlap[1], { genTimeMicros: '11500000', poeUpperBoundMicros: '12500000' });
+  assert.equal(assertPreservationLifetimesMicros(overlap, policy), true);
   for (const [code, change, changePolicy] of [
     ['ERS_PRESERVATION_POLICY', () => {}, { atMicros: 'NaN' }],
     ['ERS_RECORD_FACTS', (r) => (r[1].chain = 3), {}],
     ['ERS_RECORD_FACTS', (r) => (r[0].poeUpperBoundMicros = s(12)), {}],
     ['ERS_INITIAL_PROTECTION_LATE', () => {}, { dataValidUntilMicros: s(11) }],
-    ['ERS_INTERVAL_ORDER', (r) => Object.assign(r[1], { genTimeMicros: '11500000', poeUpperBoundMicros: '12500000' }), {}],
+    ['ERS_INTERVAL_ORDER', (r) => Object.assign(r[1], { genTimeMicros: '7000000', poeUpperBoundMicros: '8000000' }), {}],
     ['ERS_RENEWAL_LATE', (r) => (r[0].validUntilMicros = s(21)), {}],
     ['ERS_FINAL_PROTECTION_EXPIRED', () => {}, { atMicros: s(40) }],
     ['ERS_HASH_LIFETIME_REQUIRED', () => {}, { hashValidUntilMicros: {} }],

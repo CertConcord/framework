@@ -1,0 +1,44 @@
+{
+  "scope": "Offline cross-check of one signed synthetic JWS log proof with three valid first RFC 3161 transactions and one later timestamp response.",
+  "jwsSha256": "8fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7",
+  "proofArtifactSha256": "080ef70a7f009e6384028167c4d03aa2403a31fccc04b5e7862cf4256a20cf48",
+  "logEntryHex": "434357534c31008fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7",
+  "logEntrySha256": "30b70c351394ab52d1296b2465ec9a647dabc1c6a402f71f89fc650eeb34374b",
+  "logLeafSha256": "fa2325797d20dcd412f946791c0e97bfb4c46fa17ab0109fd67151bb20ac1479",
+  "checkpointSha256": "c6c473c395c0694112f406a6ec19dc4e40dc6f6703a9661273731df78747f204",
+  "laterRequestSha256": "b623179d87fea9b1e79c5dd128b4f15329d382c5dcb7eb2f6a67ad44349922f3",
+  "laterResponseSha256": "8cf560c0b48138bb7be2f2646066d1a551504074a27bab9a48a555839e6ea89a",
+  "testVerificationEpochSeconds": 1795824000,
+  "transactions": [
+    {
+      "id": "original",
+      "requestFixture": "originalRequestDerHex",
+      "responseFixture": "positiveResponseDerBase64",
+      "snapshotLength": 4262,
+      "snapshotSha256": "b6b779c28a330722812732db317ac632f73cfe7babe897e24aee18cd4921e0ab",
+      "originalLaterResponseMatchesSnapshot": true
+    },
+    {
+      "id": "nonce",
+      "requestFixture": "nonceRequestDerHex",
+      "responseFixture": "nonceResponseDerBase64",
+      "snapshotLength": 4294,
+      "snapshotSha256": "dc9f5762da32e3a7b27af383a83ce3d2f192ca45f3cfca9d2a8b2c711cf480f6",
+      "originalLaterResponseMatchesSnapshot": false
+    },
+    {
+      "id": "policy",
+      "requestFixture": "policyRequestDerHex",
+      "responseFixture": "policyResponseDerBase64",
+      "snapshotLength": 4278,
+      "snapshotSha256": "548b6f14901ecb14f7d9430568bb1b6f40f54a7bbb697402553a005bdf6e26e6",
+      "originalLaterResponseMatchesSnapshot": false
+    }
+  ],
+  "claims": {
+    "deployedLog": false,
+    "trustedLogKeyEstablished": false,
+    "trustedTsaTimeEstablished": false,
+    "liveTsaInteroperabilityEstablished": false
+  }
+}

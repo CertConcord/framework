@@ -1,8 +1,8 @@
-import { verify } from 'node:crypto';
-import { Tag, boundedCborView, decode, embedded, encode, get } from './cbor.mjs';
+import { verify, X509Certificate } from 'node:crypto';
+import { Tag, boundedCborView, decode, embedded, encode, encodeBounded, get } from './cbor.mjs';
 import { BASE_PROFILE, SIGNING_DOCTYPE, SIGNING_NAMESPACE, isLegacyClassicalProfile,
-  verifyIssuerSigned } from './base.mjs';
-import { requireThat } from './errors.mjs';
+  isDeferredMissingStatusFailure, verifyIssuerSigned, verifySignedDocument } from './base.mjs';
+import { requireThat, validationFailure } from './errors.mjs';
 import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 
 const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
@@ -96,4 +96,70 @@ export function verifyHolderAuthentication(deviceSigned, credential, {
       algorithm === -7 ? { key: facts.holderPublicKey, dsaEncoding: 'ieee-p1363' } : facts.holderPublicKey, cose[3]), 'MDOC_HOLDER_SIGNATURE');
   requireThat(same(cose[0], protectedBytes(algorithm)), 'MDOC_HOLDER_HEADERS');
   return { issuerFacts: facts, holderProof: { tbs, signature: nativeUint8Copy(cose[3]) } };
+}
+
+// Compose document admission and a presentation proof over the same retained
+// credential. The caller selects and checks the live session transcript.
+export function verifyPresentedSignedDocument(document, signature, credential,
+  deviceSigned, sessionTranscript, options = {}) {
+  let byteInputs;
+  try { byteInputs = [document, signature, credential, deviceSigned, sessionTranscript].every(isNativeBuffer); }
+  catch { throw new Error('Untrusted presentation input type could not be checked'); }
+  requireThat(byteInputs, 'MDOC_PRESENTATION_BYTES');
+  const signatureView = boundedCborView(signature), credentialView = boundedCborView(credential);
+  const deviceView = boundedCborView(deviceSigned), transcriptView = boundedCborView(sessionTranscript);
+  let retainedDocument, retainedSignature, retainedCredential, retainedDevice, retainedTranscript, selectedOptions;
+  try {
+    retainedDocument = nativeUint8Copy(document);
+    retainedSignature = nativeUint8Copy(signatureView);
+    retainedCredential = nativeUint8Copy(credentialView);
+    retainedDevice = nativeUint8Copy(deviceView);
+    retainedTranscript = nativeUint8Copy(transcriptView);
+    // Retain mutable policy inputs before any later caller-defined getter can alter them.
+    const requiredProtectedHeaders = decode(encodeBounded(options.requiredProtectedHeaders ?? new Map()));
+    const certificate = nativeUint8Copy(options.certificate);
+    const configuredAnchor = options.trustAnchorCertificate;
+    const trustAnchorCertificate = configuredAnchor === undefined ? undefined : nativeUint8Copy(configuredAnchor);
+    const configuredStatus = options.statusEvidence;
+    const statusEvidence = configuredStatus === undefined ? undefined : decode(encodeBounded(configuredStatus));
+    const { issuerKey, docType, namespace, profileID, documentKeyMode,
+      authorizeIssuer, resolveStatus, stateTime, knowledgeTime, allowLegacyClassical } = options;
+    selectedOptions = { issuerKey, certificate, docType, namespace, profileID,
+      documentKeyMode, authorizeIssuer, resolveStatus, stateTime, knowledgeTime,
+      statusEvidence, trustAnchorCertificate, requiredProtectedHeaders, allowLegacyClassical };
+  } catch { throw new Error('Untrusted presentation inputs could not be copied'); }
+  let signed;
+  try {
+    signed = verifySignedDocument(retainedDocument, retainedSignature, retainedCredential, selectedOptions);
+  } catch (error) {
+    if (!isDeferredMissingStatusFailure(error)) throw error;
+    try {
+      verifyHolderAuthentication(retainedDevice, retainedCredential, {
+        issuerKey: new X509Certificate(selectedOptions.certificate).publicKey,
+        certificate: selectedOptions.certificate,
+        at: selectedOptions.stateTime, sessionTranscript: retainedTranscript,
+        docType: selectedOptions.docType ?? SIGNING_DOCTYPE,
+        profileID: BASE_PROFILE,
+      });
+    } catch (holderError) {
+      const failure = validationFailure(holderError);
+      if (failure?.overall === 'INVALID' && failure.reason === 'MDOC_HOLDER_SIGNATURE')
+        throw holderError;
+    }
+    throw error;
+  }
+  const holder = verifyHolderAuthentication(retainedDevice, signed.credential, {
+    issuerKey: new X509Certificate(signed.certificateBytes).publicKey,
+    certificate: signed.certificateBytes,
+    at: selectedOptions.stateTime, sessionTranscript: retainedTranscript,
+    docType: selectedOptions.docType ?? SIGNING_DOCTYPE,
+    profileID: selectedOptions.profileID ?? BASE_PROFILE,
+    allowLegacyClassical: selectedOptions.allowLegacyClassical,
+  });
+  return { ...signed, holderProof: holder.holderProof };
+}
+
+export function evaluatePresentedSignedDocument(...arguments_) {
+  try { return verifyPresentedSignedDocument(...arguments_); }
+  catch (error) { return validationFailure(error) ?? { overall: 'INVALID', reason: 'MDOC_MALFORMED' }; }
 }

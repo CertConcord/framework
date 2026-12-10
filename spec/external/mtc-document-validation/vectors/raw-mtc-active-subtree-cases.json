@@ -45,6 +45,8 @@
     {"id":"active-source-getter-cannot-drop-required-role","publication":"fiveTwoActive","acceptedHeadNumber":2,"mutateRequiredRolesAtSourceRead":true,"omitMirror":true,"expected":"MTC_CHECKPOINT_QUORUM"},
     {"id":"mtc08-active-five-two-complete","publication":"fiveTwoActive","acceptedHeadNumber":2,"mtcRevision":"08","expected":"ACTIVE_SUBTREE_SET_BOUND"},
     {"id":"mtc08-active-six-older-contiguous-suffix","publication":"sixThreeActive","evidenceSet":"fiveTwoActive","acceptedHeadNumber":2,"maxActiveLandmarksForLog":2,"mtcRevision":"08","expected":"ACTIVE_SUBTREE_SUFFIX_BOUND"},
-    {"id":"mtc09-active-revision-not-selected","publication":"fiveTwoActive","acceptedHeadNumber":2,"mtcRevision":"09","expected":"MTC_UNSUPPORTED"}
+    {"id":"mtc09-active-format-not-selected","publication":"fiveTwoActive","acceptedHeadNumber":2,"mtcRevision":"09","expected":"MTC_POLICY"},
+    {"id":"mtc09-active-explicit-lf-format","publication":"fiveTwoActive","acceptedHeadNumber":2,"mtcRevision":"09","landmarkPublicationFormat":"mtc-08-section-6.4.3-lf","expected":"ACTIVE_SUBTREE_SET_BOUND"},
+    {"id":"mtc09-active-wrong-format","publication":"fiveTwoActive","acceptedHeadNumber":2,"mtcRevision":"09","landmarkPublicationFormat":"unspecified","expected":"MTC_POLICY"}
   ]
 }

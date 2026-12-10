@@ -1,6 +1,6 @@
 # MTC document validation in CertConcord
 
-The independent [MTC Document Validation draft](../spec/external/mtc-document-validation/draft.md) defines preservation horizons, offline evidence closure, independent monitoring, issuer retirement and renewal ordering. Its [repository](https://github.com/CertConcord/mtc-document-validation) also contains the targeted deployment-use-case clarification. The exact selected commit and snapshot hashes are in [components.lock.json](../components.lock.json).
+The independent [MTC Document Validation draft](../spec/external/mtc-document-validation/draft.md) defines preservation horizons, offline evidence closure, independent monitoring, issuer retirement and renewal ordering; its [profile](../spec/external/mtc-document-validation/profile.md) fixes the inputs, algorithms and result codes of each step. Its [repository](https://github.com/CertConcord/mtc-document-validation) also contains the targeted deployment-use-case clarification. The exact selected commit and snapshot hashes are in [components.lock.json](../components.lock.json).
 
 ## Framework selection
 

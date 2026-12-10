@@ -1,0 +1,29 @@
+{
+  "format": "original-signer-eku-relative-cases-v1",
+  "corpus": "raw-signer-eku-relative.json",
+  "cases": [
+    {
+      "id": "signer-eku-relative-cades-b-t-document-signing-and-server-auth",
+      "scenario": "document-signing-and-server-auth",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "signer-eku-relative-cades-b-t-server-auth-only",
+      "scenario": "server-auth-only",
+      "expected": "REJECTED",
+      "reason": "SIGNER_EXTENDED_KEY_USAGE"
+    },
+    {
+      "id": "signer-eku-relative-cades-b-t-empty-oid-only",
+      "scenario": "empty-oid-only",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-eku-relative-cades-b-t-unterminated-oid-with-document-signing",
+      "scenario": "unterminated-oid-with-document-signing",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    }
+  ]
+}

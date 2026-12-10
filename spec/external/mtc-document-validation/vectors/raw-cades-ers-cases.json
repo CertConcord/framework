@@ -4,8 +4,8 @@
     {"id":"cades-ers-on-lt","signedData":"ers-on-lt","expected":"CADES_ERS_BOUND_CLAIMS"},
     {"id":"cades-ers-on-lta","signedData":"ers-on-lta","archive":true,"expected":"CADES_ERS_BOUND_CLAIMS"},
     {"id":"cades-ers-at-signature-timestamp-bound","signedData":"ers-at-signature-timestamp-bound","expected":"CADES_ERS_BOUND_CLAIMS"},
-    {"id":"cades-ers-before-signature-timestamp-bound","signedData":"ers-before-signature-timestamp-bound","expected":"CADES_ERS_TIME_ORDER"},
-    {"id":"cades-ers-before-archive-timestamp-bound","signedData":"ers-before-archive-timestamp-bound","archive":true,"expected":"CADES_ERS_TIME_ORDER"},
+    {"id":"cades-ers-before-signature-timestamp-bound","signedData":"ers-before-signature-timestamp-bound","expected":"CADES_ERS_BOUND_CLAIMS","stamps":1,"existenceAtMicros":"1795984829000000"},
+    {"id":"cades-ers-before-archive-timestamp-bound","signedData":"ers-before-archive-timestamp-bound","archive":true,"expected":"CADES_ERS_BOUND_CLAIMS","stamps":1,"existenceAtMicros":"1795984929000000"},
     {"id":"cades-ers-hash-over-placeholder-attribute","signedData":"ers-hash-over-placeholder-attribute","expected":"CADES_ERS_UNPROTECTED"},
     {"id":"cades-ers-group-without-content-info","signedData":"ers-group-without-content-info","expected":"CADES_ERS_UNPROTECTED"},
     {"id":"cades-ers-group-without-document","signedData":"ers-group-without-document","expected":"ERS_GROUP_BINDING"},
@@ -37,11 +37,13 @@
     {"id":"cades-ers-multi-nine","signedData":"ers-multi-nine","expected":"CADES_ERS_ATTRIBUTES_UNSUPPORTED"},
     {"id":"cades-ers-parallel-value-without-content-info","signedData":"ers-parallel-value-without-content-info","expected":"CADES_ERS_UNPROTECTED"},
     {"id":"cades-ers-parallel-value-other-document","signedData":"ers-parallel-value-other-document","expected":"ERS_GROUP_BINDING"},
-    {"id":"cades-ers-parallel-value-before-signature-timestamp","signedData":"ers-parallel-value-before-signature-timestamp","expected":"CADES_ERS_TIME_ORDER"},
+    {"id":"cades-ers-parallel-value-before-signature-timestamp","signedData":"ers-parallel-value-before-signature-timestamp","expected":"CADES_ERS_BOUND_CLAIMS","stamps":1,"existenceAtMicros":"1795984829000000"},
     {"id":"cades-ers-parallel-duplicate-value","signedData":"ers-parallel-duplicate-value","expected":"CADES_ERS_DUPLICATE_VALUE"},
     {"id":"cades-ers-parallel-five-values","signedData":"ers-parallel-five-values","expected":"CADES_ERS_VALUES_UNSUPPORTED"},
     {"id":"cades-ers-multi-parallel-then-second","signedData":"ers-multi-parallel-then-second","expected":"CADES_ERS_BOUND_CLAIMS"},
     {"id":"cades-ers-multi-parallel-partially-binding","signedData":"ers-multi-parallel-partially-binding","expected":"CADES_ERS_UNPROTECTED"},
-    {"id":"cades-ers-multi-parallel-value-renewed-late","signedData":"ers-multi-parallel-value-renewed-late","expected":"CADES_ERS_TIME_ORDER"}
+    {"id":"cades-ers-multi-parallel-value-renewed-late","signedData":"ers-multi-parallel-value-renewed-late","expected":"CADES_ERS_TIME_ORDER"},
+    {"id":"cades-ers-multi-second-overlaps-first","signedData":"ers-multi-second-overlaps-first","expected":"CADES_ERS_BOUND_CLAIMS"},
+    {"id":"cades-ers-before-signature-timestamp-lower","signedData":"ers-before-signature-timestamp-lower","expected":"CADES_ERS_TIME_ORDER"}
   ]
 }

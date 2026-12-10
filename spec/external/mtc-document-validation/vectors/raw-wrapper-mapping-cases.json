@@ -1,0 +1,58 @@
+{
+  "format": "original-wrapper-mapping-cases-v1",
+  "corpora": {
+    "cades": "raw-wrapper-cades.json",
+    "jades": "raw-wrapper-jades.json",
+    "pades": "raw-wrapper-pades.json"
+  },
+  "cases": [
+    {
+      "id": "wrapper-cades-revoked-groups-upper-bound",
+      "format": "cades",
+      "scenario": "groups",
+      "item": "cades-b-lt-revoked-groups-upper-bound",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "wrapper-cades-no-rev-avail-ocsp-good",
+      "format": "cades",
+      "scenario": "no-rev",
+      "item": "cades-b-lt-no-rev-avail-ocsp-good",
+      "expected": "INDETERMINATE",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "wrapper-jades-revoked-groups-upper-bound",
+      "format": "jades",
+      "scenario": "groups",
+      "item": "jades-b-lt-revoked-groups-upper-bound",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "wrapper-jades-no-rev-avail-ocsp-good",
+      "format": "jades",
+      "scenario": "no-rev",
+      "item": "jades-b-lt-no-rev-avail-ocsp-good",
+      "expected": "INDETERMINATE",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "wrapper-pades-revoked-groups-upper-bound",
+      "format": "pades",
+      "scenario": "groups",
+      "item": "pades-b-lt-revoked-groups-upper-bound",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "wrapper-pades-no-rev-avail-ocsp-good",
+      "format": "pades",
+      "scenario": "no-rev",
+      "item": "pades-b-lt-no-rev-avail-ocsp-good",
+      "expected": "INDETERMINATE",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    }
+  ]
+}

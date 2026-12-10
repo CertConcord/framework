@@ -1,0 +1,273 @@
+{
+  "format": "original-ldp-relative-status-cases-v1",
+  "corpus": "raw-ldp-relative-status.json",
+  "cases": [
+    {
+      "id": "ldp-status-ocsp-good",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "ldp-status-crl-good",
+      "format": "status",
+      "kind": "CRL",
+      "record": "crl-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc09-ldp-status-ocsp-good",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mtcRevision": "09",
+      "landmarkPublicationFormat": "mtc-08-section-6.4.3-lf",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc09-ldp-status-crl-good",
+      "format": "status",
+      "kind": "CRL",
+      "record": "crl-good",
+      "mtcRevision": "09",
+      "landmarkPublicationFormat": "mtc-08-section-6.4.3-lf",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc09-ldp-status-wrong-format",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mtcRevision": "09",
+      "landmarkPublicationFormat": "other-service-format",
+      "expected": "MTC_POLICY"
+    },
+    {
+      "id": "ldp-status-crl-revoked",
+      "format": "status",
+      "kind": "CRL",
+      "record": "crl-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "ldp-status-mldsa87-ocsp-good",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "certificate": "ml-dsa-87",
+      "expected": "GOOD"
+    },
+    {
+      "id": "ldp-status-bad-checkpoint",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "response": "ed25519-checkpoint-mutant",
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "ldp-status-source-digest",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "source-digest",
+      "expected": "MTC_LDP_SOURCE"
+    },
+    {
+      "id": "ldp-status-other-certificate-response",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "response": "ml-dsa-87",
+      "expected": "MTC_LDP_CHAIN"
+    },
+    {
+      "id": "ldp-status-truncated-response",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "response": "ed25519-truncated",
+      "expected": "MTC_LDP_FORMAT"
+    },
+    {
+      "id": "ldp-status-no-receipt",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "no-receipt",
+      "expected": "RECEIPT_MISSING"
+    },
+    {
+      "id": "ldp-status-over-limit",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "over-limit",
+      "expected": "RAW_STATUS_INPUT"
+    },
+    {
+      "id": "ldp-status-mixed-proofs",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "mixed-proof",
+      "expected": "RAW_STATUS_INPUT"
+    },
+    {
+      "id": "ldp-status-delegated-input",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "delegate",
+      "expected": "RAW_STATUS_INPUT"
+    },
+    {
+      "id": "ldp-status-ocsp-alternate-signer",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "ocsp-signer",
+      "expected": "RAW_STATUS_INPUT"
+    },
+    {
+      "id": "ldp-status-crl-alternate-signer",
+      "format": "status",
+      "kind": "CRL",
+      "record": "crl-good",
+      "mutation": "crl-signer",
+      "expected": "RAW_STATUS_INPUT"
+    },
+    {
+      "id": "ldp-status-single-read-inputs",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "single-read",
+      "expected": "GOOD"
+    },
+    {
+      "id": "ldp-status-uncopyable-policy",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "uncopyable-policy",
+      "expected": "MTC_LDP_POLICY"
+    },
+    {
+      "id": "ldp-status-policy-mutated-after-capture",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "policy-mutated-after-capture",
+      "expected": "MTC_LDP_SOURCE"
+    },
+    {
+      "id": "ldp-status-direct-field-mutates-policy",
+      "format": "status",
+      "kind": "OCSP",
+      "record": "ocsp-good",
+      "mutation": "direct-field-mutates-policy",
+      "expected": "MTC_LDP_SOURCE"
+    },
+    {
+      "id": "ldp-cades-b-lt-ocsp",
+      "format": "cades",
+      "item": "blt-ocsp",
+      "expected": "CADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "mtc09-ldp-cades-b-lt-ocsp",
+      "format": "cades",
+      "item": "blt-ocsp",
+      "mtcRevision": "09",
+      "landmarkPublicationFormat": "mtc-08-section-6.4.3-lf",
+      "expected": "CADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-cades-b-lt-crl",
+      "format": "cades",
+      "item": "blt-crl",
+      "expected": "CADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-cades-b-lt-mldsa87",
+      "format": "cades",
+      "item": "blt-mldsa87-ocsp",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-cades-b-lt-revoked",
+      "format": "cades",
+      "item": "blt-crl-revoked",
+      "expected": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "ldp-cades-b-lta",
+      "format": "cades",
+      "item": "lta-relative-rsa",
+      "archive": true,
+      "expected": "CADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-cades-b-lta-two-tsas",
+      "format": "cades",
+      "item": "lta-relative-rsa-then-mldsa",
+      "archive": true,
+      "expected": "CADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-pades-b-t",
+      "format": "pades",
+      "item": "pades-relative-b-t",
+      "noLt": true,
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-pades-b-lt",
+      "format": "pades",
+      "item": "pades-relative-b-lt",
+      "expected": "PADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-pades-b-lt-revoked",
+      "format": "pades",
+      "item": "pades-relative-b-lt-revoked",
+      "expected": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "ldp-jades-b-lt",
+      "format": "jades",
+      "item": "jades-relative-b-lt",
+      "expected": "JADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-jades-b-lt-crl",
+      "format": "jades",
+      "item": "jades-relative-b-lt-crl-only",
+      "expected": "JADES_LT_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-cades-b-lt-bad-checkpoint",
+      "format": "cades",
+      "item": "blt-ocsp",
+      "response": "ed25519-checkpoint-mutant",
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "ldp-pades-b-lt-source-digest",
+      "format": "pades",
+      "item": "pades-relative-b-lt",
+      "mutation": "source-digest",
+      "expected": "MTC_LDP_SOURCE"
+    },
+    {
+      "id": "ldp-jades-b-lt-policy-conflict",
+      "format": "jades",
+      "item": "jades-relative-b-lt",
+      "mutation": "lt-mtc-policy",
+      "expected": "JADES_INPUT"
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError} from './der.mjs';
-import {MTC_ALGORITHMS, certificate, signerConstraints} from './cert-der.mjs';
-import {assessMtcSignerIssuance} from './raw-mtc-relative.mjs';
+import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
+  signerConstraints} from './cert-der.mjs';
+import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
 import {assessLongTermValues} from './cades-mtc.mjs';
+import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 import {chainTsaStatus} from './archive-tsa-status.mjs';
 
 const fail = code => { throw new DerError(code); };
@@ -138,8 +140,14 @@ const sameSet = (list, expected) => list.length === expected.length && expected.
 // Section 6.6. A JAdES baseline signature (TS 119 182-1 V1.2.1) in flattened JWS
 // JSON serialization with an attached payload, signed with Ed25519 (RFC 9864) or ML-DSA (RFC 9964) by
 // one retained standalone MTC certificate.
-export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, relative, timestamp, lt, archive}) {
+export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
+  timestampDelaySeconds}) {
   if (typeof jwsJson !== 'string' || !Buffer.isBuffer(certificateDer)) fail('JADES_INPUT');
+  if (timestampDelaySeconds !== undefined && (timestamp === undefined || !Number.isSafeInteger(timestampDelaySeconds) ||
+      timestampDelaySeconds < 0)) fail('JADES_INPUT');
+  const capturedRelative = captureMtcSignerRelative(relative);
+  if (capturedRelative.mixed) fail('JADES_INPUT');
+  relative = capturedRelative.relative;
   if (lt !== undefined && (timestamp === undefined || !lt || !Buffer.isBuffer(lt.issuerDer) ||
       !Number.isSafeInteger(lt.evaluatedAt) || lt.evaluatedAt < 0 || !lt.statusPolicy ||
       typeof lt.statusPolicy.sourceId !== 'string')) fail('JADES_INPUT');
@@ -174,6 +182,8 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
     // section 2.2; the polymorphic EdDSA is deprecated) or ML-DSA-44/87 (RFC 9964).
     const cert = certificate(certificateDer);
     signerConstraints(cert);
+    // Reported, not decided: the caller compares notAfter with the signing time's proven upper bound (draft 105).
+    const keyUsagePeriod = privateKeyUsagePeriod(cert);
     // A key the platform cannot parse is outside the algorithm table.
     let key;
     try { key = createPublicKey({key: cert.spkiDer, format: 'der', type: 'spki'}); }
@@ -207,6 +217,7 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
       if (claim.decision !== 'SIGNED_CLAIM') fail(claim.reasons[0] ?? 'JADES_TIMESTAMP');
       stamp = {genTime: claim.genTime, genTimeMicros: claim.genTimeMicros, accuracyMicros: claim.accuracyMicros,
         claimedUpperBoundMicros: claim.claimedUpperBoundMicros, accuracySource: claim.accuracySource};
+      assertSignerStarted(cert, claim.claimedUpperBoundMicros);
       if (lt === undefined) {
         if (etsiU.tstVD || etsiU.xVals || etsiU.rVals) fail('JADES_ETSIU_UNADMITTED');
       } else {
@@ -214,10 +225,15 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
         if (!etsiU.tstVD) fail('JADES_TIMESTAMP_VALIDATION_DATA_MISSING');
         if (!etsiU.xVals || !etsiU.rVals || typeof etsiU.rVals !== 'object' ||
             typeof etsiU.tstVD !== 'object' || !exactKeys(etsiU.tstVD, ['xVals'])) fail('JADES_VALIDATION_DATA');
-        // Clause 5.3.5.2: xVals holds the CA certificates of the signing path only;
-        // timestamp certificates go in the tstVD after sigTst (requirement j)).
+        // Clause 5.3.5.2: xVals holds the signing-path CA and, when admitted,
+        // the OCSP responder certificate; timestamp certificates go in tstVD.
         const signingPath = certificateValues(etsiU.xVals), timestampPath = certificateValues(etsiU.tstVD.xVals);
-        if (!sameSet(signingPath, [lt.issuerDer]) || !sameSet(timestampPath, [timestamp.tsaDer, timestamp.issuerDer]))
+        const admittedLt = {...lt};
+        const suppliedResponder = admittedLt.responderDer;
+        const responderDer = suppliedResponder === undefined ? undefined :
+          snapshotMtcBuffer(suppliedResponder, 'CADES_LT_CERTIFICATES');
+        const expectedPath = [admittedLt.issuerDer, ...(responderDer === undefined ? [] : [responderDer])];
+        if (!sameSet(signingPath, expectedPath) || !sameSet(timestampPath, [timestamp.tsaDer, timestamp.issuerDer]))
           fail('JADES_VALIDATION_DATA_PLACEMENT');
         const carried = [certificateDer, ...signingPath, ...timestampPath];
         const r = etsiU.rVals;
@@ -229,7 +245,7 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
         // when the MTC CA issued them; other added data is outside section 6.2.
         const laterRecords = later.flatMap(e => addedValues(e.value));
         longTerm = assessLongTermValues({carried, records: [...list('crlVals', 'CRL'), ...list('ocspVals', 'OCSP')],
-          laterRecords, lt, timestamp, certificateDer, stamp});
+          laterRecords, lt: {...admittedLt, responderDer}, timestamp, certificateDer, stamp});
         crlEvidence = [...list('crlVals', 'CRL'), ...laterRecords].filter(x => x.kind === 'CRL').map(x => x.bytes);
         ocspEvidence = [...list('ocspVals', 'OCSP'), ...laterRecords].filter(x => x.kind === 'OCSP').map(x => x.bytes);
       }
@@ -240,10 +256,11 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
       // signature value, each base64url and separated by '.', then a '.' and the
       // characters of every preceding etsiU element (without JSON quotes), in order.
       // Every token of an arcTst verifies under one admitted TSA, no TSA twice, and
-      // starts no earlier than the latest upper bound of the element before it.
+      // covers every element before it, so its upper bound must not precede the latest lower bound of the
+      // timestamp before it.
       // The tokens of one arcTst share an imprint algorithm, SHA-256 or SHA-512, not
       // weaker than that of the arcTst before it.
-      let previousUpper = BigInt(stamp.claimedUpperBoundMicros);
+      let previousLower = BigInt(stamp.genTimeMicros) - BigInt(stamp.accuracyMicros);
       let previousAlgorithm = 'sha256';
       const timing = [];
       archiveTimestamps = archives.map(({index, value}, position) => {
@@ -266,13 +283,13 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
           if (used.has(at)) fail('JADES_ARCHIVE_TSA_REPEATED');
           used.add(at);
           const lowerMicros = BigInt(claim.genTimeMicros) - BigInt(claim.accuracyMicros);
-          if (lowerMicros < previousUpper) fail('JADES_LTA_TIME_ORDER');
+          if (BigInt(claim.claimedUpperBoundMicros) < previousLower) fail('JADES_LTA_TIME_ORDER');
           timing.push({tsa: at, lowerMicros, upperMicros: BigInt(claim.claimedUpperBoundMicros), position});
           return claim;
         });
         const uppers = claims.map(c => BigInt(c.claimedUpperBoundMicros));
         const minUpper = uppers.reduce((a, b) => (b < a ? b : a)), maxUpper = uppers.reduce((a, b) => (b > a ? b : a));
-        previousUpper = maxUpper;
+        previousLower = timing.filter(t => t.position === position).map(t => t.lowerMicros).reduce((a, b) => (b > a ? b : a));
         return {genTime: claims[0].genTime, claimedUpperBoundMicros: minUpper.toString(),
           maxUpperBoundMicros: maxUpper.toString(),
           tokens: claims.map(c => ({tsaSha256: c.tsaSha256, genTime: c.genTime, claimedUpperBoundMicros: c.claimedUpperBoundMicros,
@@ -286,10 +303,16 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
       if (tsaCheck.failure?.decision === 'REJECTED') fail(tsaCheck.failure.code);
       archiveTimestamps.flatMap(a => a.tokens).forEach((token, k) => Object.assign(token, tsaCheck.statuses[k]));
     }
+    // After every REJECTED check; without a signature timestamp (B-B) the validity is only reported.
+    if (stamp) assertSignerCovered(cert, stamp.claimedUpperBoundMicros);
+    // The claimed signing time is iat.
+    if (timestampDelaySeconds !== undefined) assertTimestampDelay(header.iat, timestampDelaySeconds, stamp.claimedUpperBoundMicros);
     const unsupported = tsaCheck?.failure, newest = tsaCheck?.newestSupported;
     return {decision: unsupported ? 'INDETERMINATE' : archiveTimestamps.length ? 'JADES_LTA_BOUND_CLAIMS'
       : longTerm ? 'JADES_LT_BOUND_CLAIMS' : 'JADES_BOUND_CLAIMS', reason: unsupported ? unsupported.code : null, jwsSha256,
-      certificateSha256: cert.sha256, mtcRevision: issuance.mtcRevision, ...signer.details, signingTime: header.iat,
+      certificateSha256: cert.sha256, mtcRevision: issuance.mtcRevision, ...signer.details,
+      signerCertificateValidity: {notBefore: cert.validFrom, notAfter: cert.validUntil},
+      ...(keyUsagePeriod ? {signerPrivateKeyUsagePeriod: keyUsagePeriod} : {}), signingTime: header.iat,
       payloadSha256: digest(Buffer.from(jws.payload, 'base64url')).toString('hex'),
       timestamp: stamp && {genTime: stamp.genTime, claimedUpperBoundMicros: stamp.claimedUpperBoundMicros,
         accuracySource: stamp.accuracySource, ...(tsaCheck?.signatureStatus ?? {})},
@@ -301,7 +324,9 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
   } catch (error) {
     if (!(error instanceof DerError)) throw error;
     return {decision: error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED'
-      : ['CADES_LT_CERTIFICATE_ON_HOLD', 'CRL_REVOKED_GROUP_TIME_UNKNOWN'].includes(error.code) ? 'INDETERMINATE' : 'REJECTED',
+      : ['CADES_LT_CERTIFICATE_ON_HOLD', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', 'TARGET_NO_REVOCATION_AVAILABLE', 'SIGNER_CERT_OUT_OF_BOUNDS',
+        'SIGNER_PRIVATE_KEY_USAGE_UNPROVEN', 'TIMESTAMP_DELAY_SIGNING_TIME_MISSING', 'TIMESTAMP_DELAY_EXCEEDED'].includes(error.code)
+        ? 'INDETERMINATE' : 'REJECTED',
       reason: error.code, jwsSha256};
   }
 }

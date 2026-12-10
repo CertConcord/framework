@@ -247,12 +247,11 @@
       "target": "mtc-target-invalid-proof"
     },
     {
-      "id": "mtc09-status-revision-not-selected",
+      "id": "mtc09-status-original-direct-good",
       "kind": "OCSP",
       "record": "ocsp-good",
       "mtcRevision": "09",
-      "expected": "UNSUPPORTED",
-      "reason": "MTC_UNSUPPORTED"
+      "expected": "GOOD"
     }
   ]
 }

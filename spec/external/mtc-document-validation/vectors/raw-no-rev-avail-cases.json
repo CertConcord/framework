@@ -1,0 +1,195 @@
+{
+  "format": "original-no-rev-avail-cases-v1",
+  "cases": [
+    {
+      "id": "no-rev-avail-target-plain-ocsp-good",
+      "target": "target-plain",
+      "kind": "OCSP",
+      "record": "ocsp-good-target-plain",
+      "expected": "GOOD"
+    },
+    {
+      "id": "no-rev-avail-target-ocsp-good",
+      "target": "target-no-rev-avail",
+      "kind": "OCSP",
+      "record": "ocsp-good-target-no-rev-avail",
+      "expected": "INDETERMINATE",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-target-ocsp-revoked",
+      "target": "target-no-rev-avail",
+      "kind": "OCSP",
+      "record": "ocsp-revoked-target-no-rev-avail",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "no-rev-avail-target-crl-complete",
+      "target": "target-no-rev-avail",
+      "kind": "CRL",
+      "record": "crl-complete",
+      "expected": "INDETERMINATE",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-target-critical",
+      "target": "target-no-rev-avail-critical",
+      "kind": "OCSP",
+      "record": "ocsp-good-target-no-rev-avail-critical",
+      "expected": "INDETERMINATE",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-target-malformed",
+      "target": "target-no-rev-avail-malformed",
+      "kind": "OCSP",
+      "record": "ocsp-good-target-no-rev-avail-malformed",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "no-rev-avail-target-with-cdp",
+      "target": "target-no-rev-avail-with-cdp",
+      "kind": "OCSP",
+      "record": "ocsp-good-target-no-rev-avail-with-cdp",
+      "expected": "REJECTED",
+      "reason": "TARGET_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "no-rev-avail-target-with-ocsp-access",
+      "target": "target-no-rev-avail-with-ocsp-access",
+      "kind": "OCSP",
+      "record": "ocsp-good-target-no-rev-avail-with-ocsp-access",
+      "expected": "REJECTED",
+      "reason": "TARGET_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "no-rev-avail-target-ca",
+      "target": "target-no-rev-avail-ca",
+      "kind": "OCSP",
+      "record": "ocsp-good-target-no-rev-avail-ca",
+      "expected": "REJECTED",
+      "reason": "TARGET_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "no-rev-avail-responder-crl-route",
+      "form": "responder",
+      "responder": "responder-no-rev-avail",
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-responder-with-cdp",
+      "form": "responder",
+      "responder": "responder-no-rev-avail-with-cdp",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_NO_REVOCATION_CONFLICT"
+    },
+    {
+      "id": "no-rev-avail-responder-nocheck",
+      "form": "responder",
+      "responder": "responder-no-rev-avail-nocheck",
+      "nocheck": true,
+      "expected": "GOOD"
+    },
+    {
+      "id": "no-rev-avail-mtc-ocsp-good",
+      "form": "mtc",
+      "kind": "OCSP",
+      "record": "mtc-ocsp-good",
+      "expected": "INDETERMINATE",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-mtc-ocsp-revoked",
+      "form": "mtc",
+      "kind": "OCSP",
+      "record": "mtc-ocsp-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "no-rev-avail-mtc-crl-complete",
+      "form": "mtc",
+      "kind": "CRL",
+      "record": "mtc-crl-complete",
+      "expected": "INDETERMINATE",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-long-term-ocsp-good",
+      "form": "long-term",
+      "record": "mtc-ocsp-good",
+      "expected": "FAILED",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-long-term-ocsp-revoked",
+      "form": "long-term",
+      "record": "mtc-ocsp-revoked",
+      "expected": "FAILED",
+      "reason": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "no-rev-avail-mtc-negative-evidence-ocsp-good",
+      "form": "mtc",
+      "kind": "OCSP",
+      "record": "mtc-ocsp-good",
+      "negativeEvidence": true,
+      "expected": "GOOD"
+    },
+    {
+      "id": "no-rev-avail-mtc-negative-evidence-crl-listing",
+      "form": "mtc",
+      "kind": "CRL",
+      "record": "mtc-crl-listing",
+      "negativeEvidence": true,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "no-rev-avail-tsa-crl-complete",
+      "form": "tsa",
+      "tsa": "tsa-no-rev-avail",
+      "record": "crl-complete-tsa-no-rev-avail",
+      "expected": "INDETERMINATE",
+      "reason": "TSA_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-tsa-ocsp-good",
+      "form": "tsa",
+      "tsa": "tsa-no-rev-avail",
+      "record": "ocsp-good-tsa-no-rev-avail",
+      "ocsp": true,
+      "expected": "INDETERMINATE",
+      "reason": "TSA_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-tsa-crl-revoking",
+      "form": "tsa",
+      "tsa": "tsa-no-rev-avail",
+      "record": "crl-revoking-tsa-no-rev-avail",
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "no-rev-avail-tsa-with-cdp",
+      "form": "tsa",
+      "tsa": "tsa-no-rev-avail-with-cdp",
+      "record": "crl-complete-tsa-no-rev-avail-with-cdp",
+      "expected": "REJECTED",
+      "reason": "TSA_NO_REVOCATION_CONFLICT"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "no-rev-avail-history-good",
+      "head": "good",
+      "expected": "BOUNDED",
+      "reason": "TARGET_NO_REVOCATION_AVAILABLE"
+    },
+    {
+      "id": "no-rev-avail-history-revoked",
+      "head": "revoked",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    }
+  ]
+}

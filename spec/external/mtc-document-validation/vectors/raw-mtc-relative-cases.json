@@ -20,6 +20,12 @@
     {"id":"relative-checkpoint-not-admitted","checkpointKeys":["ca","mirror"],"removeMirrorKey":true,"expected":"MTC_POLICY"},
     {"id":"mtc08-relative-one-leaf-two-roles","mtcRevision":"08","expected":"RELATIVE_ISSUANCE_BOUND"},
     {"id":"mtc08-relative-missing-mirror","mtcRevision":"08","checkpointKeys":["ca"],"expected":"MTC_CHECKPOINT_QUORUM"},
-    {"id":"mtc09-relative-revision-not-selected","mtcRevision":"09","expected":"MTC_UNSUPPORTED"}
+    {"id":"mtc08-relative-ignores-unselected-format","mtcRevision":"08","landmarkPublicationFormat":"other-service-format","expected":"RELATIVE_ISSUANCE_BOUND"},
+    {"id":"mtc09-relative-format-not-selected","mtcRevision":"09","expected":"MTC_POLICY"},
+    {"id":"mtc09-relative-revision-getter-cannot-skip-format","revisionGetterSequence":["09","08","08","09"],"expected":"MTC_POLICY"},
+    {"id":"mtc09-relative-original-proof","mtcRevision":"09","landmarkPublicationFormat":"mtc-08-section-6.4.3-lf","expected":"RELATIVE_ISSUANCE_BOUND"},
+    {"id":"mtc09-relative-wrong-format","mtcRevision":"09","landmarkPublicationFormat":"mtc-tlog-unspecified","expected":"MTC_POLICY"},
+    {"id":"mtc09-relative-wrong-digest","mtcRevision":"09","landmarkPublicationFormat":"mtc-08-section-6.4.3-lf","publicationText":"1\n1 1830297601\n0 0\n","expected":"MTC_LANDMARK_SOURCE"},
+    {"id":"mtc09-relative-wrong-lf","mtcRevision":"09","landmarkPublicationFormat":"mtc-08-section-6.4.3-lf","publicationText":"1\r\n1 1830297601\r\n0 0\r\n","admitPublication":true,"expected":"MTC_LANDMARK_FORMAT"}
   ]
 }

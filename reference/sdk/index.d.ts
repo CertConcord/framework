@@ -252,6 +252,8 @@ export interface MdocSigningDocumentInput {
   knowledgeTime: number;
   statusEvidence?: string;
   statusURI: string;
+  /** The relying party's selected status audience; without it a v3 token carrying aud is INVALID. */
+  statusAudience?: string;
   /** Synchronous relying-party issuer policy; only overall VALID admits the issuer. */
   authorizeIssuer: (context: MdocSigningIssuerContext) => { overall: VerificationOutcome };
   profileID?: MdocSigningV3Profile | MdocSigningLegacyProfile;

@@ -3,8 +3,21 @@ import {types as utilTypes} from 'node:util';
 import {c2spNameBytes} from './name.mjs';
 const typedArrayProto=Object.getPrototypeOf(Uint8Array.prototype);
 const nativeByteLength=Object.getOwnPropertyDescriptor(typedArrayProto,'byteLength').get;
+const nativeByteOffset=Object.getOwnPropertyDescriptor(typedArrayProto,'byteOffset').get;
+const nativeBuffer=Object.getOwnPropertyDescriptor(typedArrayProto,'buffer').get;
+const NativeUint8Array=Uint8Array;
 const nativeSet=Uint8Array.prototype.set;
 const requireValue = (condition,code) => {if(!condition){const e=new Error(code);e.code=code;throw e;}};
+const copyNativeSpan=(value,length,code) => {
+  try {
+    const backing=Reflect.apply(nativeBuffer,value,[]);
+    const offset=Reflect.apply(nativeByteOffset,value,[]);
+    const admitted=new NativeUint8Array(backing,offset,length);
+    const copy=Buffer.alloc(length);
+    Reflect.apply(nativeSet,copy,[admitted]);
+    return copy;
+  } catch {requireValue(false,code);}
+};
 const keyRoleGetter=Object.getOwnPropertyDescriptor(KeyObject.prototype,'type').get;
 // A fixed public SPKI (RFC 8032 Section 7.1 test 1) yields the native public KeyObject
 // prototype without generating a key at module load.
@@ -17,7 +30,7 @@ const hintFromSpki=(name,spki) => createHash('sha256').update(Buffer.concat([
   Buffer.from('certconcord/tlog-ml-dsa-87/v1\n'),Buffer.from(name+'\n'),spki,
 ])).digest().subarray(0,4);
 const publicKeyFacts=(key,code) => {
-  requireValue(!utilTypes.isProxy(key)&&key instanceof KeyObject,code);
+  requireValue(!utilTypes.isProxy(key)&&utilTypes.isKeyObject(key),code);
   requireValue(Reflect.apply(keyRoleGetter,key,[])==='public',code);
   requireValue(Object.getPrototypeOf(key)===nativePublicPrototype,code);
   const isolated=structuredClone(key);
@@ -30,13 +43,37 @@ const publicKeyFacts=(key,code) => {
   requireValue(algorithm===Reflect.apply(nativeAlgorithmGetter,canonical,[]),code);
   return {algorithm,spki,canonical};
 };
+export function snapshotEd25519LogKey(key) {
+  const facts=publicKeyFacts(key,'MONITOR_POLICY');
+  requireValue(facts.algorithm==='ed25519','MONITOR_POLICY');
+  return facts.canonical;
+}
+export function admitMlDsa87PublicKey(key) {
+  requireValue(!utilTypes.isProxy(key)&&utilTypes.isKeyObject(key),'NOTE_KEY_SCHEME');
+  const role=Reflect.apply(keyRoleGetter,key,[]);
+  requireValue(role==='public'||role==='private','NOTE_KEY_SCHEME');
+  const publicKey=role==='private'?createPublicKey(structuredClone(key)):key;
+  const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
+  requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');
+  return facts.canonical;
+}
 const exactInteger = n => {requireValue(typeof n==='bigint'||(typeof n==='number'&&Number.isSafeInteger(n)),'SUBTREE_INTEGER');return BigInt(n);};
 const u64 = n => {n=exactInteger(n);requireValue(n>=0n&&n<=0xffffffffffffffffn,'SUBTREE_INTEGER');const b=Buffer.alloc(8);b.writeBigUInt64BE(n);return b;};
 const text = s => {const b=c2spNameBytes(s);requireValue(b!==null,'SUBTREE_NAME');return Buffer.concat([Buffer.from([b.length]),b]);};
 export function mlDsa87KeyID(name,key) {
   text(name);
   requireValue(!utilTypes.isProxy(key),'NOTE_KEY_SCHEME');
-  const publicKey=key instanceof KeyObject&&Reflect.apply(keyRoleGetter,key,[])==='public'?key:createPublicKey(key instanceof KeyObject?structuredClone(key):key);
+  requireValue(!(key instanceof KeyObject)||utilTypes.isKeyObject(key),'NOTE_KEY_SCHEME');
+  const nativeKey=utilTypes.isKeyObject(key);
+  const role=nativeKey?Reflect.apply(keyRoleGetter,key,[]):undefined;
+  requireValue(!nativeKey||role==='public'||role==='private','NOTE_KEY_SCHEME');
+  let publicKey;
+  if(role==='public')publicKey=key;
+  else if(nativeKey)publicKey=createPublicKey(structuredClone(key));
+  else {
+    try {publicKey=createPublicKey(key);}
+    catch {requireValue(false,'NOTE_KEY_SCHEME');}
+  }
   const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
   requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');
   return hintFromSpki(name,facts.spki);
@@ -46,9 +83,8 @@ export function mlDsa87KeyID(name,key) {
 export function selectMlDsa87Key(name,keyHint,candidates) {
   text(name);
   requireValue(!utilTypes.isProxy(keyHint)&&Buffer.isBuffer(keyHint)&&utilTypes.isUint8Array(keyHint)&&Reflect.apply(nativeByteLength,keyHint,[])===4,'NOTE_KEY_ID');
-  requireValue(Array.isArray(candidates)&&!utilTypes.isProxy(candidates),'NOTE_KEY_CANDIDATES');
-  const admittedHint=Buffer.alloc(4);
-  Reflect.apply(nativeSet,admittedHint,[keyHint]);
+  requireValue(!utilTypes.isProxy(candidates)&&Array.isArray(candidates),'NOTE_KEY_CANDIDATES');
+  const admittedHint=copyNativeSpan(keyHint,4,'NOTE_KEY_ID');
   const count=candidates.length;
   requireValue(count<=64,'NOTE_KEY_CANDIDATES');
   const entries=[];
@@ -85,7 +121,8 @@ export function selectMlDsa87Key(name,keyHint,candidates) {
     if(facts.algorithm!=='ml-dsa-87')continue;
     if(!hintFromSpki(name,facts.spki).equals(admittedHint))continue;
     requireValue(selected===undefined,'NOTE_KEY_AMBIGUOUS');
-    selected=publicKey;
+    // Later candidate getters cannot change the already admitted key.
+    selected=facts.canonical;
   }
   requireValue(selected!==undefined,'NOTE_KEY_UNKNOWN');
   return selected;
@@ -95,17 +132,14 @@ export function subtreeInput({name,origin,start=0n,end,root,timestamp=0}) {
   requireValue(start>=0n&&end>=start&&end<=0xffffffffffffffffn&&(!timestamp||start===0n),'SUBTREE_CONTEXT');
   let width=1n;while(width<end-start)width<<=1n;
   requireValue(start%width===0n&&!utilTypes.isProxy(root)&&Buffer.isBuffer(root)&&utilTypes.isUint8Array(root)&&Reflect.apply(nativeByteLength,root,[])===32,'SUBTREE_CONTEXT');
-  const nativeRoot=Buffer.alloc(32);
-  Reflect.apply(nativeSet,nativeRoot,[root]);
+  const nativeRoot=copyNativeSpan(root,32,'SUBTREE_CONTEXT');
   return Buffer.concat([Buffer.from('subtree/v1\n\0'),text(name),u64(timestamp),text(origin),u64(start),u64(end),nativeRoot]);
 }
 export function verifyCosignature(context,signature,key) {
-  requireValue(!utilTypes.isProxy(key),'NOTE_KEY_SCHEME');
-  const publicKey=key instanceof KeyObject&&Reflect.apply(keyRoleGetter,key,[])==='private'?createPublicKey(structuredClone(key)):key;
-  const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
-  requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');
+  const publicKey=admitMlDsa87PublicKey(key);
   if(utilTypes.isProxy(signature)||!Buffer.isBuffer(signature)||!utilTypes.isUint8Array(signature)||Reflect.apply(nativeByteLength,signature,[])!==4627)return false;
-  const nativeSignature=Buffer.alloc(4627);
-  Reflect.apply(nativeSet,nativeSignature,[signature]);
-  return verify(null,subtreeInput(context),{key:facts.canonical,context:Buffer.alloc(0)},nativeSignature);
+  let nativeSignature;
+  try {nativeSignature=copyNativeSpan(signature,4627,'NOTE_SIGNATURE_SPAN');}
+  catch {return false;}
+  return verify(null,subtreeInput(context),{key:publicKey,context:Buffer.alloc(0)},nativeSignature);
 }

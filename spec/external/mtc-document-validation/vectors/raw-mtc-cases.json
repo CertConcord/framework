@@ -254,11 +254,25 @@
       "expected": "MTC_POLICY"
     },
     {
-      "id": "mtc09-revision-not-selected",
+      "id": "mtc09-standalone-original-proof",
       "certificate": "standalone-one",
       "policy": "caOnly",
       "mtcRevision": "09",
-      "expected": "MTC_UNSUPPORTED"
+      "expected": "ISSUANCE_PROVEN"
+    },
+    {
+      "id": "mtc09-long-id-legal-boundary",
+      "certificate": "long-id-legal-boundary",
+      "policy": "long-id-legal-boundary",
+      "mtcRevision": "09",
+      "expected": "ISSUANCE_PROVEN"
+    },
+    {
+      "id": "mtc09-long-id-over-boundary",
+      "certificate": "long-id-over-boundary",
+      "policy": "long-id-over-boundary",
+      "mtcRevision": "09",
+      "expected": "MTC_POLICY"
     },
     {
       "id": "mtc-revision-not-two-digits",

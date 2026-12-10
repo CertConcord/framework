@@ -1,0 +1,127 @@
+{
+  "format": "original-signer-critical-cases-v1",
+  "cases": [
+    {
+      "id": "signer-critical-crl-signer-unknown-critical",
+      "kind": "CRL",
+      "record": "crl-by-ca",
+      "crlSigner": "crl-signer-unknown-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "signer-critical-crl-signer-critical-period",
+      "kind": "CRL",
+      "record": "crl-by-ca",
+      "crlSigner": "crl-signer-critical-period",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "signer-critical-crl-signer-malformed-basic-constraints",
+      "kind": "CRL",
+      "record": "crl-by-ca",
+      "crlSigner": "crl-signer-malformed-basic-constraints",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-critical-crl-signer-processed-critical",
+      "kind": "CRL",
+      "record": "crl-by-processed-critical-signer",
+      "crlSigner": "crl-signer-processed-critical",
+      "expected": "GOOD"
+    },
+    {
+      "id": "signer-critical-ocsp-signer-unknown-critical",
+      "kind": "OCSP",
+      "record": "ocsp-by-ca",
+      "ocspSigner": "ocsp-signer-unknown-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "signer-critical-ocsp-signer-critical-period",
+      "kind": "OCSP",
+      "record": "ocsp-by-ca",
+      "ocspSigner": "ocsp-signer-critical-period",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "signer-critical-ocsp-signer-malformed-basic-constraints",
+      "kind": "OCSP",
+      "record": "ocsp-by-ca",
+      "ocspSigner": "ocsp-signer-malformed-basic-constraints",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "signer-critical-ocsp-key-issuing-delegate-ca-true",
+      "kind": "OCSP",
+      "record": "ocsp-by-delegate-of-ocsp-key-ca-true",
+      "ocspSigner": "ocsp-key-ca-true",
+      "responder": "delegate-of-ocsp-key-ca-true",
+      "expected": "GOOD"
+    },
+    {
+      "id": "signer-critical-ocsp-key-issuing-delegate-ca-false",
+      "kind": "OCSP",
+      "record": "ocsp-by-delegate-of-ocsp-key-ca-false",
+      "ocspSigner": "ocsp-key-ca-false",
+      "responder": "delegate-of-ocsp-key-ca-false",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_CA_CONSTRAINT"
+    },
+    {
+      "id": "signer-critical-ocsp-key-issuing-delegate-no-basic-constraints",
+      "kind": "OCSP",
+      "record": "ocsp-by-delegate-of-ocsp-key-no-basic-constraints",
+      "ocspSigner": "ocsp-key-no-basic-constraints",
+      "responder": "delegate-of-ocsp-key-no-basic-constraints",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_CA_CONSTRAINT"
+    },
+    {
+      "id": "signer-critical-crl-issuer-unknown-critical",
+      "kind": "CRL",
+      "record": "crl-by-ca",
+      "crlIssuer": "crl-issuer-unknown-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_ISSUER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "signer-critical-crl-issuer-critical-period",
+      "kind": "CRL",
+      "record": "crl-by-ca",
+      "crlIssuer": "crl-issuer-critical-period",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_ISSUER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "signer-critical-crl-issuer-signer-unknown-critical",
+      "kind": "CRL",
+      "record": "crl-by-ca",
+      "crlIssuer": "crl-issuer",
+      "crlIssuerSigner": "crl-issuer-signer-unknown-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_ISSUER_SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "signer-critical-crl-issuer-signer-critical-period",
+      "kind": "CRL",
+      "record": "crl-by-ca",
+      "crlIssuer": "crl-issuer",
+      "crlIssuerSigner": "crl-issuer-signer-critical-period",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_ISSUER_SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "signer-critical-history-old-key-period-ended-new-key-signs",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW"
+    }
+  ]
+}

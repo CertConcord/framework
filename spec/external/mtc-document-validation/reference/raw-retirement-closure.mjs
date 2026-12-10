@@ -23,7 +23,7 @@ const manifestKeysV2=['version','profileId','issuerId','logId','retiredAt',
 const manifestKeysV3=[...manifestKeysV2.slice(0,-1),'nextInventoryKeySpkiSha256','items'];
 const itemKeys=['id','role','sha256','retainThrough'];
 const receiptKeys=['version','archiveId','itemId','sha256','observedAt'];
-const requiredRoles=['original-document','detached-signature','mtc-certificate',
+const requiredRoles=['original-document','mtc-certificate',
   'historical-status','authority-history','preservation-evidence'];
 // A landmark-relative signing certificate carries no issuance proof of its own: the section
 // 3.5 inputs must be retained to prove its issuance again after the issuer retires. The
@@ -117,7 +117,7 @@ function rotationPolicy(policy,keys){
 // The archive that closes a renewal chain. Without archiveSuccession it is the
 // policy's archive. With it, each next archive took custody by a section 5.3 handoff that both
 // archives signed, naming the inventory latest declared at its acceptance and all of its items.
-function archiveTransfers(policy,transfers,claims,checkAt,keys,archiveKey){
+function archiveTransfers(policy,transfers,claims,checkAt,keys,archiveKey,rotation){
   const succession=policy.archiveSuccession;
   if(succession===undefined){
     if(transfers!==undefined)fail('RETIREMENT_INPUT');
@@ -133,7 +133,8 @@ function archiveTransfers(policy,transfers,claims,checkAt,keys,archiveKey){
   if(archives[0].archiveId!==policy.archiveId||!archives[0].der.equals(archiveKey.der))fail('RETIREMENT_INPUT');
   if(new Set(archives.map(x=>x.archiveId)).size!==archives.length)fail('RETIREMENT_INPUT');
   // Every archive key differs from every other key of the closure.
-  const rotationDer=(Array.isArray(policy.inventoryRotationKeys)?policy.inventoryRotationKeys:[]).map(v=>key(v).der);
+  const rotationDer=rotation?[...rotation.keys.values()].map(value=>value.der):
+    (Array.isArray(policy.inventoryRotationKeys)?policy.inventoryRotationKeys:[]).map(v=>key(v).der);
   const others=[keys[0],keys[2],keys[3],...keys.slice(4),...rotationDer];
   for(let i=1;i<archives.length;i++)
     if([...others,...archives.slice(0,i).map(x=>x.der)].some(k=>k.equals(archives[i].der)))fail('RETIREMENT_KEY');
@@ -264,6 +265,20 @@ export function assessRetirementChain({policy,publication,chain,retrieved,checkA
   return close({policy,publication,retrieved,checkAt,transfers},manifests,2);
 }
 
+// Continue a retained version-1 inventory with version-2 links. The original
+// first link keeps its own signing domain and exact raw bytes.
+export function assessRetirementBridge({policy,publication,chain,retrieved,checkAt,transfers}){
+  let count;
+  try{
+    if(!Array.isArray(chain))fail('RETIREMENT_INPUT');
+    count=chain.length;
+  }catch{fail('RETIREMENT_INPUT');}
+  if(!Number.isSafeInteger(count)||count<2)fail('RETIREMENT_INPUT');
+  const manifests=[];
+  for(let i=0;i<count;i++)manifests.push(chain[i]);
+  return close({policy,publication,retrieved,checkAt,transfers},manifests,2,true);
+}
+
 // A renewal chain of version 3 inventories whose inventory key may rotate.
 // A link naming nextInventoryKeySpkiSha256 hands over to that key, which signs the next link;
 // the key comes only from policy.inventoryRotationKeys by digest, optionally pinned and
@@ -276,7 +291,21 @@ export function assessRotatingRetirementChain({policy,publication,chain,retrieve
   return close({policy,publication,retrieved,checkAt,transfers},manifests,3);
 }
 
-function close({policy,publication,retrieved,checkAt,transfers},manifests,version){
+// Continue a retained version-1 inventory through version 2 and rotating version-3
+// links. Each successor retains its predecessor's complete signed original.
+export function assessRotatingRetirementBridge({policy,publication,chain,retrieved,checkAt,transfers}){
+  let count;
+  try{
+    if(!Array.isArray(chain))fail('RETIREMENT_INPUT');
+    count=chain.length;
+  }catch{fail('RETIREMENT_INPUT');}
+  if(!Number.isSafeInteger(count)||count<4)fail('RETIREMENT_INPUT');
+  const manifests=[];
+  for(let i=0;i<count;i++)manifests.push(chain[i]);
+  return close({policy,publication,retrieved,checkAt,transfers},manifests,3,false,true);
+}
+
+function close({policy,publication,retrieved,checkAt,transfers},manifests,version,bridge=false,rotatedBridge=false){
   const renewal=version>1;
   if(!policy||!Array.isArray(retrieved))
     fail('RETIREMENT_INPUT');
@@ -286,6 +315,10 @@ function close({policy,publication,retrieved,checkAt,transfers},manifests,versio
   // An absent form is standalone; such a policy does not retain a relative signer's proof.
   const certificateForm=policy.mtcCertificateForm===undefined?'standalone':policy.mtcCertificateForm;
   if(!['standalone','relative'].includes(certificateForm))fail('RETIREMENT_INPUT');
+  // An embedded signature is retained with its exact signed document container.
+  const selectedSignatureForm=policy.signatureForm;
+  const signatureForm=selectedSignatureForm===undefined?'detached':selectedSignatureForm;
+  if(!['detached','embedded'].includes(signatureForm))fail('RETIREMENT_INPUT');
   const retiredAt=policy.retiredAt,documentThrough=policy.documentThrough;
   const archiveId=policy.archiveId;
   const inventorySpki=policy.inventoryPublicKeySpkiBase64;
@@ -309,6 +342,8 @@ function close({policy,publication,retrieved,checkAt,transfers},manifests,versio
      !time(retiredAt)||!time(documentThrough)||documentThrough<retiredAt||
      !time(checkAt)||checkAt<retiredAt||
      !requiredRoles.every(role=>required.some(x=>x.role===role))||
+     (signatureForm==='detached'&&!required.some(x=>x.role==='detached-signature'))||
+     (signatureForm==='embedded'&&required.some(x=>x.role==='detached-signature'))||
      required.some(x=>!label(x.id)||!label(x.role))||
      new Set(required.map(x=>x.id)).size!==required.length)
     fail('RETIREMENT_INPUT');
@@ -332,13 +367,16 @@ function close({policy,publication,retrieved,checkAt,transfers},manifests,versio
       ...(succession?{monitorSuccession:succession}:{}),...(logSuccession?{logKeySuccession:logSuccession}:{})},
     ...original,anchor,knownAt:checkAt});
   const rotation=version===3?rotationPolicy(policy,keys):null;
-  const domain=[null,MANIFEST_DOMAIN,MANIFEST_DOMAIN_V2,MANIFEST_DOMAIN_V3][version];
-  const order=[null,manifestKeys,manifestKeysV2,manifestKeysV3][version];
+  const domains=[null,MANIFEST_DOMAIN,MANIFEST_DOMAIN_V2,MANIFEST_DOMAIN_V3];
+  const orders=[null,manifestKeys,manifestKeysV2,manifestKeysV3];
   const claims=[];
   let current=inventoryKey.parsed;
   const retired=[];
   let pending=null;
   for(const [index,envelope] of manifests.entries()){
+    const linkVersion=rotatedBridge?(index===0?1:index===1?2:3):
+      bridge&&index===0?1:version;
+    const domain=domains[linkVersion],order=orders[linkVersion];
     let claim;
     try{claim=signed(envelope,domain,current,order,'RETIREMENT_MANIFEST');}
     catch(error){
@@ -348,7 +386,7 @@ function close({policy,publication,retrieved,checkAt,transfers},manifests,versio
       throw error;
     }
     claims.push(claim);
-    if(version!==3)continue;
+    if(linkVersion!==3)continue;
     const next=claim.record.nextInventoryKeySpkiSha256;
     if(next===null)continue;
     if(!hex(next))fail('RETIREMENT_MANIFEST');
@@ -367,7 +405,9 @@ function close({policy,publication,retrieved,checkAt,transfers},manifests,versio
     current=nextKey.parsed;
   }
   for(const [index,{record:c}] of claims.entries()){
-    if(c.version!==version||c.profileId!==profileId||c.issuerId!==issuerId||
+    const linkVersion=rotatedBridge?(index===0?1:index===1?2:3):
+      bridge&&index===0?1:version;
+    if(c.version!==linkVersion||c.profileId!==profileId||c.issuerId!==issuerId||
        c.logId!==logId||c.retiredAt!==retiredAt||
        c.documentThrough!==documentThrough||!time(c.declaredAt)||
        c.declaredAt<retiredAt||c.declaredAt<witness.observedAt||
@@ -382,7 +422,7 @@ function close({policy,publication,retrieved,checkAt,transfers},manifests,versio
          item.id<=prior)fail('RETIREMENT_MANIFEST_SCOPE');
       prior=item.id;
     }
-    if(!renewal)continue;
+    if(!renewal||(bridge||rotatedBridge)&&index===0)continue;
     const previous=index?claims[index-1]:null;
     if(c.sequence!==index||c.previousInventorySha256!==(previous?sha(previous.raw):null)||
        (previous&&c.declaredAt<=previous.record.declaredAt))fail('RETIREMENT_CHAIN_BROKEN');
@@ -394,10 +434,21 @@ function close({policy,publication,retrieved,checkAt,transfers},manifests,versio
       if(kept.retainThrough<old.retainThrough)fail('RETIREMENT_CHAIN_RETENTION_SHORTENED');
     }
     const before=new Set(previous.record.items.map(item=>item.id));
-    if(c.items.some(item=>!before.has(item.id)&&item.role!=='preservation-evidence'))
+    const priorOriginal=(bridge&&index===1||rotatedBridge)?sha(Buffer.concat([
+      previous.raw,previous.signature])):null;
+    const priorOriginalId=rotatedBridge&&index>1?`retirement-manifest:${index-1}`:
+      'retirement-manifest';
+    if(rotatedBridge){
+      const retained=now.get(priorOriginalId);
+      if(!retained||retained.role!=='retirement-manifest'||
+         retained.sha256!==priorOriginal)fail('RETIREMENT_CHAIN_SCOPE_CHANGED');
+    }
+    if(c.items.some(item=>!before.has(item.id)&&item.role!=='preservation-evidence'&&
+        !(priorOriginal&&item.id===priorOriginalId&&
+          item.role==='retirement-manifest'&&item.sha256===priorOriginal)))
       fail('RETIREMENT_CHAIN_SCOPE_CHANGED');
   }
-  const closing=renewal?archiveTransfers(policy,transfers,claims,checkAt,keys,archiveKey):
+  const closing=renewal?archiveTransfers(policy,transfers,claims,checkAt,keys,archiveKey,rotation):
     (transfers===undefined&&policy.archiveSuccession===undefined?null:fail('RETIREMENT_INPUT'));
   const closingId=closing?closing.archiveId:archiveId,closingKey=closing?closing.key:archiveKey.parsed;
   const claim=claims[claims.length-1];

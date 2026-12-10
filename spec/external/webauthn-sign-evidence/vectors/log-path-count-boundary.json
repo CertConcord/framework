@@ -1,0 +1,15 @@
+{
+  "scope": "Bound synthetic Merkle path decoding to node counts derived from signed checkpoint sizes",
+  "previousSize": 3,
+  "currentSize": 5,
+  "entryIndex": 2,
+  "inclusionNodes": 3,
+  "consistencyNodes": 4,
+  "sevenLeaf": {
+    "inclusionNodes": 2,
+    "consistencyNodesByPreviousSize": {"3": 4, "4": 1, "6": 3}
+  },
+  "extraNodes": 1000,
+  "invalidReportedLengths": ["NaN", "Infinity", "-1", "1.5", "above-safe", "string-3", "symbol-3"],
+  "extraNodeHex": "0000000000000000000000000000000000000000000000000000000000000000"
+}

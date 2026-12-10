@@ -1,4 +1,4 @@
-import {certificate, digest, OID} from './cert-der.mjs';
+import {certificate, digest, noRevocationAvailable, OID} from './cert-der.mjs';
 import {parseCrl, combineBaseAndDelta, freshestUris, admitCrlSigner, crlReadKey, assertRolloverOrder, assertSameCrlIssuer} from './crl-der.mjs';
 import {carriedDelegates, parseOcsp, ocspSignedBy, admitOcspSigner, assertOcspSigningUsage} from './ocsp-der.mjs';
 import {DerError} from './der.mjs';
@@ -93,9 +93,10 @@ export function assessRawTsaRetirement(input) {
     claimedUpperBoundMicros: timestamp.claimedUpperBoundMicros, accuracySource: timestamp.accuracySource};
   if (sourcePolicy.issuerSha256 !== timestamp.issuerSha256)
     return result('INDETERMINATE', 'TSA_CRL_ISSUER_NOT_ADMITTED', {...base, ...token});
-  let crl, freshest = null, baseThisUpdate = null;
+  let crl, freshest = null, baseThisUpdate = null, noRevocation = false;
   try {
     const target = certificate(tsaDer);
+    noRevocation = noRevocationAvailable(target, 'TSA');
     const issuer = certificate(issuerDer);
     // A TSA certificate with one cRLDistributionPoints URI is in scope only when the
     // source policy admits that URI; a complete CRL without an issuing distribution
@@ -165,7 +166,7 @@ export function assessRawTsaRetirement(input) {
     if (deltaReceipt.observedAt > knownAt) return result('INDETERMINATE', 'TSA_CRL_NOT_YET_KNOWN', observed);
   }
   if (crl.status !== 'REVOKED')
-    return result('INDETERMINATE', 'TSA_CRL_NO_TARGET_REVOCATION', observed);
+    return result('INDETERMINATE', noRevocation ? 'TSA_NO_REVOCATION_AVAILABLE' : 'TSA_CRL_NO_TARGET_REVOCATION', observed);
   if (crl.reason === null)
     return result('REJECTED', 'TSA_CRL_REASON_MISSING', observed);
   if (crl.reason === 1)
@@ -190,7 +191,7 @@ export function assessRawTsaRetirement(input) {
 
 // Errors that only say this signer did not sign the response, or is not an authorized
 // delegate; any other error is about the response itself.
-const SIGNER_ERRORS = new Set(['OCSP_RESPONDER_ID_MISMATCH', 'OCSP_SIGNER_CERT_TIME',
+const SIGNER_ERRORS = new Set(['OCSP_RESPONDER_ID_MISMATCH', 'OCSP_SIGNER_CERT_TIME', 'OCSP_SIGNER_PRIVATE_KEY_USAGE',
   'OCSP_SIGNATURE_INVALID', 'OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED']);
 const signerError = code => SIGNER_ERRORS.has(code) || code.startsWith('RESPONDER_');
 const OCSP_CODES = {OCSP_TARGET_NOT_FOUND: 'TSA_OCSP_TARGET_NOT_FOUND',
@@ -253,9 +254,10 @@ function ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer
     claimedUpperBoundMicros: timestamp.claimedUpperBoundMicros, accuracySource: timestamp.accuracySource};
   if (sourcePolicy.issuerSha256 !== timestamp.issuerSha256)
     return result('INDETERMINATE', 'TSA_CRL_ISSUER_NOT_ADMITTED', {...base, ...token});
-  let response;
+  let response, noRevocation = false;
   try {
     const target = certificate(tsaDer);
+    noRevocation = noRevocationAvailable(target, 'TSA');
     const issuer = certificate(issuerDer);
     if (!target.issuer.equals(issuer.subject) || !target.x509.verify(issuer.x509.publicKey))
       throw new DerError('TSA_CRL_ISSUER_MISMATCH');
@@ -287,7 +289,7 @@ function ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer
   if (admittedReceipt.observedAt > knownAt || response.producedAt > knownAt)
     return result('INDETERMINATE', 'TSA_CRL_NOT_YET_KNOWN', observed);
   if (response.status === 'GOOD')
-    return result('INDETERMINATE', 'TSA_CRL_NO_TARGET_REVOCATION', observed);
+    return result('INDETERMINATE', noRevocation ? 'TSA_NO_REVOCATION_AVAILABLE' : 'TSA_CRL_NO_TARGET_REVOCATION', observed);
   if (response.status === 'UNKNOWN')
     return result('INDETERMINATE', 'TSA_OCSP_STATUS_UNKNOWN', observed);
   if (response.reason === null)

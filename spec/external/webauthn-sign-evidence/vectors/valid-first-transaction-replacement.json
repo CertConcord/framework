@@ -1,0 +1,48 @@
+{
+  "scope": "Offline substitution of independently valid first RFC 3161 request and response pairs for the same frozen compact JWS, under one fixed test root and replay epoch.",
+  "jwsSha256": "8fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7",
+  "testVerificationEpochSeconds": 1795744800,
+  "transactions": [
+    {
+      "id": "original",
+      "requestFixture": "originalRequestDerHex",
+      "responseFixture": "positiveResponseDerBase64",
+      "requestLength": 59,
+      "requestSha256": "314c6ef0ceca23a70a20cf6d336ad689b971e1b53e3fe2e354cee8954f949593",
+      "responseLength": 1559,
+      "responseSha256": "3826957e52deb2b3675f4e8eb0d04199c60c353ed65fdfa61ac2f17118b53ae3",
+      "snapshotLength": 2538,
+      "snapshotSha256": "69d2f5f385855eae4d46437315ce31a49c4b6db6c236d74a2c3a8bb1155fe27c",
+      "originalLaterResponseMatchesSnapshot": true
+    },
+    {
+      "id": "nonce",
+      "requestFixture": "nonceRequestDerHex",
+      "responseFixture": "nonceResponseDerBase64",
+      "requestLength": 70,
+      "requestSha256": "a6111a0c697c4ae72f5fb7fee81e6f9cfe3a5830395ce7f317ef9374d484b6fa",
+      "responseLength": 1570,
+      "responseSha256": "8bb93e4ce683cf6a87a08b6c66c4a56f43ad69fb3fb1c6a01d714d8c831c3afe",
+      "snapshotLength": 2570,
+      "snapshotSha256": "f2078c9874a391816bf7585df728dc234d4ff32fbf5c457033ffbf911555320a",
+      "originalLaterResponseMatchesSnapshot": false
+    },
+    {
+      "id": "policy",
+      "requestFixture": "policyRequestDerHex",
+      "responseFixture": "policyResponseDerBase64",
+      "requestLength": 71,
+      "requestSha256": "871e897f33118b6c8572fc3978106e2ebd4fa40a5e75e1f7b7fd612a19bf3690",
+      "responseLength": 1559,
+      "responseSha256": "6b46a1aeac884f645bfe8838bedb35a66f75d2b2a18127a774be03f66fe102ad",
+      "snapshotLength": 2554,
+      "snapshotSha256": "ca3b3d30deff7feac3f6c32073ebe83352e62ebb8d7f179acef2badde37b633f",
+      "originalLaterResponseMatchesSnapshot": false
+    }
+  ],
+  "claims": {
+    "trustedFirstTimestampEstablished": false,
+    "trustedLaterTimestampEstablished": false,
+    "liveTsaInteroperabilityEstablished": false
+  }
+}
