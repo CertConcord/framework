@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign as nodeSign } from 'node:crypto';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -634,11 +634,16 @@ test('cross-primitive matrix: a production exception releases only the primitive
 test('Annex C HPKE is reached only from mdoc.mjs and its recipient key is ISO-bound', () => {
   const importers = [];
   const walk = (dir) => {
-    for (const entry of readdirSync(dir)) {
+    for (const dirent of readdirSync(dir, { withFileTypes: true })) {
+      const entry = dirent.name;
       if (['node_modules', 'dist', 'vendor'].includes(entry)) continue;
       const path = join(dir, entry);
-      if (statSync(path).isDirectory()) walk(path);
-      else if (entry.endsWith('.mjs') && /['"]@hpke\//.test(readFileSync(path, 'utf8')))
+      if (dirent.isDirectory()) walk(path);
+      else if (
+        dirent.isFile() &&
+        entry.endsWith('.mjs') &&
+        /['"]@hpke\//.test(readFileSync(path, 'utf8'))
+      )
         importers.push(path.slice(here.length + 1));
     }
   };
@@ -722,11 +727,12 @@ test('only classical-fixtures.mjs imports the fixture binder; the old string id 
     binder = [],
     oldString = [];
   const walk = (dir) => {
-    for (const entry of readdirSync(dir)) {
+    for (const dirent of readdirSync(dir, { withFileTypes: true })) {
+      const entry = dirent.name;
       if (['node_modules', 'dist', '.git', '.runtime'].includes(entry)) continue;
       const path = join(dir, entry);
-      if (statSync(path).isDirectory()) walk(path);
-      else if (/\.(mjs|js|cjs|ts)$/.test(entry)) {
+      if (dirent.isDirectory()) walk(path);
+      else if (dirent.isFile() && /\.(mjs|js|cjs|ts)$/.test(entry)) {
         const text = readFileSync(path, 'utf8'),
           rel = path.slice(root.length + 1);
         if (

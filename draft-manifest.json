@@ -15,8 +15,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 4170,
-      "sha256": "3901071b71b286ab0ccb3978c47116f4807acf0e7eb22394a59dbd499e0d5c93"
+      "bytes": 5402,
+      "sha256": "9f516e39f0abf741d5b510f3625e35b2e8330c843ed92202e3fc59609be9698a"
     },
     {
       "path": ".github/workflows/codeql.yml",
@@ -730,8 +730,8 @@
     },
     {
       "path": "reference/classical-output-gate.test.mjs",
-      "bytes": 31101,
-      "sha256": "7e06c1b962b094f7f862f887e7a52a6573d97b2ae8bceaef0cb0be654550a91c"
+      "bytes": 31263,
+      "sha256": "2c29b08c9bca7a0cacf6c5ea45af81f0840940ecfcfcbae9f9ceb64e72967b30"
     },
     {
       "path": "reference/client-auth-error.test.mjs",
@@ -2395,8 +2395,8 @@
     },
     {
       "path": "reference/storage/postgres.test.mjs",
-      "bytes": 5589,
-      "sha256": "bb6ba7a4874606c2b3cd68b99116941a4a254259095f66b2efd0c2e9315df649"
+      "bytes": 5961,
+      "sha256": "bbcac3369253dda16529b5312b3941e6ee4f8ca0d9696071fe35990150cf0ae8"
     },
     {
       "path": "reference/storage/schema.sql",
@@ -14460,8 +14460,8 @@
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
-      "bytes": 25143,
-      "sha256": "62ae06c374783a431cb36c349f93316095de0d6ddf3d9dffe3ecbb23cbc191ef"
+      "bytes": 25243,
+      "sha256": "875758edef424b5e5628208af12ccd2b6d84fd4610842d084943c15747948793"
     },
     {
       "path": "spec/bindings/FRAMEWORK-draft-03.md",
@@ -16655,8 +16655,8 @@
     },
     {
       "path": "spec/mdoc-certificates.md",
-      "bytes": 4696,
-      "sha256": "a7b13f2e6e40f44e6b6c108ad8acf0ca9d01d8ec752d0788c316e634953cbd0c"
+      "bytes": 4823,
+      "sha256": "b58abb0a7e1c545a0f8257a85b4cde481834efe2c652eff065df65a900921e04"
     },
     {
       "path": "spec/passkey-credentials.md",

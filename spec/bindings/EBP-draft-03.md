@@ -177,7 +177,7 @@ OpenID4VP transaction data or an Annex C extension may transport the same activa
 
 ## 9. Reproduction and assessment
 
-Run `node --test execution-binding.test.mjs`. Complete synthetic exchanges are available with `node demo.mjs --execution-binding --passkey`, `node foundation-demo.mjs --execution-binding --passkey`, and the latter with `--device-key`. These use ordinary WebAuthn activation fixtures and software document keys; they validate the broker protocol and evidence composition.
+Run `node --test execution-binding.test.mjs`. Complete synthetic exchanges are available with `node demo.mjs --execution-binding --passkey` and `node foundation-demo.mjs --execution-binding --passkey`; the former `--device-key` variant refuses with `CLASSICAL_OUTPUT_UNSUPPORTED` ([classical output](../profiles.md#classical-output)). These use ordinary WebAuthn activation fixtures and software document keys; they validate the broker protocol and evidence composition.
 
 `node fuzz/run.mjs containers 60` mutates signed admissions, permits, receipts and exact input bindings using a network-free synthetic execution fixture. [Published synthetic measurements](../../docs/benchmarks.md) include the binding's contribution to complete evidence size. These measurements preserve their environment and raw timing samples.
 

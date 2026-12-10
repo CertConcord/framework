@@ -105,16 +105,26 @@ test('PostgreSQL backs complete MTC and signer-mdoc issuance, activation and ver
       .verification.overall,
     'VALID_UNDER_POLICY',
   );
+  // A passkey activates an independent ML-DSA document key; a raw passkey document key
+  // (PASSKEY_KEY) is refused: it would need classical output.
   assert.equal(
     (
       await runFoundationDemo({
         journalFactory: factory('passkey'),
         identityType: 'custom',
-        documentKeyMode: 'PASSKEY_KEY',
         activationMode: 'HUMAN_WEBAUTHN',
       })
     ).verification.overall,
     'VALID_UNDER_POLICY',
+  );
+  await assert.rejects(
+    runFoundationDemo({
+      journalFactory: factory('raw-passkey'),
+      identityType: 'custom',
+      documentKeyMode: 'PASSKEY_KEY',
+      activationMode: 'HUMAN_WEBAUTHN',
+    }),
+    { code: 'CLASSICAL_OUTPUT_UNSUPPORTED' },
   );
   for (const format of ['CMS', 'MDOC']) {
     const options = {
