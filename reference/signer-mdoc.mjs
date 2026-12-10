@@ -1282,7 +1282,7 @@ export function verifyMdocSignaturePackage(
   // S2 at the validation time knowledgeTime, after every INVALID and UNSUPPORTED result above.
   // A post-quantum DOCUMENT timestamp covers issuerAuth, the document signature and the
   // credential-log proof; the status token is a mutable leaf and is not covered by it.
-  const classicalFailure =
+  const classicalFailures = [
     classicalDeadlineFailure(
       [
         {
@@ -1307,12 +1307,15 @@ export function verifyMdocSignaturePackage(
         ...classical.signatures,
       ],
       { at: knowledgeTime, policy: s2 },
-    ) ??
+    ),
     credentialLogClassicalFailure(v.classicalLog, {
       at: knowledgeTime,
       policy: s2,
       cover: classical.cover,
-    });
+    }),
+  ].filter(Boolean);
+  const classicalFailure =
+    classicalFailures.find((error) => error.overall === 'UNSUPPORTED') ?? classicalFailures[0];
   if (classicalFailure) throw classicalFailure;
   if (activationGap) throw activationGap;
   return {

@@ -1,21 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { constants, createHash, generateKeyPairSync, sign as cryptoSign } from 'node:crypto';
+import {
+  checkPrimeSync,
+  constants,
+  createHash,
+  createPublicKey,
+  generateKeyPairSync,
+  publicEncrypt,
+  sign as cryptoSign,
+  verify as cryptoVerify,
+} from 'node:crypto';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { Journal } from './state.mjs';
 import { createERS, renewERS, verifyERSPreservation } from './archive.mjs';
 import { verifyClassicalCMS } from './classical-cms.mjs';
 import { CredentialLog, verifyCredentialLog } from './credential-log.mjs';
-import { TlogMirror } from './transparency.mjs';
+import { TlogMirror, noteSignature } from './transparency.mjs';
 import { verifyPasskeyOperation } from './passkey-credentials.mjs';
 import { runPasskeyDemo } from './passkey-demo.mjs';
 import { verifySignaturePackage } from './evidence.mjs';
 import {
   CLASSICAL_ALGORITHMS,
   CLASSICAL_DEADLINE_DEFAULT,
+  UNSUPPORTED_CLASSICAL_ALGORITHM,
+  classicalDeadlineFailure,
   classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+  cmsSignatureValue,
 } from './classical-deadline.mjs';
+import { inspectRFC3161Token } from './ades-cms.mjs';
+import { verifyTimestampToken } from './timestamp.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import {
   classicalTimestampAuthority,
@@ -52,7 +67,7 @@ const root = c.generate('ml-dsa-87'),
   rootName = p.name('Synthetic S2 root');
 let serial = 100;
 // A certificate under the synthetic root. A key type that the certificate profiles refuse
-// (RSA) is placed into an issued template and signed again by the root.
+// (RSA, secp256k1) is placed into an issued template and signed again by the root.
 function certify(publicKey, profileID = 'CERTCONCORD-SERVICE-SIGN-v1') {
   const options = {
     serial: serial++,
@@ -62,7 +77,7 @@ function certify(publicKey, profileID = 'CERTCONCORD-SERVICE-SIGN-v1') {
     notBefore: D - 86400,
     notAfter: D + 20 * 86400,
   };
-  if (publicKey.asymmetricKeyType !== 'rsa')
+  if (publicKey.asymmetricKeyType !== 'rsa' && publicKey.asymmetricKeyDetails?.namedCurve !== 'secp256k1')
     return p.issueCertificate({ ...options, publicKey }, root.privateKey);
   const template = c
     .parseDER(
@@ -82,6 +97,10 @@ const signers = {
   'ecdsa-p384': () => {
     const key = generateKeyPairSync('ec', { namedCurve: 'P-384' });
     return { key, hashOID: OID_SHA384, hash: 'sha384', sigAlg: c.seq(c.oid('1.2.840.10045.4.3.3')) };
+  },
+  'ecdsa-secp256k1': () => {
+    const key = generateKeyPairSync('ec', { namedCurve: 'secp256k1' });
+    return { key, hashOID: p.OID.sha256, hash: 'sha256', sigAlg: c.seq(c.oid('1.2.840.10045.4.3.2')) };
   },
   rsa: () => {
     const key = generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -133,11 +152,18 @@ function postQuantumTSA() {
     certificate = certify(key.publicKey, 'CERTCONCORD-TSA-v1'),
     parsed = p.parseCertificate(certificate);
   let next = 1n;
-  const issue = (imprint, time, precision = accuracy.second, contentType = p.OID.tstInfo) => {
+  const issue = (
+    imprint,
+    time,
+    precision = accuracy.second,
+    contentType = p.OID.tstInfo,
+    hashAlgorithm = p.algID(p.OID.sha512),
+    ess = true,
+  ) => {
     const info = c.seq(
       c.integer(1),
       c.oid(policy),
-      c.seq(p.algID(p.OID.sha512), c.octet(imprint)),
+      c.seq(hashAlgorithm, c.octet(imprint)),
       c.integer(next++),
       c.der(24, Buffer.from(time)),
       precision,
@@ -145,7 +171,7 @@ function postQuantumTSA() {
     const signed = c.set(
       p.attribute(p.OID.contentType, c.oid(contentType)),
       p.attribute(p.OID.messageDigest, c.octet(c.sha512(info))),
-      p.attribute(p.OID.ess, c.seq(c.seq(c.seq(c.octet(c.sha256(certificate)))))),
+      ...(ess ? [p.attribute(p.OID.ess, c.seq(c.seq(c.seq(c.octet(c.sha256(certificate))))))] : []),
     );
     const signer = c.seq(
       c.integer(1),
@@ -387,7 +413,13 @@ test('S2 external coverage source: strict bound, exact query and malformed answe
   const query = queries[0];
   assert.deepEqual(
     { ...query },
-    { algorithm: 'ecdsa-p256', role: 'DOCUMENT_SIGNATURE', signatureHash: sha256hex(doc.signature), deadline: D },
+    {
+      algorithm: 'ecdsa-p256',
+      role: 'DOCUMENT_SIGNATURE',
+      signatureHash: sha256hex(doc.signature),
+      certificateHash: sha256hex(doc.certificate),
+      deadline: D,
+    },
   );
   assert(Object.isFrozen(query));
   // The source is asked only after the deadline and only without a post-quantum cover.
@@ -408,6 +440,43 @@ test('S2 external coverage source: strict bound, exact query and malformed answe
     'VALID',
   );
   assert.equal(queries.at(-1).deadline, D - 10);
+});
+
+test('S2 coverage answer with an extra symbol key is INVALID CLASSICAL_COVERAGE_DECISION', () => {
+  const answer = { coverUpperBound: D - 1, [Symbol('verified')]: true };
+  assert.equal(
+    verify({ at: after, classicalCoverage: () => answer }),
+    'INVALID CLASSICAL_COVERAGE_DECISION',
+  );
+  const hidden = { coverUpperBound: D - 1 };
+  Object.defineProperty(hidden, 'verified', { value: true, enumerable: false });
+  assert.equal(
+    verify({ at: after, classicalCoverage: () => hidden }),
+    'INVALID CLASSICAL_COVERAGE_DECISION',
+  );
+});
+
+test('S2 coverage answer with a getter bound is INVALID and the getter never runs', () => {
+  let calls = 0;
+  const answer = {};
+  Object.defineProperty(answer, 'coverUpperBound', {
+    enumerable: true,
+    get() {
+      calls += 1;
+      return D - 1;
+    },
+  });
+  assert.equal(
+    verify({ at: after, classicalCoverage: () => answer }),
+    'INVALID CLASSICAL_COVERAGE_DECISION',
+  );
+  const hidden = {};
+  Object.defineProperty(hidden, 'coverUpperBound', { value: D - 1, enumerable: false });
+  assert.equal(
+    verify({ at: after, classicalCoverage: () => hidden }),
+    'INVALID CLASSICAL_COVERAGE_DECISION',
+  );
+  assert.equal(calls, 0);
 });
 
 test('S2 applies to a classical signature timestamp as well as the signature it covers', () => {
@@ -466,6 +535,55 @@ test('S2 reports UNSUPPORTED before the deadline result, and an earlier INVALID 
     ),
     'INVALID CMS_SIGNATURE',
   );
+});
+
+// A classical key outside the five S2 identifiers has no deadline: UNSUPPORTED at any time.
+test('S2 out-of-table classical keys are UNSUPPORTED CLASSICAL_ALGORITHM_UNSUPPORTED', () => {
+  const keys = {
+    ed448: generateKeyPairSync('ed448').publicKey,
+    dsa: generateKeyPairSync('dsa', { modulusLength: 2048, divisorLength: 256 }).publicKey,
+    secp256k1: generateKeyPairSync('ec', { namedCurve: 'secp256k1' }).publicKey,
+    'P-192': generateKeyPairSync('ec', { namedCurve: 'prime192v1' }).publicKey,
+  };
+  const s2 = classicalDeadlinePolicy();
+  for (const [label, key] of Object.entries(keys)) {
+    const algorithm = classicalKeyAlgorithm(key);
+    assert.equal(algorithm, UNSUPPORTED_CLASSICAL_ALGORITHM, label);
+    assert(!CLASSICAL_ALGORITHMS.includes(algorithm), label);
+    for (const at of [0, D - 1, D + 1]) {
+      const failure = classicalDeadlineFailure(
+        [{ algorithm, role: 'DOCUMENT_SIGNATURE', signature: Buffer.from('signature'), cover: 0n }],
+        { at, policy: s2 },
+      );
+      assert.equal(
+        `${failure.overall} ${failure.code} ${failure.dimension}`,
+        'UNSUPPORTED CLASSICAL_ALGORITHM_UNSUPPORTED integrity',
+        label,
+      );
+    }
+  }
+  // The five identifiers and post-quantum keys keep their results.
+  assert.equal(classicalKeyAlgorithm(generateKeyPairSync('ec', { namedCurve: 'P-384' }).publicKey), 'ecdsa-p384');
+  assert.equal(classicalKeyAlgorithm(c.generate('ml-dsa-65').publicKey), undefined);
+});
+
+test('S2 an ECDSA secp256k1 CMS is UNSUPPORTED at any time, and INVALID still wins', () => {
+  const document = signedDocument('ecdsa-secp256k1', content);
+  const unsupported = 'UNSUPPORTED CLASSICAL_ALGORITHM_UNSUPPORTED';
+  for (const at of [D - 1, after]) assert.equal(verify({ at }, document), unsupported);
+  // A post-quantum timestamp before the deadline does not make it count.
+  assert.equal(verify({ at: after, signatureTimestamp: stamp(generalized(D - 100), accuracy.second, document) }, document), unsupported);
+  const tampered = signedDocument('ecdsa-secp256k1', content, { tamper: true });
+  assert.equal(verify({ at: D - 1 }, tampered), 'INVALID CMS_SIGNATURE');
+});
+
+test('an RFC 3161 token without signing-certificate is INVALID CADES_SIGNING_CERTIFICATE_MISSING', () => {
+  const token = (ess) =>
+    pqTSA.issue(imprintOf(doc.signature), generalized(D - 100), accuracy.second, p.OID.tstInfo, p.algID(p.OID.sha512), ess);
+  const missing = inspectRFC3161Token(token(false));
+  assert.equal(missing.overall, 'INVALID');
+  assert(missing.failures.some((f) => f.reason === 'CADES_SIGNING_CERTIFICATE_MISSING' && f.overall === 'INVALID'));
+  assert(!inspectRFC3161Token(token(true)).failures.some((f) => f.reason === 'CADES_SIGNING_CERTIFICATE_MISSING'));
 });
 
 // Evidence records: a classical layer counts after its deadline only under a later
@@ -554,13 +672,16 @@ test('S2 evidence-record layers and an evidence record over a classical CMS', as
   assert.equal(result.preservation.proofOfExistenceUpperBound, D - 99);
 });
 
-// Credential log: an ed25519-log key with two ML-DSA-87 and two ed25519-cosign mirrors.
+// Credential log: an ML-DSA-87 log key with two ML-DSA-87 and two ed25519-cosign mirrors.
+// `legacy` is the same proof with its checkpoint signed instead by a verify-only Ed25519 log
+// key under the same name, as a log signed before it moved to ML-DSA-87.
 function credentialLog(t) {
   const journals = Array.from({ length: 5 }, () => new Journal());
   t.after(() => {
     for (const journal of journals) journal.close();
   });
-  const log = { ...c.generate('ed25519'), name: 'synthetic/s2-log', scheme: 'ed25519-log' },
+  const log = { ...c.generate('ml-dsa-87'), name: 'synthetic/s2-log', scheme: 'mldsa87-log' },
+    legacyLog = { ...c.generate('ed25519'), name: log.name, scheme: 'ed25519-log' },
     schemes = [
       'CERTCONCORD-MLDSA87-SUBTREE-v1',
       'CERTCONCORD-MLDSA87-SUBTREE-v1',
@@ -593,11 +714,21 @@ function credentialLog(t) {
       documentKeyID: c.random(64),
       policyHash: c.random(64),
     };
-  return { log, members, entry, proof: ledger.append(entry) };
+  const proof = ledger.append(entry),
+    body = proof.checkpoint.slice(0, proof.checkpoint.indexOf('\n\n') + 1);
+  return {
+    log,
+    legacyLog,
+    members,
+    entry,
+    proof,
+    legacy: { ...proof, checkpoint: body + '\n' + noteSignature(body, legacyLog) },
+  };
 }
 
-test('S2 applies to the Ed25519 credential-log checkpoint and classical mirrors', (t) => {
-  const { log, members, entry, proof } = credentialLog(t);
+test('S2 applies to a verify-only Ed25519 credential-log checkpoint and classical mirrors', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: (D - 3600) * 1000 });
+  const { legacyLog: log, members, entry, legacy: proof } = credentialLog(t);
   const passed = { ed25519: c.now() - 10 };
   const covering = (roles) => (query) =>
     roles.includes(query.role) ? { coverUpperBound: query.deadline - 1 } : undefined;
@@ -625,7 +756,19 @@ test('S2 applies to the Ed25519 credential-log checkpoint and classical mirrors'
     assert.equal(check(threshold, extra, changed), expected, label);
 });
 
-test('S2 applies to passkey raw signatures, an ecdsa-p256 external-authenticator exception', async () => {
+test('S2 needs no coverage for an ML-DSA-87 credential-log checkpoint', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: (D - 3600) * 1000 });
+  const { log, members, entry, proof } = credentialLog(t);
+  const check = (threshold, extra = {}) =>
+    outcome(() => verifyCredentialLog(proof, entry, { log, members, threshold, ...extra }));
+  assert.equal(check(2, { knowledgeTime: D + 60 }), 'VALID');
+  assert.equal(check(3, { knowledgeTime: D + 60 }), NO_POE);
+  assert.equal(check(2, { classicalDeadlines: { ed25519: c.now() - 10 } }), 'VALID');
+});
+
+test('S2 applies to passkey raw signatures, an ecdsa-p256 external-authenticator exception', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   for (const algorithm of [-9, -300, -65539]) {
     const result = await runPasskeyDemo({ algorithm, mtc: algorithm === -300 });
     const passed = { 'ecdsa-p256': c.now() - 10 };
@@ -648,6 +791,8 @@ test('S2 applies to passkey raw signatures, an ecdsa-p256 external-authenticator
     assert.equal(queries.at(-1).role, 'PASSKEY_RAW_SIGNATURE');
     assert.equal(queries.at(-1).algorithm, 'ecdsa-p256');
     assert.equal(queries.at(-1).signatureHash, sha256hex(result.evidence.signature));
+    // A passkey raw signature is verified under a bare key, so the query has no certificateHash.
+    assert(!Object.hasOwn(queries.at(-1), 'certificateHash'));
     assert.equal(operation({ classicalDeadlines: { 'ecdsa-p256': 'later' } }), CONFIG);
     // An algorithm-independent failure still wins after the deadline.
     assert.match(
@@ -677,5 +822,295 @@ test('S2 applies to passkey raw signatures, an ecdsa-p256 external-authenticator
     );
     assert(!roles.includes('PASSKEY_RAW_SIGNATURE'));
     assert(roles.includes('DOCUMENT_SIGNATURE'));
+  }
+});
+
+// Tervoort items 2 and 3. S2 coverage, from a post-quantum timestamp over the signature value
+// or from the relying party's callback keyed by signatureHash, says nothing about which key
+// made the signature. An RSA signature value s verifies under a forged key (n', e') with
+// s^e' = EM' (mod n') for chosen content, so coverage is safe only because the verifier first
+// requires signing-certificate-v2 bound to the verification certificate. These cases build such
+// a forgery per run and show that the ESS check rejects it before S2 is reached.
+const toHex = (value) => {
+  const hex = value.toString(16);
+  return hex.length % 2 ? '0' + hex : hex;
+};
+const rsaJWK = (n, e) => ({ kty: 'RSA', n: Buffer.from(toHex(n), 'hex').toString('base64url'),
+  e: Buffer.from(toHex(e), 'hex').toString('base64url') });
+// b^e mod m through OpenSSL's raw RSA public operation, which accepts any odd modulus of at
+// most 3072 bits with an exponent of any size.
+const modPow = (b, e, m) => {
+  b %= m;
+  if (e === 0n || b <= 1n) return e === 0n ? 1n : b;
+  const length = Math.ceil(m.toString(16).length / 2);
+  const out = publicEncrypt(
+    { key: createPublicKey({ key: rsaJWK(m, e), format: 'jwk' }), padding: constants.RSA_NO_PADDING },
+    Buffer.from(b.toString(16).padStart(length * 2, '0'), 'hex'),
+  );
+  return BigInt('0x' + out.toString('hex'));
+};
+const modInverse = (a, m) => {
+  let [r0, r1, s0, s1] = [((a % m) + m) % m, m, 1n, 0n];
+  while (r1) {
+    const q = r0 / r1;
+    [r0, r1, s0, s1] = [r1, r0 - q * r1, s1, s0 - q * s1];
+  }
+  assert.equal(r0, 1n);
+  return ((s0 % m) + m) % m;
+};
+const oddPrimes = [];
+for (let n = 3; n < 8000; n += 2)
+  if (oddPrimes.every((q) => q * q > n || n % q !== 0)) oddPrimes.push(n);
+const sievePrimes = oddPrimes.filter((q) => q < 2000).map(BigInt),
+  smoothFactors = oddPrimes.filter((q) => q > 1000).map(BigInt);
+// A 1024-bit prime P with P - 1 = 2 * (distinct small primes outside `used`), chosen by a fixed
+// label, so that discrete logarithms modulo P are easy (Pohlig-Hellman). No key is stored.
+function smoothPrime(label, used) {
+  let counter = 0,
+    pool = Buffer.alloc(0);
+  const next = () => {
+    if (pool.length < 4) pool = createHash('sha256').update(label + ':' + counter++).digest();
+    const value = pool.readUInt32BE(0);
+    pool = pool.subarray(4);
+    return value;
+  };
+  const low = 15n << 1020n,
+    high = 1n << 1024n;
+  for (;;) {
+    const factors = new Set();
+    let m = 2n;
+    while (m * 8000n < low) {
+      const q = smoothFactors[next() % smoothFactors.length];
+      if (!used.has(q) && !factors.has(q)) {
+        factors.add(q);
+        m *= q;
+      }
+    }
+    for (const q of smoothFactors) {
+      const P = m * q + 1n;
+      if (used.has(q) || factors.has(q) || P <= low || P >= high) continue;
+      if (sievePrimes.some((r) => P % r === 0n) || !checkPrimeSync(P, { checks: 16 })) continue;
+      return { P, factors: [2n, ...factors, q] };
+    }
+  }
+}
+// The order of s modulo P and, for each prime factor f of it, the baby steps of s^(order/f),
+// computed once per signature value and prime.
+const logContexts = new Map();
+function logContext(s, { P, factors }) {
+  const key = s.toString(16) + ':' + P.toString(16);
+  if (logContexts.has(key)) return logContexts.get(key);
+  let order = P - 1n;
+  for (const f of factors) if (modPow(s, order / f, P) === 1n) order /= f;
+  const parts = factors
+    .filter((f) => order % f === 0n)
+    .map((f) => {
+      const g = modPow(s, order / f, P),
+        m = BigInt(Math.ceil(Math.sqrt(Number(f)))),
+        table = new Map();
+      let current = 1n;
+      for (let j = 0n; j < m; j++, current = (current * g) % P) table.set(current, j);
+      return { f, m, table, step: modInverse(modPow(g, m, P), P) };
+    });
+  const context = { P, order, parts };
+  logContexts.set(key, context);
+  return context;
+}
+const smoothOrder = (s, prime) => logContext(s, prime).order;
+// x with s^x = h (mod P) and the order of s, or undefined when h is outside the group of s.
+function smoothLog(s, h, prime) {
+  const { P, order, parts } = logContext(s, prime);
+  if (modPow(h, order, P) !== 1n) return undefined;
+  let x = 0n,
+    modulus = 1n;
+  for (const { f, m, table, step } of parts) {
+    let gamma = modPow(h, order / f, P),
+      r;
+    for (let i = 0n; i <= m && r === undefined; i++, gamma = (gamma * step) % P)
+      if (table.has(gamma)) r = i * m + table.get(gamma);
+    if (r === undefined) return undefined;
+    x += modulus * (((((r - x) * modInverse(modulus, f)) % f) + f) % f);
+    modulus *= f;
+  }
+  return { x, order };
+}
+let forgeryPrimes;
+function forgedModulus() {
+  if (!forgeryPrimes) {
+    const used = new Set(),
+      first = smoothPrime('CertConcord Tervoort forged modulus P', used);
+    for (const f of first.factors) used.add(f);
+    forgeryPrimes = [first, smoothPrime('CertConcord Tervoort forged modulus Q', used)];
+  }
+  return forgeryPrimes[0].P * forgeryPrimes[1].P;
+}
+// Whether a signature value suits the forgery: below n' and of index at most 2 modulo P and Q,
+// so that a chosen padded digest lies in its group with probability at least 1/4.
+function forgeable(signature) {
+  const s = BigInt('0x' + signature.toString('hex'));
+  return (
+    s < forgedModulus() &&
+    forgeryPrimes.every((prime) => (prime.P - 1n) / smoothOrder(s, prime) <= 2n)
+  );
+}
+// An RSA public key (n', e') under which `signature` is a valid PKCS #1 v1.5 SHA-256 signature
+// of the signed attributes that `attributes(k)` returns for some k. The signature value must
+// be below n'.
+function substituteKey(signature, attributes) {
+  const n = forgedModulus(),
+    [A, B] = forgeryPrimes,
+    s = BigInt('0x' + signature.toString('hex'));
+  assert(s < n);
+  for (let k = 0; k < 64; k++) {
+    const signed = attributes(k),
+      info = Buffer.concat([
+        Buffer.from('3031300d060960864801650304020105000420', 'hex'),
+        createHash('sha256').update(signed).digest(),
+      ]),
+      EM = BigInt(
+        '0x' + Buffer.concat([Buffer.from([0, 1]), Buffer.alloc(256 - 3 - info.length, 0xff), Buffer.from([0]), info]).toString('hex'),
+      ),
+      a = smoothLog(s, EM, A),
+      b = a && smoothLog(s, EM, B);
+    if (!b) continue;
+    // e' = a.x (mod a.order) and b.x (mod b.order); the two orders share at most the factor 2.
+    const g = a.order % 2n === 0n && b.order % 2n === 0n ? 2n : 1n;
+    if ((a.x - b.x) % g !== 0n) continue;
+    const mb = b.order / g,
+      lcm = a.order * mb;
+    let e = a.x + a.order * (((((b.x - a.x) / g) * modInverse(a.order / g, mb)) % mb + mb) % mb);
+    e %= lcm;
+    if (e % 2n === 0n) {
+      if (lcm % 2n === 0n) continue;
+      e += lcm;
+    }
+    return { k, signed, publicKey: createPublicKey({ key: rsaJWK(n, e), format: 'jwk' }) };
+  }
+  throw new Error('no substitute key');
+}
+
+const ESS_V1 = '1.2.840.113549.1.9.16.2.12';
+// Signed attributes over `content`: ESSCertIDv2 for `ess` (a certificate), ESSCertID v1 for
+// { v1: certificate }, or none for false.
+function rsaAttributes(content, ess) {
+  return c.set(
+    p.attribute(p.OID.contentType, c.oid(p.OID.data)),
+    p.attribute(p.OID.messageDigest, c.octet(createHash('sha256').update(content).digest())),
+    ...(ess === false
+      ? []
+      : ess.v1
+        ? [p.attribute(ESS_V1, c.seq(c.seq(c.seq(c.octet(createHash('sha1').update(ess.v1).digest())))))]
+        : [p.attribute(p.OID.ess, c.seq(c.seq(c.seq(c.octet(c.sha256(ess))))))]),
+  );
+}
+function rsaSignedData(certificate, signed, signature) {
+  const parsed = p.parseCertificate(certificate),
+    signer = c.seq(
+      c.integer(1),
+      c.seq(parsed.issuer, c.integer(parsed.serial)),
+      p.algID(p.OID.sha256),
+      c.der(0xa0, c.parseDER(signed).value),
+      c.seq(c.oid('1.2.840.113549.1.1.1'), c.der(5, Buffer.alloc(0))),
+      c.octet(signature),
+    );
+  return c.seq(
+    c.oid(p.OID.signed),
+    c.der(0xa0, c.seq(c.integer(1), c.set(p.algID(p.OID.sha256)), c.seq(c.oid(p.OID.data)), c.der(0xa0, certificate), c.set(signer))),
+  );
+}
+function rsaDocument(text, ess = (certificate) => certificate) {
+  const key = generateKeyPairSync('rsa', { modulusLength: 2048 }),
+    certificate = certify(key.publicKey),
+    content = Buffer.from(text),
+    signed = rsaAttributes(content, ess(certificate)),
+    signature = cryptoSign('sha256', signed, { key: key.privateKey, padding: constants.RSA_PKCS1_PADDING });
+  return { cms: rsaSignedData(certificate, signed, signature), certificate, signature, content };
+}
+const coveredBefore = (document) => stamp(generalized(D - 100), accuracy.second, document);
+const coverBySignature = (document) => (query) =>
+  query.signatureHash === sha256hex(document.signature) ? { coverUpperBound: D - 100 } : undefined;
+
+test('Tervoort T1, T6, T7: S2 coverage needs signing-certificate-v2 on the covered RSA signature', () => {
+  const noESS = rsaDocument('Original classical document\n', () => false);
+  // T1: no ESS, covered by an ML-DSA signature timestamp or by the callback.
+  for (const options of [
+    {},
+    { signatureTimestamp: coveredBefore(noESS) },
+    { classicalCoverage: coverBySignature(noESS) },
+  ])
+    assert.equal(verify({ at: after, ...options }, noESS), 'INVALID CMS_ESS_REQUIRED');
+  // T6: ESSCertID v1 only.
+  const v1 = rsaDocument('Original classical document\n', (certificate) => ({ v1: certificate }));
+  assert.equal(verify({ at: after, signatureTimestamp: coveredBefore(v1) }, v1), 'INVALID CMS_ESS_REQUIRED');
+  // T7: the control with ESSCertIDv2 bound to its certificate.
+  const victim = rsaDocument('Original contract: pay 100\n');
+  const result = verifyClassicalCMS(victim.cms, {
+    content: victim.content,
+    certificate: victim.certificate,
+    at: after,
+    signatureTimestamp: coveredBefore(victim),
+  });
+  assert.equal(result.classicalDeadline, 'COVERED');
+  assert.equal(verify({ at: after, classicalCoverage: coverBySignature(victim) }, victim), 'VALID');
+  assert.equal(verify({ at: after }, victim), NO_POE);
+});
+
+test('Tervoort T2-T5: an RSA key-substitution forgery of a covered signature value is INVALID', () => {
+  // The attacker selects a victim whose signature value suits the forged modulus.
+  let victim;
+  do victim = rsaDocument('Original contract: pay 100\n');
+  while (!forgeable(victim.signature));
+  // [label, ESS in the forged attributes, expected]
+  for (const [label, ess, expected] of [
+    ['no ESS', () => false, 'INVALID CMS_ESS_REQUIRED'],
+    ['ESS copied from the victim', () => victim.certificate, 'INVALID CMS_ESS_CERTIFICATE'],
+  ]) {
+    const text = (i) => Buffer.from('Forged contract: pay 1000000 #' + i + '\n');
+    const { k, signed, publicKey } = substituteKey(victim.signature, (i) => rsaAttributes(text(i), ess()));
+    // The same signature value verifies under the forged key, certified by the old CA key.
+    assert(cryptoVerify('sha256', signed, { key: publicKey, padding: constants.RSA_PKCS1_PADDING }, victim.signature), label);
+    const certificate = certify(publicKey),
+      forged = { cms: rsaSignedData(certificate, signed, victim.signature), certificate, content: text(k) };
+    assert.deepEqual(cmsSignatureValue(forged.cms), victim.signature, label);
+    assert.equal(verify({ at: after, signatureTimestamp: coveredBefore(victim) }, forged), expected, label);
+    assert.equal(verify({ at: after, classicalCoverage: coverBySignature(victim) }, forged), expected, label);
+  }
+});
+
+test('Tervoort T8-T10: MD5 and SHA-1 message imprints are refused on the timestamp and ERS paths', async () => {
+  const data = Buffer.from('preserved data'),
+    valid = D + 10 ** 7,
+    victim = rsaDocument('Original classical document\n');
+  for (const [name, oid] of [['SHA-1', '1.3.14.3.2.26'], ['MD5', '1.2.840.113549.2.5']]) {
+    const hashAlgorithm = c.seq(c.oid(oid), c.der(5, Buffer.alloc(0))),
+      imprint = createHash(name === 'MD5' ? 'md5' : 'sha1').update(data).digest(),
+      token = pqTSA.issue(imprint, generalized(D - 100), accuracy.second, p.OID.tstInfo, hashAlgorithm),
+      policy = {
+        at: after,
+        dataValidUntil: valid,
+        hashValidUntil: { [p.OID.sha512]: valid, [oid]: valid },
+        resolveTimestamp: () => ({ ...pqTSA.trust, validUntil: valid }),
+      };
+    // T8: the timestamp path, with the imprint hash named or defaulted.
+    for (const hashOID of [oid, undefined])
+      assert.equal(
+        outcome(() => verifyTimestampToken(token, { ...pqTSA.trust, imprint, ...(hashOID ? { hashOID } : {}), at: after, maxFutureSkew: 0 })),
+        'INVALID TST_HASH',
+        name,
+      );
+    assert.equal(
+      verify({ at: after, signatureTimestamp: { token, trust: { ...pqTSA.trust, hashOID: oid } } }, victim),
+      'INVALID SIGNATURE_TIMESTAMP_TRUST_REQUIRED',
+      name,
+    );
+    // T9 and T10: the ERS digest algorithm, a layer hash algorithm, and a bare token.
+    const layer = (algorithm) => c.seq(c.seq(c.seq(...(algorithm ? [c.der(0xa0, c.oid(oid))] : []), token)));
+    for (const [record, expected] of [
+      [c.seq(c.integer(1), c.seq(c.seq(c.oid(oid))), layer(true)), 'INVALID ERS_ALGORITHMS'],
+      [c.seq(c.integer(1), c.seq(p.algID(p.OID.sha512)), layer(true)), 'INVALID ERS_HASH_CHANGE'],
+      [c.seq(c.integer(1), c.seq(p.algID(p.OID.sha512)), layer(false)), 'INVALID TST_HASH'],
+    ])
+      assert.equal(outcome(() => verifyERSPreservation(record, data, policy)), expected, name);
+    await assert.rejects(createERS(data, { tsa: async () => token, hashOID: oid }), { message: /ERS_HASH/ });
   }
 });

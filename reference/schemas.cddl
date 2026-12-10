@@ -127,7 +127,7 @@ mdoc-issuance-scope-element = {
 }
 ; DCP section 12. Relying-party configuration for credential-log-proof
 ; verification; not a wire object and never read from evidence.
-note-scheme = "ed25519-log" / "ed25519-cosign" / "mldsa44-cosign" /
+note-scheme = "mldsa87-log" / "ed25519-log" / "ed25519-cosign" / "mldsa44-cosign" /
   "CERTCONCORD-MLDSA87-SUBTREE-v1"
 note-signer-fields = (name: tstr, publicKeyDER: bstr, scheme: note-scheme)
 credential-log-trust = {

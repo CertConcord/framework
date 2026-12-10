@@ -592,6 +592,8 @@ const declaredStatus =
   () => ({ overall: 'VALID', reason: 'TSA_STATUS_GOOD', evidenceAlgorithms });
 
 test('the post-quantum subset reports a valid classical document timestamp as UNSUPPORTED', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
   const classical = classicalTimestampAuthority({ accuracySeconds: 0 }),
     fixture = await documentFixture(t, {
@@ -729,6 +731,8 @@ test('a classical document timestamp under the subset outranks later INDETERMINA
 // preservation result to T_r. The DOCUMENT timestamp and the original proof, which supplies the
 // existence time compared with the signing window, keep the strict subset rule.
 test('a covered classical evidence-record layer leaves the document and its signing window strict', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
   const classical = classicalTimestampAuthority({ accuracySeconds: 0 }),
     fixture = await documentFixture(t, {

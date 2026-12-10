@@ -160,7 +160,7 @@ export interface MdocTrust extends CommonTrust {
     /**
      * Relying-party selection of the post-quantum subset: only CERTCONCORD-MLDSA87-SUBTREE-v1
      * mirror cosignatures count toward the threshold; a proof that reaches it only with other
-     * mirrors is UNSUPPORTED PQ_SUBSET_CLASSICAL_TRANSPARENCY. The ed25519-log key is allowed.
+     * mirrors is UNSUPPORTED PQ_SUBSET_CLASSICAL_TRANSPARENCY. A verify-only ed25519-log key is allowed.
      */
     postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
   };

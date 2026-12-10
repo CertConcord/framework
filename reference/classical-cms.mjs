@@ -10,6 +10,7 @@ import { VerificationError, verificationOutcome } from './verification-result.mj
 import {
   classicalDeadlinePolicy,
   classicalKeyAlgorithm,
+  classicalAlgorithmFailure,
   classicalSignatureCounts,
   cmsSignatureValue,
   signatureValueHash,
@@ -65,8 +66,17 @@ export function verifyClassicalCMS(
     : [];
   const signature = Buffer.from(verified.signature),
     signerKey = parseCertificate(certificate).publicKey;
+  // S2 coverage below, from a signature timestamp or the relying party's source, is keyed by
+  // this signature value alone. It is sound only because verifyExternalCMS has already required
+  // signing-certificate-v2 binding the signed attributes to `certificate`: without that, the
+  // same RSA or ECDSA value would verify under a substituted key for other content.
   const signatures = [
-    { algorithm: classicalKeyAlgorithm(signerKey), role: 'DOCUMENT_SIGNATURE', signature },
+    {
+      algorithm: classicalKeyAlgorithm(signerKey),
+      role: 'DOCUMENT_SIGNATURE',
+      signature,
+      certificate,
+    },
   ];
   let cover, timestampInfo;
   const collect = (check) => {
@@ -126,6 +136,7 @@ export function verifyClassicalCMS(
           algorithm,
           role: 'SIGNATURE_TIMESTAMP',
           signature: () => cmsSignatureValue(token),
+          certificate: trust.certificate,
         });
       else if (postQuantumSubsetKey(tsa.publicKey)) cover = timestampUpperMicros(info);
     });
@@ -142,6 +153,8 @@ export function verifyClassicalCMS(
       preservation = evaluated.result;
       cover = earlier(cover, evaluated.postQuantumCoverMicros);
     });
+  const unsupportedAlgorithm = classicalAlgorithmFailure(signatures);
+  if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
     if (failure) throw failure;

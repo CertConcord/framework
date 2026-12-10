@@ -446,7 +446,9 @@ function legacyBundle({ profileID = 'MDOC-SIGNING-PERSON-DEVICE-v2', tamperDiges
   };
 }
 
-test('historical v2 mdoc profiles are reachable only with explicit Boolean selection', () => {
+test('historical v2 mdoc profiles are reachable only with explicit Boolean selection', (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const bundle = legacyBundle();
   for (const selection of [undefined, false, 'true', 'false', 1, {}])
     assert.deepEqual(
@@ -468,7 +470,9 @@ test('historical v2 mdoc profiles are reachable only with explicit Boolean selec
 // S2 on the ES256 adapter path: after the ecdsa-p256 deadline the issuerAuth, document and
 // status signatures count only with coverage from the relying party's source. The v2 holder
 // proof is ISO 18013 identity and transport, outside S2.
-test('S2: a selected v2 mdoc document after its ecdsa-p256 deadline', () => {
+test('S2: a selected v2 mdoc document after its ecdsa-p256 deadline', (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const bundle = { ...legacyBundle(), allowLegacyClassical: true };
   const passed = { 'ecdsa-p256': bundle.knowledgeTime - 1 };
   const roles = [];
@@ -565,7 +569,9 @@ test('classification: a v2 profile without selection is UNSUPPORTED; v3 with ES2
     );
 });
 
-test('the profile and historical selection are read as own input fields only', () => {
+test('the profile and historical selection are read as own input fields only', (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const bundle = legacyBundle();
   const inherited = Object.assign(Object.create({ allowLegacyClassical: true }), bundle);
   assert.deepEqual(evaluateMdocSigningDocument(inherited), {
@@ -588,7 +594,9 @@ test('the profile and historical selection are read as own input fields only', (
   );
 });
 
-test('a selected historical v2 result is labelled legacy and never satisfies v3', () => {
+test('a selected historical v2 result is labelled legacy and never satisfies v3', (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const selected = evaluateMdocSigningDocument({ ...legacyBundle(), allowLegacyClassical: true });
   assert.equal(selected.overall, 'VALID');
   assert.equal(selected.profileClass, 'LEGACY_CLASSICAL');

@@ -6,5 +6,5 @@
   "stable": false,
   "initialComposition": "certconcord-governed-draft-03",
   "firstBaseline": "document-trust",
-  "otherApplications": ["smime", "trusted-timestamp-service"]
+  "otherApplications": ["trusted-timestamp-service"]
 }

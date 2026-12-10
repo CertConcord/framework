@@ -75,9 +75,24 @@ export function parseCheckpoint(note) {
   return parseCheckpointEnvelope(note);
 }
 const rawKey = (k) => parseDER(spki(k)).children[1].value.subarray(1);
+// A log that signs its own checkpoints with ML-DSA-87 signs a CosignedSubtree as its own
+// cosigner (C2SP tlog-cosignature), so its key name is the log origin. Until C2SP assigns a
+// one-byte signature type, the signed-note type is 0xff followed by a fixed identifier, and the
+// key ID is the C2SP signed-note key ID over that type: the first four bytes of
+// SHA-256(name || 0x0a || type || raw public key).
+export const MLDSA87_LOG_SIGNATURE_TYPE = Buffer.concat([
+  Buffer.from([0xff]),
+  Buffer.from('certconcord/tlog-ml-dsa-87/v1'),
+]);
 export function noteKeyID(name, key, scheme) {
   requireThat(!name.includes('\n'), 'NOTE_NAME');
   if (scheme === 'CERTCONCORD-MLDSA87-SUBTREE-v1') return mlDsa87KeyID(name, key);
+  if (scheme === 'mldsa87-log') {
+    requireThat(key?.asymmetricKeyType === 'ml-dsa-87', 'NOTE_KEY_SCHEME');
+    return sha256(
+      Buffer.concat([Buffer.from(name + '\n'), MLDSA87_LOG_SIGNATURE_TYPE, rawKey(key)]),
+    ).subarray(0, 4);
+  }
   const byte =
     scheme === 'ed25519-log'
       ? 1
@@ -98,6 +113,7 @@ function signingInput(body, signer, timestamp) {
   if (signer.scheme === 'ed25519-cosign')
     return Buffer.from(`cosignature/v1\ntime ${timestamp}\n` + body);
   const [origin, size, root] = body.trimEnd().split('\n');
+  requireThat(signer.scheme !== 'mldsa87-log' || signer.name === origin, 'NOTE_LOG_KEY_NAME');
   return subtreeMessage({
     name: signer.name,
     origin,
@@ -197,18 +213,23 @@ function mergeSignatureBlock(note, signatures, identity) {
     signatures
   );
 }
-// The log signature covers the whole body, extension lines included. A checkpoint carrying
-// extension lines is authenticated first, so a forged one is INVALID and only an authentic one
-// is reported UNSUPPORTED.
+// An Ed25519 log signature covers the whole body, extension lines included. A checkpoint
+// carrying extension lines is authenticated first, so a forged one is INVALID and only an
+// authentic one is reported UNSUPPORTED.
 function requireLogSignedBody(note, log) {
+  const mldsa = log.scheme === 'mldsa87-log';
   requireThat(
-    log.scheme === 'ed25519-log' && log.publicKey?.asymmetricKeyType === 'ed25519',
+    (log.scheme === 'ed25519-log' && log.publicKey?.asymmetricKeyType === 'ed25519') ||
+      (mldsa && log.publicKey?.asymmetricKeyType === 'ml-dsa-87'),
     'NOTE_KEY_SCHEME',
   );
   const split = typeof note === 'string' ? note.indexOf('\n\n') : -1;
   requireThat(split > 0 && note.endsWith('\n'), 'NOTE_FORMAT');
   const body = Buffer.from(note.slice(0, split + 1)),
     keyID = noteKeyID(log.name, log.publicKey, log.scheme);
+  // An ML-DSA-87 log signature covers only origin, size and root, so a checkpoint with
+  // extension lines carries no valid one (the webauthn component's log-proof rule).
+  requireThat(!mldsa, 'NOTE_UNTRUSTED_SIGNATURE');
   const signed = note
     .slice(split + 2, -1)
     .split('\n')

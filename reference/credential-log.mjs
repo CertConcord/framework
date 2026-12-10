@@ -11,12 +11,24 @@ import {
 import {
   classicalDeadlinePolicy,
   classicalKeyAlgorithm,
+  classicalAlgorithmFailure,
   classicalSignatureCounts,
 } from './classical-deadline.mjs';
 
 // Native mdoc entries have their own domain; they are not draft-07 TBSCertificateLogEntry values.
+// The log signs new checkpoints only with ML-DSA-87 (scheme mldsa87-log, key name = origin).
+// An Ed25519 log key (ed25519-log) is verify-only: existing checkpoints still verify, but this
+// class refuses to sign with one.
 export class CredentialLog {
   constructor({ journal, log, mirrors, maxEntries = 2 ** 40, maxBytes = Number.MAX_SAFE_INTEGER }) {
+    if (log?.scheme === 'ed25519-log')
+      throw new VerificationError('CREDENTIAL_LOG_CLASSICAL_SIGNING', 'UNSUPPORTED', 'transparency');
+    requireThat(
+      log?.scheme === 'mldsa87-log' &&
+        typeof log.name === 'string' &&
+        log.privateKey?.asymmetricKeyType === 'ml-dsa-87',
+      'CREDENTIAL_LOG_KEY',
+    );
     Object.assign(this, { journal, log, mirrors, maxEntries, maxBytes });
     requireThat(
       !journal.get('credential-log', log.name) ||
@@ -78,8 +90,8 @@ export class CredentialLog {
  * under CERTCONCORD-MLDSA87-SUBTREE-v1 count toward the threshold. Every mirror cosignature is
  * still verified first, and a proof that misses the threshold with all mirrors counted keeps
  * INVALID CREDENTIAL_LOG_QUORUM. One that reaches it only with classical mirrors counted is
- * UNSUPPORTED PQ_SUBSET_CLASSICAL_TRANSPARENCY. The log key, ed25519-log, is a declared
- * classical dependency that carries no part of the claim and is not restricted.
+ * UNSUPPORTED PQ_SUBSET_CLASSICAL_TRANSPARENCY. A verify-only Ed25519 log key (ed25519-log) is
+ * a declared classical dependency that carries no part of the claim and is not restricted.
  * Returns { result, subsetMirrors, subsetFailure }; subsetMirrors is present under the subset.
  */
 export function evaluateCredentialLog(
@@ -191,14 +203,16 @@ export function evaluateCredentialLog(
 }
 
 /**
- * S2 for a verified credential-log proof at validation time `at`. The log checkpoint signature
- * (ed25519-log) counts only with coverage. A classical mirror cosignature without coverage is
+ * S2 for a verified credential-log proof at validation time `at`. An Ed25519 log checkpoint
+ * signature (ed25519-log, verify-only) counts only with coverage; an ML-DSA-87 one needs none. A classical mirror cosignature without coverage is
  * not counted; if the mirror threshold is then missed, the proof has no proof of existence
  * before the deadline. `cover` is post-quantum evidence over the proof, in exact microseconds.
  * Returns INDETERMINATE/CLASSICAL_DEADLINE_NO_POE in the transparency dimension, or undefined.
  */
 export function credentialLogClassicalFailure(classical, { at, policy, cover }) {
   requireThat(Number.isFinite(at), 'CLASSICAL_DEADLINE_TIME');
+  const unsupported = classicalAlgorithmFailure([classical.checkpoint, ...classical.mirrors]);
+  if (unsupported) return unsupported;
   const counts = (entry) => classicalSignatureCounts({ ...entry, cover }, { at, policy });
   const counted = new Set(classical.postQuantumOperators);
   for (const mirror of classical.mirrors) if (counts(mirror)) counted.add(mirror.operatorID);
