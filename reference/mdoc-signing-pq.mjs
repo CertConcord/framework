@@ -12,6 +12,12 @@ import { verifyStatusList } from './openid.mjs';
 import { verifyMdocStatusList } from './mdoc.mjs';
 import { decodeJWS } from './jose.mjs';
 import { parseJSON } from './json.mjs';
+import { decode, get, sign1SignatureValue } from './cose.mjs';
+import {
+  classicalDeadlineFailure,
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+} from './classical-deadline.mjs';
 
 /** The selected native mdoc suite: mdoc-signing draft-03. */
 export const MDOC_SIGNING_V3_PROFILE = BASE_PROFILE;
@@ -231,6 +237,16 @@ export function evaluateMdocSigningDocument(input) {
     // The profile and the historical selection are the caller's own fields only; an
     // inherited value selects nothing.
     const own = (name) => (Object.hasOwn(source, name) ? source[name] : undefined);
+    // S2 configuration, read first: a configuration error is INVALID before any evidence.
+    let s2;
+    try {
+      s2 = classicalDeadlinePolicy({
+        classicalDeadlines: own('classicalDeadlines'),
+        classicalCoverage: own('classicalCoverage'),
+      });
+    } catch {
+      return { overall: 'INVALID', reason: 'CLASSICAL_DEADLINE_CONFIG' };
+    }
     const profileID = own('profileID') ?? MDOC_SIGNING_V3_PROFILE;
     const legacy = selectedLegacy(profileID, own('allowLegacyClassical'));
     // v3 always requires INDEPENDENT_PQ; a different selection is refused by the
@@ -310,6 +326,49 @@ export function evaluateMdocSigningDocument(input) {
       return refused;
     }
     const { signed, holder } = outcome;
+    // S2 at knowledgeTime, after every component result: issuerAuth, the document signature
+    // and a classical status token count only with coverage from the relying party's source,
+    // since this entry carries no post-quantum evidence over them. The v2 holder proof is
+    // ISO 18013 identity and transport, a named exception outside S2.
+    let classicalFailure;
+    try {
+      classicalFailure = classicalDeadlineFailure(
+        [
+          {
+            algorithm: classicalKeyAlgorithm(issuerKey),
+            role: 'MDOC_ISSUER_AUTH',
+            signature: () =>
+              sign1SignatureValue(get(decode(retained.credential), 'issuerAuth')),
+          },
+          {
+            algorithm: classicalKeyAlgorithm(signed.publicKey),
+            role: 'DOCUMENT_SIGNATURE',
+            signature: () => sign1SignatureValue(retained.signature),
+          },
+          ...(legacy && statusEvidence !== undefined && statusEvidence !== null
+            ? [
+                {
+                  algorithm: classicalKeyAlgorithm(issuerKey),
+                  role: 'MDOC_STATUS',
+                  signature: () =>
+                    Buffer.from(
+                      (statusEvidence instanceof Uint8Array
+                        ? Buffer.from(statusEvidence).toString('utf8')
+                        : String(statusEvidence)
+                      ).split('.')[2],
+                      'base64url',
+                    ),
+                },
+              ]
+            : []),
+        ],
+        { at: knowledgeTime, policy: s2 },
+      );
+    } catch (error) {
+      return { overall: 'INVALID', reason: error?.code ?? 'MDOC_MALFORMED' };
+    }
+    if (classicalFailure)
+      return { overall: classicalFailure.overall, reason: classicalFailure.code };
     return {
       overall: 'VALID',
       profileID,

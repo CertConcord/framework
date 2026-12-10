@@ -55,6 +55,11 @@ import {
   postQuantumSubsetKey,
   postQuantumSubsetSelected,
 } from './post-quantum-subset.mjs';
+import {
+  classicalDeadlineFailure,
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+} from './classical-deadline.mjs';
 
 const types = [
   'Document',
@@ -162,12 +167,17 @@ export function verifySignaturePackage(
     executionStatus,
     qualificationIssuers,
     postQuantumSubset,
+    classicalDeadlines,
+    classicalCoverage,
     ...documentTrust
   },
   evaluation,
 ) {
   // Relying-party selection of the post-quantum subset for the X.509 issuer key below.
   const subset = postQuantumSubsetSelected(postQuantumSubset, 'ECP_POST_QUANTUM_SUBSET');
+  // Relying-party S2 configuration: per-algorithm deadlines of classical signatures.
+  const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage }),
+    classical = { signatures: [], cover: undefined };
   evaluationPhase(evaluation, 'integrity');
   const { plan, values: preliminaryValues } = verifyEvidencePackage(bundle);
   if (plan.profile === ORGANIZATION_PLAN)
@@ -496,6 +506,7 @@ export function verifySignaturePackage(
             receiptCertificate,
             certificateVerifier: () => true,
             deferMissingActivation: activationMissing,
+            deferClassicalDeadline: true,
             audience: policy.audience,
             at,
             status: ({ binding: b }) =>
@@ -546,6 +557,7 @@ export function verifySignaturePackage(
           receipt,
           knowledgeTime,
           verifyState,
+          classical,
         },
         { ...documentTrust, issuanceScope, authorityResolver, statusExistenceUpperBound },
         evaluation,
@@ -574,6 +586,35 @@ export function verifySignaturePackage(
   );
   if (cert.algorithm === OID.mtc)
     evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');
+  // S2 at the validation time knowledgeTime, after every INVALID and UNSUPPORTED result above:
+  // the document signature and an X.509 issuer signature are covered by a post-quantum
+  // DOCUMENT timestamp; a classical DOCUMENT timestamp only by the relying party's source.
+  const classicalFailure = classicalDeadlineFailure(
+    [
+      {
+        algorithm: classicalKeyAlgorithm(cert.publicKey),
+        role: 'DOCUMENT_SIGNATURE',
+        signature: v.signature,
+        cover: classical.cover,
+      },
+      ...(cert.algorithm === OID.mtc
+        ? []
+        : [
+            {
+              algorithm: classicalKeyAlgorithm(issuerPublicKey),
+              role: 'CERTIFICATE_ISSUER',
+              signature: cert.signature,
+              cover: classical.cover,
+            },
+          ]),
+      ...classical.signatures,
+    ],
+    { at: knowledgeTime, policy: s2 },
+  );
+  if (classicalFailure) {
+    evaluated(evaluation, 'time', classicalFailure.overall, classicalFailure.code);
+    throw classicalFailure;
+  }
   if (activationGap) throw activationGap;
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   return {

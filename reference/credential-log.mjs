@@ -8,6 +8,11 @@ import {
   POST_QUANTUM_SUBSET_MIRROR_SCHEME,
   postQuantumSubsetSelected,
 } from './post-quantum-subset.mjs';
+import {
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+  classicalSignatureCounts,
+} from './classical-deadline.mjs';
 
 // Native mdoc entries have their own domain; they are not draft-07 TBSCertificateLogEntry values.
 export class CredentialLog {
@@ -98,7 +103,8 @@ export function evaluateCredentialLog(
       equal(proof.entry, D('PersonalMdocLogEntry', expectedEntry)),
     'CREDENTIAL_LOG_ENTRY',
   );
-  const cp = verifyNote(proof.checkpoint, log, { knowledgeTime });
+  const logSignatures = [];
+  const cp = verifyNote(proof.checkpoint, log, { knowledgeTime, verified: logSignatures });
   requireThat(
     cp.origin === log.name &&
       cp.size === BigInt(proof.size) &&
@@ -113,11 +119,14 @@ export function evaluateCredentialLog(
     subsetOperators = new Set(),
     keys = new Set(),
     verifiedMirrors = [],
-    subsetMirrors = [];
+    subsetMirrors = [],
+    postQuantumOperators = new Set(),
+    classicalMirrors = [];
   for (const receipt of proof.receipts) {
     const member = members.find((m) => m.operatorID === receipt.operatorID);
     if (!member) continue;
-    const signed = verifyNote(receipt.note, member, { knowledgeTime }),
+    const mirrorSignatures = [],
+      signed = verifyNote(receipt.note, member, { knowledgeTime, verified: mirrorSignatures }),
       id = b64u(keyID(member.publicKey));
     requireThat(
       signed.origin === cp.origin &&
@@ -129,6 +138,15 @@ export function evaluateCredentialLog(
     );
     keys.add(id);
     operators.add(member.operatorID);
+    const algorithm = classicalKeyAlgorithm(member.publicKey);
+    if (algorithm)
+      classicalMirrors.push({
+        operatorID: member.operatorID,
+        algorithm,
+        role: 'CREDENTIAL_LOG_MIRROR',
+        signature: mirrorSignatures[0],
+      });
+    else postQuantumOperators.add(member.operatorID);
     const mirror = { operatorID: member.operatorID, publicKeyDER: spki(member.publicKey) };
     verifiedMirrors.push(mirror);
     if (member.scheme === POST_QUANTUM_SUBSET_MIRROR_SCHEME) {
@@ -143,9 +161,22 @@ export function evaluateCredentialLog(
     logPublicKeyDER: spki(log.publicKey),
     verifiedMirrors,
   };
-  if (!subset) return { result };
+  // S2 inputs: the classical signatures this proof relies on. The caller evaluates them at its
+  // validation time, with the coverage it can derive, through credentialLogClassicalFailure.
+  const classical = Object.freeze({
+    checkpoint: {
+      algorithm: classicalKeyAlgorithm(log.publicKey),
+      role: 'CREDENTIAL_LOG_CHECKPOINT',
+      signature: logSignatures[0],
+    },
+    mirrors: classicalMirrors,
+    postQuantumOperators,
+    threshold,
+  });
+  if (!subset) return { result, classical };
   return {
     result,
+    classical,
     subsetMirrors,
     ...(subsetOperators.size < threshold
       ? {
@@ -159,8 +190,30 @@ export function evaluateCredentialLog(
   };
 }
 
+/**
+ * S2 for a verified credential-log proof at validation time `at`. The log checkpoint signature
+ * (ed25519-log) counts only with coverage. A classical mirror cosignature without coverage is
+ * not counted; if the mirror threshold is then missed, the proof has no proof of existence
+ * before the deadline. `cover` is post-quantum evidence over the proof, in exact microseconds.
+ * Returns INDETERMINATE/CLASSICAL_DEADLINE_NO_POE in the transparency dimension, or undefined.
+ */
+export function credentialLogClassicalFailure(classical, { at, policy, cover }) {
+  requireThat(Number.isFinite(at), 'CLASSICAL_DEADLINE_TIME');
+  const counts = (entry) => classicalSignatureCounts({ ...entry, cover }, { at, policy });
+  const counted = new Set(classical.postQuantumOperators);
+  for (const mirror of classical.mirrors) if (counts(mirror)) counted.add(mirror.operatorID);
+  if (counts(classical.checkpoint) && counted.size >= classical.threshold) return undefined;
+  return new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'transparency');
+}
+
 export function verifyCredentialLog(proof, expectedEntry, trust) {
-  const { result, subsetFailure } = evaluateCredentialLog(proof, expectedEntry, trust);
+  const policy = classicalDeadlinePolicy(trust);
+  const { result, subsetFailure, classical } = evaluateCredentialLog(proof, expectedEntry, trust);
   if (subsetFailure) throw subsetFailure;
+  const classicalFailure = credentialLogClassicalFailure(classical, {
+    at: trust.knowledgeTime ?? now(),
+    policy,
+  });
+  if (classicalFailure) throw classicalFailure;
   return result;
 }

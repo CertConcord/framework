@@ -12,6 +12,7 @@ import { TimestampAuthority, timestampRequest, tokenFromResponse, verifyTimestam
 import { createERS, renewERS, verifyERSPreservation } from './archive.mjs';
 import { createRetainedAuthorityResolver, manifestPublicationImprint, ArchivePublicationStore } from './retained-authorities.mjs';
 import { verifyPreservedDocument } from './historical-validation.mjs';
+import { CLASSICAL_ALGORITHMS } from './classical-deadline.mjs';
 import { explicitPublicationAuthorityResolver } from './verify-vectors.mjs';
 
 function replaceLeaf(bundle, type, payload) {
@@ -162,6 +163,30 @@ for (const format of ['CMS', 'MDOC']) test(`${format} retains offline authorizat
         assert.equal(result.historicalAuthorization.overall, 'VALID', result.historicalAuthorization.reason);
         assert.equal(result.currentAdmissibility.overall, 'VALID', result.currentAdmissibility.reason);
         assert.equal(result.overall, 'VALID');
+        // S2: with every classical deadline before the operation, the CMS demo (post-quantum
+        // throughout) is unchanged, while the MDOC demo's Ed25519 credential-log checkpoint
+        // needs coverage in both the historical and the current verification.
+        {
+          const deadline = f.historicalTime - 3600;
+          const all = Object.fromEntries(CLASSICAL_ALGORITHMS.map((name) => [name, deadline]));
+          const roles = [];
+          const s2 = (classicalCoverage) => {
+            const trust = { ...r.trust, classicalDeadlines: all, classicalCoverage };
+            return verifyPreservedDocument({ ...f.options, historicalTrust: trust, currentTrust: trust });
+          };
+          const uncovered = s2((query) => { roles.push(query.role + ' ' + query.algorithm); });
+          const expected = format === 'CMS' ? 'VALID' : 'INDETERMINATE';
+          assert.equal(uncovered.preservation.overall, 'VALID');
+          assert.equal(uncovered.historicalAuthorization.overall, expected);
+          assert.equal(uncovered.currentAdmissibility.overall, expected);
+          if (format === 'MDOC') {
+            assert.equal(uncovered.currentAdmissibility.reason, 'CLASSICAL_DEADLINE_NO_POE');
+            assert.deepEqual([...new Set(roles)], ['CREDENTIAL_LOG_CHECKPOINT ed25519']);
+          } else assert.deepEqual(roles, []);
+          const covered = s2((query) => ({ coverUpperBound: query.deadline - 1 }));
+          assert.equal(covered.historicalAuthorization.overall, 'VALID');
+          assert.equal(covered.currentAdmissibility.overall, 'VALID');
+        }
         const compromised = verifyPreservedDocument({ ...f.options, authorityResolver: f.withIncident() });
         assert.equal(compromised.preservation.overall, 'VALID');
         assert.equal(compromised.historicalAuthorization.overall, 'VALID');
