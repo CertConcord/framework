@@ -30,7 +30,15 @@ A profile MUST select a version of the shared core and identify its application 
 
 Governance duties are mandatory: explicit authority, role scope, delegation, qualification, accountability, continuity, revocation and emergency decisions. RRA/RA/CA is the first concrete composition. MTC is the first explored issuance/transparency architecture. Successors MAY change roles, proof structures, credential representation and interfaces if their complete contract, threat assumptions and verification rules are supplied.
 
-Post-quantum security is a long-term core goal. Each path MUST identify which signatures, encryption secrets, identity sources, devices and archival dependencies have which classical, post-quantum or composite guarantees. A post-quantum issuer seal MUST NOT be described as converting a classical device signature into a post-quantum signature.
+Post-quantum cryptography is the default. Every key, signature and encryption that the framework newly produces MUST be post-quantum, except under a named exception. A named exception covers only an external ecosystem whose protocol fixes a classical algorithm that the framework must interoperate with. Each exception states its reason, its isolation and its classical deadline, and makes no post-quantum claim. The named exceptions are ISO 18013 identity and transport, OpenID transport, WebAuthn external authenticators, CSC and Google Cloud KMS remote signing, and ACME TLS certificate acquisition; hardware key attestation is verified only. The [classical output](profiles.md#classical-output) section states the reason, isolation and deadline of each exception, and its registry is exhaustive: any other classical output is refused with `CLASSICAL_OUTPUT_UNSUPPORTED`.
+
+Classical signatures made earlier remain verifiable. A relying party relies on one only until the deadline of its algorithm: by default 2027-03-15T00:00:00Z (Unix time 1805068800) for Ed25519, RSA and ECDSA on P-256, P-384 and P-521, configurable per algorithm as `classicalDeadlines`. At or after the deadline, a classical signature counts only when post-quantum evidence over its signature value has an upper bound strictly before the deadline; otherwise the result is `INDETERMINATE/CLASSICAL_DEADLINE_NO_POE`. A signature under another classical algorithm is `UNSUPPORTED/CLASSICAL_ALGORITHM_UNSUPPORTED` ([classical signature deadlines](profiles.md#classical-signature-deadlines)). Post-quantum renewal of classical-signed documents, through ML-DSA timestamps and evidence records over their signature values, is the primary application of this rule.
+
+Log checkpoints and cosignatures that the framework signs are ML-DSA-87, and only ML-DSA-87 cosignatures count toward the quorum of a post-quantum claim; earlier Ed25519 checkpoints and cosignatures are verify-only. Once C2SP assigns an ML-DSA-44 cosignature type, ML-DSA-44 cosignatures of external witnesses MAY be verified for interoperability and MUST NOT count toward a quorum.
+
+Ordinary WebAuthn activation authorizes a separately admitted post-quantum document key. Passkey raw signatures (ESP256, ESP256-split and ARKG-P256) are computed by the authenticator under the WebAuthn external-authenticator exception and carry no post-quantum claim. Once the identifier of the WebAuthn signing extension v7 (`previewSign7`) is final, the planned default activation path is an ES256 passkey credential with a subordinate ML-DSA-44 signing key.
+
+Each path MUST identify which signatures, encryption secrets, identity sources, devices and archival dependencies have which classical, post-quantum or composite guarantees. A post-quantum issuer seal MUST NOT be described as converting a classical device signature into a post-quantum signature.
 
 ## 3. Mechanisms and representations
 
@@ -50,7 +58,7 @@ The specification defines trust semantics and interoperable behavior. The refere
 
 Cross-standard interoperability and composition experiments test whether the additional contract is necessary and implementable. They do not redefine the framework as a single production CA, wallet, log, HSM or document-parser product. A claimed gap in an existing standard requires a concrete counterexample against its actual selected edition and extension points; resemblance or a feature matrix alone does not establish novelty or incompatibility. [Composition benchmarks](../docs/ecosystem-comparison.md) and [conformance](conformance.md) separate comparative evidence from implemented and independently assessed behavior.
 
-The first baseline includes necessary time evidence and historical verification, while a general timestamp issuing service is a separate application track. Email security likewise has separate message and address-binding rules. Both tracks reuse the same core instead of redefining it.
+The first baseline includes necessary time evidence and historical verification, while a general timestamp issuing service is a separate application track that reuses the same core instead of redefining it. S/MIME is not part of the framework ([applications](applications.md)).
 
 ## 6. Evolution
 

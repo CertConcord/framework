@@ -10,6 +10,8 @@ Expanding Passkey use beyond account login is a core research direction. The fra
 
 The document baseline MUST support the existing WebAuthn activation path without a raw-signing extension, ARKG, WebKit Remote CryptoKeys or EBP. This path authorizes a separately admitted document key through ordinary WebAuthn; it does not ask the Passkey authentication key to sign arbitrary document bytes. Proposed interfaces and their device support MUST NOT be hard dependencies of a stable document baseline. They remain optional, explicitly selected experimental capabilities with their own conformance evidence.
 
+Passkey raw signatures (ESP256, ESP256-split and ARKG-P256) are computed by the authenticator under the `WEBAUTHN-EXTERNAL-AUTHENTICATOR` exception ([classical output](profiles.md#classical-output)); they are bound by the `ecdsa-p256` deadline and carry no post-quantum claim. Once the identifier of the WebAuthn signing extension v7 (`previewSign7`) is final, the planned default activation path is an ES256 passkey credential with a subordinate ML-DSA-44 signing key.
+
 CC-PASSKEY-01: A path MUST declare the selected API/proposal revision, algorithms, key arrangement, platform support, exact operation input and proof semantics. It MUST NOT imply that an unmodified ordinary Passkey supports raw document signing.
 
 CC-PASSKEY-02: Key admission and certification MUST bind the exact key and its permitted operation. Origin/RP, session, user authorization, key custody, recovery and device changes MUST be evaluated under explicit rules. Certificate issuance must not turn an unrelated login key into a document key by association alone.

@@ -27,7 +27,7 @@ An upstream contribution identifies a concrete change against the latest applica
 
 Source classification is edition-specific. A final protocol edition remains an adaptation dependency while its separately identified successor draft can be studied and improved. A protocol family's existing Final edition does not exclude its current working drafts from the research baseline.
 
-Initial research themes are native mdoc signing certificates, Passkey signing/execution capabilities, successors or improvements to MTC issuance/transparency, and cryptographic suite/composition evolution. Application tracks evaluate those mechanisms against document, email and timestamp requirements through the same core.
+Initial research themes are native mdoc signing certificates, Passkey signing/execution capabilities, successors or improvements to MTC issuance/transparency, and cryptographic suite/composition evolution. Application tracks evaluate those mechanisms against document, organizational delegation and timestamp requirements through the same core.
 
 ## Progression
 
