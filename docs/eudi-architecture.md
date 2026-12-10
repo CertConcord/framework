@@ -83,7 +83,7 @@ RRA makes those distinctions explicit:
 4. A SIM and QTB/ACB bind the document, input, purpose, service and one-use authorization.
 5. The document provider creates a separately verifiable document signature and the applicable execution evidence.
 
-The same attested DeviceKey can be certified for the explicit `DEVICE_KEY` profile, while `INDEPENDENT_PQ` uses a separate ML-DSA key and `PASSKEY_KEY` uses a separately admitted Passkey-associated key. A government issuer can issue a combined identity/signing mdoc when its rulebook permits that purpose. A downstream CA can instead perform its own RA qualification and issuance. Neither case requires pretending that ordinary mDL, PID or Photo ID presentation is an arbitrary document signature.
+`INDEPENDENT_PQ` uses a separate ML-DSA document key. The former `DEVICE_KEY` and `PASSKEY_KEY` profiles, which certified the attested DeviceKey or a Passkey-associated P-256 key as the document key, are removed from output ([classical output](../spec/profiles.md#classical-output)); documents signed under them still verify. A government issuer can issue a combined identity/signing mdoc when its rulebook permits that purpose. A downstream CA can instead perform its own RA qualification and issuance. Neither case requires pretending that ordinary mDL, PID or Photo ID presentation is an arbitrary document signature.
 
 [ARF's qualified-signature functionality](https://eudi.dev/3.0.0/main/02-eudi-wallet-functionalities/) and Topic 16 additionally involve signature creation applications, certificate services and local or remote qualified devices/providers. In RRA, those are separately assessed provider and ecosystem properties. A native ES256 operation or PQ credential seal does not establish them.
 

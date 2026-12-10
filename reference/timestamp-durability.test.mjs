@@ -15,6 +15,7 @@ import {
   assertVerdict,
   cmsView,
 } from './timestamp-application-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 let f;
 before(() => {
@@ -82,6 +83,7 @@ test('process death after external signing preserves the reserved serial and for
   let signs = 0,
     contexts = 0;
   const service = new TimestampService({
+    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     journal,
     serviceID: 'crash-service',
     certificate: f.tsa.der,

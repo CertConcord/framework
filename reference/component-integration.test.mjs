@@ -8,6 +8,7 @@ import { signJWS } from './jose.mjs';
 import { verifyStatusList } from './openid.mjs';
 import { verifyMdocStatusList } from './mdoc.mjs';
 import { evaluateSignedDocument } from './vendor/mdoc-signing/base.mjs';
+import { classicalFixtureKey, fixtureKey } from './classical-fixtures.mjs';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url));
 const vectors = JSON.parse(read('spec/external/mdoc-signing/vectors/base.json'));
@@ -120,7 +121,7 @@ test('mdoc status token is ML-DSA-65; ES256 is reachable only by explicit legacy
         { typ: 'statuslist+jwt' },
       ),
     pq = generate('ml-dsa-65'),
-    classical = generate('ec'),
+    classical = classicalFixtureKey('ec'),
     options = { uri, index: 0, at, evaluateStatusList: verifyStatusList };
   assert.deepEqual(verifyMdocStatusList(token(pq.privateKey), { ...options, publicKey: pq.publicKey }), {
     status: 'GOOD',
@@ -153,7 +154,7 @@ test('mdoc status token is ML-DSA-65; ES256 is reachable only by explicit legacy
     }).overall,
     'INVALID',
   );
-  for (const key of [generate('ml-dsa-87'), generate('ed25519')])
+  for (const key of [generate('ml-dsa-87'), classicalFixtureKey('ed25519')])
     assert.deepEqual(
       verifyMdocStatusList(token(key.privateKey), { ...options, publicKey: key.publicKey }),
       { status: 'INVALID', overall: 'INVALID', reason: 'MDOC_STATUS_KEY' },
@@ -162,7 +163,7 @@ test('mdoc status token is ML-DSA-65; ES256 is reachable only by explicit legacy
 
 for (const suite of ['ml-dsa-65', 'ec'])
 test('mdoc status TTL is authenticated and cannot erase invalid or revoked evidence: ' + suite, () => {
-  const key = generate(suite),
+  const key = fixtureKey(suite),
     at = now(),
     uri = 'https://issuer.example/status/1',
     options = {
@@ -200,7 +201,7 @@ test('mdoc status TTL is authenticated and cannot erase invalid or revoked evide
       reason: 'MDOC_STATUS_TTL',
     });
   assert.equal(
-    verifyMdocStatusList(token({}, generate(suite).privateKey), {
+    verifyMdocStatusList(token({}, fixtureKey(suite).privateKey), {
       ...options,
       at: at + 400,
     }).status,

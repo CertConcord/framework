@@ -47,18 +47,32 @@ jobs:
         working-directory: reference
       - run: npm run check
       - run: npm run demo
-      - run: npm run demo -- --direct
-      - run: npm run demo -- --device-key --direct --annex-c
+      - name: Direct classical issuer is unsupported
+        shell: bash
+        run: '! npm run demo -- --direct > "$RUNNER_TEMP/classical-output.log" 2>&1 && grep CLASSICAL_OUTPUT_UNSUPPORTED "$RUNNER_TEMP/classical-output.log"'
+      - name: Device key, direct issuer and Annex C classical run is unsupported
+        shell: bash
+        run: '! npm run demo -- --device-key --direct --annex-c > "$RUNNER_TEMP/classical-output.log" 2>&1 && grep CLASSICAL_OUTPUT_UNSUPPORTED "$RUNNER_TEMP/classical-output.log"'
+      - run: npm run demo -- --annex-c
       - run: npm run demo:mtc
       - run: npm run demo:mtc -- --passkey
       - run: npm run demo:mtc -- --passkey --trusted-time
       - run: npm run demo -- --identity=custom --passkey --trusted-time
       - run: npm run demo:document
       - run: npm run demo -- --identity=photoid
-      - run: npm run demo -- --identity=pid --direct --device-key --passkey
+      - name: PID direct issuer with device key is unsupported
+        shell: bash
+        run: '! npm run demo -- --identity=pid --direct --device-key --passkey > "$RUNNER_TEMP/classical-output.log" 2>&1 && grep CLASSICAL_OUTPUT_UNSUPPORTED "$RUNNER_TEMP/classical-output.log"'
+      - run: npm run demo -- --identity=pid --passkey
       - run: npm run demo:passkey -- --v4 --split --mtc
-      - run: npm run demo -- --identity=pid --raw-passkey --arkg
-      - run: npm run demo -- --identity=custom --raw-passkey --direct --annex-c
+      - name: PID raw passkey document key is unsupported
+        shell: bash
+        run: '! npm run demo -- --identity=pid --raw-passkey --arkg > "$RUNNER_TEMP/classical-output.log" 2>&1 && grep CLASSICAL_OUTPUT_UNSUPPORTED "$RUNNER_TEMP/classical-output.log"'
+      - run: npm run demo:passkey -- --arkg --mtc
+      - name: Custom raw passkey with direct issuer is unsupported
+        shell: bash
+        run: '! npm run demo -- --identity=custom --raw-passkey --direct --annex-c > "$RUNNER_TEMP/classical-output.log" 2>&1 && grep CLASSICAL_OUTPUT_UNSUPPORTED "$RUNNER_TEMP/classical-output.log"'
+      - run: npm run demo -- --identity=custom --passkey --annex-c
       - name: Real PKCS 11 ABI
         run: |
           sudo apt-get update

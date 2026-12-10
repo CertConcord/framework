@@ -7,11 +7,12 @@ import * as p from './pki.mjs';
 import { issueCRL, verifyCRL } from './revocation.mjs';
 import { prepareCAdESSignature, verifyCAdES } from './cades.mjs';
 import { fixture, epoch, opensslAvailable } from './cades-fixtures.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const cases = JSON.parse(readFileSync(new URL('./vectors/crl-issuer-entry-admission.json', import.meta.url)));
 
 test('complete CRL issuer rejects removeFromCRL before signing and retains certificateHold', () => {
-  const key = c.generate('ec');
+  const key = classicalFixtureKey('ec');
   const issuer = p.name('Synthetic complete CRL issuer');
   const settings = { issuer, privateKey: key.privateKey, number: 3,
     thisUpdate: epoch, nextUpdate: epoch + 100 };

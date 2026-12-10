@@ -1,5 +1,5 @@
 import { sign, verify } from 'node:crypto';
-import { requireThat } from './core.mjs';
+import { requireThat, requireClassicalOutput } from './core.mjs';
 import { Tag, encode, decode } from './vendor/mdoc-signing/cbor.mjs';
 export {
   Tag,
@@ -37,6 +37,7 @@ export function prepareSign1(payload, { certificate, detached = false, algorithm
   };
 }
 export function sign1(payload, key, settings = {}) {
+  requireClassicalOutput(key, 'cose.sign1');
   const algorithm = keyAlgorithm(key),
     p = prepareSign1(payload, { ...settings, algorithm });
   return p.finish(sign(suites.get(algorithm).digest, p.tbs, options(algorithm, key)));

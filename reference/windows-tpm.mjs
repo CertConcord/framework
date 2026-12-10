@@ -1,6 +1,14 @@
 import koffi from 'koffi';
 import { createPublicKey } from 'node:crypto';
-import { requireThat, b64u, sha256, equal, spki, verify } from './core.mjs';
+import {
+  requireThat,
+  b64u,
+  sha256,
+  equal,
+  spki,
+  verify,
+  requireClassicalPrimitive,
+} from './core.mjs';
 import { p1363ToDER } from './providers.mjs';
 import {
   readPublicCommand,
@@ -10,7 +18,10 @@ import {
 } from './tpm-wire.mjs';
 
 export class WindowsTPMProvider {
-  constructor({ keys = new Map() } = {}) {
+  // The TPM keys are ECDSA P-256 only: signing and attestation are not available by default
+  // (inventory P27). The code stays for a fixture that names the test exception.
+  constructor({ keys = new Map(), classicalException } = {}) {
+    requireClassicalPrimitive('windows-tpm.WindowsTPMProvider', classicalException);
     requireThat(process.platform === 'win32', 'WINDOWS_REQUIRED');
     this.keys = keys;
     this.id = 'windows-tpm-cng-v1';

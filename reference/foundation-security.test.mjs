@@ -8,6 +8,7 @@ import { TlogMirror } from './transparency.mjs';
 import { issueCRL } from './revocation.mjs';
 import { identityCRLValidator, IdentityAdmission, assessIdentityStatus } from './identity.mjs';
 import { createCSR } from './enrollment.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 test('native credential log: growth, unavailable mirror, quorum and durable failed allocation', () => {
   const journals = Array.from({ length: 4 }, () => new Journal()),
@@ -75,7 +76,7 @@ test('native credential log: growth, unavailable mirror, quorum and durable fail
 
 test('external identity status rejects CRL rollback, equivocation, staleness and revocation', async () => {
   const journal = new Journal(),
-    key = c.generate('ec'),
+    key = classicalFixtureKey('ec'),
     name = p.name('Synthetic Identity Root'),
     issuer = p.issueCertificate(
       { publicKey: key.publicKey, subject: name, issuer: name, serial: 1, ca: true },
@@ -83,7 +84,7 @@ test('external identity status rejects CRL rollback, equivocation, staleness and
     ),
     leaf = p.issueCertificate(
       {
-        publicKey: c.generate('ec').publicKey,
+        publicKey: classicalFixtureKey('ec').publicKey,
         subject: p.name('Synthetic DS'),
         issuer: name,
         serial: 2,

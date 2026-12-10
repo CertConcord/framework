@@ -10,6 +10,7 @@ import { makeBatch, authorizeWebAuthnBatch } from './lifecycle.mjs';
 import { CredentialIssuer, CONFIG_ID, TX_CODE_MAX_ATTEMPTS } from './openid.mjs';
 import * as browser from './browser.mjs';
 import * as protection from './protection.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 test('ACME finalize rejects a CSR whose extensionRequest repeats subjectAltName', async () => {
   const ec = () => generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
@@ -61,7 +62,7 @@ test('WebAuthn batch activation refuses policies that require endorsement or cap
   for (const flags of [{ orpRequired: true }, { capabilityRequired: true }]) {
     const journal = new Journal(), docKey = c.generate(), origin = 'https://example.org';
     try {
-      const registration = { active: true, credentialID: c.random(), publicKey: c.generate('ec').publicKey,
+      const registration = { active: true, credentialID: c.random(), publicKey: classicalFixtureKey('ec').publicKey,
         subjectID: c.random(), keyID: c.keyID(docKey.publicKey), rpID: 'example.org', origin, counter: 0 };
       const policy = { activationMode: 'HUMAN_WEBAUTHN', allowedProfiles: ['CERTCONCORD-PERSON-SIGN-v1'],
         allowedOrigins: [origin], rpID: 'example.org', audience: 'gateway', maxActivationLifetime: 120,
@@ -85,7 +86,7 @@ test('WebAuthn batch activation refuses policies that require endorsement or cap
 test('pre-authorized transaction codes stop after the attempt limit', () => {
   const journal = new Journal();
   try {
-    const issuerKey = c.generate('ec'), client = c.generate('ec'), dpop = c.generate('ec'), ca = c.generate('ec');
+    const issuerKey = classicalFixtureKey('ec'), client = classicalFixtureKey('ec'), dpop = classicalFixtureKey('ec'), ca = classicalFixtureKey('ec');
     const issuerURL = 'https://issuer.example', clientID = 'https://wallet.example';
     const issuer = new CredentialIssuer({ issuer: issuerURL, journal, privateKey: issuerKey.privateKey,
       certificate: p.issueCertificate({ publicKey: issuerKey.publicKey, issuer: p.name('Root'),
@@ -146,7 +147,7 @@ test('CMS decryption requires a 32-byte CEK for the selected aes256-GCM content 
 });
 
 test('SD-JWT VC registered claims are neither issued nor accepted as selective disclosures', () => {
-  const issuerKey = c.generate('ec'), holder = c.generate('ec'), at = c.now();
+  const issuerKey = classicalFixtureKey('ec'), holder = classicalFixtureKey('ec'), at = c.now();
   const claims = { given_name: 'Synthetic', nbf: at + 3600 };
   assert.throws(() => j.issueSDJWT({ claims, disclose: ['given_name', 'nbf'], issuer: 'https://issuer.example',
     holderJWK: j.publicJWK(holder.publicKey), vct: 'https://example.org/vct' }, issuerKey.privateKey),

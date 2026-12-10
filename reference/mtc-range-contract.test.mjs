@@ -7,6 +7,7 @@ import * as m from './mtc.mjs';
 import * as tlog from './transparency.mjs';
 import { Journal } from './state.mjs';
 import { verifyCredentialLog } from './credential-log.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 test('MTC proof parser enforces the reference 2 MiB resource bound', () => {
   const vector = (value, width) => {
@@ -133,9 +134,9 @@ test('a signed four-entry claim over three leaves cannot complete mirror custody
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const journal = new Journal(),
-    log = { ...c.generate('ed25519'), name: 'log.example/range', scheme: 'ed25519-log' },
+    log = { ...classicalFixtureKey('ed25519'), name: 'log.example/range', scheme: 'ed25519-log' },
     witnessKey = {
-      ...c.generate('ed25519'),
+      ...classicalFixtureKey('ed25519'),
       name: 'witness.example/range',
       scheme: 'ed25519-cosign',
     },

@@ -24,7 +24,12 @@ import {
   now,
   D,
   H,
+  isClassicalKey,
+  classicalExceptionOf,
+  requireClassicalOutput,
+  requireClassicalPrimitive,
 } from './core.mjs';
+import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
 
 export const OID = {
   data: '1.2.840.113549.1.7.1',
@@ -148,6 +153,7 @@ export function tbsCertificate({
   extraExtensions = [],
   ca = false,
   subjectKeyIdentifier,
+  classicalException,
 }) {
   const p = profiles[profileID];
   requireThat(p || ca, 'UNKNOWN_PROFILE');
@@ -171,6 +177,17 @@ export function tbsCertificate({
       publicKey.asymmetricKeyType === 'ec' &&
         publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1',
       'PASSKEY_CERTIFICATE_ALGORITHM',
+    );
+  // A classical subject key is certified only under a named exception: the passkey profile
+  // binds a key held by an external WebAuthn authenticator; any other caller names one.
+  if (isClassicalKey(publicKey))
+    requireClassicalOutput(
+      publicKey,
+      'pki.classicalSubject',
+      classicalException ??
+        (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1' && !classicalExceptionOf(publicKey)
+          ? WEBAUTHN_EXTERNAL_AUTHENTICATOR
+          : undefined),
     );
   const extensions = [
     extension('2.5.29.19', ca ? seq(der(1, Buffer.from([255])), integer(0)) : seq(), true),
@@ -206,8 +223,9 @@ export function certificateFromTBS(tbs, signatureAlgorithm, signature) {
 }
 export function issueCertificate(options, issuerKey) {
   const algorithm = issuerKey.asymmetricKeyType;
+  requireClassicalOutput(issuerKey, 'pki.issueCertificate');
   const tbs = tbsCertificate({ ...options, signatureAlgorithm: algorithm });
-  return certificateFromTBS(tbs, algorithm, sign(tbs, issuerKey));
+  return certificateFromTBS(tbs, algorithm, sign(tbs, issuerKey, { primitive: 'pki.issueCertificate' }));
 }
 /** An X.509 Time (UTCTime or GeneralizedTime, whole seconds, Z) as Unix seconds. */
 export function parseCertificateTime(n) {
@@ -506,10 +524,14 @@ export function prepareCMS({
   simHash,
   policyHash,
   additionalAttributes = [],
+  classicalException,
 }) {
   requireThat(typeof includeCertificate === 'boolean', 'CMS_CERTIFICATE_SELECTION');
   const cert = parseCertificate(certificate);
   const { digestOID, digest } = cmsSuite(cert);
+  // The only classical CMS suite is the passkey container: the value comes from an external
+  // WebAuthn authenticator and is admitted under that named exception.
+  if (isClassicalKey(cert.publicKey)) requireClassicalPrimitive('pki.prepareCMS', classicalException);
   const attrs = [
     attribute(OID.contentType, oid(contentType)),
     attribute(OID.messageDigest, octet(digest(content))),
@@ -558,8 +580,10 @@ export function prepareCMS({
   };
 }
 export function signCMS(options, privateKey) {
-  const p = prepareCMS(options);
-  return p.finish(sign(p.tbs, privateKey));
+  // The project never signs CMS with a classical key it holds (inventory P06).
+  requireClassicalOutput(privateKey, 'pki.signCMS');
+  const p = prepareCMS({ classicalException: classicalExceptionOf(privateKey), ...options });
+  return p.finish(sign(p.tbs, privateKey, { primitive: 'pki.signCMS' }));
 }
 export function verifyCMS(
   raw,

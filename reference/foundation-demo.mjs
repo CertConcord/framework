@@ -45,6 +45,7 @@ import { exampleExecutionGateway, exampleExecutionPolicy } from './example-execu
 import { exampleTimestamp } from './example-timestamp.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 import { DOCUMENT_EVIDENCE_PROFILE } from './document-evidence.mjs';
+import { ISO_18013_IDENTITY, OPENID_TRANSPORT } from './classical-exceptions.mjs';
 
 export async function runFoundationDemo({
   executionBinding = false,
@@ -75,9 +76,23 @@ export async function runFoundationDemo({
   // Credential-log mirror cosignature schemes: CERTCONCORD-MLDSA87-SUBTREE-v1 or, for tests of
   // classical mirrors, ed25519-cosign.
   mirrorSchemes = Array(3).fill('CERTCONCORD-MLDSA87-SUBTREE-v1'),
+  // Only the test-fixture exception covers these paths: tests name it to build historical v2
+  // and classical-mirror material for the retained verification.
+  classicalException,
 } = {}) {
   c.requireThat(['v3', 'legacy-v2'].includes(nativeMdocSuite), 'NATIVE_MDOC_SUITE');
   const v3 = nativeMdocSuite === 'v3';
+  // The historical v2 suite (DEVICE_KEY, PASSKEY_KEY, a direct identity issuer, hardware
+  // attestation fixtures) and Ed25519 mirror cosignatures have no classical output on main.
+  if (classicalException !== undefined)
+    c.requireClassicalPrimitive('foundation-demo.historical', classicalException);
+  if ((!v3 || mirrorSchemes.includes('ed25519-cosign')) && classicalException === undefined)
+    throw new c.ProtocolError(
+      'CLASSICAL_OUTPUT_UNSUPPORTED',
+      'CLASSICAL_OUTPUT_UNSUPPORTED: the historical v2 suite (--device-key, --raw-passkey, ' +
+        '--direct, hardware attestation) and Ed25519 mirror cosignatures have no classical ' +
+        'output; the selected suite is MDOC-SIGNING-PERSON-PQ-v3',
+    );
   c.requireThat(
     !v3 || (documentKeyMode === 'INDEPENDENT_PQ' && issuerModel === 'delegated' && !attestationFactory),
     'NATIVE_MDOC_V3_SCOPE',
@@ -138,7 +153,9 @@ export async function runFoundationDemo({
       scheme: 'mldsa87-log',
     },
     members = mirrorJournals.map((_, i) => ({
-      ...c.generate(mirrorSchemes[i] === 'ed25519-cosign' ? 'ed25519' : 'ml-dsa-87'),
+      ...(mirrorSchemes[i] === 'ed25519-cosign'
+        ? c.generate('ed25519', { classicalException })
+        : c.generate('ml-dsa-87')),
       name: 'synthetic-mirror-' + i,
       operatorID: 'synthetic-operator-' + i,
       scheme: mirrorSchemes[i],
@@ -156,7 +173,7 @@ export async function runFoundationDemo({
         }),
       })),
     }),
-    rootKey = c.generate('ec'),
+    rootKey = c.generate('ec', { classicalException: ISO_18013_IDENTITY }),
     root = issueIACA({
       publicKey: rootKey.publicKey,
       privateKey: rootKey.privateKey,
@@ -179,9 +196,17 @@ export async function runFoundationDemo({
         })
       : undefined,
     signerRoots = v3 ? [new X509Certificate(pqRoot)] : roots;
-  const entity = (label, serial, reader = false, certificateProfile = 'ISO_MDOC') => {
+  // ISO 18013 identity entities are the named ISO exception; a historical v2 signer issuer is
+  // a test fixture.
+  const entity = (
+    label,
+    serial,
+    reader = false,
+    certificateProfile = 'ISO_MDOC',
+    exception = ISO_18013_IDENTITY,
+  ) => {
     const pq = certificateProfile === MDOC_SIGNING_PQ_CERTIFICATE_PROFILE;
-    const k = c.generate(pq ? 'ml-dsa-65' : 'ec');
+    const k = pq ? c.generate('ml-dsa-65') : c.generate('ec', { classicalException: exception });
     return {
       ...k,
       certificate: issueMdocCertificate({
@@ -200,11 +225,18 @@ export async function runFoundationDemo({
       2,
       false,
       identityProfile.certificateProfile,
+      issuerModel === 'direct' ? classicalException : ISO_18013_IDENTITY,
     ),
     ca =
       issuerModel === 'direct'
         ? government
-        : entity('Synthetic personal mdoc CA', 3, false, signerCertificateProfile),
+        : entity(
+            'Synthetic personal mdoc CA',
+            3,
+            false,
+            signerCertificateProfile,
+            classicalException,
+          ),
     reader = entity('Synthetic identity reader', 4, true, identityProfile.certificateProfile),
     signingReader = entity(
       'Synthetic signing reader',
@@ -212,12 +244,12 @@ export async function runFoundationDemo({
       true,
       v3 ? 'ISO_MDOC' : signerCertificateProfile,
     ),
-    govHolder = c.generate('ec'),
+    govHolder = c.generate('ec', { classicalException: ISO_18013_IDENTITY }),
     // The v3 holder key is an ML-DSA-65 software key; no hardware custody is claimed.
-    holder = c.generate(v3 ? 'ml-dsa-65' : 'ec'),
+    holder = v3 ? c.generate('ml-dsa-65') : c.generate('ec', { classicalException }),
     documentKey = documentKeyMode === 'DEVICE_KEY' ? holder : c.generate(),
-    walletKey = c.generate('ec'),
-    dpop = c.generate('ec');
+    walletKey = c.generate('ec', { classicalException: OPENID_TRANSPORT }),
+    dpop = c.generate('ec', { classicalException: OPENID_TRANSPORT });
   const control = (label, serial) => {
     const k = c.generate('ml-dsa-87');
     return {
@@ -288,6 +320,7 @@ export async function runFoundationDemo({
       mdocVerifier: () => {
         throw Error('MDOC_NOT_ISSUED');
       },
+      classicalException,
     });
     const enrollment = passkeyRegistry.begin({
       subjectID,
@@ -446,6 +479,7 @@ export async function runFoundationDemo({
         origin: policy.allowedOrigins[0],
         profileID,
         ...(passkeyBindingID ? { keyBindingID: passkeyBindingID } : {}),
+        ...(documentKeyMode === 'INDEPENDENT_PQ' ? {} : { classicalException }),
       });
     if (identityTransport === 'annex-c') {
       const response = await annexCPresent(identityRequest.request, {
@@ -639,7 +673,7 @@ export async function runFoundationDemo({
       stored = await wallet.finishAuthorization(
         redirect.headers.get('location'),
         authorizationSession,
-        { encryptionKey: c.generate('ec').privateKey },
+        { encryptionKey: c.generate('ec', { classicalException: OPENID_TRANSPORT }).privateKey },
       ),
       credential = c.unb64u(stored.credential),
       seal = c.unb64u(stored.certconcordCredentialSeal),
@@ -704,6 +738,7 @@ export async function runFoundationDemo({
         credentialType: 'MDOC',
       },
       prepared = prepareMdocDocument(document, {
+        ...(v3 ? {} : { classicalException }),
         credential,
         publicKey: documentKey.publicKey,
         context,

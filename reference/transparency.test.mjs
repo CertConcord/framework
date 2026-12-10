@@ -6,10 +6,15 @@ import { generate, random, equal } from './core.mjs';
 import { Journal } from './state.mjs';
 import { consistencyProof, treeHash } from './mtc.mjs';
 import * as t from './transparency.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 test('C2SP checkpoint, witness conflict, durable mirror prefix upload and ML-DSA subtree', () => {
   const journal = new Journal(),
-    log = { ...generate('ed25519'), name: 'log.example/test', scheme: 'ed25519-log' },
-    witness = { ...generate('ed25519'), name: 'witness.example/test', scheme: 'ed25519-cosign' },
+    log = { ...classicalFixtureKey('ed25519'), name: 'log.example/test', scheme: 'ed25519-log' },
+    witness = {
+      ...classicalFixtureKey('ed25519'),
+      name: 'witness.example/test',
+      scheme: 'ed25519-cosign',
+    },
     mirrorSigner = {
       ...generateKeyPairSync('ml-dsa-44'),
       name: 'mirror.example/test',
@@ -55,7 +60,7 @@ test('C2SP checkpoint, witness conflict, durable mirror prefix upload and ML-DSA
 });
 test('subtree requests have one selected witness and published checkpoints retain the log signature', () => {
   const journal = new Journal(),
-    log = { ...generate('ed25519'), name: 'log.example/subtree', scheme: 'ed25519-log' },
+    log = { ...classicalFixtureKey('ed25519'), name: 'log.example/subtree', scheme: 'ed25519-log' },
     signer = {
       ...generate('ml-dsa-87'),
       name: 'witness.example/subtree',

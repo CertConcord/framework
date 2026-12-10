@@ -3,6 +3,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { random, verify, requireThat } from './core.mjs';
 import { PKCS11Provider } from './pkcs11.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 // This command initializes only a new isolated SoftHSM fixture, never a configured production token.
 const root = resolve('.runtime');
@@ -28,7 +29,13 @@ const pin = random(12).toString('hex'),
   match = /reassigned to slot (\d+)/.exec(output);
 requireThat(match, 'SOFTHSM_SLOT');
 const library = process.env.PKCS11_LIBRARY ?? '/usr/lib/softhsm/libsofthsm2.so',
-  provider = new PKCS11Provider({ library, slot: Number(match[1]), pin });
+  // The SoftHSM fixture token checks the retained ECDSA mechanism code under the test exception.
+  provider = new PKCS11Provider({
+    library,
+    slot: Number(match[1]),
+    pin,
+    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
+  });
 try {
   const publicKey = provider.generate({
       keyRef: 'certconcord-fixture-ec',

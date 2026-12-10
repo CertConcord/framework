@@ -7,6 +7,7 @@ import { encode, decode } from '../reference/cose.mjs';
 import { androidFixture } from '../reference/attestation-fixtures.mjs';
 import { examplePasskey } from '../reference/example-passkey.mjs';
 import { createRawSigningKey } from '../reference/browser.mjs';
+import { classicalFixtureKey } from '../reference/classical-fixtures.mjs';
 
 const at = 1800000000,
   challenge = 'synthetic identical-name rollover',
@@ -15,7 +16,7 @@ const at = 1800000000,
   os = Buffer.from('synthetic platform version');
 const keys = Object.fromEntries(
   ['root', 'parent', 'roll', 'roll2', 'ordinary', 'ordinaryRoll', 'lower', 'holder', 'wrong'].map(
-    (id) => [id, c.generate('ec')],
+    (id) => [id, classicalFixtureKey('ec')],
   ),
 );
 const names = Object.fromEntries(

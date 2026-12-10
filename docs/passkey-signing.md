@@ -45,10 +45,9 @@ npm ci
 npm run demo:passkey
 npm run demo:passkey -- --v4 --split --mtc
 npm run demo:passkey -- --arkg
-npm run demo -- --identity=photoid --raw-passkey --v4 --split
-npm run demo -- --identity=pid --raw-passkey --arkg
-npm run demo -- --identity=custom --raw-passkey --direct --annex-c
 ```
+
+The raw signature is the authenticator's own output under the `WEBAUTHN-EXTERNAL-AUTHENTICATOR` exception ([classical output](../spec/profiles.md#classical-output)): it is bound by the `ecdsa-p256` deadline and carries no post-quantum claim. The former `npm run demo -- --raw-passkey` variants issued a historical v2 signer mdoc for the Passkey key; they now refuse with `CLASSICAL_OUTPUT_UNSUPPORTED`, and existing mdocs of that kind still verify.
 
 The examples generate synthetic identities, test CA/attestation keys and software authenticator responses. They execute actual cryptographic verification, exact CSR construction, RA approval, MTC or X.509 issuance, and CMS or mdoc/COSE evidence verification. Device integrations replace `examplePasskey().credentials` with the supported browser/SDK interface and install the corresponding trusted attestation roots, model policy and status provider. The issuer never substitutes a software signing key when the platform API is unavailable.
 

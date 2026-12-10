@@ -16,6 +16,7 @@ import {
 import { LandmarkPublisher, LandmarkStore } from './landmark.mjs';
 import { Journal } from './state.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 // MTC -08 section 7.2 step 12 and COMMON section 135: a sufficient set of valid cosignatures
 // stands; a recognized cosigner's failing signature is not counted and cannot veto it.
@@ -201,7 +202,7 @@ test('a landmark store counts only valid recognized cosignatures', async () => {
     logEntryFromTBS(
       createMTCTBS(
         {
-          publicKey: c.generate('ed25519').publicKey,
+          publicKey: classicalFixtureKey('ed25519').publicKey,
           subject: p.name('Synthetic holder ' + i),
           notBefore: T - 60,
           notAfter: T + 500,
@@ -361,7 +362,7 @@ test('an unreachable independent cosigner policy is INDETERMINATE missing trust 
   ])
     assert.equal(result({ ...policy, ...change }), 'INVALID MTC_POLICY', label);
   // A member key or identifier error keeps its own result ahead of the missing policy.
-  const malformedMember = [{ ...policy.members[0], publicKey: c.generate('ec').publicKey }];
+  const malformedMember = [{ ...policy.members[0], publicKey: classicalFixtureKey('ec').publicKey }];
   assert.equal(
     result({ ...policy, members: malformedMember, threshold: 2 }),
     result({ ...policy, members: malformedMember, threshold: 1 }),

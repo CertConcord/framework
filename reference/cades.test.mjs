@@ -16,6 +16,7 @@ import {
   decision,
   expectOverall,
 } from './cades-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const api = await loadCAdES();
 const selected = { skip: !api && absentCapability };
@@ -195,6 +196,7 @@ test('prepare signature owns byte inputs after returning the signing input', sel
   const content = Buffer.from(f.content),
     certificate = Buffer.from(f.signer.der);
   const prepared = api.prepareCAdESSignature({
+    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     content,
     certificate,
     certificates: [f.root.der],

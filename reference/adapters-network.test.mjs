@@ -9,10 +9,11 @@ import { treeHash, consistencyProof } from './mtc.mjs';
 import { readBody, sendJSON } from './transport.mjs';
 import { DeviceBindingRegistry, RRACredentialIssuer } from './bridge.mjs';
 import { publicJWK } from './jose.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 test('C2SP mirror HTTP checkpoint, entries, immutable tiles and sign-subtree', async () => {
   const journal = new Journal(),
-    log = { ...c.generate('ed25519'), name: 'log.example/network', scheme: 'ed25519-log' },
+    log = { ...classicalFixtureKey('ed25519'), name: 'log.example/network', scheme: 'ed25519-log' },
     signer = {
       ...c.generate('ml-dsa-87'),
       name: 'mirror.example/network',
@@ -77,7 +78,7 @@ test('C2SP mirror HTTP checkpoint, entries, immutable tiles and sign-subtree', a
 test('RRA VCI admission rejects foreign domain, changed holder, caller claims and revoked binding', () => {
   const journal = new Journal(),
     key = c.generate('ml-dsa-87'),
-    holder = c.generate('ec'),
+    holder = classicalFixtureKey('ec'),
     certificate = p.issueCertificate(
       {
         publicKey: key.publicKey,
@@ -146,7 +147,10 @@ test('RRA VCI admission rejects foreign domain, changed holder, caller claims an
     );
     assert.throws(
       () =>
-        registry.authorizeCredential({ offer, holderJWK: publicJWK(c.generate('ec').publicKey) }),
+        registry.authorizeCredential({
+          offer,
+          holderJWK: publicJWK(classicalFixtureKey('ec').publicKey),
+        }),
       /DEVICE_BINDING/,
     );
     const issuer = new RRACredentialIssuer({

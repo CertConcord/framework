@@ -43,6 +43,7 @@ import {
 import { createOrganizationFixture, ORGANIZATION_PLAN } from './organization-delegation-fixtures.mjs';
 import { createOrganizationHistorySource, createOrganizationHistoryVerifier } from './sdk/index.mjs';
 import { loadOrganizationHistoryVectorCorpus } from './verify-organization-vectors.mjs';
+import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const origin = 'https://sign.example',
   rpID = 'sign.example';
@@ -87,7 +88,7 @@ function context(overrides = {}) {
   };
 }
 // A body with a freshly recomputed commitment: only the verification of the body can fail.
-function single({ key = generate('ec'), activation = context(), ...options } = {}) {
+function single({ key = classicalFixtureKey('ec'), activation = context(), ...options } = {}) {
   const credentialID = random(),
     evidence = {
       schemaVersion: 1,
@@ -111,7 +112,7 @@ function single({ key = generate('ec'), activation = context(), ...options } = {
   };
 }
 function batchFixture({ member = true } = {}) {
-  const key = generate('ec'),
+  const key = classicalFixtureKey('ec'),
     batch = makeBatch([context(), context()]),
     evidence = {
       schemaVersion: 1,
@@ -179,7 +180,7 @@ test('a recommitted body with a wrong challenge, origin, RP ID, UV flag or signa
     ['RP ID', { clientRpID: 'other.example' }, 'RP_ID_HASH'],
     ['user verification', { flags: 1 }, 'USER_VERIFICATION_REQUIRED'],
     ['user presence', { flags: 4 }, 'USER_PRESENCE_REQUIRED'],
-    ['signature key', { key: generate('ec') }, 'ASSERTION_SIGNATURE'],
+    ['signature key', { key: classicalFixtureKey('ec') }, 'ASSERTION_SIGNATURE'],
   ];
   for (const [name, options, expected] of cases) {
     const activation = context();
@@ -187,13 +188,13 @@ test('a recommitted body with a wrong challenge, origin, RP ID, UV flag or signa
       name === 'signature key'
         ? (() => {
             const value = single({ activation });
-            const other = generate('ec');
+            const other = classicalFixtureKey('ec');
             value.evidence.credential.publicKeyDER = spki(other.publicKey);
             value.permit.activationEvidenceHash = activationEvidenceCommitment(value.evidence);
             return value;
           })()
         : (() => {
-            const key = generate('ec');
+            const key = classicalFixtureKey('ec');
             const credentialID = random();
             const evidence = {
               schemaVersion: 1,
@@ -585,7 +586,7 @@ test('CMS PSCP package: the parent credential is anchored by the certified bindi
 test('mdoc PSCP package reports CERTIFIED_BINDING', async (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const { verification } = await runFoundationDemo({ documentKeyMode: 'PASSKEY_KEY' });
+  const { verification } = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE, documentKeyMode: 'PASSKEY_KEY' });
   assert.equal(verification.overall, 'VALID_UNDER_POLICY');
   assert.equal(verification.activation, 'EVIDENCE_VERIFIED');
   assert.equal(verification.activationCredential, 'CERTIFIED_BINDING');

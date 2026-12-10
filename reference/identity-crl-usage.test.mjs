@@ -5,11 +5,12 @@ import * as p from './pki.mjs';
 import { Journal } from './state.mjs';
 import { issueCRL } from './revocation.mjs';
 import { identityCRLValidator } from './identity.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const at = 1792530000;
 
 function fixture(usage, critical = true) {
-  const key = c.generate('ec'),
+  const key = classicalFixtureKey('ec'),
     issuerName = p.name('Synthetic CRL issuer'),
     fields = c.parseDER(
       p.tbsCertificate({
@@ -37,7 +38,7 @@ function fixture(usage, critical = true) {
     issuerCertificate = p.certificateFromTBS(tbs, 'ec', c.sign(tbs, key.privateKey)),
     certificate = p.issueCertificate(
       {
-        publicKey: c.generate('ec').publicKey,
+        publicKey: classicalFixtureKey('ec').publicKey,
         issuer: issuerName,
         subject: p.name('Synthetic document signer'),
         serial: 2,
@@ -124,7 +125,7 @@ test('external identity CRL usage does not authorize a different certificate iss
     journal = new Journal(),
     certificate = p.issueCertificate(
       {
-        publicKey: c.generate('ec').publicKey,
+        publicKey: classicalFixtureKey('ec').publicKey,
         issuer: p.name('Different certificate issuer'),
         subject: p.name('Synthetic document signer'),
         serial: 2,

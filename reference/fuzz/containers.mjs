@@ -7,10 +7,11 @@ import { signJWS, verifyJWS } from '../jose.mjs';
 import { encryptCMS, decryptCMS } from '../protection.mjs';
 import { executionFixture } from './execution-fixture.mjs';
 import { verifyExecutionEvidence } from '../execution-binding.mjs';
+import { classicalFixtureKey } from '../classical-fixtures.mjs';
 const execution = await executionFixture();
 verifyExecutionEvidence(execution.input, execution.trust);
 const document = Buffer.from('Synthetic document for mutation testing.'),
-  key = generate('ec'),
+  key = classicalFixtureKey('ec'),
   pq = generate(),
   certificate = issueCertificate(
     {

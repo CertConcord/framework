@@ -4,12 +4,13 @@ import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { Journal, readControl } from './state.mjs';
 import { createCSR, RegistrationAuthority, verifyCSR } from './enrollment.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 function fixture(t, options = {}) {
   const journal = new Journal(),
     root = c.generate('ml-dsa-87'),
     raKey = c.generate('ml-dsa-87'),
-    key = c.generate('ec'),
+    key = classicalFixtureKey('ec'),
     certificate = p.issueCertificate(
       {
         publicKey: raKey.publicKey,

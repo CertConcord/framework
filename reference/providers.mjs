@@ -26,7 +26,9 @@ import {
   now,
   keyID,
   fields,
+  requireClassicalPrimitive,
 } from './core.mjs';
+import { CSC_REMOTE_SIGNING, GOOGLE_CLOUD_KMS } from './classical-exceptions.mjs';
 import { postJSON, requestJSON, requestBytes, endpoint } from './transport.mjs';
 import { parseJSON } from './json.mjs';
 import { readControl, validateActivation } from './state.mjs';
@@ -51,7 +53,7 @@ export class SoftwareProvider {
   async sign({ keyRef, tbs }) {
     const k = this.keys.get(keyRef);
     requireThat(k, 'KEY_NOT_FOUND');
-    return sign(tbs, k.privateKey);
+    return sign(tbs, k.privateKey, { primitive: 'providers.SoftwareProvider' });
   }
 }
 export class RemoteCryptoKey {
@@ -238,7 +240,17 @@ export function p1363ToDER(signature) {
   return seq(n(signature.subarray(0, 32)), n(signature.subarray(32)));
 }
 export class CSCProvider {
-  constructor({ url, accessToken, credentials, authorize, allowLoopback = false }) {
+  // A CSC service that offers only ECDSA P-256 is a named external exception; the caller names it.
+  constructor({
+    url,
+    accessToken,
+    credentials,
+    authorize,
+    allowLoopback = false,
+    classicalException,
+  }) {
+    requireClassicalPrimitive('providers.CSCProvider', classicalException);
+    requireThat(classicalException === CSC_REMOTE_SIGNING, 'CLASSICAL_OUTPUT_UNSUPPORTED');
     requireThat(typeof authorize === 'function', 'CSC_ACTIVATION_REQUIRED');
     endpoint(url, { allowLoopback });
     Object.assign(this, { url, accessToken, credentials, authorize, allowLoopback });
@@ -396,7 +408,10 @@ function crc32c(b) {
   return (c ^ 0xffffffff) >>> 0;
 }
 export class GoogleKMSProvider {
-  constructor({ credentials, accessToken }) {
+  // Google Cloud KMS EC_SIGN_P256_SHA256 is a named external exception; the caller names it.
+  constructor({ credentials, accessToken, classicalException }) {
+    requireClassicalPrimitive('providers.GoogleKMSProvider', classicalException);
+    requireThat(classicalException === GOOGLE_CLOUD_KMS, 'CLASSICAL_OUTPUT_UNSUPPORTED');
     Object.assign(this, { credentials, accessToken });
     this.id = 'google-kms-es256';
   }

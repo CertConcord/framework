@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash, createPublicKey, generateKeyPairSync, verify } from 'node:crypto';
 import { decodeJWS, issueSDJWT, verifySDJWT } from './jose.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/sd-jwt-hash-claims.json', import.meta.url), 'utf8'),
@@ -73,8 +74,8 @@ for (const vector of vectors.cases) {
   });
 }
 
-const freshIssuer = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-const freshHolder = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const freshIssuer = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
+const freshHolder = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
 const holderJWK = freshHolder.publicKey.export({ format: 'jwk' });
 const at = Math.floor(Date.now() / 1000);
 const issuerID = 'https://issuer.example.invalid';

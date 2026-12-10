@@ -7,6 +7,7 @@ import { Journal } from './state.mjs';
 import { ACMEClient, ACMEService } from './acme.mjs';
 import { signJWS, publicJWK, thumbprint } from './jose.mjs';
 import { createHash } from 'node:crypto';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 function flat(token) {
   const [protectedHeader, payload, signature] = token.split('.');
@@ -15,8 +16,8 @@ function flat(token) {
 
 function fixture(t, options = {}) {
   const journal = new Journal(),
-    old = generate('ec'),
-    next = generate('ec'),
+    old = classicalFixtureKey('ec'),
+    next = classicalFixtureKey('ec'),
     baseURL = 'https://ca.example',
     kid = baseURL + '/account/one';
   t.after(() => journal.close());
@@ -135,7 +136,7 @@ test('ACME rollover enforces the account algorithm and protected-header profile'
   const f = fixture(t),
     before = f.journal.get('acme-account', f.kid);
   for (const payload of [
-    f.rollover(generate('ed25519')),
+    f.rollover(classicalFixtureKey('ed25519')),
     f.rollover(f.next, { crit: ['b64'], b64: true }),
     f.rollover(f.next, { kid: '' }),
     f.rollover(f.next, { nonce: '' }),
@@ -193,7 +194,7 @@ test('ACME rollover preserves orders, rejects old-key requests and consumes each
 
 test('ACME finalization rejects any registered account key before invoking the RA', async (t) => {
   const f = fixture(t, { verifyChallenge: async () => true }),
-    other = generate('ec');
+    other = classicalFixtureKey('ec');
   f.journal.put('acme-account', f.baseURL + '/account/two', {
     status: 'deactivated',
     jwk: publicJWK(other.publicKey),
@@ -227,7 +228,7 @@ test('ACME finalization rejects any registered account key before invoking the R
 });
 
 test('ACME client rejects its account key before submitting a CSR', async () => {
-  const account = generate('ec'),
+  const account = classicalFixtureKey('ec'),
     client = new ACMEClient({
       directoryURL: 'https://ca.example/directory',
       privateKey: account.privateKey,

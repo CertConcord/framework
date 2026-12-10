@@ -5,6 +5,7 @@ import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import * as m from './mtc.mjs';
 import { rawMTC, rawMTCTBS } from './mtc-raw-fixtures.mjs';
+import { fixtureKey, bindClassicalFixture } from './classical-fixtures.mjs';
 
 const at = 1792771200,
   profileID = 'CERTCONCORD-PERSON-SIGN-v1',
@@ -20,8 +21,8 @@ for (const mode of ['STANDALONE', 'LANDMARK'])
     test(`MTC PERSON-SIGN profile admits only the selected document suite in ${mode}: ${algorithm}`, () => {
       const key =
         algorithm === 'p384'
-          ? generateKeyPairSync('ec', { namedCurve: 'secp384r1' })
-          : c.generate(algorithm === 'p256' ? 'ec' : algorithm);
+          ? bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'secp384r1' }))
+          : fixtureKey(algorithm === 'p256' ? 'ec' : algorithm);
       const fields = {
           publicKey: key.publicKey,
           subject: p.name('Person signing profile'),

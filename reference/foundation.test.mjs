@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { verifyMdocSignaturePackage } from './signer-mdoc.mjs';
 import { random } from './core.mjs';
+import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 for (const identityTransport of ['openid4vp', 'annex-c'])
   test(
     identityTransport +
@@ -40,6 +41,7 @@ test('a governed government issuer directly issues a combined mDL and signer mdo
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const { bundle, trust, verification } = await runFoundationDemo({
+    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     issuerModel: 'direct',
     identityType: 'mdl',
   });
@@ -54,8 +56,8 @@ test('a governed government issuer directly issues a combined mDL and signer mdo
 test('DeviceKey and independent ML-DSA profiles preserve distinct key and algorithm semantics', async () => {
   const { documentKeyMode, DEVICE_SIGN_PROFILE } = await import('./signer-mdoc.mjs');
   const { generate } = await import('./core.mjs');
-  const key = generate('ec'),
-    other = generate('ec'),
+  const key = classicalFixtureKey('ec'),
+    other = classicalFixtureKey('ec'),
     pq = generate();
   assert.equal(documentKeyMode(DEVICE_SIGN_PROFILE, key.publicKey, key.publicKey), 'DEVICE_KEY');
   assert.throws(
@@ -83,6 +85,7 @@ for (const issuerModel of ['delegated', 'direct'])
       // A fixed clock before the classical signature deadline (S2).
       t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
       const { verification, summary } = await runFoundationDemo({
+        classicalException: CLASSICAL_VERIFICATION_FIXTURE,
         issuerModel,
         documentKeyMode: 'DEVICE_KEY',
         identityTransport: 'annex-c',
@@ -100,6 +103,7 @@ test('strict hardware admission remains bound through RA, CA, VCI, document sign
   const { androidFixture } = await import('./attestation-fixtures.mjs');
   for (const documentKeyMode of ['DEVICE_KEY', 'INDEPENDENT_PQ']) {
     const { verification, summary, bundle, trust } = await runFoundationDemo({
+      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       documentKeyMode,
       attestationFactory: androidFixture,
     });

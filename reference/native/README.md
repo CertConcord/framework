@@ -1,6 +1,6 @@
 # Native key adapters — draft reference
 
-Native adapters expose P-256 key generation, public-key retrieval and ES256 signing. INDEPENDENT_PQ uses this key for holder proof and a separate ML-DSA provider for documents. DEVICE_KEY uses the same approved P-256 key for a distinct document signature. Both profiles require the [DCP admission and authorization rules](../../spec/bindings/DCP-draft-03.md#22-key-attestation-admission).
+Native adapters expose P-256 key generation, public-key retrieval and ES256 signing. INDEPENDENT_PQ uses this key for holder proof and a separate ML-DSA provider for documents. The former DEVICE_KEY document signature with the same key is removed, and the Secure Enclave, Windows TPM and browser-held providers refuse by default with `CLASSICAL_OUTPUT_UNSUPPORTED` ([classical output](../../spec/profiles.md#classical-output)); their code is kept. Holder proof requires the [DCP admission and authorization rules](../../spec/bindings/DCP-draft-03.md#22-key-attestation-admission).
 
 ## Enrollment contract
 
@@ -102,6 +102,6 @@ This command requires SoftHSM 2, creates a new isolated token store under .runti
 
 ## Wallet and document composition
 
-OpenIDWallet accepts holderPublicKey and an asynchronous holderSigner returning P1363. Native apps bridge this contract only after authenticating the caller/session and freezing the exact message. SigningGateway accepts the same provider under DEVICE_KEY after explicit profile admission; its document interface returns DER ECDSA, and signer-mdoc.mjs converts to COSE's P1363 wire representation.
+OpenIDWallet accepts holderPublicKey and an asynchronous holderSigner returning P1363. Native apps bridge this contract only after authenticating the caller/session and freezing the exact message. The former DEVICE_KEY document interface returned DER ECDSA for signer-mdoc.mjs to convert to COSE's P1363 wire representation; it is removed from output.
 
 A public arbitrary-message signing endpoint is prohibited. Credential purpose, DeviceBinding, status, SIM/QTB/ACB, one-use permits and current provider authorization apply to every operation. A platform exposing only DeviceAuthentication or DeviceMAC cannot be advertised as a general document signer.

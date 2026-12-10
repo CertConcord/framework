@@ -4,13 +4,14 @@ import fs from 'node:fs';
 import http from 'node:http';
 import { createHash, generateKeyPairSync, verify } from 'node:crypto';
 import { ACMEClient, ACMEService } from './acme.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const corpus = JSON.parse(
   fs.readFileSync(new URL('./vectors/acme-profile-metadata.json', import.meta.url)),
 );
 const identifiers = [{ type: 'dns', value: 'document.example.test' }];
 const hash = (text) => createHash('sha256').update(text).digest('hex');
-const keyPair = () => generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const keyPair = () => bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
 
 function verifyRequest(raw, { publicKey, nonce, origin, row }) {
   const wire = JSON.parse(raw);

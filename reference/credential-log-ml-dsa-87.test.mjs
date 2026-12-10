@@ -12,6 +12,7 @@ import {
   verifyNote,
   verifyPublishedCheckpoint,
 } from './transparency.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 // The webauthn component's log-ml-dsa-87-checkpoint vector derives its synthetic log key from a
 // published seed label, so the private key is public. The same key here must give the same
@@ -69,7 +70,7 @@ test('ML-DSA-87 log checkpoints sign a CosignedSubtree under the origin', () => 
 test('the credential log refuses to sign new checkpoints with an Ed25519 key', (t) => {
   const journal = new Journal();
   t.after(() => journal.close());
-  const legacy = { ...c.generate('ed25519'), name: 'synthetic/legacy-log', scheme: 'ed25519-log' };
+  const legacy = { ...classicalFixtureKey('ed25519'), name: 'synthetic/legacy-log', scheme: 'ed25519-log' };
   assert.throws(() => new CredentialLog({ journal, log: legacy, mirrors: [] }), {
     code: 'CREDENTIAL_LOG_CLASSICAL_SIGNING',
     overall: 'UNSUPPORTED',

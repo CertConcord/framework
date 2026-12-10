@@ -16,6 +16,7 @@ import { MTCIssuer } from './issuance.mjs';
 import { Mirror, verifyMTC } from './mtc.mjs';
 import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
+import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
 
 export async function runPasskeyDemo({
   version = 'previewSign5-2026-09-09',
@@ -125,6 +126,8 @@ export async function runPasskeyDemo({
       attestationPolicy: authenticator.attestationPolicy,
       registrationAuthorityCertificate: raControl.certificate,
       certificateVerifier,
+      // The ESP256 signature value comes from an external WebAuthn authenticator.
+      classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR,
     });
     const enrollment = registry.begin({
       subjectID,
@@ -246,6 +249,7 @@ export async function runPasskeyDemo({
       context,
       simHash: c.H('SIM', sim),
       policyHash,
+      classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR,
     });
     const activation = activationContext({
       trustDomainID,

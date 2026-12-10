@@ -18,6 +18,7 @@ import {
   cmsView,
 } from './pades-fixtures.mjs';
 import { rewriteCMS } from './cades-fixtures.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const api = await loadPAdES(),
   selected = { skip: !api && absentCapability };
@@ -303,7 +304,7 @@ for (const [name, extra] of [
       body = state.objects.get(state.root).body.replace(/>>\s*$/, `${extra} >>`);
     const pdf = appendRevision(f.pdf, [{ number: state.root, body }]);
     await assert.rejects(
-      api.preparePAdESSignature(pdf, {
+      api.preparePAdESSignature(pdf, { classicalException: CLASSICAL_VERIFICATION_FIXTURE,
         certificate: f.signer.der,
         certificates: [f.root.der],
         signingTime: epoch + 10,
@@ -317,7 +318,7 @@ test(
   async () => {
     const input = Buffer.from(f.pdf);
     await assert.rejects(async () => {
-      const p = await api.preparePAdESSignature(input, {
+      const p = await api.preparePAdESSignature(input, { classicalException: CLASSICAL_VERIFICATION_FIXTURE,
         certificate: f.signer.der,
         certificates: [f.root.der],
         signingTime: epoch + 10,

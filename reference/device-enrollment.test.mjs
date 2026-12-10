@@ -19,11 +19,12 @@ import {
   platformEvidenceFromJSON,
   platformEvidenceToJSON,
 } from './device-enrollment.mjs';
+import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 async function laboratory() {
   const journal = new Journal(),
-    ca = c.generate('ec'),
-    holder = c.generate('ec'),
+    ca = classicalFixtureKey('ec'),
+    holder = classicalFixtureKey('ec'),
     ra = c.generate('ml-dsa-87'),
     authority = syntheticAttestationCA(),
     profile = 'CERTCONCORD-PERSON-DEVICE-SIGN-v1',
@@ -103,6 +104,7 @@ async function laboratory() {
           subject: q.subject,
           issuer: p.name('Managed device CA'),
           serial: sequence,
+          classicalException: CLASSICAL_VERIFICATION_FIXTURE,
         },
         ca.privateKey,
       );
@@ -111,7 +113,7 @@ async function laboratory() {
   });
   const client = new ACMEClient({
     directoryURL: baseURL + '/directory',
-    privateKey: c.generate('ec').privateKey,
+    privateKey: classicalFixtureKey('ec').privateKey,
     allowLoopback: true,
   });
   await client.createAccount();
@@ -243,14 +245,14 @@ test('managed ACME rejects identifier, challenge, account and CSR substitution w
     const order = await lab.order(),
       attacker = new ACMEClient({
         directoryURL: lab.client.directoryURL,
-        privateKey: c.generate('ec').privateKey,
+        privateKey: classicalFixtureKey('ec').privateKey,
         allowLoopback: true,
       });
     await attacker.createAccount();
     await assert.rejects(attacker.post(order.authorizations[0], null), /AUTHORIZATION/);
     await assert.rejects(
       lab.client.complete(order, {
-        csr: lab.csr(c.generate('ec')),
+        csr: lab.csr(classicalFixtureKey('ec')),
         attestDevice: async ({ token }) => lab.response(token),
         pollMilliseconds: 1,
       }),
@@ -285,7 +287,7 @@ test('managed profile and platform evidence serialization preserve security sett
     () => appleManagedProfile({ directoryURL: 'http://issuer.example', clientIdentifier: 'x' }),
     /PROFILE/,
   );
-  const holder = c.generate('ec');
+  const holder = classicalFixtureKey('ec');
   for (const evidence of [
     appleFixture(holder.publicKey, 'test').evidence,
     tpmFixture(holder.publicKey, 'test').evidence,

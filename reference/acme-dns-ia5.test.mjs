@@ -13,10 +13,11 @@ import { parseDER } from './core.mjs';
 import { ACMEService } from './acme.mjs';
 import { Journal } from './state.mjs';
 import { issueCertificate, name } from './pki.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const packet = JSON.parse(fs.readFileSync(new URL('./vectors/acme-dns-ia5.json', import.meta.url)));
 const digest = (bytes, algorithm = 'sha256') => createHash(algorithm).update(bytes).digest('hex');
-const keyPair = () => generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const keyPair = () => bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
 const publicKey = (raw) =>
   createPublicKey({ key: Buffer.from(raw, 'base64'), format: 'der', type: 'spki' });
 const holder = publicKey(packet.holderSPKIBase64),

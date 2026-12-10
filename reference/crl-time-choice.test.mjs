@@ -4,9 +4,10 @@ import { generateKeyPairSync, sign, verify } from 'node:crypto';
 import { seq, integer, der, bit, octet, parseDER, oidText } from './core.mjs';
 import { name, algID, extension } from './pki.mjs';
 import { issueCRL, verifyCRL, ocspRequest, issueOCSP, verifyOCSP } from './revocation.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
-const key = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
-const other = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+const key = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
+const other = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'prime256v1' }));
 const issuer = name('Synthetic CRL Time choice');
 const number = 23n;
 const unix = (text) => Date.parse(text) / 1000;

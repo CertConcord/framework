@@ -10,6 +10,7 @@ import { MTCIssuer } from './issuance.mjs';
 import { RegistrationAuthority, createCSR } from './enrollment.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const load = (file) => JSON.parse(readFileSync(new URL('./vectors/' + file, import.meta.url)));
 const b = (hex) => Buffer.from(hex, 'hex');
@@ -360,7 +361,7 @@ test('MTC identity: direct Mirror store rejects an overlong origin', () => {
 test('MTC identity: boundary Mirror commits a leaf and signs its exact root', (t) => {
   const journal = new Journal();
   t.after(() => journal.close());
-  const key = generateKeyPairSync('ed25519'),
+  const key = bindClassicalFixture(generateKeyPairSync('ed25519')),
     id = sizedID(32474, 32),
     mirror = new m.Mirror({ journal, id, privateKey: key.privateKey }),
     entries = [Buffer.from('one'), Buffer.from('two')];

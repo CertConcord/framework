@@ -10,12 +10,13 @@ import { ACMEClient, ACMEService } from './acme.mjs';
 import { CMPClient, CMPService, protectCMP, verifyCMP } from './cmp.mjs';
 import { readBody, sendJSON } from './transport.mjs';
 import { parseJSON } from './json.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 test('ACME HTTP account, DNS-01, profile, CSR, issuance, key rollover and revocation', async () => {
   const journal = new Journal(),
-    account = c.generate('ec'),
-    replacement = c.generate('ec'),
-    occupied = c.generate('ec'),
+    account = classicalFixtureKey('ec'),
+    replacement = classicalFixtureKey('ec'),
+    occupied = classicalFixtureKey('ec'),
     holder = c.generate(),
     ca = c.generate('ml-dsa-87'),
     dns = new Map(),

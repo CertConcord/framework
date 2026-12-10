@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { der, generate, octet, seq } from './core.mjs';
 import { extension, name } from './pki.mjs';
 import { issueOCSP, ocspRequest, parseOCSPRequest, verifyOCSP } from './revocation.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const vectors = JSON.parse(readFileSync(new URL('./vectors/ocsp-requester-nonce.json', import.meta.url)));
 const sha256 = data => createHash('sha256').update(data).digest('hex');
@@ -32,7 +33,7 @@ test('frozen OCSP requests retain 32- and 16-octet nonce parser interoperability
 
 test('OCSP requester emits only 32-octet nonces while responder accepts 16', () => {
   const issuer = name('Synthetic OCSP nonce issuer');
-  const key = generate('ed25519');
+  const key = classicalFixtureKey('ed25519');
   const options = {issuer, issuerPublicKey: key.publicKey, serial: 19n};
   const explicit = Buffer.alloc(32, 0x71);
   const request = ocspRequest(options, {nonce: explicit});

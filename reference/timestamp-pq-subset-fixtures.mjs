@@ -5,6 +5,7 @@ import { X509Certificate, generateKeyPairSync, sign as cryptoSign } from 'node:c
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { TimestampAuthority, timestampRequest, tokenFromResponse } from './timestamp.mjs';
+import { classicalFixtureKey, fixtureKey } from './classical-fixtures.mjs';
 
 const bytes = (item) => {
   const value = Buffer.from(item.der, 'base64');
@@ -95,7 +96,7 @@ export function selectedTimestampAuthority({
   clock = () => at,
 } = {}) {
   const root = c.generate('ml-dsa-87'),
-    key = c.generate(keyType);
+    key = fixtureKey(keyType);
   const certificate = p.issueCertificate(
     {
       publicKey: key.publicKey,
@@ -163,7 +164,7 @@ export function classicalTimestampAuthority({
   validity = {},
 } = {}) {
   const root = c.generate('ml-dsa-87'),
-    key = c.generate('ec');
+    key = classicalFixtureKey('ec');
   const certificate = p.issueCertificate(
     {
       publicKey: key.publicKey,

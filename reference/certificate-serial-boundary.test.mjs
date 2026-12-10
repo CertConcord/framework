@@ -8,6 +8,7 @@ import { issueIACA, issueMdocCertificate, validateMdocCertificate } from './mdoc
 import { inspectAdESSignature } from './ades-cms.mjs';
 import { prepareCAdESSignature, verifyCAdES } from './cades.mjs';
 import { fixture, epoch, opensslAvailable } from './cades-fixtures.mjs';
+import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const vector = JSON.parse(readFileSync(new URL('./vectors/certificate-serial-boundary.json', import.meta.url)));
 const serialNode = name => c.parseDER(Buffer.from(vector.cases[name].serialDER, 'hex'));
@@ -18,7 +19,7 @@ const replaceSerial = (certificate, serial, issuerKey) => {
 };
 
 test('shared CA issuance rejects zero while external mdoc certificate parsing remains separate', () => {
-  const at = epoch, issuer = c.generate('ec'), signer = c.generate('ec');
+  const at = epoch, issuer = classicalFixtureKey('ec'), signer = classicalFixtureKey('ec');
   assert.equal(c.intValue(serialNode('positive')), 1n);
   assert.equal(c.intValue(serialNode('zero')), 0n);
   const iaca = issueIACA({ publicKey: issuer.publicKey, privateKey: issuer.privateKey,
@@ -63,7 +64,7 @@ test('signed CAdES zero-serial reception reports unsupported status semantics wi
       const externalZero = replaceSerial(f.signer.der, serialNode('zero'), f.root.privateKey);
       assert.equal(p.parseCertificate(externalZero).serial, 0n);
       assert(new X509Certificate(externalZero).verify(f.root.publicKey));
-      const prepared = prepareCAdESSignature({ content: f.content, certificate: externalZero,
+      const prepared = prepareCAdESSignature({ classicalException: CLASSICAL_VERIFICATION_FIXTURE, content: f.content, certificate: externalZero,
         certificates: [f.root.der], detached: false, signingTime: epoch + 10,
         algorithmProfile: 'ES256' });
       const zeroCMS = prepared.finish(c.sign(prepared.tbs, f.signer.privateKey));

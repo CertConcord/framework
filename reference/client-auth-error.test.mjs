@@ -6,6 +6,7 @@ import { now } from './core.mjs';
 import { createProtocolHandler } from './http.mjs';
 import { signJWS } from './jose.mjs';
 import { CredentialIssuer } from './openid.mjs';
+import { bindClassicalFixture } from './classical-fixtures.mjs';
 
 const issuerURL = 'https://issuer.example';
 const clientID = 'https://wallet.example';
@@ -32,7 +33,7 @@ function makeRequest(handler, endpoint, assertion) {
 
 for (const endpoint of ['token', 'par']) {
   test('RFC 10070 issuer-only client assertion at /' + endpoint, async () => {
-    const clientKey = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const clientKey = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-256' }));
     const issuer = {
       issuer: issuerURL,
       clients: new Map([[clientID, { publicKey: clientKey.publicKey }]]),
@@ -88,8 +89,8 @@ for (const endpoint of ['token', 'par']) {
 
 for (const endpoint of ['token', 'par']) {
   test(`private_key_jwt ${endpoint} maps invalid assertions to invalid_client`, async () => {
-    const clientKey = generateKeyPairSync('ec', { namedCurve: 'P-256' });
-    const otherKey = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+    const clientKey = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-256' }));
+    const otherKey = bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'P-256' }));
     const issuer = {
       issuer: issuerURL,
       clients: new Map([[clientID, { publicKey: clientKey.publicKey }]]),

@@ -23,6 +23,11 @@ import {
   CONFIG_ID,
 } from './openid.mjs';
 import { parseJSON } from './json.mjs';
+import {
+  classicalFixtureKey,
+  fixtureKey,
+  CLASSICAL_VERIFICATION_FIXTURE,
+} from './classical-fixtures.mjs';
 
 test('strict JSON rejects escaped duplicate members and excessive depth', () => {
   assert.throws(() => parseJSON('{"a":1,"\\u0061":2}'), /DUPLICATE/);
@@ -32,7 +37,7 @@ test('strict JSON rejects escaped duplicate members and excessive depth', () => 
 });
 for (const alg of ['ec', 'ed25519', 'ml-dsa-65', 'ml-dsa-87'])
   test(`JOSE ${alg} verifies with exact algorithm and public JWK`, () => {
-    const k = c.generate(alg),
+    const k = fixtureKey(alg),
       jwk = j.publicJWK(k.publicKey),
       token = j.signJWS({ aud: 'verifier', iat: c.now(), exp: c.now() + 60 }, k.privateKey, {
         typ: 'test+jwt',
@@ -52,8 +57,8 @@ test('JWS detached unencoded payload, critical headers, tampering', () => {
   assert.throws(() => j.verifyJWS(critical, k.publicKey), /CRITICAL/);
 });
 test('SD-JWT selective disclosure, key binding and unreferenced disclosure rejection', () => {
-  const issuer = c.generate('ec'),
-    holder = c.generate('ec'),
+  const issuer = classicalFixtureKey('ec'),
+    holder = classicalFixtureKey('ec'),
     vct = 'urn:example:credential',
     i = j.issueSDJWT(
       {
@@ -90,11 +95,12 @@ test('SD-JWT selective disclosure, key binding and unreferenced disclosure rejec
 });
 for (const enc of ['A128GCM', 'A256GCM'])
   test(`JWE ECDH-ES ${enc} authenticated response`, () => {
-    const k = c.generate('ec'),
+    const k = classicalFixtureKey('ec'),
       e = j.encryptJWE({ state: 'bound-state' }, j.publicJWK(k.publicKey), {
         enc,
         apv: Buffer.from('nonce'),
         kid: 'ephemeral',
+        classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       });
     assert.equal(
       j.decryptJWE(e, k.privateKey, { expectedAPV: Buffer.from('nonce'), kid: 'ephemeral' }).state,
@@ -109,7 +115,7 @@ for (const enc of ['A128GCM', 'A256GCM'])
   });
 test('DPoP validates access-token hash, method, endpoint, key and replay', () => {
   const journal = new Journal(),
-    k = c.generate('ec'),
+    k = classicalFixtureKey('ec'),
     url = 'https://issuer.example/token',
     proof = j.dpopProof(k.privateKey, { method: 'POST', url, accessToken: 'token' });
   try {
@@ -160,7 +166,7 @@ test('browser WebCrypto wrapper agrees with server encoding, HKDF, GCM and PRFIn
   assert(c.equal(Buffer.from(await b.unwrapRoot(prf, p.wrapRoot(prf, root, header))), root));
 });
 test('WebAuthn registration and assertion verify exact client bytes, RP, UV, signature and counter', () => {
-  const key = c.generate('ec'),
+  const key = classicalFixtureKey('ec'),
     jwk = j.publicJWK(key.publicKey),
     challenge = c.random(),
     credentialID = c.random(),
@@ -353,7 +359,7 @@ test('local raw-signing enrollment does not enable remote-client-data delegation
   assert.equal(calls, 0);
 });
 test('WebAuthn counter absence and rollback retain distinct acceptance rules', () => {
-  const key = c.generate('ec'),
+  const key = classicalFixtureKey('ec'),
     id = c.random(),
     rpID = 'example.org',
     origin = 'https://example.org',
@@ -439,7 +445,7 @@ for (const algorithm of [-9, -300])
       keyHandle = c.random(),
       tbs = Buffer.from('A specific document input'),
       challenge = c.random(),
-      key = c.generate('ec');
+      key = classicalFixtureKey('ec');
     const result = await b.rawSign({
       credentialID: id,
       rpID: 'example.org',
@@ -503,12 +509,12 @@ test('previewSign5 rejects unavailable capabilities, a different parent credenti
 
 test('OpenID4VCI -> selective VP -> session redirect -> one-use activation qualification', async () => {
   const journal = new Journal(),
-    ca = c.generate('ec'),
-    issuerKey = c.generate('ec'),
-    verifierKey = c.generate('ec'),
-    wallet = c.generate('ec'),
-    holder = c.generate('ec'),
-    dpop = c.generate('ec');
+    ca = classicalFixtureKey('ec'),
+    issuerKey = classicalFixtureKey('ec'),
+    verifierKey = classicalFixtureKey('ec'),
+    wallet = classicalFixtureKey('ec'),
+    holder = classicalFixtureKey('ec'),
+    dpop = classicalFixtureKey('ec');
   const root = issueCertificate(
       {
         publicKey: ca.publicKey,

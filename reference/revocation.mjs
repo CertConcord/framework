@@ -162,7 +162,7 @@ export function issueCRL({
       extension('2.5.29.35', seq(der(0x80, Buffer.from(keyIdentifier)))),
     )),
   );
-  return seq(tbs, alg, bit(sign(tbs, privateKey)));
+  return seq(tbs, alg, bit(sign(tbs, privateKey, { primitive: 'revocation.issueCRL' })));
 }
 export function verifyCRL(
   raw, options,
@@ -313,7 +313,11 @@ export function issueOCSP(
     seq(seq(r.certID, value, generalizedTime(thisUpdate), der(0xa0, generalizedTime(nextUpdate)))),
     der(0xa1, seq(extension(nonceOID, octet(r.nonce)))),
   );
-  const basic = seq(tbs, algID(privateKey.asymmetricKeyType), bit(sign(tbs, privateKey)));
+  const basic = seq(
+    tbs,
+    algID(privateKey.asymmetricKeyType),
+    bit(sign(tbs, privateKey, { primitive: 'revocation.issueOCSP' })),
+  );
   return seq(der(10, Buffer.from([0])), der(0xa0, seq(oid(basicOID), octet(basic))));
 }
 export function verifyOCSP(raw, options) {

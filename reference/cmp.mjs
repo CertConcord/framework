@@ -58,7 +58,11 @@ export function protectCMP({
   );
   const wrappedBody = explicit(bodyTag, body),
     tbs = seq(header, wrappedBody);
-  return seq(header, wrappedBody, explicit(0, bit(sign(tbs, privateKey))));
+  return seq(
+    header,
+    wrappedBody,
+    explicit(0, bit(sign(tbs, privateKey, { primitive: 'cmp.protect' }))),
+  );
 }
 
 export function verifyCMP(

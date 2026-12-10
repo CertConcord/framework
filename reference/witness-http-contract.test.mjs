@@ -9,6 +9,7 @@ import { generate, sha256 } from './core.mjs';
 import { Journal } from './state.mjs';
 import { consistencyProof, treeHash } from './mtc.mjs';
 import * as tlog from './transparency.mjs';
+import { bindClassicalFixture, classicalFixtureKey } from './classical-fixtures.mjs';
 
 async function fixture(
   t,
@@ -17,9 +18,13 @@ async function fixture(
 ) {
   const directory = mkdtempSync(join(tmpdir(), 'certconcord witness http '));
   const file = join(directory, 'state.sqlite');
-  const log = { ...generate('ed25519'), name: 'log.example/http', scheme: 'ed25519-log' };
+  const log = {
+    ...classicalFixtureKey('ed25519'),
+    name: 'log.example/http',
+    scheme: 'ed25519-log',
+  };
   const signer = {
-    ...generateKeyPairSync(keyType),
+    ...bindClassicalFixture(generateKeyPairSync(keyType)),
     name: 'witness.example/http',
     scheme,
   };
@@ -355,9 +360,13 @@ test('mirror HTTP upload keeps malformed headers at 400 before checkpoint lookup
 
 function additionalSignatures(f, note) {
   const body = tlog.parseCheckpoint(note).body;
-  const rotated = { ...generate('ed25519'), name: f.signer.name, scheme: 'ed25519-cosign' };
+  const rotated = {
+    ...classicalFixtureKey('ed25519'),
+    name: f.signer.name,
+    scheme: 'ed25519-cosign',
+  };
   const other = {
-    ...generate('ed25519'),
+    ...classicalFixtureKey('ed25519'),
     name: 'other.example/cosigner',
     scheme: 'ed25519-cosign',
   };
@@ -430,7 +439,9 @@ for (const algorithm of [
       assert.equal((await f.post(tlog.witnessRequest(1, [], first))).status, 200);
       const issued = await publishedNote(f);
       const retained = f.snapshot();
-      await f.reopen({ signer: { ...generateKeyPairSync(algorithm.keyType) } });
+      await f.reopen({
+        signer: { ...bindClassicalFixture(generateKeyPairSync(algorithm.keyType)) },
+      });
       assert.deepEqual(f.snapshot(), retained);
       assert.equal(await publishedNote(f), issued);
       assertMergedCheckpoint(issued, original, oldSigner, f.log);
@@ -532,9 +543,13 @@ for (const responseCase of [
   },
 ]) {
   test('witness client signature merge handles ' + responseCase.name, async (t) => {
-    const log = { ...generate('ed25519'), name: 'log.example/merge', scheme: 'ed25519-log' };
-    const signer = { ...generate('ed25519'), name: log.name, scheme: 'ed25519-cosign' };
-    const unknown = { ...generate('ed25519'), name: signer.name, scheme: signer.scheme };
+    const log = {
+      ...classicalFixtureKey('ed25519'),
+      name: 'log.example/merge',
+      scheme: 'ed25519-log',
+    };
+    const signer = { ...classicalFixtureKey('ed25519'), name: log.name, scheme: 'ed25519-cosign' };
+    const unknown = { ...classicalFixtureKey('ed25519'), name: signer.name, scheme: signer.scheme };
     const body = tlog.checkpointBody(log.name, 0, treeHash([]));
     const f = {
       logLine: tlog.noteSignature(body, log),
@@ -585,7 +600,7 @@ for (const storedCase of [
     const body = tlog.parseCheckpoint(note).body;
     const selected = tlog.noteSignature(body, f.signer);
     const other = tlog.noteSignature(body, {
-      ...generate('ed25519'),
+      ...classicalFixtureKey('ed25519'),
       name: 'other.example/stored',
       scheme: 'ed25519-cosign',
     });

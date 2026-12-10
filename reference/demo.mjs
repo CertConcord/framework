@@ -1,4 +1,8 @@
-import { issueIACA, issueMdocCertificate } from './mdoc-pki.mjs';
+import {
+  issueIACA,
+  issueMdocCertificate,
+  MDOC_SIGNING_PQ_CERTIFICATE_PROFILE,
+} from './mdoc-pki.mjs';
 import { createServer } from 'node:http';
 import { listenLoopback } from './example-network.mjs';
 import { X509Certificate } from 'node:crypto';
@@ -24,6 +28,7 @@ import { exampleExecutionGateway, exampleExecutionPolicy } from './example-execu
 import { exampleTimestamp } from './example-timestamp.mjs';
 import { DOCUMENT_EVIDENCE_PROFILE } from './document-evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
+import { ISO_18013_IDENTITY, OPENID_TRANSPORT } from './classical-exceptions.mjs';
 
 export async function runDemo({
   outputDirectory,
@@ -46,12 +51,16 @@ export async function runDemo({
     raKey = c.generate('ml-dsa-87'),
     documentKey = c.generate(),
     authorityKey = c.generate('ml-dsa-87'),
-    iaca = c.generate('ec'),
-    issuerKey = c.generate('ec'),
-    readerKey = c.generate('ec'),
-    holder = c.generate('ec'),
-    walletKey = c.generate('ec'),
-    dpop = c.generate('ec');
+    // The RRA qualification credential is issued and consumed by the project: its issuer and
+    // holder keys are ML-DSA-65 under the MDOC_SIGNING_PQ_v3 certificate profile. The ISO
+    // reader and the OpenID transport keys are named classical exceptions.
+    iaca = c.generate('ec', { classicalException: ISO_18013_IDENTITY }),
+    pqIACA = c.generate('ml-dsa-65'),
+    issuerKey = c.generate('ml-dsa-65'),
+    readerKey = c.generate('ec', { classicalException: ISO_18013_IDENTITY }),
+    holder = c.generate('ml-dsa-65'),
+    walletKey = c.generate('ec', { classicalException: OPENID_TRANSPORT }),
+    dpop = c.generate('ec', { classicalException: OPENID_TRANSPORT });
   const issuerName = p.name('Synthetic RRA Issuer'),
     raCertificate = p.issueCertificate(
       {
@@ -81,18 +90,32 @@ export async function runDemo({
       issuerAltName: 'https://issuer.example',
       crlURL: 'https://issuer.example/iaca.crl',
     }),
-    nativeCert = (key, serial) =>
-      issueMdocCertificate({
-        publicKey: key,
-        subject: p.name('Synthetic mdoc Entity'),
-        serial,
-        issuerCertificate: root,
-        issuerKey: iaca.privateKey,
-        reader: serial === 5,
-      }),
-    issuerCertificate = nativeCert(issuerKey.publicKey, 4),
-    readerCertificate = nativeCert(readerKey.publicKey, 5),
-    roots = [new X509Certificate(root)];
+    pqRoot = issueIACA({
+      publicKey: pqIACA.publicKey,
+      privateKey: pqIACA.privateKey,
+      subject: p.name('Synthetic PQ IACA'),
+      serial: 6,
+      issuerAltName: 'https://issuer.example',
+      crlURL: 'https://issuer.example/pq-iaca.crl',
+    }),
+    issuerCertificate = issueMdocCertificate({
+      publicKey: issuerKey.publicKey,
+      subject: p.name('Synthetic mdoc Entity'),
+      serial: 4,
+      issuerCertificate: pqRoot,
+      issuerKey: pqIACA.privateKey,
+      certificateProfile: MDOC_SIGNING_PQ_CERTIFICATE_PROFILE,
+    }),
+    readerCertificate = issueMdocCertificate({
+      publicKey: readerKey.publicKey,
+      subject: p.name('Synthetic mdoc Entity'),
+      serial: 5,
+      issuerCertificate: root,
+      issuerKey: iaca.privateKey,
+      reader: true,
+    }),
+    roots = [new X509Certificate(root)],
+    issuerRoots = [new X509Certificate(pqRoot)];
   const mirrorJournals = [0, 1, 2].map((i) => journalFactory('mirror-' + i)),
     members = mirrorJournals.map((_, i) => ({
       id: '32473.' + (20 + i),
@@ -264,6 +287,7 @@ export async function runDemo({
         journal,
         privateKey: issuerKey.privateKey,
         certificate: issuerCertificate,
+        mdocProofAlgorithms: ['ML-DSA-65'],
         enforceDPoPNonce: true,
         clients: new Map([
           [
@@ -277,13 +301,14 @@ export async function runDemo({
         journal,
         privateKey: readerKey.privateKey,
         certificate: readerCertificate,
-        trustRoots: roots,
+        trustRoots: issuerRoots,
         issuerRegistry: new Map([
           [
             issuerURL,
             {
               publicKey: issuerKey.publicKey,
               certificate: issuerCertificate,
+              certificateProfile: MDOC_SIGNING_PQ_CERTIFICATE_PROFILE,
               statusURI: issuerURL + '/status/1',
               fetchStatus: async () => credentialIssuer.status.token(),
             },
@@ -302,7 +327,8 @@ export async function runDemo({
         dpopKey: dpop.privateKey,
         holderKey: holder.privateKey,
         issuerCertificate,
-        issuerRoots: roots,
+        issuerRoots,
+        mdocCertificateProfile: MDOC_SIGNING_PQ_CERTIFICATE_PROFILE,
         allowLoopback: true,
       }),
       offer = credentialIssuer.offer({
@@ -312,7 +338,7 @@ export async function runDemo({
         txCode: '162839',
       });
     let stored;
-    const encryptionKey = c.generate('ec').privateKey;
+    const encryptionKey = c.generate('ec', { classicalException: OPENID_TRANSPORT }).privateKey;
     if (grantType === 'pre-authorized')
       stored = await wallet.preAuthorized(offer, { txCode: '162839', encryptionKey });
     else {

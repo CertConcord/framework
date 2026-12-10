@@ -2,6 +2,8 @@
 
 The selected application issues, requests and verifies standard RFC 3161 timestamp responses through `TimestampService`, `TimestampClient` and `TimestampResponseVerifier`. It shares certificate, CRL, authority and durable-operation validation with the document applications. Its wire objects are DER `TimeStampReq`, `TimeStampResp` and CMS timestamp tokens; operation identifiers and storage records remain local application data.
 
+The service signs only ES256 under a P-256 direct root, so issuance is not available: `TimestampService` refuses with `UNSUPPORTED/CLASSICAL_OUTPUT_UNSUPPORTED` ([classical output](../spec/profiles.md#classical-output)). `TimestampClient` and `TimestampResponseVerifier` are unchanged, and tokens issued earlier still verify.
+
 ## Selected profile
 
 The format follows [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161.html) with the [RFC 5816](https://www.rfc-editor.org/rfc/rfc5816.html) certificate-identifier update. The selected signature is ECDSA P-256/SHA-256 with one issuer-and-serial SignerInfo and SHA-256 SigningCertificateV2. Requests select SHA-256 or SHA-512 imprints. Tokens have integral UTC seconds, a positive serial of at most 160 value bits, explicit microsecond accuracy and an optional nonce of at most 256 value bits.

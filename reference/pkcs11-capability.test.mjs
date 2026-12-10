@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import koffi from 'koffi';
 import { PKCS11Provider } from './pkcs11.mjs';
+import { CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/pkcs11-capability.json', import.meta.url)),
@@ -48,7 +49,13 @@ test(
                   ],
                 ]);
           const construct = () =>
-            (provider = new PKCS11Provider({ library, slot: 7, pin: 'synthetic-only', keys }));
+            (provider = new PKCS11Provider({
+              classicalException: CLASSICAL_VERIFICATION_FIXTURE,
+              library,
+              slot: 7,
+              pin: 'synthetic-only',
+              keys,
+            }));
           if (vector.error) {
             assert.throws(construct, (error) => error.message === vector.error);
             assert.equal(provider, undefined);

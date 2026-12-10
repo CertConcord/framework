@@ -1,6 +1,16 @@
 import koffi from 'koffi';
 import { createPublicKey } from 'node:crypto';
-import { requireThat, sha256, verify, ALG, seq, oid, bit, parseDER } from './core.mjs';
+import {
+  requireThat,
+  sha256,
+  verify,
+  ALG,
+  seq,
+  oid,
+  bit,
+  parseDER,
+  requireClassicalPrimitive,
+} from './core.mjs';
 import { p1363ToDER } from './providers.mjs';
 
 const Attribute = koffi.struct('CERTCONCORD_CK_ATTRIBUTE', {
@@ -41,7 +51,11 @@ export class PKCS11Provider {
   #version;
   #slot;
   #mechanisms;
-  constructor({ library, slot, pin, contextAuthentication, keys = new Map() }) {
+  #classicalException;
+  // ECDSA P-256 token keys are not available by default (inventory P26); ML-DSA needs
+  // PKCS#11 3.2. A fixture token names the test exception.
+  constructor({ library, slot, pin, contextAuthentication, keys = new Map(), classicalException }) {
+    this.#classicalException = classicalException;
     this.#slot = slot;
     this.keys = keys;
     this.contextAuthentication = contextAuthentication;
@@ -146,6 +160,8 @@ export class PKCS11Provider {
       typeof algorithm === 'string' && Object.hasOwn(ALGORITHMS, algorithm),
       'PKCS11_ALGORITHM',
     );
+    if (algorithm === 'ec')
+      requireClassicalPrimitive('pkcs11.PKCS11Provider', this.#classicalException);
     requireThat(
       algorithm === 'ec' || (this.#version.major === 3 && this.#version.minor === 2),
       'PKCS11_ALGORITHM_VERSION',

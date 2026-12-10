@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { generate } from './core.mjs';
 import { consistencyProof, treeHash } from './mtc.mjs';
 import * as tlog from './transparency.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 function fixture(t) {
   const directory = mkdtempSync(join(tmpdir(), 'certconcord mirror process '));
@@ -16,7 +17,11 @@ function fixture(t) {
     assert(basename(directory).startsWith('certconcord mirror process '));
     rmSync(directory, { recursive: true, force: true });
   });
-  const log = { ...generate('ed25519'), name: 'log.example/process', scheme: 'ed25519-log' };
+  const log = {
+    ...classicalFixtureKey('ed25519'),
+    name: 'log.example/process',
+    scheme: 'ed25519-log',
+  };
   const signer = {
     ...generate('ml-dsa-87'),
     name: 'mirror.example/process',

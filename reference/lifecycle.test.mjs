@@ -19,6 +19,7 @@ import {
   verifyActivationEvidence,
 } from './activation-evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const control = () => {
   const key = c.generate('ml-dsa-87'),
@@ -173,7 +174,7 @@ test('RA-authorized MTC issuance requires independent durable mirrors; landmark 
 test('batch consent authenticates exact complete ordered contexts and consumes every nonce', () => {
   const journal = new Journal(),
     auth = control(),
-    key = c.generate('ec'),
+    key = classicalFixtureKey('ec'),
     docKey = c.generate(),
     origin = 'https://example.org',
     registration = {
@@ -274,7 +275,7 @@ test('batch consent authenticates exact complete ordered contexts and consumes e
 test('PRF capability public enrollment binds credential and document key, revocation is effective', () => {
   const journal = new Journal(),
     authority = control(),
-    credential = c.generate('ec'),
+    credential = classicalFixtureKey('ec'),
     cap = c.generate(),
     registration = {
       active: true,

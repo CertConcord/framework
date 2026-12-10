@@ -27,6 +27,7 @@ import { validateMdocCertificate, issueIACA, issueMdocCertificate } from './mdoc
 import { generate, now, b64u, spki } from './core.mjs';
 import { name } from './pki.mjs';
 import { publicJWK, signJWS } from './jose.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
 const external = (file) => read('spec/external/mdoc-signing/vectors/' + file + '.json');
@@ -348,7 +349,7 @@ for (const entry of holders.cases)
 // detached signature by the holder's own key.
 function legacyBundle({ profileID = 'MDOC-SIGNING-PERSON-DEVICE-v2', tamperDigest = false } = {}) {
   const at = now();
-  const rootKey = generate('ec');
+  const rootKey = classicalFixtureKey('ec');
   const iaca = issueIACA({
     publicKey: rootKey.publicKey,
     privateKey: rootKey.privateKey,
@@ -357,7 +358,7 @@ function legacyBundle({ profileID = 'MDOC-SIGNING-PERSON-DEVICE-v2', tamperDiges
     issuerAltName: 'https://legacy.example',
     crlURL: 'https://legacy.example/crl',
   });
-  const issuer = generate('ec');
+  const issuer = classicalFixtureKey('ec');
   const certificate = issueMdocCertificate({
     publicKey: issuer.publicKey,
     subject: name('Synthetic historical mdoc issuer'),
@@ -365,7 +366,7 @@ function legacyBundle({ profileID = 'MDOC-SIGNING-PERSON-DEVICE-v2', tamperDiges
     issuerCertificate: iaca,
     issuerKey: rootKey.privateKey,
   });
-  const holder = generate('ec');
+  const holder = classicalFixtureKey('ec');
   const statusURI = 'https://legacy.example/status/1';
   const holderSPKI = spki(holder.publicKey);
   let credential = issueIssuerSigned({

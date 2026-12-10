@@ -10,7 +10,8 @@ import {
 import { androidFixture, appleFixture, tpmFixture } from './attestation-fixtures.mjs';
 import { DeviceBindingRegistry } from './bridge.mjs';
 import { Journal } from './state.mjs';
-const holder = c.generate('ec'),
+import { classicalFixtureKey } from './classical-fixtures.mjs';
+const holder = classicalFixtureKey('ec'),
   challenge = c.b64u(c.random());
 const assess = (fixture, options = {}) =>
   assessKeyAttestation(fixture.evidence, {
@@ -39,7 +40,7 @@ test('Android attestation verifies exact key, challenge, hardware, app, boot, pa
   ])
     assert.throws(() => assess(androidFixture(holder.publicKey, challenge, changes)), error);
   assert.throws(
-    () => assess(fixture, { holderPublicKey: c.generate('ec').publicKey }),
+    () => assess(fixture, { holderPublicKey: classicalFixtureKey('ec').publicKey }),
     /SUBJECT_KEY/,
   );
   const policy = fixture.policy.formats['android-key'];
@@ -67,7 +68,7 @@ test('Apple ACME attestation requires the exact attested holder key and challeng
   assert.equal(assess(fixture).boundary, 'APPLE_SECURE_ENCLAVE');
   assert.equal(assess(fixture).localUVPolicy, 'UNASSESSED');
   assert.throws(
-    () => assess(fixture, { holderPublicKey: c.generate('ec').publicKey }),
+    () => assess(fixture, { holderPublicKey: classicalFixtureKey('ec').publicKey }),
     /SUBJECT_KEY/,
   );
   assert.throws(
@@ -114,7 +115,7 @@ test('TPM Certify verifies trusted AK enrollment, object Name, nonexport attribu
     /CHALLENGE/,
   );
   assert.throws(
-    () => assess(fixture, { holderPublicKey: c.generate('ec').publicKey }),
+    () => assess(fixture, { holderPublicKey: classicalFixtureKey('ec').publicKey }),
     /SUBJECT_KEY/,
   );
   assert.throws(

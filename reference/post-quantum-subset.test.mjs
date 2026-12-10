@@ -14,6 +14,7 @@ import { createERS, verifyERSOriginalProof, verifyERSPreservation } from './arch
 import { labsTimestamps } from './timestamp-pq-subset-fixtures.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { verifyMdocSignaturePackage } from './signer-mdoc.mjs';
+import { classicalFixtureKey, fixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 
 // The relying party's post-quantum subset beyond timestamp signatures: TSA status decisions
 // declare their evidence algorithms, credential-log mirrors count toward the threshold only
@@ -139,7 +140,7 @@ function credentialLog(t) {
       'ed25519-cosign',
     ],
     members = schemes.map((scheme, i) => ({
-      ...c.generate(scheme === 'ed25519-cosign' ? 'ed25519' : 'ml-dsa-87'),
+      ...fixtureKey(scheme === 'ed25519-cosign' ? 'ed25519' : 'ml-dsa-87'),
       name: 'synthetic-subset-mirror-' + i,
       operatorID: 'subset-operator-' + i,
       scheme,
@@ -216,7 +217,7 @@ test('credential-log mirrors count toward a subset threshold only under ML-DSA-8
 });
 
 test('a subset mirror quorum fails as UNSUPPORTED when classical members carried it', () => {
-  const keys = Array.from({ length: 3 }, () => c.generate('ed25519')),
+  const keys = Array.from({ length: 3 }, () => classicalFixtureKey('ed25519')),
     member = (key, i) => ({ operatorID: 'operator-' + i, publicKeyDER: c.spki(key.publicKey) }),
     all = keys.map(member),
     quorum = (members, flag) => ({
@@ -251,7 +252,7 @@ test('a subset mirror quorum fails as UNSUPPORTED when classical members carried
 test('native mdoc verification refuses a credential log carried by classical mirrors', async (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const classical = await runFoundationDemo({
+  const classical = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     mirrorSchemes: ['CERTCONCORD-MLDSA87-SUBTREE-v1', 'ed25519-cosign', 'ed25519-cosign'],
   });
   const verify = ({ bundle, trust }, flag = {}) =>
@@ -377,7 +378,7 @@ test('the post-quantum subset code table is closed and specified', () => {
         [],
         [
           {
-            members: [{ operatorID: 'operator', publicKeyDER: c.spki(c.generate('ed25519').publicKey) }],
+            members: [{ operatorID: 'operator', publicKeyDER: c.spki(classicalFixtureKey('ed25519').publicKey) }],
             threshold: 1,
             role: 'MIRROR',
             scope: { trustDomainID: Buffer.alloc(32) },
