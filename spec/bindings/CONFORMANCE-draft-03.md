@@ -50,8 +50,8 @@ Identity admission MUST identify its permitted issuers and versioned rulebooks, 
 For personal document signing, the issued key mode and verifier policy MUST agree:
 
 - `INDEPENDENT_PQ` certifies a separate ML-DSA document key. Holder-key and document-key assurance are assessed independently.
-- `DEVICE_KEY` certifies the attested P-256 holder key for a separate ES256 document-signing operation. DeviceAuthentication or an ordinary mDL presentation alone is insufficient.
-- `PASSKEY_KEY` certifies an independently admitted P-256 signing key associated with a device-bound WebAuthn credential. It requires the PSCP binding, raw signature and parent assertion, preauthorized-evidence receipt and its declared verification plan. The signing key differs from the WebAuthn authentication key and native mdoc holder key. ARKG seed attestation precedes individual derived-key possession and certification.
+- `DEVICE_KEY` is verify-only; it certified the attested P-256 holder key for a separate ES256 document-signing operation. DeviceAuthentication or an ordinary mDL presentation alone is insufficient.
+- `PASSKEY_KEY` certifies an independently admitted P-256 signing key associated with a device-bound WebAuthn credential under the `WEBAUTHN-EXTERNAL-AUTHENTICATOR` exception; its native mdoc mode is verify-only. It requires the PSCP binding, raw signature and parent assertion, preauthorized-evidence receipt and its declared verification plan. The signing key differs from the WebAuthn authentication key and native mdoc holder key. ARKG seed attestation precedes individual derived-key possession and certification.
 
 PSCP implementations MUST identify the selected extension version, generation ceremony and operation algorithm. A version 4 input cannot be relabeled as version 5; a message cannot be substituted for a prehash input. Generation during an assertion uses a parent already admitted by the server. The hardware profile requires trusted attestation and model policy for the exact signing key or seed, fixed per-use UV and device-bound parent state. Registration without attestation or an exportable key cannot inherit this profile.
 

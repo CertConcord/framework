@@ -90,13 +90,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 10941,
-      "sha256": "f499c5ca7a4b4dbc72203507a91036dd65bf42bb496be082e5d751cacb0989e5"
+      "bytes": 11799,
+      "sha256": "f29abf8f2106154600a7e728f34569a8630dd0d9917887a5b9563b3fea81dddc"
     },
     {
       "path": "SECURITY.md",
-      "bytes": 9053,
-      "sha256": "6b2d8b66bc109826c78d08f48823252210e98569dae060c68033ec0e51819ba2"
+      "bytes": 9103,
+      "sha256": "daf76660eab983ea4dbca8bf240d3c286876e30142a8a5970787b137a0354f21"
     },
     {
       "path": "TRADEMARKS.md",
@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 55285,
-      "sha256": "b110f135e674f84419819a2bbdaca993c30635c5ba1e60d8d3dcfa6efb6fb11a"
+      "bytes": 55328,
+      "sha256": "74853a611bda294beeb1c9fa8162b60ccd4f1ff683983311cc2aee42439eac47"
     },
     {
       "path": "docs/apple-identity.md",
@@ -160,8 +160,8 @@
     },
     {
       "path": "docs/composition-review.md",
-      "bytes": 26224,
-      "sha256": "ee39a70fb52388656b6d6edd556ba4fb34de0580acd582bf6abb00d9914c51b3"
+      "bytes": 26140,
+      "sha256": "bca19ff75867f64f56e3ab9f1fd423eeb98452db1fff82d243354afcb4596b1d"
     },
     {
       "path": "docs/conformance-marks.md",
@@ -180,8 +180,8 @@
     },
     {
       "path": "docs/design-rationale.md",
-      "bytes": 14958,
-      "sha256": "983cf2bd293b96dd4eded66bc9e430808a574f40ecb36ce80b3fc0b11efd20d4"
+      "bytes": 14959,
+      "sha256": "1edebecbcd6667f2e7f88a09d1886132ab4d55a8214d90d0de7c45a90f1582cf"
     },
     {
       "path": "docs/document-preservation.md",
@@ -265,13 +265,13 @@
     },
     {
       "path": "docs/research.md",
-      "bytes": 4753,
-      "sha256": "b55f4871d8cb97669559affff90157fb3c1c387a2bd60be266400374ffaa48f0"
+      "bytes": 4773,
+      "sha256": "1433a5dd4e2d8e2a234aa96f601cd14f465ec8ea68778351dcebc337fec5f2dc"
     },
     {
       "path": "docs/security-claims.md",
-      "bytes": 11702,
-      "sha256": "b13cc7814437581c0db8f82f5e7afe503c32a8ddecf482d22edb0e3bb278c528"
+      "bytes": 11721,
+      "sha256": "504a1f4fee5764cb61e9f04e1eb590e4847bbc3826e08c87f7f7a6b3dd81f9e2"
     },
     {
       "path": "docs/storage.md",
@@ -14420,28 +14420,28 @@
     },
     {
       "path": "spec/applications.md",
-      "bytes": 3139,
-      "sha256": "18f772a003bbe4366de847f0c4ae58e7351aac97cdfc0fc5b7eddadfd97d0d11"
+      "bytes": 3151,
+      "sha256": "d22bb51308feb1886373775bd55d4c565a84d3de908010aa001692845078de33"
     },
     {
       "path": "spec/architecture.md",
-      "bytes": 6769,
-      "sha256": "c84c8df9a7f06eff476c4e889d0e9ff17cd2fb084ada7b992c3b9df59054b1e4"
+      "bytes": 9292,
+      "sha256": "890f029e1dc41776b8779add9f6da7bf82098127389bc218cd831710e3600d60"
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 54086,
-      "sha256": "738a04fe01e379a7a3938c2b3431583ff9962aa6e27f8cee4764367c6cf41a93"
+      "bytes": 54151,
+      "sha256": "08f33fd13fc0e5645d86373433f92fa1a905236dbcf7084b9ccdce4d1358bb31"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",
-      "bytes": 19019,
-      "sha256": "b2e2196ddb035101ae8cb9136fa9253138ac350f0a69bc26bd3d3fb5796e7c75"
+      "bytes": 19129,
+      "sha256": "1e9f8107549749a25a47b5a30d834a9a6ac65c60adf832bfff9b9c37783272cb"
     },
     {
       "path": "spec/bindings/DCP-draft-03.md",
-      "bytes": 69654,
-      "sha256": "f3eead7e553153b35f8de73a7672f6334d310f546cd3cffd1712d51e833d94e5"
+      "bytes": 69899,
+      "sha256": "f02188dc8a851493e598bbf7e2a8e5c1fa9e94621af2a784d13cbca6e97ef8f5"
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
@@ -14450,18 +14450,18 @@
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",
-      "bytes": 23765,
-      "sha256": "c75b6da4bc8320959df38762f76cd51a5f31e7f0122a04fdb12391c093be0e07"
+      "bytes": 23948,
+      "sha256": "00f7357a6409a700d548d77d4dd63a5f00daa9895d9e383198f2ade797bf4f32"
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 66605,
-      "sha256": "97c7b4ff146eb9b486de179792ad81f3c5eece3839570826e7b9c1983b05ae72"
+      "bytes": 66667,
+      "sha256": "63bf9eb4a3ff246579fe5427b68e665c12c7db94ecf94c611a9ca70b2d75fa5e"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
-      "bytes": 25243,
-      "sha256": "875758edef424b5e5628208af12ccd2b6d84fd4610842d084943c15747948793"
+      "bytes": 25267,
+      "sha256": "f8b88b97c9b700df5a23bbcf2933869af1913124c585e49b7d081a86efd6798a"
     },
     {
       "path": "spec/bindings/FRAMEWORK-draft-03.md",
@@ -14475,8 +14475,8 @@
     },
     {
       "path": "spec/bindings/PSCP-draft-03.md",
-      "bytes": 28234,
-      "sha256": "fa99e3188fa22ea6f5875abf8be766372d93285e90b754c67b6e993ebbbaad9e"
+      "bytes": 28509,
+      "sha256": "1cdf37361574cc53765518109e45e49dee03f3c2b0475f2aa7c46c43c070fdca"
     },
     {
       "path": "spec/bindings/SEP-draft-03.md",
@@ -14490,8 +14490,8 @@
     },
     {
       "path": "spec/conformance.md",
-      "bytes": 11621,
-      "sha256": "7b6dac66741fc724a0854e7dd981ece8ff089a442e116dcefca82ebc20e1c26e"
+      "bytes": 11694,
+      "sha256": "7e8a62ced7f6a718b34872b79481d61513febd50c3934954e81f0c07d4512253"
     },
     {
       "path": "spec/document-baseline.md",
@@ -16660,13 +16660,13 @@
     },
     {
       "path": "spec/passkey-credentials.md",
-      "bytes": 3465,
-      "sha256": "3e8d7ed4f3dd58b45f5966cf6e0a78165389ba5e0f41904050f04000c37ec0f1"
+      "bytes": 3936,
+      "sha256": "9ae23d09dbb9432ffc81069eef04baf643d11b1545252a537f942f25701177ea"
     },
     {
       "path": "spec/profiles.md",
-      "bytes": 26843,
-      "sha256": "d8f93c48505c491efb7e95ecbc1b7e9017dc1196cb2be286cd058c1071ad3b60"
+      "bytes": 28395,
+      "sha256": "3073f5342851a8b8fc5d59370406c2423d1efb0875fb749c044dfbb0a59c1233"
     },
     {
       "path": "spec/trust-core.md",

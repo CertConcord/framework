@@ -34,7 +34,7 @@ The independent document key is certified under CERTCONCORD-PERSON-PASSKEY-SIGN-
 
 ## 7. Native device keys
 
-Secure Enclave and Android Keystore adapters use P-256 signing keys with their declared user-authentication policy. Windows CNG/TPM and smart-card providers expose their actual capabilities. DCP DeviceBinding certifies the native holder and document-key relationship. DEVICE_KEY reuses the attested P-256 key only under CERTCONCORD-PERSON-DEVICE-SIGN-v1; the wallet signs a separate document COSE structure after a fresh COMMON permit. Their local UV or hardware properties require appropriate evidence; a valid P-256 signature alone proves neither.
+Secure Enclave and Android Keystore adapters use P-256 signing keys with their declared user-authentication policy. Windows CNG/TPM and smart-card providers expose their actual capabilities. DCP DeviceBinding certifies the native holder and document-key relationship. The verify-only DEVICE_KEY reused the attested P-256 key only under CERTCONCORD-PERSON-DEVICE-SIGN-v1; the wallet signed a separate document COSE structure after a fresh COMMON permit. Their local UV or hardware properties require appropriate evidence; a valid P-256 signature alone proves neither.
 
 ## 8. Remote providers
 
@@ -59,9 +59,9 @@ The primary algorithms are pure ML-DSA-65/87. Compatibility suites require a dis
 
 ### 10.1 Native personal mdoc profiles
 
-CERTCONCORD-PERSON-SIGN-v1 uses INDEPENDENT_PQ and ML-DSA-65/87. CERTCONCORD-PERSON-DEVICE-SIGN-v1 uses DEVICE_KEY and ES256; its certified document SPKI MUST equal the MSO DeviceKey SPKI. Both require DOCUMENT_SIGN purpose, live DCP admission, SIM/QTB/ACB and the complete document ECP. The DeviceKey profile is an mdoc profile, not an additional X.509 EKU.
+CERTCONCORD-PERSON-SIGN-v1 uses INDEPENDENT_PQ and ML-DSA-65/87. The historical CERTCONCORD-PERSON-DEVICE-SIGN-v1 uses DEVICE_KEY and ES256 and is verify-only; its certified document SPKI MUST equal the MSO DeviceKey SPKI. Both require DOCUMENT_SIGN purpose, live DCP admission, SIM/QTB/ACB and the complete document ECP. The DeviceKey profile is an mdoc profile, not an additional X.509 EKU.
 
-CERTCONCORD-PERSON-PASSKEY-SIGN-v1 adds PASSKEY_KEY: an independently attested P-256 signing key associated with a device-bound Passkey and distinct from the native DeviceKey. PSCP defines its dual-proof permit and evidence contract. Profile selection MUST be explicit at RA approval, issuance, consent, permit and verification. A verifier requiring post-quantum document signatures MUST reject DEVICE_KEY and PASSKEY_KEY. Every mode requires an independently signed document container.
+CERTCONCORD-PERSON-PASSKEY-SIGN-v1 adds PASSKEY_KEY: an independently attested P-256 signing key associated with a device-bound Passkey and distinct from the native DeviceKey. Its signature is a `WEBAUTHN-EXTERNAL-AUTHENTICATOR` exception with no post-quantum claim, and its native mdoc mode is verify-only. PSCP defines its dual-proof permit and evidence contract. Profile selection MUST be explicit at RA approval, issuance, consent, permit and verification. A verifier requiring post-quantum document signatures MUST reject DEVICE_KEY and PASSKEY_KEY. Every mode requires an independently signed document container.
 
 ## 11. Certificate subject
 

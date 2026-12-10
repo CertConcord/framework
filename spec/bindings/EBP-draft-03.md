@@ -12,7 +12,7 @@ EBP connects an admitted execution boundary to the existing SIM, ActivationConte
 
 Draft 03 implements `BROKER_ENFORCED`. The broker controls exclusive access to its backend credentials, performs authorization checks and retains durable state. Its admission authority evaluates that deployment boundary. A signed admission is an accountable assertion by that authority; it does not cryptographically demonstrate hardware behavior, a trusted display, or absence of another key-use channel. KAL and SAL retain COMMON's independent requirements.
 
-The implemented profile supports separate ML-DSA document keys and explicitly admitted P-256 document keys, represented through CMS/MTC/X.509 or a signer mdoc. It does not replace PSCP's parent assertion and raw-signing evidence. Selecting both PSCP and this draft's broker evidence plan is rejected until an explicit composition specifies and verifies both execution boundaries. Ordinary WebAuthn activation remains usable with EBP.
+The implemented profile supports separate ML-DSA document keys, represented through CMS/MTC/X.509 or a signer mdoc; results of explicitly admitted P-256 document keys are verify-only. It does not replace PSCP's parent assertion and raw-signing evidence. Selecting both PSCP and this draft's broker evidence plan is rejected until an explicit composition specifies and verifies both execution boundaries. Ordinary WebAuthn activation remains usable with EBP.
 
 ## 2. Authority and policy selection
 

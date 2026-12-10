@@ -4,19 +4,19 @@
 
 **Working draft 03 · reference software 0.3.0-draft.1 · no stable specification release.**
 
-CertConcord develops certificate structures and trust protocols around **MTC-based issuance and transparency, post-quantum cryptography, native mdoc signing certificates, and expanded Passkey capabilities**. The initial lifecycle is **MTC/PQC for long-term documents**: intentional signing, retained certificate and status evidence, offline verification after issuer retirement, and timely preservation renewal. Signer-certificate validity and document retention have distinct lifetimes.
+CertConcord develops certificate structures and trust protocols around **MTC-based issuance and transparency, post-quantum cryptography by default, native mdoc signing certificates, and Passkey activation**. The initial lifecycle is **MTC/PQC for long-term documents**: intentional signing, retained certificate and status evidence, offline verification after issuer retirement, and timely preservation renewal. Signer-certificate validity and document retention have distinct lifetimes.
 
 ## Design focus
 
 - **Transparent certificate issuance for document workloads.** Merkle Tree Certificates (MTC) provide the initial issuance and transparency architecture. Its proof structures, operator roles and evidence distribution are evaluated against document use, including retained evidence and historical verification. Alternative architectures can replace it through a fully specified binding.
 - **mdoc as a signing certificate.** Native credentials bind a person or organization, an exact operation key and an authorized purpose. An adopting CA can issue this representation directly. Credential presentation, holder authentication and document signing have distinct verification rules.
-- **Passkey capabilities beyond login.** Ordinary WebAuthn authorizes a separately admitted document key. Proposed raw signing remains an optional experiment with explicit upstream and device dependencies; it is not a hard dependency of the document baseline.
-- **Post-quantum security with explicit boundaries.** Certification, holder proof, document signatures, encryption and retained evidence have separately stated security properties. Cryptographic suites can evolve while evidence retains its original meaning. A post-quantum issuer signature does not change the security of a classical holder signature.
+- **Post-quantum by default.** New keys, signatures and encryption are post-quantum (ML-DSA and ML-KEM). Classical output exists only as [named exceptions](spec/profiles.md#classical-output) for external ecosystems: ISO 18013 identity and transport, OpenID transport, WebAuthn authenticators, CSC and Google Cloud KMS remote signing, and ACME TLS certificate acquisition; hardware key attestation is only verified. Classical signatures still verify until the [deadline](spec/profiles.md#classical-signature-deadlines) of their algorithm, by default 2027-03-15T00:00:00Z for Ed25519, RSA and ECDSA on P-256, P-384 and P-521. After it, a classical signature counts only when post-quantum evidence over its signature value, such as an ML-DSA timestamp or evidence record, is bound before the deadline; this is how classical-signed documents gain post-quantum renewal. A post-quantum issuer signature does not change the security of a classical holder signature.
+- **Passkey activation.** Ordinary WebAuthn authorizes a separately admitted post-quantum document key. The planned default activation path is an ES256 passkey with a subordinate ML-DSA-44 signing key, adopted once the identifier of the WebAuthn signing extension v7 (`previewSign7`) is final. Until then, passkey raw signatures (ESP256, ESP256-split, ARKG-P256) are an external-authenticator exception: the authenticator computes them, the classical deadline binds them, and they carry no post-quantum claim.
 - **Standards integration and original research.** Existing standards provide interoperable building blocks. Original certificate formats, protocol extensions and cryptographic constructions are evaluated through explicit assumptions, test vectors and independently implementable verification rules.
 
 ## Application scope
 
-**Document trust processing** is the first complete specification baseline under development: personal signatures, organizational signatures and seals, document encryption, status and revocation, independent verification, and the time and historical evidence these operations require. Standalone trusted timestamp services and bounded organizational delegation advance as separate application tracks built on the **same certificate trust core**.
+**Document trust processing** is the first complete specification baseline under development: personal signatures, organizational signatures and seals, document encryption, status and revocation, independent verification, and the time and historical evidence these operations require. Standalone timestamp services and bounded organizational delegation advance as separate application tracks built on the **same certificate trust core**; the timestamp application keeps its client and verifier, and its classical issuance is removed.
 
 EUDI, government mDL and photoID are optional interoperability environments and identity sources. An RA can validate an accepted identity credential before a CA issues a signing certificate. Identity-source acceptance and signing-issuer trust remain separate policy decisions. The framework supports independent issuers, wallets and verifiers.
 
@@ -29,13 +29,13 @@ EUDI, government mDL and photoID are optional interoperability environments and 
 | [Document baseline](spec/document-baseline.md)             | The complete first application and its explicit completion criteria                        |
 | [MTC document validation](docs/mtc-document-validation.md) | Standalone certificates, offline evidence, independent monitoring and archival obligations |
 | [Document preservation](docs/document-preservation.md)     | Executable MTC/PQC lifecycle, TSA and hash renewal, historical and current results         |
-| [CAdES preservation](docs/cades-preservation.md)           | Selected standard B/T/LT/LTA path, direct-root CRLs and ATSv3 renewal                      |
-| [PAdES preservation](docs/pades-preservation.md)           | Selected PDF B/T/LT/LTA path, revision-bound DSS and document timestamp renewal            |
-| [Timestamp application](docs/timestamp-application.md)     | Standard RFC 3161 issuance, client requests, current trust decisions and durable recovery  |
+| [CAdES preservation](docs/cades-preservation.md)           | Verification and augmentation of classical P-256 B/T/LT/LTA signatures, ATSv3 renewal      |
+| [PAdES preservation](docs/pades-preservation.md)           | Verification and augmentation of classical P-256 PDF signatures, DSS and document timestamps |
+| [Timestamp application](docs/timestamp-application.md)     | RFC 3161 client requests and verification; classical issuance removed, earlier tokens verify |
 | [Organization delegation](docs/organization-delegation.md) | Bounded grant paths, independent WebAuthn approvals and current execution admission        |
 | [mdoc certificates](spec/mdoc-certificates.md)             | Identity admission, native signing credentials and issuer trust separation                 |
 | [Passkey credentials](spec/passkey-credentials.md)         | Authentication, signing extensions and experimental execution bindings                     |
-| [Profiles and maturity](spec/profiles.md)                  | Which candidate bindings and external standards are selected                               |
+| [Profiles and maturity](spec/profiles.md)                  | Selected bindings and standards, the post-quantum subset, classical exceptions and deadlines |
 | [Composition review](docs/composition-review.md)           | Standard reuse, additional semantics, dependency order and reductions                      |
 | [Composition benchmarks](docs/ecosystem-comparison.md)     | Comparable external systems, trust-claim boundaries and interoperability tests             |
 | [Conformance and gaps](spec/conformance.md)                | Requirement-level evidence and work needed before stability                                |
