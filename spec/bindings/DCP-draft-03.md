@@ -297,12 +297,13 @@ The relying party configures `credential-log-trust` (`schemas.cddl`) independent
 
 | Scheme | Key | Signed input | Signature line payload |
 | --- | --- | --- | --- |
+| `mldsa87-log` | ML-DSA-87 | The `subtree/v1` message over the log's own name (the origin), timestamp, origin, start 0, end `size` and root | key hash (type bytes 0xFF \|\| `certconcord/tlog-ml-dsa-87/v1`), 8-byte timestamp and 4627-byte signature |
 | `ed25519-log` | Ed25519 | The checkpoint body | key hash (type byte 0x01) and 64-byte signature |
 | `ed25519-cosign` | Ed25519 | `cosignature/v1\ntime <timestamp>\n` followed by the body | key hash (0x04), 8-byte big-endian timestamp and 64-byte signature |
 | `mldsa44-cosign` | ML-DSA-44 | The `subtree/v1` message of the [ML-DSA cosignature proposal](../external/tlog-cosignature-ml-dsa/draft.md) over the signer name, timestamp, origin, start 0, end `size` and root | key hash (0x06), 8-byte timestamp and 2420-byte signature |
 | `CERTCONCORD-MLDSA87-SUBTREE-v1` | ML-DSA-87 | The same `subtree/v1` message | The proposal's key hint, 8-byte timestamp and 4627-byte signature |
 
-For the first three schemes the key hash is the first 4 bytes of SHA-256(name || 0x0A || type byte || raw public key). A signature line is `— <name> <base64(payload)>` with canonical padded base64. The checkpoint body is `<origin>\n<size>\n<base64(root)>\n`, with `size` in decimal without leading zeros. The issuing log MUST use an origin of 1 to 255 bytes in 0x21–0x7E excluding `+`, and its origin is its configured note name. A cosignature timestamp later than `knowledgeTime + 30` seconds does not verify. The log and each member may be configured with any of the four schemes; this draft places no further restriction on that choice. The reference configuration selects `ed25519-log` for the log and `CERTCONCORD-MLDSA87-SUBTREE-v1` for mirrors.
+For every scheme except `CERTCONCORD-MLDSA87-SUBTREE-v1` the key hash is the first 4 bytes of SHA-256(name || 0x0A || type bytes || raw public key). A signature line is `— <name> <base64(payload)>` with canonical padded base64. The checkpoint body is `<origin>\n<size>\n<base64(root)>\n`, with `size` in decimal without leading zeros. The issuing log MUST use an origin of 1 to 255 bytes in 0x21–0x7E excluding `+`, and its origin is its configured note name. A cosignature timestamp later than `knowledgeTime + 30` seconds, or equal to zero, does not verify. An `mldsa87-log` key name MUST equal the log origin, and a checkpoint with extension lines carries no valid `mldsa87-log` signature. A new checkpoint MUST be signed with `mldsa87-log`; `ed25519-log` is verify-only, for checkpoints signed earlier. Each member may be configured with any of the mirror schemes. The reference configuration selects `mldsa87-log` for the log and `CERTCONCORD-MLDSA87-SUBTREE-v1` for mirrors.
 
 A verifier MUST check, rejecting the credential otherwise:
 

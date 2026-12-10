@@ -32,6 +32,7 @@ import { VerificationError, verificationOutcome } from './verification-result.mj
 import {
   classicalDeadlinePolicy,
   classicalKeyAlgorithm,
+  classicalAlgorithmFailure,
   classicalSignatureCounts,
   cmsSignatureValue,
   timestampUpperMicros,
@@ -422,16 +423,15 @@ export function verifyERSOriginalProof(
       // S2 at the evaluation instant P. Only the original layer is evaluated here, so a
       // classical TSA has no covering layer and only the relying party's coverage source
       // can show that the token existed before its algorithm deadline.
-      if (
-        !classicalSignatureCounts(
-          {
-            algorithm: classicalKeyAlgorithm(cert.publicKey),
-            role: 'ERS_TIMESTAMP',
-            signature: () => cmsSignatureValue(token),
-          },
-          { at: P, policy: s2 },
-        )
-      )
+      const original = {
+        algorithm: classicalKeyAlgorithm(cert.publicKey),
+        role: 'ERS_TIMESTAMP',
+        signature: () => cmsSignatureValue(token),
+        certificate: trust.certificate,
+      };
+      const unsupportedAlgorithm = classicalAlgorithmFailure([original]);
+      if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
+      else if (!classicalSignatureCounts(original, { at: P, policy: s2 }))
         failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
       return info;
     },
@@ -552,6 +552,7 @@ function verifyPreservation(
       // the subset selection is a separate relying-party choice.
       layer.algorithm = classicalKeyAlgorithm(cert.publicKey);
       layer.signature = () => cmsSignatureValue(token);
+      layer.certificate = trust.certificate;
       layer.postQuantumCover =
         !profileFailure && postQuantumSubsetKey(cert.publicKey)
           ? timestampUpperMicros(info)
@@ -611,7 +612,9 @@ function verifyPreservation(
   const postQuantumCover = (index) =>
     layers.slice(index + 1).find((layer) => layer.postQuantumCover !== undefined)
       ?.postQuantumCover;
-  if (
+  const unsupportedAlgorithm = walked ? classicalAlgorithmFailure(layers) : undefined;
+  if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
+  else if (
     walked &&
     !layers.every((layer, index) =>
       classicalSignatureCounts(
@@ -619,6 +622,7 @@ function verifyPreservation(
           algorithm: layer.algorithm,
           role: 'ERS_TIMESTAMP',
           signature: layer.signature,
+          certificate: layer.certificate,
           cover: postQuantumCover(index),
         },
         { at, policy: s2 },

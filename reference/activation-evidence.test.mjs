@@ -546,7 +546,9 @@ for (const format of ['CMS', 'MDOC'])
     assert.equal(malformed.reason, 'ACTIVATION_EVIDENCE_SHAPE');
   });
 
-test('CMS PSCP package: the parent credential is anchored by the certified binding', async () => {
+test('CMS PSCP package: the parent credential is anchored by the certified binding', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const { bundle, packageTrust, packageVerification, evidence, trust, verification } =
     await runPasskeyDemo({ version: 'previewSign5-2026-09-09', algorithm: -9 });
   assert.equal(packageVerification.activation, 'EVIDENCE_VERIFIED');
@@ -580,7 +582,9 @@ test('CMS PSCP package: the parent credential is anchored by the certified bindi
   );
 });
 
-test('mdoc PSCP package reports CERTIFIED_BINDING', async () => {
+test('mdoc PSCP package reports CERTIFIED_BINDING', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const { verification } = await runFoundationDemo({ documentKeyMode: 'PASSKEY_KEY' });
   assert.equal(verification.overall, 'VALID_UNDER_POLICY');
   assert.equal(verification.activation, 'EVIDENCE_VERIFIED');
@@ -704,7 +708,9 @@ test('organization history verification refuses a second activation body', (t) =
 // receipt is signed again over its new raw proof. The permit and its activation body stay
 // unchanged, and the retained registration counter is zero, so only the PSCP order of the two
 // assertions of the parent credential decides the counter outcome.
-test('PSCP package: a raw-signing counter not above the activation counter is INVALID SIGN_COUNT_ROLLBACK', async () => {
+test('PSCP package: a raw-signing counter not above the activation counter is INVALID SIGN_COUNT_ROLLBACK', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   let context;
   const { bundle, packageTrust } = await runPasskeyDemo({ onComplete: (value) => (context = value) });
   const values = leaves(bundle);

@@ -125,13 +125,13 @@ test('a classical status declaration outranks noRevAvail; an undeclared one does
   assert.equal(check(decided('VALID', 'GOOD', ['RSA'])), CLASSICAL_STATUS);
 });
 
-// Credential log: an ed25519-log key with two ML-DSA-87 and two ed25519-cosign mirrors.
+// Credential log: an ML-DSA-87 log key with two ML-DSA-87 and two ed25519-cosign mirrors.
 function credentialLog(t) {
   const journals = Array.from({ length: 5 }, () => new Journal());
   t.after(() => {
     for (const journal of journals) journal.close();
   });
-  const log = { ...c.generate('ed25519'), name: 'synthetic/subset-log', scheme: 'ed25519-log' },
+  const log = { ...c.generate('ml-dsa-87'), name: 'synthetic/subset-log', scheme: 'mldsa87-log' },
     schemes = [
       'CERTCONCORD-MLDSA87-SUBTREE-v1',
       'CERTCONCORD-MLDSA87-SUBTREE-v1',
@@ -168,6 +168,8 @@ function credentialLog(t) {
 }
 
 test('credential-log mirrors count toward a subset threshold only under ML-DSA-87', (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const { log, members, entry, proof } = credentialLog(t);
   assert.equal(proof.receipts.length, 4);
   const only = (...indexes) => ({
@@ -246,7 +248,9 @@ test('a subset mirror quorum fails as UNSUPPORTED when classical members carried
   assert.equal(run([good, unknown, good]), 'INDETERMINATE MIRROR_AUTHORITY_QUORUM_UNAVAILABLE');
 });
 
-test('native mdoc verification refuses a credential log carried by classical mirrors', async () => {
+test('native mdoc verification refuses a credential log carried by classical mirrors', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const classical = await runFoundationDemo({
     mirrorSchemes: ['CERTCONCORD-MLDSA87-SUBTREE-v1', 'ed25519-cosign', 'ed25519-cosign'],
   });

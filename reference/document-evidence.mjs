@@ -393,6 +393,7 @@ export function verifyDocumentEvidence(
           algorithm,
           role: 'DOCUMENT_TIMESTAMP',
           signature: () => cmsSignatureValue(values.DocumentTimestamp),
+          certificate: trust.timestamp.certificate,
         });
       else if (postQuantumSubsetKey(tsa.publicKey))
         classical.cover = timestampUpperMicros(timeResult);

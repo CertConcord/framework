@@ -36,7 +36,9 @@ for (const identityTransport of ['openid4vp', 'annex-c'])
       assert.throws(() => verifyMdocSignaturePackage({ ...bundle, objects }, trust), /HASH/);
     },
   );
-test('a governed government issuer directly issues a combined mDL and signer mdoc', async () => {
+test('a governed government issuer directly issues a combined mDL and signer mdoc', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const { bundle, trust, verification } = await runFoundationDemo({
     issuerModel: 'direct',
     identityType: 'mdl',
@@ -77,7 +79,9 @@ for (const issuerModel of ['delegated', 'direct'])
   test(
     issuerModel +
       ': an explicitly issued DeviceKey signing mdoc creates a distinct ES256 document signature',
-    async () => {
+    async (t) => {
+      // A fixed clock before the classical signature deadline (S2).
+      t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
       const { verification, summary } = await runFoundationDemo({
         issuerModel,
         documentKeyMode: 'DEVICE_KEY',
@@ -90,7 +94,9 @@ for (const issuerModel of ['delegated', 'direct'])
       assert.equal(summary.custody, 'SYNTHETIC_SOFTWARE');
     },
   );
-test('strict hardware admission remains bound through RA, CA, VCI, document signature and evidence verification', async () => {
+test('strict hardware admission remains bound through RA, CA, VCI, document signature and evidence verification', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const { androidFixture } = await import('./attestation-fixtures.mjs');
   for (const documentKeyMode of ['DEVICE_KEY', 'INDEPENDENT_PQ']) {
     const { verification, summary, bundle, trust } = await runFoundationDemo({

@@ -3,10 +3,9 @@ import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as api from './cades.mjs';
 import * as pdf from './pades.mjs';
-import { validateCAdESMaterial, validateSmimeMaterial } from './cades-validation.mjs';
+import { validateCAdESMaterial } from './cades-validation.mjs';
 import { fixture, epoch } from './cades-fixtures.mjs';
 import { padesFixture } from './pades-fixtures.mjs';
-import { smimeMaterialFixture, SIGNING, ENCRYPTION } from './smime-material-fixtures.mjs';
 
 let f, hold, clear;
 before(() => {
@@ -235,30 +234,6 @@ test('public PAdES retains the shared unsupported result without a missing-POE d
     p.close();
   }
 });
-for (const purpose of [SIGNING, ENCRYPTION])
-  test('current S/MIME ' + purpose + ' admission preserves the unsupported boundary', () => {
-    const m = smimeMaterialFixture();
-    try {
-      const leaf = purpose === SIGNING ? m.signer : m.recipient;
-      const before = m.crl({
-        number: 1,
-        thisUpdate: epoch + 20,
-        nextUpdate: epoch + 100,
-        entries: [{ serial: leaf.cert.serial, reason: 6, revokedAt: epoch + 10 }],
-      });
-      const after = m.crl({ number: 2, thisUpdate: epoch + 50, nextUpdate: epoch + 100 });
-      const options = m.options(leaf, {
-        purpose,
-        knowledgeTime: epoch + 80,
-        crls: [before, after],
-      });
-      const result = unsupported(validateSmimeMaterial(options));
-      assert.deepEqual(result.ordinaryTimeCheckIndexes, []);
-      expected(validateSmimeMaterial({ ...options, crls: [after] }), 'VALID');
-    } finally {
-      m.close();
-    }
-  });
 
 test('a snapshot preceding a scheduled hold does not establish its later release', () => {
   const scheduled = f.crl({

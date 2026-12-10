@@ -133,9 +133,9 @@ export async function runFoundationDemo({
     logJournal = journalFactory('log'),
     mirrorJournals = Array.from({ length: 3 }, (_, i) => journalFactory('mirror-' + i)),
     log = {
-      ...c.generate('ed25519'),
+      ...c.generate('ml-dsa-87'),
       name: 'synthetic.example/personal-mdoc',
-      scheme: 'ed25519-log',
+      scheme: 'mldsa87-log',
     },
     members = mirrorJournals.map((_, i) => ({
       ...c.generate(mirrorSchemes[i] === 'ed25519-cosign' ? 'ed25519' : 'ml-dsa-87'),

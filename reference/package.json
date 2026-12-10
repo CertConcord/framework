@@ -30,11 +30,8 @@
     "@noble/curves": "2.4.0",
     "@noble/hashes": "2.4.0",
     "@xmldom/xmldom": "0.9.12",
-    "@zone-eu/mailsplit": "5.4.31",
     "cbor-x": "1.6.9",
     "koffi": "3.3.8",
-    "libmime": "5.6.5",
-    "nodemailer": "10.6.1",
     "pdf-lib": "1.17.1",
     "pg": "8.23.1",
     "xml-crypto": "6.4.0"

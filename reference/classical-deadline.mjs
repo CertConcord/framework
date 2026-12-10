@@ -15,6 +15,13 @@ import { VerificationError } from './verification-result.mjs';
  *
  * The relying party configures the deadlines as `classicalDeadlines` and may add an external
  * coverage source as `classicalCoverage`. Both are verifier configuration, never evidence.
+ *
+ * Coverage is keyed by the signature value, not by the key that made it: an RSA or ECDSA
+ * signature value also verifies under a substituted key chosen for other content. Coverage is
+ * therefore sound only because every caller has already verified, before S2, that the signed
+ * content binds the verification certificate (ESSCertIDv2 in CMS and RFC 3161 tokens) or that
+ * the key is fixed by relying-party configuration or a post-quantum control. A new caller must
+ * establish that binding first.
  */
 
 /** 2027-03-15T00:00:00Z, the default deadline of every classical algorithm. */
@@ -39,20 +46,35 @@ const curves = Object.freeze({
 });
 
 /**
- * The S2 algorithm identifier of a verified signature key, or undefined for a post-quantum
- * key. A classical key outside the five configurable identifiers (such as Ed448 or another
- * curve) is still classical: it takes the default deadline and cannot be configured.
+ * The S2 identifier of a classical key outside the five configurable identifiers (Ed448, DSA,
+ * ECDSA on another curve). It has no deadline: a signature under it is
+ * UNSUPPORTED/CLASSICAL_ALGORITHM_UNSUPPORTED, before any deadline is evaluated.
+ */
+export const UNSUPPORTED_CLASSICAL_ALGORITHM = 'unsupported-classical';
+
+/**
+ * The S2 algorithm identifier of a verified signature key: one of CLASSICAL_ALGORITHMS,
+ * UNSUPPORTED_CLASSICAL_ALGORITHM for another classical key, or undefined for a post-quantum
+ * key.
  */
 export function classicalKeyAlgorithm(key) {
   const type = key?.asymmetricKeyType;
   if (type === 'ed25519') return 'ed25519';
   if (type === 'rsa' || type === 'rsa-pss') return 'rsa';
-  if (type === 'ec') {
-    const curve = key.asymmetricKeyDetails?.namedCurve;
-    return curves[curve] ?? 'ecdsa-' + String(curve);
-  }
-  if (type === 'ed448' || type === 'dsa') return type;
+  if (type === 'ec') return curves[key.asymmetricKeyDetails?.namedCurve] ?? UNSUPPORTED_CLASSICAL_ALGORITHM;
+  if (type === 'ed448' || type === 'dsa') return UNSUPPORTED_CLASSICAL_ALGORITHM;
   return undefined;
+}
+
+/**
+ * UNSUPPORTED/CLASSICAL_ALGORITHM_UNSUPPORTED in the integrity dimension when any entry is
+ * under a classical key outside the five identifiers, or undefined. A caller ranks it with its
+ * other UNSUPPORTED results: after every INVALID result and before INDETERMINATE ones.
+ */
+export function classicalAlgorithmFailure(signatures) {
+  return signatures.some((entry) => entry?.algorithm === UNSUPPORTED_CLASSICAL_ALGORITHM)
+    ? new VerificationError('CLASSICAL_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED', 'integrity')
+    : undefined;
 }
 
 const plainRecord = (value) =>
@@ -141,30 +163,57 @@ function externalCoverage(policy, query) {
     return undefined;
   }
   if (decision === undefined) return undefined;
+  // As strict as the configuration: exactly one own key, symbols included, and the bound an
+  // own enumerable data property, read from its descriptor so that no getter runs.
   requireThat(
-    plainRecord(decision) &&
-      Object.keys(decision).length === 1 &&
-      typeof decision.coverUpperBound === 'number' &&
-      Number.isFinite(decision.coverUpperBound) &&
-      decision.coverUpperBound >= 0,
+    plainRecord(decision) && Reflect.ownKeys(decision).length === 1,
     'CLASSICAL_COVERAGE_DECISION',
   );
-  return decision.coverUpperBound;
+  const field = Object.getOwnPropertyDescriptor(decision, 'coverUpperBound');
+  requireThat(
+    field !== undefined &&
+      field.enumerable &&
+      Object.hasOwn(field, 'value') &&
+      typeof field.value === 'number' &&
+      Number.isFinite(field.value) &&
+      field.value >= 0,
+    'CLASSICAL_COVERAGE_DECISION',
+  );
+  return field.value;
 }
 
 /**
  * Whether one classical signature counts at validation time `at`. `cover` is the exact upper
  * bound of post-quantum evidence over the signature value that the verifier itself derived:
  * integer microseconds as a bigint, or undefined. Returns true when the signature counts.
+ * `certificate`, when the signature was verified under a certificate, is its DER, given as
+ * bytes or as a function.
  */
-export function classicalSignatureCounts({ algorithm, role, signature, cover }, { at, policy }) {
+export function classicalSignatureCounts(
+  { algorithm, role, signature, certificate, cover },
+  { at, policy },
+) {
   if (algorithm === undefined) return true;
+  const unsupported = classicalAlgorithmFailure([{ algorithm }]);
+  if (unsupported) throw unsupported;
   const deadline = policy.deadline(algorithm);
   if (at < deadline || covered(cover, deadline)) return true;
   if (!policy.coverage) return false;
+  // certificateHash lets the coverage source cross-check which certificate the signature was
+  // verified under. It is not the defence: the caller's ESSCertIDv2 check is. The field is
+  // absent for a bare key, such as a passkey raw key or a log checkpoint key.
+  const certificateBytes = read(certificate);
   const external = externalCoverage(
     policy,
-    Object.freeze({ algorithm, role, signatureHash: signatureValueHash(read(signature)), deadline }),
+    Object.freeze({
+      algorithm,
+      role,
+      signatureHash: signatureValueHash(read(signature)),
+      ...(certificateBytes === undefined
+        ? {}
+        : { certificateHash: signatureValueHash(certificateBytes) }),
+      deadline,
+    }),
   );
   return covered(external, deadline);
 }
@@ -174,11 +223,15 @@ const read = (signature) => (typeof signature === 'function' ? signature() : sig
 
 /**
  * The S2 result for every classical signature a positive conclusion relies on, or undefined.
- * Each entry is { algorithm, role, signature, cover }; a post-quantum entry has no algorithm.
- * The caller ranks it after every INVALID and UNSUPPORTED result of the same verification.
+ * Each entry is { algorithm, role, signature, certificate, cover }; a post-quantum entry has no
+ * algorithm. UNSUPPORTED/CLASSICAL_ALGORITHM_UNSUPPORTED comes first, for any entry; otherwise
+ * the caller ranks the result after every INVALID and UNSUPPORTED result of the same
+ * verification.
  */
 export function classicalDeadlineFailure(signatures, { at, policy, dimension = 'time' }) {
   requireThat(Number.isFinite(at), 'CLASSICAL_DEADLINE_TIME');
+  const unsupported = classicalAlgorithmFailure(signatures);
+  if (unsupported) return unsupported;
   for (const entry of signatures)
     if (!classicalSignatureCounts(entry, { at, policy })) {
       const error = new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', dimension);

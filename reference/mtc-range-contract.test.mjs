@@ -129,7 +129,9 @@ for (const mode of ['STANDALONE', 'LANDMARK']) {
   });
 }
 
-test('a signed four-entry claim over three leaves cannot complete mirror custody or credential-log acceptance', () => {
+test('a signed four-entry claim over three leaves cannot complete mirror custody or credential-log acceptance', (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const journal = new Journal(),
     log = { ...c.generate('ed25519'), name: 'log.example/range', scheme: 'ed25519-log' },
     witnessKey = {

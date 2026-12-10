@@ -932,7 +932,9 @@ function downgraded(bundle, profile) {
   const objects = bundle.objects.filter((o) => o.type !== 'ExecutionBindingEvidence');
   return createEvidencePackage(profile, objects);
 }
-test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory anti-downgrade plans', async () => {
+test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory anti-downgrade plans', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   for (const mode of ['CMS', 'INDEPENDENT_PQ', 'DEVICE_KEY']) {
     const r =
       mode === 'CMS'

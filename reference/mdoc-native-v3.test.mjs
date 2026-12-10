@@ -90,7 +90,9 @@ function reissue(r, { holderJWK, resign } = {}) {
   return { credential, trust: { ...trust, seal } };
 }
 
-test('signer mdoc: an established INVALID outranks the unselected v2 profile', async () => {
+test('signer mdoc: an established INVALID outranks the unselected v2 profile', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   await runFoundationDemo({
     nativeMdocSuite: 'legacy-v2',
     activationMode: 'HUMAN_WEBAUTHN',
@@ -205,7 +207,9 @@ test('the default native signer mdoc flow issues and verifies the selected v3 su
   assert.equal(sdk.mdocProfile, MDOC_SUITE_V3);
 });
 
-test('historical v2 native mdoc is reachable only with explicit Boolean allowLegacyClassical', async () => {
+test('historical v2 native mdoc is reachable only with explicit Boolean allowLegacyClassical', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   let complete;
   const { bundle, trust, verification } = await runFoundationDemo({
     nativeMdocSuite: 'legacy-v2',
@@ -248,7 +252,9 @@ test('historical v2 native mdoc is reachable only with explicit Boolean allowLeg
   );
 });
 
-test('an explicitly selected v2 result is labelled legacy and never satisfies the v3 policy', async () => {
+test('an explicitly selected v2 result is labelled legacy and never satisfies the v3 policy', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const { bundle, trust, verification } = await runFoundationDemo({ nativeMdocSuite: 'legacy-v2' });
   assert.equal(verification.mdocProfile, 'MDOC-SIGNING-PERSON-PQ-v2');
   assert.equal(verification.mdocProfileClass, 'LEGACY_CLASSICAL');

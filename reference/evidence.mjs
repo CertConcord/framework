@@ -595,6 +595,7 @@ export function verifySignaturePackage(
         algorithm: classicalKeyAlgorithm(cert.publicKey),
         role: 'DOCUMENT_SIGNATURE',
         signature: v.signature,
+        certificate: values.Certificate,
         cover: classical.cover,
       },
       ...(cert.algorithm === OID.mtc
@@ -612,7 +613,7 @@ export function verifySignaturePackage(
     { at: knowledgeTime, policy: s2 },
   );
   if (classicalFailure) {
-    evaluated(evaluation, 'time', classicalFailure.overall, classicalFailure.code);
+    evaluated(evaluation, classicalFailure.dimension ?? 'time', classicalFailure.overall, classicalFailure.code);
     throw classicalFailure;
   }
   if (activationGap) throw activationGap;

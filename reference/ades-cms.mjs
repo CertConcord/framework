@@ -347,9 +347,16 @@ function sameIssuerAndSerial(left, right) {
     return false;
   }
 }
-function essBinding(parsed, hashes) {
+function essBinding(parsed, hashes, profile) {
   const value = one(parsed, OID.ess);
-  check(value, 'CADES_SIGNING_CERTIFICATE_MISSING', 'INDETERMINATE');
+  // RFC 3161 as updated by RFC 5816 requires the signing-certificate attribute in every token,
+  // so a token without it is INVALID. For a CAdES or PAdES signature its absence leaves the
+  // signer unidentified (EN 319 102-1 FORMAT_FAILURE), which stays INDETERMINATE.
+  check(
+    value,
+    'CADES_SIGNING_CERTIFICATE_MISSING',
+    profile === 'RFC3161' ? 'INVALID' : 'INDETERMINATE',
+  );
   check(
     value.tag === 0x30 &&
       value.children.length >= 1 &&
@@ -483,7 +490,7 @@ function inspectSignature(parsed, failures, profile = 'CADES', externalCertifica
   const ess =
     profile === 'SMIME' && !one(parsed, OID.ess)
       ? undefined
-      : attempt(failures, () => essBinding(parsed, essHashes));
+      : attempt(failures, () => essBinding(parsed, essHashes, profile));
   const candidates = [];
   const unselectedIdentifier = parsed.si[1].tag === 0x80;
   const certificateCandidates = union(parsed.certificates, externalCertificates);

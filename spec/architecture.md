@@ -22,7 +22,6 @@ flowchart TB
   C --> K
   C --> E
   C --> D[Document trust baseline]
-  C --> M[S/MIME application track]
   C --> T[Standalone timestamp service track]
   B[Selected standard or original mechanism bindings] --> C
 ```

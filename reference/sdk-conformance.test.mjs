@@ -1512,7 +1512,9 @@ test('native credential fallback never borrows an unbound receipt time', async (
   });
 });
 
-test('the post-quantum subset reports an X.509 document certificate under a classical issuer', async () => {
+test('the post-quantum subset reports an X.509 document certificate under a classical issuer', async (t) => {
+  // A fixed clock before the classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   const base = await fixture('CMS'),
     subset = { postQuantumSubset: 'CERTCONCORD-PQ-SUBSET-v1' },
     issuerDecision = (f, decide) => (query) =>

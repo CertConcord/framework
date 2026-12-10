@@ -36,7 +36,9 @@ for (const identityType of ['mdl', 'photoid', 'pid', 'custom'])
     });
 
 for (const documentKeyMode of ['INDEPENDENT_PQ', 'DEVICE_KEY'])
-  test(`${documentKeyMode}: PID direct issuance and WebAuthn activation remain distinct operations`, async () => {
+  test(`${documentKeyMode}: PID direct issuance and WebAuthn activation remain distinct operations`, async (t) => {
+    // A fixed clock before the classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
     const { summary, verification, bundle, trust } = await runFoundationDemo({
       identityType: 'pid',
       issuerModel: 'direct',

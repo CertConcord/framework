@@ -11,7 +11,7 @@ import { createCSR } from './enrollment.mjs';
 
 test('native credential log: growth, unavailable mirror, quorum and durable failed allocation', () => {
   const journals = Array.from({ length: 4 }, () => new Journal()),
-    log = { ...c.generate('ed25519'), name: 'synthetic/log', scheme: 'ed25519-log' },
+    log = { ...c.generate('ml-dsa-87'), name: 'synthetic/log', scheme: 'mldsa87-log' },
     members = Array.from({ length: 3 }, (_, i) => ({
       ...c.generate('ml-dsa-87'),
       name: 'synthetic-mirror-' + i,
