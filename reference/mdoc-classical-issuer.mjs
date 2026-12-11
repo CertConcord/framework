@@ -4,6 +4,7 @@ import { Tag, coseKey, coseJWK, embedded, encode } from './vendor/mdoc-signing/c
 import { verifyIssuerSigned } from './vendor/mdoc-signing/base.mjs';
 import { requireThat } from './vendor/mdoc-signing/errors.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
+import { requireClassicalOutput } from './core.mjs';
 import { identityProfiles } from './identity-profiles.mjs';
 
 // The selected component owns PQ issuance. This Framework adapter retains the
@@ -11,7 +12,8 @@ import { identityProfiles } from './identity-profiles.mjs';
 export const RETAINED_ISSUER_SOURCE_COMMIT = '085e5b96541bc16231537850a0f973f769dc3ba8';
 export const RETAINED_ISSUER_SOURCE_BLOB = '7fd70dbd8784e614144ec575d87330582c06e8a0';
 
-const integer = value => Number.isSafeInteger(value) && value >= 0;
+const integer = value => Number.isSafeInteger(value) && value >= 0 &&
+  value <= 8_640_000_000_000;
 const text = value => typeof value === 'string' && value.length > 0;
 const stamp = value => new Tag(0, new Date(value * 1000).toISOString().replace('.000Z', 'Z'));
 const spki = key => key.export({ format: 'der', type: 'spki' });
@@ -33,7 +35,10 @@ export function issueClassicalIdentityIssuerSigned({
   namespaces, holderJWK, certificate, privateKey, docType, signed,
   validFrom, validUntil, certificateProfile, classicalException,
 }) {
-  requireThat(classicalException === ISO_18013_IDENTITY, 'CLASSICAL_OUTPUT_UNSUPPORTED');
+  // The caller's string cannot release a differently bound or unbound private key.
+  const boundException = requireClassicalOutput(privateKey, 'mdoc.issueMdoc');
+  requireThat(classicalException === ISO_18013_IDENTITY &&
+    boundException === ISO_18013_IDENTITY, 'CLASSICAL_OUTPUT_UNSUPPORTED');
   const identityProfile = Object.values(identityProfiles).find(profile => profile.docType === docType);
   requireThat(identityProfile !== undefined, 'MDOC_IDENTITY_PROFILE');
   requireThat(certificateProfile === (identityProfile.certificateProfile ?? 'ISO_MDOC'),

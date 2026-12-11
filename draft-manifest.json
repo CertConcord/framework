@@ -1320,13 +1320,13 @@
     },
     {
       "path": "reference/mdoc-classical-issuer.mjs",
-      "bytes": 4802,
-      "sha256": "5a2914e5f5e14fb6b8c4e6ceda81afa644e1bc49325332a93a928188ae00985a"
+      "bytes": 5095,
+      "sha256": "c63fe716f15f888a6539ef0f2363a4f464cc984f8026dc2ff46f48f2dcc7f8de"
     },
     {
       "path": "reference/mdoc-classical-issuer.test.mjs",
-      "bytes": 3823,
-      "sha256": "4703c5bc13895a9c8422d6a637aead7ab33711ab4d51fb387235b8e5a7059b6d"
+      "bytes": 5602,
+      "sha256": "5b4c107aa9c398d1b41060a6cc45a64aa5a9396e0fac01ae930fbb80b0fa081d"
     },
     {
       "path": "reference/mdoc-deferred-s2.test.mjs",
