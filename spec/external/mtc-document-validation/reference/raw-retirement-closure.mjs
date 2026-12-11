@@ -1,7 +1,7 @@
 import {createHash,createPublicKey,verify} from 'node:crypto';
 import {TextDecoder,types} from 'node:util';
 import {assessPublishedHead} from './raw-publication-witness.mjs';
-import {MTC_ALGORITHMS} from './cert-der.mjs';
+import {MTC_ALGORITHMS, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {assessRawErs,compareEvidenceRecords} from './raw-ers.mjs';
 import {children,one} from './der.mjs';
 
@@ -93,7 +93,7 @@ function signed(envelope,domain,publicKey,keys,code){
   const raw=bytes(envelope.raw,code);
   const signature=bytes(envelope.signature,code);
   if(signature.length!==MTC_ALGORITHMS[publicKey.asymmetricKeyType].signatureLength||
-     !verify(null,Buffer.concat([domain,raw]),publicKey,signature))fail(code);
+     !verifyNoted('retirement-record',null,Buffer.concat([domain,raw]),publicKey,signature))fail(code);
   return {record:record(raw,keys,code),raw,signature};
 }
 // Version 3 rotation policy: next inventory keys by digest, each distinct from the archive, log
@@ -167,7 +167,7 @@ function archiveTransfers(policy,transfers,claims,checkAt,keys,archiveKey,rotati
        row.previousSha256!==previous||!hex(row.requiredSetSha256)||!Array.isArray(row.itemIds))
       fail('TRANSFER_HANDOFF');
     const check=(signature,signer)=>signature.length===MTC_ALGORITHMS[signer.parsed.asymmetricKeyType].signatureLength&&
-      verify(null,Buffer.concat([HANDOFF_DOMAIN,raw]),signer.parsed,signature);
+      verifyNoted('transfer-handoff',null,Buffer.concat([HANDOFF_DOMAIN,raw]),signer.parsed,signature);
     if(!check(first,from)||!check(second,to))fail('TRANSFER_HANDOFF_SIGNATURE');
     if(row.acceptedAt<previousAt||row.acceptedAt>checkAt)fail('RETIREMENT_TRANSFER_SCOPE');
     // The inventory latest declared at the acceptance, and all of its item IDs.
@@ -188,7 +188,7 @@ function archiveTransfers(policy,transfers,claims,checkAt,keys,archiveKey,rotati
         // A record of an observer the policy does not list does not count.
         if(!observer)continue;
         if(signature.length!==MTC_ALGORITHMS[observer.parsed.asymmetricKeyType].signatureLength||
-           !verify(null,Buffer.concat([OBSERVATION_DOMAIN,oraw]),observer.parsed,signature))
+           !verifyNoted('transfer-observation',null,Buffer.concat([OBSERVATION_DOMAIN,oraw]),observer.parsed,signature))
           fail('TRANSFER_OBSERVATION_SIGNATURE');
         // The observer saw exactly the referenced inventory's items at the acceptance.
         const expectedItems=current.record.items.map(x=>({id:x.id,sha256:x.sha256}));
@@ -249,7 +249,7 @@ function expectedPublicationItems(publication){
 // witnessed log prefix. Signed archive receipts and supplied original bytes
 // can establish availability of that set at one claimed check time only.
 // Neither the inventory nor the claimed final head proves all real actions.
-export function assessRawRetirementClosure({policy,publication,manifest,retrieved,checkAt}){
+function assessRawRetirementClosure_unchecked({policy,publication,manifest,retrieved,checkAt}){
   return close({policy,publication,retrieved,checkAt},[manifest],1);
 }
 
@@ -257,7 +257,7 @@ export function assessRawRetirementClosure({policy,publication,manifest,retrieve
 // names its sequence and its predecessor's SHA-256, declares later than it, keeps every earlier
 // item with the same role and digest and no shorter retention, and adds only
 // preservation-evidence items; the last inventory closes the required set as in version 1.
-export function assessRetirementChain({policy,publication,chain,retrieved,checkAt,transfers}){
+function assessRetirementChain_unchecked({policy,publication,chain,retrieved,checkAt,transfers}){
   if(!Array.isArray(chain)||!chain.length)fail('RETIREMENT_INPUT');
   const manifests=[];
   const count=chain.length;
@@ -267,7 +267,7 @@ export function assessRetirementChain({policy,publication,chain,retrieved,checkA
 
 // Continue a retained version-1 inventory with version-2 links. The original
 // first link keeps its own signing domain and exact raw bytes.
-export function assessRetirementBridge({policy,publication,chain,retrieved,checkAt,transfers}){
+function assessRetirementBridge_unchecked({policy,publication,chain,retrieved,checkAt,transfers}){
   let count;
   try{
     if(!Array.isArray(chain))fail('RETIREMENT_INPUT');
@@ -283,7 +283,7 @@ export function assessRetirementBridge({policy,publication,chain,retrieved,check
 // A link naming nextInventoryKeySpkiSha256 hands over to that key, which signs the next link;
 // the key comes only from policy.inventoryRotationKeys by digest, optionally pinned and
 // restricted, and only when policy.inventoryRotationAllowed is true.
-export function assessRotatingRetirementChain({policy,publication,chain,retrieved,checkAt,transfers}){
+function assessRotatingRetirementChain_unchecked({policy,publication,chain,retrieved,checkAt,transfers}){
   if(!Array.isArray(chain)||!chain.length)fail('RETIREMENT_INPUT');
   const manifests=[];
   const count=chain.length;
@@ -293,7 +293,7 @@ export function assessRotatingRetirementChain({policy,publication,chain,retrieve
 
 // Continue a retained version-1 inventory through version 2 and rotating version-3
 // links. Each successor retains its predecessor's complete signed original.
-export function assessRotatingRetirementBridge({policy,publication,chain,retrieved,checkAt,transfers}){
+function assessRotatingRetirementBridge_unchecked({policy,publication,chain,retrieved,checkAt,transfers}){
   let count;
   try{
     if(!Array.isArray(chain))fail('RETIREMENT_INPUT');
@@ -596,4 +596,25 @@ function close({policy,publication,retrieved,checkAt,transfers},manifests,versio
     existenceAtMicros:preservation?.find(x=>x.id===continuityOrder.at(-1))?.existenceAtMicros??null}}:{}),
   ...(preservation?{preservation,latestExistenceAtMicros:preservation.map(x=>x.existenceAtMicros).filter(Boolean)
     .map(BigInt).reduce((a,b)=>a>b?a:b,null)?.toString()??null}:{}),checkAt,itemCount:byId.size,reasons};
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawRetirementClosure(input) {
+  return classicalEntry('RETIREMENT', input?.checkAt, input, () => assessRawRetirementClosure_unchecked(input), {reasonObjects: true});
+}
+
+export function assessRetirementChain(input) {
+  return classicalEntry('RETIREMENT', input?.checkAt, input, () => assessRetirementChain_unchecked(input), {reasonObjects: true});
+}
+
+export function assessRetirementBridge(input) {
+  return classicalEntry('RETIREMENT', input?.checkAt, input, () => assessRetirementBridge_unchecked(input), {reasonObjects: true});
+}
+
+export function assessRotatingRetirementChain(input) {
+  return classicalEntry('RETIREMENT', input?.checkAt, input, () => assessRotatingRetirementChain_unchecked(input), {reasonObjects: true});
+}
+
+export function assessRotatingRetirementBridge(input) {
+  return classicalEntry('RETIREMENT', input?.checkAt, input, () => assessRotatingRetirementBridge_unchecked(input), {reasonObjects: true});
 }

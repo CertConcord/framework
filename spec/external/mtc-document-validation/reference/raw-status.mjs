@@ -1,4 +1,4 @@
-import {certificate, admittedIssuer, admittedMtcIssuer, digest, noRevocationAvailable, outerSignatureAlgorithm, rejectUnprocessedCritical, basicConstraintsCa} from './cert-der.mjs';
+import {certificate, admittedIssuer, admittedMtcIssuer, digest, noRevocationAvailable, outerSignatureAlgorithm, rejectUnprocessedCritical, basicConstraintsCa, x509Verified, classicalEntry} from './cert-der.mjs';
 import {DerError} from './der.mjs';
 import {sameDirectoryName} from './pinned-constraints.mjs';
 import {parseOcsp, admitOcspSigner, assertOcspSigningUsage, ocspCoversExpired} from './ocsp-der.mjs';
@@ -83,7 +83,7 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
       // as a delegate of the CA above.
       if (!directMtcCa) {
         let signed = false;
-        try { signed = crlIssuer.x509.verify(issuer.x509.publicKey); } catch { signed = false; }
+        try { signed = x509Verified('crl-issuer-certificate', crlIssuer, issuer); } catch { signed = false; }
         if (!crlIssuer.issuer.equals(issuer.subject) || !signed) throw new DerError('CRL_ISSUER_NOT_AUTHORIZED');
       }
     }
@@ -313,7 +313,7 @@ function earliestRevocation(observation, mode) {
     revocationTimeBound: revoked.some(x => x.timeBound === true)} : observation;
 }
 
-export function assessRawStatus(input) {
+function assessRawStatus_unchecked(input) {
   return assessStatus(input, (target, issuer, policy, stateAt) =>
     admittedIssuer(target, issuer, policy.issuerSha256, stateAt), false);
 }
@@ -508,7 +508,7 @@ function sameCa(a, b) {
   return a?.caIdHex === b?.caIdHex && rows(a) === rows(b);
 }
 
-export function assessRawMtcStatus(input) {
+function assessRawMtcStatus_unchecked(input) {
   if (!input || typeof input !== 'object') fail('RAW_STATUS_INPUT');
   const mtcPolicyInput = input.mtcPolicy;
   const rel = input.relative;
@@ -644,4 +644,13 @@ export function assessRawMtcStatus(input) {
     if (kind === 'OCSP' && !(usage & 0x80)) throw new DerError('OCSP_SIGNING_KEY_USAGE');
   }, true, input.negativeEvidence === true);
   return mtcRevision === undefined ? result : {...result, mtcRevision};
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawStatus(input) {
+  return classicalEntry('STATUS', input?.stateAt, input, () => assessRawStatus_unchecked(input));
+}
+
+export function assessRawMtcStatus(input) {
+  return classicalEntry('STATUS', input?.stateAt, input, () => assessRawMtcStatus_unchecked(input));
 }

@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {DerError, children, expect, node, one, raw} from './der.mjs';
 import {assessCadesForPdf, assessLongTermValues} from './cades-mtc.mjs';
 import {captureMtcSignerRelative} from './raw-mtc-relative.mjs';
-import {assertSignerCovered, assertTimestampDelay, certificate} from './cert-der.mjs';
+import {assertSignerCovered, assertTimestampDelay, certificate, classicalEntry} from './cert-der.mjs';
 import {chainTsaStatus} from './archive-tsa-status.mjs';
 import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
 
@@ -388,7 +388,7 @@ function pdfDateSeconds(m) {
   return zone === 'Z' ? local : local - (zh[0] === '-' ? -1 : 1) * (Math.abs(+zh) * 3600 + +zm * 60);
 }
 
-export function assessPadesMtcSignature({pdfBytes, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
+function assessPadesMtcSignature_unchecked({pdfBytes, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
   timestampDelaySeconds}) {
   if (!Buffer.isBuffer(pdfBytes) || !Buffer.isBuffer(certificateDer)) fail('PADES_INPUT');
   if (timestampDelaySeconds !== undefined && (timestamp === undefined || !Number.isSafeInteger(timestampDelaySeconds) ||
@@ -491,4 +491,9 @@ export function assessPadesMtcSignature({pdfBytes, certificateDer, mtcPolicy, re
         ? 'INDETERMINATE' : 'REJECTED',
       reason: error.code, pdfSha256};
   }
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessPadesMtcSignature(input) {
+  return classicalEntry('PADES', input?.lt?.evaluatedAt, input, () => assessPadesMtcSignature_unchecked(input));
 }

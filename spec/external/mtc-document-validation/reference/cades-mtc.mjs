@@ -1,7 +1,7 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError, children, content, expect, one, oid, positiveInteger, raw, smallInteger} from './der.mjs';
 import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
-  signerConstraints} from './cert-der.mjs';
+  signerConstraints, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
 import {assessRawMtcStatus} from './raw-status.mjs';
@@ -524,12 +524,12 @@ function pairDeltas(records, evaluate) {
 // optional signature timestamp to one retained standalone MTC certificate.
 // MTC issuance comes from section 3.4; status, authority, history and
 // preservation stay with their own sections.
-export function assessCadesMtcSignature(input) {
+function assessCadesMtcSignature_unchecked(input) {
   return cadesSignature(input, false);
 }
 
 // For PAdES, which decides the signer's upper-bound times itself after its own checks.
-export function assessCadesForPdf(input) {
+function assessCadesForPdf_unchecked(input) {
   return cadesSignature(input, true);
 }
 
@@ -631,7 +631,7 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
     const signed = Buffer.from(raw(attributesNode));
     signed[0] = 0x31;
     // Pure signature over the DER SignedAttributes; no context for ML-DSA.
-    if (!verify(null, signed, key, signature)) fail('CADES_SIGNATURE');
+    if (!verifyNoted('document-signer', null, signed, key, signature)) fail('CADES_SIGNATURE');
 
     let timestampResult = null, longTermResult = null, archiveResult = null, recordResult = null, signatureTsaStatus = null;
     if (lt !== undefined) {
@@ -742,4 +742,13 @@ export function assessLongTermValues({carried, records, laterRecords, lt, timest
   const result = longTermValues({carried, records, laterRecords, lt, timestamp, certificateDer, stamp});
   delete result.otherRevocationInfo;
   return result;
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessCadesMtcSignature(input) {
+  return classicalEntry('CADES', input?.lt?.evaluatedAt, input, () => assessCadesMtcSignature_unchecked(input));
+}
+
+export function assessCadesForPdf(input) {
+  return classicalEntry('CADES', input?.lt?.evaluatedAt, input, () => assessCadesForPdf_unchecked(input));
 }

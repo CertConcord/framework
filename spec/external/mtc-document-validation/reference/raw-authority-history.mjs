@@ -1,6 +1,6 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {TextDecoder, types} from 'node:util';
-import {MTC_ALGORITHMS} from './cert-der.mjs';
+import {MTC_ALGORITHMS, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {jsonObjectEnd} from './record-entry.mjs';
 
 const DOMAIN = Buffer.from('MTC-DV-AUTHORITY-HISTORY-v1\0', 'ascii');
@@ -102,7 +102,7 @@ export function parseAuthorityEntry(entry) {
 export function verifyAuthorityEntry({raw, signature}, publicKeySpkiBase64) {
   const key = admittedKey(publicKeySpkiBase64);
   if (signature.length !== MTC_ALGORITHMS[key.asymmetricKeyType].signatureLength) error('AUTHORITY_ENCODING');
-  if (!verify(null, Buffer.concat([DOMAIN, raw]), key, signature))
+  if (!verifyNoted('authority-record', null, Buffer.concat([DOMAIN, raw]), key, signature))
     error('AUTHORITY_SIGNATURE');
 }
 
@@ -125,7 +125,7 @@ export function rotationKeyMap(policy) {
 export function applyAuthorityRecord(stream, {raw, signature, record}, rotationKeys) {
   const der = key => key.export({format:'der', type:'spki'});
   const signedBy = key => signature.length === MTC_ALGORITHMS[key.asymmetricKeyType].signatureLength &&
-    verify(null, Buffer.concat([DOMAIN,raw]), key, signature);
+    verifyNoted('authority-record', null, Buffer.concat([DOMAIN,raw]), key, signature);
   if (!signedBy(stream.key)) {
     // A rotation signed by a key the stream has already retired breaks the chain.
     if (record.kind === 'rotate' && stream.retired.some(signedBy)) error('AUTHORITY_CHAIN');
@@ -150,7 +150,7 @@ export function applyAuthorityRecord(stream, {raw, signature, record}, rotationK
 
 // Authenticity and internal continuity of source claims only. External source
 // admission, clock evidence, actual completeness and document coverage remain separate.
-export function assessRawAuthorityHistory(input) {
+function assessRawAuthorityHistory_unchecked(input) {
   if (!input || typeof input !== 'object') error('AUTHORITY_INPUT');
   const documentBytes = originalDocument(input.document);
   const {stateAt, knownAt, policy, records} = input;
@@ -252,4 +252,9 @@ export function assessRawAuthorityHistory(input) {
   return {decision:reasons.some(x => ['AUTHORITY_DENIED','AUTHORITY_CONFLICT'].includes(x.code))
     ? 'REJECTED' : reasons.length ? 'INDETERMINATE' : 'BOUND_CLAIMS',
   stateAt, knownAt, claims, reasons};
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawAuthorityHistory(input) {
+  return classicalEntry('AUTHORITY', input?.stateAt, input, () => assessRawAuthorityHistory_unchecked(input), {reasonObjects: true});
 }

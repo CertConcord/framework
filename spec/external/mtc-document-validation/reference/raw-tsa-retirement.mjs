@@ -1,4 +1,4 @@
-import {certificate, digest, noRevocationAvailable, OID} from './cert-der.mjs';
+import {certificate, digest, noRevocationAvailable, OID, x509Verified} from './cert-der.mjs';
 import {parseCrl, combineBaseAndDelta, freshestUris, admitCrlSigner, crlReadKey, assertRolloverOrder, assertSameCrlIssuer} from './crl-der.mjs';
 import {carriedDelegates, parseOcsp, ocspSignedBy, admitOcspSigner, assertOcspSigningUsage} from './ocsp-der.mjs';
 import {DerError} from './der.mjs';
@@ -106,7 +106,7 @@ export function assessRawTsaRetirement(input) {
     if (sourcePolicy.scope === 'DIRECT_ISSUER_COMPLETE_NO_CDP' && hasCdp)
       throw new DerError('TSA_CRL_SCOPE_UNSUPPORTED');
     if (!target.issuer.equals(issuer.subject) ||
-        !target.x509.verify(issuer.x509.publicKey))
+        !x509Verified('tsa-certificate', target, issuer))
       throw new DerError('TSA_CRL_ISSUER_MISMATCH');
     const signer = crlSignerDer === undefined ? null
       : admitCrlSigner(certificate(crlSignerDer), issuer, sourcePolicy.crlSignerSha256);
@@ -259,7 +259,7 @@ function ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer
     const target = certificate(tsaDer);
     noRevocation = noRevocationAvailable(target, 'TSA');
     const issuer = certificate(issuerDer);
-    if (!target.issuer.equals(issuer.subject) || !target.x509.verify(issuer.x509.publicKey))
+    if (!target.issuer.equals(issuer.subject) || !x509Verified('tsa-certificate', target, issuer))
       throw new DerError('TSA_CRL_ISSUER_MISMATCH');
     const ocspSigner = ocspSignerDer === undefined ? null
       : admitOcspSigner(certificate(ocspSignerDer), issuer, sourcePolicy.ocspSignerSha256);
