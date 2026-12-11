@@ -438,12 +438,13 @@ test('DEVICE_KEY, PASSKEY_KEY and v2 issuance refuse; passkey raw signing needs 
     () => prepareMdocDocument(mdocDocument, documentOptions(unbound().publicKey, UNKNOWN)),
     CLASSICAL_EXCEPTION_UNKNOWN,
   );
-  assert.ok(
+  // The selected component no longer prepares a classical signing document,
+  // even when a test-only fixture token passed the Framework output gate.
+  assert.throws(() =>
     prepareMdocDocument(
       mdocDocument,
       documentOptions(unbound().publicKey, CLASSICAL_VERIFICATION_FIXTURE),
-    ).tbs.length > 0,
-  );
+    ), { code: 'MDOC_DOCUMENT_ALGORITHM' });
   for (const options of [
     { documentKeyMode: 'DEVICE_KEY' },
     { documentKeyMode: 'PASSKEY_KEY' },

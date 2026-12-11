@@ -21,6 +21,7 @@ import { verifyMdocSignaturePackage } from './signer-mdoc.mjs';
 import { createVerifier } from './sdk/index.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 import { fixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
+import { frozenLegacyCase } from './mdoc-legacy-composed-fixtures.mjs';
 
 function fixture({ path, algorithm = 'ml-dsa-65' } = {}) {
   if (path) mkdirSync('.runtime', { recursive: true });
@@ -937,10 +938,15 @@ test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory a
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   for (const mode of ['CMS', 'INDEPENDENT_PQ', 'DEVICE_KEY']) {
-    const r =
-      mode === 'CMS'
-        ? await runDemo({ executionBinding: true, activationMode: 'HUMAN_WEBAUTHN' })
-        : await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
+    const r = mode === 'CMS'
+      ? await runDemo({ executionBinding: true, activationMode: 'HUMAN_WEBAUTHN' })
+      : mode === 'DEVICE_KEY'
+        ? (() => {
+            const saved = frozenLegacyCase('execution-device');
+            return { ...saved,
+              verification: verifyMdocSignaturePackage(saved.bundle, saved.trust) };
+          })()
+        : await runFoundationDemo({
             executionBinding: true,
             documentKeyMode: mode,
             activationMode: 'HUMAN_WEBAUTHN',

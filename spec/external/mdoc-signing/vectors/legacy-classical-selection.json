@@ -96,11 +96,12 @@
       }
     },
     {
-      "id": "legacy-holder-prepare-boolean-true-accepted",
+      "id": "legacy-holder-prepare-boolean-true-denied",
       "target": "prepare",
       "selection": true,
       "expected": {
-        "overall": "VALID"
+        "overall": "UNSUPPORTED",
+        "reason": "MDOC_HOLDER_PROFILE_UNSUPPORTED"
       }
     },
     {

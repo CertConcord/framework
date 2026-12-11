@@ -46,8 +46,6 @@ const required = (options) =>
 const modes = [
   ['ML-DSA-65', 'ml-dsa-65', 'CERTCONCORD-PERSON-SIGN-v1'],
   ['ML-DSA-87', 'ml-dsa-87', 'CERTCONCORD-PERSON-SIGN-v1'],
-  ['P-256 device', 'ec', DEVICE_SIGN_PROFILE],
-  ['P-256 passkey', 'ec', PASSKEY_SIGN_PROFILE],
 ];
 const fixtures = new Map();
 function fixture(label, algorithm, profileID) {
@@ -175,12 +173,10 @@ for (const mode of modes) {
 }
 
 test('framework document key-mode restrictions remain independent of component capability', () => {
-  const pq = fixture(...modes[0]),
-    ec = fixture(...modes[2]);
+  const pq = fixture(...modes[0]);
   for (const [f, profileID] of [
     [pq, DEVICE_SIGN_PROFILE],
     [pq, PASSKEY_SIGN_PROFILE],
-    [ec, 'CERTCONCORD-PERSON-SIGN-v1'],
   ]) {
     const options = { ...f.options, context: { ...f.options.context, profileID } },
       signed = componentSignature(f);

@@ -8,9 +8,11 @@
   "modules": [
     "reference/base.mjs",
     "reference/cbor.mjs",
+    "reference/classical-deadline.mjs",
     "reference/errors.mjs",
     "reference/holder-auth.mjs",
     "reference/key-relation.mjs",
+    "reference/legacy-status-token.mjs",
     "reference/native-bytes.mjs",
     "reference/pq-status-token.mjs"
   ]
