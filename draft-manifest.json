@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 354887,
-      "sha256": "ec68ccffae877663acf94e168e57d52621be1799f6443f3e1378a53fd7f9565c"
+      "bytes": 354987,
+      "sha256": "286ff2084d953f55e606a854c24f024ea9a073857a4d849c48c68f9ac83f09a7"
     },
     {
       "path": "reference/README.md",
@@ -1364,6 +1364,11 @@
       "sha256": "6213aeaa8236cb6d22efa4a1240c1d8c91fc1324c8210ce1004c079a2a4ba693"
     },
     {
+      "path": "reference/mdoc-pq-status-freshness.test.mjs",
+      "bytes": 5803,
+      "sha256": "4ad7205df437e44b9130e04bd77a917e86d275bb2b9a80e951dd6085efb25f5c"
+    },
+    {
       "path": "reference/mdoc-pq-status-leaf-validity.test.mjs",
       "bytes": 5258,
       "sha256": "53f9f690d247ef72c1e9e83885340c94332046919a547e5e5170565bffb2dc51"
@@ -1380,8 +1385,8 @@
     },
     {
       "path": "reference/mdoc-signing-pq.mjs",
-      "bytes": 20041,
-      "sha256": "fa2b2ce0997e3ab4cb5b381956405a8e874e44d95ff5f1972bd59dd999823d77"
+      "bytes": 20505,
+      "sha256": "f0ed585abeb316becef9aa6ae5a3879634e3adc54479a534e109f030b235f200"
     },
     {
       "path": "reference/mdoc-signing-pq.test.mjs",
@@ -8957,6 +8962,11 @@
       "path": "reference/vectors/pkcs11-capability.json",
       "bytes": 19034,
       "sha256": "c5e585f4f0fa889a3d3dec1fab3de21655bd41a6a4a5b2213480f6d4bde49cf9"
+    },
+    {
+      "path": "reference/vectors/pq-status-distinct-ttl.json",
+      "bytes": 26425,
+      "sha256": "ad9aebc268824184da778f3605b5ad5d12666be52e97364f16f0cb8beeb26fe5"
     },
     {
       "path": "reference/vectors/pq-status-nbf-time.json",
