@@ -64,6 +64,8 @@ const requireLandmarkTime = (at) => requireThat(
 const active = (expiry, at) => Number(expiry) >= at;
 
 export class LandmarkPublisher {
+  #publishedWindow;
+
   constructor({
     journal,
     caID,
@@ -167,17 +169,25 @@ export class LandmarkPublisher {
       // prefix throughout the window and no later (-08 section 6.4.3).
       expiresAt: Math.min(at + 300, live[0] ? live[0].expiry + 1 : Infinity),
     };
-    return signCMS(
+    const signed = signCMS(
       { content: D('LandmarkDistribution', statement), certificate: this.certificate },
       this.caKey,
     );
+    // A relative certificate may omit subtree signatures only while its covering
+    // landmark appears in a distribution this publisher has completed signing.
+    this.#publishedWindow = Object.freeze({ first, last, expiresAt: statement.expiresAt });
+    return signed;
   }
   relative(tbs, { entries, index }) {
     // The covering landmark is the first whose tree size exceeds the index; only that
     // landmark's subtrees contain it, so an expired one leaves no relative certificate.
     const seq = this.journal.get('landmarks', this.id)?.value.sequence,
       l = seq?.find((s) => s.size > index);
-    requireThat(l && l.number > 0 && active(l.expiry, now()), 'LANDMARK_UNAVAILABLE');
+    const window = this.#publishedWindow,
+      at = now();
+    requireThat(l && l.number > 0 && active(l.expiry, at) &&
+      window && at < window.expiresAt &&
+      l.number >= window.first && l.number <= window.last, 'LANDMARK_UNAVAILABLE');
     const range = coverInterval(seq[l.number - 1].size, l.size).find(
       ([s, e]) => BigInt(index) >= s && BigInt(index) < e,
     );

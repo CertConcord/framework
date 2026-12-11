@@ -1290,13 +1290,13 @@
     },
     {
       "path": "reference/landmark-plants08.test.mjs",
-      "bytes": 11718,
-      "sha256": "37ddaf698221bf2b8eb27b03594ca9d789616139729a56f382b0fc04000d18fa"
+      "bytes": 12214,
+      "sha256": "8c040815b3944ee9224973fe8a054fec6fb2ec8e466ea5f39243e5831d8192ae"
     },
     {
       "path": "reference/landmark.mjs",
-      "bytes": 19966,
-      "sha256": "fa09f65aaf0bdebb689da1fa3d63760191dd055a2c82ca6e03d65d5110fb1887"
+      "bytes": 20427,
+      "sha256": "c07247d04c4cd3b8710c613c6d621cd8f116dd8b66f405d359eaab9054b3ebb2"
     },
     {
       "path": "reference/lifecycle.mjs",
@@ -14510,8 +14510,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 67606,
-      "sha256": "927901571df5314f6e16d912f35d9d4e85abaf24f22e2dabd3a182b45e299e24"
+      "bytes": 68013,
+      "sha256": "ff025cae9035152038a29659af45f989376d610c9f3a3f8ef50a5593523c9aa2"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",

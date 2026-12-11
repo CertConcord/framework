@@ -136,13 +136,11 @@ test('landmark publication emits num_active + 1 lines, including none active', a
 test('the publisher signs a bounded prefix and the LIVE reader advances after expiry', async () => {
   const ca = control(), holder = classicalFixtureKey('ed25519'), T = c.now();
   const caID = '32473.1', logNumber = 1;
-  const entries = Array.from({ length: 1025 }, (_, index) => {
-    const tbs = createMTCTBS({ publicKey: holder.publicKey,
-      subject: p.name('Synthetic holder'), notBefore: T - 1,
-      notAfter: T + 1000 + index,
-      profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' }, { caID, logNumber, index });
-    return logEntryFromTBS(tbs);
-  });
+  const tbsFor = (index) => createMTCTBS({ publicKey: holder.publicKey,
+    subject: p.name('Synthetic holder'), notBefore: T - 1,
+    notAfter: T + 1000 + index,
+    profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' }, { caID, logNumber, index });
+  const entries = Array.from({ length: 1025 }, (_, index) => logEntryFromTBS(tbsFor(index)));
   const sequence = [{ number: 0, size: 0, expiry: 0 },
     ...Array.from({ length: 1025 }, (_, index) => ({
       number: index + 1, size: index + 1, expiry: T + 1001 + index,
@@ -155,7 +153,10 @@ test('the publisher signs a bounded prefix and the LIVE reader advances after ex
   const store = new LandmarkStore({ journal, certificate: ca.certificate, caID,
     logNumber, caPublicKey: ca.publicKey, members: [], threshold: 0,
     policyHash, rtmHash, membershipEpoch: 1 });
+  const relativeAt = (index, time) => atClock(time, () => publisher.relative(tbsFor(index),
+    { entries, index }));
   try {
+    assert.throws(() => relativeAt(0, T), /LANDMARK_UNAVAILABLE/);
     const bounded = await atClock(T, () => publisher.publish(entries));
     const first = readControl(bounded, 'LandmarkDistribution', ca.certificate);
     assert.equal(first.sequence.split('\n', 1)[0], '1024');
@@ -163,6 +164,8 @@ test('the publisher signs a bounded prefix and the LIVE reader advances after ex
     assert.equal(store.accept(bounded, { mode: 'LIVE', at: T }).length, 1024);
     const earlier = journal.get('landmark-store', store.id);
     assert.equal(BigInt(earlier.value.number), 1024n);
+    assert.deepEqual(p.parseCertificate(relativeAt(0, T)).tbs, tbsFor(0));
+    assert.throws(() => relativeAt(1024, T), /LANDMARK_UNAVAILABLE/);
     const recoveredAt = T + 1002;
     const recovered = await atClock(recoveredAt, () => publisher.publish(entries));
     const second = readControl(recovered, 'LandmarkDistribution', ca.certificate);
@@ -172,6 +175,8 @@ test('the publisher signs a bounded prefix and the LIVE reader advances after ex
     const later = journal.get('landmark-store', store.id);
     assert.equal(BigInt(later.value.number), 1025n);
     assert.equal(later.revision, earlier.revision + 1);
+    assert.deepEqual(p.parseCertificate(relativeAt(1024, recoveredAt)).tbs, tbsFor(1024));
+    assert.throws(() => relativeAt(0, recoveredAt), /LANDMARK_UNAVAILABLE/);
   } finally {
     journal.close();
   }
