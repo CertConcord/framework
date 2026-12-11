@@ -161,6 +161,8 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
       equivalentPublicKey(record.publicKey, requestedKey) &&
       statusFor(record).overall === 'INVALID' && statusFor(record).reason === 'AUTHORITY_REVOKED');
     if (equivalentRevoked) return statusFor(equivalentRevoked);
+    // This listed role may appear in an appointment but grants no query in draft 03.
+    if (role === 'KEY_BINDING_AUTHORITY') return result('INVALID', 'AUTHORITY_ROLE');
     const identities = keyRecords.filter((r) => r.mode === 'RAW_KEY' || equal(r.certificate, certificate));
     if (!identities.length) return result('INDETERMINATE', 'AUTHORITY_MISSING');
     const known = identities.filter((r) => r.knownAt <= knowledgeTime);
@@ -239,11 +241,42 @@ export class AuthorityError extends ProtocolError {
   }
 }
 
+function selectedAuthorityRole(query) {
+  if (!query || (typeof query !== 'object' && typeof query !== 'function'))
+    return { reserved: false, unstable: false };
+  try {
+    if (isProxy(query))
+      return { reserved: query.role === 'KEY_BINDING_AUTHORITY', unstable: true };
+    const own = Object.getOwnPropertyDescriptor(query, 'role');
+    if (own && Object.hasOwn(own, 'value'))
+      return { reserved: own.value === 'KEY_BINDING_AUTHORITY', unstable: false };
+    if (!own && !('role' in query)) return { reserved: false, unstable: false };
+    return { reserved: query.role === 'KEY_BINDING_AUTHORITY', unstable: true };
+  } catch {
+    return { reserved: false, unstable: true };
+  }
+}
+
 export function requireAuthority(resolver, query) {
-  const outcome = typeof resolver === 'function'
-    ? resolver(query)
-    : result('INDETERMINATE', 'AUTHORITY_RESOLVER_REQUIRED');
+  // Fix the selected role before an external callback can edit or re-read the query.
+  const role = selectedAuthorityRole(query);
+  const reservedRole = role.reserved;
+  const rejectReservedRole = () => {
+    throw new AuthorityError(result('INVALID', 'AUTHORITY_ROLE'));
+  };
+  if (role.unstable && !reservedRole)
+    throw new AuthorityError(result('INDETERMINATE', 'AUTHORITY_DECISION_MISSING'));
+  let outcome;
+  try {
+    outcome = typeof resolver === 'function'
+      ? resolver(query)
+      : result('INDETERMINATE', 'AUTHORITY_RESOLVER_REQUIRED');
+  } catch (error) {
+    if (reservedRole) rejectReservedRole();
+    throw error;
+  }
   const missing = () => {
+    if (reservedRole) rejectReservedRole();
     throw new AuthorityError(result('INDETERMINATE', 'AUTHORITY_DECISION_MISSING'));
   };
   if (isPromise(outcome)) {
@@ -252,19 +285,23 @@ export function requireAuthority(resolver, query) {
     missing();
   }
   const probe = revocationProbes.has(query);
+  const revocationNotKnown = () => {
+    if (reservedRole) throw new AuthorityError(result('INVALID', 'AUTHORITY_ROLE'));
+    return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+  };
   if (!outcome || typeof outcome !== 'object' || isProxy(outcome)) {
-    if (probe) return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+    if (probe) return revocationNotKnown();
     missing();
   }
   const prototype = Object.getPrototypeOf(outcome);
   if ((prototype !== Object.prototype && prototype !== null) || 'then' in outcome) {
-    if (probe) return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+    if (probe) return revocationNotKnown();
     missing();
   }
   const decision = Object.getOwnPropertyDescriptor(outcome, 'overall');
   if (!decision || !Object.hasOwn(decision, 'value') ||
     !['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(decision.value)) {
-    if (probe) return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+    if (probe) return revocationNotKnown();
     missing();
   }
   if (probe) {
@@ -272,7 +309,14 @@ export function requireAuthority(resolver, query) {
     if (decision.value === 'INVALID' && reason && Object.hasOwn(reason, 'value') &&
         reason.value === 'AUTHORITY_REVOKED')
       throw new AuthorityError(result('INVALID', 'AUTHORITY_REVOKED'));
-    return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
+    return revocationNotKnown();
+  }
+  if (reservedRole) {
+    const reason = Object.getOwnPropertyDescriptor(outcome, 'reason');
+    if (decision.value === 'INVALID' && reason && Object.hasOwn(reason, 'value') &&
+        reason.value === 'AUTHORITY_REVOKED')
+      throw new AuthorityError(result('INVALID', 'AUTHORITY_REVOKED'));
+    rejectReservedRole();
   }
   if (decision.value !== 'VALID') {
     const reason = Object.getOwnPropertyDescriptor(outcome, 'reason');

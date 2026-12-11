@@ -60,6 +60,34 @@ function fixture(t) {
     resolver: (history, overrides = {}) => createRetainedAuthorityResolver({ ...configuration, history, ...overrides }) };
 }
 
+test('retained history denies the reserved role while preserving coverage and incidents', (t) => {
+  const f = fixture(t);
+  const roles = ['PERMIT_AUTHORITY', 'KEY_BINDING_AUTHORITY'];
+  const good = f.snapshot({ records: [{ ...f.record, roles }] });
+  const resolve = f.resolver([good]);
+  assert.equal(resolve(f.query).overall, 'VALID');
+  const reserved = { ...f.query, role: 'KEY_BINDING_AUTHORITY' };
+  assert.deepEqual([resolve(reserved).overall, resolve(reserved).reason],
+    ['INVALID', 'AUTHORITY_ROLE']);
+  assert.throws(() => requireAuthority(resolve, reserved),
+    { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  const accessor = { ...f.query };
+  Object.defineProperty(accessor, 'role', { get: () => 'KEY_BINDING_AUTHORITY' });
+  const { role: ignoredRole, ...otherFields } = f.query;
+  const inherited = Object.assign(Object.create({ role: 'KEY_BINDING_AUTHORITY' }), otherFields);
+  for (const query of [accessor, inherited, new Proxy({ ...reserved }, {})]) {
+    assert.throws(() => requireAuthority(resolve, query),
+      { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  }
+  assert.equal(ignoredRole, 'PERMIT_AUTHORITY');
+  assert.equal(resolve({ ...reserved, stateTime: f.start - 1 }).reason,
+    'HISTORY_NOT_COVERING_STATE_TIME');
+  const revokedRecord = { ...f.record, roles, status: { ...f.record.status,
+    status: 'REVOKED', effectiveTime: f.start + 5 } };
+  const revoked = f.snapshot({ records: [revokedRecord] });
+  assert.equal(f.resolver([revoked])(reserved).reason, 'AUTHORITY_REVOKED');
+});
+
 test('retained history rejects an authenticated manifest with an unlisted security member', (t) => {
   const f = fixture(t), entry = f.snapshot();
   const valid = authenticateRetainedAuthorityEntry({

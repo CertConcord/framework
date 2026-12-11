@@ -465,13 +465,13 @@
     },
     {
       "path": "reference/authority-history.mjs",
-      "bytes": 15817,
-      "sha256": "b720fbffccc82f46e4a5513eebe5a9e1eb2829aeedbf4fa8683b1764b6fcb5c3"
+      "bytes": 17640,
+      "sha256": "f7f7be488073d43cc377f23d1e9beccc49226fb3efca0bb6ec62949b6fa4a2d5"
     },
     {
       "path": "reference/authority-history.test.mjs",
-      "bytes": 13645,
-      "sha256": "eef8d89c1449799a551ad71849b5e6dd5660ec2df334e372848f9118a57de5c0"
+      "bytes": 17642,
+      "sha256": "b9665ca5cf76b90519eef081bedfd4532c68eedc4d5300d1ff253cff5a492622"
     },
     {
       "path": "reference/authority-rsa-equivalence.test.mjs",
@@ -2175,8 +2175,8 @@
     },
     {
       "path": "reference/retained-authorities.test.mjs",
-      "bytes": 63588,
-      "sha256": "771a072c867d75396622588f15cfde74f0fb0f5c22f366a477bd20d54bd41ebd"
+      "bytes": 65120,
+      "sha256": "e4341ce73d79840b965dca4fa032670e600d29e0853993481e9556467fac69dd"
     },
     {
       "path": "reference/retained-authority-key-incidents.test.mjs",
@@ -14495,8 +14495,8 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 54151,
-      "sha256": "08f33fd13fc0e5645d86373433f92fa1a905236dbcf7084b9ccdce4d1358bb31"
+      "bytes": 54795,
+      "sha256": "e18e66d5b5fd863c02231911b65a5c0034c4f6393d4163b734b8e70a1c35f25c"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
-import { createAuthorityResolver, requireAuthority } from './authority-history.mjs';
+import { createAuthorityResolver, requireAuthority, revocationProbe } from './authority-history.mjs';
 
 function fixture() {
   const root = c.generate('ml-dsa-87'), key = c.generate('ml-dsa-87');
@@ -18,6 +18,84 @@ function fixture() {
   const resolver = (records = [record]) => createAuthorityResolver({ trustDomainID, authorities: records });
   return { certificate, root, key, trustDomainID, record, query, resolver };
 }
+
+test('reserved key-binding role is never granted by RAW_KEY or CERTIFICATE appointments', () => {
+  const f = fixture();
+  const raw = { ...f.record, mode: 'RAW_KEY', publicKeyDER: c.spki(f.key.publicKey) };
+  delete raw.certificate;
+  for (const selected of [f.record, raw]) {
+    const record = { ...selected, roles: ['PERMIT_AUTHORITY', 'KEY_BINDING_AUTHORITY'] };
+    const query = selected.mode === 'RAW_KEY'
+      ? { ...f.query, certificate: undefined, publicKeyDER: raw.publicKeyDER } : f.query;
+    const resolve = f.resolver([record]);
+    assert.equal(resolve(query).overall, 'VALID');
+    const reserved = { ...query, role: 'KEY_BINDING_AUTHORITY' };
+    assert.deepEqual([resolve(reserved).overall, resolve(reserved).reason],
+      ['INVALID', 'AUTHORITY_ROLE']);
+    assert.equal(f.resolver([])(reserved).reason, 'AUTHORITY_ROLE');
+    assert.deepEqual([resolve({ ...reserved, role: 'UNKNOWN' }).overall,
+      resolve({ ...reserved, role: 'UNKNOWN' }).reason],
+    ['UNSUPPORTED', 'AUTHORITY_ROLE_UNSUPPORTED']);
+    const revoked = { ...record, status: { ...record.status,
+      status: 'REVOKED', effectiveTime: query.stateTime } };
+    assert.equal(f.resolver([revoked])(reserved).reason, 'AUTHORITY_REVOKED');
+  }
+});
+
+test('authority guard cannot promote a reserved role through an external callback', () => {
+  const f = fixture(), query = { ...f.query, role: 'KEY_BINDING_AUTHORITY' };
+  const positive = { overall: 'VALID', reason: 'AUTHORITY_ADMITTED' };
+  assert.equal(requireAuthority(() => positive, f.query), positive);
+  assert.throws(() => requireAuthority(() => positive, query),
+    { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  const mutable = { ...query };
+  assert.throws(() => requireAuthority((received) => {
+    received.role = 'PERMIT_AUTHORITY';
+    return positive;
+  }, mutable), { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  assert.throws(() => requireAuthority(() => ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }), query),
+    { overall: 'INVALID', code: 'AUTHORITY_REVOKED' });
+  const probe = revocationProbe({ ...query }, query.stateTime);
+  assert.throws(() => requireAuthority(() => positive, probe),
+    { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  assert.throws(() => requireAuthority(() => null, probe),
+    { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  assert.throws(() => requireAuthority(() => ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }), probe),
+    { overall: 'INVALID', code: 'AUTHORITY_REVOKED' });
+});
+
+test('reserved authority guard handles accessor, inherited and proxy query roles', () => {
+  const admitted = { overall: 'VALID', reason: 'AUTHORITY_ADMITTED' };
+  const reserved = 'KEY_BINDING_AUTHORITY';
+  for (const query of [
+    { get role() { return reserved; } },
+    Object.create({ role: reserved }),
+    new Proxy({ role: reserved }, {}),
+  ]) {
+    assert.throws(() => requireAuthority(() => admitted, query),
+      { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  }
+  for (const resolver of [undefined, () => null, () => undefined,
+    () => ({ overall: 'INDETERMINATE', reason: 'AUTHORITY_DECISION_MISSING' }),
+    () => { throw Error('external callback failed'); }]) {
+    assert.throws(() => requireAuthority(resolver, { role: reserved }),
+      { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  }
+  assert.throws(() => requireAuthority(() =>
+    ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }),
+  { get role() { return reserved; } }),
+  { overall: 'INVALID', code: 'AUTHORITY_REVOKED' });
+  let reads = 0;
+  const changing = new Proxy({ role: 'PERMIT_AUTHORITY' }, {
+    get(target, key) {
+      if (key === 'role') return reads++ === 0 ? 'PERMIT_AUTHORITY' : reserved;
+      return Reflect.get(target, key);
+    },
+  });
+  assert.throws(() => requireAuthority(() => admitted, changing),
+    { overall: 'INDETERMINATE', code: 'AUTHORITY_DECISION_MISSING' });
+  assert.equal(requireAuthority(() => admitted, { role: 'PERMIT_AUTHORITY' }), admitted);
+});
 
 test('control authority pins require role, scope, certificate validity and knowledge coverage', () => {
   const f = fixture(), resolve = f.resolver();
