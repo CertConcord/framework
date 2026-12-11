@@ -1290,13 +1290,13 @@
     },
     {
       "path": "reference/landmark-plants08.test.mjs",
-      "bytes": 12214,
-      "sha256": "8c040815b3944ee9224973fe8a054fec6fb2ec8e466ea5f39243e5831d8192ae"
+      "bytes": 12510,
+      "sha256": "a5d07b50524a500fa72459175c3faea05117c275567eed456cfb0d4f05e076ad"
     },
     {
       "path": "reference/landmark.mjs",
-      "bytes": 20427,
-      "sha256": "c07247d04c4cd3b8710c613c6d621cd8f116dd8b66f405d359eaab9054b3ebb2"
+      "bytes": 20482,
+      "sha256": "3d75ceb7d5ef0fa226d208bfe1f5984ea830fed66bde375d21bb3f7c04c877f4"
     },
     {
       "path": "reference/lifecycle.mjs",

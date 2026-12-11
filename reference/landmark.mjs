@@ -175,7 +175,7 @@ export class LandmarkPublisher {
     );
     // A relative certificate may omit subtree signatures only while its covering
     // landmark appears in a distribution this publisher has completed signing.
-    this.#publishedWindow = Object.freeze({ first, last, expiresAt: statement.expiresAt });
+    this.#publishedWindow = Object.freeze({ first, last, issuedAt: statement.issuedAt, expiresAt: statement.expiresAt });
     return signed;
   }
   relative(tbs, { entries, index }) {
@@ -186,7 +186,7 @@ export class LandmarkPublisher {
     const window = this.#publishedWindow,
       at = now();
     requireThat(l && l.number > 0 && active(l.expiry, at) &&
-      window && at < window.expiresAt &&
+      window && window.issuedAt <= at && at < window.expiresAt &&
       l.number >= window.first && l.number <= window.last, 'LANDMARK_UNAVAILABLE');
     const range = coverInterval(seq[l.number - 1].size, l.size).find(
       ([s, e]) => BigInt(index) >= s && BigInt(index) < e,

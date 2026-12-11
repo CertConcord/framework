@@ -171,6 +171,10 @@ test('the publisher signs a bounded prefix and the LIVE reader advances after ex
     const second = readControl(recovered, 'LandmarkDistribution', ca.certificate);
     assert.equal(second.sequence.split('\n', 1)[0], '1025');
     assert.equal(second.subtrees.length, 1024);
+    assert.equal(second.issuedAt, recoveredAt);
+    // A later signed distribution cannot justify a relative certificate before its issuedAt.
+    assert.throws(() => relativeAt(1024, T), /LANDMARK_UNAVAILABLE/);
+    assert.throws(() => relativeAt(1024, recoveredAt - 1), /LANDMARK_UNAVAILABLE/);
     assert.equal(store.accept(recovered, { mode: 'LIVE', at: recoveredAt }).length, 1024);
     const later = journal.get('landmark-store', store.id);
     assert.equal(BigInt(later.value.number), 1025n);
