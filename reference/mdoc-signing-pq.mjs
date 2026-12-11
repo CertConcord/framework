@@ -134,10 +134,17 @@ export function verifyPqMdocStatusList(
     // before the TTL so a token that is both early and expired is INVALID, not STALE.
     if (claims.nbf !== undefined && at < claims.nbf)
       return statusResult('INVALID', 'MDOC_STATUS_INVALID');
-    if (assessed.status === 'GOOD' && claims.iat + claims.ttl <= at)
+    // A signed status bit cannot establish a current revocation result after the selected
+    // token has gone stale. The generic status-list parser checks the bit before exp;
+    // apply this PQ-only freshness rule after its signature and structural checks.
+    if (assessed.status === 'REVOKED' && claims.exp <= at)
+      return statusResult('STALE', 'STATUS_LIST_STALE');
+    if ((assessed.status === 'GOOD' || assessed.status === 'REVOKED') &&
+        claims.iat + claims.ttl <= at)
       return statusResult('STALE', 'MDOC_STATUS_TTL_EXPIRED');
     // The authenticated iat/exp interval covers the selected historical state.
-    if (assessed.status === 'GOOD' && stateTime !== undefined &&
+    if ((assessed.status === 'GOOD' || assessed.status === 'REVOKED') &&
+        stateTime !== undefined &&
         (claims.iat > stateTime || stateTime >= claims.exp))
       return statusResult('UNKNOWN', 'MDOC_STATUS_HISTORICAL_UNKNOWN');
     return statusResult(
