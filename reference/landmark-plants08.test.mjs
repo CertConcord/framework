@@ -38,6 +38,24 @@ test('landmark text ends in exactly one landmark that expired before the current
   assert.throws(() => parseLandmarks('1\n1 70\n0 0\n9 0\n', { at: 100 }), /LANDMARK_COUNT/);
 });
 
+test('the bounded sequence selects the oldest 1024 active landmarks and one predecessor', () => {
+  const text = '1025\n' + Array.from({ length: 1025 }, (_, i) => {
+    const n = 1025 - i;
+    return `${n} ${1000 + n}\n`;
+  }).join('') + '0 0\n';
+  const atLimit = parseLandmarks(text, { at: 1000 });
+  assert.equal(atLimit.length, 1025);
+  assert.equal(atLimit[0].number, 1024n);
+  assert.equal(atLimit.at(-2).number, 1n);
+  assert.equal(atLimit.at(-1).number, 0n);
+  const afterOldestExpiry = parseLandmarks(text, { at: 1002 });
+  assert.equal(afterOldestExpiry.length, 1025);
+  assert.equal(afterOldestExpiry[0].number, 1025n);
+  assert.equal(afterOldestExpiry.at(-1).number, 1n);
+  assert.throws(() => parseLandmarks(text.replace('1025 2025\n', '1023 2025\n'),
+    { at: 1000 }), /LANDMARK_ORDER/);
+});
+
 // Labs MTC08-L1: the publisher signs at T with landmark 1 active until T+10 and landmark 2
 // until T+1000. Its own store must accept the distribution throughout the signed window.
 const landmarkWindow = async ({ signedFor } = {}) => {
@@ -113,6 +131,50 @@ test('landmark publication emits num_active + 1 lines, including none active', a
   // An expiry equal to the publication time remains active and keeps its predecessor line.
   assert.equal(await text([genesis, { number: 1, size: 1, expiry: 50 }, { number: 2, size: 2, expiry: 100 }]),
     '2\n2 100\n1 50\n');
+});
+
+test('the publisher signs a bounded prefix and the LIVE reader advances after expiry', async () => {
+  const ca = control(), holder = classicalFixtureKey('ed25519'), T = c.now();
+  const caID = '32473.1', logNumber = 1;
+  const entries = Array.from({ length: 1025 }, (_, index) => {
+    const tbs = createMTCTBS({ publicKey: holder.publicKey,
+      subject: p.name('Synthetic holder'), notBefore: T - 1,
+      notAfter: T + 1000 + index,
+      profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' }, { caID, logNumber, index });
+    return logEntryFromTBS(tbs);
+  });
+  const sequence = [{ number: 0, size: 0, expiry: 0 },
+    ...Array.from({ length: 1025 }, (_, index) => ({
+      number: index + 1, size: index + 1, expiry: T + 1001 + index,
+    }))];
+  const policyHash = c.random(64), rtmHash = c.random(64);
+  const publisher = new LandmarkPublisher({ journal: journalOf(sequence), caID,
+    logNumber, caKey: ca.privateKey, certificate: ca.certificate, mirrors: [],
+    policyHash, rtmHash, membershipEpoch: 1 });
+  const journal = new Journal();
+  const store = new LandmarkStore({ journal, certificate: ca.certificate, caID,
+    logNumber, caPublicKey: ca.publicKey, members: [], threshold: 0,
+    policyHash, rtmHash, membershipEpoch: 1 });
+  try {
+    const bounded = await atClock(T, () => publisher.publish(entries));
+    const first = readControl(bounded, 'LandmarkDistribution', ca.certificate);
+    assert.equal(first.sequence.split('\n', 1)[0], '1024');
+    assert.equal(first.subtrees.length, 1024);
+    assert.equal(store.accept(bounded, { mode: 'LIVE', at: T }).length, 1024);
+    const earlier = journal.get('landmark-store', store.id);
+    assert.equal(BigInt(earlier.value.number), 1024n);
+    const recoveredAt = T + 1002;
+    const recovered = await atClock(recoveredAt, () => publisher.publish(entries));
+    const second = readControl(recovered, 'LandmarkDistribution', ca.certificate);
+    assert.equal(second.sequence.split('\n', 1)[0], '1025');
+    assert.equal(second.subtrees.length, 1024);
+    assert.equal(store.accept(recovered, { mode: 'LIVE', at: recoveredAt }).length, 1024);
+    const later = journal.get('landmark-store', store.id);
+    assert.equal(BigInt(later.value.number), 1025n);
+    assert.equal(later.revision, earlier.revision + 1);
+  } finally {
+    journal.close();
+  }
 });
 
 test('a landmark-relative certificate requires its own covering landmark to be active', () => {

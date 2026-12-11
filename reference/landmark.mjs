@@ -14,7 +14,8 @@ import {
 } from './mtc.mjs';
 import { landmarkRelativeCertificate } from './transparency.mjs';
 
-export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
+function parseLandmarkSequence(text, { at = now(), maxActive = 1024 } = {}) {
+  requireThat(Number.isSafeInteger(maxActive) && maxActive > 0, 'LANDMARK_COUNT');
   requireLandmarkTime(at);
   requireThat(
     typeof text === 'string' &&
@@ -27,7 +28,6 @@ export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
     latest = BigInt(lines.shift());
   requireThat(
     latest < 1n << 48n &&
-      lines.length <= maxActive + 1 &&
       BigInt(lines.length) <= latest + 1n,
     'LANDMARK_COUNT',
   );
@@ -47,7 +47,13 @@ export function parseLandmarks(text, { at = now(), maxActive = 1024 } = {}) {
   // landmarks that expired after publication follow it. An expiry equal to `at` is active.
   const end = values.findIndex((v) => !active(v.expiry, at));
   requireThat(end >= 0, 'LANDMARK_EXPIRED_PREDECESSOR');
-  return values.slice(0, end + 1);
+  const all = values.slice(0, end + 1);
+  // Retain the oldest bounded active prefix and its expired predecessor. The signed
+  // text is still parsed and ordered in full before the newest overflow is ignored.
+  return { all, selected: all.slice(Math.max(0, end - maxActive)) };
+}
+export function parseLandmarks(text, options) {
+  return parseLandmarkSequence(text, options).selected;
 }
 // Landmark expiries are safe integer seconds; at may be between two such seconds.
 const requireLandmarkTime = (at) => requireThat(
@@ -114,13 +120,14 @@ export class LandmarkPublisher {
       'LANDMARK_SEQUENCE',
     );
     const at = now(),
-      live = sequence.filter((s) => s.number > 0 && active(s.expiry, at)),
-      // The active landmarks plus the one expired landmark before them; with none
-      // active, only the latest (expired) landmark.
+      live = sequence.filter((s) => s.number > 0 && active(s.expiry, at)).slice(0, 1024),
+      // The signed newest number is the last selected active landmark. A newer
+      // allocated landmark is not published until an older one expires.
       first = live[0]?.number ?? sequence.length,
-      published = sequence.slice(Math.max(0, first - 1)).reverse(),
+      last = live.at(-1)?.number ?? sequence.at(-1).number,
+      published = sequence.slice(Math.max(0, first - 1), last + 1).reverse(),
       text =
-        sequence.at(-1).number +
+        last +
         '\n' +
         published.map((s) => s.size + ' ' + s.expiry + '\n').join(''),
       subtrees = [];
@@ -276,36 +283,49 @@ export class LandmarkStore {
         s.expiresAt > at,
       'LANDMARK_POLICY',
     );
-    const sequence = parseLandmarks(s.sequence, { at }),
-      ranges = [];
-    for (let i = 0; i < sequence.length - 1; i++)
-      for (const [start, end] of coverInterval(sequence[i + 1].size, sequence[i].size))
-        if (start !== end)
-          ranges.push({
-            landmark: Number(sequence[i].number),
-            start,
-            end,
-            expiry: sequence[i].expiry,
+    const { all, selected: sequence } = parseLandmarkSequence(s.sequence, { at });
+    const rangesFor = (values) => {
+      const ranges = [];
+      for (let i = 0; i < values.length - 1; i++)
+        for (const [start, end] of coverInterval(values[i + 1].size, values[i].size))
+          if (start !== end) ranges.push({
+            landmark: Number(values[i].number), start, end, expiry: values[i].expiry,
           });
+      return ranges;
+    };
+    const allRanges = rangesFor(all), ranges = rangesFor(sequence);
     requireThat(
       Array.isArray(s.subtrees) &&
         s.subtrees.every((t) => Number.isSafeInteger(t?.expiresAt) && t.expiresAt >= s.issuedAt),
       'LANDMARK_SUBTREES',
     );
-    // Subtrees of landmarks that expired after publication are ignored (-08 section 6.4.3).
-    const current = s.subtrees.filter((t) => active(t.expiresAt, at));
+    // Validate the structure of every active signed subtree, including an omitted
+    // newest suffix. Signatures and durable roots are accepted only for the prefix.
+    const allCurrent = s.subtrees.filter((t) => active(t.expiresAt, at));
+    requireThat(allRanges.length === allCurrent.length, 'LANDMARK_SUBTREES');
+    const byRange = new Map();
+    for (const t of allCurrent) {
+      requireThat(
+        Number.isSafeInteger(t.landmark) && Number.isSafeInteger(t.start) &&
+          Number.isSafeInteger(t.end) && t.root?.length === 32 &&
+          Array.isArray(t.signatures),
+        'LANDMARK_SUBTREE',
+      );
+      const key = `${t.landmark}:${t.start}:${t.end}`;
+      requireThat(!byRange.has(key), 'LANDMARK_SUBTREE');
+      byRange.set(key, t);
+    }
+    for (const x of allRanges) {
+      const t = byRange.get(`${x.landmark}:${x.start}:${x.end}`);
+      requireThat(t && BigInt(t.expiresAt) === x.expiry, 'LANDMARK_SUBTREE');
+    }
+    const selectedNumbers = new Set(sequence.slice(0, -1).map((v) => Number(v.number)));
+    const current = allCurrent.filter((t) => selectedNumbers.has(t.landmark));
     requireThat(ranges.length === current.length, 'LANDMARK_SUBTREES');
     const invalidCarried = new Map();
     for (let i = 0; i < ranges.length; i++) {
       const x = ranges[i],
-        t = current.find(
-          (t) =>
-            t.landmark === x.landmark && BigInt(t.start) === x.start && BigInt(t.end) === x.end,
-        );
-      requireThat(
-        t && BigInt(t.expiresAt) === x.expiry && t.root.length === 32,
-        'LANDMARK_SUBTREE',
-      );
+        t = byRange.get(`${x.landmark}:${x.start}:${x.end}`);
       const good = new Set(),
         keys = new Set(),
         ids = new Set();
