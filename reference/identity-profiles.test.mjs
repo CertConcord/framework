@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { X509Certificate } from 'node:crypto';
+import { createHash, createPublicKey, X509Certificate } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import {
   identityProfiles,
   identityClaimPaths,
@@ -17,6 +18,7 @@ import { PresentationVerifier } from './openid.mjs';
 import { AnnexCVerifier } from './annex-verifier.mjs';
 import { Journal } from './state.mjs';
 import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
+import { exampleAuthorityResolver } from './example-authorities.mjs';
 
 test('WebAuthn activation authorizes the MTC/CMS document path', async () => {
   const { verification, summary } = await runDemo({ activationMode: 'HUMAN_WEBAUTHN' });
@@ -36,19 +38,40 @@ for (const identityType of ['mdl', 'photoid', 'pid', 'custom'])
       assert.equal(verification.documentAlgorithmAssurance, 'POST_QUANTUM');
     });
 
-for (const documentKeyMode of ['INDEPENDENT_PQ', 'DEVICE_KEY'])
-  test(`${documentKeyMode}: PID direct issuance and WebAuthn activation remain distinct operations`, async (t) => {
+const pidDirectBytes = readFileSync(new URL('./vectors/pid-direct-v2-frozen.json', import.meta.url));
+assert.equal(createHash('sha256').update(pidDirectBytes).digest('hex'),
+  'dafafed8ca660e4d9e19c33fa271bce3c758d5f1b78010539c33993984ae5b0b');
+const pidDirectCases = JSON.parse(pidDirectBytes).cases;
+const revivePidValue = value => {
+  if (Array.isArray(value)) return value.map(revivePidValue);
+  if (!value || typeof value !== 'object') return value;
+  if ('$bytes' in value) return Buffer.from(value.$bytes, 'hex');
+  if ('$certificate' in value) return new X509Certificate(Buffer.from(value.$certificate, 'hex'));
+  if ('$spki' in value) return createPublicKey({
+    key: Buffer.from(value.$spki, 'hex'), format: 'der', type: 'spki',
+  });
+  if ('$map' in value) return new Map(value.$map.map(([key, item]) =>
+    [revivePidValue(key), revivePidValue(item)]));
+  if ('$set' in value) return new Set(value.$set.map(revivePidValue));
+  if ('$function' in value) return undefined;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) =>
+    [key, revivePidValue(item)]));
+};
+
+for (const frozen of pidDirectCases)
+  test(`${frozen.documentKeyMode}: frozen PID direct signature and WebAuthn activation remain distinct`, (t) => {
     // A fixed clock before the classical signature deadline (S2).
     t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-    const { summary, verification, bundle, trust } = await runFoundationDemo({
-      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
-      identityType: 'pid',
-      issuerModel: 'direct',
-      activationMode: 'HUMAN_WEBAUTHN',
-      documentKeyMode,
+    const bundle = revivePidValue(frozen.bundle);
+    const trust = revivePidValue(frozen.trust);
+    trust.authorityResolver = exampleAuthorityResolver({
+      trustDomainID: trust.trustDomainID,
+      authorities: revivePidValue(frozen.authorities),
     });
-    assert.equal(summary.activationMode, 'HUMAN_WEBAUTHN');
+    const verification = verifyMdocSignaturePackage(bundle, trust);
+    assert.equal(trust.expectedPolicy.activationMode, 'HUMAN_WEBAUTHN');
     assert.equal(verification.overall, 'VALID_UNDER_POLICY');
+    assert.equal(verification.mdocProfile, frozen.expected.mdocProfile);
     assert.equal(trust.docType, identityProfiles.pid.docType);
     assert.throws(
       () => verifyMdocSignaturePackage(bundle, { ...trust, certificateProfile: 'ISO_MDOC' }),

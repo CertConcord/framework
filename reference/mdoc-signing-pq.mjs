@@ -5,7 +5,10 @@ import {
   isLegacyClassicalProfile,
   BASE_PROFILE,
 } from './vendor/mdoc-signing/base.mjs';
-import { verifyHolderAuthentication } from './vendor/mdoc-signing/holder-auth.mjs';
+import {
+  evaluatePresentedSignedDocument,
+  verifyHolderAuthentication,
+} from './vendor/mdoc-signing/holder-auth.mjs';
 import { requireThat, validationFailure } from './vendor/mdoc-signing/errors.mjs';
 import { nativeUint8Copy } from './vendor/mdoc-signing/native-bytes.mjs';
 import { verifyStatusList } from './openid.mjs';
@@ -17,6 +20,8 @@ import {
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
   classicalKeyAlgorithm,
+  classicalSignatureCounts,
+  signatureValueHash,
 } from './classical-deadline.mjs';
 
 /** The selected native mdoc suite: mdoc-signing draft-03. */
@@ -232,6 +237,7 @@ export function evaluateMdocSigningDocument(input) {
       statusURI,
       statusAudience,
       authorizeIssuer,
+      authorizeStatusIssuer,
       documentKeyMode,
     } = source;
     // The profile and the historical selection are the caller's own fields only; an
@@ -255,7 +261,6 @@ export function evaluateMdocSigningDocument(input) {
     const mode =
       documentKeyMode ??
       (isLegacyClassicalProfile(profileID) ? legacyModes[profileID] : 'INDEPENDENT_PQ');
-    if (legacy) requireThat(mode === legacyModes[profileID], 'MDOC_KEY_MODE');
     const retained = {
       document: ownedBytes(document, 'MDOC_DOCUMENT_BYTES'),
       signature: ownedBytes(signature, 'MDOC_DOCUMENT_BYTES'),
@@ -274,8 +279,93 @@ export function evaluateMdocSigningDocument(input) {
     } catch {
       requireThat(false, 'MDOC_CERTIFICATE');
     }
+    if (legacy) {
+      // The component verifies every signature, including the holder proof, at H and
+      // returns only authenticated classical signature facts. S2 runs once at K.
+      const statusToken = statusEvidence;
+      const signed = evaluatePresentedSignedDocument(
+        retained.document, retained.signature, retained.credential,
+        retained.deviceSigned, retained.sessionTranscript,
+        {
+          certificate: retained.certificate,
+          issuerKey,
+          trustAnchorCertificate: retained.trustAnchorCertificate,
+          profileID,
+          documentKeyMode: mode,
+          allowLegacyClassical: true,
+          historicalS2: 'DEFERRED_V2',
+          stateTime,
+          knowledgeTime,
+          statusEvidence: statusToken,
+          authorizeIssuer,
+          authorizeStatusIssuer,
+          classicalDeadlines: { 'ecdsa-p256': s2.deadline('ecdsa-p256') },
+        },
+      );
+      if (signed.reason !== 'MDOC_CLASSICAL_S2_PENDING' ||
+          signed.overall !== 'INDETERMINATE') return signed;
+      try {
+        const pending = signed.s2Pending;
+        const roles = ['ISSUER_AUTH', 'DOCUMENT_SIGNATURE', 'STATUS_JWS'];
+        requireThat(Array.isArray(pending) && pending.length === roles.length,
+          'MDOC_MALFORMED');
+        const facts = new Map(pending.map(fact => [fact.role, fact]));
+        requireThat(facts.size === roles.length && roles.every(role => facts.has(role)),
+          'MDOC_MALFORMED');
+        requireThat(typeof statusToken === 'string' && statusToken.split('.').length === 3,
+          'MDOC_MALFORMED');
+        const signatureValues = {
+          ISSUER_AUTH: sign1SignatureValue(get(decode(retained.credential), 'issuerAuth')),
+          DOCUMENT_SIGNATURE: sign1SignatureValue(retained.signature),
+          STATUS_JWS: Buffer.from(statusToken.split('.')[2], 'base64url'),
+        };
+        const certificateHash = signatureValueHash(retained.certificate);
+        const deadline = s2.deadline('ecdsa-p256');
+        const selectedRoles = {
+          ISSUER_AUTH: 'MDOC_ISSUER_AUTH',
+          DOCUMENT_SIGNATURE: 'DOCUMENT_SIGNATURE',
+          STATUS_JWS: 'MDOC_STATUS',
+        };
+        for (const role of roles) {
+          const fact = facts.get(role);
+          requireThat(fact.algorithm === 'ecdsa-p256' && fact.deadline === deadline &&
+            fact.signatureHash === signatureValueHash(signatureValues[role]) &&
+            fact.certificateHash ===
+              (role === 'DOCUMENT_SIGNATURE' ? undefined : certificateHash),
+          'MDOC_MALFORMED');
+          if (!classicalSignatureCounts({
+            algorithm: fact.algorithm,
+            role: selectedRoles[role],
+            signature: signatureValues[role],
+            ...(role === 'DOCUMENT_SIGNATURE' ? {} : { certificate: retained.certificate }),
+          }, { at: knowledgeTime, policy: s2 }))
+            return { overall: 'INDETERMINATE', reason: 'CLASSICAL_DEADLINE_NO_POE' };
+        }
+      } catch (error) {
+        return { overall: 'INVALID', reason: error?.code ?? failure(error).reason };
+      }
+      return {
+        overall: 'VALID',
+        profileID,
+        profileClass: 'LEGACY_CLASSICAL',
+        legacyClassical: true,
+        satisfiesSelectedPolicy: false,
+        algorithmAssurance: 'CLASSICAL',
+        issuerAlgorithm: 'ES256',
+        documentKeyMode: mode,
+        documentKeyType: signed.publicKey.asymmetricKeyType,
+        holderKeyType: signed.holderPublicKey.asymmetricKeyType,
+        holderKeyCustody: 'NOT_ASSESSED',
+        issuer: signed.signingClaims.get('issuer'),
+        representationHash: signed.representationHash,
+        status: signed.status,
+        holderProof: signed.holderProof,
+      };
+    }
     const run = (historical) => {
-      const signed = evaluateSignedDocument(retained.document, retained.signature, retained.credential, {
+      const signed = evaluatePresentedSignedDocument(
+        retained.document, retained.signature, retained.credential,
+        retained.deviceSigned, retained.sessionTranscript, {
         certificate: retained.certificate,
         issuerKey,
         trustAnchorCertificate: retained.trustAnchorCertificate,
@@ -293,20 +383,9 @@ export function evaluateMdocSigningDocument(input) {
           legacy: historical,
         }),
       });
-      if (signed.overall !== 'VALID') return { signed };
-      try {
-        const holder = verifyHolderAuthentication(retained.deviceSigned, retained.credential, {
-          issuerKey,
-          certificate: retained.certificate,
-          at: stateTime,
-          sessionTranscript: retained.sessionTranscript,
-          profileID,
-          allowLegacyClassical: historical,
-        });
-        return { signed, holder };
-      } catch (error) {
-        return { signed: failure(error) };
-      }
+      return signed.overall === 'VALID'
+        ? { signed, holder: { holderProof: signed.holderProof } }
+        : { signed };
     };
     const outcome = run(legacy);
     if (!outcome.holder) {
@@ -379,7 +458,7 @@ export function evaluateMdocSigningDocument(input) {
       issuerAlgorithm: legacy ? 'ES256' : 'ML-DSA-65',
       documentKeyMode: mode,
       documentKeyType: signed.publicKey.asymmetricKeyType,
-      holderKeyType: holder.issuerFacts.holderPublicKey.asymmetricKeyType,
+      holderKeyType: signed.holderPublicKey.asymmetricKeyType,
       holderKeyCustody: legacy ? 'NOT_ASSESSED' : 'SOFTWARE',
       issuer: signed.signingClaims.get('issuer'),
       representationHash: signed.representationHash,

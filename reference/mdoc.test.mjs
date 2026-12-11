@@ -6,7 +6,8 @@ import { generate, random, sha256, equal, b64u, unb64u } from './core.mjs';
 import { publicJWK } from './jose.mjs';
 import { encode, decode, Tag, get, unembed, sign1 } from './cose.mjs';
 import { issueCertificate, name } from './pki.mjs';
-import * as m from './mdoc.mjs';
+import * as baseM from './mdoc.mjs';
+import { identityProfiles } from './identity-profiles.mjs';
 import { X509Certificate } from 'node:crypto';
 import { Journal } from './state.mjs';
 import { CredentialIssuer, PresentationVerifier, walletMdocPresentation } from './openid.mjs';
@@ -14,6 +15,21 @@ import { signJWS, dpopProof } from './jose.mjs';
 import { now } from './core.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
+const profile = identityProfiles.mdl;
+const IDENTITY_NAMESPACE = profile.namespace;
+// Bind every direct fixture operation to the named ISO identity profile.
+const m = {
+  ...baseM,
+  issueMdoc: options => baseM.issueMdoc({ ...options,
+    docType: profile.docType, namespace: IDENTITY_NAMESPACE }),
+  verifyIssuerSigned: (credential, options) => baseM.verifyIssuerSigned(credential,
+    { ...options, docType: profile.docType }),
+  presentMdoc: (credential, options) => baseM.presentMdoc(credential,
+    { ...options, docType: profile.docType }),
+  verifyMdoc: (response, options) => baseM.verifyMdoc(response,
+    { ...options, docType: profile.docType }),
+  annexCRequest: options => baseM.annexCRequest({ ...options, docType: profile.docType }),
+};
 function fixture() {
   const ca = classicalFixtureKey('ec'),
     root = issueIACA({
@@ -24,7 +40,7 @@ function fixture() {
       issuerAltName: 'https://issuer.example',
       crlURL: 'https://issuer.example/iaca.crl',
     }),
-    issuer = classicalFixtureKey('ec'),
+    issuer = generate('ec', { classicalException: ISO_18013_IDENTITY }),
     holder = classicalFixtureKey('ec'),
     reader = classicalFixtureKey('ec'),
     cert = issueMdocCertificate({
@@ -43,7 +59,7 @@ function fixture() {
       reader: true,
     }),
     credential = m.issueMdoc({
-      claims: { qualification: 'CERTCONCORD-IAL2', privateName: 'Synthetic Holder' },
+      claims: { family_name: 'Example', given_name: 'Synthetic Holder' },
       holderJWK: publicJWK(holder.publicKey),
       certificate: cert,
       privateKey: issuer.privateKey,
@@ -57,7 +73,7 @@ function fixture() {
     cert,
     readerCert,
     credential,
-    requested: new Map([[m.NAMESPACE, ['qualification']]]),
+    requested: new Map([[IDENTITY_NAMESPACE, ['family_name']]]),
   };
 }
 test('ISO CBOR agrees with external CBOR and rejects ambiguous duplicate labels', () => {
@@ -107,7 +123,7 @@ test('framework issuance binds the exact DS certificate through the component pr
   assert.throws(
     () =>
       m.issueMdoc({
-        claims: { qualification: 'CERTCONCORD-IAL2' },
+        claims: { family_name: 'Example' },
         holderJWK: publicJWK(f.holder.publicKey),
         certificate: f.cert,
         privateKey: f.issuer.privateKey,
@@ -120,7 +136,7 @@ test('shortened mdoc credential validity excludes its endpoint before certificat
   const f = fixture();
   const validUntil = now() + 600;
   const credential = m.issueMdoc({
-    claims: { qualification: 'CERTCONCORD-IAL2' },
+    claims: { family_name: 'Example' },
     holderJWK: publicJWK(f.holder.publicKey),
     certificate: f.cert,
     privateKey: f.issuer.privateKey,
@@ -147,7 +163,7 @@ test('mdoc issuer digest, selective disclosure and OpenID4VP device binding', as
       certificate: f.cert,
       allowPartial: false,
     });
-  assert.equal(r.claims.get(m.NAMESPACE).get('qualification'), 'CERTCONCORD-IAL2');
+  assert.equal(r.claims.get(IDENTITY_NAMESPACE).get('family_name'), 'Example');
   const response = await m.presentMdoc(f.credential, {
       holderKey: f.holder.privateKey,
       sessionTranscript: transcript,
@@ -160,7 +176,7 @@ test('mdoc issuer digest, selective disclosure and OpenID4VP device binding', as
       requested: f.requested,
     };
   const verified = m.verifyMdoc(response, options);
-  assert(!verified.claims.get(m.NAMESPACE).has('privateName'));
+  assert(!verified.claims.get(IDENTITY_NAMESPACE).has('given_name'));
   assert.throws(
     () =>
       m.verifyMdoc(response, {
@@ -171,7 +187,7 @@ test('mdoc issuer digest, selective disclosure and OpenID4VP device binding', as
   );
   const bad = decode(response),
     doc = get(bad, 'documents')[0],
-    item = get(get(doc, 'issuerSigned'), 'nameSpaces').get(m.NAMESPACE)[0],
+    item = get(get(doc, 'issuerSigned'), 'nameSpaces').get(IDENTITY_NAMESPACE)[0],
     data = unembed(item);
   data.set('elementValue', 'forged');
   item.value = encode(data);
@@ -186,9 +202,9 @@ test('mdoc issuer digest, selective disclosure and OpenID4VP device binding', as
 
 test('mdoc public keys are bound to their certificate and holder roles', async () => {
   const f = fixture(),
-    stranger = classicalFixtureKey('ec'),
+    stranger = generate('ec', { classicalException: ISO_18013_IDENTITY }),
     issue = {
-      claims: { name: 'Synthetic Holder' },
+      claims: { family_name: 'Example' },
       holderJWK: publicJWK(f.holder.publicKey),
       certificate: f.cert,
       privateKey: f.issuer.privateKey,
@@ -265,7 +281,7 @@ test('Annex C reader authentication and HPKE binds exact origin and encryptionIn
       issuerKey: f.issuer.publicKey,
       certificate: f.cert,
     });
-  assert.equal(result.claims.get(m.NAMESPACE).get('qualification'), 'CERTCONCORD-IAL2');
+  assert.equal(result.claims.get(IDENTITY_NAMESPACE).get('family_name'), 'Example');
   await assert.rejects(
     m.annexCPresent(session.request, { ...options, origin: 'https://other.example' }),
     /SIGNATURE/,
@@ -292,7 +308,7 @@ test('Annex C reader authentication and HPKE binds exact origin and encryptionIn
     }),
   );
 });
-test('OpenID issuance -> mdoc holder -> encrypted website presentation -> RRA activation', async () => {
+test('OpenID signer v2 issuance is refused after authorization', async () => {
   const journal = new Journal(),
     ca = classicalFixtureKey('ec'),
     issuerKey = classicalFixtureKey('ec'),
@@ -384,83 +400,16 @@ test('OpenID issuance -> mdoc holder -> encrypted website presentation -> RRA ac
       },
       { dpop: dpopProof(dp.privateKey, { method: 'POST', url: issuerURL + '/token' }) },
     );
-    const nonce = issuer.nonce().c_nonce,
-      proof = signJWS({ iss: clientID, aud: issuerURL, iat: now(), nonce }, holder.privateKey, {
-        typ: 'openid4vci-proof+jwt',
-        jwk: publicJWK(holder.publicKey),
-      }),
-      credential = issuer.credential(
-        { credential_configuration_id: m.MDOC_CONFIG, proofs: { jwt: [proof] } },
-        {
-          authorization: 'DPoP ' + token.access_token,
-          dpop: dpopProof(dp.privateKey, {
-            method: 'POST',
-            url: issuerURL + '/credential',
-            accessToken: token.access_token,
-          }),
-        },
-      ).credentials[0].credential;
-    const verifier = new PresentationVerifier({
-        baseURL: 'https://verifier.example',
-        journal,
-        privateKey: reader.privateKey,
-        certificate: readerCert,
-        trustRoots: roots,
-        issuerRegistry: new Map([
-          [
-            issuerURL,
-            {
-              publicKey: issuerKey.publicKey,
-              certificate: issuerCert,
-              statusURI: issuerURL + '/status/1',
-              fetchStatus: async () => issuer.status.token(),
-            },
-          ],
-        ]),
-      }),
-      activationHash = random(64);
-    const request = verifier.request({
-        sessionID: 'local-browser-session',
-        activationHash,
-        mode: 'dc_api.jwt',
-        origin: 'https://verifier.example',
-        displayText: 'Approve the synthetic test document',
-      }),
-      opts = {
-        credential,
-        holderKey: holder.privateKey,
-        verifierRoots: roots,
-        origin: 'https://verifier.example',
-      };
-    await assert.rejects(walletMdocPresentation(request.signed, opts), /CONSENT/);
-    const response = await walletMdocPresentation(request.signed, {
-      ...opts,
-      approveTransaction: async (t) => t.activation_hash === b64u(activationHash),
-    });
-    await verifier.response(request.id, response.response, {
-      sessionID: 'local-browser-session',
-      mode: 'dc_api.jwt',
-    });
-    assert.throws(
-      () =>
-        verifier.consumeQualification(request.id, {
-          sessionID: 'local-browser-session',
-          activationHash: random(64),
-        }),
-      /BINDING/,
-    );
-    const result = verifier.consumeQualification(request.id, {
-      sessionID: 'local-browser-session',
-      activationHash,
-    });
-    assert.equal(result.claims.qualification, 'CERTCONCORD-IAL2');
-    assert(!Object.hasOwn(result.claims, 'privateName'));
-    assert.throws(() =>
-      verifier.consumeQualification(request.id, {
-        sessionID: 'local-browser-session',
-        activationHash,
-      }),
-    );
+    const nonce = issuer.nonce().c_nonce;
+    const proof = signJWS({ iss: clientID, aud: issuerURL, iat: now(), nonce },
+      holder.privateKey, { typ: 'openid4vci-proof+jwt',
+        jwk: publicJWK(holder.publicKey) });
+    assert.throws(() => issuer.credential(
+      { credential_configuration_id: m.MDOC_CONFIG, proofs: { jwt: [proof] } },
+      { authorization: 'DPoP ' + token.access_token,
+        dpop: dpopProof(dp.privateKey, { method: 'POST',
+          url: issuerURL + '/credential', accessToken: token.access_token }) },
+    ), { code: 'CLASSICAL_OUTPUT_UNSUPPORTED' });
   } finally {
     journal.close();
   }

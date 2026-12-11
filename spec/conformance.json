@@ -78,10 +78,14 @@
         },
         {
           "file": "reference/foundation.test.mjs",
-          "name": "a governed government issuer directly issues a combined mDL and signer mdoc"
+          "name": "a retained direct mDL and signer package verifies without new v2 issuance"
+        },
+        {
+          "file": "reference/mdoc.test.mjs",
+          "name": "framework issuance binds the exact DS certificate through the component protected thumbprint"
         }
       ],
-      "gap": "Synthetic admission and direct issuer flows do not establish third-party issuer interoperability."
+      "gap": "Synthetic admission, scoped ISO identity issuance and retained v2 verification do not establish third-party issuer interoperability."
     },
     {
       "id": "CC-CORE-04",
@@ -566,7 +570,7 @@
         },
         {
           "file": "reference/foundation.test.mjs",
-          "name": "a governed government issuer directly issues a combined mDL and signer mdoc"
+          "name": "a retained direct mDL and signer package verifies without new v2 issuance"
         },
         {
           "file": "reference/document-evidence.test.mjs",
@@ -1139,10 +1143,14 @@
       "tests": [
         {
           "file": "reference/foundation.test.mjs",
-          "name": "a governed government issuer directly issues a combined mDL and signer mdoc"
+          "name": "a retained direct mDL and signer package verifies without new v2 issuance"
+        },
+        {
+          "file": "reference/mdoc.test.mjs",
+          "name": "framework issuance binds the exact DS certificate through the component protected thumbprint"
         }
       ],
-      "gap": "Government-style issuance is synthetic; external government or independent CA interoperability is not recorded."
+      "gap": "Government-style ISO identity issuance and retained combined v2 verification are synthetic; external government or independent CA interoperability is not recorded."
     },
     {
       "id": "CC-MDOC-03",
@@ -1150,7 +1158,7 @@
       "tests": [
         {
           "file": "reference/foundation.test.mjs",
-          "name": "a governed government issuer directly issues a combined mDL and signer mdoc"
+          "name": "a retained direct mDL and signer package verifies without new v2 issuance"
         },
         {
           "file": "reference/foundation.test.mjs",
@@ -1199,8 +1207,8 @@
           "name": "DeviceKey and independent ML-DSA profiles preserve distinct key and algorithm semantics"
         },
         {
-          "file": "reference/mdoc-signing-pq.test.mjs",
-          "name": "S2: a selected v2 mdoc document after its ecdsa-p256 deadline"
+          "file": "reference/mdoc-deferred-s2.test.mjs",
+          "name": "selected historical mdoc H/K presentation"
         }
       ],
       "gap": "Classical/PQ assertion separation still needs reviewed threat-model and long-term assurance analysis."

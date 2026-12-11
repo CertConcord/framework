@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { verifyMdocSignaturePackage } from './signer-mdoc.mjs';
 import { random } from './core.mjs';
-import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { frozenLegacyCase } from './mdoc-legacy-composed-fixtures.mjs';
 for (const identityTransport of ['openid4vp', 'annex-c'])
   test(
     identityTransport +
@@ -37,14 +38,11 @@ for (const identityTransport of ['openid4vp', 'annex-c'])
       assert.throws(() => verifyMdocSignaturePackage({ ...bundle, objects }, trust), /HASH/);
     },
   );
-test('a governed government issuer directly issues a combined mDL and signer mdoc', async (t) => {
+test('a retained direct mDL and signer package verifies without new v2 issuance', (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const { bundle, trust, verification } = await runFoundationDemo({
-    classicalException: CLASSICAL_VERIFICATION_FIXTURE,
-    issuerModel: 'direct',
-    identityType: 'mdl',
-  });
+  const { bundle, trust } = frozenLegacyCase('direct-mdl');
+  const verification = verifyMdocSignaturePackage(bundle, trust);
   assert.equal(verification.overall, 'VALID_UNDER_POLICY');
   assert.equal(trust.docType, 'org.iso.18013.5.1.mDL');
   assert.throws(
@@ -80,40 +78,33 @@ test('DeviceKey and independent ML-DSA profiles preserve distinct key and algori
 for (const issuerModel of ['delegated', 'direct'])
   test(
     issuerModel +
-      ': an explicitly issued DeviceKey signing mdoc creates a distinct ES256 document signature',
-    async (t) => {
+      ': a retained DeviceKey signing mdoc has a distinct ES256 document signature',
+    (t) => {
       // A fixed clock before the classical signature deadline (S2).
       t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-      const { verification, summary } = await runFoundationDemo({
-        classicalException: CLASSICAL_VERIFICATION_FIXTURE,
-        issuerModel,
-        documentKeyMode: 'DEVICE_KEY',
-        identityTransport: 'annex-c',
-      });
+      const { bundle, trust, expected } = frozenLegacyCase(issuerModel + '-device');
+      const verification = verifyMdocSignaturePackage(bundle, trust);
       assert.equal(verification.overall, 'VALID_UNDER_POLICY');
       assert.equal(verification.documentAlgorithm, 'ES256');
       assert.equal(verification.documentAlgorithmAssurance, 'CLASSICAL');
       assert.equal(verification.holderKeyAssurance, 'UNATTESTED');
-      assert.equal(summary.custody, 'SYNTHETIC_SOFTWARE');
+      assert.equal(expected.custody, 'SYNTHETIC_SOFTWARE');
     },
   );
-test('strict hardware admission remains bound through RA, CA, VCI, document signature and evidence verification', async (t) => {
+test('retained hardware admission remains bound through the signed package', (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const { androidFixture } = await import('./attestation-fixtures.mjs');
   for (const documentKeyMode of ['DEVICE_KEY', 'INDEPENDENT_PQ']) {
-    const { verification, summary, bundle, trust } = await runFoundationDemo({
-      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
-      documentKeyMode,
-      attestationFactory: androidFixture,
-    });
+    const { bundle, trust, expected } = frozenLegacyCase(
+      documentKeyMode === 'DEVICE_KEY' ? 'hardware-device' : 'hardware-independent');
+    const verification = verifyMdocSignaturePackage(bundle, trust);
     assert.equal(verification.overall, 'VALID_UNDER_POLICY');
     assert.equal(verification.holderKeyAssurance, 'HARDWARE_KEY_VERIFIED');
     assert.equal(
       verification.documentKeyAssurance,
       documentKeyMode === 'DEVICE_KEY' ? 'KAL2' : 'KAL1',
     );
-    assert.equal(summary.custody, 'SYNTHETIC_ATTESTATION_FIXTURE');
+    assert.equal(expected.custody, 'SYNTHETIC_ATTESTATION_FIXTURE');
     assert.throws(
       () =>
         verifyMdocSignaturePackage(bundle, {

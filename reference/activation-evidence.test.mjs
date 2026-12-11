@@ -43,7 +43,9 @@ import {
 import { createOrganizationFixture, ORGANIZATION_PLAN } from './organization-delegation-fixtures.mjs';
 import { createOrganizationHistorySource, createOrganizationHistoryVerifier } from './sdk/index.mjs';
 import { loadOrganizationHistoryVectorCorpus } from './verify-organization-vectors.mjs';
-import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
+import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { frozenLegacyCase } from './mdoc-legacy-composed-fixtures.mjs';
+import { verifyMdocSignaturePackage } from './signer-mdoc.mjs';
 
 const origin = 'https://sign.example',
   rpID = 'sign.example';
@@ -583,10 +585,11 @@ test('CMS PSCP package: the parent credential is anchored by the certified bindi
   );
 });
 
-test('mdoc PSCP package reports CERTIFIED_BINDING', async (t) => {
+test('retained mdoc PSCP package reports CERTIFIED_BINDING', (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const { verification } = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE, documentKeyMode: 'PASSKEY_KEY' });
+  const { bundle, trust } = frozenLegacyCase('passkey-certified');
+  const verification = verifyMdocSignaturePackage(bundle, trust);
   assert.equal(verification.overall, 'VALID_UNDER_POLICY');
   assert.equal(verification.activation, 'EVIDENCE_VERIFIED');
   assert.equal(verification.activationCredential, 'CERTIFIED_BINDING');

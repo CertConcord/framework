@@ -117,6 +117,9 @@ function uniqueJson(bytes) {
   return result;
 }
 
+// Shared strict parsing for the explicitly selected historical status JWS verifier.
+export { base64url, uniqueJson };
+
 // This synchronous single-token verifier selects mathematics and historical
 // coverage. A separate status signer requires an explicit external policy.
 export function verifyPqStatusToken(request, { selectedURI, selectedAudience,
@@ -254,7 +257,8 @@ export function verifyPqStatusToken(request, { selectedURI, selectedAudience,
           audience.includes(selectedAudience)));
     }
     if (Object.hasOwn(claims, 'nbf'))
-      insist(safeTime(claims.nbf) && claims.nbf <= knowledgeTime);
+      insist(safeTime(claims.nbf) && claims.nbf < claims.exp &&
+        claims.nbf <= knowledgeTime);
     insist(object(claims.status_list) && claims.status_list.bits === 1);
     const compressed = base64url(claims.status_list.lst);
     const inflated = inflateSync(compressed,

@@ -662,44 +662,17 @@ for (const [identityType, version, algorithm] of [
   ['photoid', 'previewSign-4', -300],
   ['pid', version5, -65539],
 ])
-  test(
-    identityType +
-      ': RA qualification -> OpenID4VCI signer mdoc -> Passkey raw COSE -> full evidence',
-    async (t) => {
-      // A fixed clock before the classical signature deadline (S2).
-      t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-      const result = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
-        identityType,
-        documentKeyMode: 'PASSKEY_KEY',
-        activationMode: 'HUMAN_WEBAUTHN',
-        passkeyVersion: version,
-        passkeyAlgorithm: algorithm,
-      });
-      assert.equal(result.verification.overall, 'VALID_UNDER_POLICY');
-      assert.equal(result.verification.documentKeyMode, 'PASSKEY_KEY');
-      assert.equal(
-        result.bundle.objects.some((o) => o.type === 'Certificate'),
-        false,
-      );
-      assert.throws(
-        () =>
-          verifyMdocSignaturePackage(result.bundle, {
-            ...result.trust,
-            passkeyStatus: () => false,
-          }),
-        /EVIDENCE_TRUST/,
-      );
-      assert.throws(() =>
-        verifyMdocSignaturePackage(
-          {
-            ...result.bundle,
-            objects: result.bundle.objects.filter((o) => o.type !== 'PasskeyRawEvidence'),
-          },
-          result.trust,
-        ),
-      );
-    },
-  );
+  test(identityType + ': new historical PASSKEY_KEY signer issuance is rejected', async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+    await assert.rejects(() => runFoundationDemo({
+      classicalException: CLASSICAL_VERIFICATION_FIXTURE,
+      identityType,
+      documentKeyMode: 'PASSKEY_KEY',
+      activationMode: 'HUMAN_WEBAUTHN',
+      passkeyVersion: version,
+      passkeyAlgorithm: algorithm,
+    }), /CLASSICAL_OUTPUT_UNSUPPORTED/);
+  });
 
 test('WebKit remote key adapter checks capability, usage, exact public key and real WebCrypto signature', async () => {
   const pair = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, [
@@ -758,48 +731,6 @@ test('WebKit remote key adapter checks capability, usage, exact public key and r
       ),
     /SIGNATURE/,
   );
-});
-
-test('mdoc status publication consumes binding revocation and invalidates the issued signing credential', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
-    identityType: 'custom',
-    documentKeyMode: 'PASSKEY_KEY',
-    activationMode: 'HUMAN_WEBAUTHN',
-    onComplete: async (x) => {
-      const registry = x.passkeyRegistry,
-        bindingID = x.passkeyBindingID;
-      assert.throws(() => registry.activate(bindingID, {}), /CERTIFICATE_CONFLICT/);
-      const row = x.journal.get('passkey-enrollment', c.b64u(bindingID));
-      const authorization = p.signCMS(
-        {
-          certificate: x.ra.certificate,
-          content: c.D('PasskeyBindingChange', {
-            schemaVersion: 1,
-            bindingID,
-            revision: row.revision,
-            trustDomainID: registry.trustDomainID,
-            policyHash: registry.policyHash,
-            issuedAt: c.now(),
-            expiresAt: c.now() + 60,
-            status: 'REVOKED',
-            reason: 'KEY_COMPROMISE',
-            cascadeParent: true,
-          }),
-        },
-        x.ra.privateKey,
-      );
-      registry.change({ authorization });
-      const statusToken = x.issuer.publishPasskeyStatus();
-      assert.throws(
-        () => verifyPersonalMdoc(x.credential, {
-          ...x.credentialTrust, seal: x.seal, statusToken, knowledgeTime: c.now(),
-        }),
-        /STATUS_LIST_REVOKED/,
-      );
-    },
-  });
 });
 
 test('none attestation cannot create a hardware parent from a separately valid child attestation', async () => {

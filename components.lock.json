@@ -1758,14 +1758,14 @@
     {
       "name": "mdoc-signing",
       "repository": "https://github.com/CertConcord/mdoc-signing",
-      "commit": "085e5b96541bc16231537850a0f973f769dc3ba8",
+      "commit": "3711fa1d35d05d7e1b4fda653a77e68d4f0c9ca1",
       "edition": "draft-03",
       "role": "selected-draft",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/mdoc-signing/draft.md",
-          "sha256": "3ac0d2c19464aaf82f6264c046a834902bb3e7514f44071a3c539a6b8468158c"
+          "sha256": "ef4a0333b131baad610cdbeec85ac8c08e0c5744d8f97d3ccecf9430b42b87de"
         },
         {
           "source": "sources.json",
@@ -1775,7 +1775,7 @@
         {
           "source": "cases.json",
           "path": "spec/external/mdoc-signing/cases.json",
-          "sha256": "eed67407905aa6ed9cf2cc4fc1fec6afb15452e9884c5c5df127221a5c2764d0"
+          "sha256": "bea7f3d5dc1b08ae341d288eca54da28ca2b65fe91bf5676a19f10b1a121dc89"
         },
         {
           "source": "NOTICE",
@@ -1790,7 +1790,7 @@
         {
           "source": "reference/base.mjs",
           "path": "reference/vendor/mdoc-signing/base.mjs",
-          "sha256": "2aef20217ea42b176637d2098b2c54f36afacb58acb4dd0c28fa727e9708becd"
+          "sha256": "2ece4abae173d35cdbf6ae93ccee073bf8bc9e30b83bcbf016d876688b9d74a6"
         },
         {
           "source": "reference/cbor.mjs",
@@ -1815,7 +1815,7 @@
         {
           "source": "vectors/manifest.json",
           "path": "spec/external/mdoc-signing/vectors/manifest.json",
-          "sha256": "6294963d9167a3a7327593108209b4892142bb1fe33c60d943c4f26dd77c3f78"
+          "sha256": "2109d3504a5a2a81476c6be2f74130e32e18198e215c4500e889f47413e66596"
         },
         {
           "source": "vectors/classification.json",
@@ -1835,7 +1835,7 @@
         {
           "source": "reference/holder-auth.mjs",
           "path": "reference/vendor/mdoc-signing/holder-auth.mjs",
-          "sha256": "61ca4b301852ccbbd96732e93b53b3dd1a1deb4c0347916e031eb24a822884b1"
+          "sha256": "369feb43903eb6aa0ff0a590fb484fca4d0ab228f4c97119752c1403fd98b1ec"
         },
         {
           "source": "vectors/holder-auth.json",
@@ -1865,7 +1865,7 @@
         {
           "source": "vectors/legacy-classical-selection.json",
           "path": "spec/external/mdoc-signing/vectors/legacy-classical-selection.json",
-          "sha256": "0611859280b4598f2dadbaf87c9f0084f79e1554d99dd210e7e4a9d622234b1f"
+          "sha256": "033d7dac853614859fa30d588b96c928c652de4d8897b81bcd32957a67acd3e5"
         },
         {
           "source": "vectors/pqc-status-binding.json",
@@ -1900,7 +1900,7 @@
         {
           "source": "runtime.json",
           "path": "spec/external/mdoc-signing/runtime.json",
-          "sha256": "f845971439c50a917d5e1c3742b941b23ce767da97d0fd453fc44f87040af3dc"
+          "sha256": "5af2c392992523bafaec50467e5490c0b707d191ddf6e8f4f73e697059ca423c"
         },
         {
           "source": "vectors/pqc-parameter-sets.json",
@@ -1930,7 +1930,7 @@
         {
           "source": "vectors/issuer-native-map.json",
           "path": "spec/external/mdoc-signing/vectors/issuer-native-map.json",
-          "sha256": "99b14383f3c3f356f860e77331f9b07cd0b3b6e1428222eef62b78bbf0c76487"
+          "sha256": "726082e826dee5a01772cf0d60e1779793ea592aa1582a66a910b31aedc2264f"
         },
         {
           "source": "vectors/pqc-root-issuer-key-role.json",
@@ -1950,7 +1950,7 @@
         {
           "source": "reference/pq-status-token.mjs",
           "path": "spec/external/mdoc-signing/reference/pq-status-token.mjs",
-          "sha256": "f08324cbc1042de1cb6b31acd8a6127b2798173e97059306f2ca5a31ffe1db2c"
+          "sha256": "313decb1f93161da78e5d012db72313bbef82e1d33c00a6aedde2c91cc37d50f"
         },
         {
           "source": "vectors/pq-status-token.json",
@@ -1991,6 +1991,36 @@
           "source": "vectors/pqc-document-native-map.json",
           "path": "spec/external/mdoc-signing/vectors/pqc-document-native-map.json",
           "sha256": "949f13658aad1897b96312749ea6452283afe15b6668e5574ea7f790723710d6"
+        },
+        {
+          "source": "reference/classical-deadline.mjs",
+          "path": "reference/vendor/mdoc-signing/classical-deadline.mjs",
+          "sha256": "f90a4f25e24de6d4a9b0d669f8e184a85daa8442ba009c35497e42c3e4e62c0b"
+        },
+        {
+          "source": "reference/legacy-status-token.mjs",
+          "path": "reference/vendor/mdoc-signing/legacy-status-token.mjs",
+          "sha256": "65983697a4af039406550910f8331d13173bfb5e20b52c5c25291788aea169b4"
+        },
+        {
+          "source": "reference/pq-status-token.mjs",
+          "path": "reference/vendor/mdoc-signing/pq-status-token.mjs",
+          "sha256": "313decb1f93161da78e5d012db72313bbef82e1d33c00a6aedde2c91cc37d50f"
+        },
+        {
+          "source": "vectors/historical-v2-deferred-s2.json",
+          "path": "spec/external/mdoc-signing/vectors/historical-v2-deferred-s2.json",
+          "sha256": "3154a75b5291b74764c2311e23286bcd97eb3dc951d4af3b36d43adb983b0c96"
+        },
+        {
+          "source": "vectors/pq-status-nbf-exp.json",
+          "path": "spec/external/mdoc-signing/vectors/pq-status-nbf-exp.json",
+          "sha256": "4131969df3fe6b0af9f0ae1e45bc6ceb1b8fc9c8624139e68f2f0ce5e39132f0"
+        },
+        {
+          "source": "vectors/pqc-presented-document.json",
+          "path": "spec/external/mdoc-signing/vectors/pqc-presented-document.json",
+          "sha256": "fe3e4db556189458c6ddc05110188ee5bc57ec36bbbe75bc725f427fdbd85048"
         }
       ]
     },

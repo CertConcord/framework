@@ -66,15 +66,19 @@
       "id": "certconcord-mdoc-signing-v3",
       "name": "mdoc-signing document verification",
       "version": "1.0.0-draft.3",
-      "wireProfile": "mdoc-signing draft-03 MDOC-SIGNING-PERSON-PQ-v3 through the component's complete entry: ML-DSA-65 issuer path and issuerAuth, ML-DSA-65 software holder proof, ML-DSA-65 status JWS and INDEPENDENT_PQ ML-DSA-65/87 detached document signature; historical v2 profiles only under explicit Boolean allowLegacyClassical with a legacy result label",
+      "wireProfile": "mdoc-signing draft-03 MDOC-SIGNING-PERSON-PQ-v3 through the complete component presentation entry: ML-DSA-65 issuerAuth, holder proof and status JWS, plus INDEPENDENT_PQ ML-DSA-65/87 detached document signature; explicitly selected historical v2 uses authenticated deferred S2 facts at H and exact-signature coverage at K with a legacy result label",
       "modules": [
         "mdoc-signing-pq.mjs",
         "vendor/mdoc-signing/base.mjs",
-        "vendor/mdoc-signing/holder-auth.mjs"
+        "vendor/mdoc-signing/holder-auth.mjs",
+        "vendor/mdoc-signing/classical-deadline.mjs",
+        "vendor/mdoc-signing/legacy-status-token.mjs",
+        "vendor/mdoc-signing/pq-status-token.mjs"
       ],
       "tests": [
         "mdoc-signing-pq.test.mjs",
-        "component-integration.test.mjs"
+        "component-integration.test.mjs",
+        "mdoc-deferred-s2.test.mjs"
       ],
       "sources": [
         "rfc8949",
@@ -664,15 +668,17 @@
       "id": "iso-mdoc-certconcord-v1",
       "name": "mdoc",
       "version": "1.0.0",
-      "wireProfile": "Explicit document type/namespaces; issuer digests/MSO/COSE, selective disclosure, device signature and exact transcripts; selected ISO or ARF 1.4 PID certificate purposes",
+      "wireProfile": "Explicit document type/namespaces; issuer digests/MSO/COSE, selective disclosure, device signature and exact transcripts; bounded ISO-18013-IDENTITY classical issuerAuth for ISO_MDOC and EUDI_PID_ARF_1_4 certificate purposes",
       "modules": [
         "cose.mjs",
         "mdoc.mjs",
-        "mdoc-pki.mjs"
+        "mdoc-pki.mjs",
+        "mdoc-classical-issuer.mjs"
       ],
       "tests": [
         "mdoc.test.mjs",
-        "identity-profiles.test.mjs"
+        "identity-profiles.test.mjs",
+        "mdoc-classical-issuer.test.mjs"
       ],
       "sources": [
         "rfc8949",

@@ -16,10 +16,10 @@ const outcome = (action) => {
   }
 };
 
-test('signed personal mdoc v2 and v3 GOOD cover historical state in exported paths', async (t) => {
+test('signed personal mdoc v3 GOOD covers historical state in exported paths', async (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  for (const [profile, nativeMdocSuite] of [['v3', undefined], ['v2', 'legacy-v2']]) {
+  for (const [profile, nativeMdocSuite] of [['v3', undefined]]) {
     await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
       ...(nativeMdocSuite ? { nativeMdocSuite } : {}),
       onComplete: (r) => {

@@ -30,6 +30,7 @@ import {
   requireClassicalOutput,
 } from './core.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
+import { issueClassicalIdentityIssuerSigned } from './mdoc-classical-issuer.mjs';
 import { publicJWK, thumbprint, decodeJWS } from './jose.mjs';
 import { parseJSON } from './json.mjs';
 
@@ -53,7 +54,7 @@ export function issueMdoc({
   validUntil,
 }) {
   // ES256 issuerAuth is the ISO 18013 identity exception; the selected issuer key is ML-DSA-65.
-  requireClassicalOutput(privateKey, 'mdoc.issueMdoc');
+  const classicalException = requireClassicalOutput(privateKey, 'mdoc.issueMdoc');
   const signed = now(),
     beginsAt = validFrom ?? signed,
     ds = validateMdocCertificate(certificate, { certificateProfile, at: signed }),
@@ -63,7 +64,7 @@ export function issueMdoc({
     'MDOC_VALIDITY',
   );
   requireThat(!Object.hasOwn(additionalNamespaces, namespace), 'MDOC_NAMESPACE_COLLISION');
-  return issueIssuerSigned({
+  const input = {
     namespaces: { ...additionalNamespaces, [namespace]: claims },
     holderJWK,
     certificate,
@@ -72,7 +73,14 @@ export function issueMdoc({
     signed,
     validFrom: beginsAt,
     validUntil: expiresAt,
-  });
+  };
+  if (classicalException !== undefined) {
+    requireThat(classicalException === ISO_18013_IDENTITY, 'CLASSICAL_OUTPUT_UNSUPPORTED');
+    return issueClassicalIdentityIssuerSigned({
+      ...input, certificateProfile, classicalException,
+    });
+  }
+  return issueIssuerSigned(input);
 }
 export function issuerCertificate(credential) {
   const is = Buffer.isBuffer(credential) ? decode(credential) : credential,

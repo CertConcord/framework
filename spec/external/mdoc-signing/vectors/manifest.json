@@ -9,12 +9,12 @@
     "vectors/cbor-encode-map-keys.json": "b82dc8ab0756e71f0d48b050fc42295954004d46792e32a3cc042d00efadde31",
     "vectors/cbor-map-iterator.json": "47d5d87a796b7e64051150602841804231d0737477bbdae7d7793b4294f732bb",
     "vectors/cbor-native-map.json": "9eb1213f46c90d045ece9c51a7a30058b23b17e97096fc64bb9c5ae377de25bc",
-    "vectors/issuer-native-map.json": "99b14383f3c3f356f860e77331f9b07cd0b3b6e1428222eef62b78bbf0c76487",
+    "vectors/issuer-native-map.json": "726082e826dee5a01772cf0d60e1779793ea592aa1582a66a910b31aedc2264f",
     "vectors/cose-ec2-coordinate-types.json": "0f7e231c48f174e8e3073946aeb6403f61beda9c6e85b13f9214b343acb1e4e6",
     "vectors/ec2-invalid-point.json": "2eb4510534225160b01740f44df86b7b4c2a7f3946c1f7a8c04771cfa2e30363",
     "vectors/evaluator-errors.json": "ad51304a3775d64eab33ccd362cd3cc8ab49e51a759d0eb3e68a14c497386f03",
     "vectors/holder-auth.json": "d7e7040693da0be8e10beb114d5a23253ca5b4b6ab18f1386324ea3980539efb",
-    "vectors/legacy-classical-selection.json": "0611859280b4598f2dadbaf87c9f0084f79e1554d99dd210e7e4a9d622234b1f",
+    "vectors/legacy-classical-selection.json": "033d7dac853614859fa30d588b96c928c652de4d8897b81bcd32957a67acd3e5",
     "vectors/pqc-base.json": "faecaeb3bdebbf1dfd633a3c495a607ccae566c8bc2cb1d4881c5ec7d78e34b5",
     "vectors/pqc-identifiers.json": "db636a29fa50a77d3dae3be408bdbd921b9fb27620a389ff2539346dc1e7bf28",
     "vectors/pqc-ca-key-role.json": "3b0a1043874a69a3c094f7352eabeeafaf3fcb15b74ca3b7e1f1596d59814534",
@@ -35,11 +35,13 @@
     "vectors/pqc-presented-document.json": "fe3e4db556189458c6ddc05110188ee5bc57ec36bbbe75bc725f427fdbd85048",
     "vectors/status-evidence-preflight.json": "ece5ad0144087efe6697d7ce8f0e678249b40e19cb1f819a16f94618fed076cb",
     "vectors/pq-status-token.json": "09eea1f200849247fccd228ecfc054e1eb412b4128e12190275fd20958684b2a",
+    "vectors/pq-status-nbf-exp.json": "4131969df3fe6b0af9f0ae1e45bc6ceb1b8fc9c8624139e68f2f0ce5e39132f0",
     "vectors/pq-status-zlib.json": "916e261c5cf823844548eb727a8fab5f4bf9cf739b8a000fe1b025abea1219ec",
     "vectors/pq-status-leaf-iat.json": "438bdb01dbd59b38cc3ef06ae328879b74931dac0b87ed5d511966f3efa1dd8d",
     "vectors/pqc-external-status-issuer.json": "6f4b1dc59f448d286b36520bbf4234c81527fbae6a941e0d6d0457a180645769",
     "vectors/pqc-external-status-nbf.json": "61c13d32dc2b6bbf15a03cf9988945ac2b809ea84928f222f6691951b4ce6e17",
     "vectors/pqc-shared-intermediate-status.json": "827d0b45d5a909dc2b14f3af27fd3166620526bf72e1142fd4470da6fc906b07",
-    "vectors/pq-status-validity-priority.json": "99d0752f0fed28ad427b22d83a711364ec595a3998d316460a33839c8fe5f8ec"
+    "vectors/pq-status-validity-priority.json": "99d0752f0fed28ad427b22d83a711364ec595a3998d316460a33839c8fe5f8ec",
+    "vectors/historical-v2-deferred-s2.json": "3154a75b5291b74764c2311e23286bcd97eb3dc951d4af3b36d43adb983b0c96"
   }
 }
