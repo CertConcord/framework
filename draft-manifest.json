@@ -2005,8 +2005,8 @@
     },
     {
       "path": "reference/passkey.test.mjs",
-      "bytes": 29565,
-      "sha256": "09ca83e34fb9b72ab7f3abf68f569ab50cd6b7a7fa5aba3a294be17d3a9cd0e9"
+      "bytes": 27179,
+      "sha256": "48b053046fc59a71e39a883a12658d8df0d904f03a537be2762ce2b349b63d4d"
     },
     {
       "path": "reference/pdf-isolation.mjs",
