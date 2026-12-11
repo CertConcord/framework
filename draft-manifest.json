@@ -14510,8 +14510,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 67630,
-      "sha256": "6eade4b042164e1c752a8a7a6df47d8aa04253c02622d13a4c538c5bfd40f9f4"
+      "bytes": 67606,
+      "sha256": "927901571df5314f6e16d912f35d9d4e85abaf24f22e2dabd3a182b45e299e24"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
