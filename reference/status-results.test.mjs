@@ -67,3 +67,23 @@ test('missing, future and unknown critical status cannot authorize acceptance', 
     records: new Map(), thisUpdate: at + 1, nextUpdate: at + 100 });
   assert.equal(verifyOCSP(ocsp, { request: q.raw, issuerPublicKey: key.publicKey, at }).overall, 'INDETERMINATE');
 });
+
+test('certificate status text shape preserves knowledge and stale ordering', () => {
+  const at = 1_800_000_000;
+  const context = { stateTime: at, knowledgeTime: at, scope: 'CERTIFICATE' };
+  const statement = { scope: 'CERTIFICATE', status: 'FUTURE_STATUS',
+    publishedAt: at, nextUpdate: at + 10 };
+  for (const [value, knowledgeTime, overall, reason] of [
+    ['FUTURE_STATUS', at, 'INDETERMINATE', 'STATUS_UNKNOWN'],
+    ['FUTURE_STATUS', at - 1, 'INDETERMINATE', 'STATUS_NOT_YET_KNOWN'],
+    ['FUTURE_STATUS', at + 10, 'INDETERMINATE', 'STATUS_STALE'],
+    [7, at, 'INVALID', 'STATUS_SCHEMA'],
+    [7, at - 1, 'INVALID', 'STATUS_SCHEMA'],
+    [7, at + 10, 'INVALID', 'STATUS_SCHEMA'],
+  ]) {
+    const actual = evaluateStatus({ ...statement, status: value },
+      { ...context, stateTime: Math.min(at, knowledgeTime), knowledgeTime });
+    assert.equal(actual.overall, overall);
+    assert.equal(actual.reason, reason);
+  }
+});
