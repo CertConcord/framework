@@ -249,6 +249,17 @@ export function verifySignaturePackage(
     'ECP_POLICY_AUTHORITY',
   );
   requireThat(
+    Array.isArray(policy.allowedProfiles) &&
+      policy.allowedProfiles.every((value) => typeof value === 'string') &&
+      Array.isArray(policy.allowedOrigins) &&
+      policy.allowedOrigins.every((value) => typeof value === 'string') &&
+      typeof policy.audience === 'string' &&
+      ['HUMAN_WEBAUTHN', 'HUMAN_MDOC', 'HUMAN_SESSION', 'WORKLOAD'].includes(policy.activationMode) &&
+      Number.isSafeInteger(policy.maxActivationLifetime) &&
+      policy.maxActivationLifetime >= 0,
+    'ECP_POLICY_SCHEMA',
+  );
+  requireThat(
     policy.allowedProfiles.includes(sim.profileID) &&
       policy.allowedOrigins.includes(sim.origin) &&
       sim.container === 'CMS' &&

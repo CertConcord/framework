@@ -20,6 +20,22 @@ signing-intent = {
   policyHash: hash64, issuedAt: time, expiresAt: time, nonce: id32, displayText: tstr,
   ? organizationID: id32, ? organizationAuthorizationID: id32
 }
+; DOCUMENT sections 9.2 and 9.3. Additional signature-policy keys remain
+; committed by the exact expected-policy hash and confer no authority alone.
+signature-policy = {
+  allowedProfiles: [* tstr], allowedOrigins: [* tstr], audience: tstr,
+  activationMode: "HUMAN_WEBAUTHN" / "HUMAN_MDOC" / "HUMAN_SESSION" / "WORKLOAD",
+  maxActivationLifetime: uint, * tstr => any
+}
+; Unknown text status values are syntactically valid and classify UNKNOWN;
+; non-text values are malformed. REVOKED requires effectiveTime, and
+; nextUpdate must exceed publishedAt (DOCUMENT section 9.3).
+certificate-status = {
+  schemaVersion: 1, trustDomainID: id32, certificateID: hash64,
+  scope: "CERTIFICATE", status: tstr, publishedAt: time, nextUpdate: time,
+  ? effectiveTime: time, ? compromiseStart: time, ? critical: [* tstr],
+  * tstr => any
+}
 activation-context = {
   schemaVersion: 1, trustDomainID: id32, transactionID: id32, operationID: id32,
   simHash: hash64, tbsHash: hash64,

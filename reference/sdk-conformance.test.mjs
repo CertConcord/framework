@@ -726,15 +726,14 @@ test('missing registration preserves only authenticated subject-bound certificat
 
 // `activationMode` selects another signed policy mode; a mode without a WebAuthn body
 // produces a package without an ActivationEvidence leaf.
-function x509Fixture(f, at = now(), { activationMode, issuerAlgorithm } = {}) {
+function x509Fixture(f, at = now(), { activationMode, issuerAlgorithm, policyUpdate } = {}) {
   const ca = c.generate('ml-dsa-87'),
     // The document certificate issuer; the control certificates stay under the ML-DSA-87 CA.
     issuer = issuerAlgorithm ? fixtureKey(issuerAlgorithm) : ca,
     key = c.generate('ml-dsa-87'),
     control = c.generate('ml-dsa-87');
-  const policy = activationMode
-      ? { ...f.trust.expectedPolicy, activationMode }
-      : f.trust.expectedPolicy,
+  const policy = { ...f.trust.expectedPolicy, ...policyUpdate,
+      ...(activationMode ? { activationMode } : {}) },
     trustDomainID = f.trust.trustDomainID;
   const controlCertificate = p.issueCertificate(
     {
@@ -929,6 +928,52 @@ function x509Fixture(f, at = now(), { activationMode, issuerAlgorithm } = {}) {
       p.signCMS({ content: c.D(label, body), certificate: controlCertificate }, control.privateKey),
   };
 }
+
+test('signed CMS policy extensions require exact expected policy bytes', async () => {
+  const base = await fixture('CMS');
+  const extended = x509Fixture(base, now() - 1, {
+    policyUpdate: { futureRule: { permitAdditionalProfile: true } },
+  });
+  const admitted = verdict('CMS', extended);
+  assert.equal(admitted.overall, 'VALID', admitted.reason);
+  const changed = verdict('CMS', extended, extended.bundle, {
+    ...extended.trust,
+    expectedPolicy: {
+      ...extended.trust.expectedPolicy,
+      futureRule: { permitAdditionalProfile: false },
+    },
+  });
+  assert.equal(changed.overall, 'INVALID');
+  assert.equal(changed.reason, 'ECP_POLICY_AUTHORITY');
+
+  for (const policyUpdate of [
+    { allowedProfiles: base.trust.expectedPolicy.allowedProfiles[0] },
+    { allowedOrigins: base.trust.expectedPolicy.allowedOrigins[0] },
+  ]) {
+    const malformed = x509Fixture(base, now() - 1, { policyUpdate });
+    const rejected = verdict('CMS', malformed);
+    assert.equal(rejected.overall, 'INVALID');
+    assert.equal(rejected.reason, 'ECP_POLICY_SCHEMA');
+  }
+});
+
+test('signed CMS certificate status distinguishes unknown text from malformed values', async () => {
+  const f = x509Fixture(await fixture('CMS'), now() - 1);
+  const original = readControl(
+    payload(f.bundle, 'CertificateStatus'), 'CertificateStatus', f.trust.statusCertificate,
+  );
+  assert.equal(verdict('CMS', f).overall, 'VALID');
+  for (const [status, overall, reason] of [
+    ['FUTURE_STATUS', 'INDETERMINATE', 'ECP_STATUS_UNKNOWN'],
+    [1, 'INVALID', 'ECP_STATUS_SCHEMA'],
+  ]) {
+    const signed = f.signControl('CertificateStatus', { ...original, status });
+    assert.equal(readControl(signed, 'CertificateStatus', f.trust.statusCertificate).status, status);
+    const actual = verdict('CMS', f, replace(f.bundle, 'CertificateStatus', signed));
+    assert.equal(actual.overall, overall, String(status));
+    assert.equal(actual.reason, reason, String(status));
+  }
+});
 
 for (const representation of ['X509', 'MTC', 'MDOC']) {
   test(`${representation} receipt permitHash binds the exact signed CMS bytes`, async () => {
