@@ -3391,6 +3391,151 @@
       "id": "proof-array-shrinks-during-read",
       "expected": "INVALID",
       "vector": "vectors/consistency-proxy.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa44-type-06-raw",
+      "expected": "VALID",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa87-type-ff-raw",
+      "expected": "VALID",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa87-der-spki-instead-of-raw",
+      "expected": "KEY_ID_MISMATCH",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa87-marker-fe",
+      "expected": "KEY_ID_MISMATCH",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa87-marker-06",
+      "expected": "KEY_ID_MISMATCH",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa87-marker-without-identifier",
+      "expected": "KEY_ID_MISMATCH",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa87-identifier-without-marker",
+      "expected": "KEY_ID_MISMATCH",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa87-name-without-newline",
+      "expected": "KEY_ID_MISMATCH",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa44-der-spki-instead-of-raw",
+      "expected": "KEY_ID_MISMATCH",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "c2sp-key-id-mldsa44-name-without-newline",
+      "expected": "KEY_ID_MISMATCH",
+      "vector": "vectors/c2sp-key-id.json"
+    },
+    {
+      "id": "log-mldsa87-only",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-ed25519-then-mldsa87",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-then-ed25519",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-bad-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-key-id-from-spki",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-key-id-from-legacy-hint",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-key-id-marker-fe",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-with-extension-line",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-with-extension-and-ed25519",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-timestamp-zero",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-timestamp-future",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-timestamp-at-skew-limit",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-other-name",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa44-signature-under-mldsa87-key-id",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa87-signature-one-byte-short",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-mldsa44-key-admitted",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-witness-key-admitted-as-log-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-witness-cosignature-not-log-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "log-witness-cosignature-beside-log-signature",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa87-log-key.json"
     }
   ]
 }

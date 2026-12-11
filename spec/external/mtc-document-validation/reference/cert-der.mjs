@@ -1,0 +1,483 @@
+import {X509Certificate, createHash, verify} from 'node:crypto';
+import {DerError, bitString, children, content, encodedTime, expect, extensions,
+  one, oid, positiveInteger, raw} from './der.mjs';
+import {ISSUER_EXTENSIONS, SUBJECT_EXTENSIONS, pinnedLink, subjectPolicies} from './pinned-constraints.mjs';
+
+const bad = code => { throw new DerError(code); };
+const OID = {
+  basicConstraints: '2.5.29.19',
+  keyUsage: '2.5.29.15',
+  extendedKeyUsage: '2.5.29.37',
+  ocspSigning: '1.3.6.1.5.5.7.3.9',
+  ocspNoCheck: '1.3.6.1.5.5.7.48.1.5',
+  crlDistributionPoints: '2.5.29.31',
+  freshestCrl: '2.5.29.46',
+  mtcCaSha256: '1.3.6.1.5.5.7.1.38'
+};
+
+export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+// MTC CA, cosigner and document-signer algorithms: the key type, its signature
+// AlgorithmIdentifier without parameters (RFC 8410, RFC 9881), its JOSE alg
+// (RFC 9864, RFC 9964) and the exact signature length (RFC 8032, FIPS 204 pure
+// with the empty context).
+export const MTC_ALGORITHMS = Object.freeze({
+  'ed25519': Object.freeze({oid: '1.3.101.112', identifierHex: '300506032b6570', joseAlg: 'Ed25519', signatureLength: 64}),
+  'ml-dsa-44': Object.freeze({oid: '2.16.840.1.101.3.4.3.17', identifierHex: '300b0609608648016503040311', joseAlg: 'ML-DSA-44', signatureLength: 2420}),
+  'ml-dsa-65': Object.freeze({oid: '2.16.840.1.101.3.4.3.18', identifierHex: '300b0609608648016503040312', joseAlg: 'ML-DSA-65', signatureLength: 3309}),
+  'ml-dsa-87': Object.freeze({oid: '2.16.840.1.101.3.4.3.19', identifierHex: '300b0609608648016503040313', joseAlg: 'ML-DSA-87', signatureLength: 4627})
+});
+
+// Classical signature deadlines (PQ-first S2, seconds since the epoch). A classical signature verified for a
+// conclusion counts at a state time before its algorithm's deadline. At or after the deadline it counts only
+// when the caller's classicalCoverage callback shows post-quantum evidence of the signature bound strictly
+// before the deadline. Every algorithm defaults to 2027-03-15T00:00:00Z, as in the Framework S2 table; a relying
+// party configures others per evaluation through classicalDeadlines, whose keys must be keys of this table and
+// whose values must be non-negative safe integers (otherwise MTC_POLICY).
+export const CLASSICAL_DEADLINES = Object.freeze({
+  'ed25519': 1805068800,
+  'ecdsa-p256': 1805068800,
+  'ecdsa-p384': 1805068800,
+  'ecdsa-p521': 1805068800,
+  'rsa': 1805068800
+});
+// Reads a classicalDeadlines configuration once and returns a frozen snapshot. Only a plain object (prototype
+// Object.prototype or null) is accepted; every own key, string or symbol, must name a table entry and be an
+// enumerable own data property whose value is a non-negative safe integer. Anything else is MTC_POLICY, never a
+// missing-coverage result and never ignored.
+const classicalDeadlinesValid = overrides => {
+  if (!overrides || typeof overrides !== 'object') return false;
+  const prototype = Object.getPrototypeOf(overrides);
+  if (prototype !== Object.prototype && prototype !== null) return false;
+  return Reflect.ownKeys(overrides).every(key => {
+    const property = Object.getOwnPropertyDescriptor(overrides, key);
+    return typeof key === 'string' && Object.hasOwn(CLASSICAL_DEADLINES, key) && property?.enumerable === true &&
+      Object.hasOwn(property, 'value') && Number.isSafeInteger(property.value) && property.value >= 0;
+  });
+};
+export function checkClassicalDeadlines(overrides) {
+  if (overrides === undefined) return undefined;
+  if (!classicalDeadlinesValid(overrides)) throw new DerError('MTC_POLICY');
+  const snapshot = Object.create(null);
+  for (const key of Reflect.ownKeys(overrides)) snapshot[key] = Object.getOwnPropertyDescriptor(overrides, key).value;
+  if (!classicalDeadlinesValid(snapshot)) throw new DerError('MTC_POLICY');
+  return Object.freeze(snapshot);
+}
+
+// The classical algorithm name of a verifying key, or null for a post-quantum key.
+export function classicalAlgorithm(key) {
+  const type = key?.asymmetricKeyType;
+  if (type === 'ed25519' || type === 'rsa') return type;
+  if (type === 'ec') {
+    const curve = key.asymmetricKeyDetails?.namedCurve;
+    return curve === 'prime256v1' ? 'ecdsa-p256' : curve === 'secp384r1' ? 'ecdsa-p384' :
+      curve === 'secp521r1' ? 'ecdsa-p521' : 'ecdsa-other';
+  }
+  return null;
+}
+
+// Every evaluation scope open while a classical signature verifies records it. A raw function reports the
+// records of its own scope; an entry with a state time passes each record through classicalAdmitted.
+const classicalScopes = [];
+let classicalObserver = null;
+export function observeClassical(observer) { classicalObserver = observer; }
+export function noteClassical(key, role, signature) {
+  const algorithm = classicalAlgorithm(key);
+  if (algorithm === null) return;
+  const entry = {algorithm, role, signatureHash: createHash('sha256').update(signature).digest('hex')};
+  for (const scope of classicalScopes) scope.records.push(entry);
+  classicalObserver?.({event: 'note', gated: classicalScopes.some(scope => scope.gated), ...entry});
+}
+// crypto.verify that records a classical signature once it verifies.
+export function verifyNoted(role, algorithm, data, key, signature) {
+  const ok = verify(algorithm, data, key, signature);
+  if (ok) noteClassical(key, role, signature);
+  return ok;
+}
+// X509Certificate.verify that records the issuer's classical signature over the certificate.
+export function x509Verified(role, cert, issuer) {
+  const ok = cert.x509.verify(issuer.x509.publicKey);
+  if (ok) noteClassical(issuer.x509.publicKey, role, bitString(children(one(cert.encoded, 0x30))[2]).bytes);
+  return ok;
+}
+export function collectClassical(fn, gated = false) {
+  const scope = {records: [], gated};
+  classicalScopes.push(scope);
+  try { return {result: fn(), records: scope.records}; }
+  finally { classicalScopes.splice(classicalScopes.lastIndexOf(scope), 1); }
+}
+
+// The single S2 decision for one classical signature at one state time (seconds).
+export function classicalAdmitted({algorithm, role, signatureHash, stateTime, policy}) {
+  classicalObserver?.({event: 'decide', algorithm, role, signatureHash});
+  const overrides = checkClassicalDeadlines(policy?.classicalDeadlines);
+  const deadline = overrides && Object.hasOwn(overrides, algorithm) ? overrides[algorithm] : CLASSICAL_DEADLINES[algorithm];
+  if (!Number.isSafeInteger(deadline)) return {admitted: false, basis: 'no-deadline'};
+  if (stateTime < deadline) return {admitted: true, basis: 'before-deadline', deadline};
+  const coverage = policy?.classicalCoverage;
+  if (typeof coverage !== 'function') return {admitted: false, basis: 'no-coverage', deadline};
+  let cover;
+  // The callback receives the SHA-256 hex of the signature value bytes and returns {coverUpperBound}, or
+  // undefined when it has no coverage.
+  try { cover = coverage({algorithm, role, signatureHash, deadline}); }
+  catch { return {admitted: false, basis: 'coverage-error', deadline}; }
+  if (!cover || !Number.isSafeInteger(cover.coverUpperBound) || !(cover.coverUpperBound < deadline))
+    return {admitted: false, basis: 'not-covered', deadline};
+  return {admitted: true, basis: 'covered', deadline, coverUpperBound: cover.coverUpperBound};
+}
+
+// Runs an entry that has a state time (seconds) and applies classicalAdmitted to every classical signature
+// it verified, including one beyond what a quorum needs (an MTC entry verifies every admitted cosigner present).
+// A positive conclusion becomes deny('<prefix>_CLASSICAL_DEADLINE_NO_POE', result) when any of them is not
+// admitted; other conclusions stand. A caller that wants a post-quantum-only conclusion at or after a deadline
+// admits no classical cosigner or classical key for that evaluation.
+const uniqueRecords = records => [...new Map(records.map(r =>
+  [`${r.algorithm} ${r.role} ${r.signatureHash}`, r])).values()];
+// A raw function without a state time reports every classical signature it verified. That list alone never
+// makes a conclusion acceptable at or after a deadline: a caller with a state time applies classicalAdmitted.
+export function reportClassical(fn) {
+  const {result, records} = collectClassical(fn);
+  // Added in place, so properties a caller reads from the raw result stay as they were.
+  if (records.length && result && typeof result === 'object' && Object.isExtensible(result))
+    Object.defineProperty(result, 'classicalSignatures', {value: uniqueRecords(records), enumerable: true,
+      configurable: true, writable: true});
+  return result;
+}
+export const classicalPositive = result => !!result &&
+  !['REJECTED', 'INDETERMINATE', 'UNSUPPORTED', 'OUT_OF_SCOPE'].includes(result.decision);
+export const classicalDeny = (code, result, reasonObjects = false) => ({...result, decision: 'INDETERMINATE',
+  reason: code, ...(Array.isArray(result.reasons) ? {reasons: [reasonObjects ? {code} : code]} : {})});
+// Wraps an entry: with a state time it gates, without one (stateTime undefined) it reports. Entries whose
+// reasons are objects pass reasonObjects.
+export function classicalEntry(prefix, stateTime, policy, fn, {reasonObjects = false} = {}) {
+  // One snapshot of the configuration, taken before the entry runs, is what classicalAdmitted reads.
+  const classicalDeadlines = checkClassicalDeadlines(policy?.classicalDeadlines);
+  if (stateTime === undefined) return reportClassical(fn);
+  const snapshot = Object.freeze({classicalDeadlines, classicalCoverage: policy?.classicalCoverage});
+  return gateClassical({prefix, stateTime, policy: snapshot, positive: classicalPositive,
+    deny: (code, result) => classicalDeny(code, result, reasonObjects)}, fn);
+}
+export function gateClassical({prefix, stateTime, policy, positive, deny}, fn) {
+  const {result, records} = collectClassical(fn, true);
+  if (!records.length || !positive(result)) return result;
+  const code = `${prefix}_CLASSICAL_DEADLINE_NO_POE`;
+  if (!Number.isSafeInteger(stateTime) || stateTime < 0) return deny(code, result);
+  // Every record is decided, so the result does not depend on the order the signatures verified in.
+  const refused = uniqueRecords(records).filter(record => !classicalAdmitted({...record, stateTime, policy}).admitted);
+  return refused.length ? deny(code, result) : result;
+}
+
+// noRevAvail (RFC 9608, id-ce 56, draft-105): the issuer publishes no revocation information for the certificate, so no
+// CRL or OCSP response can show that it is not revoked. It is read whatever its criticality, which RFC 9608 requires to be
+// FALSE. Its value is NULL. With cRLDistributionPoints, freshestCRL, an id-ad-ocsp accessMethod or cA TRUE the relying
+// party "MUST consider the certificate invalid" (RFC 9608 section 3): <role>_NO_REVOCATION_CONFLICT.
+export function noRevocationAvailable(cert, role) {
+  const extension = cert.extensions.get('2.5.29.56');
+  if (!extension) return false;
+  if (!Buffer.from(extension.value).equals(Buffer.from('0500', 'hex'))) bad('DER_MALFORMED');
+  const basic = cert.extensions.get(OID.basicConstraints);
+  const ca = !!basic && children(one(basic.value, 0x30)).some(x => x.tag === 0x01 && content(x)[0] === 0xff);
+  const access = cert.extensions.get('1.3.6.1.5.5.7.1.1');
+  const ocsp = !!access && children(one(access.value, 0x30)).some(d => oid(children(expect(d, 0x30))[0]) === '1.3.6.1.5.5.7.48.1');
+  if (ca || ocsp || cert.extensions.has('2.5.29.31') || cert.extensions.has('2.5.29.46')) bad(`${role}_NO_REVOCATION_CONFLICT`);
+  return true;
+}
+
+// privateKeyUsagePeriod (X.509 (10/2019) section 9.2.2.5, id-ce 16): notBefore [0] and notAfter [1], GeneralizedTime, at
+// least one present and nothing after them (DER_MALFORMED otherwise), bound when the private key may sign; a notBefore after
+// the notAfter leaves no time inside the period. X.509 says it "shall always be flagged as
+// non-critical"; a critical copy stays refused by the critical-extension rule of the certificate's role, which runs first.
+// Returns null when absent, else {notBefore, notAfter} in seconds (either may be null).
+export function privateKeyUsagePeriod(cert) {
+  const extension = cert.extensions.get('2.5.29.16');
+  if (!extension) return null;
+  const fields = children(one(extension.value, 0x30));
+  let at = 0, notBefore = null, notAfter = null;
+  if (fields[at]?.tag === 0x80) notBefore = encodedTime({...fields[at++], tag: 0x18});
+  if (fields[at]?.tag === 0x81) notAfter = encodedTime({...fields[at++], tag: 0x18});
+  if (at !== fields.length || (notBefore === null && notAfter === null)) bad('DER_MALFORMED');
+  return {notBefore, notAfter};
+}
+// Whether a signing time lies outside the certificate's private key usage period.
+export const outsideKeyUsage = (cert, at) => {
+  const period = privateKeyUsagePeriod(cert);
+  return !!period && ((period.notBefore !== null && at < period.notBefore) || (period.notAfter !== null && at > period.notAfter));
+};
+
+// Whether a certificate's basicConstraints asserts cA, read with the DER parse admittedIssuer uses; a malformed value is
+// DER_MALFORMED. The signer roles of section 2.2 read it at admission (draft 105).
+export function basicConstraintsCa(cert) {
+  const basic = cert.extensions.get(OID.basicConstraints);
+  return !!basic && children(one(basic.value, 0x30)).some(x => x.tag === 0x01 && content(x).length === 1 && content(x)[0] === 0xff);
+}
+
+// Section 6 (EN 319 102-1 V1.4.1 section 5.5.4 step 4): the signature exists by the signature timestamp's proven upper
+// bound U (microseconds). U before the signing certificate's notBefore, or before the start of its privateKeyUsagePeriod,
+// proves the signature was made before then (REJECTED).
+export function assertSignerStarted(cert, upperMicros) {
+  const at = BigInt(upperMicros), period = privateKeyUsagePeriod(cert);
+  if (at < BigInt(cert.validFrom) * 1000000n) bad('SIGNER_CERT_NOT_YET_VALID');
+  if (period?.notBefore != null && at < BigInt(period.notBefore) * 1000000n) bad('SIGNER_PRIVATE_KEY_USAGE_NOT_STARTED');
+}
+
+// U after notAfter, or after the end of the privateKeyUsagePeriod, leaves the signature possibly made after it
+// (INDETERMINATE); U equal to notAfter passes.
+export function assertSignerCovered(cert, upperMicros) {
+  const at = BigInt(upperMicros), period = privateKeyUsagePeriod(cert);
+  if (at > BigInt(cert.validUntil) * 1000000n) bad('SIGNER_CERT_OUT_OF_BOUNDS');
+  if (period?.notAfter != null && at > BigInt(period.notAfter) * 1000000n) bad('SIGNER_PRIVATE_KEY_USAGE_UNPROVEN');
+}
+
+// Section 6 (EN 319 102-1 V1.4.1 section 5.5.4 step 5): with a time-stamp delay constraint, the claimed signing time
+// (seconds) plus the delay must be after the signature timestamp's proven upper bound; without a claimed signing time
+// the constraint cannot be met. Both are INDETERMINATE.
+export function assertTimestampDelay(claimedSeconds, delaySeconds, upperMicros) {
+  if (claimedSeconds === undefined) bad('TIMESTAMP_DELAY_SIGNING_TIME_MISSING');
+  if ((BigInt(claimedSeconds) + BigInt(delaySeconds)) * 1000000n <= BigInt(upperMicros)) bad('TIMESTAMP_DELAY_EXCEEDED');
+}
+
+export function certificate(bytes) {
+  const encoded = Buffer.from(bytes);
+  const parts = children(one(encoded, 0x30));
+  if (parts.length !== 3) bad('DER_MALFORMED');
+  const tbs = children(expect(parts[0], 0x30));
+  let at = 0;
+  if (tbs[at]?.tag === 0xa0) {
+    const version = children(tbs[at++]);
+    if (version.length !== 1 || content(expect(version[0], 0x02)).length !== 1 ||
+        content(version[0])[0] !== 2)
+      bad('DER_UNSUPPORTED');
+  }
+  if (tbs.length < at + 6) bad('DER_MALFORMED');
+  const serial = positiveInteger(tbs[at++]);
+  expect(tbs[at++], 0x30); // TBSCertificate signature algorithm
+  const issuer = raw(expect(tbs[at++], 0x30));
+  const validity = children(expect(tbs[at++], 0x30));
+  if (validity.length !== 2) bad('DER_MALFORMED');
+  const validFrom = encodedTime(validity[0]);
+  const validUntil = encodedTime(validity[1]);
+  if (validUntil <= validFrom) bad('DER_MALFORMED');
+  const subject = raw(expect(tbs[at++], 0x30));
+  const spkiValue = expect(tbs[at++], 0x30);
+  const spki = children(spkiValue);
+  if (spki.length !== 2) bad('DER_MALFORMED');
+  const publicKeyBits = bitString(spki[1]);
+  if (publicKeyBits.unused !== 0) bad('DER_UNSUPPORTED');
+  let ext = new Map();
+  let sawExtensions = false;
+  for (; at < tbs.length; at++) {
+    if (tbs[at].tag !== 0xa3 || sawExtensions) bad('DER_UNSUPPORTED');
+    sawExtensions = true;
+    const wrapper = children(tbs[at]);
+    if (wrapper.length !== 1) bad('DER_MALFORMED');
+    ext = extensions(wrapper[0]);
+  }
+  let x509;
+  try { x509 = new X509Certificate(encoded); }
+  catch { bad('CERT_MALFORMED'); }
+  return {encoded, sha256: digest(encoded), serial, issuer, subject,
+    publicKeyBits: publicKeyBits.bytes, spkiDer: raw(spkiValue),
+    validFrom, validUntil,
+    extensions: ext, x509};
+}
+
+// RFC 5280 section 4.2: a certificate whose key this draft relies on is rejected when it marks
+// critical an extension the reference does not process for that role. Non-critical unknown
+// extensions are ignored.
+export function rejectUnprocessedCritical(cert, processed, code) {
+  for (const [id, extension] of cert.extensions)
+    if (extension.critical && !processed.includes(id)) bad(code);
+}
+
+function issuerConstraints(target, issuer, stateAt) {
+  if (stateAt < issuer.validFrom || stateAt > issuer.validUntil)
+    bad('ISSUER_CERT_TIME');
+  if (stateAt < target.validFrom || stateAt > target.validUntil)
+    bad('TARGET_TIME_OUTSIDE_CERTIFICATE');
+  const basic = issuer.extensions.get(OID.basicConstraints);
+  if (!basic) bad('ISSUER_CA_UNPROVEN');
+  const values = children(one(basic.value, 0x30));
+  if (!values.some(x => x.tag === 0x01 && content(x).length === 1 && content(x)[0] === 0xff))
+    bad('ISSUER_CA_UNPROVEN');
+  const usage = issuer.extensions.get(OID.keyUsage);
+  if (!usage) bad('ISSUER_USAGE_UNPROVEN');
+  const bits = bitString(one(usage.value, 0x03)).bytes;
+  if (!bits.length || !(bits[0] & 0x04))
+    bad('ISSUER_USAGE_UNPROVEN');
+  return bits[0];
+}
+
+// Section 6: the document signing certificate. It may mark critical keyUsage,
+// basicConstraints, cRLDistributionPoints and extendedKeyUsage (RFC 5280 section 4.2);
+// keyUsage must allow digitalSignature or nonRepudiation when present, and the signer must not be a CA.
+const DOCUMENT_SIGNING = '1.3.6.1.5.5.7.3.36';
+
+export function signerConstraints(cert) {
+  rejectUnprocessedCritical(cert, [OID.keyUsage, OID.basicConstraints, OID.crlDistributionPoints, OID.extendedKeyUsage,
+    ...SUBJECT_EXTENSIONS], 'SIGNER_CRITICAL_EXTENSION_UNSUPPORTED');
+  subjectPolicies(cert, 'SIGNER');
+  const usage = cert.extensions.get(OID.keyUsage);
+  if (usage) {
+    const bits = bitString(one(usage.value, 0x03)).bytes;
+    if (!bits.length || !(bits[0] & 0xc0)) bad('SIGNER_KEY_USAGE');
+  }
+  const basic = cert.extensions.get(OID.basicConstraints);
+  if (basic && children(one(basic.value, 0x30)).some(x => x.tag === 0x01 &&
+      content(x).length === 1 && content(x)[0] === 0xff)) bad('SIGNER_CA_CONSTRAINT');
+  // RFC 5280 section 4.2.1.12: when present, the key serves only the purposes listed; RFC 9336 section 4, permitted
+  // KeyPurposeId: id-kp-documentSigning (1.3.6.1.5.5.7.3.36), critical or not. An absent extension restricts nothing.
+  const eku = cert.extensions.get(OID.extendedKeyUsage);
+  if (eku) {
+    const purposes = children(one(eku.value, 0x30));
+    if (!purposes.length) bad('DER_MALFORMED');
+    // Decode every KeyPurposeId before deciding whether the permitted one is present.
+    const purposeIds = purposes.map(oid);
+    if (!purposeIds.includes(DOCUMENT_SIGNING)) bad('SIGNER_EXTENDED_KEY_USAGE');
+  }
+}
+
+// link: the code prefix of the issued certificate for the pinned-link rules (draft-59).
+export function admittedIssuer(target, issuer, expectedSha256, stateAt,
+  criticalCode = 'ISSUER_CRITICAL_EXTENSION_UNSUPPORTED', link = 'ISSUER') {
+  if (issuer.sha256 !== expectedSha256) bad('ISSUER_NOT_ADMITTED');
+  if (!target.issuer.equals(issuer.subject)) bad('TARGET_ISSUER_MISMATCH');
+  try { if (!x509Verified('certificate', target, issuer)) bad('TARGET_ISSUER_MISMATCH'); }
+  catch (error) {
+    if (error instanceof DerError) throw error;
+    bad('TARGET_SIGNATURE_UNSUPPORTED');
+  }
+  issuerConstraints(target, issuer, stateAt);
+  rejectUnprocessedCritical(issuer, [OID.basicConstraints, OID.keyUsage, ...ISSUER_EXTENSIONS], criticalCode);
+  // A CA certificate never carries noRevAvail (RFC 9608 section 3): ISSUER_ or TIMESTAMP_ISSUER_NO_REVOCATION_CONFLICT.
+  if (issuer.extensions.has('2.5.29.56')) bad(criticalCode.replace('CRITICAL_EXTENSION_UNSUPPORTED', 'NO_REVOCATION_CONFLICT'));
+  pinnedLink(issuer, target, link);
+}
+
+// The caller has already verified the exact target's MTCProof. This checks the
+// separately admitted CA representation; its superior certificate path remains
+// an external trust input.
+export function admittedMtcIssuer(target, issuer, expectedSha256, stateAt,
+  {caName, caSpki, minSerial, maxSerial}) {
+  if (issuer.sha256 !== expectedSha256) bad('ISSUER_NOT_ADMITTED');
+  if (!target.issuer.equals(issuer.subject) || !issuer.subject.equals(caName))
+    bad('MTC_CA_NAME');
+  const usage = issuerConstraints(target, issuer, stateAt);
+  rejectUnprocessedCritical(issuer, [OID.basicConstraints, OID.keyUsage, OID.mtcCaSha256, ...ISSUER_EXTENSIONS],
+    'MTC_CA_CRITICAL_EXTENSION_UNSUPPORTED');
+  if (issuer.extensions.has('2.5.29.56')) bad('MTC_CA_NO_REVOCATION_CONFLICT');
+  // The pinned MTC CA representation over the MTC certificate it stands for (draft-61).
+  pinnedLink(issuer, target, 'MTC_TARGET');
+  if (!issuer.spkiDer.equals(caSpki))
+    bad('MTC_CA_KEY');
+  const extension = issuer.extensions.get(OID.mtcCaSha256);
+  if (!extension || !extension.critical) bad('MTC_CA_EXTENSION');
+  const fields = children(one(extension.value, 0x30));
+  // sigAlg is the CA cosigner's algorithm (MTC -08 sections 5.3.3 and 5.5).
+  const algorithm = MTC_ALGORITHMS[issuer.x509.publicKey.asymmetricKeyType];
+  if (fields.length !== 3 || !algorithm || !raw(fields[0]).equals(Buffer.from(algorithm.identifierHex, 'hex')))
+    bad('MTC_CA_EXTENSION');
+  const lower = BigInt(`0x${positiveInteger(fields[1])}`);
+  const upper = BigInt(`0x${positiveInteger(fields[2])}`);
+  if (lower < (1n << 48n) || upper > (1n << 64n) - 1n || lower > upper ||
+      lower !== minSerial || upper !== maxSerial)
+    bad('MTC_CA_RANGE');
+  return usage;
+}
+
+// statusChecked: the responder's own status was shown by the CA's CRL (RFC 6960 section 4.2.2.2.1), so
+// id-pkix-ocsp-nocheck is not required.
+export function admittedResponder(responder, issuer, producedAt, statusChecked = false) {
+  if (!responder.issuer.equals(issuer.subject)) bad('RESPONDER_NOT_DELEGATED');
+  try { if (!x509Verified('responder-certificate', responder, issuer)) bad('RESPONDER_NOT_DELEGATED'); }
+  catch (error) {
+    if (error instanceof DerError) throw error;
+    bad('RESPONDER_CERT_SIGNATURE_UNSUPPORTED');
+  }
+  if (producedAt < responder.validFrom || producedAt > responder.validUntil)
+    bad('RESPONDER_CERT_TIME');
+  rejectUnprocessedCritical(responder, [OID.basicConstraints, OID.keyUsage, OID.extendedKeyUsage, OID.ocspNoCheck,
+    ...SUBJECT_EXTENSIONS], 'RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED');
+  // The responder signs at producedAt, which must lie in its private key usage period (X.509 section 9.2.2.5).
+  if (outsideKeyUsage(responder, producedAt)) bad('RESPONDER_PRIVATE_KEY_USAGE');
+  // The issuer was admitted for its own role; the link rules also bind its delegate.
+  pinnedLink(issuer, responder, 'RESPONDER');
+  const basic = responder.extensions.get(OID.basicConstraints);
+  if (!basic || children(one(basic.value, 0x30)).some(x => x.tag === 0x01 &&
+      content(x).length === 1 && content(x)[0] === 0xff)) bad('RESPONDER_CA_CONSTRAINT');
+  const usage = responder.extensions.get(OID.keyUsage);
+  if (!usage || !(bitString(one(usage.value, 0x03)).bytes[0] & 0x80))
+    bad('RESPONDER_USAGE');
+  const eku = responder.extensions.get(OID.extendedKeyUsage);
+  if (!eku) bad('RESPONDER_EKU');
+  const identifiers = children(one(eku.value, 0x30));
+  // A small local OID decoder avoids accepting an extension only by its text.
+  const ocspSigningDer = Buffer.from('06082b06010505070309', 'hex');
+  if (!identifiers.some(id => raw(id).equals(ocspSigningDer))) bad('RESPONDER_EKU');
+  const noCheck = responder.extensions.get(OID.ocspNoCheck);
+  if (!statusChecked && (!noCheck || !noCheck.value.equals(Buffer.from('0500', 'hex'))))
+    bad('RESPONDER_REVOCATION_UNRESOLVED');
+}
+
+// The outer signatureAlgorithm of a certificate, as its DER bytes.
+export function outerSignatureAlgorithm(bytes) {
+  const parts = children(one(Buffer.from(bytes), 0x30));
+  if (parts.length !== 3) bad('DER_MALFORMED');
+  return Buffer.from(raw(expect(parts[1], 0x30)));
+}
+
+// Section 3.2 delegated responder on the direct MTC path. Its certificate is an MTC certificate of the
+// same CA, proven by its MTCProof before this runs, as MTC -08 section 5.4 forbids a cosigner key from
+// signing a TBSCertificate. It is not a CA, its keyUsage allows digitalSignature, its EKU includes
+// id-kp-OCSPSigning (others may also appear), and it carries id-pkix-ocsp-nocheck: checking the responder's
+// own status would need a recursive status check, so without nocheck the record is unsupported here.
+export function admittedMtcResponder(responder, issuer, producedAt, statusChecked = false) {
+  if (!responder.issuer.equals(issuer.subject)) bad('RESPONDER_NOT_DELEGATED');
+  if (producedAt < responder.validFrom || producedAt > responder.validUntil)
+    bad('RESPONDER_CERT_TIME');
+  rejectUnprocessedCritical(responder, [OID.basicConstraints, OID.keyUsage, OID.extendedKeyUsage, OID.ocspNoCheck],
+    'RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED');
+  // The responder signs at producedAt, which must lie in its private key usage period (X.509 section 9.2.2.5).
+  if (outsideKeyUsage(responder, producedAt)) bad('RESPONDER_PRIVATE_KEY_USAGE');
+  const basic = responder.extensions.get(OID.basicConstraints);
+  if (basic && children(one(basic.value, 0x30)).some(x => x.tag === 0x01 &&
+      content(x).length === 1 && content(x)[0] === 0xff)) bad('RESPONDER_CA_CONSTRAINT');
+  const usage = responder.extensions.get(OID.keyUsage);
+  if (!usage || !(bitString(one(usage.value, 0x03)).bytes[0] & 0x80))
+    bad('RESPONDER_USAGE');
+  const eku = responder.extensions.get(OID.extendedKeyUsage);
+  if (!eku) bad('RESPONDER_EKU');
+  const ocspSigningDer = Buffer.from('06082b06010505070309', 'hex');
+  if (!children(one(eku.value, 0x30)).some(id => raw(id).equals(ocspSigningDer))) bad('RESPONDER_EKU');
+  const noCheck = responder.extensions.get(OID.ocspNoCheck);
+  if (!statusChecked && (!noCheck || !noCheck.value.equals(Buffer.from('0500', 'hex'))))
+    bad('OCSP_RESPONDER_NOCHECK_UNSUPPORTED');
+}
+
+// Section 4.1 signature profiles for TSA-path status records (the mlDsaIssuer option of the
+// CRL and OCSP parsers): RSA PKCS #1 v1.5 with SHA-256, SHA-384 or SHA-512 (NULL or absent
+// parameters, RFC 4055 section 5), ECDSA P-256 with SHA-256 or P-384 with SHA-384
+// (parameters absent) with a strict DER ECDSA-Sig-Value. Returns the digest name, or null when
+// the key and AlgorithmIdentifier are not an admitted pair.
+const CLASSIC = {'1.2.840.113549.1.1.11': {key: 'rsa', digest: 'sha256'},
+  '1.2.840.113549.1.1.12': {key: 'rsa', digest: 'sha384'}, '1.2.840.113549.1.1.13': {key: 'rsa', digest: 'sha512'},
+  '1.2.840.10045.4.3.2': {key: 'ec', digest: 'sha256', curve: 'prime256v1'},
+  '1.2.840.10045.4.3.3': {key: 'ec', digest: 'sha384', curve: 'secp384r1'}};
+export function classicSignatureProfile(key, algorithmNode) {
+  const fields = children(expect(algorithmNode, 0x30));
+  const entry = CLASSIC[oid(fields[0])];
+  if (!entry || key.asymmetricKeyType !== entry.key) return null;
+  if (entry.key === 'ec') {
+    if (fields.length !== 1 || key.asymmetricKeyDetails?.namedCurve !== entry.curve) return null;
+  } else if (fields.length > 2 || (fields.length === 2 && !raw(fields[1]).equals(Buffer.from('0500', 'hex')))) return null;
+  return {digest: entry.digest, ecdsa: entry.key === 'ec'};
+}
+export function strictEcdsaSignature(signature) {
+  const fields = children(one(signature, 0x30));
+  if (fields.length !== 2) bad('DER_MALFORMED');
+  for (const field of fields) {
+    const v = content(expect(field, 0x02));
+    if (!v.length || v[0] & 0x80 || (v.length > 1 && v[0] === 0 && !(v[1] & 0x80))) bad('DER_MALFORMED');
+  }
+}
+
+export {OID};

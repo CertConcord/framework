@@ -1,3 +1,4 @@
+import {classicalEntry} from './cert-der.mjs';
 import {TextDecoder} from 'node:util';
 import {createPublicKey} from 'node:crypto';
 import {applyAuthorityRecord, assessRawAuthorityHistory, parseAuthorityEntry,
@@ -142,7 +143,7 @@ export function laterHeadEntries(publicationPolicy, logged, laterHeads, evaluate
 // Converts source-signed authority claims into history.mjs facts only under
 // independently admitted source-fidelity premises. Without them the bounded
 // authority and publication results are returned unchanged.
-export function resolveAuthorityHistory(input) {
+function resolveAuthorityHistory_unchecked(input) {
   if (!input || typeof input !== 'object') fail('HISTORY_INPUT');
   const {document, stateAt, knownAt, evaluatedAt} = input;
   const authorityPolicy = input.authorityPolicy;
@@ -225,4 +226,9 @@ export function resolveAuthorityHistory(input) {
       subjectId: s.subjectId, scope: s.scope, sourceId: s.sourceId,
       sealThrough: s.sealThrough, knowledgeThrough: s.knowledgeThrough})),
     facts, authority, publication: logged.result};
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function resolveAuthorityHistory(input) {
+  return classicalEntry('HISTORY', input?.evaluatedAt, input, () => resolveAuthorityHistory_unchecked(input));
 }

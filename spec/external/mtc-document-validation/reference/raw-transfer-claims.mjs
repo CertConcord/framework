@@ -2,7 +2,7 @@
 // This does not prove physical custody, clock truth or source completeness.
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {TextDecoder, types} from 'node:util';
-import {MTC_ALGORITHMS} from './cert-der.mjs';
+import {MTC_ALGORITHMS, verifyNoted, reportClassical} from './cert-der.mjs';
 import {jsonObjectEnd} from './record-entry.mjs';
 
 const HANDOFF_DOMAIN = Buffer.from('MTC-DV-TRANSFER-HANDOFF-v1\0', 'ascii');
@@ -68,7 +68,7 @@ function record(raw, expectedKeys, code) {
 }
 function verified(raw, signature, domain, key, code) {
   // The key fixes the signature length; ML-DSA is pure with the empty context.
-  if (signature.length !== MTC_ALGORITHMS[key.asymmetricKeyType].signatureLength || !verify(null,
+  if (signature.length !== MTC_ALGORITHMS[key.asymmetricKeyType].signatureLength || !verifyNoted('transfer-claim', null,
     Buffer.concat([domain, raw]), key, signature)) fail(code);
 }
 function sortedUnique(items, getId) {
@@ -161,7 +161,7 @@ export function selectedTransferSet(states, acceptedAt) {
 // pendingObservedAt (custody resolution only): with an admitted successor, a
 // chain observed before the selection may end with one required-set handoff
 // that precedes the selection; the switch is then still pending.
-export function assessRawTransferClaims({policy, requiredSetRaw, handoffs,
+function assessRawTransferClaims_unchecked({policy, requiredSetRaw, handoffs,
   observations, supplied, successorSetRaw, successorSetRaws, pendingObservedAt}) {
   const successorPolicies = policy?.successorSets;
   if (successorSetRaws !== undefined || successorPolicies !== undefined)
@@ -722,4 +722,9 @@ function assessMultipleSuccessorClaims({policy, requiredSetRaw, handoffs,
   Object.defineProperty(result, 'requiredState',
     {value: states[0], enumerable: false});
   return result;
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawTransferClaims(input) {
+  return reportClassical(() => assessRawTransferClaims_unchecked(input));
 }

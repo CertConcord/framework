@@ -1,3 +1,4 @@
+import {reportClassical} from './cert-der.mjs';
 import {createHash} from 'node:crypto';
 import {DerError} from './der.mjs';
 import {assessRawMtcIssuance, parseRawMtcCertificateCandidate} from './raw-mtc-issuance.mjs';
@@ -36,7 +37,7 @@ export function captureMtcSignerRelative(relative) {
 // landmark subtree against a directly cosigned reference checkpoint.
 // The publication digest, admission time, and minimum tree-size watermark
 // must come from independently admitted policy, never the archive package.
-export function assessRawMtcRelativeIssuance({certificateDer, policy,
+function assessRawMtcRelativeIssuance_unchecked({certificateDer, policy,
   landmarkPublication, referenceCheckpoint, checkpointSignatures,
   subtreeConsistencyProof}) {
   if (!Buffer.isBuffer(certificateDer)) fail('MTC_INPUT');
@@ -126,4 +127,9 @@ export function assessMtcSignerIssuance({certificateDer, mtcPolicy, relative}) {
       checkpointTimestamp: result.checkpointTimestamp, proofCount: result.proofCount} : {}),
     admittedRoles: result.admittedRoles,
     cosignatures: result.cosignatures}} : {}};
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawMtcRelativeIssuance(input) {
+  return reportClassical(() => assessRawMtcRelativeIssuance_unchecked(input));
 }

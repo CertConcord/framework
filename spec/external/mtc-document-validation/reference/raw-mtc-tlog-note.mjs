@@ -1,3 +1,4 @@
+import {reportClassical} from './cert-der.mjs';
 import {createHash} from 'node:crypto';
 import {TextDecoder} from 'node:util';
 import {DerError} from './der.mjs';
@@ -97,7 +98,7 @@ function parseNote(note, origin, admitted) {
 
 // Offline input for a retained mtc-tlog@v0.1.0 checkpoint note. The source
 // digest and all CA/cosigner keys come from an independently admitted policy.
-export function assessRawMtcTlogNoteRelativeIssuance({certificateDer, policy,
+function assessRawMtcTlogNoteRelativeIssuance_unchecked({certificateDer, policy,
   landmarkPublication, noteBytes, subtreeConsistencyProof}) {
   const certificate = snapshotMtcBuffer(certificateDer, 'MTC_INPUT');
   const certificateSha256 = sha256(certificate);
@@ -128,4 +129,9 @@ export function assessRawMtcTlogNoteRelativeIssuance({certificateDer, policy,
     return {decision: error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED',
       reason: error.code, certificateSha256, ...(noteSha256 ? {noteSha256} : {})};
   }
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawMtcTlogNoteRelativeIssuance(input) {
+  return reportClassical(() => assessRawMtcTlogNoteRelativeIssuance_unchecked(input));
 }

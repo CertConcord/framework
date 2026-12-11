@@ -1,7 +1,7 @@
 import {createHash,createPublicKey,verify} from 'node:crypto';
 import {TextDecoder,types} from 'node:util';
 import {verifyMtcLogConsistencyProof} from './raw-mtc-log-consistency.mjs';
-import {MTC_ALGORITHMS} from './cert-der.mjs';
+import {MTC_ALGORITHMS, verifyNoted, classicalEntry} from './cert-der.mjs';
 
 const HEAD_DOMAIN=Buffer.from('MTC-DV-PUBLICATION-HEAD-v1\0','ascii');
 const MONITOR_DOMAIN=Buffer.from('MTC-DV-PUBLICATION-MONITOR-v1\0','ascii');
@@ -59,7 +59,7 @@ function envelope(value,keys,domain,publicKey,code){
   const signature=nativeBytes(value.signature,code);
   if(signature.length!==MTC_ALGORITHMS[publicKey.asymmetricKeyType].signatureLength)fail(code);
   const parsed=record(raw,keys,code);
-  if(!verify(null,Buffer.concat([domain,raw]),publicKey,signature))fail(code);
+  if(!verifyNoted('publication-record',null,Buffer.concat([domain,raw]),publicKey,signature))fail(code);
   return {parsed,raw};
 }
 const branch=(left,right)=>sha(Buffer.concat([Buffer.from([1]),left,right]));
@@ -73,7 +73,7 @@ function root(nodes){
 // CertConcord signed records, not RFC 9162 CT signed tree heads or SCITT receipts.
 // The result covers logged bytes at this head only; submission and clock truth
 // remain independent obligations.
-export function assessRawPublicationWitness({policy,entries,head,monitor,anchor,proof,knownAt}){
+function assessRawPublicationWitness_unchecked({policy,entries,head,monitor,anchor,proof,knownAt}){
   if(!policy||!anchor||!Array.isArray(entries))fail('PUBLICATION_INPUT');
   const logId=policy.logId;
   const monitorId=policy.monitorId;
@@ -158,7 +158,7 @@ export function publicationKeys(policy){
 const signs=(publicKey,raw,signature)=>{
   try{
     return signature.length===MTC_ALGORITHMS[publicKey.asymmetricKeyType].signatureLength&&
-      verify(null,Buffer.concat([HEAD_DOMAIN,raw]),publicKey,signature);
+      verifyNoted('publication-head',null,Buffer.concat([HEAD_DOMAIN,raw]),publicKey,signature);
   }catch{return false;}
 };
 
@@ -173,7 +173,7 @@ const signs=(publicKey,raw,signature)=>{
 // PUBLICATION_LOG_KEY_RETIRED.
 // Monitor: the head is checked with the listed monitor its record names, at or after from.monitor
 // (HISTORY_MONITOR_ORDER), before that monitor's until (PUBLICATION_MONITOR_RETIRED).
-export function assessPublishedHead({policy,from=null,...input}){
+function assessPublishedHead_unchecked({policy,from=null,...input}){
   if(!policy)fail('PUBLICATION_INPUT');
   if(policy.logKeySuccession===undefined&&policy.monitorSuccession===undefined){
     if(input.head?.transitionSignature!==undefined)fail('PUBLICATION_LOG_TRANSITION');
@@ -210,4 +210,13 @@ export function assessPublishedHead({policy,from=null,...input}){
   if(signers.some(x=>x.until!==undefined&&issuedAt>=x.until))fail('PUBLICATION_LOG_KEY_RETIRED');
   if(monitor.until!==undefined&&issuedAt>=monitor.until)fail('PUBLICATION_MONITOR_RETIRED');
   return {...result,logKeyPosition:logPosition+(transition?1:0),monitorPosition};
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawPublicationWitness(input) {
+  return classicalEntry('PUBLICATION', input?.knownAt, input, () => assessRawPublicationWitness_unchecked(input));
+}
+
+export function assessPublishedHead(input) {
+  return classicalEntry('PUBLICATION', input?.knownAt, input, () => assessPublishedHead_unchecked(input));
 }

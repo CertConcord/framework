@@ -1,7 +1,7 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError} from './der.mjs';
 import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
-  signerConstraints} from './cert-der.mjs';
+  signerConstraints, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
 import {assessLongTermValues} from './cades-mtc.mjs';
@@ -140,7 +140,7 @@ const sameSet = (list, expected) => list.length === expected.length && expected.
 // Section 6.6. A JAdES baseline signature (TS 119 182-1 V1.2.1) in flattened JWS
 // JSON serialization with an attached payload, signed with Ed25519 (RFC 9864) or ML-DSA (RFC 9964) by
 // one retained standalone MTC certificate.
-export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
+function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
   timestampDelaySeconds}) {
   if (typeof jwsJson !== 'string' || !Buffer.isBuffer(certificateDer)) fail('JADES_INPUT');
   if (timestampDelaySeconds !== undefined && (timestamp === undefined || !Number.isSafeInteger(timestampDelaySeconds) ||
@@ -201,7 +201,7 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
     base64url(jws.payload, 'JADES_PAYLOAD');
     const signature = base64url(jws.signature, 'JADES_SIGNATURE');
     // Pure signature over the JWS Signing Input; the empty context for ML-DSA (RFC 9964).
-    if (!verify(null, Buffer.from(`${jws.protected}.${jws.payload}`, 'ascii'), key, signature)) fail('JADES_SIGNATURE');
+    if (!verifyNoted('document-signer', null, Buffer.from(`${jws.protected}.${jws.payload}`, 'ascii'), key, signature)) fail('JADES_SIGNATURE');
 
     const {found: etsiU, items, archives, later} = unsigned(jws.header);
     let stamp = null, longTerm = null, archiveTimestamps = [], crlEvidence = [], ocspEvidence = [], tsaCheck = null;
@@ -329,4 +329,9 @@ export function assessJadesMtcSignature({jwsJson, certificateDer, mtcPolicy, rel
         ? 'INDETERMINATE' : 'REJECTED',
       reason: error.code, jwsSha256};
   }
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessJadesMtcSignature(input) {
+  return classicalEntry('JADES', input?.lt?.evaluatedAt, input, () => assessJadesMtcSignature_unchecked(input));
 }

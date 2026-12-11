@@ -1,3 +1,4 @@
+import {classicalEntry} from './cert-der.mjs';
 import {createHash} from 'node:crypto';
 import {DerError} from './der.mjs';
 import {parseRawMtcCertificateCandidate, relativeOid} from './raw-mtc-issuance.mjs';
@@ -86,7 +87,7 @@ function cosignedMessage(cosigner, origin, checkpoint) {
 // MTC CA/cosigner policy and the exact landmark publication digest. The
 // unassigned ldpBaseURIs extension OID and network retrieval are outside
 // this entry; no URI or LDP server is treated as a trust anchor.
-export function assessRawMtcLdpResponse(inputs) {
+function assessRawMtcLdpResponse_unchecked(inputs) {
   let certificateSha256 = null;
   try {
     const certificate = snapshotMtcBuffer(inputs?.certificateDer, 'MTC_LDP_INPUT');
@@ -177,4 +178,9 @@ export function assessRawMtcLdpResponse(inputs) {
     return {decision: error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED',
       reason: error.code, certificateSha256};
   }
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawMtcLdpResponse(input) {
+  return classicalEntry('MTC_LDP', (v => typeof v === 'string' && /^(0|[1-9][0-9]{0,15})$/.test(v) ? Number(v) : v)(input?.policy?.ldpEvaluatedAt), input, () => assessRawMtcLdpResponse_unchecked(input));
 }

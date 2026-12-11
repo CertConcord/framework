@@ -1,6 +1,6 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError, bitString, children, expect, one, positiveInteger, raw} from './der.mjs';
-import {MTC_ALGORITHMS, certificate} from './cert-der.mjs';
+import {MTC_ALGORITHMS, certificate, verifyNoted, reportClassical} from './cert-der.mjs';
 
 // A bounded certificate-signature check for the selected MTC 07, 08 and 09
 // wire definitions. It does not perform PKIX path, status,
@@ -12,8 +12,9 @@ export const MTC_LANDMARK_FORMAT_08 = 'mtc-08-section-6.4.3-lf';
 const MTC_ALGORITHM = Buffer.from('300a06082b06010505070643', 'hex');
 const CA_NAME_OID = Buffer.from('06082b06010505071903', 'hex');
 const LABEL = Buffer.from('subtree/v1\n\0', 'ascii');
-// Admitted cosigner algorithms and their exact signature lengths: Ed25519
-// (RFC 8032), ML-DSA-44 and ML-DSA-87 (FIPS 204, pure, empty context).
+// Admitted cosigner algorithms and their exact signature lengths: ML-DSA-44, -65 and -87 (FIPS 204, pure,
+// empty context), and Ed25519 (RFC 8032), which a caller with a state time admits only under the classical
+// deadline (cert-der.mjs).
 export const MTC_SIGNATURE_LENGTHS = Object.freeze(Object.fromEntries(
   Object.entries(MTC_ALGORITHMS).map(([type, item]) => [type, item.signatureLength])));
 const fail = code => { throw new DerError(code); };
@@ -298,7 +299,7 @@ export function parseRawMtcCertificateCandidate({certificateDer, policy}) {
     ...rawMtcCertificateCandidate(certificateDer, admitted)};
 }
 
-export function assessRawMtcIssuance({certificateDer, policy}) {
+function assessRawMtcIssuance_unchecked({certificateDer, policy}) {
   if (!Buffer.isBuffer(certificateDer)) fail('MTC_INPUT');
   const admitted = admittedPolicy(policy);
   const certificateSha256 = hash(certificateDer).toString('hex');
@@ -315,7 +316,7 @@ export function assessRawMtcIssuance({certificateDer, policy}) {
       const message = cosignedSubtree(cosigner.name,
         logId.origin, parsed.start, parsed.end, root);
       // No context argument: pure ML-DSA verifies with the empty context.
-      if (verify(null, message, cosigner.key, signature.value)) {
+      if (verifyNoted(`cosigner-${cosigner.role}`, null, message, cosigner.key, signature.value)) {
         roles.add(cosigner.role);
         cosignatures.push({cosignerIdHex: idHex, role: cosigner.role, algorithm: cosigner.algorithm});
       }
@@ -330,4 +331,9 @@ export function assessRawMtcIssuance({certificateDer, policy}) {
     return {decision: error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED',
       reason: error.code, certificateSha256};
   }
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawMtcIssuance(input) {
+  return reportClassical(() => assessRawMtcIssuance_unchecked(input));
 }

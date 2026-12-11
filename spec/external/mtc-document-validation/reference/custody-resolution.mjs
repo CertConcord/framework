@@ -1,3 +1,4 @@
+import {classicalEntry} from './cert-der.mjs';
 import {createHash} from 'node:crypto';
 import {capturePremises, captureHead, headObservation, witnessHead, laterHeadEntries, capturePublicationPolicy} from './history-resolution.mjs';
 import {assertSuccessorSwitch, assessRawTransferClaims, parseTransferEntry, selectedTransferSet, splitTransferEntry,
@@ -50,7 +51,7 @@ const transferPolicy = policy => {
 // Converts the section 5.3 custody chain logged under one monitored head into
 // history.mjs archive-custody facts only under the admitted premises of
 // section 3.3.2. Without them the publication result is returned unchanged.
-export function resolveCustodyHistory(input) {
+function resolveCustodyHistory_unchecked(input) {
   if (!input || typeof input !== 'object') fail('HISTORY_INPUT');
   const {evaluatedAt, profileId} = input;
   const policy = capturePolicy(input.transferPolicy);
@@ -226,4 +227,9 @@ export function resolveCustodyHistory(input) {
     custody: {...base, handoffCount: handoffs.length, lastCustodianId: last.toId,
       lastResponsibleThrough: last.responsibleThrough, knowledgeThrough},
     facts, transfer, publication: logged.result};
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function resolveCustodyHistory(input) {
+  return classicalEntry('CUSTODY', input?.evaluatedAt, input, () => resolveCustodyHistory_unchecked(input));
 }

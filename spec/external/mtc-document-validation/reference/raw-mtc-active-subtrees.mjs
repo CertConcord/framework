@@ -1,3 +1,4 @@
+import {classicalEntry} from './cert-der.mjs';
 import {createHash} from 'node:crypto';
 import {DerError} from './der.mjs';
 import {admittedPolicy, deriveMtcLogId} from './raw-mtc-issuance.mjs';
@@ -77,7 +78,7 @@ function sourceFacts(source, caId) {
 // Read-only §7.4 admission relative to one independently admitted publication.
 // The caller chooses an explicit older suffix; this function never upgrades a
 // failed subtree into a trusted one or advances persistent source/watermark state.
-export function assessRawMtcActiveSubtreeSet({policy, sourceAdmission,
+function assessRawMtcActiveSubtreeSet_unchecked({policy, sourceAdmission,
   landmarkPublication, previousLandmarkPublication, acceptedHeadNumber,
   referenceCheckpoint,
   checkpointSignatures, subtreeProofs}) {
@@ -193,4 +194,9 @@ export function assessRawMtcActiveSubtreeSet({policy, sourceAdmission,
       'INDETERMINATE' : error.code.endsWith('_UNSUPPORTED') ?
         'UNSUPPORTED' : 'REJECTED', reason: error.code};
   }
+}
+
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
+export function assessRawMtcActiveSubtreeSet(input) {
+  return classicalEntry('MTC_ACTIVE', (v => typeof v === 'string' && /^(0|[1-9][0-9]{0,15})$/.test(v) ? Number(v) : v)(input?.sourceAdmission?.evaluatedAt), input, () => assessRawMtcActiveSubtreeSet_unchecked(input));
 }
