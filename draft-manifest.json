@@ -185,8 +185,8 @@
     },
     {
       "path": "docs/document-preservation.md",
-      "bytes": 20773,
-      "sha256": "2655742909f2ae52e919f6ebeeb87d02af13241ef54bf5229ddc5c1876bad079"
+      "bytes": 20869,
+      "sha256": "b2d2c5c3f51959a2e8e5ca16f3870022620642b56cf00fa706bce3a202b482db"
     },
     {
       "path": "docs/draft-acceptance.md",
@@ -2785,8 +2785,8 @@
     },
     {
       "path": "reference/vectors/cms-retirement-mtc07-rar2/README.md",
-      "bytes": 4609,
-      "sha256": "f23ecca2a6e356ac60b381963f6d5d6aede9fc90bad3eb3d114d207376a1392d"
+      "bytes": 5010,
+      "sha256": "c9e0723a2da390200db5b3afac6a2c3d9fbf0be003eba1735048595b534c3f3e"
     },
     {
       "path": "reference/vectors/cms-retirement-mtc07-rar2/files/026cf00cd343f64788e704514c19d4ca2d1baf9c55bb11b13e5356af0e759d06.json",
