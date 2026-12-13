@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 355289,
-      "sha256": "13d03b3ab55c68349006bb7c2228127ed6b2ffd6eee328e2ac24d465bd3f45a1"
+      "bytes": 365454,
+      "sha256": "a20f905430ad439e9f29d09b2bd167363ad2d026b03ade589febb61853502ea7"
     },
     {
       "path": "reference/README.md",
@@ -1524,6 +1524,16 @@
       "sha256": "9400424ea41cddc835eda55269b76747aad869894bc1eee6ce62352ee9010ff8"
     },
     {
+      "path": "reference/native-mdoc-v3-vectors.mjs",
+      "bytes": 5813,
+      "sha256": "68500cf2acfbb979d0921ac342c93512dc1a93e76034a7857aba8e870cfea881"
+    },
+    {
+      "path": "reference/native-mdoc-v3-vectors.test.mjs",
+      "bytes": 4962,
+      "sha256": "60fa74645dcfccf4cea302b0c50de95facf8cdfa750ab2b5ae1785b1d3c4e94d"
+    },
+    {
       "path": "reference/native/README.md",
       "bytes": 10564,
       "sha256": "6dacee4135aa33aba5733b1c71bb5b01c5325100e9390d486d251fae4f52ba9e"
@@ -2290,8 +2300,8 @@
     },
     {
       "path": "reference/sdk/consumer-test.mjs",
-      "bytes": 15112,
-      "sha256": "bd2f3fb871b5e3817265b463253384682ef73893c9b5f5ffaa67a7272e040450"
+      "bytes": 15368,
+      "sha256": "9b85bec87b1eef12d6b37cf137bdd3c8439c7e1df92028f84983e8f200f507c6"
     },
     {
       "path": "reference/sdk/index.d.ts",
@@ -6392,6 +6402,466 @@
       "path": "reference/vectors/mtc-versions.json",
       "bytes": 403760,
       "sha256": "e01ddb9bee1587daa297ce34fdb1947efe48d125fdef60e0c5d6abd00e9ce939"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/README.md",
+      "bytes": 4802,
+      "sha256": "2332fd5182c59256e21f8609efb0b2765c9ba06eb8d18cf8d3f99af769220137"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/00425b506eaa0cf771e682e6f7d33d82e72f0dc8d29803ae54d7c582f1ad4760.b64",
+      "bytes": 183017,
+      "sha256": "d50c198c772150280272595d583768a12cb684a095e32923a69339034a109496"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/07418cb2f88ef60e74f5abdb7594f9d7fe460b96ef49331fc72a404e7fdeae9c.b64",
+      "bytes": 89,
+      "sha256": "aec147d74795c6c4b3e9a8b5d7ef5e4043e2896ae3e7d05ded22f28853c8716a"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/07eaf09f5ddde51a5ac375d61057e2f506d98783cb7e4ce459ef7c772daea815.b64",
+      "bytes": 89,
+      "sha256": "89db5cd717e3d719fe8a5486ba745dc748a19eb427421ba576c4021256da39e5"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/10a72f3611f81156314b13d307ebd4cbb057afd37e38b785078a702e8b519096.b64",
+      "bytes": 199105,
+      "sha256": "e547f7f1bcb400a38c57ec19669382d9e195e683089b803332e20e8a740a343a"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/126d7ecbea6a1dd07d94fb5cba6bcb74c91267b12be9af869a5a043a6205d973.b64",
+      "bytes": 183017,
+      "sha256": "78248292373fbf630e873d34a3dcbfddc4c353cafbaeff4921fb027db4802cea"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/146c428f81ef4a94daa8ecd82a6005055f71a740d534ab39194dbb9c3a5acd54.b64",
+      "bytes": 3489,
+      "sha256": "097ecc813d6187e1b37ce12c066971c9004d059b4f4e5283be662eeec296cd6f"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/19c6141d508798749eb3ce225804c8cbdd76ac2df180c40dabb232e12db5ae10.b64",
+      "bytes": 89,
+      "sha256": "ab852451a07671b8a608e4622118f07ea16b716d460c77b0c1cbab13b76b737a"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/1cf01a0265ce0d4631ec276fbdf709c316c0637868ba04d82ec45b40e535aaaf.b64",
+      "bytes": 9985,
+      "sha256": "bd7c936e91f14fad2e37faf98368beefc6696193a7ccdd3bd8168ca83ec9f071"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/1cf46fbe5a5cbfd38efa5b35a4bce10877c096f255aa0ebab34a5ca276e5e43d.b64",
+      "bytes": 7509,
+      "sha256": "18f227b6eca5b999b0f91f0b3709bba07f7d35593a7a187a8061e1324a8dbe1f"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/228f9337c36a82eac34c0fbec8e0445acc8103e9e04e63ea5fdcf384bc63a3a4.b64",
+      "bytes": 7509,
+      "sha256": "60890634603879ff772a910a0ed8625b88a093019a437d6f9aedc5a8dd12ccea"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/24192076c97c874affdc08570c51c0757a8f1ad47d198fc94369c11fab05a9c0.b64",
+      "bytes": 10033,
+      "sha256": "c9b83aa768f237c206a676fa5497174df27540e82500cbcb19224561747332dc"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/2491eca288b937cec47d3e722195eac1e6d7cdc54977170817f880b0d3409e92.b64",
+      "bytes": 89,
+      "sha256": "9f7ecde08c4243fd5b627cfd453956c18290e14d6095b825a0a94bef7435c4ac"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/26167de8d4aa81cc1fe3e62f385d2c807a8d8059c05c3ef6e4d1893ccf800842.b64",
+      "bytes": 9977,
+      "sha256": "8bd4f9aad912159c5610e0b45eb7fccfbb944122f73bd193da742076f855815e"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/2b7d948b91d7b4c406a3a5a22198e41fd5fa57c9ee908baebda0935d828bfb30.b64",
+      "bytes": 89,
+      "sha256": "790001729bd74307bd4873ddbe7a6e62a0c8ebe64d0865f875340146add39c8b"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/2ca80d23ba945cb72e6ca6e035223290b5e4dc56863f695ff5875ee94a1077f2.b64",
+      "bytes": 89,
+      "sha256": "dcff781733830231d799050dba438ccea9581f145d56a714a7a3fd3665d703bc"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/2f74026f722fcaed8bd35a9757458a5d8b2cc48338846226ec399b31322875e8.b64",
+      "bytes": 89,
+      "sha256": "b6dcdb9e7d4893c22ae13ba6cf5f4620b02bc974d94ca2b8c5395face3a3babc"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/354352e6cee23cd661c0bb670052ea1e69ee85e4f717ccf648572206d59adc1e.b64",
+      "bytes": 89,
+      "sha256": "52396f8ae834cdaa659aa9c864b48bc0d886903ee2f117dee66b636d59d051b8"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/41a1213bf9c66f917711f00e807eefd177b7dbb43bd28c9a6675835b2a920ae3.b64",
+      "bytes": 89,
+      "sha256": "772e55e2922f7e9d1ecc9da027bff634f4c09fa8ef2723a1b383624048fa2f8a"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/41b5b30ccec78cc220e3ae0e04780ffc234a1ca2cc8e0fdad5c61aa30d0b41ef.b64",
+      "bytes": 3489,
+      "sha256": "10e41e86cd65aabe9f62c7c44cb5857eeb6845ee541ff31208d4c54a4f720243"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/41bfd233e344aedc41c65e526e117e7057c851693bc704158ae1138a8d080d13.b64",
+      "bytes": 3489,
+      "sha256": "1af606d977f62e39281e2c1c73b25ef622becc631f8d7e534e6e614638f3b97e"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/431ff005f23bc87d378b889acc250b1d38ef46966f7cd8caa20e211a490af2b0.b64",
+      "bytes": 2633,
+      "sha256": "186c80e1ae6293384d04250fdc18caaf594907f795fe5d3ab1dfb852eff4159c"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/4b9465625da75cfbfb68c20801895fc7b8540765c40cf0940a2cf1ae394a09bf.b64",
+      "bytes": 45,
+      "sha256": "720732be394f869514d6c4fee77fd1736543dc2fcc7300c4c0a15068b72e3e43"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/4e6283cc2b887e3c0781aae37ac8037b39f6db5ae6c0c68ad0949ed0386fa8f1.b64",
+      "bytes": 149953,
+      "sha256": "31f21523ea1f204e9ef611fc2cb182134862b47ae5270441d9adff0169917b10"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/4eae4ddb63dc31ad4c056a4fac942a57ffb4fadd432d13a207e7f2054636c603.b64",
+      "bytes": 89,
+      "sha256": "568e9191a06c35b309ee959c360e1ad26a2f2d4037f847b933fe56cc7bb47bd0"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/4fa72da9873a19083c5386f0b1ed9e367cbbebc2c245280058d7e868874e8a06.b64",
+      "bytes": 7509,
+      "sha256": "71c4e497d1803d5fe462569acb6491db2c65b4b73dee1455a485aef08e917c41"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/5124008b6c55e3efc9118ce3d5e5d453be3f36bd4e7f9ee2f8ce63ba7e41fe24.b64",
+      "bytes": 89,
+      "sha256": "fa1c6fb3ef47b16cf5274068963c8c36f6e8f8d94cff4a83384288c08e56c4b7"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/560a9274cb9f27f70c031af00d39392fd50dcb018dad73e08a3976a14cc97184.b64",
+      "bytes": 9989,
+      "sha256": "f72de0a40fd0cbfcae16943a10e049a604e1fa795c785be0daedc800cb618eb7"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/5778ee60e8b13e1ea3944d9743c7a1f2af56af97f276e6f3fbfc515e42207ba9.b64",
+      "bytes": 9989,
+      "sha256": "ede710e3aa2dfb95cc9314fb6027fa2f3c72e3271010beacd29d27200c9768ea"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/610dc8f59c54149d20fca101f01a819a681be864ee8485feb7fb94fb67122c89.b64",
+      "bytes": 3489,
+      "sha256": "731cb78f3422ec519037c88986a5a1514ec0837afab5f53905a287c5bc27981b"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/6682656b7d29af0548b38828595583c52a814edfd91e606b6aa56b0b99b59a0d.b64",
+      "bytes": 89,
+      "sha256": "0346dbad0d60a5ef87d5ec03d0db50ef64a593070e6890071da0544efbbee3c1"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/67fb696792ea0afbe01adde0198e3d5726c25712bffeb725f16fc537536c5c18.b64",
+      "bytes": 2633,
+      "sha256": "ce08560ecb667e3137469ee65252ee7c4f3ef6cf52a8d94cac884142e5f2341f"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/6c524b0f7c55a6775116068308fa0f9aa7170a9a8a133b7a85bb44db5dba1169.b64",
+      "bytes": 89,
+      "sha256": "ed6cd0fedc6f90936e0c42b9fc6a68110d878103fe1367ff9e0b46e1a55b9fa1"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/6ee240e5573f6aeeeadcbb99ef7273e5dd664e44cbb3de8409eee0c3b335a3fa.b64",
+      "bytes": 3489,
+      "sha256": "c87b49ccc5c17e53acbe8728b750b2b5ce2002f943e1d4603d539f0677737960"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/6f3654180d6a6a759a16155b7f11b5d1e0197688889d324a1b20f7f31d61a1fa.b64",
+      "bytes": 3489,
+      "sha256": "f0fa2a0554d82f18f627c9c28a7175dfdff7a099a3d6cf5c8272cb93bd473412"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/74af06c0bb402f5ad1ecfc49fbb3e91075b833c32abd1e36dbcdeb5e59fefdff.b64",
+      "bytes": 200117,
+      "sha256": "2850404e0f12127cb7b4f3fe9855048451304d134599c9fc17ae0a0bb07661df"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/7726b0a13be94b827f0426d4085cc9f534d2392454be89f31aee44590720faba.b64",
+      "bytes": 3489,
+      "sha256": "e26b7e763f50fc18276a77b9a9c2a8145cb88e46e387b5234295d7e497a91caa"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/79bb7bf98967ebc648cc3eb6ca74d13e2d6322e2c383f6a208044e2c8055f46d.b64",
+      "bytes": 89,
+      "sha256": "b2011a9e077cdeb5ddce1ec22cd480f3b2daf7f08c0fe3a4ac61681b06fc12e8"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/7b02e150d499832c5c8ba500ca96a718a9f048167fb02ab87f6bfa8c83bc0788.b64",
+      "bytes": 10033,
+      "sha256": "3ef7396ad910b9ce930b4d1be5c514225ef45def0c924662c5f530b7e02ad4ab"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/7e9f15da9d25ae7d5e1764bc7247c82d6885fba2125c4789492a71c6592bdda4.b64",
+      "bytes": 220093,
+      "sha256": "e6cddaae4c5bfe9a449383aadf9e1dbe3b19de032fd3ae6620a2b63aed06b8dd"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/82fd36dbab97e822c1d1c25ad2493175040a7c79786cf876a48c63bb86fc319e.b64",
+      "bytes": 9985,
+      "sha256": "7e5875238848e5b7bd20490a7918a30972d27ecb210d1b26c5b84820ce8778c8"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/83bb06a92fc337a2f31cafc41e87aabc2eca3f9be54dcaff6d0b4acf6b11d4ac.b64",
+      "bytes": 10033,
+      "sha256": "e95c3678f111ecabee7d8e363435172599b32822c6beff2ed7241e838e5621cf"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/86cb095a73e283f9a76a958477ec47837e16776574cf6a043103f4301b96f93d.b64",
+      "bytes": 9977,
+      "sha256": "3cf3f70294e0d901698860c7d1d69b57fa44c1fbdd69709b9e60b2a777e07972"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/88b7443866852d060e623e449ecea2d1bac4be3d8517e94a0f8e96cd004ade75.b64",
+      "bytes": 89,
+      "sha256": "c198d51e3f2f75f15c36702314df7208a1e116fb84e893bd52c8227d29bcb379"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+      "bytes": 45,
+      "sha256": "e325c93b59371ae6a7e4446b71a60d1c08663ee5a7e1cadf46bbeaf00670a20c"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/8c9a5c397f97aabfbe45e66ec3ac09f88f5d5f7b5e6994db8ff53c06dcfdbc41.b64",
+      "bytes": 89,
+      "sha256": "f5248c12cd8b58d3ed876754c4fe7e327a944bd7ea7468470274c4c963cb57d2"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/9642217282f64a208b351e7d4f53d9eaac818bef9fcd1f013c2651a5e3f2e0e0.b64",
+      "bytes": 2633,
+      "sha256": "c5e4e37d16745bcda1ec9631d239faeacf13677e30f415df7bf917e722d2effc"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/96eae7e800cd62caadd845a322aa2151a41db700511b6032e76f1c719fb32eb7.b64",
+      "bytes": 3489,
+      "sha256": "f23c8df57e8bbf358d2f0ee2ab0cf79d274278a356a11a918ca42f288569b310"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/9dce18dfa1c32936e40f355c147db5879ca1333ac39968fe9352be7856f422ea.b64",
+      "bytes": 89,
+      "sha256": "fbaca86d7dbd5dee212cf338c743058b6975db99cef3443026c1deeaf57f8f2c"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/a107234fd3b0b384676f17196a712461180740f02e0304ea596172c6cf7b0d39.b64",
+      "bytes": 7537,
+      "sha256": "f5baddff7a344b50bb1190277e0c23655711ba35ce8120bd62bd4e4a64719040"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/a31a297fde5767b03443a3bb13c9bf2f368638630a588a45de16504f4eee2aee.b64",
+      "bytes": 89,
+      "sha256": "00747c350fff68f529a0ec46c56d3461839ad0f5bd81394415f92bf02464c34c"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/a3314bb1b8306ca322f056fe13645b56a0fa01aa1127d4b8004eff4067de8ca7.b64",
+      "bytes": 3489,
+      "sha256": "cf2e6b2ec393ecd26ec189bb1316b93deb3de7cd17db143a2b472b7bd0f07bff"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/aa19031e38e7f4f5f9acfcb105620ba4cda6ad3a71f7c3db012a7e7fd0f833ef.b64",
+      "bytes": 10025,
+      "sha256": "dc276040a9c870f314dc1ad6fae396fc1f2cb78bf2a8b5b7211e6a611bdbca94"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/activation-policy.json",
+      "bytes": 13763,
+      "sha256": "b8758845997241ee57674a212f834dd26637d44dbedc63a0768e637cd5061488"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/ae12f48c2c24a69952b38e9de86b534d0e9501c0dc5e11c88ba788d53591bd8c.b64",
+      "bytes": 199105,
+      "sha256": "b088ffba162ed83fd156c9a719b046df07834c0ce9941aedc52cccefdb92b0f9"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/ae8531624fcfaa9afd91108a9a579c117d6a4060aa5c06bf36b81144e7f3fdc5.b64",
+      "bytes": 9985,
+      "sha256": "fbf55dd86519bd69a62728b327324ffcbe10c938fc9063539eb1e8c03a7ff069"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/aeb198ec15e55c269f5b8bd29060bca132c2178a301b0418410ad2e7ebc35426.b64",
+      "bytes": 9989,
+      "sha256": "00a4146f92eb1b7a27e08256b15eec5c2e4cceb517bec707e5440db85941953f"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/b50f8997f594c644bbbf98d53e5f92c84d1221d0abd6ab16c1cddc80e90ff7b5.b64",
+      "bytes": 89,
+      "sha256": "a06a0beb87ad954ac4566f18a293006174ab42367e3c7b80164b324b981c93fa"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/b6c6e19531cf07466735e309e53be50190f97b1e284d2736d94ab8a917da15d2.b64",
+      "bytes": 200117,
+      "sha256": "3e6b5db64c23ce4ee1b9593cfb6c01e61058334dd6ffd1a5e73f953ed5182c9e"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/b78090cba0388f8766b0e1b5d65e343e61d7ad6b3f82629c2464dd1386a4f246.b64",
+      "bytes": 89,
+      "sha256": "3bd2922395e1cb5c8f3b1f179ef32b886ad6ae69ba83d555eac3f3dcbc44f42a"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/ba0435569f0a40ed55354f7b332f055dd578b753c9af6f4a7c08fe5ee0ae934c.b64",
+      "bytes": 50625,
+      "sha256": "79de168b1e15f62ccc25a51c96e86d3ddf5953e0f78f2be66a7d1f833352eead"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/be7323b00c267588ce2b361d220a3cc9ef4fdefcfad79fc106366eadf01e8dc7.b64",
+      "bytes": 89,
+      "sha256": "09867382ac3ee88da6cf1b3bfe58729616fde5b7621edee1153113c1de6c6d34"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/c4bb2ea1d1be59a8d6314f6820d43df06ebfde9719a1468752ea74ff1b6362be.b64",
+      "bytes": 89,
+      "sha256": "d6527cc00507b024fe0784ec1dfa06a20b4f442bccd5cdaa341c78acec1999c9"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/c5b5104c209e54cca7ce731315d1feeb9df5e6c681a6c48a920735538e0c98ae.b64",
+      "bytes": 89,
+      "sha256": "21ffa2d23d8a8243a4c1f4b90c84a03e89b82ac9619837e8172c6a448f850332"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/c80404c93842d48759a7b2290b8d19d62e27d3149f04e780c413dc903b7ada7e.b64",
+      "bytes": 33717,
+      "sha256": "013af1b2671ad2b68571f82916556f25d5c76857e606b05b7f9dfd63f4407e42"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/c80d6e423ea68c7d4d7f7bed2325896d4173db2f34ac51575d111c5e0c14e6a3.b64",
+      "bytes": 89,
+      "sha256": "1e87077e3a7ee0055d5f1ee84f33a67accc9cde09835c58dd1ea4ec396bdb9d4"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/c86fa0a4c0b156e49d6f3d0c99e6177f2f49537fdab1c3fb320dc153ab86a25c.b64",
+      "bytes": 89,
+      "sha256": "f4d6a54c98eb10ad159a28f46d778c1563f4da265d4e5c45e947b9cfc5aa9e7c"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/c9ffca41c5c7d0bc3285801d75ede2860e0c49e2172b90e00e0f4a5fd9844686.b64",
+      "bytes": 89,
+      "sha256": "6b76c64d2a9533af2679c0b332c334819913fda2f42e3330c65492370ac6a2bd"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/ce1aa988fdfa6cb60b19cbf77aebc1dc44076715a0cc752239e01f9c40c7fcd4.b64",
+      "bytes": 3489,
+      "sha256": "61180380eb52f88bab47ea06f014ea03fbbe4e5070b6c41510bae5ee4a5d4e28"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/cec09002243ebc3cd7d0b37d20dc7eec5b310e540261ecd6a8a04ce0e2336de7.b64",
+      "bytes": 3489,
+      "sha256": "82d81d06b9c64aad2e910a19689218b1749db2b9118cc855e2c20289132d3014"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/d1f0c339c4c79d99edc4f828e6396365dac634cdfd5252412533233961d5678d.b64",
+      "bytes": 9977,
+      "sha256": "f56cfc4f9abe3363e65d922eab58d570d0e16959883b1cc97c3e67224ef13732"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/d7be55a29ad818c4c0dd45708dfb49b2bd6f678c0cab20388323443464305d3b.b64",
+      "bytes": 200117,
+      "sha256": "a3ddc8603bc67051d4ad9b2e7a67d91570e64c0727b957a939be256047244f34"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/da2463ec32fe7e74709c1d7fca71bcb3ef7c979fb0446a6a0c10f26f7e834458.b64",
+      "bytes": 3489,
+      "sha256": "81873942f536bb489e6877b7269754a740dd70f1e827e865a925ab3b7d3e4643"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/daefbace60008e9be9367f461ea3881d044e6c75ccfa2ba063f951f06a9374dc.b64",
+      "bytes": 3489,
+      "sha256": "0e99d733e9b11c846c397a863c3ff1f1fb5a22728ca80264754446698a8c4c1e"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/db46708c43bed63ee8729792f8be7623433be1d44ca870e27384df5a889ab7b7.b64",
+      "bytes": 3489,
+      "sha256": "dd1305636e3667229b293b59ecf24747a58017ca368345eed4eedd7ebf420dd7"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/ddb611026bd313ea701003d31daac7f9e5ea92fab5ed15337848ff7c13c55632.b64",
+      "bytes": 10025,
+      "sha256": "c46b27c1c19b23637e225fa98fc9492bedd5d450749a1eaf95218bbe9158575a"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/deae48e824f0b520b6a13095c9283e4e863ef95be892a63f4f863e29de0947a4.b64",
+      "bytes": 200117,
+      "sha256": "0a57b9679ae9e968daf7e841b05a370a445ea2620f0bf87efcd61964e7a77258"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/df722bc5bd681afb745f9e8e8a16f5e68992ead4d0700f54f2a330ee36f74a27.b64",
+      "bytes": 89,
+      "sha256": "852c944b0f32ad111308cdf25fbd7559cfb374677f2bd0b406bad35fa6d0986d"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/df7e7958b10d3b36231b8034783caeeb0858d81a30bea0831ecf277ab5e61b1b.b64",
+      "bytes": 3489,
+      "sha256": "509677b5ab4c29ebc20d4a871eedb4b97ce911bcb68cc93135005328f4be3ecf"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/e84913cb99c51b3d6adec987c7447b63795658bf478522aff733852e38b269f1.b64",
+      "bytes": 10025,
+      "sha256": "787fb1b7bc4a34b5a1ac88fa9758eb189f07b9fe8dc46c31bb84e403cd0dc54a"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/ea25f0fc148a41e22a413725d3739f152060cca032006f3504a05e9018638fb4.b64",
+      "bytes": 89,
+      "sha256": "a11cf4698e50e8d6e57111264096119b101649d7313c434b842fd512446071a0"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/ea492ddbcaf0a3ef744f95cba772f591f1acb64f0075a40fb5fa8926798c0d0f.b64",
+      "bytes": 16881,
+      "sha256": "d072f0336dd84c3667381e8a97e73d0d583a40ed886720262218e64f5f1b1e93"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/f0e0593e43b921a668b6de159f1a6779efffeeff1a924f0e110e9b7de36cc86e.b64",
+      "bytes": 7537,
+      "sha256": "941b35bc968aa190bf3c6cea262ac471a7f76ae3bfdbf36cb39bde5fb7c5a990"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/f4b54f543e7d2f132ff150dd23374e549001af135b2bb2c419af7903600a996e.b64",
+      "bytes": 3489,
+      "sha256": "15c2cadc9e0d32be0dd0827ee5dc6d5b48c780b98b146163771ab1c684e07215"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/f6e0754f1f78ddc15f75e1bbcec3c84e971128b7b3b37f25986214b89c3377d1.b64",
+      "bytes": 45,
+      "sha256": "c95eb3345b72d63b384c6c598fb41630a73b6f0681a9f36297ea59020db0101e"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/f82fe6aab74727b02dd2c45c30fd8464941d315860a82eae650ddb5c759d03ae.b64",
+      "bytes": 69997,
+      "sha256": "783e498c8152b85708d9538ea9496dc626360dec31ae9bb097d8128edf6df099"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/fa1108ad62b77802e58751c57fd3c940172c058fc6850f49c47994489994b432.b64",
+      "bytes": 7537,
+      "sha256": "ffd990c5d16a7d479dc69e37108d6f696168ce462cbc5f2adbb8bca6ae9af529"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/ffb7bcef2a5f8956ea6476cdda7f4e0a145ac4609c5b76ccae75e90b5367a349.b64",
+      "bytes": 89,
+      "sha256": "35d2d4bcd31d0e2bdf156cd57a390e67c84295ff307dd2fd44bcf282bfe8af6d"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/original-policy.json",
+      "bytes": 13763,
+      "sha256": "c0e4a42573a53c23e1c159ca5b87636b9adf2483daad6442ab9101bb5235cd2e"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/retained-policy.json",
+      "bytes": 3411,
+      "sha256": "5cf990ecd0d7b0f28c956b067a420cc6489d30aac62775f22a8cdd75659ec530"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/files/time-policy.json",
+      "bytes": 13763,
+      "sha256": "997f64fdf893421b0ec69fdec45acbbd753149ec92bdc075f2601cafd99ac672"
+    },
+    {
+      "path": "reference/vectors/native-mdoc-v3/manifest.json",
+      "bytes": 53921,
+      "sha256": "99dc4c6c2f4a9f79322ff8a0fa7479a6bf548c4f18685200ddfcfda3955858e5"
     },
     {
       "path": "reference/vectors/ocsp-algorithm-admission.json",
