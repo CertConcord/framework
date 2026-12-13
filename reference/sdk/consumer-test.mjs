@@ -11,6 +11,7 @@ import { dcbor, decodeCBOR } from '../core.mjs';
 import { runDocumentVectors } from '../verify-vectors.mjs';
 import { runHumanMdocVectors } from '../human-mdoc-vectors.mjs';
 import { runCertificateStatusVectors } from '../certificate-status-vectors.mjs';
+import { runNativeMdocV3Documents } from '../native-mdoc-v3-vectors.mjs';
 import { runMtc08CmsDocumentVectors } from '../mtc08-cms-vectors.mjs';
 import { createIndependentOrganizationHistoryFixture } from '../fixtures-history-independent.mjs';
 const cwd = resolve('.runtime/sdk-consumer');
@@ -96,6 +97,8 @@ const humanMdocVectors = runHumanMdocVectors({ createVerifier: sdk.createVerifie
 // manifest expectations.
 const mtc08CmsVectors = runMtc08CmsDocumentVectors({ createVerifier: sdk.createVerifier });
 assert.equal(mtc08CmsVectors[0].actual.overall, 'VALID');
+const nativeV3 = runNativeMdocV3Documents({ createVerifier: sdk.createVerifier });
+assert.equal(nativeV3.length, 7);
 runCertificateStatusVectors(sdk.createVerifier);
 const savedHistoryReplay = spawnSync(
   process.execPath,
@@ -349,6 +352,8 @@ console.log(
     ' public document vectors, ' +
     humanMdocVectors.length +
     ' HUMAN_MDOC activation vectors, ' +
+    nativeV3.length +
+    ' native mdoc v3 document vectors, ' +
     mtc08CmsVectors.length +
     ' MTC -08 CMS document vectors and ' +
     savedHistory.cases +
