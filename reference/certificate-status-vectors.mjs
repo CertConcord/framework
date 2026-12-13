@@ -11,11 +11,63 @@ import { loadTrust } from './verify-vectors.mjs';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
+function versionCases(original, executedAt) {
+  const omitted = { ...original };
+  delete omitted.schemaVersion;
+  const revoked = { ...original, status: 'REVOKED', effectiveTime: executedAt };
+  const malformed = ['INVALID', 'ECP_STATUS_SCHEMA'];
+  return {
+    good: [original, 'VALID', 'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED'],
+    revoked: [revoked, 'INVALID', 'ECP_STATUS_REVOKED'],
+    unknown: [{ ...original, status: 'FUTURE_STATUS' }, 'INDETERMINATE', 'ECP_STATUS_UNKNOWN'],
+    nonText: [{ ...original, status: 7 }, ...malformed],
+    omitted: [omitted, ...malformed],
+    wrong: [{ ...original, schemaVersion: 2 }, ...malformed],
+    text: [{ ...original, schemaVersion: '1' }, ...malformed],
+    wrongRevoked: [{ ...revoked, schemaVersion: 2 }, ...malformed],
+  };
+}
+
+function timeCases(original, executedAt) {
+  const invalid = ['INVALID', 'ECP_STATUS_REVOCATION_TIME'];
+  const future = { ...original, status: 'FUTURE_STATUS' };
+  const revoked = { ...original, status: 'REVOKED' };
+  return {
+    goodTimes: [
+      { ...original, effectiveTime: executedAt, compromiseStart: 0 },
+      'VALID',
+      'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED',
+    ],
+    goodText: [{ ...original, effectiveTime: String(executedAt) }, ...invalid],
+    goodBoolean: [{ ...original, compromiseStart: false }, ...invalid],
+    unknownInteger: [{ ...future, compromiseStart: executedAt }, 'INDETERMINATE', 'ECP_STATUS_UNKNOWN'],
+    unknownText: [{ ...future, compromiseStart: String(executedAt) }, ...invalid],
+    missingEffective: [revoked, ...invalid],
+    badEffective: [{ ...revoked, effectiveTime: String(executedAt) }, ...invalid],
+    badCompromise: [{ ...revoked, effectiveTime: executedAt, compromiseStart: null }, ...invalid],
+  };
+}
+
+export function runCertificateStatusVectors(createVerifier) {
+  runCases(
+    createVerifier,
+    './vectors/certificate-status-versions.json',
+    '38152e96c39a15058d9cc406be41b49d454a1b795701de6fc5e4a713c2eff0dd',
+    versionCases,
+  );
+  runCases(
+    createVerifier,
+    './vectors/certificate-status-times.json',
+    '0d8ecce67565ad3d45dd37e6ebeff6281d09e1c95978dc62f27aa27973104a6c',
+    timeCases,
+  );
+}
+
 // Replace only the refreshable status leaf. The document, MTC certificate, activation
 // evidence and timestamp remain the original signed MTC -08 corpus bytes.
-export function runCertificateStatusVectors(createVerifier) {
-  const raw = readFileSync(new URL('./vectors/certificate-status-versions.json', import.meta.url));
-  assert.equal(sha256(raw), '38152e96c39a15058d9cc406be41b49d454a1b795701de6fc5e4a713c2eff0dd');
+function runCases(createVerifier, path, digest, expectedCases) {
+  const raw = readFileSync(new URL(path, import.meta.url));
+  assert.equal(sha256(raw), digest);
   const vector = JSON.parse(raw);
   const corpus = loadMtc08CmsVectorCorpus();
   const entry = corpus.manifest.documents.find((row) => row.id === vector.base);
@@ -45,20 +97,7 @@ export function runCertificateStatusVectors(createVerifier) {
   const payload = (type) => bundle.objects.find((obj) => obj.type === type).payload;
   const original = readControl(payload('CertificateStatus'), 'CertificateStatus', previous.certificate);
   const { executedAt } = readControl(payload('ExecutionReceipt'), 'ExecutionReceipt', trust.receiptCertificate);
-  const omitted = { ...original };
-  delete omitted.schemaVersion;
-  const revoked = { ...original, status: 'REVOKED', effectiveTime: executedAt };
-  const malformed = ['INVALID', 'ECP_STATUS_SCHEMA'];
-  const cases = {
-    good: [original, 'VALID', 'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED'],
-    revoked: [revoked, 'INVALID', 'ECP_STATUS_REVOKED'],
-    unknown: [{ ...original, status: 'FUTURE_STATUS' }, 'INDETERMINATE', 'ECP_STATUS_UNKNOWN'],
-    nonText: [{ ...original, status: 7 }, ...malformed],
-    omitted: [omitted, ...malformed],
-    wrong: [{ ...original, schemaVersion: 2 }, ...malformed],
-    text: [{ ...original, schemaVersion: '1' }, ...malformed],
-    wrongRevoked: [{ ...revoked, schemaVersion: 2 }, ...malformed],
-  };
+  const cases = expectedCases(original, executedAt);
   assert.deepEqual(Object.keys(vector.controls).sort(), Object.keys(cases).sort());
   for (const [id, [expected, overall, reason]] of Object.entries(cases)) {
     const signed = Buffer.from(vector.controls[id], 'base64');
@@ -79,6 +118,14 @@ export function runCertificateStatusVectors(createVerifier) {
       assert.equal(result.overall, outcome, id);
       assert.equal(result.reason, code, id);
       assert.equal(result.dimensions.status.overall, outcome, id);
+      if (code === 'ECP_STATUS_REVOCATION_TIME') {
+        // Missing proof must not mask an authenticated, malformed status.
+        const objects = packet.objects.filter((obj) => obj.type !== 'DocumentTimestamp');
+        assert.equal(objects.length, packet.objects.length - 1);
+        const missing = verifier.verify(dcbor({ ...packet, objects }));
+        assert.equal(missing.overall, 'INVALID', id);
+        assert.equal(missing.reason, code, id);
+      }
     }
     check(signed, overall, reason);
     const damaged = Buffer.from(signed);

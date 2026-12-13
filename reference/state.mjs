@@ -567,14 +567,22 @@ function classifyStatus(statement, { stateTime = now(), knowledgeTime = now(), s
     'STATUS_SCOPE_OR_KNOWLEDGE',
   );
   requireThat(statusLifetimeAdmitted(statement.publishedAt, statement.nextUpdate), 'STATUS_LIFETIME');
-  if (statement.status === 'REVOKED')
+  const validTime = (time) => Number.isSafeInteger(time) && time >= 0;
+  if (scope === 'CERTIFICATE') {
     requireThat(
-      Number.isSafeInteger(statement.effectiveTime) &&
-        statement.effectiveTime >= 0 &&
-        (statement.compromiseStart === undefined ||
-          (Number.isSafeInteger(statement.compromiseStart) && statement.compromiseStart >= 0)),
+      (Object.hasOwn(statement, 'effectiveTime')
+        ? validTime(statement.effectiveTime)
+        : statement.status !== 'REVOKED') &&
+        (!Object.hasOwn(statement, 'compromiseStart') || validTime(statement.compromiseStart)),
       'STATUS_REVOCATION_TIME',
     );
+  } else if (statement.status === 'REVOKED') {
+    requireThat(
+      validTime(statement.effectiveTime) &&
+        (statement.compromiseStart === undefined || validTime(statement.compromiseStart)),
+      'STATUS_REVOCATION_TIME',
+    );
+  }
   if (statement.publishedAt > knowledgeTime) return 'NOT_YET_KNOWN';
   if (
     statement.status === 'REVOKED' &&
