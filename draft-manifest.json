@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 355236,
-      "sha256": "680f45e7260fa56db45b2843f510a95bc3c82dc71f09abab9f6f1fbed20eda5a"
+      "bytes": 355289,
+      "sha256": "13d03b3ab55c68349006bb7c2228127ed6b2ffd6eee328e2ac24d465bd3f45a1"
     },
     {
       "path": "reference/README.md",
@@ -670,13 +670,13 @@
     },
     {
       "path": "reference/certificate-status-vectors.mjs",
-      "bytes": 4455,
-      "sha256": "b9dcc9ea812f1eb180659ee14ee56efb07d3bda255a7682c5d10d86c39802a2d"
+      "bytes": 6293,
+      "sha256": "961cd6ccbd023fcf4baf5e6eced1f8e83495bd31a04121b36ac7c3a82a2976ae"
     },
     {
       "path": "reference/certificate-status-vectors.test.mjs",
-      "bytes": 1754,
-      "sha256": "d5626dfbc9cde5316c3f2b019e7d4ba4f07095404399c265c356a6698db4e72b"
+      "bytes": 3360,
+      "sha256": "480ec3d74af0620e5a697d249524de7caa6e4e3ff67d2da141b9d16c62908fc7"
     },
     {
       "path": "reference/certificate-validity-endpoint-vectors.test.mjs",
@@ -2370,8 +2370,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 19134,
-      "sha256": "4b6a7b761377e18213ca7e87efd0332b28a717d36093c3e67d5d9616123382b7"
+      "bytes": 19434,
+      "sha256": "a5798602bd876831a698c7d31de6bbb695009aec2b2cb27c24643286e3357c4f"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -2742,6 +2742,11 @@
       "path": "reference/vectors/certificate-serial-boundary.json",
       "bytes": 711,
       "sha256": "9cf83d6e7fcd3757afa60fdd528f05ee5f48b95fd0dbbed2590f0e9fcccbe772"
+    },
+    {
+      "path": "reference/vectors/certificate-status-times.json",
+      "bytes": 146991,
+      "sha256": "0d8ecce67565ad3d45dd37e6ebeff6281d09e1c95978dc62f27aa27973104a6c"
     },
     {
       "path": "reference/vectors/certificate-status-versions.json",
@@ -14535,8 +14540,8 @@
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
-      "bytes": 47020,
-      "sha256": "37fa2f2d8518d751454813eca48ce82fa43297807d86fc0ac95b93ffd339bdec"
+      "bytes": 47353,
+      "sha256": "ea5620bb8086ee359c8973472cc858f15bd2465175c1da7d3afa803c4f95e1a1"
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",

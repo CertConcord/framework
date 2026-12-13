@@ -547,6 +547,7 @@
   "reference/vectors/certificate-asn1-admission.json",
   "reference/vectors/certificate-name-admission.json",
   "reference/vectors/certificate-serial-boundary.json",
+  "reference/vectors/certificate-status-times.json",
   "reference/vectors/certificate-status-versions.json",
   "reference/vectors/certificate-validity-endpoints.README.md",
   "reference/vectors/certificate-validity-endpoints.json",
