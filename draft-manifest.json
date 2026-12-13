@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 355083,
-      "sha256": "1be45247a078783d104473fa46d922d13caf250ca44537896bb04da8b6c0fbbc"
+      "bytes": 355236,
+      "sha256": "680f45e7260fa56db45b2843f510a95bc3c82dc71f09abab9f6f1fbed20eda5a"
     },
     {
       "path": "reference/README.md",
@@ -669,6 +669,16 @@
       "sha256": "4b5eaf3a5b859486c515026d3c033fd8704c36a10db7a5ed376746e10775ce95"
     },
     {
+      "path": "reference/certificate-status-vectors.mjs",
+      "bytes": 4455,
+      "sha256": "b9dcc9ea812f1eb180659ee14ee56efb07d3bda255a7682c5d10d86c39802a2d"
+    },
+    {
+      "path": "reference/certificate-status-vectors.test.mjs",
+      "bytes": 1754,
+      "sha256": "d5626dfbc9cde5316c3f2b019e7d4ba4f07095404399c265c356a6698db4e72b"
+    },
+    {
       "path": "reference/certificate-validity-endpoint-vectors.test.mjs",
       "bytes": 7427,
       "sha256": "5cfd9f4ca52a95313a24880f900fdfca7f65891bef43a73497bb0e533dcea4eb"
@@ -935,8 +945,8 @@
     },
     {
       "path": "reference/document-evidence.test.mjs",
-      "bytes": 19508,
-      "sha256": "50a2f59ef9c2cb3dc128077bc0369397555c4bf905174b7278904f43158b5db8"
+      "bytes": 19530,
+      "sha256": "8391f46c063894fbfdbe459f570c2c24e0b34f262d8845847567b191f2636316"
     },
     {
       "path": "reference/document-field-shapes.test.mjs",
@@ -1720,8 +1730,8 @@
     },
     {
       "path": "reference/organization-history-knowledge.test.mjs",
-      "bytes": 59134,
-      "sha256": "60f8ad74d77591eb3af2c39139e065e9896db237178ceeb5627a10e97532b28a"
+      "bytes": 59848,
+      "sha256": "2c1ec1319dff18ca488d900255dda7459f95a5a897631763e3f45dc62cffa68b"
     },
     {
       "path": "reference/organization-history-source.mjs",
@@ -1745,8 +1755,8 @@
     },
     {
       "path": "reference/organization-history.mjs",
-      "bytes": 39941,
-      "sha256": "8cbdaf8a155bdc139e4eca2a9128e0c93143c85398534724b0a3d5fcf5645557"
+      "bytes": 39926,
+      "sha256": "dcb28b0fc48273bdcf6886ad503cbaa1eb37fba825e6f1a20be77fa2ce2ab434"
     },
     {
       "path": "reference/organization-vector-corpus.mjs",
@@ -2255,8 +2265,8 @@
     },
     {
       "path": "reference/sdk-conformance.test.mjs",
-      "bytes": 63121,
-      "sha256": "5322fb52c30ccb334c3b1dc740367c7843faceb05dd0efb95148d10e4e48b52c"
+      "bytes": 63330,
+      "sha256": "05448d0afdde5f8e1ac842227d691d8070845623899f13c42739830743595025"
     },
     {
       "path": "reference/sdk-results.test.mjs",
@@ -2280,8 +2290,8 @@
     },
     {
       "path": "reference/sdk/consumer-test.mjs",
-      "bytes": 14982,
-      "sha256": "32e0f65ab4691d6f2b453203a709263249de5c3cc70178a357b5552bb151cde9"
+      "bytes": 15112,
+      "sha256": "bd2f3fb871b5e3817265b463253384682ef73893c9b5f5ffaa67a7272e040450"
     },
     {
       "path": "reference/sdk/index.d.ts",
@@ -2360,8 +2370,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 18993,
-      "sha256": "0f0c3e372ff783b1e4e0d5767891292034f7b1f5816e82b756b3a81f206f98b6"
+      "bytes": 19134,
+      "sha256": "4b6a7b761377e18213ca7e87efd0332b28a717d36093c3e67d5d9616123382b7"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -2375,8 +2385,8 @@
     },
     {
       "path": "reference/status-lifetime.test.mjs",
-      "bytes": 1724,
-      "sha256": "473f5ff417e1494c8356b6b61bc42762a7bf9fafef561c28b174f15300de7b23"
+      "bytes": 1742,
+      "sha256": "7ab44f5cadcee392ce84459e668005fafb7936a52bd59c209bfe275336e6de1a"
     },
     {
       "path": "reference/status-list.test.mjs",
@@ -2400,8 +2410,8 @@
     },
     {
       "path": "reference/status-results.test.mjs",
-      "bytes": 5369,
-      "sha256": "5fbd7363752859f35e457d9b2fb55b38cef693cbebb105102e189e4d2f316b72"
+      "bytes": 5423,
+      "sha256": "56d17bd3db6a9d4856b35e2b83f745967a57a66b918bcde0817800aacaf93ce1"
     },
     {
       "path": "reference/storage.test.mjs",
@@ -2732,6 +2742,11 @@
       "path": "reference/vectors/certificate-serial-boundary.json",
       "bytes": 711,
       "sha256": "9cf83d6e7fcd3757afa60fdd528f05ee5f48b95fd0dbbed2590f0e9fcccbe772"
+    },
+    {
+      "path": "reference/vectors/certificate-status-versions.json",
+      "bytes": 146702,
+      "sha256": "38152e96c39a15058d9cc406be41b49d454a1b795701de6fc5e4a713c2eff0dd"
     },
     {
       "path": "reference/vectors/certificate-validity-endpoints.README.md",
@@ -14520,8 +14535,8 @@
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
-      "bytes": 46840,
-      "sha256": "b9900fe7ba2bdd8ff375027401d83223f3536d8588ff930f030de246cd437150"
+      "bytes": 47020,
+      "sha256": "37fa2f2d8518d751454813eca48ce82fa43297807d86fc0ac95b93ffd339bdec"
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",

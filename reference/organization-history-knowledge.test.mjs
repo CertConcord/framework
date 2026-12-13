@@ -931,6 +931,21 @@ test('an over-limit snapshot cannot clear previously committed incidents', (t) =
   assert.equal(h.open().verifier.verify(fixture.input).overall, 'INVALID');
 });
 
+test('the durable source rejects a signed v2 CertificateStatus without recording revocation', (t) => {
+  const h = harness(t);
+  const original = h.value.knowledge.certificateStatusMaterial;
+  h.value.knowledge.certificateStatusMaterial = [
+    fixture.certificateStatus({ schemaVersion: 2, status: 'REVOKED', effectiveTime: fixture.A }),
+  ];
+  const first = h.open();
+  const result = first.verifier.verify(fixture.input);
+  assert.equal(result.overall, 'INVALID');
+  assert.equal(result.currentAdmissibility.reason, 'ORG_CERTIFICATE_STATUS_SCHEMA');
+  first.source.close();
+  h.value.knowledge.certificateStatusMaterial = original;
+  assert.equal(h.open().verifier.verify(fixture.input).overall, 'VALID');
+});
+
 test('authenticated lower credential publication is not hidden by an older stored head', (t) => {
   const h = harness(t);
   h.value.knowledge.certificateStatusMaterial = [

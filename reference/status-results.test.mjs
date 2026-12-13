@@ -35,7 +35,7 @@ test('CRL, OCSP, Status List and experimental status share authenticated result 
       return verifyStatusList(token, { publicKey: key.publicKey, uri, index: 0, at: knowledgeTime });
     },
     EXPERIMENTAL: (kind, knowledgeTime, bad = false) => evaluateStatus({
-      scope: bad ? 'OTHER' : 'CERTIFICATE', status: kind, publishedAt: at, nextUpdate: at + 100,
+      schemaVersion: 1, scope: bad ? 'OTHER' : 'CERTIFICATE', status: kind, publishedAt: at, nextUpdate: at + 100,
       ...(kind === 'REVOKED' ? { effectiveTime: at } : {}),
     }, { stateTime: at, knowledgeTime, scope: 'CERTIFICATE' }),
   };
@@ -54,7 +54,7 @@ test('missing, future and unknown critical status cannot authorize acceptance', 
   for (const missing of [verifyCRL(undefined, {}), verifyOCSP(undefined, {}),
     verifyStatusList(undefined, { at }), evaluateStatus(undefined, {})])
     assert.equal(missing.overall, 'INDETERMINATE');
-  const statement = { scope: 'CERTIFICATE', status: 'GOOD', publishedAt: at + 1, nextUpdate: at + 100 };
+  const statement = { schemaVersion: 1, scope: 'CERTIFICATE', status: 'GOOD', publishedAt: at + 1, nextUpdate: at + 100 };
   const future = evaluateStatus(statement, { stateTime: at, knowledgeTime: at, scope: 'CERTIFICATE' });
   assert.equal(future.overall, 'INDETERMINATE');
   assert.equal(future.reason, 'STATUS_NOT_YET_KNOWN');
@@ -71,7 +71,7 @@ test('missing, future and unknown critical status cannot authorize acceptance', 
 test('certificate status text shape preserves knowledge and stale ordering', () => {
   const at = 1_800_000_000;
   const context = { stateTime: at, knowledgeTime: at, scope: 'CERTIFICATE' };
-  const statement = { scope: 'CERTIFICATE', status: 'FUTURE_STATUS',
+  const statement = { schemaVersion: 1, scope: 'CERTIFICATE', status: 'FUTURE_STATUS',
     publishedAt: at, nextUpdate: at + 10 };
   for (const [value, knowledgeTime, overall, reason] of [
     ['FUTURE_STATUS', at, 'INDETERMINATE', 'STATUS_UNKNOWN'],

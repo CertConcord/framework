@@ -592,7 +592,7 @@ function credentialView(
           ],
           ['effectiveTime', 'compromiseStart', 'critical'],
         );
-        need(body.schemaVersion === 1, 'ORG_CERTIFICATE_STATUS_SCHEMA', 'UNSUPPORTED');
+        need(body.schemaVersion === 1, 'ORG_CERTIFICATE_STATUS_SCHEMA');
       }
       const cert = parseCertificate(t.certificate);
       need(

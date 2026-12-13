@@ -21,7 +21,7 @@ test('authority status admits a seven-day lifetime and rejects one second more',
 });
 
 test('certificate status admits a seven-day lifetime and rejects one second more', () => {
-  const statement = (lifetime) => ({ scope: 'CERTIFICATE', status: 'GOOD', publishedAt: T, nextUpdate: T + lifetime });
+  const statement = (lifetime) => ({ schemaVersion: 1, scope: 'CERTIFICATE', status: 'GOOD', publishedAt: T, nextUpdate: T + lifetime });
   const context = { stateTime: T + 10, knowledgeTime: T + 10, scope: 'CERTIFICATE' };
   assert.equal(evaluateStatus(statement(604800), context).overall, 'VALID');
   const rejected = evaluateStatus(statement(604801), context);

@@ -551,6 +551,8 @@ export function evaluateStatus(statement, context) {
   }, 'STATUS');
 }
 function classifyStatus(statement, { stateTime = now(), knowledgeTime = now(), scope }) {
+  if (scope === 'CERTIFICATE')
+    requireThat(Object.hasOwn(statement, 'schemaVersion') && statement.schemaVersion === 1, 'STATUS_SCHEMA');
   requireThat(typeof statement.status === 'string', 'STATUS_SCHEMA');
   requireThat(
     statement.scope === scope &&

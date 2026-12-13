@@ -304,6 +304,7 @@ test('timestamp accuracy and historical status cannot manufacture an earlier pro
   const interval = parseTSTInfo(info(c.seq(c.integer(1), c.der(0x80, Buffer.from([1])))));
   assert.equal(interval.accuracy, 1.001);
   const revoked = {
+    schemaVersion: 1,
     scope: 'CERTIFICATE',
     status: 'REVOKED',
     effectiveTime: 5,
