@@ -551,6 +551,7 @@ export function evaluateStatus(statement, context) {
   }, 'STATUS');
 }
 function classifyStatus(statement, { stateTime = now(), knowledgeTime = now(), scope }) {
+  requireThat(typeof statement.status === 'string', 'STATUS_SCHEMA');
   requireThat(
     statement.scope === scope &&
       Number.isFinite(stateTime) &&
