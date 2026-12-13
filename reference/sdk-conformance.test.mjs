@@ -698,6 +698,9 @@ test('missing registration preserves only authenticated subject-bound certificat
     verdict('CMS', f, without(f.bundle, 'RegistrationAuthorization')).overall,
     'INDETERMINATE',
   );
+  const wrongVersion = verdict('CMS', f, changed({ ...status, schemaVersion: 2 }));
+  assert.equal(wrongVersion.overall, 'INVALID');
+  assert.equal(wrongVersion.dimensions.status.reason, 'ECP_STATUS_SCHEMA');
   const result = verdict('CMS', f, changed(status));
   assert.equal(result.overall, 'INVALID');
   assert.equal(result.reason, 'ECP_STATUS_REVOKED');
