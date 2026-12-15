@@ -22,6 +22,7 @@ import {
 } from './core.mjs';
 import { encode, decode, get, coseJWK, sign1SignatureValue } from './cose.mjs';
 import { importPublicJWK, decodeJWS } from './jose.mjs';
+import { intervalBound } from './timestamp.mjs';
 import { parseJSON } from './json.mjs';
 import { derToP1363, p1363ToDER } from './ecdsa.mjs';
 import { validateAdmissionAssessment } from './key-attestation.mjs';
@@ -496,7 +497,7 @@ export class PersonalMdocCA extends CredentialIssuer {
 }
 
 function inspectPersonalMdoc(
-  credential, trust, evaluation, statusCoverageTime = trust.at ?? trust.knowledgeTime,
+  credential, trust, evaluation, proofUpperMicros, currentStatusAtKnowledgeTime = false,
 ) {
   // The historical selection is read from the relying party's own trust fields only;
   // an inherited value cannot select a classical profile.
@@ -507,7 +508,8 @@ function inspectPersonalMdoc(
     ownTrust('allowLegacyClassical') === true,
     ownTrust('legacyProfileID'),
     evaluation,
-    statusCoverageTime,
+    proofUpperMicros,
+    currentStatusAtKnowledgeTime,
   );
 }
 function inspectSelectedPersonalMdoc(
@@ -533,15 +535,26 @@ function inspectSelectedPersonalMdoc(
   legacySelected,
   legacyProfileID,
   evaluation,
-  statusCoverageTime,
+  proofUpperMicros,
+  currentStatusAtKnowledgeTime,
 ) {
+  // Only the document verifier supplies a signed bound. Public times and the
+  // execution receipt still use whole seconds. Keep the outward projection
+  // for certificate and authority APIs, and compare signed windows in micros.
   requireThat(
     Number.isSafeInteger(knowledgeTime) && knowledgeTime >= 0 &&
-      Number.isSafeInteger(at) && at >= 0 && at <= knowledgeTime &&
-      Number.isSafeInteger(statusCoverageTime) &&
-      statusCoverageTime >= 0 && statusCoverageTime <= knowledgeTime,
+      (proofUpperMicros === undefined
+        ? Number.isSafeInteger(at)
+        : typeof proofUpperMicros === 'bigint' && intervalBound(proofUpperMicros, 1) === at),
     'PERSONAL_MDOC_KNOWLEDGE_TIME',
   );
+  const stateMicros = proofUpperMicros ?? BigInt(at) * 1000000n;
+  const knowledgeMicros = BigInt(knowledgeTime) * 1000000n;
+  requireThat(stateMicros >= 0n && stateMicros <= knowledgeMicros, 'PERSONAL_MDOC_KNOWLEDGE_TIME');
+  const statusMicros = currentStatusAtKnowledgeTime ? knowledgeMicros : stateMicros;
+  const covers = (start, end, point) =>
+    Number.isSafeInteger(start) && Number.isSafeInteger(end) &&
+    BigInt(start) * 1000000n <= point && point < BigInt(end) * 1000000n;
   evaluationPhase(evaluation, 'issuerTrust');
   // A classical issuer marks a historical v2 credential. Without the explicit selection
   // it is still evaluated in full, so an established INVALID (signature, digest,
@@ -558,16 +571,21 @@ function inspectSelectedPersonalMdoc(
     at,
     expectedLeaf: issuerCertificate,
   });
-  const v = evaluatedCheck(evaluation, 'integrity', () =>
-      verifyIssuerSigned(credential, {
+  const v = evaluatedCheck(evaluation, 'integrity', () => {
+      const verified = verifyIssuerSigned(credential, {
         issuerKey: issuerPublicKey,
         certificate: issuerCertificate,
         docType,
-        at,
+        // The component takes seconds. Its signed MSO boundaries are integral
+        // and half-open. Recheck the same MSO at the exact proof instant below.
+        at: Number(stateMicros / 1000000n),
         allowPartial: false,
         certificateProfile,
-      }),
-    ),
+      });
+      const { validFrom, validUntil } = verified.validity;
+      requireThat(covers(validFrom, validUntil, stateMicros), 'MDOC_EXPIRED');
+      return verified;
+    }),
     claims = plain(v.claims.get(SIGNER_NAMESPACE)),
     publicKey = publicFromDER(claims.signing_key),
     credentialID = H('MdocIssuerAuth', authBytes(credential)),
@@ -594,8 +612,7 @@ function inspectSelectedPersonalMdoc(
       equal(s.documentKeyID, keyID(publicKey)) &&
       equal(s.policyHash, policyHash) &&
       equal(s.trustDomainID, trustDomainID) &&
-      s.issuedAt <= at &&
-      s.expiresAt > at,
+      covers(s.issuedAt, s.expiresAt, stateMicros),
     'PERSONAL_MDOC_PQ_SEAL',
   );
   const holderPublicKey = importPublicJWK(coseJWK(get(get(v.mso, 'deviceKeyInfo'), 'deviceKey'))),
@@ -644,8 +661,7 @@ function inspectSelectedPersonalMdoc(
         equal(binding.subjectID, claims.subject_id) &&
         equal(binding.trustDomainID, trustDomainID) &&
         equal(binding.policyHash, policyHash) &&
-        binding.issuedAt <= at &&
-        binding.expiresAt > at &&
+        covers(binding.issuedAt, binding.expiresAt, stateMicros) &&
         binding.keyAssurance?.level === 'KAL2' &&
         binding.keyAssurance.fixedFlags === 5,
       'PERSONAL_MDOC_PASSKEY_BINDING',
@@ -698,9 +714,8 @@ function inspectSelectedPersonalMdoc(
   // its signed effective interval covers the selected state time.
   if (assessment.status === 'GOOD') {
     const { iat, nbf, exp } = parseJSON(decodeJWS(statusToken).payload.toString('utf8'));
-    if (iat > statusCoverageTime ||
-        (nbf !== undefined && nbf > statusCoverageTime) ||
-        exp <= statusCoverageTime)
+    if (!covers(iat, exp, statusMicros) ||
+        (nbf !== undefined && !covers(nbf, exp, statusMicros)))
       assessment = Object.freeze({
         status: 'UNKNOWN',
         overall: 'INDETERMINATE',
@@ -1017,7 +1032,8 @@ export function verifyMdocSignaturePackage(
   const authorityQueries = [],
     authorityQuorums = [],
     authorityFailures = [];
-  const verifyState = (stateTime, { proofOfExistenceUpperBound } = {}) => {
+  const verifyState = (stateTime, proof) => {
+    const proofOfExistenceUpperBound = proof?.proofOfExistenceUpperBound;
     const inspected = inspectPersonalMdoc(
       value.PersonalMdoc,
       {
@@ -1029,7 +1045,8 @@ export function verifyMdocSignaturePackage(
         knowledgeTime,
       },
       evaluation,
-      currentStatusAtKnowledgeTime ? knowledgeTime : stateTime,
+      proof?.proofUpperMicros,
+      currentStatusAtKnowledgeTime,
     );
     authorityQueries.push(
       ...inspected.authorityQueries,
