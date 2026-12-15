@@ -36,6 +36,15 @@ The baseline reaches a reviewable complete draft when every row has a cohesive m
 
 A second complete implementation and an independent security assessment do not block draft research, consolidation or reference implementation. Current acceptance targets the lifecycle's stated semantics and failure cases. Unfinished protocol behavior remains a draft gap; unavailable external assessment does not prevent that behavior from being specified and tested.
 
-The [public document vectors](../reference/vectors/document-acceptance-mtc07-rar2-mdoc2/README.md) provide original evidence bytes, explicit external trust inputs, fixed knowledge times and expected results for the selected CMS/MTC and native signer-mdoc paths. From the repository root, `node reference/verify-vectors.mjs` replays document verification, ERS renewal and retained historical/current decisions without fetching evidence or generating signatures. The SDK consumer check replays the document cases through the locally installed package's public export. These reproducible draft inputs support CC-DOC-06; they do not constitute a second independently developed implementation.
+For CC-DOC-06, start with the [standalone MTC -08 CMS cases](../reference/vectors/document-acceptance-mtc08-cms-v1/README.md) and the [native signer mdoc v3 cases](../reference/vectors/native-mdoc-v3/README.md). Each complete operation includes the WebAuthn activation body. Run these commands offline from the repository root with the locked dependencies installed.
+
+```sh
+node reference/mtc08-cms-vectors.mjs
+node reference/native-mdoc-v3-vectors.mjs
+```
+
+Compare the document results against each manifest. For the retained cases, compare preservation, historical authorization and current admissibility separately. The source runners use the supplied original bytes, trust inputs and fixed knowledge times. The installed SDK consumer check covers the document cases in both corpora.
+
+Keep the [MTC -07 and mdoc v2 inputs](../reference/vectors/document-acceptance-mtc07-rar2-mdoc2/README.md) for historical comparison. Run `node reference/verify-vectors.mjs` for the current expectations on those bytes. The frozen manifest predates the activation body requirement.
 
 A growing adapter catalog is not baseline completion. Platform demonstrations, government identity interoperability, external wallet availability and a production service are assessed separately. The [current conformance record](conformance.md) states the evidence and gaps without promoting experimental features to mandatory external dependencies.

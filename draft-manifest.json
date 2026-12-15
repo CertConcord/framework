@@ -190,8 +190,8 @@
     },
     {
       "path": "docs/draft-acceptance.md",
-      "bytes": 10688,
-      "sha256": "94d17a04f1b1a64278fad9278f19c1544801c12c0e452481c7d05499953bec20"
+      "bytes": 11063,
+      "sha256": "9f4c7a8a9fed7abce30c6cd0fafc8c9940fbcd193c155a57ed74d6e055fd8220"
     },
     {
       "path": "docs/ecosystem-comparison.md",
@@ -2290,8 +2290,8 @@
     },
     {
       "path": "reference/sdk/README.md",
-      "bytes": 12959,
-      "sha256": "b942c33b67843e66ba47528e4709ae12578e3248dfa5af8ba7fa3cc9122f70e5"
+      "bytes": 13388,
+      "sha256": "b5de336c80d46c61af3df568af7ca54885084515d42d8aa23b8611e226abf9d7"
     },
     {
       "path": "reference/sdk/build.mjs",
@@ -15055,13 +15055,13 @@
     },
     {
       "path": "spec/conformance.md",
-      "bytes": 11694,
-      "sha256": "7e8a62ced7f6a718b34872b79481d61513febd50c3934954e81f0c07d4512253"
+      "bytes": 11519,
+      "sha256": "501439a389eecdf61abb6de49929b1a64616265d25d008150a23069ade1eb036"
     },
     {
       "path": "spec/document-baseline.md",
-      "bytes": 8452,
-      "sha256": "dedfe2fabff08ac3d5372faa2ba448464ec59897e42f229b62f778efc8b8d143"
+      "bytes": 8832,
+      "sha256": "949dd9a1742338bd2928f07c96e26f1685d47f88e1367c525f764fc353a3deb7"
     },
     {
       "path": "spec/external/mdoc-signing/NOTICE",
