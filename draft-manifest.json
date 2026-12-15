@@ -940,8 +940,8 @@
     },
     {
       "path": "reference/document-evidence.mjs",
-      "bytes": 18835,
-      "sha256": "a7f75454cbdb6dde0f865c8d374aa45fbf26a1c33b75f128d145b6c0dd40e65c"
+      "bytes": 18922,
+      "sha256": "6de7e5c055427e117d5e2860e9bdb4fa4c5110d6e4415e767f8586f698ab7581"
     },
     {
       "path": "reference/document-evidence.test.mjs",
@@ -1525,13 +1525,13 @@
     },
     {
       "path": "reference/native-mdoc-v3-vectors.mjs",
-      "bytes": 5813,
-      "sha256": "68500cf2acfbb979d0921ac342c93512dc1a93e76034a7857aba8e870cfea881"
+      "bytes": 5856,
+      "sha256": "0e4c480b17bec872f85f14ea303e6d1ef050e7b69675857edd95fc014414575e"
     },
     {
       "path": "reference/native-mdoc-v3-vectors.test.mjs",
-      "bytes": 4962,
-      "sha256": "60fa74645dcfccf4cea302b0c50de95facf8cdfa750ab2b5ae1785b1d3c4e94d"
+      "bytes": 9035,
+      "sha256": "42cd5150aa1563673269d71f6b45bcc209c993ef953c2bc716e27829e9254a39"
     },
     {
       "path": "reference/native/README.md",
@@ -2360,8 +2360,8 @@
     },
     {
       "path": "reference/signer-mdoc.mjs",
-      "bytes": 51218,
-      "sha256": "c1396504e8ee48bc637b7ce3effd771cedf03778898762fe970e6529ed41fbfc"
+      "bytes": 52429,
+      "sha256": "a9f982a49d55af961f6ffdc164fc14f9fbe9cabc5ee971cf5ae1276a512f7249"
     },
     {
       "path": "reference/source-lock.json",

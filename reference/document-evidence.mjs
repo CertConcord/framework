@@ -434,7 +434,12 @@ export function verifyDocumentEvidence(
         permit.expiresAt > stateTime,
       'DOCUMENT_TIMESTAMP_OPERATION_WINDOW',
     );
-    subsetPrecedence(() => verifyState(stateTime, { proofOfExistenceUpperBound: stateTime }));
+    subsetPrecedence(() =>
+      verifyState(stateTime, {
+        proofOfExistenceUpperBound: stateTime,
+        proofUpperMicros: timestampUpperMicros(timeResult),
+      }),
+    );
     if (subsetFailure) {
       evaluated(evaluation, 'time', subsetFailure.overall, subsetFailure.code);
       authorityFailures.push(subsetFailure);

@@ -17,7 +17,7 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 // This reader accepts one fixed inventory, including its expectations and external inputs.
 // File integrity establishes fixture identity only. The trust inputs are synthetic.
 const inventoryHash = '99dc4c6c2f4a9f79322ff8a0fa7479a6bf548c4f18685200ddfcfda3955858e5';
-function loadCorpus(directory) {
+export function loadNativeMdocV3Corpus(directory) {
   const { readContained } = createVectorReader(directory);
   const index = readContained('manifest.json', 1024 * 1024, 'VECTOR_JSON_SIZE');
   assert.equal(sha256(index), inventoryHash, 'Native mdoc v3 inventory changed');
@@ -60,7 +60,7 @@ export function runNativeMdocV3Documents({
   directory = nativeMdocV3Directory,
   createVerifier = sourceVerifier,
 } = {}) {
-  const corpus = loadCorpus(directory);
+  const corpus = loadNativeMdocV3Corpus(directory);
   return corpus.manifest.documents.map((entry) => {
     const trust = loadTrust(corpus, entry.trust);
     assert.equal(trust.knowledgeTime, entry.knowledgeTime);
@@ -74,7 +74,7 @@ export function runNativeMdocV3Documents({
 
 // Only the source entry composes historical authorization, preservation and current admission.
 export function runNativeMdocV3Retained({ directory = nativeMdocV3Directory } = {}) {
-  const corpus = loadCorpus(directory);
+  const corpus = loadNativeMdocV3Corpus(directory);
   const { documents, retained } = corpus.manifest;
   const { historicalDocument, historicalKnowledgeTime, currentKnowledgeTime } = retained;
   const base = documents.find((doc) => doc.id === historicalDocument);
