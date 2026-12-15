@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 365454,
-      "sha256": "a20f905430ad439e9f29d09b2bd167363ad2d026b03ade589febb61853502ea7"
+      "bytes": 365601,
+      "sha256": "294aa2f41bf1f973f342c4f85ddfa5fd35f92e2383113a8b6baadad6a709a985"
     },
     {
       "path": "reference/README.md",
@@ -712,6 +712,11 @@
       "path": "reference/checkpoint-cosignature-timestamp.test.mjs",
       "bytes": 3247,
       "sha256": "ed44300a2bdd47d50985ba7508941dc0eeed06ac7801a4a0361aa735feff67c8"
+    },
+    {
+      "path": "reference/classical-cms-deadline.test.mjs",
+      "bytes": 7002,
+      "sha256": "860c34c3d84c3e9d604383e24dcb2d028f3d55c030393a9a7a12cb749502696e"
     },
     {
       "path": "reference/classical-cms.mjs",
@@ -2792,6 +2797,16 @@
       "path": "reference/vectors/checkpoint-extension-line.json",
       "bytes": 1347,
       "sha256": "559ff632c5d5b54adf0de6b9ce1076229766e090e5e19fa82d2e5f32dbf37229"
+    },
+    {
+      "path": "reference/vectors/classical-cms-deadline.json",
+      "bytes": 267083,
+      "sha256": "e26781f11d1c8e94487234c0cfb4d64aefb3068453ad0a6adef88f7ede736631"
+    },
+    {
+      "path": "reference/vectors/classical-cms-deadline.md",
+      "bytes": 3976,
+      "sha256": "07e0dab4f7b80d71474a6ee616ba2e4c7e292216c4fca475aca7a7656c58498d"
     },
     {
       "path": "reference/vectors/cms-algorithm-protection.json",
