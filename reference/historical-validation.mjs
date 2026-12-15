@@ -65,10 +65,11 @@ export function verifyPreservedDocument({
     record.cover = postQuantumCoverMicros;
     return { overall: 'VALID', ...result };
   });
-  // S2: a valid evidence record whose first post-quantum layer is bound before a deadline
-  // covers every signature value inside the original bytes. It is offered to the document
-  // verifiers as coverage for the signatures of leaves that a refresh cannot change; the
-  // mutable leaves (status, DOCUMENT timestamp) are left to the relying party's own source.
+  // S2: a valid evidence record with a post-quantum layer bound before a deadline covers every
+  // signature value inside the original bytes; the earliest such bound is the record's cover,
+  // whichever layer carries it. It is offered to the document verifiers as coverage for the
+  // signatures of leaves that a refresh cannot change; the mutable leaves (status, DOCUMENT
+  // timestamp) are left to the relying party's own source.
   // Evidence counts for a verification only if its bound is not later than that knowledge
   // time. A malformed relying-party source is passed on unchanged, so it is still refused.
   const withRecordCoverage = (trust, knowledgeTime) => {

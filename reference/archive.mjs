@@ -458,11 +458,11 @@ export function verifyERSPreservation(raw, data, policy) {
 }
 
 /**
- * verifyERSPreservation, also returning `postQuantumCoverMicros`: the exact upper bound, in
- * integer microseconds, of the first layer whose TSA key is ML-DSA-65 or ML-DSA-87 and that
- * is inside the selected profile. Every layer covers the data, so that bound is post-quantum
- * proof of existence of the data and of every signature value inside it. It is undefined
- * when no such layer exists.
+ * verifyERSPreservation, also returning `postQuantumCoverMicros`: the earliest exact upper
+ * bound, in integer microseconds, among the layers whose TSA key is ML-DSA-65 or ML-DSA-87 and
+ * that are inside the selected profile. Every layer covers the data, so that bound is
+ * post-quantum proof of existence of the data and of every signature value inside it. It is
+ * undefined when no such layer exists.
  */
 export function evaluateERSPreservation(raw, data, policy) {
   return verifyPreservation(walkERS, raw, data, policy);
@@ -592,14 +592,26 @@ function verifyPreservation(
       );
     failures.unshift(missing ? new VerificationError(error.code, 'INDETERMINATE', 'time') : error);
   }
+  // The earliest bound that `bound` gives among the layers after `index`. Under RFC 4998
+  // section 5.3 each layer covers every earlier layer and the data, and accuracy intervals may
+  // overlap, so a later layer can carry an earlier upper bound than the layer before it. Every
+  // later layer that qualifies is therefore a cover, and the earliest bound is the one proven.
+  const earliestAfter = (index, bound) => {
+    let earliest;
+    for (const layer of layers.slice(index + 1)) {
+      const value = bound(layer);
+      if (value !== undefined && (earliest === undefined || value < earliest)) earliest = value;
+    }
+    return earliest;
+  };
   // A classical layer that a later post-quantum layer covers does not fail the preservation
-  // result. The record's existence is then proven at the upper bound T_r of the first covering
-  // layer after the last classical layer: every later layer is post-quantum, and the lifetime
-  // rule chains them. Any other classical layer is refused. A walk that stops at a later
-  // layer, before that layer is verified, leaves the earlier layer's coverage undetermined;
-  // the stop decides.
+  // result. The record's existence is then proven at the earliest upper bound T_r among the
+  // covering layers after the last classical layer: every later layer is post-quantum, and the
+  // lifetime rule chains them. Any other classical layer is refused. A walk that stops at a
+  // later layer, before that layer is verified, leaves the earlier layer's coverage
+  // undetermined; the stop decides.
   const coveredAt = (index) =>
-    layers.slice(index + 1).find((layer) => layer.postQuantum)?.poeUpperBound;
+    earliestAfter(index, (layer) => (layer.postQuantum ? layer.poeUpperBound : undefined));
   for (const [index, layer] of layers.entries()) {
     if (layer.profileFailure) failures.push(layer.profileFailure);
     const undetermined = !walked && index < layers.length - 1;
@@ -608,10 +620,9 @@ function verifyPreservation(
   }
   // S2 at the validation time `at`: a classical layer counts only if a later post-quantum
   // layer, which covers its signature value, has an exact upper bound before the deadline, or
-  // the relying party's coverage source shows one. Evaluated once the walk has completed.
-  const postQuantumCover = (index) =>
-    layers.slice(index + 1).find((layer) => layer.postQuantumCover !== undefined)
-      ?.postQuantumCover;
+  // the relying party's coverage source shows one. The cover is the earliest exact bound among
+  // all later post-quantum layers. Evaluated once the walk has completed.
+  const postQuantumCover = (index) => earliestAfter(index, (layer) => layer.postQuantumCover);
   const unsupportedAlgorithm = walked ? classicalAlgorithmFailure(layers) : undefined;
   if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
   else if (

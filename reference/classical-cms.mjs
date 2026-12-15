@@ -33,8 +33,9 @@ const earlier = (a, b) => (a === undefined ? b : b === undefined || a < b ? a : 
  *   evaluated by verifyERSPreservation at `at` under `policy`.
  *
  * Coverage of the signature is the earliest exact upper bound among a post-quantum signature
- * timestamp and the first post-quantum layer of the record. A classical signature timestamp
- * is itself evaluated under S2 and is covered only by the relying party's source. The signer
+ * timestamp and every post-quantum layer of the record. A classical signature timestamp
+ * is itself evaluated under S2 and is covered only by the relying party's source: the record
+ * covers the CMS bytes, which do not contain the separately passed token. The signer
  * certificate is the caller's pin: its path and status are not evaluated here.
  *
  * Results are ranked INVALID, UNSUPPORTED, INDETERMINATE; the S2 result comes last.
@@ -159,9 +160,16 @@ export function verifyClassicalCMS(
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
     if (failure) throw failure;
   }
+  // The post-quantum cover is evidence over the document signature only: the record covers the
+  // CMS bytes and a signature timestamp covers the signature value, and neither contains the
+  // separately passed signature timestamp token. A classical signature timestamp therefore
+  // counts after its deadline only through the relying party's coverage source.
   if (
     !signatures.every((entry) =>
-      classicalSignatureCounts({ ...entry, cover }, { at, policy: s2 }),
+      classicalSignatureCounts(
+        { ...entry, cover: entry.role === 'DOCUMENT_SIGNATURE' ? cover : undefined },
+        { at, policy: s2 },
+      ),
     )
   )
     throw new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time');
