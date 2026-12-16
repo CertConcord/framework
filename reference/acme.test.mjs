@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generate, b64u, seq, der } from './core.mjs';
-import { name, extension, attribute } from './pki.mjs';
+import { generate, b64u, seq, der, sha512 } from './core.mjs';
+import { name, extension, attribute, issueCertificate } from './pki.mjs';
 import { createCSR } from './enrollment.mjs';
 import { Journal } from './state.mjs';
 import { ACMEClient, ACMEService } from './acme.mjs';
@@ -243,4 +243,131 @@ test('ACME client rejects its account key before submitting a CSR', async () => 
     client.complete({ authorizations: [], finalize: 'https://ca.example/finalize/one' }, { csr }),
     /badCSR/,
   );
+});
+
+async function readyOrder(f) {
+  const order = await f.post('/new-order', {
+    identifiers: [{ type: 'dns', value: 'document.example' }],
+    profile: 'synthetic-document',
+  });
+  const authorization = (await f.post(new URL(order.json.authorizations[0]).pathname, null)).json;
+  await f.post(new URL(authorization.challenges[0].url).pathname, {});
+  return {
+    order,
+    id: new URL(order.headers.location).pathname.split('/').at(-1),
+    finalize: new URL(order.json.finalize).pathname,
+  };
+}
+const documentSAN = (value = 'document.example') =>
+  extension('2.5.29.17', seq(der(0x82, Buffer.from(value))));
+
+test('ACME finalization failure makes the order invalid and revokes a produced certificate', async (t) => {
+  const holder = generate('ml-dsa-65'),
+    ca = generate('ml-dsa-87'),
+    csr = createCSR({
+      subject: name('Synthetic Subject'),
+      publicKey: holder.publicKey,
+      privateKey: holder.privateKey,
+      attributes: [attribute('1.2.840.113549.1.9.14', seq(documentSAN()))],
+    }),
+    certify = (subject, san) =>
+      issueCertificate(
+        {
+          publicKey: holder.publicKey,
+          subject,
+          issuer: name('Synthetic CA'),
+          serial: 1,
+          extraExtensions: [san],
+        },
+        ca.privateKey,
+      );
+  for (const [label, certificate, code] of [
+    ['issued subject', certify(name('Other Subject'), documentSAN()), 'ACME_CERTIFICATE_SUBJECT'],
+    [
+      'issued SAN',
+      certify(name('Synthetic Subject'), documentSAN('other.example')),
+      'ACME_CERTIFICATE_IDENTIFIERS',
+    ],
+    ['issuer failure', undefined, 'SYNTHETIC_ISSUER_FAILURE'],
+  ]) {
+    const revoked = [],
+      f = fixture(t, {
+        verifyChallenge: async () => true,
+        authorizeFinalize: async () => ({ approved: true }),
+        issue: async () => certificate ?? assert.fail('SYNTHETIC_ISSUER_FAILURE'),
+        revoke: async (request) => revoked.push(request),
+      }),
+      o = await readyOrder(f);
+    await assert.rejects(f.post(o.finalize, { csr: b64u(csr) }), new RegExp(code), label);
+    const row = f.journal.get('acme-order', o.id).value;
+    assert.equal(row.status, 'invalid', label);
+    assert.equal(row.certificatePEM, undefined, label);
+    assert.equal(
+      (await f.post(new URL(o.order.headers.location).pathname, null)).json.status,
+      'invalid',
+    );
+    await assert.rejects(f.post(o.finalize, { csr: b64u(csr) }), /ACME_FINALIZE_STATE/, label);
+    if (!certificate) {
+      assert.deepEqual(revoked, [], label);
+      assert.equal(row.certificateHash, undefined, label);
+      continue;
+    }
+    assert.deepEqual(revoked, [{ certificate, accountID: f.kid }], label);
+    assert.deepEqual(row.certificateHash, sha512(certificate), label);
+    assert.equal(row.certificateRevoked, true, label);
+  }
+});
+
+test('ACME dns-01 validation failure makes the authorization invalid', async (t) => {
+  for (const verifyChallenge of [
+    async () => false,
+    async () => assert.fail('SYNTHETIC_DNS_FAILURE'),
+  ]) {
+    const f = fixture(t, { verifyChallenge }),
+      order = await f.post('/new-order', {
+        identifiers: [{ type: 'dns', value: 'document.example' }],
+        profile: 'synthetic-document',
+      }),
+      authPath = new URL(order.json.authorizations[0]).pathname,
+      authorization = (await f.post(authPath, null)).json,
+      challengePath = new URL(authorization.challenges[0].url).pathname;
+    await assert.rejects(f.post(challengePath, {}), /ACME_DNS_VALIDATION/);
+    const after = (await f.post(authPath, null)).json;
+    assert.equal(after.status, 'invalid');
+    assert.equal(after.challenges[0].status, 'invalid');
+    assert.equal(after.challenges[0].error.type, 'urn:ietf:params:acme:error:incorrectResponse');
+    assert.equal(
+      (await f.post(new URL(order.headers.location).pathname, null)).json.status,
+      'invalid',
+    );
+    await assert.rejects(f.post(challengePath, {}), /ACME_CHALLENGE_STATE/);
+  }
+});
+
+test('ACME client provisions DNS only for an identifier of the order', async () => {
+  const account = classicalFixtureKey('ec'),
+    client = new ACMEClient({
+      directoryURL: 'https://ca.example/directory',
+      privateKey: account.privateKey,
+    });
+  const provisioned = [];
+  client.post = async () => ({
+    json: {
+      status: 'pending',
+      identifier: { type: 'dns', value: 'other.example' },
+      challenges: [{ type: 'dns-01', url: 'https://ca.example/challenge/one', token: 'token' }],
+    },
+  });
+  await assert.rejects(
+    client.complete(
+      {
+        identifiers: [{ type: 'dns', value: 'document.example' }],
+        authorizations: ['https://ca.example/authorization/one'],
+        finalize: 'https://ca.example/finalize/one',
+      },
+      { csr: Buffer.alloc(0), provisionDNS01: async (context) => provisioned.push(context) },
+    ),
+    /ACME_AUTHORIZATION_IDENTIFIER/,
+  );
+  assert.deepEqual(provisioned, []);
 });

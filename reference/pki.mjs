@@ -13,6 +13,7 @@ import {
   integer,
   parseDER,
   oidText,
+  relativeOidText,
   intValue,
   spki,
   sha256,
@@ -53,7 +54,7 @@ export function trustAnchorID(id) {
   requireThat(typeof id === 'string' && /^[0-9]+(?:\.[0-9]+)*$/.test(id), 'TRUST_ANCHOR_ID');
   const encoded = parseDER(oid(id, true));
   requireThat(
-    encoded.value.length >= 1 && encoded.value.length <= 32 && oidText(encoded) === id,
+    encoded.value.length >= 1 && encoded.value.length <= 32 && relativeOidText(encoded) === id,
     'TRUST_ANCHOR_ID',
   );
   return encoded.value;

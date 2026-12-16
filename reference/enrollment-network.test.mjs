@@ -5,7 +5,8 @@ import { X509Certificate } from 'node:crypto';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { Journal } from './state.mjs';
-import { createCSR, verifyCSR } from './enrollment.mjs';
+import { createCSR, verifyCSR, KEMPossessionService } from './enrollment.mjs';
+import { answerKEMChallenge } from './protection.mjs';
 import { ACMEClient, ACMEService } from './acme.mjs';
 import { CMPClient, CMPService, protectCMP, verifyCMP } from './cmp.mjs';
 import { readBody, sendJSON } from './transport.mjs';
@@ -235,6 +236,265 @@ test('CMP protected p10cr, explicit certificate confirmation, nonce and message 
     );
   } finally {
     await new Promise((r) => server.close(r));
+    journal.close();
+  }
+});
+
+function cmpFixture({ mode = 'normal', rejectFails = false } = {}) {
+  const journal = new Journal(),
+    clientKey = c.generate(),
+    serverKey = c.generate('ml-dsa-87'),
+    holder = c.generate(),
+    issuerKey = c.generate('ml-dsa-87'),
+    sender = p.name('Synthetic CMP Client'),
+    recipient = p.name('Synthetic CMP RA'),
+    profile = 'CERTCONCORD-PERSON-SIGN-v1',
+    issued = [],
+    rejected = [];
+  const service = new CMPService({
+    journal,
+    privateKey: serverKey.privateKey,
+    sender: recipient,
+    clientName: sender,
+    clientPublicKey: clientKey.publicKey,
+    profiles: [profile],
+    authorize: async () => ({ approved: true }),
+    issue: async ({ csr }) => {
+      const q = verifyCSR(csr),
+        certificate = p.issueCertificate(
+          {
+            publicKey: q.publicKey,
+            subject: mode === 'mismatch' ? p.name('Different Subject') : q.subject,
+            issuer: p.name('Synthetic CMP CA'),
+            serial: issued.length + 1,
+            profileID: profile,
+          },
+          issuerKey.privateKey,
+        );
+      issued.push(certificate);
+      if (mode === 'crash') throw Error('SYNTHETIC_ISSUER_FAILURE');
+      return certificate;
+    },
+    rejectCertificate: async (certificate, context) => {
+      rejected.push({ certificate, context });
+      if (rejectFails) throw Error('SYNTHETIC_REJECTION_FAILURE');
+    },
+  });
+  const csr = createCSR({
+    subject: p.name('Synthetic CMP Subject'),
+    publicKey: holder.publicKey,
+    privateKey: holder.privateKey,
+  });
+  const rows = () => journal.list('cmp').map((r) => journal.get('cmp', r.id).value);
+  return {
+    journal,
+    service,
+    csr,
+    issued,
+    rejected,
+    rows,
+    clientKey,
+    serverKey,
+    issuerKey,
+    sender,
+    recipient,
+    profile,
+    request: (transactionID = c.random(), senderNonce = c.random()) =>
+      protectCMP({
+        sender,
+        recipient,
+        privateKey: clientKey.privateKey,
+        transactionID,
+        senderNonce,
+        bodyTag: 4,
+        body: csr,
+        profile,
+      }),
+  };
+}
+async function later(seconds, f) {
+  const original = Date.now;
+  Date.now = () => original() + seconds * 1000;
+  try {
+    return await f();
+  } finally {
+    Date.now = original;
+  }
+}
+
+test('CMP hands an issuance attempt to the rejection handler at expiry when the issuer fails', async () => {
+  const f = cmpFixture({ mode: 'crash' });
+  try {
+    await assert.rejects(f.service.handle(f.request()), /SYNTHETIC_ISSUER_FAILURE/);
+    assert.equal(f.issued.length, 1);
+    const [pending] = f.rows();
+    assert.equal(pending.state, 'PENDING_ISSUE');
+    assert(c.equal(pending.csr, f.csr));
+    assert.equal(Object.hasOwn(pending, 'certificate'), false);
+    await later(301, () => f.service.expire());
+    assert.equal(f.rejected.length, 1);
+    assert.equal(f.rejected[0].certificate, undefined);
+    assert(c.equal(f.rejected[0].context.csr, f.csr));
+    assert.deepEqual(
+      f.rows().map((r) => r.state),
+      ['EXPIRED'],
+    );
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('CMP records and revokes a returned certificate whose binding does not match the request', async () => {
+  const f = cmpFixture({ mode: 'mismatch' });
+  try {
+    await assert.rejects(f.service.handle(f.request()), /CMP_ISSUED_BINDING/);
+    assert.equal(f.rejected.length, 1);
+    assert(c.equal(f.rejected[0].certificate, f.issued[0]));
+    const [row] = f.rows();
+    assert.equal(row.state, 'REJECTED');
+    assert(c.equal(row.certificate, f.issued[0]));
+    await later(301, () => f.service.expire());
+    assert.equal(f.rejected.length, 1);
+  } finally {
+    f.journal.close();
+  }
+  const g = cmpFixture({ mode: 'mismatch', rejectFails: true });
+  try {
+    await assert.rejects(g.service.handle(g.request()), /CMP_ISSUED_BINDING/);
+    assert.deepEqual(
+      g.rows().map((r) => [r.state, c.equal(r.certificate, g.issued[0])]),
+      [['REVOKING', true]],
+    );
+    await assert.rejects(
+      later(301, () => g.service.expire()),
+      /SYNTHETIC_REJECTION_FAILURE/,
+    );
+    assert.equal(g.rejected.length, 2);
+    assert(c.equal(g.rejected[1].certificate, g.issued[0]));
+  } finally {
+    g.journal.close();
+  }
+});
+
+test('CMP certConf statusInfo is parsed: rejection revokes, accepted confirms, others are refused', async () => {
+  for (const [statusInfo, expected] of [
+    [undefined, 'CONFIRMED'],
+    [c.seq(c.integer(0)), 'CONFIRMED'],
+    [c.seq(c.integer(2)), 'REJECTED'],
+    [
+      c.seq(
+        c.integer(2),
+        c.seq(c.der(12, Buffer.from('wrong subject'))),
+        c.bit(Buffer.from([0x40])),
+      ),
+      'REJECTED',
+    ],
+    [c.seq(c.integer(1)), 'CMP_CONFIRM_STATUS'],
+    [
+      c.seq(c.integer(2), c.bit(Buffer.from([0x40])), c.seq(c.der(12, Buffer.from('x')))),
+      'CMP_CONFIRM_STATUS',
+    ],
+    [c.octet(Buffer.from([0])), 'CMP_CONFIRM_STATUS'],
+  ]) {
+    const f = cmpFixture();
+    try {
+      const transactionID = c.random(),
+        senderNonce = c.random(),
+        response = verifyCMP(await f.service.handle(f.request(transactionID, senderNonce)), {
+          sender: f.recipient,
+          recipient: f.sender,
+          publicKey: f.serverKey.publicKey,
+          transactionID,
+          recipNonce: senderNonce,
+        }),
+        certificate = response.body.children[0].children[0].children[2].children[0].children[0].raw,
+        confirmation = protectCMP({
+          sender: f.sender,
+          recipient: f.recipient,
+          privateKey: f.clientKey.privateKey,
+          transactionID,
+          recipNonce: response.senderNonce,
+          bodyTag: 24,
+          body: c.seq(
+            c.seq(
+              c.octet(c.sha512(certificate)),
+              c.der(2, Buffer.from([255])),
+              ...(statusInfo ? [statusInfo] : []),
+              c.der(0xa0, p.algID(p.OID.sha512)),
+            ),
+          ),
+        });
+      if (expected.startsWith('CMP_')) {
+        await assert.rejects(f.service.handle(confirmation), new RegExp(expected));
+        assert.equal(f.rows()[0].state, 'AWAITING_CONFIRMATION');
+        assert.equal(f.rejected.length, 0);
+        continue;
+      }
+      await f.service.handle(confirmation);
+      assert.equal(f.rows()[0].state, expected);
+      assert.equal(f.rejected.length, expected === 'REJECTED' ? 1 : 0);
+      if (expected === 'REJECTED') assert(c.equal(f.rejected[0].certificate, certificate));
+    } finally {
+      f.journal.close();
+    }
+  }
+});
+
+test('CMP client rejects a certificate it cannot accept so the RA revokes it', async () => {
+  const f = cmpFixture(),
+    wrongIssuer = c.generate('ml-dsa-87');
+  try {
+    const client = new CMPClient({
+      privateKey: f.clientKey.privateKey,
+      sender: f.sender,
+      recipient: f.recipient,
+      serverPublicKey: f.serverKey.publicKey,
+      issuerPublicKey: wrongIssuer.publicKey,
+    });
+    client.post = (bytes) => f.service.handle(bytes);
+    await assert.rejects(client.enroll({ csr: f.csr, profile: f.profile }));
+    assert.equal(f.rows()[0].state, 'REJECTED');
+    assert.equal(f.rejected.length, 1);
+    assert(c.equal(f.rejected[0].certificate, f.issued[0]));
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('KEM possession journal row holds only a hash of the expected answer', () => {
+  const journal = new Journal(),
+    audience = 'https://ra.example',
+    service = new KEMPossessionService({ journal, audience }),
+    { publicKey, privateKey } = c.generate('ml-kem-768'),
+    subjectID = c.random();
+  try {
+    const challenge = service.challenge(publicKey, { subjectID }),
+      id = c.b64u(challenge.context.requestID),
+      row = journal.get('kem-pop', id).value,
+      answer = answerKEMChallenge(privateKey, challenge, { audience });
+    assert.equal(Object.hasOwn(row, 'expected'), false);
+    assert.equal(row.expectedHash.length, 64);
+    const contains = (value) =>
+      Buffer.isBuffer(value)
+        ? value.includes(answer)
+        : value && typeof value === 'object' && Object.values(value).some(contains);
+    assert.equal(contains(row), false);
+    // The stored value does not answer the challenge.
+    assert.throws(
+      () =>
+        service.verify(challenge.context.requestID, Buffer.from(row.expectedHash), {
+          subjectID,
+          publicKey,
+        }),
+      /KEM_POP_INVALID_OR_REPLAY/,
+    );
+    const result = service.verify(challenge.context.requestID, answer, { subjectID, publicKey });
+    assert.equal(result.possessionMode, 'DIRECT_PROOF');
+    assert.throws(
+      () => service.verify(challenge.context.requestID, answer, { subjectID, publicKey }),
+      /KEM_POP_INVALID_OR_REPLAY/,
+    );
+  } finally {
     journal.close();
   }
 });

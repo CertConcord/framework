@@ -43,6 +43,16 @@ test('DER UUID arcs are exact beyond uint64', () => {
   for (const hex of ['02810101', '02020001', '30800000'])
     assert.throws(() => c.parseDER(Buffer.from(hex, 'hex')));
 });
+test('OBJECT IDENTIFIER text refuses a RELATIVE-OID with the same arcs, and the reverse', () => {
+  const text = '1.2.840.113549.1.7.1',
+    relative = c.parseDER(c.oid(text, true));
+  assert.equal(relative.tag, 13);
+  assert.throws(() => c.oidText(relative), { code: 'EXPECTED_OID' });
+  assert.equal(c.relativeOidText(relative), text);
+  assert.throws(() => c.relativeOidText(c.parseDER(c.oid(text))), { code: 'EXPECTED_RELATIVE_OID' });
+  for (const node of [undefined, null, { tag: 4, value: Buffer.from([1]) }])
+    assert.throws(() => c.oidText(node), { code: 'EXPECTED_OID' });
+});
 test('RFC 5869 test case 1', () => {
   const actual = c.hkdf(
     Buffer.alloc(22, 0x0b),

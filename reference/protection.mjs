@@ -430,7 +430,9 @@ const kemORI = '1.2.840.113549.1.9.16.13.3',
   authEnvelope = '1.2.840.113549.1.9.16.1.23',
   hkdfOID = '1.2.840.113549.1.9.16.3.28',
   kwOID = '2.16.840.1.101.3.4.1.45',
-  gcmOID = '2.16.840.1.101.3.4.1.46';
+  gcmOID = '2.16.840.1.101.3.4.1.46',
+  // FIPS 203 ciphertext sizes; checked before decapsulation so a wrong length is KEM_PARAMETERS.
+  kemCiphertextLength = { 'ml-kem-768': 1088, 'ml-kem-1024': 1568 };
 export function encryptCMS(plaintext, recipients) {
   requireThat(recipients.length > 0 && recipients.length <= 100, 'RECIPIENT_LIMIT');
   const cek = random();
@@ -494,6 +496,7 @@ export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
   requireThat(
     r.tag === 48 &&
       r.children.length === 2 &&
+      r.children[0].tag === 6 &&
       oidText(r.children[0]) === authEnvelope &&
       r.children[1].tag === 0xa0 &&
       r.children[1].children.length === 1 &&
@@ -517,6 +520,7 @@ export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
     requireThat(
       ri.tag === 0xa4 &&
         ri.children.length === 2 &&
+        ri.children[0].tag === 6 &&
         oidText(ri.children[0]) === kemORI &&
         ri.children[1].tag === 48,
       'CMS_RECIPIENT_TYPE',
@@ -538,6 +542,7 @@ export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
       c[1].tag === 0x80 &&
       equal(c[2].raw, algID(privateKey.asymmetricKeyType)) &&
       c[3].tag === 4 &&
+      c[3].value.length === kemCiphertextLength[privateKey.asymmetricKeyType] &&
       equal(c[4].raw, algID(hkdfOID)) &&
       intValue(c[5]) === 32n &&
       (!ukm || (ukm.tag === 0xa0 && ukm.children.length === 1 && ukm.children[0].tag === 4)) &&
@@ -555,9 +560,11 @@ export function decryptCMS(raw, { privateKey, subjectKeyIdentifier }) {
     const e = a[2].children;
     requireThat(
       e.length === 3 &&
+        e[0].tag === 6 &&
         oidText(e[0]) === OID.data &&
         e[1].tag === 48 &&
         e[1].children.length === 2 &&
+        e[1].children[0].tag === 6 &&
         oidText(e[1].children[0]) === gcmOID &&
         e[1].children[1].tag === 48 &&
         e[2].tag === 0x80,
