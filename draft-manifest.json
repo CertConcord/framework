@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 365690,
-      "sha256": "5adbe0961a47300db451f2386e6f4b988e133e79c15567b840918109337ce7d1"
+      "bytes": 365737,
+      "sha256": "e56ffd42a61833d8916605f4b1fb94130fa9ee09f1ae8614bbe6fe260d09d0a8"
     },
     {
       "path": "reference/README.md",
@@ -1295,13 +1295,18 @@
     },
     {
       "path": "reference/jose.mjs",
-      "bytes": 19201,
-      "sha256": "26165b16071a2910147afa2a09dcb41a303cd8d5d94a9eb9953f02bfba33638c"
+      "bytes": 19721,
+      "sha256": "562c1b62cb3320b651453ddab01bea815ac9ca5f3f14f512f617bcaa37ceba99"
     },
     {
       "path": "reference/json.mjs",
       "bytes": 2264,
       "sha256": "94a59eba451297f09ac2e959181b00836d51a6865b55eaca4b23a57da87232cb"
+    },
+    {
+      "path": "reference/kb-jwt-transaction-alg.test.mjs",
+      "bytes": 3999,
+      "sha256": "a523e93ca381749c0653e1184043e698d527514097d9ff8672ddbaa20f208615"
     },
     {
       "path": "reference/key-attestation.mjs",
@@ -15030,8 +15035,8 @@
     },
     {
       "path": "spec/bindings/DCP-draft-03.md",
-      "bytes": 70643,
-      "sha256": "b2d44fd8dc6d43a80eb9883552b35838fa35826b5f45408d1507c1f2df7b30c9"
+      "bytes": 71093,
+      "sha256": "e8cf91593c9eb77438bb167a881f6de668fd65ed8b258d663dad8339f2884334"
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",

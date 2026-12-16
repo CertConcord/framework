@@ -259,6 +259,7 @@
   "reference/jose-p256-admission.test.mjs",
   "reference/jose.mjs",
   "reference/json.mjs",
+  "reference/kb-jwt-transaction-alg.test.mjs",
   "reference/key-attestation.mjs",
   "reference/key-attestation.test.mjs",
   "reference/kms.test.mjs",
