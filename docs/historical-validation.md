@@ -196,8 +196,8 @@ seconds are preserved. It also returns the TSA certificate DER the token was
 verified with as `certificate`. Authority for that TSA comes only from
 `publicationAuthorityResolver`, a TIMESTAMP_AUTHORITY resolver configured outside
 the retained history: the resolver must admit the certificate in the trust
-domain at `poeUpperBound`, and a revocation probe at the knowledge time must not
-report it revoked. The history cannot appoint, extend or replace that TSA, and a
+domain at `poeUpperBound`, and a revocation probe at the knowledge time must obtain
+a status that does not report it revoked. The history cannot appoint, extend or replace that TSA, and a
 publication pin only selects the token's certificate. A missing resolver,
 certificate or decision, or any incomplete decision, produces
 `INDETERMINATE/HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; an established

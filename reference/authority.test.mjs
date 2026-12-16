@@ -167,6 +167,49 @@ test('RA decision and signed RAR bind issuer policy, profile, subject request an
     journal.close();
   }
 });
+test('an identical X.509 issuance retry returns the stored certificate after the RAR expires', async (t) => {
+  let clock = 1_900_000_000;
+  t.mock.method(Date, 'now', () => clock * 1000);
+  const journal = new Journal(),
+    ca = c.generate('ml-dsa-87'),
+    ra = c.generate('ml-dsa-65'),
+    holder = c.generate('ml-dsa-65'),
+    issuer = p.name('Synthetic CA'),
+    subject = p.name('Synthetic Subject'),
+    certificate = p.issueCertificate({ publicKey: ra.publicKey, subject: p.name('Synthetic RA'), issuer,
+      serial: 1, profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' }, ca.privateKey),
+    policyHash = c.random(64),
+    issuanceScope = { trustDomainID: c.random(), issuerID: 'https://synthetic.example/ca',
+      issuerKeyID: c.keyID(ca.publicKey), representation: 'X509' },
+    authorityResolver = exampleAuthorityResolver({ trustDomainID: issuanceScope.trustDomainID, authorities: [
+      { certificate, roles: ['REGISTRATION_AUTHORITY'] },
+      { mode: 'RAW_KEY', publicKeyDER: c.spki(ca.publicKey), roles: ['ISSUER'], knownAt: clock - 60,
+        validFrom: clock - 60, validUntil: clock + 86400 }] }),
+    csr = e.createCSR({ subject, publicKey: holder.publicKey, privateKey: holder.privateKey });
+  try {
+    const raService = new e.RegistrationAuthority({ journal, certificate, privateKey: ra.privateKey,
+      approve: async () => ({ approved: true }) });
+    const authorize = () => raService.authorize({ csr, subjectID: c.random(), profileID: 'CERTCONCORD-PERSON-SIGN-v1',
+      policyHash, identityEvidenceHash: c.random(64), issuanceScope });
+    const rar = await authorize(), unused = await authorize();
+    const service = (resolver) => new e.AuthorizedIssuer({ journal, raCertificate: certificate,
+      privateKey: ca.privateKey, issuer, policyHash, allowedProfiles: ['CERTCONCORD-PERSON-SIGN-v1'],
+      issuanceScope, authorityResolver: resolver });
+    const issued = service(authorityResolver).issue({ csr, rar });
+    // Research BH I1: one second after the 120-second RAR lifetime, the identical retry
+    // returns the durable result.
+    clock += 121;
+    assert(c.equal(service(authorityResolver).issue({ csr, rar }), issued));
+    // A RAR that was never consumed is still refused after its expiry.
+    assert.throws(() => service(authorityResolver).issue({ csr, rar: unused }), { code: 'ISSUANCE_AUTHORIZATION' });
+    // I2: after the RA is revoked the retry is refused.
+    const revoked = (query) => query?.role === 'REGISTRATION_AUTHORITY'
+      ? { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' } : authorityResolver(query);
+    assert.throws(() => service(revoked).issue({ csr, rar }), { code: 'AUTHORITY_REVOKED' });
+  } finally {
+    journal.close();
+  }
+});
 test('direct KEM challenge consumes once and rejects another subject', () => {
   const journal = new Journal(),
     kem = c.generate('ml-kem-768'),

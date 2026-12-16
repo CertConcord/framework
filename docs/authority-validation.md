@@ -132,6 +132,8 @@ self-declared `publishedAt` therefore cannot place a statement before a signer
 compromise already known at that bound, whatever `nextUpdate` it claims. The probe
 rejects only a known key revocation (`AUTHORITY_REVOKED`); ordinary appointment or
 certificate expiry after the claimed time does not by itself reject the statement.
+A status source that fails at the bound, or a missing or malformed decision, leaves
+the probe INDETERMINATE: it has not shown that no revocation was known.
 A current view that still carries an original status signed by a key now known to
 be compromised is rejected; it needs a fresh status from an admissible signer.
 Native

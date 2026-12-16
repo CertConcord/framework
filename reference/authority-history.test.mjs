@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
-import { createAuthorityResolver, requireAuthority, revocationProbe } from './authority-history.mjs';
+import { AuthorityError, createAuthorityResolver, requireAuthority, revocationProbe } from './authority-history.mjs';
+import { requireAuthorities } from './control-authority.mjs';
 
 function fixture() {
   const root = c.generate('ml-dsa-87'), key = c.generate('ml-dsa-87');
@@ -293,9 +294,68 @@ test('authority guard rejects promises when rejection observation throws', () =>
   }
 });
 
-test('authority guard preserves missing resolver and synchronous exception behavior', () => {
+test('authority guard types a missing resolver and a resolver exception', () => {
   assert.throws(() => requireAuthority(undefined, {}),
     { overall: 'INDETERMINATE', code: 'AUTHORITY_RESOLVER_REQUIRED' });
+  // Research P13: an exception from the resolver is an unavailable decision, not a raw error.
   const unavailable = Error('selected policy unavailable');
-  assert.throws(() => requireAuthority(() => { throw unavailable; }, {}), (error) => error === unavailable);
+  assert.throws(() => requireAuthority(() => { throw unavailable; }, {}),
+    (error) => error instanceof AuthorityError && error.overall === 'INDETERMINATE' &&
+      error.code === 'AUTHORITY_RESOLVER_UNAVAILABLE');
+  const typed = new AuthorityError({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
+  assert.throws(() => requireAuthority(() => { throw typed; }, {}), (error) => error === typed);
+  assert.throws(() => requireAuthority(() => { throw unavailable; }, { role: 'KEY_BINDING_AUTHORITY' }),
+    { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+});
+
+test('a revocation probe is INDETERMINATE unless an obtained status shows no revocation', () => {
+  const f = fixture(), bound = 1800000500;
+  const claim = { ...f.query, knowledgeTime: bound };
+  const probe = () => revocationProbe({ ...claim }, bound);
+  // A status source that fails only at the existence bound (research P10): the claim is
+  // admitted, but the probe has not shown that no revocation was known there.
+  const failing = (value) => ({ ...f.record, status: (query) => {
+    if (query.stateTime === bound) return value();
+    return f.record.status;
+  } });
+  for (const value of [() => { throw Error('status source down'); }, () => ({ then() {} })]) {
+    const resolve = f.resolver([failing(value)]);
+    assert.equal(requireAuthority(resolve, claim).overall, 'VALID');
+    assert.throws(() => requireAuthority(resolve, probe()),
+      { overall: 'INDETERMINATE', code: 'AUTHORITY_STATUS_UNAVAILABLE' });
+  }
+  // Missing, non-object, Proxy, thenable and unknown decisions.
+  for (const decision of [undefined, null, 'VALID', new Proxy({ overall: 'VALID', reason: 'GOOD' }, {}),
+    { overall: 'VALID', reason: 'GOOD', then() {} }, { overall: 'GOOD', reason: 'GOOD' }, { reason: 'GOOD' }])
+    assert.throws(() => requireAuthority(() => decision, probe()),
+      { overall: 'INDETERMINATE', code: 'AUTHORITY_DECISION_MISSING' });
+  // Any other non-revoked result keeps the question open, with its reason.
+  for (const [overall, reason] of [['INDETERMINATE', 'AUTHORITY_STATUS_UNAVAILABLE'],
+    ['INDETERMINATE', 'AUTHORITY_STATUS_STALE'], ['UNSUPPORTED', 'AUTHORITY_STATUS_CRITICAL_UNSUPPORTED'],
+    ['INVALID', 'AUTHORITY_STATUS_SCHEMA']])
+    assert.throws(() => requireAuthority(() => ({ overall, reason }), probe()),
+      { overall: 'INDETERMINATE', code: reason });
+  // An obtained GOOD status, or ordinary expiry after the claimed time, passes; a known
+  // revocation rejects.
+  const passed = { overall: 'VALID', reason: 'AUTHORITY_REVOCATION_NOT_KNOWN' };
+  assert.deepEqual({ ...requireAuthority(f.resolver(), probe()) }, passed);
+  for (const reason of ['AUTHORITY_EXPIRED', 'AUTHORITY_ALGORITHM_EXPIRED'])
+    assert.deepEqual({ ...requireAuthority(() => ({ overall: 'INVALID', reason }), probe()) }, passed);
+  const expired = 1800001500, later = revocationProbe({ ...f.query, knowledgeTime: expired }, expired);
+  assert.deepEqual({ ...requireAuthority(f.resolver(), later) }, passed);
+  assert.throws(() => requireAuthority(() => ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }), probe()),
+    { overall: 'INVALID', code: 'AUTHORITY_REVOKED' });
+});
+test('a resolver exception joins the other authority failures instead of escaping', () => {
+  // Research P13: one member whose resolver throws no longer hides a known revocation of
+  // another member, and alone it is INDETERMINATE.
+  const resolver = (query) => {
+    if (query.role === 'PERMIT_AUTHORITY') throw Error('policy store unavailable');
+    return { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' };
+  };
+  assert.throws(() => requireAuthorities(resolver, [{ role: 'PERMIT_AUTHORITY' }, { role: 'STATUS_AUTHORITY' }]),
+    { overall: 'INVALID', code: 'AUTHORITY_REVOKED' });
+  assert.throws(() => requireAuthorities(resolver, [{ role: 'PERMIT_AUTHORITY' }]),
+    (error) => error instanceof AuthorityError && error.overall === 'INDETERMINATE' &&
+      error.code === 'AUTHORITY_RESOLVER_UNAVAILABLE');
 });

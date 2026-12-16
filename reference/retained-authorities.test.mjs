@@ -1154,3 +1154,36 @@ test('archive publication retains the committed head when renewal validation is 
   assert.deepEqual(completed, { digest: c.sha512(c.dcbor(next)), publication: c.decodeCBOR(c.dcbor(next)) });
   assert.equal(journal.get('archive-publication', first.archiveID).revision, 1);
 });
+
+test('retained history evaluates the latest status and uses the earliest incident only for its effective time', (t) => {
+  const f = fixture(t), { start } = f;
+  const withStatus = (status) => ({ ...f.record, status: { ...f.record.status, ...status } });
+  const outcome = (history, query) => {
+    const result = f.resolver(history)(query);
+    return [result.overall, result.reason];
+  };
+  const query = { ...f.query, stateTime: start + 10, knowledgeTime: start + 110 };
+  const m0 = f.snapshot();
+  const m1 = f.snapshot({ previous: m0, published: start + 50, records: [withStatus({ status: 'REVOKED',
+    publishedAt: start + 50, nextUpdate: start + 250, effectiveTime: start + 50 })] });
+  // Research BP R1: a later statement with a critical extension stays UNSUPPORTED after an
+  // incident that takes effect after the operation.
+  const critical = f.snapshot({ previous: m1, published: start + 100, records: [withStatus({
+    publishedAt: start + 100, nextUpdate: start + 300, critical: ['urn:x'] })] });
+  assert.deepEqual(outcome([m0, m1, critical], query), ['UNSUPPORTED', 'AUTHORITY_STATUS_CRITICAL_UNSUPPORTED']);
+  // R3: a later statement with an unknown status value stays INDETERMINATE.
+  const suspended = f.snapshot({ previous: m1, published: start + 100, records: [withStatus({
+    status: 'SUSPENDED', publishedAt: start + 100, nextUpdate: start + 300 })] });
+  assert.deepEqual(outcome([m0, m1, suspended], query), ['INDETERMINATE', 'AUTHORITY_STATUS_UNKNOWN']);
+  // The incident still rejects an operation at or after its effective time.
+  assert.deepEqual(outcome([m0, m1, critical], { ...query, stateTime: start + 50 }), ['INVALID', 'AUTHORITY_REVOKED']);
+  // R5: an old incident effective after the operation does not lend its publication time to
+  // a fresh GOOD statement, so the merged lifetime no longer fails STATUS_LIFETIME.
+  const n0 = f.snapshot({ records: [withStatus({ status: 'REVOKED', publishedAt: start - 604700,
+    nextUpdate: start + 100, effectiveTime: start + 500 })] });
+  const n1 = f.snapshot({ previous: n0, published: start + 50, records: [withStatus({
+    publishedAt: start + 50, nextUpdate: start + 250 })] });
+  assert.deepEqual(outcome([n0, n1], { ...query, knowledgeTime: start + 60 }), ['VALID', 'AUTHORITY_ADMITTED']);
+  assert.deepEqual(outcome([n0, n1], { ...query, stateTime: start + 500, knowledgeTime: start + 500 })[1],
+    'AUTHORITY_REVOKED');
+});

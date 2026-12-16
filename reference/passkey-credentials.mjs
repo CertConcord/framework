@@ -32,6 +32,7 @@ import {
 import { deriveARKG, ARKG_OPERATION } from './arkg.mjs';
 import { issueCRL } from './revocation.mjs';
 import { verifyActivationEvidence, requireParentCounterOrder } from './activation-evidence.mjs';
+import { requireCallerStatus } from './status-result.mjs';
 import {
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
@@ -877,10 +878,17 @@ export function verifyPasskeyOperation(
   // S2 configuration. The raw signature is a named external-authenticator exception bound by
   // the ecdsa-p256 deadline; it carries no post-quantum claim.
   const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
-  requireThat(
-    typeof status === 'function' && status({ binding, certificate, credential, at }) === true,
-    'PASSKEY_EVIDENCE_TRUST',
-  );
+  // The binding status is a caller decision: an explicit rejection is INVALID at once, while a
+  // missing or unavailable status is INDETERMINATE and is reported only after every other
+  // check of the operation, so it cannot hide an established failure.
+  let statusFailure;
+  try {
+    requireCallerStatus(status, [{ binding, certificate, credential, at }],
+      'PASSKEY_EVIDENCE_TRUST', 'PASSKEY_STATUS_REQUIRED');
+  } catch (error) {
+    if (error.overall === 'INVALID') throw error;
+    statusFailure = error;
+  }
   let cert;
   if (credential) {
     requireThat(!certificate && typeof mdocVerifier === 'function', 'PASSKEY_EVIDENCE_TRUST');
@@ -976,6 +984,7 @@ export function verifyPasskeyOperation(
     );
     if (classicalFailure) throw classicalFailure;
   }
+  if (statusFailure) throw statusFailure;
   return {
     cryptographicValidity: 'VALID',
     authorization: 'PREAUTHORIZED_EVIDENCE',

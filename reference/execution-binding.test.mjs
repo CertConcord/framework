@@ -22,6 +22,8 @@ import { createVerifier } from './sdk/index.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 import { fixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 import { frozenLegacyCase } from './mdoc-legacy-composed-fixtures.mjs';
+import { runPasskeyDemo } from './passkey-demo.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 
 function fixture({ path, algorithm = 'ml-dsa-65' } = {}) {
   if (path) mkdirSync('.runtime', { recursive: true });
@@ -985,5 +987,58 @@ test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory a
         ),
       /EXECUTION_DOWNGRADE/,
     );
+  }
+});
+
+test('passkeyStatus and executionStatus follow the three-state status decision', async () => {
+  // Research screen 20261216z: the package verifier classifies both caller callbacks as the
+  // status-result helper does; the SDK construction gate above is a separate layer.
+  const variants = {
+    true: () => true,
+    absent: undefined,
+    undefined: () => undefined,
+    false: () => false,
+    throw: () => { throw new Error('status source unavailable'); },
+    thenable: () => ({ then: (resolve) => resolve(true) }),
+    promise: () => Promise.resolve(true),
+    proxy: () => new Proxy({ overall: 'VALID', reason: 'GOOD' }, {}),
+    structuredValid: () => ({ overall: 'VALID', reason: 'GOOD' }),
+    structuredIndeterminate: () => ({ overall: 'INDETERMINATE', reason: 'STATUS_SOURCE_PENDING' }),
+    structuredInvalid: () => ({ overall: 'INVALID', reason: 'REVOKED' }),
+  };
+  const outcome = (bundle, trust) => {
+    try {
+      const result = verifySignaturePackage(bundle, trust);
+      return [result.overall, result.reason];
+    } catch (error) {
+      const classified = verificationOutcome(error);
+      return [classified.overall, classified.reason, error.dimension ?? null];
+    }
+  };
+  const passkey = await runPasskeyDemo(), execution = await runDemo({ executionBinding: true });
+  for (const [bundle, trust, member, code, missing] of [
+    [passkey.bundle, passkey.packageTrust, 'passkeyStatus', 'PASSKEY_EVIDENCE_TRUST', 'PASSKEY_STATUS_REQUIRED'],
+    [execution.bundle, execution.trust, 'executionStatus', 'EXECUTION_STATUS', 'EXECUTION_STATUS_REQUIRED'],
+  ]) {
+    const valid = ['VALID_UNDER_POLICY', 'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED'];
+    const expected = {
+      true: valid,
+      absent: ['INDETERMINATE', missing, 'status'],
+      undefined: ['INVALID', code + '_DECISION', 'status'],
+      false: ['INVALID', code, 'status'],
+      throw: ['INDETERMINATE', code + '_UNAVAILABLE', 'status'],
+      thenable: ['INVALID', code + '_DECISION', 'status'],
+      promise: ['INVALID', code + '_DECISION', 'status'],
+      proxy: ['INVALID', code + '_DECISION', 'status'],
+      structuredValid: valid,
+      structuredIndeterminate: ['INDETERMINATE', 'STATUS_SOURCE_PENDING', 'status'],
+      structuredInvalid: ['INVALID', 'REVOKED', 'status'],
+    };
+    for (const [name, callback] of Object.entries(variants)) {
+      const selected = { ...trust };
+      delete selected[member];
+      if (callback) selected[member] = callback;
+      assert.deepEqual(outcome(bundle, selected), expected[name], member + ' ' + name);
+    }
   }
 });
