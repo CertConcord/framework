@@ -693,6 +693,11 @@ export class CredentialIssuer {
         );
       return { jwk: h.jwk, nonce: p.nonce };
     });
+    // OpenID4VCI 1.0 section 8.3: each key provided by the Wallet binds at most one Credential.
+    requireThat(
+      new Set(holderKeys.map((k) => thumbprint(k.jwk))).size === holderKeys.length,
+      'invalid_proof',
+    );
     for (const nonce of new Set(holderKeys.map((k) => k.nonce)))
       this.journal.consumeNonce('oid4vci', nonce);
     const offer = this.journal.get('offers', access.offerID);

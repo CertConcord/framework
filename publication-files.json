@@ -329,6 +329,7 @@
   "reference/ocsp-revocation-replay.test.mjs",
   "reference/ocsp-structural-admission.test.mjs",
   "reference/offline-replay-keygen.test.mjs",
+  "reference/oid4vci-proof-keys.test.mjs",
   "reference/oid4vp-request-audience.test.mjs",
   "reference/openid.mjs",
   "reference/openssl.test.mjs",

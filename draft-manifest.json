@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 365737,
-      "sha256": "e56ffd42a61833d8916605f4b1fb94130fa9ee09f1ae8614bbe6fe260d09d0a8"
+      "bytes": 365780,
+      "sha256": "09d1605512ed39ee3f1bb676503aee5753516858382b0959820ee6483dbefc06"
     },
     {
       "path": "reference/README.md",
@@ -1654,14 +1654,19 @@
       "sha256": "c9991786bc275b62c472bac356d0b435987a0834318352c25f768135de955d5c"
     },
     {
+      "path": "reference/oid4vci-proof-keys.test.mjs",
+      "bytes": 5422,
+      "sha256": "79497bbc812de7f25b02c45fc93ddacb6f3df8cfda8a849ef1dcd51b483a54cf"
+    },
+    {
       "path": "reference/oid4vp-request-audience.test.mjs",
       "bytes": 20524,
       "sha256": "122eed4b3739e1bf03a5ab694d19a7c2aa656d29a675762177925ad48818bc3b"
     },
     {
       "path": "reference/openid.mjs",
-      "bytes": 52876,
-      "sha256": "45f722a0ffa42c680422089455f67d5c5f142ff178c425529df24b94933ce2d4"
+      "bytes": 53104,
+      "sha256": "de94396a23e7873c38008b5f4876f06eaa548c6092672cf708762d3a34718148"
     },
     {
       "path": "reference/openssl.test.mjs",
@@ -15035,8 +15040,8 @@
     },
     {
       "path": "spec/bindings/DCP-draft-03.md",
-      "bytes": 71093,
-      "sha256": "e8cf91593c9eb77438bb167a881f6de668fd65ed8b258d663dad8339f2884334"
+      "bytes": 71381,
+      "sha256": "49de38e3bf420504e0807795ca1909a1fbfd4847cc32bd3ea7ba1868412afb7d"
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
