@@ -65,7 +65,28 @@ export const VC_TYPE = 'https://github.com/CertConcord/framework/credentials/tru
 export const CONFIG_ID = 'certconcord_trust_qualification';
 const PRE_AUTH = 'urn:ietf:params:oauth:grant-type:pre-authorized_code';
 export const TX_CODE_MAX_ATTEMPTS = 5;
+const CODE_LIFETIME = 60,
+  ACCESS_LIFETIME = 300,
+  DEFERRED_LIFETIME = 300,
+  // An offer, its codes, results and notifications stay until every token derived from it
+  // has expired: a code is redeemable up to CODE_LIFETIME after the offer expires, an access
+  // token lives ACCESS_LIFETIME and a deferred transaction DEFERRED_LIFETIME after issuance.
+  OFFER_RETENTION = CODE_LIFETIME + ACCESS_LIFETIME + DEFERRED_LIFETIME,
+  // jose.verifyJWT admits an iat up to 30 seconds ahead, so a replay record outlives the
+  // proof it records by that much.
+  REPLAY_SKEW = 30;
+const CLIENT_AUTH_METHODS = ['private_key_jwt', 'attest_jwt_client_auth'];
 const commitBeforeThrow = new WeakSet();
+// Pre-authorized codes, issuer_state values and authorization codes are bearer values. The
+// journal keys their rows by a hash, as it does for access and refresh tokens.
+export function grantKey(value) {
+  return typeof value === 'string' && value.length > 0
+    ? b64u(sha256(Buffer.from(value)))
+    : undefined;
+}
+function txCodeHash(salt, txCode) {
+  return sha256(Buffer.concat([salt, Buffer.from(txCode)]));
+}
 export function verifyX5C(header, roots, { at = now(), expectedLeaf } = {}) {
   requireThat(
     Array.isArray(header.x5c) && header.x5c.length > 0 && header.x5c.length <= 8,
@@ -298,6 +319,8 @@ export class CredentialIssuer {
     requireKeyAttestation = false,
     enforceDPoPNonce = false,
     authorizeCredential = () => true,
+    // Rechecks the offer's subject binding before a refresh grant; throws or returns false to refuse.
+    authorizeRefresh = () => true,
     mintCredential,
     mdocDocType = DOCTYPE,
     mdocNamespace = NAMESPACE,
@@ -326,6 +349,7 @@ export class CredentialIssuer {
       requireKeyAttestation,
       enforceDPoPNonce,
       authorizeCredential,
+      authorizeRefresh,
       mintCredential,
       mdocDocType,
       mdocNamespace,
@@ -434,15 +458,35 @@ export class CredentialIssuer {
       grant_types_supported: ['authorization_code', PRE_AUTH, 'refresh_token'],
       response_types_supported: ['code'],
       code_challenge_methods_supported: ['S256'],
-      token_endpoint_auth_methods_supported: ['private_key_jwt', 'attest_jwt_client_auth'],
-      dpop_signing_alg_values_supported: ['ES256'],
+      token_endpoint_auth_methods_supported: [...CLIENT_AUTH_METHODS],
+      // The algorithms jose.verifyDPoP accepts.
+      dpop_signing_alg_values_supported: ['ES256', 'Ed25519', 'ML-DSA-65', 'ML-DSA-87'],
       authorization_response_iss_parameter_supported: true,
     };
   }
   authenticate(params, headers, url) {
     const client = this.clients.get(params.client_id);
     requireThat(client, 'invalid_client');
-    if (headers['oauth-client-attestation']) {
+    // A registration names one authentication method (private_key_jwt when it names none); a
+    // request uses that method and no other (RFC 6749 section 2.3).
+    const method = client.tokenEndpointAuthMethod ?? 'private_key_jwt',
+      attested =
+        headers['oauth-client-attestation'] !== undefined ||
+        headers['oauth-client-attestation-pop'] !== undefined,
+      asserted =
+        params.client_assertion !== undefined || params.client_assertion_type !== undefined;
+    requireThat(
+      CLIENT_AUTH_METHODS.includes(method) &&
+        !(attested && asserted) &&
+        attested === (method === 'attest_jwt_client_auth'),
+      'invalid_client',
+    );
+    if (attested) {
+      requireThat(
+        typeof headers['oauth-client-attestation'] === 'string' &&
+          typeof headers['oauth-client-attestation-pop'] === 'string',
+        'invalid_client',
+      );
       verifyWalletAttestation(
         headers['oauth-client-attestation'],
         headers['oauth-client-attestation-pop'],
@@ -503,7 +547,10 @@ export class CredentialIssuer {
       [CONFIG_ID, MDOC_CONFIG].includes(configurationID),
       'unknown_credential_configuration',
     );
+    // The tx_code hash is salted per offer, so one table of six-digit codes does not serve
+    // every offer in a journal.
     const id = b64u(random()),
+      txCodeSalt = txCode ? random(16) : Buffer.alloc(0),
       grant = {
         claims,
         subjectID,
@@ -512,9 +559,10 @@ export class CredentialIssuer {
         issued: false,
         expiresAt: now() + expiresIn,
         used: false,
-        txCodeHash: txCode ? sha256(Buffer.from(txCode)) : Buffer.alloc(0),
+        txCodeSalt,
+        txCodeHash: txCode ? txCodeHash(txCodeSalt, txCode) : Buffer.alloc(0),
       };
-    this.journal.put('offers', id, grant);
+    this.journal.put('offers', grantKey(id), grant);
     return {
       credential_issuer: this.issuer,
       credential_configuration_ids: [configurationID],
@@ -537,7 +585,10 @@ export class CredentialIssuer {
         /^[A-Za-z0-9_-]{43}$/.test(params.code_challenge) &&
         client.redirectURIs.includes(params.redirect_uri) &&
         typeof params.state === 'string' &&
-        params.state.length >= 16,
+        params.state.length >= 16 &&
+        // Every authorization here redeems an issuer-initiated offer.
+        typeof params.issuer_state === 'string' &&
+        params.issuer_state.length > 0,
       'invalid_request',
     );
     const requestURI = 'urn:ietf:params:oauth:request_uri:' + b64u(random());
@@ -552,7 +603,8 @@ export class CredentialIssuer {
       row && !row.value.used && row.value.expiresAt > now() && p.client_id === client_id,
       'invalid_request_uri',
     );
-    const offer = this.journal.get('offers', p.issuer_state);
+    const offerID = grantKey(p.issuer_state),
+      offer = offerID && this.journal.get('offers', offerID);
     requireThat(
       offer &&
         !offer.value.used &&
@@ -562,13 +614,13 @@ export class CredentialIssuer {
         offer.value.configurationID === p.scope,
       'invalid_grant',
     );
-    this.journal.put('offers', p.issuer_state, { ...offer.value, used: true }, offer.revision);
+    this.journal.put('offers', offerID, { ...offer.value, used: true }, offer.revision);
     this.journal.put('par', request_uri, { ...row.value, used: true }, row.revision);
     const code = b64u(random());
-    this.journal.put('codes', code, {
+    this.journal.put('codes', grantKey(code), {
       params: p,
-      offerID: p.issuer_state,
-      expiresAt: now() + 60,
+      offerID,
+      expiresAt: now() + CODE_LIFETIME,
       used: false,
     });
     return { redirect_uri: p.redirect_uri, code, state: p.state, iss: this.issuer };
@@ -582,11 +634,29 @@ export class CredentialIssuer {
       journal: this.journal,
     });
     let offerID, grantRow, namespace, id;
+    const reject = () => {
+      const rejection = new ProtocolError('invalid_grant');
+      commitBeforeThrow.add(rejection);
+      throw rejection;
+    };
     if (params.grant_type === 'authorization_code') {
       namespace = 'codes';
-      id = params.code;
-      grantRow = this.journal.get(namespace, id);
+      id = grantKey(params.code);
+      grantRow = id && this.journal.get(namespace, id);
       const p = grantRow?.value.params;
+      // RFC 6749 sections 4.1.2 and 10.5: a code its client presents again is refused, and the
+      // tokens issued from it are revoked with their offer.
+      if (grantRow?.value.used && p.client_id === params.client_id) {
+        const offer = this.journal.get('offers', grantRow.value.offerID);
+        if (offer && !offer.value.revoked)
+          this.journal.put(
+            'offers',
+            grantRow.value.offerID,
+            { ...offer.value, revoked: true },
+            offer.revision,
+          );
+        reject();
+      }
       requireThat(
         p &&
           p.client_id === params.client_id &&
@@ -598,57 +668,78 @@ export class CredentialIssuer {
       offerID = grantRow.value.offerID;
     } else if (params.grant_type === PRE_AUTH) {
       namespace = 'offers';
-      id = params['pre-authorized_code'];
-      grantRow = this.journal.get(namespace, id);
+      id = grantKey(params['pre-authorized_code']);
+      grantRow = id && this.journal.get(namespace, id);
       requireThat(grantRow && grantRow.value.grantType === PRE_AUTH, 'invalid_grant');
+      const txCode = typeof params.tx_code === 'string' ? params.tx_code : '';
       if (grantRow.value.txCodeHash.length &&
-          !equal(grantRow.value.txCodeHash, sha256(Buffer.from(params.tx_code ?? '')))) {
+          !equal(grantRow.value.txCodeHash, txCodeHash(grantRow.value.txCodeSalt, txCode))) {
         // DCP draft-03: transaction codes have an attempt limit. Each failure is
         // recorded before the rejection; the limit consumes the grant.
         const failures = (grantRow.value.txCodeFailures ?? 0) + 1;
         this.journal.put(namespace, id, { ...grantRow.value, txCodeFailures: failures,
           ...(failures >= TX_CODE_MAX_ATTEMPTS ? { used: true } : {}) }, grantRow.revision);
-        const rejection = new ProtocolError('invalid_grant');
-        commitBeforeThrow.add(rejection);
-        throw rejection;
+        reject();
       }
       offerID = id;
     } else if (params.grant_type === 'refresh_token') {
       namespace = 'refresh';
-      id = b64u(sha256(Buffer.from(params.refresh_token ?? '')));
-      grantRow = this.journal.get(namespace, id);
+      id = grantKey(params.refresh_token);
+      grantRow = id && this.journal.get(namespace, id);
       requireThat(
         grantRow && grantRow.value.clientID === params.client_id && grantRow.value.jkt === jkt,
         'invalid_grant',
       );
       offerID = grantRow.value.offerID;
+      // A refresh token only carries an offer to its first issuance: it ends with the offer,
+      // after issuance, after a code replay and when the subject binding is no longer active.
+      const offer = this.journal.get('offers', offerID);
+      let authorized = false;
+      try {
+        authorized =
+          !!offer &&
+          !offer.value.issued &&
+          !offer.value.revoked &&
+          offer.value.expiresAt > now() &&
+          this.authorizeRefresh({ offer: offer.value, clientID: params.client_id }) === true;
+      } catch (cause) {
+        const error = new ProtocolError('invalid_grant');
+        error.cause = cause;
+        throw error;
+      }
+      requireThat(authorized, 'invalid_grant');
     } else throw Error('unsupported_grant_type');
     requireThat(
       grantRow && !grantRow.value.used && grantRow.value.expiresAt > now(),
       'invalid_grant',
     );
-    this.journal.put(namespace, id, { ...grantRow.value, used: true }, grantRow.revision);
+    const offer = this.journal.get('offers', offerID);
+    requireThat(offer && !offer.value.revoked, 'invalid_grant');
     const accessToken = b64u(random()),
-      refreshToken = b64u(random());
-    this.journal.put('access', b64u(sha256(Buffer.from(accessToken))), {
+      refreshToken = b64u(random()),
+      accessID = grantKey(accessToken),
+      refreshID = grantKey(refreshToken);
+    this.journal.put(namespace, id, { ...grantRow.value, used: true }, grantRow.revision);
+    this.journal.put('access', accessID, {
       offerID,
       clientID: params.client_id,
       jkt,
-      expiresAt: now() + 300,
+      expiresAt: now() + ACCESS_LIFETIME,
     });
-    this.journal.put('refresh', b64u(sha256(Buffer.from(refreshToken))), {
+    // F14: the refresh chain cannot outlive the offer, so first issuance has an absolute end.
+    this.journal.put('refresh', refreshID, {
       offerID,
       clientID: params.client_id,
       jkt,
-      expiresAt: now() + 86400,
+      expiresAt: Math.min(now() + 86400, offer.value.expiresAt),
       used: false,
     });
     return {
       access_token: accessToken,
       token_type: 'DPoP',
-      expires_in: 300,
+      expires_in: ACCESS_LIFETIME,
       refresh_token: refreshToken,
-      scope: this.journal.get('offers', offerID).value.configurationID,
+      scope: offer.value.configurationID,
     };
   }
   nonce() {
@@ -658,8 +749,13 @@ export class CredentialIssuer {
     this.requireDPoP(headers);
     const a = headers.authorization?.match(/^DPoP ([A-Za-z0-9_-]+)$/);
     requireThat(a, 'invalid_token');
-    const r = this.journal.get('access', b64u(sha256(Buffer.from(a[1]))));
-    requireThat(r && r.value.expiresAt > now(), 'invalid_token');
+    const r = this.journal.get('access', grantKey(a[1]));
+    requireThat(
+      r &&
+        r.value.expiresAt > now() &&
+        !this.journal.get('offers', r.value.offerID)?.value.revoked,
+      'invalid_token',
+    );
     verifyDPoP(headers.dpop, {
       method: 'POST',
       url,
@@ -760,6 +856,7 @@ export class CredentialIssuer {
       if (this.mintCredential)
         return this.mintCredential({
           offer: offer.value,
+          offerID: access.offerID,
           holderJWK: k.jwk,
           status,
           configurationID: params.credential_configuration_id,
@@ -803,7 +900,7 @@ export class CredentialIssuer {
         response,
         clientID: access.clientID,
         offerID: access.offerID,
-        expiresAt: now() + 300,
+        expiresAt: now() + DEFERRED_LIFETIME,
         used: false,
       });
       // OpenID4VCI 1.0 section 8.3: a requested encryption applies whatever the content.
@@ -819,8 +916,9 @@ export class CredentialIssuer {
     return remember(response);
   }
   deferred(params, headers) {
-    const a = this.access(headers, this.issuer + '/deferred'),
-      row = this.journal.get('deferred', params.transaction_id);
+    const a = this.access(headers, this.issuer + '/deferred');
+    requireThat(typeof params.transaction_id === 'string', 'invalid_transaction_id');
+    const row = this.journal.get('deferred', params.transaction_id);
     requireThat(
       row &&
         !row.value.used &&
@@ -838,7 +936,10 @@ export class CredentialIssuer {
   }
   notification(params, headers) {
     const a = this.access(headers, this.issuer + '/notification'),
-      r = this.journal.get('notifications', params.notification_id);
+      r =
+        typeof params.notification_id === 'string'
+          ? this.journal.get('notifications', params.notification_id)
+          : undefined;
     requireThat(
       r &&
         r.value.clientID === a.clientID &&
@@ -855,6 +956,58 @@ export class CredentialIssuer {
     );
     return {};
   }
+  // Retention. Deletes rows no request can use any more: replay records once the proofs they
+  // record have expired, PAR requests, unused codes and tokens at their expiry, and an offer
+  // with its used codes, results and notifications once every token derived from it has
+  // expired. Expired nonces go with them. A deployment runs this off the request path; each
+  // call deletes at most `limit` journal rows.
+  purge({ at = now(), limit = 1000 } = {}) {
+    requireThat(
+      Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(limit) && limit > 0,
+      'RETENTION_PARAMETERS',
+    );
+    const offerEnd = (offerID) => {
+      const offer = this.journal.get('offers', offerID);
+      return offer ? offer.value.expiresAt + OFFER_RETENTION : -Infinity;
+    };
+    const deleted = purgeRows(
+      this.journal,
+      [
+        ['dpop', (v) => v.expiresAt + REPLAY_SKEW],
+        ['client-assertion', (v) => v.expiresAt + REPLAY_SKEW],
+        ['wallet-pop', (v) => v.expiresAt + REPLAY_SKEW],
+        ['par', (v) => v.expiresAt],
+        // A used code stays while its tokens live, so a replay can still revoke them.
+        ['codes', (v) => (v.used ? offerEnd(v.offerID) : v.expiresAt)],
+        ['access', (v) => v.expiresAt],
+        ['refresh', (v) => v.expiresAt],
+        ['deferred', (v) => v.expiresAt],
+        ['notifications', (v) => offerEnd(v.offerID)],
+        ['credential-results', (v, id) => offerEnd(id)],
+        ['offers', (v) => v.expiresAt + OFFER_RETENTION],
+      ],
+      { at, limit },
+    );
+    return { deleted, nonces: this.journal.purgeNonces(at) };
+  }
+}
+
+// Deletes the rows of each namespace whose retention end, computed from the row, has passed.
+function purgeRows(journal, rules, { at, limit }) {
+  const deleted = {};
+  let budget = limit;
+  for (const [namespace, end] of rules)
+    for (const { id } of journal.list(namespace)) {
+      if (budget === 0) return deleted;
+      journal.transaction(() => {
+        const row = journal.get(namespace, id);
+        if (!row || !(end(row.value, id) <= at)) return;
+        journal.delete(namespace, id, row.revision);
+        deleted[namespace] = (deleted[namespace] ?? 0) + 1;
+        budget--;
+      });
+    }
+  return deleted;
 }
 
 // OpenID4VCI 1.0 sections 8.2 and 10 carry the key management algorithm as the JWK's alg.
@@ -1230,11 +1383,14 @@ export class PresentationVerifier {
             }
           : {}),
       };
+    // The one-time response decryption key has served its purpose once the row leaves REQUESTED.
+    const answered = { ...r };
+    delete answered.privateKey;
     this.journal.put(
       'vp',
       id,
       {
-        ...r,
+        ...answered,
         status: mode === 'dc_api.jwt' ? 'COMPLETED' : 'AWAITING_REDIRECT',
         responseCode,
         result,
@@ -1292,6 +1448,15 @@ export class PresentationVerifier {
     requireFreshIdentityAssessment(r.result.statusAssessment);
     this.journal.put('vp', id, { ...r, status: 'CONSUMED' }, row.revision);
     return r.result;
+  }
+  // Retention. Every use of a vp row requires its request to be unexpired, so a row and the
+  // verified result it holds are deleted once the request has expired.
+  purge({ at = now(), limit = 1000 } = {}) {
+    requireThat(
+      Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(limit) && limit > 0,
+      'RETENTION_PARAMETERS',
+    );
+    return { deleted: purgeRows(this.journal, [['vp', (v) => v.request?.exp]], { at, limit }) };
   }
 }
 export function walletPresentation(

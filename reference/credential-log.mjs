@@ -41,6 +41,28 @@ export class CredentialLog {
   reservation(key) {
     return this.journal.get('credential-reservation:' + this.log.name, key)?.value;
   }
+  // Retention. A reservation serves only a retry of an undelivered issuance. It is deleted once
+  // delivered(value) says the issuer recorded the delivery, or once value.expiresAt (the offer
+  // expiry) has passed; a reservation without expiresAt goes when its credential expires.
+  purgeReservations({ at = now(), limit = 1000, delivered = () => false } = {}) {
+    requireThat(
+      Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(limit) && limit > 0,
+      'RETENTION_PARAMETERS',
+    );
+    const ns = 'credential-reservation:' + this.log.name;
+    let count = 0;
+    for (const { id } of this.journal.list(ns)) {
+      if (count === limit) break;
+      this.journal.transaction(() => {
+        const row = this.journal.get(ns, id);
+        if (!row || !((row.value.expiresAt ?? row.value.validUntil) <= at || delivered(row.value)))
+          return;
+        this.journal.delete(ns, id, row.revision);
+        count++;
+      });
+    }
+    return count;
+  }
   // A reservation commits with the entry it names, in this journal. A retry that rebuilds the
   // same entry under the same key reuses its index; a different entry under the key fails.
   append(entry, { reservation } = {}) {

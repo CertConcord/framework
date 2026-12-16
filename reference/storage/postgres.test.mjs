@@ -268,3 +268,28 @@ test('PostgreSQL dispatch lease holds an in-flight call across gateway hosts', a
     b.close();
   }
 });
+test('PostgreSQL retention deletes by revision and purges only expired nonces', () => {
+  const j = new PostgresJournal({ ...config, tenant: tenant + ':retention' });
+  try {
+    j.put('retention', 'row', { n: 1 });
+    assert.throws(() => j.delete('retention', 'row', 1), /CAS_CONFLICT/);
+    j.delete('retention', 'row', 0);
+    assert.equal(j.get('retention', 'row'), undefined);
+    assert.throws(() => j.delete('retention', 'row', 0), /CAS_CONFLICT/);
+    const at = c.now(),
+      live = j.issueNonce('retention', 120),
+      expired = j.issueNonce('retention', 120),
+      expires = at + 120 + (c.now() - at);
+    // A nonce is valid only while at < expires.
+    assert.throws(
+      () => j.consumeNonce('retention', expired, expires + 1),
+      /NONCE_EXPIRED_OR_REPLAY/,
+    );
+    assert.equal(j.purgeNonces(at + 119), 0);
+    j.consumeNonce('retention', live, at + 119);
+    assert.equal(j.purgeNonces(expires + 1), 2);
+    assert.throws(() => j.consumeNonce('retention', expired, at), /NONCE_EXPIRED_OR_REPLAY/);
+  } finally {
+    j.close();
+  }
+});

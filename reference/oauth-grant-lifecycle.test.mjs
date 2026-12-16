@@ -1,0 +1,509 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { Readable } from 'node:stream';
+import { X509Certificate } from 'node:crypto';
+import * as c from './core.mjs';
+import * as p from './pki.mjs';
+import * as j from './jose.mjs';
+import { Journal } from './state.mjs';
+import { CredentialIssuer, PresentationVerifier, CONFIG_ID } from './openid.mjs';
+import { createProtocolHandler } from './http.mjs';
+import { OpenIDWallet } from './wallet.mjs';
+import { runFoundationDemo } from './foundation-demo.mjs';
+
+// OpenID4VCI and OAuth code, token and retention lifecycle (Labs A10, A18, F14, M20, the client
+// authentication method binding and research screens ae, ag, am and as).
+const issuerURL = 'https://issuer.example',
+  clientID = 'https://wallet.example',
+  redirectURI = 'https://wallet.example/cb',
+  subjectID = 'subject-1',
+  PRE_AUTH = 'urn:ietf:params:oauth:grant-type:pre-authorized_code',
+  T0 = 1_900_000_000;
+// The journal key of a bearer code, computed independently of openid.mjs.
+const grantKey = (value) => c.b64u(c.sha256(Buffer.from(value)));
+
+function chain() {
+  const rootKey = c.generate('ml-dsa-65'),
+    leafKey = c.generate('ml-dsa-65'),
+    rootName = p.name('Synthetic lifecycle root'),
+    root = p.issueCertificate(
+      { publicKey: rootKey.publicKey, issuer: rootName, subject: rootName, serial: 1, ca: true },
+      rootKey.privateKey,
+    ),
+    leaf = p.issueCertificate(
+      {
+        publicKey: leafKey.publicKey,
+        issuer: rootName,
+        subject: p.name('Synthetic lifecycle leaf'),
+        serial: 2,
+      },
+      rootKey.privateKey,
+    );
+  return { root, leaf, leafKey };
+}
+
+function fixture(t, { issuer: url = issuerURL, clients = [], ...options } = {}) {
+  t.mock.timers.enable({ apis: ['Date'], now: T0 * 1000 });
+  const journal = new Journal(),
+    key = () => c.generate('ml-dsa-65'),
+    issuerChain = chain(),
+    wallet = chain(),
+    client = key(),
+    dpop = key(),
+    holder = key(),
+    state = { refreshAllowed: true };
+  t.after(() => journal.close());
+  const issuer = new CredentialIssuer({
+    issuer: url,
+    journal,
+    privateKey: issuerChain.leafKey.privateKey,
+    certificate: issuerChain.leaf,
+    clients: new Map([
+      [clientID, { publicKey: client.publicKey, redirectURIs: [redirectURI] }],
+      ...clients,
+    ]),
+    authorizeRefresh: () => state.refreshAllowed,
+    walletRoots: [new X509Certificate(wallet.root)],
+    ...options,
+  });
+  const clientAuth = () => ({
+    client_id: clientID,
+    client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+    client_assertion: j.signJWS(
+      {
+        iss: clientID,
+        sub: clientID,
+        aud: url,
+        iat: c.now(),
+        exp: c.now() + 60,
+        jti: c.b64u(c.random()),
+      },
+      client.privateKey,
+      { typ: 'JWT' },
+    ),
+  });
+  const proof = (path, accessToken) =>
+    j.dpopProof(dpop.privateKey, { method: 'POST', url: url + path, accessToken });
+  const offer = (o = {}) =>
+    issuer.offer({ configurationID: CONFIG_ID, claims: { qualification: 'L1' }, subjectID, ...o });
+  const authorizationCode = () => {
+    const issuerState = offer().grants.authorization_code.issuer_state,
+      verifier = c.b64u(c.random(48)),
+      par = issuer.par({
+        ...clientAuth(),
+        response_type: 'code',
+        scope: CONFIG_ID,
+        code_challenge: c.b64u(c.sha256(Buffer.from(verifier))),
+        code_challenge_method: 'S256',
+        redirect_uri: redirectURI,
+        state: c.b64u(c.random()),
+        issuer_state: issuerState,
+      }),
+      code = issuer.authorize(
+        { request_uri: par.request_uri, client_id: clientID },
+        { approved: true, subjectID },
+      ).code;
+    return { code, verifier, issuerState };
+  };
+  const redeem = ({ code, verifier }) =>
+    issuer.token(
+      {
+        ...clientAuth(),
+        grant_type: 'authorization_code',
+        code,
+        redirect_uri: redirectURI,
+        code_verifier: verifier,
+      },
+      { dpop: proof('/token') },
+    );
+  const preAuthorized = (code, txCode) =>
+    issuer.token(
+      {
+        ...clientAuth(),
+        grant_type: PRE_AUTH,
+        'pre-authorized_code': code,
+        ...(txCode ? { tx_code: txCode } : {}),
+      },
+      { dpop: proof('/token') },
+    );
+  const refresh = (refreshToken) =>
+    issuer.token(
+      { ...clientAuth(), grant_type: 'refresh_token', refresh_token: refreshToken },
+      { dpop: proof('/token') },
+    );
+  const credential = (accessToken) =>
+    issuer.credential(
+      {
+        credential_configuration_id: CONFIG_ID,
+        proofs: {
+          jwt: [
+            j.signJWS(
+              { iss: clientID, aud: url, iat: c.now(), nonce: issuer.nonce().c_nonce },
+              holder.privateKey,
+              { typ: 'openid4vci-proof+jwt', jwk: j.publicJWK(holder.publicKey) },
+            ),
+          ],
+        },
+      },
+      { authorization: 'DPoP ' + accessToken, dpop: proof('/credential', accessToken) },
+    );
+  const advance = (seconds) => t.mock.timers.tick(seconds * 1000);
+  return {
+    journal,
+    issuer,
+    issuerChain,
+    wallet,
+    state,
+    clientAuth,
+    offer,
+    authorizationCode,
+    redeem,
+    preAuthorized,
+    refresh,
+    credential,
+    advance,
+    proof,
+  };
+}
+
+test('A18: a replayed authorization code revokes the tokens issued from it', (t) => {
+  const f = fixture(t),
+    grant = f.authorizationCode(),
+    first = f.redeem(grant);
+  assert.throws(() => f.redeem(grant), { code: 'invalid_grant' });
+  assert.throws(() => f.credential(first.access_token), { code: 'invalid_token' });
+  assert.throws(() => f.refresh(first.refresh_token), { code: 'invalid_grant' });
+  // Control: an unreplayed code still issues.
+  assert.equal(f.credential(f.redeem(f.authorizationCode()).access_token).credentials.length, 1);
+});
+
+test('F14: a refresh token ends with the offer, at issuance and with the subject binding', async (t) => {
+  await t.test('offer expiry', (st) => {
+    const f = fixture(st),
+      code = f.offer({ preAuthorized: true }).grants[PRE_AUTH]['pre-authorized_code'],
+      first = f.preAuthorized(code);
+    f.advance(299);
+    const second = f.refresh(first.refresh_token);
+    f.advance(2);
+    assert.throws(() => f.refresh(second.refresh_token), { code: 'invalid_grant' });
+  });
+  await t.test('after issuance', (st) => {
+    const f = fixture(st),
+      first = f.redeem(f.authorizationCode());
+    f.credential(first.access_token);
+    assert.throws(() => f.refresh(first.refresh_token), { code: 'invalid_grant' });
+  });
+  await t.test('after the binding is revoked', (st) => {
+    const f = fixture(st),
+      first = f.redeem(f.authorizationCode());
+    f.state.refreshAllowed = false;
+    assert.throws(() => f.refresh(first.refresh_token), { code: 'invalid_grant' });
+    f.state.refreshAllowed = true;
+    assert.ok(f.refresh(first.refresh_token).access_token);
+  });
+});
+
+test('ae: codes are stored under a hash and the tx_code hash is salted per offer', (t) => {
+  const f = fixture(t),
+    a = f.offer({ preAuthorized: true, txCode: '123456' }).grants[PRE_AUTH]['pre-authorized_code'],
+    b = f.offer({ preAuthorized: true, txCode: '123456' }).grants[PRE_AUTH]['pre-authorized_code'];
+  assert.equal(f.journal.get('offers', a), undefined);
+  const rowA = f.journal.get('offers', grantKey(a)).value,
+    rowB = f.journal.get('offers', grantKey(b)).value;
+  assert.notDeepEqual(rowA.txCodeHash, rowB.txCodeHash);
+  assert.notDeepEqual(rowA.txCodeHash, c.sha256(Buffer.from('123456')));
+  assert.throws(() => f.preAuthorized(a, '654321'), { code: 'invalid_grant' });
+  assert.ok(f.preAuthorized(a, '123456').access_token);
+  const grant = f.authorizationCode();
+  assert.equal(f.journal.get('offers', grant.issuerState), undefined);
+  assert.equal(f.journal.get('codes', grant.code), undefined);
+  assert.ok(f.journal.get('codes', grantKey(grant.code)));
+  assert.ok(f.redeem(grant).access_token);
+});
+
+test('A10: an authorization request without issuer_state is refused at PAR', (t) => {
+  const f = fixture(t),
+    verifier = c.b64u(c.random(48));
+  assert.throws(
+    () =>
+      f.issuer.par({
+        ...f.clientAuth(),
+        response_type: 'code',
+        scope: CONFIG_ID,
+        code_challenge: c.b64u(c.sha256(Buffer.from(verifier))),
+        code_challenge_method: 'S256',
+        redirect_uri: redirectURI,
+        state: c.b64u(c.random()),
+      }),
+    { code: 'invalid_request' },
+  );
+});
+
+test('deferred and notification requests without an identifier are refused with a code', (t) => {
+  const f = fixture(t),
+    access = f.redeem(f.authorizationCode()).access_token,
+    headers = (path) => ({ authorization: 'DPoP ' + access, dpop: f.proof(path, access) });
+  assert.throws(() => f.issuer.deferred({}, headers('/deferred')), {
+    code: 'invalid_transaction_id',
+  });
+  assert.throws(
+    () => f.issuer.notification({ event: 'credential_accepted' }, headers('/notification')),
+    {
+      code: 'invalid_notification_id',
+    },
+  );
+});
+
+test('metadata lists every DPoP algorithm the token endpoint verifies', (t) => {
+  const f = fixture(t);
+  assert.deepEqual(f.issuer.authorizationMetadata().dpop_signing_alg_values_supported, [
+    'ES256',
+    'Ed25519',
+    'ML-DSA-65',
+    'ML-DSA-87',
+  ]);
+});
+
+test('client registration fixes the token endpoint authentication method', (t) => {
+  const attested = 'https://attested.example',
+    popKey = c.generate('ml-dsa-65'),
+    f = fixture(t, {
+      clients: [
+        [attested, { tokenEndpointAuthMethod: 'attest_jwt_client_auth', redirectURIs: [] }],
+      ],
+    }),
+    wallet = f.wallet;
+  const attestation = (sub) => ({
+    'oauth-client-attestation': j.signJWS(
+      {
+        iss: 'https://wallet-provider.example',
+        sub,
+        iat: c.now(),
+        exp: c.now() + 300,
+        cnf: { jwk: j.publicJWK(popKey.publicKey) },
+      },
+      wallet.leafKey.privateKey,
+      { typ: 'oauth-client-attestation+jwt', x5c: [wallet.leaf.toString('base64')] },
+    ),
+    'oauth-client-attestation-pop': j.signJWS(
+      { iss: sub, aud: issuerURL, jti: c.b64u(c.random()), iat: c.now(), exp: c.now() + 60 },
+      popKey.privateKey,
+      { typ: 'oauth-client-attestation-pop+jwt' },
+    ),
+  });
+  const authenticate = (params, headers) => f.issuer.authenticate(params, headers);
+  // Labs P1: an attestation naming a private_key_jwt client does not authenticate it.
+  assert.throws(() => authenticate({ client_id: clientID }, attestation(clientID)), {
+    code: 'invalid_client',
+  });
+  // Labs P2: a request presenting two methods is refused, whichever would verify.
+  assert.throws(() => authenticate(f.clientAuth(), attestation(clientID)), {
+    code: 'invalid_client',
+  });
+  assert.throws(
+    () =>
+      authenticate(
+        {
+          client_id: attested,
+          client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+          client_assertion: 'garbage',
+        },
+        attestation(attested),
+      ),
+    { code: 'invalid_client' },
+  );
+  // Controls: each registered method still authenticates its own client.
+  assert.equal(authenticate({ client_id: attested }, attestation(attested)).redirectURIs.length, 0);
+  assert.equal(authenticate(f.clientAuth(), {}).redirectURIs[0], redirectURI);
+  assert.throws(() => authenticate({ client_id: attested }, {}), { code: 'invalid_client' });
+});
+
+function call(handler, { method = 'POST', path, type, body }) {
+  const req = Readable.from(body === undefined ? [] : [Buffer.from(body)]);
+  Object.assign(req, { method, url: path, headers: type ? { 'content-type': type } : {} });
+  return new Promise((resolve) => {
+    let status;
+    handler(req, {
+      writeHead: (s) => {
+        status = s;
+      },
+      end: (bytes) => resolve({ status, body: bytes ? JSON.parse(bytes.toString('utf8')) : {} }),
+    });
+  });
+}
+
+test('as: the token and PAR endpoints take form encoding only', async (t) => {
+  const f = fixture(t),
+    handler = createProtocolHandler({ issuer: f.issuer }),
+    issuerState = f.offer().grants.authorization_code.issuer_state,
+    par = () => ({
+      ...f.clientAuth(),
+      response_type: 'code',
+      scope: CONFIG_ID,
+      code_challenge: c.b64u(c.sha256(Buffer.from(c.b64u(c.random(48))))),
+      code_challenge_method: 'S256',
+      redirect_uri: redirectURI,
+      state: c.b64u(c.random()),
+      issuer_state: issuerState,
+    });
+  for (const path of ['/par', '/token'])
+    assert.deepEqual(
+      await call(handler, { path, type: 'application/json', body: JSON.stringify(par()) }),
+      { status: 400, body: { error: 'HTTP_MEDIA_TYPE' } },
+    );
+  // Media types compare case-insensitively and ignore surrounding whitespace.
+  const accepted = await call(handler, {
+    path: '/par',
+    type: ' Application/X-WWW-Form-Urlencoded ; charset=UTF-8',
+    body: new URLSearchParams(par()).toString(),
+  });
+  assert.equal(accepted.status, 201);
+  assert.match(accepted.body.request_uri, /^urn:ietf:params:oauth:request_uri:/);
+  // Other endpoints keep JSON.
+  const credential = await call(handler, {
+    path: '/credential',
+    type: 'application/json',
+    body: '{}',
+  });
+  assert.equal(credential.status, 400);
+  assert.notEqual(credential.body.error, 'HTTP_MEDIA_TYPE');
+});
+
+test('am: retention deletes expired grants, tokens, replay records and nonces only', async (t) => {
+  const f = fixture(t),
+    namespaces = [
+      'dpop',
+      'client-assertion',
+      'par',
+      'codes',
+      'access',
+      'refresh',
+      'offers',
+      'credential-results',
+      'notifications',
+    ],
+    rows = () => Object.fromEntries(namespaces.map((n) => [n, f.journal.list(n).length]));
+  const grant = f.authorizationCode(),
+    first = f.redeem(grant);
+  f.credential(first.access_token);
+  const pending = f.offer({ expiresIn: 3600 });
+  const nonce = f.journal.issueNonce('oid4vci', 120);
+  f.advance(120);
+  // A nonce is valid only while now < expires.
+  assert.throws(() => f.journal.consumeNonce('oid4vci', nonce), {
+    code: 'NONCE_EXPIRED_OR_REPLAY',
+  });
+  const before = rows();
+  f.advance(20);
+  const early = f.issuer.purge();
+  // The PAR request and the client assertions have expired; replay records outlive their
+  // proofs, and the used code stays while the tokens issued from it live.
+  assert.deepEqual(early.deleted, { 'client-assertion': 2, par: 1 });
+  assert.equal(early.nonces, 2);
+  assert.equal(rows().dpop, before.dpop);
+  assert.equal(rows().codes, 1);
+  // A replay at this point still revokes.
+  assert.throws(() => f.redeem(grant), { code: 'invalid_grant' });
+  f.advance(1000);
+  const late = f.issuer.purge();
+  assert.deepEqual(
+    { ...rows(), offers: f.journal.list('offers').map((r) => r.id) },
+    {
+      dpop: 0,
+      'client-assertion': 0,
+      par: 0,
+      codes: 0,
+      access: 0,
+      refresh: 0,
+      offers: [grantKey(pending.grants.authorization_code.issuer_state)],
+      'credential-results': 0,
+      notifications: 0,
+    },
+  );
+  assert.equal(late.deleted.offers, 1);
+  // Bounded work per call.
+  f.offer({ expiresIn: 1 });
+  f.offer({ expiresIn: 1 });
+  f.advance(1000);
+  assert.deepEqual(f.issuer.purge({ limit: 1 }).deleted, { offers: 1 });
+  assert.throws(() => f.issuer.purge({ limit: 0 }), { code: 'RETENTION_PARAMETERS' });
+});
+
+test('am, ag: an expired OpenID4VP row and its result are deleted', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: T0 * 1000 });
+  const journal = new Journal(),
+    reader = chain();
+  t.after(() => journal.close());
+  const verifier = new PresentationVerifier({
+    baseURL: 'https://verifier.example',
+    journal,
+    privateKey: reader.leafKey.privateKey,
+    certificate: reader.leaf,
+    issuerRegistry: new Map(),
+    trustRoots: [new X509Certificate(reader.root)],
+  });
+  const request = verifier.request({ sessionID: 'session', format: 'dc+sd-jwt' });
+  assert.deepEqual(verifier.purge().deleted, {});
+  t.mock.timers.tick(120 * 1000);
+  assert.deepEqual(verifier.purge().deleted, { vp: 1 });
+  assert.equal(journal.get('vp', request.id), undefined);
+});
+
+test('M20: a wallet skips omitted optional metadata endpoints and classifies bad ones', async (t) => {
+  const server = createServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const url = 'http://127.0.0.1:' + server.address().port,
+    f = fixture(t, { issuer: url });
+  let change = (m) => m;
+  f.issuer.metadata = (
+    (metadata) => () =>
+      change(metadata())
+  )(f.issuer.metadata.bind(f.issuer));
+  server.on('request', createProtocolHandler({ issuer: f.issuer }));
+  const wallet = () =>
+    new OpenIDWallet({
+      issuer: url,
+      clientID,
+      clientKey: c.generate('ml-dsa-65').privateKey,
+      holderKey: c.generate('ml-dsa-65').privateKey,
+      issuerCertificate: f.issuerChain.leaf,
+      issuerRoots: [new X509Certificate(f.issuerChain.root)],
+      allowLoopback: true,
+    });
+  change = (m) => {
+    delete m.notification_endpoint;
+    delete m.deferred_credential_endpoint;
+    return m;
+  };
+  const discovered = await wallet().discover();
+  assert.equal(discovered.notification_endpoint, undefined);
+  assert.equal(discovered.credential_endpoint, url + '/credential');
+  for (const [field, value] of [
+    ['notification_endpoint', 7],
+    ['nonce_endpoint', 'not a url'],
+    ['credential_endpoint', undefined],
+  ]) {
+    change = (m) => ({ ...m, [field]: value });
+    await assert.rejects(wallet().discover(), { code: 'ISSUER_METADATA_ENDPOINT' });
+  }
+});
+
+test('am: a credential-log reservation is released after delivery', async () => {
+  await runFoundationDemo({
+    activationMode: 'HUMAN_WEBAUTHN',
+    onComplete: async (r) => {
+      const ns = 'credential-reservation:' + r.issuer.credentialLog.log.name,
+        logJournal = r.issuer.credentialLog.journal;
+      const reserved = logJournal.list(ns);
+      assert.ok(reserved.length > 0);
+      for (const { id } of reserved) {
+        const reservation = logJournal.get(ns, id).value;
+        assert.ok(reservation.expiresAt > 0 && typeof reservation.offerID === 'string');
+      }
+      assert.equal(r.issuer.purge().reservations, reserved.length);
+      assert.deepEqual(logJournal.list(ns), []);
+    },
+  });
+});

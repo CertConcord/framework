@@ -2,10 +2,12 @@ import { readBody, sendJSON } from './transport.mjs';
 import { parseJSON } from './json.mjs';
 import { requireThat } from './core.mjs';
 
-export async function requestParameters(req) {
+// The token and PAR endpoints take application/x-www-form-urlencoded only (RFC 6749 section
+// 3.2, RFC 9126 section 2.1); formOnly refuses a JSON body there.
+export async function requestParameters(req, { formOnly = false } = {}) {
   const body = await readBody(req),
-    type = req.headers['content-type']?.split(';')[0];
-  if (type === 'application/json') return parseJSON(body.toString('utf8'));
+    type = req.headers['content-type']?.split(';')[0].trim().toLowerCase();
+  if (type === 'application/json' && !formOnly) return parseJSON(body.toString('utf8'));
   requireThat(type === 'application/x-www-form-urlencoded', 'HTTP_MEDIA_TYPE');
   const entries = [...new URLSearchParams(body.toString('utf8'))];
   requireThat(new Set(entries.map(([k]) => k)).size === entries.length, 'HTTP_DUPLICATE_PARAMETER');
@@ -57,7 +59,10 @@ export function createProtocolHandler({
         return sendJSON(res, 200, issuer.nonce());
       for (const name of ['par', 'token', 'credential', 'deferred', 'notification'])
         if (req.method === 'POST' && path === issuerPath + '/' + name) {
-          const out = issuer[name](await requestParameters(req), req.headers),
+          const params = await requestParameters(req, {
+              formOnly: name === 'par' || name === 'token',
+            }),
+            out = issuer[name](params, req.headers),
             headers = issuer.enforceDPoPNonce ? { 'dpop-nonce': issuer.dpopNonce() } : {};
           if (typeof out === 'string') return sendBytes(res, out, 'application/jwt');
           return sendJSON(res, name === 'par' ? 201 : 200, out, headers);

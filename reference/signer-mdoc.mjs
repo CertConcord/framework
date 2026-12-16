@@ -27,7 +27,7 @@ import { parseJSON } from './json.mjs';
 import { derToP1363, p1363ToDER } from './ecdsa.mjs';
 import { validateAdmissionAssessment } from './key-attestation.mjs';
 import { issueMdoc, verifyIssuerSigned, verifyMdocStatusList, MDOC_CONFIG } from './mdoc.mjs';
-import { CredentialIssuer, verifyX5C, verifyStatusList } from './openid.mjs';
+import { CredentialIssuer, grantKey, verifyX5C, verifyStatusList } from './openid.mjs';
 import { verifyCSR } from './enrollment.mjs';
 import {
   snapshotIssuanceScope,
@@ -161,6 +161,26 @@ function canonicalStatusURI(value) {
   }
 }
 
+const PRE_AUTHORIZED = 'urn:ietf:params:oauth:grant-type:pre-authorized_code';
+// The bearer value of a credential offer: its pre-authorized code or issuer_state.
+function offerCode(offer) {
+  return (
+    offer.grants[PRE_AUTHORIZED]?.['pre-authorized_code'] ??
+    offer.grants.authorization_code?.issuer_state
+  );
+}
+// A copy of the offer carrying `code` as its bearer value, or none when `code` is undefined.
+function withOfferCode(offer, code) {
+  const field = offer.grants[PRE_AUTHORIZED] ? 'pre-authorized_code' : 'issuer_state',
+    type = offer.grants[PRE_AUTHORIZED] ? PRE_AUTHORIZED : 'authorization_code',
+    grant = Object.fromEntries(
+      Object.entries({ [field]: code, ...offer.grants[type] })
+        .map(([key, value]) => [key, key === field ? code : value])
+        .filter(([, value]) => value !== undefined),
+    );
+  return { ...offer, grants: { ...offer.grants, [type]: grant } };
+}
+
 export class PersonalMdocCA extends CredentialIssuer {
   constructor({
     bindings,
@@ -202,6 +222,7 @@ export class PersonalMdocCA extends CredentialIssuer {
         requireThat(offer.expiresAt > now(), 'PERSONAL_MDOC_GRANT_EXPIRED');
         return true;
       },
+      authorizeRefresh: ({ offer }) => !!bindings.active(offer.claims.device_binding_id),
       mintCredential: (request) => this.mint(request),
     });
     requireThat(canonicalStatusURI(this.status.uri), 'MDOC_STATUS_REFERENCE');
@@ -307,18 +328,38 @@ export class PersonalMdocCA extends CredentialIssuer {
         old = this.journal.get('personal-mdoc-approval', id);
       if (old) {
         requireThat(equal(old.value.inputHash, inputHash), 'ISSUANCE_CONFLICT');
-        const grants = old.value.offer.grants,
-          offerID = preAuthorized
-            ? grants['urn:ietf:params:oauth:grant-type:pre-authorized_code']['pre-authorized_code']
-            : grants.authorization_code.issuer_state,
-          claims = this.journal.get('offers', offerID)?.value.claims;
+        // The approval keeps the offer without its bearer value and names the grant by hash.
+        // An identical retry moves the unredeemed grant to a fresh bearer value, so the
+        // approval still holds one grant and the earlier value is no longer found.
+        const offerID = old.value.offerID ?? grantKey(offerCode(old.value.offer)),
+          grant = offerID && this.journal.get('offers', offerID),
+          claims = grant?.value.claims;
+        // Retention deletes a grant once it can no longer be redeemed.
+        requireThat(grant, 'PERSONAL_MDOC_OFFER_CONSUMED');
         requireThat(
           claims &&
             equal(claims.ra_authorization_hash, sha512(rar)) &&
             equal(claims.ra_authorization_commitment, H('RegistrationAuthorization', r)),
           'PERSONAL_MDOC_REGISTRATION_COMMITMENT',
         );
-        return old.value.offer;
+        requireThat(
+          !grant.value.used &&
+            !grant.value.issued &&
+            !grant.value.revoked &&
+            grant.value.expiresAt > now(),
+          'PERSONAL_MDOC_OFFER_CONSUMED',
+        );
+        const code = b64u(random()),
+          renewedID = grantKey(code);
+        this.journal.delete('offers', offerID, grant.revision);
+        this.journal.put('offers', renewedID, grant.value);
+        this.journal.put(
+          'personal-mdoc-approval',
+          id,
+          { ...old.value, offerID: renewedID, offer: withOfferCode(old.value.offer) },
+          old.revision,
+        );
+        return withOfferCode(old.value.offer, code);
       }
       const offer = super.offer({
         configurationID: MDOC_CONFIG,
@@ -345,7 +386,11 @@ export class PersonalMdocCA extends CredentialIssuer {
             : {}),
         },
       });
-      this.journal.put('personal-mdoc-approval', id, { inputHash, offer });
+      this.journal.put('personal-mdoc-approval', id, {
+        inputHash,
+        offerID: grantKey(offerCode(offer)),
+        offer: withOfferCode(offer),
+      });
       this.journal.put('personal-mdoc-rar', b64u(sha512(rar)), { request: r });
       return offer;
     });
@@ -357,7 +402,21 @@ export class PersonalMdocCA extends CredentialIssuer {
     );
     return super.credential(params, ...rest);
   }
-  mint({ offer, holderJWK, status, configurationID }) {
+  // Retention also covers the credential-log reservations: one is deleted once the issuer
+  // journal holds the delivered result for its offer, or once the offer has expired.
+  purge(options = {}) {
+    const result = super.purge(options);
+    return {
+      ...result,
+      reservations: this.credentialLog.purgeReservations({
+        ...options,
+        delivered: (reservation) =>
+          typeof reservation.offerID === 'string' &&
+          !!this.journal.get('credential-results', reservation.offerID),
+      }),
+    };
+  }
+  mint({ offer, offerID, holderJWK, status, configurationID }) {
     requireThat(configurationID === MDOC_CONFIG, 'PERSONAL_MDOC_FORMAT');
     const authorization = this.journal.get(
       'personal-mdoc-rar',
@@ -437,7 +496,15 @@ export class PersonalMdocCA extends CredentialIssuer {
       logProof = this.credentialLog.append(entry, {
         reservation: {
           key: reservationKey,
-          value: { credential, status, validUntil, holderThumbprint },
+          value: {
+            credential,
+            status,
+            validUntil,
+            holderThumbprint,
+            // Retention: the reservation ends with delivery of this offer or with its expiry.
+            ...(offerID ? { offerID } : {}),
+            expiresAt: offer.expiresAt,
+          },
         },
       });
     const verifiedLog = verifyCredentialLog(logProof, entry, this.credentialLogTrust),

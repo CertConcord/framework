@@ -160,8 +160,8 @@
     },
     {
       "path": "docs/composition-review.md",
-      "bytes": 26324,
-      "sha256": "dcb4740aa2fd94ed548263594bb6ddca21f6bbf60133097a60009a0b37b3e050"
+      "bytes": 26447,
+      "sha256": "de4527b6db495e13d6bdd85f66a045c018b36e6c62e4a6ae72d4391e4bd43152"
     },
     {
       "path": "docs/conformance-marks.md",
@@ -220,8 +220,8 @@
     },
     {
       "path": "docs/implementation.md",
-      "bytes": 32101,
-      "sha256": "af1815429d9ca51379c571f1a89d71116b97e00daccd5856cfa5ca07779d15af"
+      "bytes": 33420,
+      "sha256": "f21f2d89772c3bd435d84f40fc9b800dac1c154d80a4ce6307cb8917b1753b94"
     },
     {
       "path": "docs/jose-p256-admission.md",
@@ -275,8 +275,8 @@
     },
     {
       "path": "docs/storage.md",
-      "bytes": 8044,
-      "sha256": "20f6f565a77dcc0f0522753fd1bda503d8122574b7300a41dad17bba5272d36d"
+      "bytes": 10788,
+      "sha256": "bf61fbdf02822378e449fba873d55069e8412ad492be9a7f9d273ef2c0e3b2bc"
     },
     {
       "path": "docs/timestamp-application.md",
@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 366173,
-      "sha256": "89d735c89d875db5dcd463d32402bdd94341c20923336295b01cdf250a917768"
+      "bytes": 366219,
+      "sha256": "739f6550bacb6b38625306f59ca6a31db254dc04edd7cd3ce42d1403c08f9a0c"
     },
     {
       "path": "reference/README.md",
@@ -400,8 +400,8 @@
     },
     {
       "path": "reference/annex-verifier.mjs",
-      "bytes": 8229,
-      "sha256": "a255d038c5d9d0a285eaa9c00482d9165d0e90f8c8ce73a79975606eeda19a01"
+      "bytes": 9136,
+      "sha256": "fd0e2580de6a175135b6a9db1cd0d10b4244ab87a0f65aaba4e08fa6d67b7528"
     },
     {
       "path": "reference/archive-demo.mjs",
@@ -455,8 +455,8 @@
     },
     {
       "path": "reference/audit-regressions.test.mjs",
-      "bytes": 37125,
-      "sha256": "e9da8dc5bda9d438ba2f3776edc80f273f63e9c4dcd9079d98f37b8223757258"
+      "bytes": 37270,
+      "sha256": "4674406268610440c81c41e56528a09a52fc8e29e3e92e27e7f5ac68286652fb"
     },
     {
       "path": "reference/authority-boundary-contract.test.mjs",
@@ -495,8 +495,8 @@
     },
     {
       "path": "reference/bridge.mjs",
-      "bytes": 12920,
-      "sha256": "e3e7b4058a62050185bd3e62f111adf49522c0acbdfb7c4ddfa776a23cfff954"
+      "bytes": 13010,
+      "sha256": "4de1a054cb47712a30642552b51cafd84cd5023339af0b52310dd0a306f9db0e"
     },
     {
       "path": "reference/browser.mjs",
@@ -820,8 +820,8 @@
     },
     {
       "path": "reference/credential-log.mjs",
-      "bytes": 10554,
-      "sha256": "90d9100ddda7311ff8d616f4186427739948edc487837df801e8e5c3b3dc84a3"
+      "bytes": 11531,
+      "sha256": "b35384e6b4cec8f71d6b02306a28d781342aadd855c0dfadef36f712d81eed23"
     },
     {
       "path": "reference/crl-authority-key-identifier-vectors.test.mjs",
@@ -1245,8 +1245,8 @@
     },
     {
       "path": "reference/http.mjs",
-      "bytes": 4940,
-      "sha256": "e0b871b1b296ae1fa237fbd88be4bed3f86805c9426096fc08f4574e9f3cae16"
+      "bytes": 5267,
+      "sha256": "ec3ffcd62edd241cc1f8841e21b3f7dc5a36389bd6813b85898d3fb3955b2451"
     },
     {
       "path": "reference/human-mdoc-vectors.mjs",
@@ -1260,8 +1260,8 @@
     },
     {
       "path": "reference/identity-credential-binding.test.mjs",
-      "bytes": 13377,
-      "sha256": "786c7e582da6dfd2cf956c5a4548028d001109a49381355dc24c2067a3a064f5"
+      "bytes": 13775,
+      "sha256": "3421bf8efe98bc1449a732a4216cc4c0cfd23e4a86f151624c02bf237eba5182"
     },
     {
       "path": "reference/identity-crl-usage.test.mjs",
@@ -1639,6 +1639,11 @@
       "sha256": "af9295e3f9cdb4400a4eae38937aa867d466f753a2c859c90c2a7b34d060ec8b"
     },
     {
+      "path": "reference/oauth-grant-lifecycle.test.mjs",
+      "bytes": 18285,
+      "sha256": "9f409662eae87b00de79863a772bcec615f7f5d163b8befadc501b3e251943d0"
+    },
+    {
       "path": "reference/ocsp-algorithm-admission.test.mjs",
       "bytes": 3326,
       "sha256": "f575615536548493906c63744398ce426f259cb30d07c0453cc51d56c1ee5faf"
@@ -1695,8 +1700,8 @@
     },
     {
       "path": "reference/openid.mjs",
-      "bytes": 54682,
-      "sha256": "6eace3a33abe32421a6441239324454547c60bf466326f5ab2770ba55597370d"
+      "bytes": 62073,
+      "sha256": "22ba3ee71c72b385c5c14b0e7d68002f6ba64ccc50dfdc8a07d72317435af27f"
     },
     {
       "path": "reference/openssl.test.mjs",
@@ -2225,8 +2230,8 @@
     },
     {
       "path": "reference/registration-authorization.test.mjs",
-      "bytes": 21262,
-      "sha256": "d030dc31600d943810aae9c33837d301f655f59d39961c9f9f23d06f9a574606"
+      "bytes": 24231,
+      "sha256": "f1377b78e90eec4fdf9b2aa7ecbdd1c8d723a3a9a4d0d1e73060e65938fac888"
     },
     {
       "path": "reference/registry.json",
@@ -2420,8 +2425,8 @@
     },
     {
       "path": "reference/signer-mdoc.mjs",
-      "bytes": 53817,
-      "sha256": "2f50801dddeab00a7b3e8d7b3a86e432df62b88dc9f7e6a2dfb2e85e7fd8854c"
+      "bytes": 56622,
+      "sha256": "b573b93fdc3071c80f7771405b114763cd4d3769511e41e73ec0999d1d2b6ea2"
     },
     {
       "path": "reference/source-lock.json",
@@ -2440,8 +2445,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 19687,
-      "sha256": "4e368bcef5224995243c480a288268963ef5cd34ccc1348e4518480582df459b"
+      "bytes": 20224,
+      "sha256": "0f7ee783d1d1eb42ac6e856f5a43b6b2beb37590392f7cc5e407809c3d2bbfa5"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -2500,18 +2505,18 @@
     },
     {
       "path": "reference/storage/postgres-worker.mjs",
-      "bytes": 4050,
-      "sha256": "8e68502f98179ae6ca2d1a2c02fd552725713257382af4d48498208fe27f40c0"
+      "bytes": 4253,
+      "sha256": "f336edf329750bf58b5e63e350a82af282ab29b7762224c91290fcad8d92b1af"
     },
     {
       "path": "reference/storage/postgres.mjs",
-      "bytes": 5527,
-      "sha256": "ffddfd3e2d76e803e7f354e3313d560f8cdf53c4c7ffba7d4060c5e180f58c63"
+      "bytes": 5844,
+      "sha256": "24cd83d0b907ce6835b6c8d36639acb6772bea66818c4502c7a38c5e08fc60ca"
     },
     {
       "path": "reference/storage/postgres.test.mjs",
-      "bytes": 11044,
-      "sha256": "1c0fe6a16e98f6e9ed8deb353ef518313e23d0bad0e2d583d861f1f0a9dd4b73"
+      "bytes": 12107,
+      "sha256": "ed56ccaa968e5632e2c15dc7ff1efc29cafa2bc004199a5bba7841c9ab119fef"
     },
     {
       "path": "reference/storage/schema.sql",
@@ -15010,8 +15015,8 @@
     },
     {
       "path": "reference/wallet.mjs",
-      "bytes": 13627,
-      "sha256": "0d7dde0f101b084196f820c3b110fa58525a1d54ad8b6dbcd00646e5a906bb97"
+      "bytes": 13992,
+      "sha256": "c69be0fb9afe4d75552b484c3ae6de34b786cc9fc271cdd84c98f5055597922a"
     },
     {
       "path": "reference/webauthn-extensions.test.mjs",

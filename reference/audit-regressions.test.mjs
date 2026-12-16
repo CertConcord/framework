@@ -842,7 +842,7 @@ test('offline verification rejects a document authorized by an expired permit au
   assert.match(result.reason, /^AUTHORITY_/);
 });
 
-test('MDOC offer retries reuse the durable authorization without allocating another grant', async () => {
+test('MDOC offer retries after issuance allocate no other grant', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'certconcord-mdoc-retry-')),
     path = join(directory, 'authority.sqlite');
   try {
@@ -852,7 +852,10 @@ test('MDOC offer retries reuse the durable authorization without allocating anot
       onComplete: async (r) => {
         const namespaces = ['offers', 'personal-mdoc-approval', 'personal-mdoc-rar'],
           before = namespaces.map((namespace) => r.journal.list(namespace));
-        assert.deepEqual(c.dcbor(r.issuer.offer(r.enrollment)), c.dcbor(r.offer));
+        // The approval keeps no bearer code; once the grant is redeemed a retry is refused.
+        assert.throws(() => r.issuer.offer(r.enrollment), {
+          code: 'PERSONAL_MDOC_OFFER_CONSUMED',
+        });
         assert.deepEqual(
           namespaces.map((namespace) => r.journal.list(namespace)),
           before,
@@ -864,7 +867,9 @@ test('MDOC offer retries reuse the durable authorization without allocating anot
             journal: reopened,
             docType: r.issuer.mdocDocType,
           });
-          assert.deepEqual(c.dcbor(restarted.offer(r.enrollment)), c.dcbor(r.offer));
+          assert.throws(() => restarted.offer(r.enrollment), {
+            code: 'PERSONAL_MDOC_OFFER_CONSUMED',
+          });
           assert.deepEqual(
             namespaces.map((namespace) => reopened.list(namespace)),
             before,

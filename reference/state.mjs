@@ -75,6 +75,13 @@ export class Journal {
       return revision;
     });
   }
+  // Retention: removes a row whose revision is unchanged since the caller read it.
+  delete(namespace, id, expectedRevision) {
+    const r = this.db
+      .prepare('DELETE FROM state WHERE namespace=? AND id=? AND revision=?')
+      .run(namespace, id, expectedRevision);
+    requireThat(r.changes === 1, 'CAS_CONFLICT');
+  }
   issueNonce(scope, ttl = 120) {
     const value = b64u(random());
     this.db
@@ -82,13 +89,17 @@ export class Journal {
       .run(scope, value, now() + ttl);
     return value;
   }
+  // A nonce is valid while at < expires; purgeNonces removes the rest, consumed or not.
   consumeNonce(scope, value, at = now()) {
     const r = this.db
       .prepare(
-        'UPDATE nonce SET consumed=1 WHERE scope=? AND value=? AND consumed=0 AND expires>=?',
+        'UPDATE nonce SET consumed=1 WHERE scope=? AND value=? AND consumed=0 AND expires>?',
       )
       .run(scope, value, at);
     requireThat(r.changes === 1, 'NONCE_EXPIRED_OR_REPLAY');
+  }
+  purgeNonces(at = now()) {
+    return Number(this.db.prepare('DELETE FROM nonce WHERE expires<=?').run(at).changes);
   }
   reserve(id, digest) {
     return this.transaction(() => {

@@ -269,6 +269,7 @@ export class RRACredentialIssuer extends CredentialIssuer {
         );
         return true;
       },
+      authorizeRefresh: ({ offer }) => !!bindings.active(offer.claims.device_binding_id),
     });
     Object.assign(this, { bindings, qualificationAllowed });
   }

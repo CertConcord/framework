@@ -4,7 +4,7 @@ The storage contract preserves the core's atomic nonce consumption, revision che
 
 ## PostgreSQL setup
 
-Apply [schema.sql](../reference/storage/schema.sql) with a migration owner. Give runtime roles `USAGE` on `certconcord_storage`, `SELECT` on `schema_version`, and `SELECT, INSERT, UPDATE` on the state, nonce and operation tables. Runtime roles do not require schema creation, deletion or superuser privileges. Separate mutually untrusted operators into separately authorized databases/roles.
+Apply [schema.sql](../reference/storage/schema.sql) with a migration owner. Give runtime roles `USAGE` on `certconcord_storage`, `SELECT` on `schema_version`, and `SELECT, INSERT, UPDATE` on the state, nonce and operation tables. Runtime roles do not require schema creation, deletion or superuser privileges. Separate mutually untrusted operators into separately authorized databases/roles. The role that runs retention (below) also needs `DELETE` on the state and nonce tables; request-path roles do not.
 
 ```js
 import { PostgresJournal } from './storage/postgres.mjs';
@@ -31,6 +31,23 @@ Nested transactions use savepoints. Every mutation obtains the same scoped lock.
 On transport timeout the facade is poisoned and the worker terminated. Callers must reconcile durable state through a new connection. A lost commit acknowledgement is never treated as permission to repeat a signing invocation. `complete` accepts only a dispatched operation. `reconcile` accepts dispatched or uncertain operations only after the caller has verified the original result; completed records cannot be overwritten. No SQL adapter can make an external HSM call atomic with a database commit.
 
 An atomic wake notification alone does not establish that the current RPC response is ready: a delayed notification from the previous operation can wake a later wait. The facade checks the current response's ready flag before reading its payload, and repeated wakes share one monotonic transport deadline. Waiting again never redispatches the database operation or extends its timeout budget.
+
+## Retention
+
+OpenID4VCI and OpenID4VP rows are short-lived. `CredentialIssuer.purge`, `PresentationVerifier.purge` and `AnnexCVerifier.purge` delete the rows no request can use any more, at most `limit` (default 1000) per call; a deployment runs them periodically, off the request path. `delete` removes a row only at the revision the caller read, so a concurrent update keeps it.
+
+- DPoP, client assertion and wallet attestation PoP replay records stay 30 seconds past their expiry, because a proof's `iat` may lead the clock by that much.
+- PAR requests, unused authorization codes, access and refresh tokens and deferred transactions go at their expiry.
+- An offer goes with its used codes, credential results and notifications 660 seconds after it expires: a code is redeemable for 60 seconds after the offer, an access token lives 300 seconds and a deferred transaction 300 seconds after issuance. Until then a replayed code still revokes the tokens issued from it.
+- Nonces go once expired, consumed or not. A nonce is valid only while the current time is before its expiry.
+- An OpenID4VP or Annex C row, with its verified result, goes when its request expires.
+- `PersonalMdocCA.purge` also deletes credential-log reservations once the issuer journal holds the delivered result for the offer or the offer has expired. A reservation written before this release, without an expiry, goes when its credential expires.
+
+Pre-authorized codes, `issuer_state` values and authorization codes are bearer values, so the journal keys their rows by SHA-256, as it does for tokens, and salts each offer's `tx_code` hash. `PersonalMdocCA` keeps an approved offer without its bearer value: an identical offer request moves the unredeemed grant to a new value, which stops the earlier one from redeeming, and is refused with `PERSONAL_MDOC_OFFER_CONSUMED` once the grant is redeemed or expired.
+
+Upgrading changes these keys. Offers and authorization codes that are in flight at the upgrade were stored under their raw values by the earlier release, and they are not found afterwards. An offer lives 300 seconds by default and a code 60 seconds, so drain them or let them expire before upgrading. Access and refresh tokens issued before the upgrade keep working, because their rows were already keyed by hash; an earlier refresh token is refused once its offer has expired.
+
+`POST /nonce` is unauthenticated, and every call stores a nonce until it expires (120 seconds). Deployments rate-limit it per client address in front of the service, sized to the expected issuance rate, and run retention often enough to keep the table bounded.
 
 ## Indexed logs and snapshots
 
