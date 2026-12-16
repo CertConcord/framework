@@ -42,23 +42,23 @@ export class DeviceBindingRegistry {
       allowUnattested,
     });
   }
+  // Every challenge record binds subject, profile, document key and enrollment session.
+  // allowUnattested selects only the admissible attestation format.
   challenge(context) {
     requireThat(
-      this.allowUnattested ||
-        (context?.subjectID?.length === 32 &&
-          (context?.profileID === 'CERTCONCORD-PERSON-DEVICE-SIGN-v1'
-            ? context.documentKeyID === undefined
-            : context?.documentKeyID?.length === 64) &&
-          typeof context?.profileID === 'string' &&
-          typeof context?.sessionID === 'string' &&
-          context.sessionID.length >= 16),
+      context?.subjectID?.length === 32 &&
+        (context.profileID === 'CERTCONCORD-PERSON-DEVICE-SIGN-v1'
+          ? context.documentKeyID === undefined
+          : context.documentKeyID?.length === 64) &&
+        typeof context.profileID === 'string' &&
+        typeof context.sessionID === 'string' &&
+        context.sessionID.length >= 16,
       'KEY_ADMISSION_CONTEXT',
     );
     requireThat(
-      !context ||
-        Object.keys(context).every((k) =>
-          ['subjectID', 'documentKeyID', 'profileID', 'sessionID'].includes(k),
-        ),
+      Object.keys(context).every((k) =>
+        ['subjectID', 'documentKeyID', 'profileID', 'sessionID'].includes(k),
+      ),
       'KEY_ADMISSION_CONTEXT_FIELDS',
     );
     const nonce = this.journal.issueNonce('device-registration', 120);
@@ -67,7 +67,7 @@ export class DeviceBindingRegistry {
       trustDomainID: this.trustDomainID,
       policyHash: this.policyHash,
       audience: this.audience,
-      ...(context ?? {}),
+      ...context,
       issuedAt: now(),
       expiresAt: now() + 120,
     });
@@ -78,7 +78,8 @@ export class DeviceBindingRegistry {
     requireThat(
       request &&
         request.expiresAt > now() &&
-        (!request.sessionID || request.sessionID === sessionID),
+        typeof request.sessionID === 'string' &&
+        request.sessionID === sessionID,
       'KEY_ADMISSION_SESSION',
     );
     return assessKeyAttestation(evidence, {
@@ -114,15 +115,14 @@ export class DeviceBindingRegistry {
     );
     const request = this.journal.get('key-admission-challenge', nonce)?.value,
       assessment = this.assess({ holderPublicKey, nonce, evidence: attestation, sessionID });
-    if (!this.allowUnattested || request.subjectID)
-      requireThat(
-        equal(request.subjectID, a.subjectID) &&
-          (request.profileID === 'CERTCONCORD-PERSON-DEVICE-SIGN-v1'
-            ? equal(a.documentKeyID, a.holderKeyID)
-            : equal(request.documentKeyID, a.documentKeyID)) &&
-          request.profileID === a.profileID,
-        'KEY_ADMISSION_AUTHORITY',
-      );
+    requireThat(
+      equal(request.subjectID, a.subjectID) &&
+        (request.profileID === 'CERTCONCORD-PERSON-DEVICE-SIGN-v1'
+          ? equal(a.documentKeyID, a.holderKeyID)
+          : equal(request.documentKeyID, a.documentKeyID)) &&
+        request.profileID === a.profileID,
+      'KEY_ADMISSION_AUTHORITY',
+    );
     requireThat(
       a.keyAssurance === assessment.keyAssurance &&
         a.localUVPolicy === assessment.localUVPolicy &&

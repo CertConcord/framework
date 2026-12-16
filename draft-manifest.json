@@ -390,8 +390,8 @@
     },
     {
       "path": "reference/adapters-network.test.mjs",
-      "bytes": 6652,
-      "sha256": "7e96c88e9de4b5004fb49f31eba9d6c020419e8bc587692b0988013c700215b4"
+      "bytes": 11061,
+      "sha256": "fdd337888c4df5f657910ce93365302ca7a87d969fea3976fd92a9839d4f80d4"
     },
     {
       "path": "reference/ades-cms.mjs",
@@ -495,8 +495,8 @@
     },
     {
       "path": "reference/bridge.mjs",
-      "bytes": 12887,
-      "sha256": "c5b0a1cacea72f9ed33a0ad551153e38fa81b58d6fd96a081ec5703efcef66f9"
+      "bytes": 12920,
+      "sha256": "e3e7b4058a62050185bd3e62f111adf49522c0acbdfb7c4ddfa776a23cfff954"
     },
     {
       "path": "reference/browser.mjs",
@@ -910,8 +910,8 @@
     },
     {
       "path": "reference/demo.mjs",
-      "bytes": 24052,
-      "sha256": "cff5ab733ce6a2dc8cc6187a74a027c774c65dfebdbced7781b0191132a2dd69"
+      "bytes": 24344,
+      "sha256": "a18d9cd2e7cac8cc6dcdf82bf13f516e0bf022e491599003e21e92ca6b6aea41"
     },
     {
       "path": "reference/device-enrollment.mjs",
