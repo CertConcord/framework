@@ -47,6 +47,8 @@ Pre-authorized codes, `issuer_state` values and authorization codes are bearer v
 
 Upgrading changes these keys. Offers and authorization codes that are in flight at the upgrade were stored under their raw values by the earlier release, and they are not found afterwards. An offer lives 300 seconds by default and a code 60 seconds, so drain them or let them expire before upgrading. Access and refresh tokens issued before the upgrade keep working, because their rows were already keyed by hash; an earlier refresh token is refused once its offer has expired.
 
+A deferred transaction row now keeps the holder keys of its request, so `deferred` can ask `authorizeCredential` again before it delivers the stored credentials. A row written by an earlier release has no holder keys and is refused with `DEFERRED_TRANSACTION_FORMAT`; it lives 300 seconds, so drain deferred transactions or let them expire before upgrading.
+
 `POST /nonce` is unauthenticated, and every call stores a nonce until it expires (120 seconds). Deployments rate-limit it per client address in front of the service, sized to the expected issuance rate, and run retention often enough to keep the table bounded.
 
 ## Indexed logs and snapshots

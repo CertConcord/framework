@@ -127,7 +127,8 @@ export function identityCredentialBinding({ mso, issuerAuthBytes, holderThumbpri
 // validateIdentityStatus receives {claims, namespaces, at, certificate, credential}, where
 // credential is identityCredentialBinding of the presented mdoc. Disclosed values need not
 // distinguish two issuances, so a PER_CREDENTIAL callback decides on credential and returns
-// credentialDigest equal to credential.digest; the assessment records that digest.
+// credentialDigest equal to credential.digest and the validUntil of its result; the assessment
+// records that digest.
 export function assessIdentityStatus(status, profile, mso, at = now(), credential) {
   requireThat(
     status?.status === 'GOOD' &&
@@ -163,6 +164,12 @@ export function assessIdentityStatus(status, profile, mso, at = now(), credentia
         Buffer.isBuffer(status.credentialDigest) &&
         equal(status.credentialDigest, credential.digest),
       'IDENTITY_STATUS_CREDENTIAL_BINDING',
+    );
+    // The individual result states its own validity; it does not inherit the issuer-status
+    // nextUpdate.
+    requireThat(
+      Number.isSafeInteger(status.validUntil) && status.validUntil > at,
+      'IDENTITY_STATUS_VALID_UNTIL',
     );
   } else {
     requireThat(

@@ -11,6 +11,9 @@ import { runDemo } from '../demo.mjs';
 import { runFoundationDemo } from '../foundation-demo.mjs';
 import { OpenIDWallet } from '../wallet.mjs';
 import { TlogMirror } from '../transparency.mjs';
+import * as p from '../pki.mjs';
+import * as jose from '../jose.mjs';
+import { CredentialIssuer, CONFIG_ID } from '../openid.mjs';
 
 // The dedicated CI job must provide a reachable PostgreSQL database; no skip or emulation path.
 assert(process.env.CERTCONCORD_PG_HOST, 'CERTCONCORD_PG_HOST is required');
@@ -291,5 +294,114 @@ test('PostgreSQL retention deletes by revision and purges only expired nonces', 
     assert.throws(() => j.consumeNonce('retention', expired, at), /NONCE_EXPIRED_OR_REPLAY/);
   } finally {
     j.close();
+  }
+});
+
+test('PostgreSQL deferred row keeps holder keys and a refused delivery leaves it usable', () => {
+  const scope = { ...config, tenant: tenant + ':deferred' },
+    journal = new PostgresJournal(scope),
+    reader = new PostgresJournal(scope);
+  try {
+    const url = 'https://issuer.example',
+      clientID = 'https://wallet.example',
+      PRE_AUTH = 'urn:ietf:params:oauth:grant-type:pre-authorized_code',
+      key = () => c.generate('ml-dsa-65'),
+      rootKey = key(),
+      leafKey = key(),
+      client = key(),
+      dpop = key(),
+      holder = key(),
+      rootName = p.name('Synthetic deferred root'),
+      leaf = p.issueCertificate(
+        {
+          publicKey: leafKey.publicKey,
+          issuer: rootName,
+          subject: p.name('Synthetic deferred leaf'),
+          serial: 2,
+        },
+        rootKey.privateKey,
+      ),
+      allowed = { value: true };
+    const issuer = new CredentialIssuer({
+      issuer: url,
+      journal,
+      privateKey: leafKey.privateKey,
+      certificate: leaf,
+      clients: new Map([
+        [clientID, { publicKey: client.publicKey, redirectURIs: ['https://wallet.example/cb'] }],
+      ]),
+      authorizeCredential: () => allowed.value,
+    });
+    const code = issuer.offer({
+        configurationID: CONFIG_ID,
+        claims: { qualification: 'L1' },
+        subjectID: 'subject-1',
+        preAuthorized: true,
+      }).grants[PRE_AUTH]['pre-authorized_code'],
+      token = issuer.token(
+        {
+          client_id: clientID,
+          client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+          client_assertion: jose.signJWS(
+            {
+              iss: clientID,
+              sub: clientID,
+              aud: url,
+              iat: c.now(),
+              exp: c.now() + 60,
+              jti: c.b64u(c.random()),
+            },
+            client.privateKey,
+            { typ: 'JWT' },
+          ),
+          grant_type: PRE_AUTH,
+          'pre-authorized_code': code,
+        },
+        { dpop: jose.dpopProof(dpop.privateKey, { method: 'POST', url: url + '/token' }) },
+      ).access_token,
+      headers = (path) => ({
+        authorization: 'DPoP ' + token,
+        dpop: jose.dpopProof(dpop.privateKey, {
+          method: 'POST',
+          url: url + path,
+          accessToken: token,
+        }),
+      });
+    const id = issuer.credential(
+      {
+        credential_configuration_id: CONFIG_ID,
+        proofs: {
+          jwt: [
+            jose.signJWS(
+              { iss: clientID, aud: url, iat: c.now(), nonce: issuer.nonce().c_nonce },
+              holder.privateKey,
+              { typ: 'openid4vci-proof+jwt', jwk: jose.publicJWK(holder.publicKey) },
+            ),
+          ],
+        },
+      },
+      headers('/credential'),
+      { defer: true },
+    ).transaction_id;
+    // A second connection reads the row PostgreSQL stored.
+    const stored = reader.get('deferred', id).value;
+    assert.deepEqual(
+      stored.holders?.map((jwk) => jose.thumbprint(jwk)),
+      [jose.thumbprint(jose.publicJWK(holder.publicKey))],
+    );
+    allowed.value = false;
+    assert.throws(() => issuer.deferred({ transaction_id: id }, headers('/deferred')), {
+      code: 'credential_request_denied',
+    });
+    assert.equal(reader.get('deferred', id).value.used, false);
+    allowed.value = true;
+    assert.equal(
+      issuer.deferred({ transaction_id: id }, headers('/deferred')).credentials.length,
+      1,
+    );
+    assert.equal(reader.get('deferred', id).value.used, true);
+  } finally {
+    reader.close();
+    journal.close();
   }
 });

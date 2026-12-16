@@ -98,7 +98,7 @@ function rewriteSignature({ credential, ...rest }) {
 // Issuer-side status source. It answers from the issuer-signed binding when the verifier
 // provides one; otherwise it can only match disclosed values, which A and B share, and it
 // then answers for the latest issuance with those values.
-function statusSource(issuances, revoked, { echo = true } = {}) {
+function statusSource(issuances, revoked, { echo = true, validity = true } = {}) {
   const calls = [];
   const validateIdentityStatus = async (input) => {
     calls.push(input);
@@ -118,6 +118,7 @@ function statusSource(issuances, revoked, { echo = true } = {}) {
       coverage: 'ISSUER_AND_CREDENTIAL',
       credentialStatus: record && !revoked.includes(record) ? 'GOOD' : 'REVOKED',
       ...(echo && input.credential ? { credentialDigest: input.credential.digest } : {}),
+      ...(validity ? { validUntil: t + 300 } : {}),
     };
   };
   return { calls, validateIdentityStatus };
@@ -278,6 +279,14 @@ for (const [transport, present] of Object.entries(transports)) {
     assert.equal(b.error, 'IDENTITY_STATUS_CREDENTIAL_BINDING');
   });
 
+  test(`${transport}: a PER_CREDENTIAL result without validUntil is rejected`, async () => {
+    const B = issue('member-005', 0),
+      source = statusSource([B], [], { validity: false });
+    const b = await outcome(() => present(source, 'B-no-valid-until', B, narrow));
+    record(`${transport} missing-valid-until`, { B: b.state ?? b.error });
+    assert.equal(b.error, 'IDENTITY_STATUS_VALID_UNTIL');
+  });
+
   test(`${transport}: control with member_id requested still rejects A and accepts B`, async () => {
     const A = issue('member-A', 0),
       B = issue('member-B', 600);
@@ -348,6 +357,48 @@ for (const [coverage, credentialStatus, expected] of [
     console.log(
       'identity-binding ' +
         JSON.stringify({ name: `coverage ${coverage} ${credentialStatus}`, expected, actual }),
+    );
+    assert.deepEqual(actual, expected);
+  });
+
+// PER_CREDENTIAL takes the validity of the individual result from the status source; without
+// it the assessment would fall back to the issuer-status nextUpdate.
+const perCredentialDigest = Buffer.alloc(64, 9);
+function assessPerCredential(update) {
+  try {
+    const a = assessIdentityStatus(
+      {
+        status: 'GOOD',
+        thisUpdate: coverageAt - 10,
+        nextUpdate: coverageAt + 600,
+        evidenceHash: Buffer.alloc(64, 7),
+        coverage: 'ISSUER_AND_CREDENTIAL',
+        credentialStatus: 'GOOD',
+        credentialDigest: perCredentialDigest,
+        ...update,
+      },
+      { ...issuerAndValidity, statusMode: 'PER_CREDENTIAL' },
+      coverageMSO,
+      coverageAt,
+      { digest: perCredentialDigest },
+    );
+    return { outcome: 'ACCEPTED', validUntil: a.validUntil - coverageAt };
+  } catch (error) {
+    return { outcome: 'REJECTED', code: error.code ?? error.message };
+  }
+}
+const validUntilRejected = { outcome: 'REJECTED', code: 'IDENTITY_STATUS_VALID_UNTIL' };
+for (const [name, update, expected] of [
+  ['omitted', {}, validUntilRejected],
+  ['at the check time', { validUntil: coverageAt }, validUntilRejected],
+  ['not an integer', { validUntil: String(coverageAt + 300) }, validUntilRejected],
+  ['fractional', { validUntil: coverageAt + 300.5 }, validUntilRejected],
+  ['before nextUpdate', { validUntil: coverageAt + 300 }, { outcome: 'ACCEPTED', validUntil: 300 }],
+])
+  test(`PER_CREDENTIAL status: validUntil ${name}`, () => {
+    const actual = assessPerCredential(update);
+    console.log(
+      'identity-binding ' + JSON.stringify({ name: `validUntil ${name}`, expected, actual }),
     );
     assert.deepEqual(actual, expected);
   });

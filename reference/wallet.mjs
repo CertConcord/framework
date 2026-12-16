@@ -71,15 +71,19 @@ export class OpenIDWallet {
       allowLoopback: this.allowLoopback,
     });
     requireThat(r.status === 200, 'ISSUER_DISCOVERY');
+    // A compact body may also be labelled with the media type OpenID4VCI 1.0 registers for
+    // signed metadata in Appendix G.6.3.
     const contentType = r.headers.get('content-type') ?? '',
-      mediaType = contentType.split(';', 1)[0].trim().toLowerCase();
+      mediaType = contentType.split(';', 1)[0].trim().toLowerCase(),
+      compact = ['application/jwt', 'application/openidvci-issuer-metadata+jwt'].includes(
+        mediaType,
+      );
     requireThat(
-      !contentType.includes(',') &&
-        (mediaType === 'application/jwt' || mediaType === 'application/json'),
+      !contentType.includes(',') && (compact || mediaType === 'application/json'),
       'ISSUER_METADATA_MEDIA_TYPE',
     );
     const body = r.body.toString('utf8'),
-      signedMetadata = mediaType === 'application/jwt' ? body : parseJSON(body)?.signed_metadata;
+      signedMetadata = compact ? body : parseJSON(body)?.signed_metadata;
     requireThat(typeof signedMetadata === 'string', 'SIGNED_METADATA_REQUIRED');
     const leaf = verifyX5C(
         (await import('./jose.mjs')).decodeJWS(signedMetadata).header,
@@ -228,7 +232,17 @@ export class OpenIDWallet {
       requireThat(typeof response === 'string', 'CREDENTIAL_RESPONSE_ENCRYPTION');
       response = decryptJWE(response, encryptionKey);
     } else requireThat(typeof response !== 'string', 'CREDENTIAL_DECRYPTION_KEY');
-    if (response.transaction_id) return { deferred: true, ...response };
+    // OpenID4VCI 1.0 section 8.3: transaction_id is not used together with credentials. A
+    // response carrying both is refused rather than returned as a deferral.
+    if (response.transaction_id !== undefined) {
+      requireThat(
+        typeof response.transaction_id === 'string' &&
+          response.transaction_id !== '' &&
+          response.credentials === undefined,
+        'CREDENTIAL_RESPONSE_EXCLUSIVE',
+      );
+      return { deferred: true, ...response };
+    }
     requireThat(response.credentials?.length === 1, 'CREDENTIAL_COUNT');
     const credential = response.credentials[0].credential;
     let claims, holderJWK;
@@ -274,11 +288,14 @@ export class OpenIDWallet {
     requireThat(assessment.overall === 'VALID', assessment.reason);
     if (this.verifyCredentialExtension)
       await this.verifyCredentialExtension(response.credentials[0]);
-    await this.post(
-      '/notification',
-      { notification_id: response.notification_id, event: 'credential_accepted' },
-      { accessToken },
-    );
+    // OpenID4VCI 1.0 section 11: a notification names the notification_id the issuer
+    // returned, a non-empty string, so without one the wallet sends none.
+    if (typeof response.notification_id === 'string' && response.notification_id !== '')
+      await this.post(
+        '/notification',
+        { notification_id: response.notification_id, event: 'credential_accepted' },
+        { accessToken },
+      );
     return {
       credential,
       configurationID,

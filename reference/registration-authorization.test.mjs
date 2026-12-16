@@ -375,7 +375,10 @@ test('identity registration authority emits schema2 for a complete native mdoc d
         verifyCredentialExtension: undefined,
         post: async (path) => {
           calls.push(path);
-          return { credentials: [{ credential: c.b64u(result.credential) }] };
+          return {
+            credentials: [{ credential: c.b64u(result.credential) }],
+            notification_id: 'captured-notification',
+          };
         },
       };
       const received = await OpenIDWallet.prototype.receive.call(receiver, {

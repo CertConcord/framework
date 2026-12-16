@@ -8,7 +8,9 @@ import { OPENID_TRANSPORT } from './classical-exceptions.mjs';
 
 // OpenID4VCI 1.0 sections 8.3, 9.2 and 10 from the wallet side: once the wallet asks for
 // response encryption it refuses a plaintext Credential Response, immediate or deferred,
-// before it verifies or acknowledges anything. W0 to W12 follow the Labs run; each case
+// before it verifies or acknowledges anything. It refuses credentials that arrive with a
+// transaction_id and sends no notification without a notification_id (sections 8.3 and 11).
+// W0 to W12 follow the Labs run; each case
 // injects the issuer response into the demo wallet's post method.
 const results = {};
 await runFoundationDemo({
@@ -72,6 +74,26 @@ await runFoundationDemo({
       encryptionKey: K1,
       response: () => ({ transaction_id: 't1', interval: 1 }),
     });
+    await run('W7', { response: () => ({ ...issued(), transaction_id: 't1' }) });
+    await run('W7-encrypted', {
+      encryptionKey: K1,
+      response: () => encrypt({ ...issued(), transaction_id: 't1' }, K1),
+    });
+    await run('W7-deferred', {
+      transactionID: 't1',
+      response: () => ({ ...issued(), transaction_id: 't1' }),
+    });
+    await run('W7-empty', { response: () => ({ transaction_id: '', interval: 1 }) });
+    const withoutNotification = () => {
+      const value = issued();
+      delete value.notification_id;
+      return value;
+    };
+    await run('W8', { response: withoutNotification });
+    await run('W8-deferred', { transactionID: 't1', response: withoutNotification });
+    await run('W8-empty', { response: () => ({ ...issued(), notification_id: '' }) });
+    await run('W8-number', { response: () => ({ ...issued(), notification_id: 7 }) });
+    await run('W8-null', { response: () => ({ ...issued(), notification_id: null }) });
   },
 });
 
@@ -85,6 +107,10 @@ const accepted = (path, encrypted) => ({
   ],
   notifications: ['credential_accepted'],
 });
+const acceptedSilently = (path) => {
+  const value = accepted(path, false);
+  return { ...value, requests: value.requests.slice(0, -1), notifications: [] };
+};
 const rejected = (path, encrypted, code) => ({
   outcome: 'REJECTED',
   code,
@@ -135,5 +161,48 @@ for (const [id, name, expected] of [
     'a plaintext deferred acknowledgment after an encrypted request is refused',
     rejected('/credential', true, 'CREDENTIAL_RESPONSE_ENCRYPTION'),
   ],
+  // OpenID4VCI 1.0 section 8.3: transaction_id and credentials are exclusive.
+  [
+    'W7',
+    'W7: credentials together with transaction_id are refused',
+    rejected('/credential', false, 'CREDENTIAL_RESPONSE_EXCLUSIVE'),
+  ],
+  [
+    'W7-encrypted',
+    'W7: an encrypted response with credentials and transaction_id is refused',
+    rejected('/credential', true, 'CREDENTIAL_RESPONSE_EXCLUSIVE'),
+  ],
+  [
+    'W7-deferred',
+    'W7: a deferred response with credentials and transaction_id is refused',
+    rejected('/deferred', false, 'CREDENTIAL_RESPONSE_EXCLUSIVE'),
+  ],
+  [
+    'W7-empty',
+    'W7: an empty transaction_id is refused',
+    rejected('/credential', false, 'CREDENTIAL_RESPONSE_EXCLUSIVE'),
+  ],
+  // OpenID4VCI 1.0 section 11: no notification without a notification_id.
+  [
+    'W8',
+    'W8: a response without notification_id is accepted without a notification',
+    acceptedSilently('/credential'),
+  ],
+  [
+    'W8-deferred',
+    'W8: a deferred response without notification_id is accepted without a notification',
+    acceptedSilently('/deferred'),
+  ],
+  [
+    'W8-empty',
+    'W8: an empty notification_id sends no notification',
+    acceptedSilently('/credential'),
+  ],
+  [
+    'W8-number',
+    'W8: a non-string notification_id sends no notification',
+    acceptedSilently('/credential'),
+  ],
+  ['W8-null', 'W8: a null notification_id sends no notification', acceptedSilently('/credential')],
 ])
   test('wallet response encryption: ' + name, () => assert.deepEqual(results[id], expected));
