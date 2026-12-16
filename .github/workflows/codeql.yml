@@ -31,7 +31,7 @@ jobs:
             os: macos-15
             build: manual
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: ${{ matrix.language == 'swift' && 45 || 25 }}
     permissions:
       contents: read
       security-events: write
