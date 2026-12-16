@@ -144,16 +144,39 @@ export function migrateArrayLog(journal, { namespace, id, origin, ids }) {
         requireThat(equal(log.entry(index), entry), 'LOG_MIGRATION_CONFLICT');
       else requireThat(log.append(entry, entryID) === index, 'LOG_MIGRATION_INDEX');
     }
+    // The marker names the source row state this log now holds. After a rollback the old
+    // release writes that row again; a later run appends its new entries above and moves the
+    // marker to the row it read.
     const marker = journal.get('log-migration', origin);
-    if (!marker)
-      journal.put('log-migration', origin, {
-        namespace,
-        id,
-        sourceRevision: legacy.revision,
-        size: legacy.value.entries.length,
-      });
+    if (
+      !marker ||
+      marker.value.sourceRevision !== legacy.revision ||
+      marker.value.size !== legacy.value.entries.length
+    )
+      journal.put(
+        'log-migration',
+        origin,
+        { namespace, id, sourceRevision: legacy.revision, size: legacy.value.entries.length },
+        marker?.revision ?? -1,
+      );
     return log.head();
   });
+}
+
+// A log migrated from an array row is current only while that row is unchanged since the
+// last migration. A revision or size other than the marker's means the old release wrote
+// entries this log lacks, and the next append would reuse their indices.
+export function requireLogMigration(journal, { namespace, id, origin }) {
+  const legacy = journal.get(namespace, id);
+  if (!legacy) return;
+  const marker = journal.get('log-migration', origin)?.value;
+  requireThat(
+    marker?.namespace === namespace &&
+      marker.id === id &&
+      marker.sourceRevision === legacy.revision &&
+      marker.size === legacy.value?.entries?.length,
+    'LOG_MIGRATION_REQUIRED',
+  );
 }
 
 export function migrateMirrorLog(journal, { kind, origin }) {
@@ -182,7 +205,10 @@ export function migrateMirrorLog(journal, { kind, origin }) {
         'LOG_MIGRATION_ROOT',
       );
     }
-    journal.put('log-migration-archive', archiveID, row.value);
+    // A run after a rollback archives the row the old release last wrote; its entries extend
+    // the earlier archive, which the prefix check in migrateArrayLog has confirmed.
+    const archived = journal.get('log-migration-archive', archiveID);
+    journal.put('log-migration-archive', archiveID, row.value, archived?.revision ?? -1);
     const { entries, ...metadata } = row.value;
     journal.put(namespace, origin, metadata, row.revision);
     return head;
