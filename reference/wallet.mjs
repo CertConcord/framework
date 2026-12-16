@@ -190,27 +190,38 @@ export class OpenIDWallet {
   async receive({ accessToken, configurationID = MDOC_CONFIG, encryptionKey, transactionID }) {
     if (!this.metadata) await this.discover();
     let response;
+    // A deferred request carries its own encryption parameters (OpenID4VCI 1.0 section 9.2).
+    const encryption = encryptionKey && {
+      alg: 'ECDH-ES',
+      enc: 'A256GCM',
+      jwk: publicJWK(createPublicKey(encryptionKey)),
+    };
     if (transactionID)
-      response = await this.post('/deferred', { transaction_id: transactionID }, { accessToken });
+      response = await this.post(
+        '/deferred',
+        {
+          transaction_id: transactionID,
+          ...(encryption ? { credential_response_encryption: encryption } : {}),
+        },
+        { accessToken },
+      );
     else {
       const nonce = await this.post('/nonce', {}),
         params = {
           credential_configuration_id: configurationID,
           proofs: { jwt: [await this.proof(nonce.c_nonce)] },
         };
-      if (encryptionKey)
-        params.credential_response_encryption = {
-          alg: 'ECDH-ES',
-          enc: 'A256GCM',
-          jwk: publicJWK(createPublicKey(encryptionKey)),
-        };
+      if (encryption) params.credential_response_encryption = encryption;
       response = await this.post('/credential', params, { accessToken });
     }
-    if (response.transaction_id) return { deferred: true, ...response };
-    if (typeof response === 'string') {
-      requireThat(encryptionKey, 'CREDENTIAL_DECRYPTION_KEY');
+    // OpenID4VCI 1.0 sections 8.3, 9.2 and 10: once the wallet asks for encryption, every
+    // Credential Response is encrypted whatever its content. A plaintext response is refused
+    // before anything is verified or acknowledged.
+    if (encryption) {
+      requireThat(typeof response === 'string', 'CREDENTIAL_RESPONSE_ENCRYPTION');
       response = decryptJWE(response, encryptionKey);
-    }
+    } else requireThat(typeof response !== 'string', 'CREDENTIAL_DECRYPTION_KEY');
+    if (response.transaction_id) return { deferred: true, ...response };
     requireThat(response.credentials?.length === 1, 'CREDENTIAL_COUNT');
     const credential = response.credentials[0].credential;
     let claims, holderJWK;

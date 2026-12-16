@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 365780,
-      "sha256": "09d1605512ed39ee3f1bb676503aee5753516858382b0959820ee6483dbefc06"
+      "bytes": 365883,
+      "sha256": "89ea33745ff1735474f53310d364bd63d8692e89b9a34fa4d88709366ed2096a"
     },
     {
       "path": "reference/README.md",
@@ -1659,14 +1659,19 @@
       "sha256": "79497bbc812de7f25b02c45fc93ddacb6f3df8cfda8a849ef1dcd51b483a54cf"
     },
     {
+      "path": "reference/oid4vci-response-encryption.test.mjs",
+      "bytes": 8333,
+      "sha256": "4764ae80ad00dc0f96154a5c9366429f9dfe401d61caa3cab992578e875edb54"
+    },
+    {
       "path": "reference/oid4vp-request-audience.test.mjs",
       "bytes": 20524,
       "sha256": "122eed4b3739e1bf03a5ab694d19a7c2aa656d29a675762177925ad48818bc3b"
     },
     {
       "path": "reference/openid.mjs",
-      "bytes": 53104,
-      "sha256": "de94396a23e7873c38008b5f4876f06eaa548c6092672cf708762d3a34718148"
+      "bytes": 53667,
+      "sha256": "04c17e4d41b50737d0846d9272ea31259306de89edbcd93ff198a2bc211bc757"
     },
     {
       "path": "reference/openssl.test.mjs",
@@ -14969,9 +14974,14 @@
       "sha256": "0a0504bacc667f773664e2d39668fe09893ae5216ed83b78472be946a56d8e93"
     },
     {
+      "path": "reference/wallet-response-encryption.test.mjs",
+      "bytes": 5137,
+      "sha256": "40a07f97a479608b28aa909cf491d89f8d7f368fe91fd7baf6eda46324acc77e"
+    },
+    {
       "path": "reference/wallet.mjs",
-      "bytes": 13059,
-      "sha256": "c8bb8ce6a6330d86670257152b9cb84e6ab631e162bdc030149a1c25fcdcaa00"
+      "bytes": 13627,
+      "sha256": "0d7dde0f101b084196f820c3b110fa58525a1d54ad8b6dbcd00646e5a906bb97"
     },
     {
       "path": "reference/webauthn-extensions.test.mjs",
@@ -15040,8 +15050,8 @@
     },
     {
       "path": "spec/bindings/DCP-draft-03.md",
-      "bytes": 71381,
-      "sha256": "49de38e3bf420504e0807795ca1909a1fbfd4847cc32bd3ea7ba1868412afb7d"
+      "bytes": 72318,
+      "sha256": "95f34009705159718b32d782a614dfb062fd611c3164cea2e3fe46e45ee1d378"
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",

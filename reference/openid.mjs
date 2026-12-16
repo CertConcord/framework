@@ -761,18 +761,8 @@ export class CredentialIssuer {
               ).credential,
       };
     });
-    if (params.credential_response_encryption) {
-      const e = params.credential_response_encryption;
-      requireThat(
-        e.alg === 'ECDH-ES' &&
-          ['A128GCM', 'A256GCM'].includes(e.enc) &&
-          !e.zip &&
-          e.jwk?.kty === 'EC' &&
-          e.jwk.crv === 'P-256' &&
-          !e.jwk.d,
-        'encryption_parameters_not_supported',
-      );
-    }
+    if (params.credential_response_encryption)
+      requireResponseEncryption(params.credential_response_encryption);
     const notification_id = b64u(random());
     this.journal.put('notifications', notification_id, {
       clientID: access.clientID,
@@ -786,23 +776,19 @@ export class CredentialIssuer {
         response,
         clientID: access.clientID,
         offerID: access.offerID,
-        encryption: params.credential_response_encryption ?? null,
         expiresAt: now() + 300,
         used: false,
       });
-      return remember({ transaction_id, interval: 1 });
-    }
-    if (params.credential_response_encryption) {
-      const e = params.credential_response_encryption;
-      requireThat(!e.zip, 'encryption_parameters_not_supported');
+      // OpenID4VCI 1.0 section 8.3: a requested encryption applies whatever the content.
+      const acknowledgment = { transaction_id, interval: 1 };
       return remember(
-        encryptJWE(response, e.jwk, {
-          enc: e.enc,
-          kid: e.jwk.kid,
-          classicalException: OPENID_TRANSPORT,
-        }),
+        params.credential_response_encryption
+          ? encryptResponse(acknowledgment, params.credential_response_encryption)
+          : acknowledgment,
       );
     }
+    if (params.credential_response_encryption)
+      return remember(encryptResponse(response, params.credential_response_encryption));
     return remember(response);
   }
   deferred(params, headers) {
@@ -816,14 +802,12 @@ export class CredentialIssuer {
         row.value.offerID === a.offerID,
       'invalid_transaction_id',
     );
+    // OpenID4VCI 1.0 sections 9.1 and 9.2: the deferred request's own
+    // credential_response_encryption decides, whatever the initial request carried.
+    const encryption = params.credential_response_encryption;
+    if (encryption) requireResponseEncryption(encryption);
     this.journal.put('deferred', params.transaction_id, { ...row.value, used: true }, row.revision);
-    return row.value.encryption
-      ? encryptJWE(row.value.response, row.value.encryption.jwk, {
-          enc: row.value.encryption.enc,
-          kid: row.value.encryption.jwk.kid,
-          classicalException: OPENID_TRANSPORT,
-        })
-      : row.value.response;
+    return encryption ? encryptResponse(row.value.response, encryption) : row.value.response;
   }
   notification(params, headers) {
     const a = this.access(headers, this.issuer + '/notification'),
@@ -844,6 +828,29 @@ export class CredentialIssuer {
     );
     return {};
   }
+}
+
+// OpenID4VCI 1.0 sections 8.2 and 10 carry the key management algorithm as the JWK's alg.
+// A top-level alg from earlier drafts is accepted when it names the same algorithm.
+function requireResponseEncryption(e) {
+  const alg = e?.jwk?.alg ?? e?.alg;
+  requireThat(
+    alg === 'ECDH-ES' &&
+      (e.alg === undefined || e.alg === alg) &&
+      ['A128GCM', 'A256GCM'].includes(e.enc) &&
+      e.zip === undefined &&
+      e.jwk.kty === 'EC' &&
+      e.jwk.crv === 'P-256' &&
+      !Object.hasOwn(e.jwk, 'd'),
+    'invalid_encryption_parameters',
+  );
+}
+function encryptResponse(response, e) {
+  return encryptJWE(response, e.jwk, {
+    enc: e.enc,
+    kid: e.jwk.kid,
+    classicalException: OPENID_TRANSPORT,
+  });
 }
 
 const STATIC_WALLET_AUDIENCE = 'https://self-issued.me/v2';
