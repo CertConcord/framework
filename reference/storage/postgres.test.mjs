@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { PostgresJournal } from './postgres.mjs';
-import { IndexedMerkleLog } from './merkle.mjs';
+import { IndexedMerkleLog, migrateArrayLog, requireLogMigration } from './merkle.mjs';
 import { runDemo } from '../demo.mjs';
 import { runFoundationDemo } from '../foundation-demo.mjs';
 import { OpenIDWallet } from '../wallet.mjs';
@@ -94,6 +94,25 @@ test('PostgreSQL atomicity, competing processes, crash rollback and immutable ou
   const reopened = new PostgresJournal(config);
   assert.equal(reopened.result('operation').status, 'UNKNOWN_EXECUTION');
   reopened.close();
+});
+test('PostgreSQL keeps a migrated log behind a rolled-back source row until migrated again', () => {
+  const j = new PostgresJournal({ ...config, tenant: tenant + ':migration' }),
+    entry = Buffer.from('00000000', 'hex'),
+    options = { namespace: 'mtc-log', id: '32473.10.0.1', origin: 'mtc:32473.10.0.1' };
+  try {
+    j.put('mtc-log', options.id, { entries: [entry], ids: ['legacy:0'] });
+    assert.equal(migrateArrayLog(j, options).size, 1);
+    requireLogMigration(j, options);
+    // The old release appends to the array row after a rollback.
+    j.put('mtc-log', options.id, { entries: [entry, entry], ids: ['legacy:0', 'legacy:1'] }, 0);
+    assert.throws(() => requireLogMigration(j, options), /LOG_MIGRATION_REQUIRED/);
+    assert.equal(migrateArrayLog(j, options).size, 2);
+    requireLogMigration(j, options);
+    assert.equal(j.get('log-migration', options.origin).value.sourceRevision, 1);
+    assert.equal(new IndexedMerkleLog(j, options.origin).append(Buffer.from('new'), 'new'), 2);
+  } finally {
+    j.close();
+  }
 });
 test('PostgreSQL backs complete MTC and signer-mdoc issuance, activation and verification', async () => {
   const factory = (prefix) => (role) =>

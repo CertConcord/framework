@@ -30,7 +30,8 @@ import {
   parseCertificate,
   trustAnchorID,
 } from './pki.mjs';
-import { IndexedMerkleLog } from './storage/merkle.mjs';
+import { IndexedMerkleLog, requireLogMigration } from './storage/merkle.mjs';
+import { AuthorityError } from './authority-history.mjs';
 import {
   createMTCTBS,
   logEntryFromTBS,
@@ -58,6 +59,25 @@ const voidingFailures = new Set([
   'MTC_ENTRY_BINDING',
   'MTC_CA_COSIGNATURE',
 ]);
+// Refusals of the request itself after append: a definitive authority decision (INVALID) or
+// a request the issuer policy or the key binding no longer admits. Without a void, any later
+// CA-signed subtree covers the leaf and its subject can assemble a certificate from public
+// material. An unavailable or unsupported authority answer is not a refusal and keeps the
+// request APPENDED, as does a cosigner quorum failure, which a retry with other mirrors cures.
+const requestRefusals = new Set([
+  'ISSUANCE_AUTHORIZATION',
+  'MTC_REGISTRATION_AUTHORITY',
+  'PASSKEY_ADMISSION_REQUIRED',
+  'PASSKEY_RA_BINDING',
+  'PASSKEY_BINDING_INACTIVE',
+  'PASSKEY_PARENT_INACTIVE',
+  'PASSKEY_ATTESTATION_POLICY_CHANGED',
+  'PASSKEY_ISSUANCE_ALREADY_ACTIVE',
+  'PASSKEY_ISSUANCE_BINDING',
+]);
+const refusesRequest = (error) =>
+  error instanceof AuthorityError ? error.overall === 'INVALID' : requestRefusals.has(error?.code);
+const refusedAfterAppend = new WeakSet();
 export class MTCIssuer {
   constructor({
     journal,
@@ -108,10 +128,7 @@ export class MTCIssuer {
       this.issuanceScope.representation === 'MTC' && this.issuanceScope.issuerID === caID,
       'ISSUANCE_SCOPE',
     );
-    requireThat(
-      !journal.get('mtc-log', origin) || journal.get('log-migration', 'mtc:' + origin),
-      'LOG_MIGRATION_REQUIRED',
-    );
+    requireLogMigration(journal, { namespace: 'mtc-log', id: origin, origin: 'mtc:' + origin });
     this.log = new IndexedMerkleLog(journal, 'mtc:' + origin, {
       maxEntries,
       maxBytes: maxLogBytes,
@@ -132,27 +149,40 @@ export class MTCIssuer {
       reconciling = Boolean(stored && equal(stored.rarHash, sha512(rar)));
     requireThat(stored?.state !== 'VOIDED' || !reconciling, 'MTC_ISSUANCE_VOIDED');
     const committed = reconciling ? { committedAt: stored.appendedAt ?? a.issuedAt } : {};
-    requireIssuanceAuthority(a, this, now(), committed);
-    requireThat(
-      a.schemaVersion === 2 &&
-        a.issuedAt <= now() &&
-        (reconciling || a.expiresAt > now()) &&
-        equal(a.policyHash, this.policyHash) &&
-        this.allowedProfiles.includes(a.profileID) &&
-        equal(a.csrHash, sha512(csr)) &&
-        equal(a.spkiHash, sha512(q.spki)) &&
-        a.possessionMode === q.possessionMode,
-      'MTC_REGISTRATION_AUTHORITY',
-    );
-    requireThat(
-      a.profileID !== 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1' || (this.keyBindings && a.keyBindingID),
-      'PASSKEY_ADMISSION_REQUIRED',
-    );
-    const admission =
-      a.profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1'
-        ? this.keyBindings.forIssuance(a.keyBindingID, { ...a, csr })
-        : null;
-    if (admission) requireThat(equal(admission.hash, a.keyBindingHash), 'PASSKEY_RA_BINDING');
+    const admit = () => {
+      requireIssuanceAuthority(a, this, now(), committed);
+      requireThat(
+        a.schemaVersion === 2 &&
+          a.issuedAt <= now() &&
+          (reconciling || a.expiresAt > now()) &&
+          equal(a.policyHash, this.policyHash) &&
+          this.allowedProfiles.includes(a.profileID) &&
+          equal(a.csrHash, sha512(csr)) &&
+          equal(a.spkiHash, sha512(q.spki)) &&
+          a.possessionMode === q.possessionMode,
+        'MTC_REGISTRATION_AUTHORITY',
+      );
+      requireThat(
+        a.profileID !== 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1' ||
+          (this.keyBindings && a.keyBindingID),
+        'PASSKEY_ADMISSION_REQUIRED',
+      );
+      const admitted =
+        a.profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1'
+          ? this.keyBindings.forIssuance(a.keyBindingID, { ...a, csr })
+          : null;
+      if (admitted) requireThat(equal(admitted.hash, a.keyBindingHash), 'PASSKEY_RA_BINDING');
+      return admitted;
+    };
+    let admission;
+    try {
+      admission = admit();
+    } catch (error) {
+      // A refused reconciliation of an appended request voids it (DTI section 16).
+      if (reconciling && stored.state === 'APPENDED' && refusesRequest(error))
+        this.#voidRefused(id, error);
+      throw error;
+    }
     requireMTCCosignerKeys(createPublicKey(this.privateKey), this.members);
     let issuance = this.journal.transaction(() => {
       const old = this.journal.get('mtc-issuance', id);
@@ -195,6 +225,12 @@ export class MTCIssuer {
           { caID: this.caID, logNumber: this.logNumber, index },
         ),
         entry = requireRecognizedLogEntry(logEntryFromTBS(tbs));
+      // An instance started before a rollback must not append over the old release's entries.
+      requireLogMigration(this.journal, {
+        namespace: 'mtc-log',
+        id: origin,
+        origin: 'mtc:' + origin,
+      });
       // The CA later signs every logged entry; it logs only entries it recognizes (-08 5.4).
       requireThat(this.log.append(entry, id) === index, 'MTC_LOG_INDEX');
       const value = { state: 'APPENDED', tbs, index, rarHash: sha512(rar), profileID: a.profileID,
@@ -235,15 +271,18 @@ export class MTCIssuer {
       // own transaction, so the leaf is distributed as a revoked range. A transient failure
       // (an unavailable cosigner, a timeout, I/O) keeps the request APPENDED; a retry
       // reconciles it at the same index without a second append. The failure is reported.
-      if (!voidingFailures.has(error?.code)) throw error;
-      try {
-        this.voidIssuance(id, {
-          reason: typeof error?.code === 'string' && error.code ? error.code : 'ISSUANCE_FAILURE',
-        });
-      } catch {
-        // The row stays APPENDED and is reconciled or voided later.
-      }
+      if (voidingFailures.has(error?.code) || refusedAfterAppend.has(error))
+        this.#voidRefused(id, error);
       throw error;
+    }
+  }
+  #voidRefused(id, error) {
+    try {
+      this.voidIssuance(id, {
+        reason: typeof error?.code === 'string' && error.code ? error.code : 'ISSUANCE_FAILURE',
+      });
+    } catch {
+      // The row stays APPENDED and is reconciled or voided later.
     }
   }
   /** The CA's own cosignature over a cosigned subtree message. */
@@ -283,8 +322,13 @@ export class MTCIssuer {
     );
     verifyCosigners(certificate);
     return this.journal.transaction(() => {
-      requireIssuanceAuthority(a, this, now(), committed);
-      if (admission) this.keyBindings.forIssuance(a.keyBindingID, { ...a, csr });
+      try {
+        requireIssuanceAuthority(a, this, now(), committed);
+        if (admission) this.keyBindings.forIssuance(a.keyBindingID, { ...a, csr });
+      } catch (error) {
+        if (refusesRequest(error)) refusedAfterAppend.add(error);
+        throw error;
+      }
       const old = this.journal.get('mtc-issuance', id);
       if (old.value.state === 'CERTIFIED') return old.value.certificate;
       requireThat(old.value.state === 'APPENDED', 'MTC_ISSUANCE_VOIDED');

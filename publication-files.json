@@ -297,6 +297,7 @@
   "reference/mtc-binding-negatives.test.mjs",
   "reference/mtc-extra-invalid-cosignature.test.mjs",
   "reference/mtc-identity-boundary.test.mjs",
+  "reference/mtc-issuance-log-integrity.test.mjs",
   "reference/mtc-issuance-reconciliation.test.mjs",
   "reference/mtc-issue-verify-consistency.test.mjs",
   "reference/mtc-landmark-state.test.mjs",

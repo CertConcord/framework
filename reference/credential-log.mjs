@@ -1,7 +1,7 @@
 import { H, D, b64u, dcbor, equal, requireThat, keyID, spki, now } from './core.mjs';
 import { evaluateInclusion, leafHash } from './mtc.mjs';
 import { witnessRequest, verifyNote } from './transparency.mjs';
-import { IndexedMerkleLog } from './storage/merkle.mjs';
+import { IndexedMerkleLog, requireLogMigration } from './storage/merkle.mjs';
 import { checkpointBody, noteSignature, indexedMirrorUpload } from './transparency.mjs';
 import { VerificationError } from './verification-result.mjs';
 import {
@@ -30,11 +30,11 @@ export class CredentialLog {
       'CREDENTIAL_LOG_KEY',
     );
     Object.assign(this, { journal, log, mirrors, maxEntries, maxBytes });
-    requireThat(
-      !journal.get('credential-log', log.name) ||
-        journal.get('log-migration', 'credential:' + log.name),
-      'LOG_MIGRATION_REQUIRED',
-    );
+    requireLogMigration(journal, {
+      namespace: 'credential-log',
+      id: log.name,
+      origin: 'credential:' + log.name,
+    });
     this.store = new IndexedMerkleLog(journal, 'credential:' + log.name, { maxEntries, maxBytes });
   }
   /** The entry an earlier issuance attempt reserved under key, if any. */
@@ -46,6 +46,12 @@ export class CredentialLog {
   append(entry, { reservation } = {}) {
     const id = b64u(H('CredentialLogEntry', entry));
     const index = this.journal.transaction(() => {
+        // An instance started before a rollback must not append over the old release's entries.
+        requireLogMigration(this.journal, {
+          namespace: 'credential-log',
+          id: this.log.name,
+          origin: 'credential:' + this.log.name,
+        });
         if (reservation) {
           const ns = 'credential-reservation:' + this.log.name,
             old = this.journal.get(ns, reservation.key);
