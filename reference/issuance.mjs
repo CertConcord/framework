@@ -42,6 +42,7 @@ import {
   mtcLogID,
   requireMTCSubjectKey,
   requireMTCCosignerKeys,
+  requireScopeHash,
 } from './mtc.mjs';
 
 // Failures after log.append that a retry cannot change, all on the CA side: the shared TBS and
@@ -231,6 +232,15 @@ export class MTCIssuer {
         id: origin,
         origin: 'mtc:' + origin,
       });
+      // An instance started before a rotation must not allocate in the closed log, and a log
+      // other than the active one is opened only by rotation.
+      if (!this.#requireOpenLog())
+        this.journal.put(
+          'mtc-log-rotation',
+          this.caID,
+          { issuanceScope: this.issuanceScope, logNumber: this.logNumber, openedAt: now() },
+          -1,
+        );
       // The CA later signs every logged entry; it logs only entries it recognizes (-08 5.4).
       requireThat(this.log.append(entry, id) === index, 'MTC_LOG_INDEX');
       const value = { state: 'APPENDED', tbs, index, rarHash: sha512(rar), profileID: a.profileID,
@@ -361,6 +371,78 @@ export class MTCIssuer {
       const value = { ...old.value, state: 'VOIDED', reason, voidedAt: now(), logNumber: this.logNumber };
       this.journal.put('mtc-issuance', id, value, old.revision);
       return value;
+    });
+  }
+  // DTI section 41: a CA has one active log. The first allocation records it with the issuance
+  // scope, and only a rotation changes it, so another log number cannot start allocating beside
+  // it. A closed log allocates no index; after a rotation the opened log allocates only under the
+  // issuance scope and policy that the rotation committed. Returns whether a record exists.
+  #requireOpenLog() {
+    requireThat(
+      !this.journal.get('mtc-log-terminal', mtcLogID(this.caID, this.logNumber)),
+      'MTC_LOG_CLOSED',
+    );
+    const active = this.journal.get('mtc-log-rotation', this.caID)?.value;
+    if (!active) return false;
+    requireThat(equal(dcbor(active.issuanceScope), dcbor(this.issuanceScope)), 'ISSUANCE_SCOPE');
+    requireThat(
+      active.logNumber === this.logNumber &&
+        (!active.predecessor ||
+          (equal(active.policyHash, this.policyHash) &&
+            equal(active.rtmHash, this.rtmHash) &&
+            active.membershipEpoch === this.membershipEpoch)),
+      'MTC_LOG_ROTATION',
+    );
+    return true;
+  }
+  /**
+   * Rotate to log `logNumber` (DTI section 41). One transaction records this log's terminal
+   * checkpoint (size and root) and the successor's initial state with the governing policy;
+   * the policy defaults to this issuer's. This log then allocates no index, while requests
+   * already appended in it can still be certified or voided. Returns the terminal checkpoint.
+   */
+  rotate({
+    logNumber,
+    policyHash = this.policyHash,
+    rtmHash = this.rtmHash,
+    membershipEpoch = this.membershipEpoch,
+  } = {}) {
+    const origin = mtcLogID(this.caID, this.logNumber);
+    mtcLogID(this.caID, logNumber);
+    requireScopeHash(policyHash, { required: true });
+    requireScopeHash(rtmHash, { required: true });
+    requireThat(
+      logNumber > this.logNumber && Number.isSafeInteger(membershipEpoch),
+      'MTC_LOG_ROTATION',
+    );
+    return this.journal.transaction(() => {
+      this.#requireOpenLog();
+      const size = this.log.head().size,
+        terminal = {
+          caID: this.caID,
+          logNumber: this.logNumber,
+          size,
+          root: this.log.root(size),
+          successorLogNumber: logNumber,
+          closedAt: now(),
+        },
+        old = this.journal.get('mtc-log-rotation', this.caID);
+      this.journal.put('mtc-log-terminal', origin, terminal, -1);
+      this.journal.put(
+        'mtc-log-rotation',
+        this.caID,
+        {
+          issuanceScope: this.issuanceScope,
+          logNumber,
+          predecessor: { logNumber: this.logNumber, size, root: terminal.root },
+          policyHash,
+          rtmHash,
+          membershipEpoch,
+          rotatedAt: terminal.closedAt,
+        },
+        old?.revision ?? -1,
+      );
+      return terminal;
     });
   }
   /** Leaf ranges of voided requests, for verifier revokedRanges distribution. */

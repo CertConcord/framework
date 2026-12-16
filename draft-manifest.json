@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 366352,
-      "sha256": "9c34cff9cea0f1bba50efca62ed59c44e8defd9167608a15019e72700da01fc2"
+      "bytes": 366491,
+      "sha256": "ac73964dc36a2b2d5f68026e27716df263777b125fb6fa1a954a6e2d1cce52ff"
     },
     {
       "path": "reference/README.md",
@@ -824,9 +824,14 @@
       "sha256": "18b153a379995b55911379aee87f6e1412c706a5d3900cbbf610d1849570b7f3"
     },
     {
+      "path": "reference/credential-log-quorum-policy.test.mjs",
+      "bytes": 2633,
+      "sha256": "7e0aaa08e8fcfef8c6c7b662a53f1709ad040baae82e2db60a9f249c045f0b6d"
+    },
+    {
       "path": "reference/credential-log.mjs",
-      "bytes": 11531,
-      "sha256": "b35384e6b4cec8f71d6b02306a28d781342aadd855c0dfadef36f712d81eed23"
+      "bytes": 11835,
+      "sha256": "580301e3c4ad205c0e7293108456b25af44a7053dcad4adc48976e367fb0e8dc"
     },
     {
       "path": "reference/crl-authority-key-identifier-vectors.test.mjs",
@@ -1315,8 +1320,8 @@
     },
     {
       "path": "reference/issuance.mjs",
-      "bytes": 14196,
-      "sha256": "2214aa4c0c1ab3224b0cd6fa4ede1eded2f65afa248ad727c0cd51cbb8890716"
+      "bytes": 17394,
+      "sha256": "bbd209c022630f57e9469ab2526a6a94b7f1134fdb7e8b82eb10eefa2c9285bc"
     },
     {
       "path": "reference/jose-p256-admission.test.mjs",
@@ -1527,6 +1532,16 @@
       "path": "reference/mtc-landmark-state.test.mjs",
       "bytes": 30112,
       "sha256": "505891bfb2d33c6475223f605ea92682665f37c1897c4bdbaaa545738df7fd47"
+    },
+    {
+      "path": "reference/mtc-log-rotation-fixtures.mjs",
+      "bytes": 3975,
+      "sha256": "efb1d4eb326b286f14941465e00ecd6e05bce17faf2c0a6c8811f7eff76b4c49"
+    },
+    {
+      "path": "reference/mtc-log-rotation.test.mjs",
+      "bytes": 4609,
+      "sha256": "562a76a348b34b2ee791998d6bc51ee7fdb966025b2201f5fdce572616441549"
     },
     {
       "path": "reference/mtc-migrated-entry.test.mjs",
@@ -2530,8 +2545,8 @@
     },
     {
       "path": "reference/storage/postgres.test.mjs",
-      "bytes": 22332,
-      "sha256": "ad03354bd3b8d5acd8ccd138e17e9c5e0dc71094672050aac8232772b5f28951"
+      "bytes": 24379,
+      "sha256": "b420777517410285015fb12a0ce5abb8e1b6b72956d8c33cf350a88689af8ffa"
     },
     {
       "path": "reference/storage/schema.sql",
@@ -15115,8 +15130,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 68836,
-      "sha256": "02e5de4fe01ca49e76b785b44ca4eb571b0e73e7a08126e3d589fa39e14b3208"
+      "bytes": 69316,
+      "sha256": "b5605f27f3759baba8b24597d61002dc186c14c2ec2dd1896658352b4c5e1989"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",

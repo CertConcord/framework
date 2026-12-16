@@ -145,9 +145,14 @@ export function evaluateCredentialLog(
     postQuantumSubset,
     'CREDENTIAL_LOG_POST_QUANTUM_SUBSET',
   );
+  // The threshold is an integer from 1 to the member count, and each member has its own
+  // operator ID: receipts are matched to members by operator ID.
   requireThat(
     proof.schemaVersion === 1 &&
       proof.adapterID === 'certconcord-mdoc-issuance-log-v1' &&
+      Array.isArray(members) &&
+      new Set(members.map((m) => m?.operatorID)).size === members.length &&
+      Number.isSafeInteger(threshold) &&
       threshold > 0 &&
       threshold <= members.length &&
       Number.isSafeInteger(proof.index) &&

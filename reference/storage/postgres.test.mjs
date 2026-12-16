@@ -11,6 +11,7 @@ import { exampleAuthorityResolver } from '../example-authorities.mjs';
 import pg from 'pg';
 import { PostgresJournal } from './postgres.mjs';
 import { IndexedMerkleLog, migrateArrayLog, requireLogMigration } from './merkle.mjs';
+import { mtcLogRotationFixture } from '../mtc-log-rotation-fixtures.mjs';
 import { runDemo } from '../demo.mjs';
 import { runFoundationDemo } from '../foundation-demo.mjs';
 import { OpenIDWallet } from '../wallet.mjs';
@@ -120,6 +121,54 @@ test('PostgreSQL keeps a migrated log behind a rolled-back source row until migr
     assert.equal(j.get('log-migration', options.origin).value.sourceRevision, 1);
     assert.equal(new IndexedMerkleLog(j, options.origin).append(Buffer.from('new'), 'new'), 2);
   } finally {
+    j.close();
+  }
+});
+test('PostgreSQL keeps the active MTC log across reopening and rotates it atomically', async () => {
+  const options = { ...config, tenant: tenant + ':rotation' };
+  let j = new PostgresJournal(options);
+  const f = mtcLogRotationFixture({ journal: j });
+  try {
+    // The active log persists: after reopening, another log number allocates only by rotation.
+    await f.issuer(1).issue(await f.request());
+    j.close();
+    j = new PostgresJournal(options);
+    f.useJournal(j);
+    let opened = 'ISSUED';
+    await f
+      .issuer(2)
+      .issue(await f.request())
+      .catch((error) => {
+        opened = error.code;
+      });
+    assert.equal(f.logSize(2), 0, 'log 2 allocated beside the active log 1');
+    assert.equal(opened, 'MTC_LOG_ROTATION');
+    // A rotation whose second write fails leaves neither record behind.
+    const failing = new Proxy(j, {
+      get(target, key) {
+        if (key === 'put')
+          return (namespace, ...rest) => {
+            if (namespace === 'mtc-log-rotation') throw Error('injected rotation failure');
+            return target.put(namespace, ...rest);
+          };
+        const value = target[key];
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    assert.throws(() => f.issuer(1, { journal: failing }).rotate({ logNumber: 2 }), /injected/);
+    assert.equal(j.get('mtc-log-terminal', '32473.10.0.1'), undefined);
+    assert.equal(j.get('mtc-log-rotation', '32473.10').value.logNumber, 1);
+    assert.equal(j.get('mtc-log-rotation', '32473.10').value.predecessor, undefined);
+    assert.equal(f.issuer(1).rotate({ logNumber: 2 }).size, 1);
+    j.close();
+    j = new PostgresJournal(options);
+    f.useJournal(j);
+    await assert.rejects(f.issuer(1).issue(await f.request()), { code: 'MTC_LOG_CLOSED' });
+    assert.equal(f.logSize(1), 1);
+    await f.issuer(2).issue(await f.request());
+    assert.equal(f.logSize(2), 1);
+  } finally {
+    f.close();
     j.close();
   }
 });
