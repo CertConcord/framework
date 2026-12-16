@@ -200,6 +200,8 @@
   "reference/ers-bc186-vectors.test.mjs",
   "reference/ers-optional-fields.test.mjs",
   "reference/ers-pq-cover.test.mjs",
+  "reference/ers-preservation-earliest.test.mjs",
+  "reference/ers-time-order.test.mjs",
   "reference/evidence-plan.mjs",
   "reference/evidence-plan.test.mjs",
   "reference/evidence.mjs",

@@ -185,8 +185,8 @@
     },
     {
       "path": "docs/document-preservation.md",
-      "bytes": 20869,
-      "sha256": "b2d2c5c3f51959a2e8e5ca16f3870022620642b56cf00fa706bce3a202b482db"
+      "bytes": 21320,
+      "sha256": "d7aee33b6cf3f48d93dcb054b4313c83ab0a2c0223ad37623faaed63e3f82c61"
     },
     {
       "path": "docs/draft-acceptance.md",
@@ -270,8 +270,8 @@
     },
     {
       "path": "docs/security-claims.md",
-      "bytes": 11729,
-      "sha256": "652ba6be59c14492e02427deef736c9c8c6458d2a01a0c71987b27a327ccf5e2"
+      "bytes": 11916,
+      "sha256": "fd6cbe3619e5efefb8736a6bbc439ac462ccadb92cbc4361937d805157d83ecc"
     },
     {
       "path": "docs/storage.md",
@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 365883,
-      "sha256": "89ea33745ff1735474f53310d364bd63d8692e89b9a34fa4d88709366ed2096a"
+      "bytes": 365972,
+      "sha256": "6d51e30a7f25b61d2ee182c5659befbc56c9bcae4a20191de08c169b5fcc637a"
     },
     {
       "path": "reference/README.md",
@@ -430,8 +430,8 @@
     },
     {
       "path": "reference/archive.mjs",
-      "bytes": 35398,
-      "sha256": "60168dfc07cf73ec7c54e1bbb7afdc68883dfc893456e0f0209c13f4121ed42c"
+      "bytes": 35707,
+      "sha256": "9bdd21d52c93396053b81fa93e3b02c0ab35cb02ea0799e9eebad0937a877138"
     },
     {
       "path": "reference/arkg.mjs",
@@ -1005,8 +1005,18 @@
     },
     {
       "path": "reference/ers-pq-cover.test.mjs",
-      "bytes": 16741,
-      "sha256": "8051684d2121f63ffae99dd4f67ca7895f59e1944212baaf16ee29fd99650d01"
+      "bytes": 16740,
+      "sha256": "045bd717d14f80a222b0959ab3c9182bb2dbb57af790981bbfdea81c1caf48ea"
+    },
+    {
+      "path": "reference/ers-preservation-earliest.test.mjs",
+      "bytes": 6733,
+      "sha256": "1e4d3d334f411b01fb58d16c2821bd22e2ee875fd73e27f8c67a494da047aaf7"
+    },
+    {
+      "path": "reference/ers-time-order.test.mjs",
+      "bytes": 4696,
+      "sha256": "841ff8798d4f7b605a67a0115a825361a33c251e560d5fdcadea10359e2d845b"
     },
     {
       "path": "reference/evidence-plan.mjs",
@@ -15055,8 +15065,8 @@
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
-      "bytes": 47353,
-      "sha256": "ea5620bb8086ee359c8973472cc858f15bd2465175c1da7d3afa803c4f95e1a1"
+      "bytes": 47721,
+      "sha256": "82060339c1ad78a3a967fa23419f60bbdac8dda4675f93605e4af1e6a32af16d"
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",
@@ -17310,8 +17320,8 @@
     },
     {
       "path": "spec/profiles.md",
-      "bytes": 28852,
-      "sha256": "c7e605cdc10b99fd88ed3b74a073c6da1847d90f51d59109a0ef7fc7237a73c6"
+      "bytes": 29263,
+      "sha256": "d27882c7baece5f9d8e1a6aa753cc78c45d069bd74d0a6d78f563fcf90d36f11"
     },
     {
       "path": "spec/trust-core.md",
