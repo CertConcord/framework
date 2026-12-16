@@ -86,6 +86,31 @@ for (const row of vectors.cases) {
   });
 }
 
+// OpenID4VCI 1.0 Appendix G.6.3 registers application/openidvci-issuer-metadata+jwt for the
+// compact signed metadata; the body and every check are those of the compact-jwt row.
+for (const contentType of [
+  'application/openidvci-issuer-metadata+jwt',
+  'Application/OpenIDVCI-Issuer-Metadata+JWT; charset=utf-8',
+])
+  test('wallet metadata: registered media type ' + contentType, async (t) => {
+    const row = vectors.cases.find((x) => x.id === 'compact-jwt');
+    t.mock.timers.enable({ apis: ['Date'], now: row.at * 1000 });
+    t.mock.method(globalThis, 'fetch', async () => response({ ...row, contentType }));
+    const subject = wallet(row);
+    assert.deepEqual(structuredClone(await subject.discover()), row.expectedClaims);
+  });
+
+test('wallet metadata: the registered media type does not admit a JSON envelope', async (t) => {
+  const row = vectors.cases.find((x) => x.id === 'legacy-json-same-jwt');
+  t.mock.timers.enable({ apis: ['Date'], now: row.at * 1000 });
+  t.mock.method(globalThis, 'fetch', async () =>
+    response({ ...row, contentType: 'application/openidvci-issuer-metadata+jwt' }),
+  );
+  const subject = wallet(row);
+  await assert.rejects(subject.discover(), (error) => error.message === 'BAD_BASE64URL');
+  assert.equal(subject.metadata, undefined);
+});
+
 test('wallet metadata: failed rediscovery does not replace authenticated metadata or signer', async (t) => {
   const good = vectors.cases.find((row) => row.id === 'compact-jwt');
   const bad = vectors.cases.find((row) => row.id === 'wrong-credential_issuer');

@@ -826,8 +826,18 @@ export class CredentialIssuer {
       encryption: params.credential_response_encryption ?? null,
       defer,
     }), previous = this.journal.get('credential-results', access.offerID);
+    const authorize = () => {
+      for (const k of holderKeys)
+        requireThat(
+          this.authorizeCredential({ offer: offer.value, holderJWK: k.jwk, access }) === true,
+          'credential_request_denied',
+        );
+    };
     if (previous) {
       requireThat(equal(previous.value.requestHash, requestHash), 'ISSUANCE_CONFLICT');
+      // A stored result is returned only while its authorization still holds, so an identical
+      // retry after a device binding is revoked is refused like a new request.
+      authorize();
       return previous.value.result;
     }
     requireThat(!offer.value.issued, 'invalid_credential_request');
@@ -836,11 +846,7 @@ export class CredentialIssuer {
       return result;
     };
     this.journal.put('offers', access.offerID, { ...offer.value, issued: true }, offer.revision);
-    for (const k of holderKeys)
-      requireThat(
-        this.authorizeCredential({ offer: offer.value, holderJWK: k.jwk, access }) === true,
-        'credential_request_denied',
-      );
+    authorize();
     // Every check of the request comes before the first mint: a mint may append to a credential
     // log in its own journal, which a later rejection here would not roll back.
     if (params.credential_response_encryption) {
@@ -896,8 +902,10 @@ export class CredentialIssuer {
     const response = { credentials, notification_id };
     if (defer) {
       const transaction_id = b64u(random());
+      // The holder keys let deferred() ask authorizeCredential again before it delivers.
       this.journal.put('deferred', transaction_id, {
         response,
+        holders: holderKeys.map((k) => k.jwk),
         clientID: access.clientID,
         offerID: access.offerID,
         expiresAt: now() + DEFERRED_LIFETIME,
@@ -927,6 +935,19 @@ export class CredentialIssuer {
         row.value.offerID === a.offerID,
       'invalid_transaction_id',
     );
+    // A stored deferred result is delivered only while its authorization still holds. A row
+    // written by an earlier release carries no holder keys and cannot be rechecked.
+    requireThat(
+      Array.isArray(row.value.holders) && row.value.holders.length > 0,
+      'DEFERRED_TRANSACTION_FORMAT',
+    );
+    const offer = this.journal.get('offers', row.value.offerID);
+    requireThat(offer, 'credential_request_denied');
+    for (const holderJWK of row.value.holders)
+      requireThat(
+        this.authorizeCredential({ offer: offer.value, holderJWK, access: a }) === true,
+        'credential_request_denied',
+      );
     // OpenID4VCI 1.0 sections 9.1 and 9.2: the deferred request's own
     // credential_response_encryption decides, whatever the initial request carried.
     const encryption = params.credential_response_encryption;

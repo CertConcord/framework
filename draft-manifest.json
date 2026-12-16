@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 56198,
-      "sha256": "e622094f63ba03be44dd4eec57e266aa0aae5cbfff8e4ada937e486eaf5b9610"
+      "bytes": 56298,
+      "sha256": "ce8679a5520bc57641d1e17f1f1c5bc58a1ed714cc0126e5aaa0c0c2dcb8bdab"
     },
     {
       "path": "docs/apple-identity.md",
@@ -200,8 +200,8 @@
     },
     {
       "path": "docs/ecosystem.md",
-      "bytes": 12134,
-      "sha256": "b49db558c6116aaace47a06bf75bd1318ab00c8e5c51b65d547ffc6a6eb23dad"
+      "bytes": 12167,
+      "sha256": "08a547f157363b43f456075c223b7f68dfa213f558b678b53405b27fbba847c4"
     },
     {
       "path": "docs/eudi-architecture.md",
@@ -275,8 +275,8 @@
     },
     {
       "path": "docs/storage.md",
-      "bytes": 10788,
-      "sha256": "bf61fbdf02822378e449fba873d55069e8412ad492be9a7f9d273ef2c0e3b2bc"
+      "bytes": 11147,
+      "sha256": "6f89d4b324bd9fcc4a8689a3592f9f35f7d62799c9fd88fc24f2b378e33ba763"
     },
     {
       "path": "docs/timestamp-application.md",
@@ -1260,8 +1260,8 @@
     },
     {
       "path": "reference/identity-credential-binding.test.mjs",
-      "bytes": 13775,
-      "sha256": "3421bf8efe98bc1449a732a4216cc4c0cfd23e4a86f151624c02bf237eba5182"
+      "bytes": 15949,
+      "sha256": "eb44a88c879f3d84191565f9f7dff136ad8365d3fd90e82313937f739524fe6e"
     },
     {
       "path": "reference/identity-crl-usage.test.mjs",
@@ -1280,8 +1280,8 @@
     },
     {
       "path": "reference/identity.mjs",
-      "bytes": 14057,
-      "sha256": "982f7da7f83d9867396746a17fd1429fe4bcb16f2160fe22f7b563f4357be0af"
+      "bytes": 14338,
+      "sha256": "20b7b4bab9c28bd5c2ef151eabde49148a4a0e02d2d6e1e37fa968400f9fd15d"
     },
     {
       "path": "reference/independent.test.mjs",
@@ -1640,8 +1640,8 @@
     },
     {
       "path": "reference/oauth-grant-lifecycle.test.mjs",
-      "bytes": 18285,
-      "sha256": "9f409662eae87b00de79863a772bcec615f7f5d163b8befadc501b3e251943d0"
+      "bytes": 21586,
+      "sha256": "096629b2426be38710ba911d13239ff20b67ec07ccfcf008e481e62c033bab6a"
     },
     {
       "path": "reference/ocsp-algorithm-admission.test.mjs",
@@ -1700,8 +1700,8 @@
     },
     {
       "path": "reference/openid.mjs",
-      "bytes": 62073,
-      "sha256": "22ba3ee71c72b385c5c14b0e7d68002f6ba64ccc50dfdc8a07d72317435af27f"
+      "bytes": 63098,
+      "sha256": "63842de1144feee444c9b4ea9bec9c4090547482282127773c9fcdf24f9bd4a6"
     },
     {
       "path": "reference/openssl.test.mjs",
@@ -2230,8 +2230,8 @@
     },
     {
       "path": "reference/registration-authorization.test.mjs",
-      "bytes": 24231,
-      "sha256": "f1377b78e90eec4fdf9b2aa7ecbdd1c8d723a3a9a4d0d1e73060e65938fac888"
+      "bytes": 24308,
+      "sha256": "8940d4b0e0f3463c2b0bc5997160f3f528880046c15bc36561031d484d1d6c2f"
     },
     {
       "path": "reference/registry.json",
@@ -2515,8 +2515,8 @@
     },
     {
       "path": "reference/storage/postgres.test.mjs",
-      "bytes": 12107,
-      "sha256": "ed56ccaa968e5632e2c15dc7ff1efc29cafa2bc004199a5bba7841c9ab119fef"
+      "bytes": 15813,
+      "sha256": "b9d8db275c9442ce7d38717290d7f13135ea610fd4f705d6453fc786cb02d9b7"
     },
     {
       "path": "reference/storage/schema.sql",
@@ -15005,18 +15005,18 @@
     },
     {
       "path": "reference/wallet-metadata-envelope.test.mjs",
-      "bytes": 4353,
-      "sha256": "0a0504bacc667f773664e2d39668fe09893ae5216ed83b78472be946a56d8e93"
+      "bytes": 5641,
+      "sha256": "c362aff0bc2d484b2de04bb2af0037f3a5494186b53d210ffac456adc3f8b1bb"
     },
     {
       "path": "reference/wallet-response-encryption.test.mjs",
-      "bytes": 5137,
-      "sha256": "40a07f97a479608b28aa909cf491d89f8d7f368fe91fd7baf6eda46324acc77e"
+      "bytes": 7839,
+      "sha256": "ad16a6df91eefc4667e375ff71e468d0283935eaf5451f5f8d459407884b0b50"
     },
     {
       "path": "reference/wallet.mjs",
-      "bytes": 13992,
-      "sha256": "c69be0fb9afe4d75552b484c3ae6de34b786cc9fc271cdd84c98f5055597922a"
+      "bytes": 14859,
+      "sha256": "b1b92caf2c382ce8bed7840d4e20a566cd418cd1777c8eb3a328c0ad39c35898"
     },
     {
       "path": "reference/webauthn-extensions.test.mjs",
@@ -15085,8 +15085,8 @@
     },
     {
       "path": "spec/bindings/DCP-draft-03.md",
-      "bytes": 72318,
-      "sha256": "95f34009705159718b32d782a614dfb062fd611c3164cea2e3fe46e45ee1d378"
+      "bytes": 72644,
+      "sha256": "6fd08d6d835d061121309f20384f757055f721d5d4055574a5630fbcb2f0dd9d"
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",

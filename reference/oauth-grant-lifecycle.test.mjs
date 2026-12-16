@@ -13,7 +13,7 @@ import { OpenIDWallet } from './wallet.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
 
 // OpenID4VCI and OAuth code, token and retention lifecycle (Labs A10, A18, F14, M20, the client
-// authentication method binding and research screens ae, ag, am and as).
+// authentication method binding and research screens ae, ag, am, aq and as).
 const issuerURL = 'https://issuer.example',
   clientID = 'https://wallet.example',
   redirectURI = 'https://wallet.example/cb',
@@ -132,7 +132,7 @@ function fixture(t, { issuer: url = issuerURL, clients = [], ...options } = {}) 
       { ...clientAuth(), grant_type: 'refresh_token', refresh_token: refreshToken },
       { dpop: proof('/token') },
     );
-  const credential = (accessToken) =>
+  const credential = (accessToken, options) =>
     issuer.credential(
       {
         credential_configuration_id: CONFIG_ID,
@@ -147,6 +147,12 @@ function fixture(t, { issuer: url = issuerURL, clients = [], ...options } = {}) 
         },
       },
       { authorization: 'DPoP ' + accessToken, dpop: proof('/credential', accessToken) },
+      options,
+    );
+  const deferred = (accessToken, transactionID) =>
+    issuer.deferred(
+      { transaction_id: transactionID },
+      { authorization: 'DPoP ' + accessToken, dpop: proof('/deferred', accessToken) },
     );
   const advance = (seconds) => t.mock.timers.tick(seconds * 1000);
   return {
@@ -162,6 +168,8 @@ function fixture(t, { issuer: url = issuerURL, clients = [], ...options } = {}) 
     preAuthorized,
     refresh,
     credential,
+    deferred,
+    holder,
     advance,
     proof,
   };
@@ -176,6 +184,77 @@ test('A18: a replayed authorization code revokes the tokens issued from it', (t)
   assert.throws(() => f.refresh(first.refresh_token), { code: 'invalid_grant' });
   // Control: an unreplayed code still issues.
   assert.equal(f.credential(f.redeem(f.authorizationCode()).access_token).credentials.length, 1);
+});
+
+test('aq: a remembered credential result is returned only while its authorization holds', async (t) => {
+  await t.test('callback returns false', (st) => {
+    const allowed = { value: true },
+      f = fixture(st, { authorizeCredential: () => allowed.value }),
+      first = f.redeem(f.authorizationCode()),
+      issued = JSON.stringify(f.credential(first.access_token));
+    // Control: an identical retry returns the stored result.
+    assert.equal(JSON.stringify(f.credential(first.access_token)), issued);
+    allowed.value = false;
+    assert.throws(() => f.credential(first.access_token), { code: 'credential_request_denied' });
+    allowed.value = true;
+    assert.equal(JSON.stringify(f.credential(first.access_token)), issued);
+  });
+  await t.test('callback throws', (st) => {
+    const allowed = { value: true },
+      f = fixture(st, {
+        authorizeCredential: () => {
+          c.requireThat(allowed.value, 'CREDENTIAL_DEVICE_BINDING');
+          return true;
+        },
+      }),
+      first = f.redeem(f.authorizationCode());
+    f.credential(first.access_token);
+    allowed.value = false;
+    assert.throws(() => f.credential(first.access_token), { code: 'CREDENTIAL_DEVICE_BINDING' });
+  });
+});
+
+test('aq: a deferred credential is delivered only while its authorization holds', async (t) => {
+  const setup = (st, authorizeCredential) => {
+    const f = fixture(st, { authorizeCredential }),
+      token = f.redeem(f.authorizationCode()).access_token,
+      ack = f.credential(token, { defer: true });
+    return { f, token, id: ack.transaction_id };
+  };
+  await t.test('the row keeps the holder keys', (st) => {
+    const { f, id } = setup(st, () => true),
+      holders = f.journal.get('deferred', id).value.holders;
+    assert.deepEqual(
+      holders.map((jwk) => j.thumbprint(jwk)),
+      [j.thumbprint(j.publicJWK(f.holder.publicKey))],
+    );
+  });
+  await t.test('callback returns false', (st) => {
+    const allowed = { value: true },
+      { f, token, id } = setup(st, () => allowed.value);
+    allowed.value = false;
+    assert.throws(() => f.deferred(token, id), { code: 'credential_request_denied' });
+    // The refusal does not consume the transaction.
+    allowed.value = true;
+    assert.equal(f.deferred(token, id).credentials.length, 1);
+  });
+  await t.test('callback throws', (st) => {
+    const allowed = { value: true },
+      { f, token, id } = setup(st, () => {
+        c.requireThat(allowed.value, 'CREDENTIAL_DEVICE_BINDING');
+        return true;
+      });
+    allowed.value = false;
+    assert.throws(() => f.deferred(token, id), { code: 'CREDENTIAL_DEVICE_BINDING' });
+  });
+  await t.test('a row without holder keys from an earlier release is refused', (st) => {
+    const { f, token, id } = setup(st, () => true),
+      row = f.journal.get('deferred', id),
+      { holders, ...earlier } = row.value;
+    assert.ok(holders);
+    f.journal.put('deferred', id, earlier, row.revision);
+    assert.throws(() => f.deferred(token, id), { code: 'DEFERRED_TRANSACTION_FORMAT' });
+  });
 });
 
 test('F14: a refresh token ends with the offer, at issuance and with the subject binding', async (t) => {
