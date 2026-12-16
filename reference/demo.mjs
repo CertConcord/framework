@@ -248,7 +248,13 @@ export async function runDemo({
         trustDomainID,
         policyHash,
       }),
-      nonce = bindings.challenge(),
+      enrollmentSessionID = c.b64u(c.random()),
+      nonce = bindings.challenge({
+        subjectID,
+        documentKeyID: c.keyID(documentKey.publicKey),
+        profileID,
+        sessionID: enrollmentSessionID,
+      }),
       authorization = p.signCMS(
         {
           content: c.D('DeviceRegistrationAuthorization', {
@@ -257,6 +263,7 @@ export async function runDemo({
             policyHash,
             holderKeyID: c.keyID(holder.publicKey),
             subjectID,
+            profileID,
             documentKeyID: c.keyID(documentKey.publicKey),
             audience: 'certconcord-device-registry',
             issuedAt: c.now(),
@@ -278,7 +285,13 @@ export async function runDemo({
         }),
         holder.privateKey,
       ),
-      binding = bindings.enroll({ authorization, holderPublicKey: holder.publicKey, nonce, proof });
+      binding = bindings.enroll({
+        authorization,
+        holderPublicKey: holder.publicKey,
+        nonce,
+        proof,
+        sessionID: enrollmentSessionID,
+      });
     const clientID = 'https://wallet.example',
       credentialIssuer = new RRACredentialIssuer({
         bindings,

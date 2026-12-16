@@ -100,7 +100,10 @@ test('RRA VCI admission rejects foreign domain, changed holder, caller claims an
       policyHash,
     });
   const enroll = (domain) => {
-    const authorization = p.signCMS(
+    const documentKeyID = c.random(64),
+      profileID = 'CERTCONCORD-PERSON-SIGN-v1',
+      sessionID = c.b64u(c.random()),
+      authorization = p.signCMS(
         {
           certificate,
           content: c.D('DeviceRegistrationAuthorization', {
@@ -108,8 +111,9 @@ test('RRA VCI admission rejects foreign domain, changed holder, caller claims an
             trustDomainID: domain,
             policyHash,
             subjectID,
+            profileID,
             holderKeyID: c.keyID(holder.publicKey),
-            documentKeyID: c.random(64),
+            documentKeyID,
             audience: 'certconcord-device-registry',
             issuedAt: c.now(),
             expiresAt: c.now() + 60,
@@ -120,7 +124,7 @@ test('RRA VCI admission rejects foreign domain, changed holder, caller claims an
         },
         key.privateKey,
       ),
-      nonce = registry.challenge(),
+      nonce = registry.challenge({ subjectID, documentKeyID, profileID, sessionID }),
       proof = c.sign(
         c.D('DeviceRegistrationProof', {
           schemaVersion: 1,
@@ -130,7 +134,13 @@ test('RRA VCI admission rejects foreign domain, changed holder, caller claims an
         }),
         holder.privateKey,
       );
-    return registry.enroll({ authorization, nonce, proof, holderPublicKey: holder.publicKey });
+    return registry.enroll({
+      authorization,
+      nonce,
+      proof,
+      holderPublicKey: holder.publicKey,
+      sessionID,
+    });
   };
   try {
     assert.throws(() => enroll(c.random()), /REGISTRATION_AUTHORITY/);
@@ -190,6 +200,128 @@ test('RRA VCI admission rejects foreign domain, changed holder, caller claims an
       () => registry.authorizeCredential({ offer, holderJWK: publicJWK(holder.publicKey) }),
       /INACTIVE/,
     );
+  } finally {
+    journal.close();
+  }
+});
+
+// An ML-DSA-65 holder is admitted only unattested, so these registries set allowUnattested.
+// That option must not relax the challenge context or the enrollment session.
+const unattestedAdmission = () => {
+  const journal = new Journal(),
+    key = c.generate('ml-dsa-87'),
+    holder = c.generate('ml-dsa-65'),
+    certificate = p.issueCertificate(
+      {
+        publicKey: key.publicKey,
+        subject: p.name('Synthetic RA'),
+        issuer: p.name('Synthetic RA'),
+        serial: 1,
+        profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+      },
+      key.privateKey,
+    ),
+    trustDomainID = c.random(),
+    policyHash = c.random(64),
+    audience = 'certconcord-device-registry',
+    context = {
+      subjectID: c.random(),
+      documentKeyID: c.random(64),
+      profileID: 'CERTCONCORD-PERSON-SIGN-v1',
+      sessionID: c.b64u(c.random()),
+    },
+    registry = new DeviceBindingRegistry({
+      allowUnattested: true,
+      journal,
+      registrationAuthorityCertificate: certificate,
+      trustDomainID,
+      policyHash,
+    });
+  const enroll = (nonce, sessionID, claims = {}) => {
+    const authorization = p.signCMS(
+      {
+        certificate,
+        content: c.D('DeviceRegistrationAuthorization', {
+          schemaVersion: 1,
+          trustDomainID,
+          policyHash,
+          subjectID: context.subjectID,
+          profileID: context.profileID,
+          holderKeyID: c.keyID(holder.publicKey),
+          documentKeyID: context.documentKeyID,
+          audience,
+          issuedAt: c.now(),
+          expiresAt: c.now() + 60,
+          attestationEvidenceHash: c.random(64),
+          keyAssurance: 'KAL1',
+          localUVPolicy: 'UNASSESSED',
+          ...claims,
+        }),
+      },
+      key.privateKey,
+    );
+    return registry.enroll({
+      authorization,
+      nonce,
+      sessionID,
+      holderPublicKey: holder.publicKey,
+      proof: c.sign(
+        c.D('DeviceRegistrationProof', {
+          schemaVersion: 1,
+          authorizationHash: c.sha512(authorization),
+          nonce,
+          audience,
+        }),
+        holder.privateKey,
+      ),
+    });
+  };
+  // A challenge record without context, as a registry that skipped the context check stored it.
+  const contextlessRecord = () => {
+    const nonce = journal.issueNonce('device-registration', 120);
+    journal.put('key-admission-challenge', nonce, {
+      schemaVersion: 1,
+      trustDomainID,
+      policyHash,
+      audience,
+      issuedAt: c.now(),
+      expiresAt: c.now() + 120,
+    });
+    return nonce;
+  };
+  return { journal, registry, context, enroll, contextlessRecord };
+};
+
+test('Unattested key admission rejects a contextless challenge and enrollment without a session', () => {
+  const { journal, registry, context, enroll, contextlessRecord } = unattestedAdmission();
+  try {
+    assert.throws(() => registry.challenge(), /KEY_ADMISSION_CONTEXT/);
+    const { sessionID, ...unsessioned } = context;
+    assert.throws(() => registry.challenge(unsessioned), /KEY_ADMISSION_CONTEXT/);
+    assert.throws(() => enroll(contextlessRecord(), undefined), /KEY_ADMISSION_SESSION/);
+    assert.throws(() => enroll(registry.challenge(context), undefined), /KEY_ADMISSION_SESSION/);
+    assert.equal(enroll(registry.challenge(context), sessionID).status, 'ACTIVE');
+  } finally {
+    journal.close();
+  }
+});
+
+test('Unattested key admission binds enrollment to the challenge session and context', () => {
+  const { journal, registry, context, enroll, contextlessRecord } = unattestedAdmission(),
+    foreign = c.b64u(c.random());
+  try {
+    assert.throws(() => enroll(contextlessRecord(), foreign), /KEY_ADMISSION_SESSION/);
+    assert.throws(() => enroll(registry.challenge(context), foreign), /KEY_ADMISSION_SESSION/);
+    for (const claims of [
+      { subjectID: c.random() },
+      { documentKeyID: c.random(64) },
+      { profileID: 'CERTCONCORD-PERSON-AUTH-v1' },
+    ])
+      assert.throws(
+        () => enroll(registry.challenge(context), context.sessionID, claims),
+        /KEY_ADMISSION_AUTHORITY/,
+      );
+    assert.equal(enroll(registry.challenge(context), context.sessionID).status, 'ACTIVE');
   } finally {
     journal.close();
   }
