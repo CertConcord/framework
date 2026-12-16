@@ -206,10 +206,13 @@ export class AnnexCVerifier {
           }
         : {}),
     };
+    // The one-time HPKE recipient key has served its purpose once the row leaves REQUESTED.
+    const answered = { ...r };
+    delete answered.privateKey;
     this.journal.put(
       'annex-c',
       id,
-      { ...r, status: 'COMPLETED', result: qualification },
+      { ...answered, status: 'COMPLETED', result: qualification },
       row.revision,
     );
     return qualification;
@@ -249,5 +252,24 @@ export class AnnexCVerifier {
     requireFreshIdentityAssessment(r.result.statusAssessment);
     this.journal.put('annex-c', id, { ...r, status: 'CONSUMED' }, row.revision);
     return r.result;
+  }
+  // Retention. Every use of a row requires it to be unexpired, so a row and the verified result
+  // it holds are deleted once it has expired.
+  purge({ at = now(), limit = 1000 } = {}) {
+    requireThat(
+      Number.isSafeInteger(at) && at >= 0 && Number.isSafeInteger(limit) && limit > 0,
+      'RETENTION_PARAMETERS',
+    );
+    let count = 0;
+    for (const { id } of this.journal.list('annex-c')) {
+      if (count === limit) break;
+      this.journal.transaction(() => {
+        const row = this.journal.get('annex-c', id);
+        if (!row || !(row.value.expiresAt <= at)) return;
+        this.journal.delete('annex-c', id, row.revision);
+        count++;
+      });
+    }
+    return { deleted: count ? { 'annex-c': count } : {} };
   }
 }

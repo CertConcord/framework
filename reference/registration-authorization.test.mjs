@@ -23,6 +23,20 @@ import { runFoundationDemo } from './foundation-demo.mjs';
 import { PasskeySigningRegistry } from './passkey-credentials.mjs';
 
 const profileID = 'CERTCONCORD-PERSON-SIGN-v1';
+const PRE_AUTH = 'urn:ietf:params:oauth:grant-type:pre-authorized_code';
+// The journal key of a bearer code, computed independently of openid.mjs.
+const grantKey = (value) => c.b64u(c.sha256(Buffer.from(value)));
+const offerCode = (offer) =>
+  offer.grants[PRE_AUTH]?.['pre-authorized_code'] ?? offer.grants.authorization_code.issuer_state;
+// An offer with its bearer value removed: a personal mdoc retry renews only that value.
+const withoutCode = (offer) =>
+  offer?.grants
+    ? JSON.parse(
+        JSON.stringify(offer, (key, value) =>
+          key === 'pre-authorized_code' || key === 'issuer_state' ? undefined : value,
+        ),
+      )
+    : offer;
 
 function fixture(t, representation, { statusURI } = {}) {
   const journals = [],
@@ -262,7 +276,7 @@ for (const representation of ['X509', 'MTC', 'MDOC']) {
     );
     const issued = await f.issue(bytes);
     assert(issued);
-    assert.deepEqual(c.dcbor(await f.issue(bytes)), c.dcbor(issued));
+    assert.deepEqual(c.dcbor(withoutCode(await f.issue(bytes))), c.dcbor(withoutCode(issued)));
     assert.equal(f.allocated()[0].length, 1);
   });
   test(`${representation} issuance rejects authenticated schema1 before allocating state`, async (t) => {
@@ -479,15 +493,17 @@ test('personal mdoc offer retains separate CMS-byte and signed-body registration
     bytes = f.raw(2),
     offer = f.issue(bytes);
   const authenticated = readControl(bytes, 'RegistrationAuthorization', f.ra.certificate);
-  const claims = f.issuer.journal.get('offers', offer.grants.authorization_code.issuer_state).value
-    .claims;
+  const claims = f.issuer.journal.get(
+    'offers',
+    grantKey(offer.grants.authorization_code.issuer_state),
+  ).value.claims;
   assert.deepEqual(claims.ra_authorization_hash, c.sha512(bytes));
   assert.deepEqual(
     claims.ra_authorization_commitment,
     c.H('RegistrationAuthorization', authenticated),
   );
   assert.notDeepEqual(claims.ra_authorization_commitment, claims.ra_authorization_hash);
-  assert.deepEqual(c.dcbor(f.issue(bytes)), c.dcbor(offer));
+  assert.deepEqual(c.dcbor(withoutCode(f.issue(bytes))), c.dcbor(withoutCode(offer)));
   assert.deepEqual(
     f.allocated().map((rows) => rows.length),
     [1, 1, 1],
@@ -562,17 +578,14 @@ for (const preAuthorized of [false, true]) {
             preAuthorized,
             ...(preAuthorized ? { txCode: '123456' } : {}),
           };
-          const offer = f.issuer.offer(request);
-          assert.deepEqual(c.dcbor(f.issuer.offer(request)), c.dcbor(offer));
-          const id = preAuthorized
-            ? offer.grants['urn:ietf:params:oauth:grant-type:pre-authorized_code'][
-                'pre-authorized_code'
-              ]
-            : offer.grants.authorization_code.issuer_state;
-          const saved = f.issuer.journal.get('offers', id);
+          const first = f.issuer.offer(request),
+            offer = f.issuer.offer(request);
+          assert.notEqual(offerCode(offer), offerCode(first));
+          const id = offerCode(offer);
+          const saved = f.issuer.journal.get('offers', grantKey(id));
           if (defect === 'missing') delete saved.value.claims.ra_authorization_commitment;
           else saved.value.claims.ra_authorization_commitment = Buffer.alloc(64);
-          f.issuer.journal.put('offers', id, saved.value, saved.revision);
+          f.issuer.journal.put('offers', grantKey(id), saved.value, saved.revision);
           const before = f.allocated();
           const restarted = new PersonalMdocCA({ ...f.issuer });
           assert.throws(() => restarted.offer(request), {
@@ -587,6 +600,65 @@ for (const preAuthorized of [false, true]) {
           assert.deepEqual(f.allocated(), before);
           assert.deepEqual(f.issuer.journal.list('personal-mdoc'), []);
         });
+    },
+  );
+}
+
+for (const preAuthorized of [false, true]) {
+  test(
+    'personal mdoc approval keeps no bearer code and a retry renews the one ' +
+      (preAuthorized ? 'pre-authorized' : 'authorization-code') +
+      ' grant',
+    (t) => {
+      const f = fixture(t, 'MDOC'),
+        journal = f.issuer.journal,
+        request = {
+          csr: f.csr,
+          rar: f.raw(2),
+          bindingID: Buffer.alloc(32, 1),
+          preAuthorized,
+          ...(preAuthorized ? { txCode: '123456' } : {}),
+        };
+      const approvals = () =>
+          journal
+            .list('personal-mdoc-approval')
+            .map(({ id }) => journal.get('personal-mdoc-approval', id).value),
+        stored = (code) =>
+          ['personal-mdoc-approval', 'offers'].some((namespace) =>
+            journal
+              .list(namespace)
+              .some(
+                ({ id }) =>
+                  id === code ||
+                  Buffer.from(c.dcbor(journal.get(namespace, id).value)).includes(
+                    Buffer.from(code),
+                  ),
+              ),
+          ),
+        live = () =>
+          journal.list('offers').filter(({ id }) => !journal.get('offers', id).value.used).length;
+      const first = f.issuer.offer(request),
+        code = offerCode(first);
+      assert.equal(approvals().length, 1);
+      assert.equal(stored(code), false);
+      assert.equal(live(), 1);
+      const retried = f.issuer.offer(request),
+        renewed = offerCode(retried);
+      assert.notEqual(renewed, code);
+      assert.equal(stored(code), false);
+      assert.equal(stored(renewed), false);
+      assert.equal(live(), 1);
+      assert.equal(journal.get('offers', grantKey(code)), undefined);
+      assert.equal(journal.list('offers').length, 1);
+      const grant = journal.get('offers', grantKey(renewed));
+      assert.equal(grant.value.used, false);
+      assert.deepEqual(grant.value.claims.ra_authorization_hash, c.sha512(request.rar));
+      assert.deepEqual(c.dcbor(withoutCode(retried)), c.dcbor(withoutCode(first)));
+      const restarted = new PersonalMdocCA({ ...f.issuer });
+      journal.put('offers', grantKey(renewed), { ...grant.value, issued: true }, grant.revision);
+      const before = f.allocated();
+      assert.throws(() => restarted.offer(request), { code: 'PERSONAL_MDOC_OFFER_CONSUMED' });
+      assert.deepEqual(f.allocated(), before);
     },
   );
 }

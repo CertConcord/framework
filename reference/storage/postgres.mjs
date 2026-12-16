@@ -118,6 +118,17 @@ export class PostgresJournal {
       return expectedRevision + 1;
     });
   }
+  delete(namespace, id, expectedRevision) {
+    this.transaction(() =>
+      requireThat(
+        this.rpc('delete', [namespace, id, expectedRevision]).changes === 1,
+        'CAS_CONFLICT',
+      ),
+    );
+  }
+  purgeNonces(at = now()) {
+    return this.transaction(() => this.rpc('purgeNonces', [at]).changes);
+  }
   issueNonce(scope, ttl = 120) {
     return this.transaction(() => {
       const value = b64u(random());

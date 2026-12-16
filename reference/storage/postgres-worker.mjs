@@ -19,9 +19,12 @@ const sql = {
   list: 'SELECT id FROM certconcord_storage.state WHERE tenant=$1 AND namespace=$2 ORDER BY id',
   put: `INSERT INTO certconcord_storage.state VALUES($1,$2,$3,$4,$5)
     ON CONFLICT(tenant,namespace,id) DO UPDATE SET revision=EXCLUDED.revision,value=EXCLUDED.value`,
+  delete:
+    'DELETE FROM certconcord_storage.state WHERE tenant=$1 AND namespace=$2 AND id=$3 AND revision=$4',
   issueNonce: 'INSERT INTO certconcord_storage.nonce VALUES($1,$2,$3,$4,false)',
   consumeNonce:
-    'UPDATE certconcord_storage.nonce SET consumed=true WHERE tenant=$1 AND scope=$2 AND value=$3 AND consumed=false AND expires >= $4',
+    'UPDATE certconcord_storage.nonce SET consumed=true WHERE tenant=$1 AND scope=$2 AND value=$3 AND consumed=false AND expires > $4',
+  purgeNonces: 'DELETE FROM certconcord_storage.nonce WHERE tenant=$1 AND expires <= $2',
   operation: 'SELECT digest,status,result FROM certconcord_storage.operations WHERE tenant=$1 AND id=$2',
   reserve: "INSERT INTO certconcord_storage.operations VALUES($1,$2,$3,'DISPATCHED',NULL,$4)",
   complete:

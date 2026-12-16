@@ -153,7 +153,10 @@ const transports = {
         namespace: NS,
         namespaces: [...new Set(paths.map((x) => x[0]))],
       });
+      assert(journal.get('vp', request.id).value.privateKey);
       await verifier.response(request.id, response.response, { sessionID, mode: 'dc_api.jwt' });
+      // The one-time response decryption key leaves the row with REQUESTED.
+      assert.equal(journal.get('vp', request.id).value.privateKey, undefined);
       return journal.get('vp', request.id).value.result;
     } finally {
       journal.close();
@@ -185,7 +188,10 @@ const transports = {
         readerCertificate: reader.certificate,
         readerCertificateProfile: profile.certificateProfile,
       });
-      return await verifier.response(request.id, response, { sessionID, origin });
+      assert(journal.get('annex-c', request.id).value.privateKey);
+      const result = await verifier.response(request.id, response, { sessionID, origin });
+      assert.equal(journal.get('annex-c', request.id).value.privateKey, undefined);
+      return result;
     } finally {
       journal.close();
     }

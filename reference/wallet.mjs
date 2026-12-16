@@ -95,12 +95,19 @@ export class OpenIDWallet {
       signed.sub === this.issuer && signed.credential_issuer === this.issuer,
       'ISSUER_METADATA_BINDING',
     );
+    // credential_endpoint is required; the other endpoints are optional (OpenID4VCI 1.0
+    // section 12.2.4) and checked only when present.
     for (const field of [
       'credential_endpoint',
       'nonce_endpoint',
       'deferred_credential_endpoint',
       'notification_endpoint',
     ]) {
+      if (field !== 'credential_endpoint' && signed[field] === undefined) continue;
+      requireThat(
+        typeof signed[field] === 'string' && URL.canParse(signed[field]),
+        'ISSUER_METADATA_ENDPOINT',
+      );
       endpoint(signed[field], { allowLoopback: this.allowLoopback });
       requireThat(new URL(signed[field]).origin === u.origin, 'ISSUER_ENDPOINT_ORIGIN');
     }

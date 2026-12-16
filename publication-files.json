@@ -326,6 +326,7 @@
   "reference/native/apple/main.swift",
   "reference/native/pkcs11-capability-fixture.c",
   "reference/no-revocation-available.test.mjs",
+  "reference/oauth-grant-lifecycle.test.mjs",
   "reference/ocsp-algorithm-admission.test.mjs",
   "reference/ocsp-der-boundaries.test.mjs",
   "reference/ocsp-null-status.test.mjs",
