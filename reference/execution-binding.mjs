@@ -17,6 +17,7 @@ import {
   keyID,
   b64u,
   now,
+  random,
   verify,
   ProtocolError,
   spki,
@@ -38,9 +39,11 @@ export function notDispatched(error) {
   return Boolean(descriptor && Object.hasOwn(descriptor, 'value') && descriptor.value === true);
 }
 // Record a terminal resolution (NOT_DISPATCHED or ABANDONED) for an unfinished operation
-// and release its document-key lock in the same transaction.
-function resolveOperation(journal, id, lockID, outcome, at, evidence) {
+// and release its document-key lock in the same transaction. An optional guard runs first
+// inside that transaction.
+function resolveOperation(journal, id, lockID, outcome, at, evidence, guard) {
   return journal.transaction(() => {
+    guard?.();
     const previous = journal.result(id);
     requireThat(previous && previous.status !== 'COMPLETED', 'EXECUTION_OPERATION_STATE');
     const old = journal.get('execution-resolution', id);
@@ -81,6 +84,28 @@ function markUncertain(journal, id, at) {
   journal.uncertain(id);
   journal.transaction(() => {
     if (!journal.get('execution-uncertain', id)) journal.put('execution-uncertain', id, { at });
+  });
+}
+// Process memory is not shared by gateway instances on one journal. The reservation
+// therefore also stores a dispatch lease naming the dispatching instance. Until the lease
+// expires or that instance records the call's outcome, every instance treats the provider
+// call as in flight.
+export const DEFAULT_DISPATCH_LEASE_SECONDS = 300;
+// A lease row is keyed by TrustDomainID and OperationID, so trust domains sharing one
+// journal never read or settle each other's leases.
+const leaseKey = (trustDomainID, id) => b64u(trustDomainID) + '.' + id;
+function liveLease(journal, key, at) {
+  const lease = journal.get('execution-lease', key)?.value;
+  return Boolean(lease && lease.settledAt === null && at < lease.expiresAt);
+}
+// The dispatching instance records the outcome of its own call: UNKNOWN_EXECUTION and a
+// settled lease are written together.
+function recordOutcome(journal, id, key, instanceID, at) {
+  journal.transaction(() => {
+    markUncertain(journal, id, at);
+    const lease = journal.get('execution-lease', key);
+    if (lease?.value.instanceID === instanceID && lease.value.settledAt === null)
+      journal.put('execution-lease', key, { ...lease.value, settledAt: at }, lease.revision);
   });
 }
 // Authenticate a governed ExecutionResolution (outcome ABANDON) for this binding's key.
@@ -301,6 +326,8 @@ function requestBinding(
 export class ExecutionBindingGateway {
   #organization;
   #inFlight = new Set();
+  #instanceID;
+  #leaseSeconds;
   constructor({
     journal,
     binding,
@@ -316,6 +343,8 @@ export class ExecutionBindingGateway {
     authorityResolver,
     clock = now,
     currentAdmission,
+    instanceID = random(16).toString('hex'),
+    dispatchLeaseSeconds = DEFAULT_DISPATCH_LEASE_SECONDS,
   }) {
     if (Object.hasOwn(policy, 'organizationDelegation')) {
       this.#organization = new OrganizationGateway({
@@ -339,10 +368,17 @@ export class ExecutionBindingGateway {
       typeof authorize === 'function' &&
         typeof clock === 'function' &&
         typeof keyRef === 'string' &&
-        keyRef.length > 0,
+        keyRef.length > 0 &&
+        typeof instanceID === 'string' &&
+        /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(instanceID) &&
+        Number.isSafeInteger(dispatchLeaseSeconds) &&
+        dispatchLeaseSeconds > 0 &&
+        dispatchLeaseSeconds <= 86400,
       'EXECUTION_CONFIGURATION',
     );
     Object.assign(this, { journal, receiptKey, backend, keyRef, authorize, clock });
+    this.#instanceID = instanceID;
+    this.#leaseSeconds = dispatchLeaseSeconds;
     this.trust = {
       binding: Buffer.from(binding),
       bindingCertificate: Buffer.from(bindingCertificate),
@@ -379,6 +415,9 @@ export class ExecutionBindingGateway {
     });
     this.bindingID = id;
     this.trust.binding = envelope;
+  }
+  #lease(id) {
+    return leaseKey(this.trust.trustDomainID, id);
   }
   current(binding, envelope) {
     const row = this.journal.get('execution-binding', this.bindingID)?.value;
@@ -431,10 +470,16 @@ export class ExecutionBindingGateway {
       const lock = this.journal.get('execution-key-lock', lockID);
       requireThat(!lock || lock.value.operationID === null, 'EXECUTION_KEY_PENDING');
       this.journal.put('execution-key-lock', lockID, { operationID: id }, lock?.revision ?? -1);
+      const dispatchedAt = this.clock();
       this.journal.put('execution-dispatch', id, {
         input,
         binding: trust.binding,
-        dispatchedAt: this.clock(),
+        dispatchedAt,
+      });
+      this.journal.put('execution-lease', this.#lease(id), {
+        instanceID: this.#instanceID,
+        expiresAt: dispatchedAt + this.#leaseSeconds,
+        settledAt: null,
       });
       return null;
     });
@@ -452,7 +497,7 @@ export class ExecutionBindingGateway {
       );
     } catch (error) {
       this.#inFlight.delete(id);
-      markUncertain(this.journal, id, this.clock());
+      recordOutcome(this.journal, id, this.#lease(id), this.#instanceID, this.clock());
       // Only an adapter can know that no request left the process. Its own
       // notDispatched claim makes the operation terminal and releases the key.
       if (notDispatched(error)) {
@@ -465,7 +510,7 @@ export class ExecutionBindingGateway {
     try {
       return await this.finish(id, signature, capabilities.publicKey);
     } catch (error) {
-      markUncertain(this.journal, id, this.clock());
+      recordOutcome(this.journal, id, this.#lease(id), this.#instanceID, this.clock());
       throw error;
     }
   }
@@ -483,13 +528,31 @@ export class ExecutionBindingGateway {
     const id = b64u(r.operationID),
       dispatch = this.journal.get('execution-dispatch', id)?.value;
     requireThat(dispatch && r.issuedAt >= dispatch.dispatchedAt, 'EXECUTION_RESOLUTION_DISPATCH');
-    // Only an operation already recorded as UNKNOWN_EXECUTION can be abandoned; a call
-    // still in flight here (or not yet given an outcome) keeps its lock.
-    requireThat(
-      !this.#inFlight.has(id) && this.journal.get('execution-uncertain', id),
-      'EXECUTION_RESOLUTION_IN_FLIGHT',
+    requireThat(!this.#inFlight.has(id), 'EXECUTION_RESOLUTION_IN_FLIGHT');
+    // Only an operation recorded as UNKNOWN_EXECUTION can be abandoned. A call under a
+    // live dispatch lease on any instance keeps its lock. A lease that expired without a
+    // recorded outcome (a crashed dispatcher) makes the operation UNKNOWN_EXECUTION.
+    const guard = () => {
+      requireThat(
+        !liveLease(this.journal, this.#lease(id), at),
+        'EXECUTION_RESOLUTION_IN_FLIGHT',
+      );
+      if (this.journal.get('execution-uncertain', id)) return;
+      requireThat(
+        this.journal.get('execution-lease', this.#lease(id))?.value.settledAt === null,
+        'EXECUTION_RESOLUTION_IN_FLIGHT',
+      );
+      markUncertain(this.journal, id, at);
+    };
+    return resolveOperation(
+      this.journal,
+      id,
+      b64u(b.keyID),
+      'ABANDONED',
+      at,
+      sha512(envelope),
+      guard,
     );
-    return resolveOperation(this.journal, id, b64u(b.keyID), 'ABANDONED', at, sha512(envelope));
   }
   async finish(id, signature, publicKey) {
     if (this.#organization) return this.#organization.finish(id, signature, publicKey);
@@ -571,7 +634,9 @@ export class ExecutionBindingGateway {
     try {
       return await this.finish(id, frozenSignature, capabilities.publicKey);
     } catch (error) {
-      markUncertain(this.journal, id, this.clock());
+      // A rejected candidate says nothing about a call still under a live dispatch lease.
+      const at = this.clock();
+      if (!liveLease(this.journal, this.#lease(id), at)) markUncertain(this.journal, id, at);
       throw error;
     }
   }

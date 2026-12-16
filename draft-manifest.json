@@ -275,8 +275,8 @@
     },
     {
       "path": "docs/storage.md",
-      "bytes": 7587,
-      "sha256": "f3264d017fb26bcd2a8b6a91ea02375e4a05af587626a0cc994db7cef80bc74d"
+      "bytes": 8044,
+      "sha256": "20f6f565a77dcc0f0522753fd1bda503d8122574b7300a41dad17bba5272d36d"
     },
     {
       "path": "docs/timestamp-application.md",
@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 366124,
-      "sha256": "18be3adad93076cbde335780bc221c2bd2075765074a55e295769ef5fa174017"
+      "bytes": 366173,
+      "sha256": "89d735c89d875db5dcd463d32402bdd94341c20923336295b01cdf250a917768"
     },
     {
       "path": "reference/README.md",
@@ -1075,8 +1075,8 @@
     },
     {
       "path": "reference/execution-binding.mjs",
-      "bytes": 46000,
-      "sha256": "48673a4c24e9a7140e79c645699dede654186d23c101c9e1c4144cd29c3acb61"
+      "bytes": 48800,
+      "sha256": "ab78bc39c2166e62029a4be5205514ba9ea3decf3a4bc042196af29b0934459c"
     },
     {
       "path": "reference/execution-binding.test.mjs",
@@ -1085,8 +1085,13 @@
     },
     {
       "path": "reference/execution-outcome-resolution.test.mjs",
-      "bytes": 14608,
-      "sha256": "3b367a8c6fed4247ff0b4d761b601819f5bfcaf5d6d40c12e67b7071ba7d2fc6"
+      "bytes": 14878,
+      "sha256": "32658b5edb786bbf44e2bfa55760eba9dbc4786de297aa9407b20f71b9f54270"
+    },
+    {
+      "path": "reference/execution-resolution-fixtures.mjs",
+      "bytes": 4490,
+      "sha256": "96f83eb8669435453e28f822d1f49880725ca9a1602fe73230c41a3a74d05aae"
     },
     {
       "path": "reference/external-cms-attribute-types.test.mjs",
@@ -2505,8 +2510,8 @@
     },
     {
       "path": "reference/storage/postgres.test.mjs",
-      "bytes": 8754,
-      "sha256": "96c1183aae131172c4781f6edb235a8286b5fe7e9fd859cfa74d540fffcd466d"
+      "bytes": 11044,
+      "sha256": "1c0fe6a16e98f6e9ed8deb353ef518313e23d0bad0e2d583d861f1f0a9dd4b73"
     },
     {
       "path": "reference/storage/schema.sql",
@@ -15095,8 +15100,8 @@
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",
-      "bytes": 25267,
-      "sha256": "f8b88b97c9b700df5a23bbcf2933869af1913124c585e49b7d081a86efd6798a"
+      "bytes": 26453,
+      "sha256": "afd5b49d9b2b3ac7055565650f65488923dec42b9218155ca277a2a4ce1ba016"
     },
     {
       "path": "spec/bindings/FRAMEWORK-draft-03.md",

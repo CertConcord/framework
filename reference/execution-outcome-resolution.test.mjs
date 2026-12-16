@@ -1,60 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
-import * as p from './pki.mjs';
-import { Journal, activationContext, issuePermit, readControl } from './state.mjs';
 import http from 'node:http';
-import { EXECUTION_BINDING_PROFILE, ExecutionBindingGateway, issueExecutionBinding, lateSignature, notDispatched }
-  from './execution-binding.mjs';
-import { exampleAuthorityResolver } from './example-authorities.mjs';
+import { lateSignature, notDispatched } from './execution-binding.mjs';
+import { executionResolutionFixture } from './execution-resolution-fixtures.mjs';
 import { createOrganizationGatewayFixture } from './organization-delegation-fixtures.mjs';
 import { dispatchRecord, requestBytes } from './transport.mjs';
 
 // EBP draft-03 section 6: an operation that provably never reached the key releases its
 // lock; a possibly dispatched one is released only by a governed ExecutionResolution.
-function fixture(sign) {
-  const journal = new Journal(), document = c.generate('ml-dsa-65'), authority = c.generate('ml-dsa-87');
-  const certificate = p.issueCertificate({ publicKey: authority.publicKey, issuer: p.name('Synthetic Control'),
-    subject: p.name('Synthetic Control'), serial: 1, profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' }, authority.privateKey);
-  const policy = { schemaVersion: 1, activationMode: 'HUMAN_WEBAUTHN', allowedProfiles: ['CERTCONCORD-PERSON-SIGN-v1'],
-    allowedOrigins: ['https://website.example'], audience: 'execution-broker', maxActivationLifetime: 120,
-    executionBinding: { profile: EXECUTION_BINDING_PROFILE, providerID: 'test-broker', maxLeaseSeconds: 300 } };
-  const trustDomainID = c.random(), subjectID = c.random(), certificateID = c.random(64), representation = c.random(64);
-  let time = c.now();
-  const request = (text) => {
-    const tbs = Buffer.from(text),
-      sim = { schemaVersion: 1, trustDomainID, transactionID: c.random(), subjectID, profileID: 'CERTCONCORD-PERSON-SIGN-v1',
-        keyID: c.keyID(document.publicKey), certificateID, certificateRepresentationHash: representation,
-        policyHash: c.H('SignaturePolicy', policy), origin: policy.allowedOrigins[0], issuedAt: time, expiresAt: time + 120 },
-      activation = activationContext({ ...sim, tbs, simHash: c.H('SIM', sim), publicKey: document.publicKey,
-        rpID: 'website.example', audience: policy.audience, issuedAt: time, expiresAt: time + 120 }),
-      permit = issuePermit(activation, { certificate, privateKey: authority.privateKey, activationEvidenceHash: c.random(64),
-        proofMode: 'HUMAN_WEBAUTHN', expiresAt: time + 30 });
-    const body = readControl(permit, 'OperationPermit', certificate);
-    return { input: { tbs, sim, permit: p.signCMS({ content: c.D('OperationPermit', { ...body, issuedAt: time,
-      expiresAt: time + 30 }), certificate }, authority.privateKey) }, operationID: activation.operationID };
-  };
-  const binding = issueExecutionBinding({ schemaVersion: 1, profile: EXECUTION_BINDING_PROFILE, trustDomainID,
-    providerID: 'test-broker', epoch: 1, status: 'ACTIVE', keyID: c.keyID(document.publicKey),
-    permitKeyID: c.keyID(authority.publicKey), receiptKeyID: c.keyID(authority.publicKey),
-    policyHash: c.H('SignaturePolicy', policy), audience: policy.audience, enforcement: 'BROKER_ENFORCED',
-    issuedAt: time, expiresAt: time + 300 }, { certificate, privateKey: authority.privateKey });
-  const state = { calls: 0 };
-  const gateway = new ExecutionBindingGateway({ journal, binding, bindingCertificate: certificate,
-    permitCertificate: certificate, receiptCertificate: certificate, receiptKey: authority.privateKey,
-    keyRef: 'document', policy, trustDomainID,
-    backend: { capabilities: async () => ({ publicKey: document.publicKey, input: 'MESSAGE' }),
-      sign: async (x) => { state.calls++; return sign(x, document, (s) => { time += s; }); } },
-    authorityResolver: exampleAuthorityResolver({ trustDomainID, at: time, authorities: [{ certificate,
-      roles: ['PERMIT_AUTHORITY', 'RECEIPT_AUTHORITY', 'EXECUTION_BINDING_AUTHORITY'] }] }),
-    authorize: async () => true, clock: () => time });
-  const resolution = (operationID, changes = {}) => p.signCMS({
-    content: c.D('ExecutionResolution', { schemaVersion: 1, operationID, trustDomainID, providerID: 'test-broker',
-      keyID: c.keyID(document.publicKey), outcome: 'ABANDON', issuedAt: time, expiresAt: time + 60, ...changes }),
-    certificate }, authority.privateKey);
-  const resolver = (roles) => exampleAuthorityResolver({ trustDomainID, at: time, authorities: [{ certificate, roles }] });
-  return { journal, gateway, request, document, state, resolution, resolver, advance: (s) => { time += s; } };
-}
+const fixture = (sign) => executionResolutionFixture(sign);
 
 test('a provider failure before dispatch releases the document key', async () => {
   let fail = true;
@@ -142,6 +97,83 @@ test('a governed resolution is refused while the provider call is still in fligh
     await assert.rejects(pending, /socket hang up/);
     // Once the outcome is recorded as UNKNOWN_EXECUTION, governed abandonment applies.
     assert.equal((await f.gateway.abandon(f.resolution(first.operationID))).outcome, 'ABANDONED');
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('another instance on the journal cannot abandon a call under a live dispatch lease', async () => {
+  const pending = [];
+  const f = fixture((x) => new Promise((resolve) => pending.push({ x, resolve })));
+  try {
+    const a = f.gateway, b = f.another();
+    const first = f.request('first document');
+    const running = a.execute(first.input);
+    while (!pending.length) await new Promise((resolve) => setImmediate(resolve));
+    // A rejected candidate on the other instance leaves the operation in flight.
+    await assert.rejects(b.reconcile({ operationID: first.operationID, signature: c.random(64) }),
+      /EXECUTION_SIGNATURE/);
+    await assert.rejects(b.abandon(f.resolution(first.operationID)), /EXECUTION_RESOLUTION_IN_FLIGHT/);
+    await assert.rejects(b.execute(f.request('second document').input), /EXECUTION_KEY_PENDING/);
+    assert.equal(f.state.calls, 1);
+    // The reservation carries a lease of the default 300 seconds, keyed by trust domain and
+    // operation, and the rejected candidate wrote no uncertain row.
+    const id = c.b64u(first.operationID),
+      lease = f.journal.get('execution-lease', c.b64u(f.trustDomainID) + '.' + id)?.value;
+    assert.equal(lease?.expiresAt - f.journal.get('execution-dispatch', id).value.dispatchedAt, 300);
+    assert.equal(f.journal.get('execution-lease', id), undefined);
+    assert.equal(f.journal.get('execution-uncertain', id), undefined);
+    pending[0].resolve(c.sign(pending[0].x.tbs, f.document.privateKey));
+    assert.ok(c.verify(first.input.tbs, (await running).signature, f.document.publicKey));
+    assert.equal(b.getOperationResult(first.operationID).status, 'COMPLETED');
+    const second = f.request('third document');
+    const next = b.execute(second.input);
+    while (pending.length < 2) await new Promise((resolve) => setImmediate(resolve));
+    pending[1].resolve(c.sign(pending[1].x.tbs, f.document.privateKey));
+    assert.ok(c.verify(second.input.tbs, (await next).signature, f.document.publicKey));
+    assert.equal(f.state.calls, 2);
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('a dispatch lease that expires without an outcome permits governed abandonment', async () => {
+  const pending = [];
+  const f = fixture((x) => new Promise((resolve) => pending.push({ x, resolve })));
+  try {
+    const a = f.another({ dispatchLeaseSeconds: 20 });
+    const first = f.request('first document');
+    const lost = a.execute(first.input);
+    while (!pending.length) await new Promise((resolve) => setImmediate(resolve));
+    // The dispatching instance stops without recording an outcome; another one recovers.
+    const c2 = f.another();
+    assert.equal(c2.getOperationResult(first.operationID).status, 'UNKNOWN_EXECUTION');
+    f.advance(19);
+    await assert.rejects(c2.abandon(f.resolution(first.operationID)), /EXECUTION_RESOLUTION_IN_FLIGHT/);
+    f.advance(1);
+    assert.equal((await c2.abandon(f.resolution(first.operationID))).outcome, 'ABANDONED');
+    assert.equal(c2.getOperationResult(first.operationID).resolution, 'ABANDONED');
+    const second = f.request('second document');
+    const next = c2.execute(second.input);
+    while (pending.length < 2) await new Promise((resolve) => setImmediate(resolve));
+    pending[1].resolve(c.sign(pending[1].x.tbs, f.document.privateKey));
+    assert.ok(c.verify(second.input.tbs, (await next).signature, f.document.publicKey));
+    assert.equal(f.state.calls, 2);
+    // A late original signature never completes the abandoned operation.
+    pending[0].resolve(c.sign(pending[0].x.tbs, f.document.privateKey));
+    await assert.rejects(lost, /EXECUTION_OPERATION_RESOLVED/);
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('a dispatch lease is configured per instance', () => {
+  const f = fixture(() => {});
+  try {
+    for (const options of [{ dispatchLeaseSeconds: 0 }, { dispatchLeaseSeconds: 86401 },
+      { dispatchLeaseSeconds: 1.5 }, { instanceID: '' }, { instanceID: 'host one' }])
+      assert.throws(() => f.another(options), /EXECUTION_CONFIGURATION/);
+    f.another({ dispatchLeaseSeconds: 86400, instanceID: 'broker-1.example:7' });
   } finally {
     f.journal.close();
   }
