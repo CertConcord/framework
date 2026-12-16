@@ -21,6 +21,16 @@ const unselectedSignatureAlgorithms = new Set([
   ...Array.from({ length: 12 }, (_, index) => `2.16.840.1.101.3.4.3.${20 + index}`),
 ]);
 
+// Classical signature algorithms outside the external profile, with the key type and the
+// digest each requires: Ed25519 (RFC 8419), Ed448 (RFC 8419) and DSA with SHA-2 (RFC 5758).
+const classicalOutsideProfile = new Map([
+  ['1.3.101.112', { key: 'ed25519', hash: null }],
+  ['1.3.101.113', { key: 'ed448', hash: null }],
+  ['2.16.840.1.101.3.4.3.2', { key: 'dsa', hash: 'sha256' }],
+  ['2.16.840.1.101.3.4.3.3', { key: 'dsa', hash: 'sha384' }],
+  ['2.16.840.1.101.3.4.3.4', { key: 'dsa', hash: 'sha512' }],
+]);
+
 const hashes = {
   '2.16.840.1.101.3.4.2.1': 'sha256',
   '2.16.840.1.101.3.4.2.2': 'sha384',
@@ -223,6 +233,26 @@ export function verifyExternalCMS(
     const unsupported = 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED';
     if (!deferUnsupported) throw new VerificationError(unsupported, 'UNSUPPORTED');
     requireThat(si[5].tag === 4, 'CMS_SIGNATURE');
+    return { content, certificate, x509, tbs, signature: si[5].value, unsupported };
+  } else if (classicalOutsideProfile.has(algorithm)) {
+    // Ed448 and DSA have no S2 identifier, and Ed25519 is not selected by this profile.
+    // The signature mathematics is checked first, so a tampered signature stays INVALID.
+    const expected = classicalOutsideProfile.get(algorithm);
+    requireThat(
+      !params &&
+        key.asymmetricKeyType === expected.key &&
+        (expected.hash === null || expected.hash === hash),
+      'CMS_SIGNATURE_PARAMETERS',
+    );
+    requireThat(
+      si[5].tag === 4 && cryptoVerify(expected.hash, tbs, key, si[5].value),
+      'CMS_SIGNATURE',
+    );
+    const unsupported =
+      expected.key === 'ed25519'
+        ? 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED'
+        : 'CLASSICAL_ALGORITHM_UNSUPPORTED';
+    if (!deferUnsupported) throw new VerificationError(unsupported, 'UNSUPPORTED', 'integrity');
     return { content, certificate, x509, tbs, signature: si[5].value, unsupported };
   } else throw new VerificationError('CMS_SIGNATURE_ALGORITHM', 'INVALID');
   requireThat(

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, sign as nativeSign } from 'node:crypto';
+import { createHash, generateKeyPairSync, sign as nativeSign } from 'node:crypto';
 import {
   dcbor,
   decodeCBOR,
@@ -33,7 +33,7 @@ import { webauthnActivationEvidence } from './webauthn.mjs';
 import { activationEvidenceCommitment, verifyActivationEvidence } from './activation-evidence.mjs';
 import { AuthorityError, requireAuthority } from './authority-history.mjs';
 import { VerificationError, VerificationEvaluation } from './verification-result.mjs';
-import { fixtureKey } from './classical-fixtures.mjs';
+import { bindClassicalFixture, fixtureKey } from './classical-fixtures.mjs';
 
 const fixtures = new Map();
 function fixture(format, trustedTime = false) {
@@ -732,7 +732,12 @@ test('missing registration preserves only authenticated subject-bound certificat
 function x509Fixture(f, at = now(), { activationMode, issuerAlgorithm, policyUpdate } = {}) {
   const ca = c.generate('ml-dsa-87'),
     // The document certificate issuer; the control certificates stay under the ML-DSA-87 CA.
-    issuer = issuerAlgorithm ? fixtureKey(issuerAlgorithm) : ca,
+    issuer =
+      issuerAlgorithm === 'secp256k1'
+        ? bindClassicalFixture(generateKeyPairSync('ec', { namedCurve: 'secp256k1' }))
+        : issuerAlgorithm
+          ? fixtureKey(issuerAlgorithm)
+          : ca,
     key = c.generate('ml-dsa-87'),
     control = c.generate('ml-dsa-87');
   const policy = { ...f.trust.expectedPolicy, ...policyUpdate,
@@ -1561,6 +1566,31 @@ test('native credential fallback never borrows an unbound receipt time', async (
   });
 });
 
+test('an unsupported classical issuer outranks an indeterminate authority result in the package', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  const base = await fixture('CMS'),
+    f = x509Fixture(base, now(), { issuerAlgorithm: 'secp256k1' }),
+    issuer = (decide) => ({
+      authorityResolver: (query) =>
+        query.role === 'ISSUER' ? decide(query) : f.trust.authorityResolver(query),
+    }),
+    check = (trust = {}) => {
+      const result = verdict('CMS', f, f.bundle, { ...f.trust, ...trust });
+      return [result.overall, result.reason];
+    };
+  const unsupported = ['UNSUPPORTED', 'CLASSICAL_ALGORITHM_UNSUPPORTED'];
+  assert.deepEqual(check(), unsupported);
+  // An INDETERMINATE authority result does not end evaluation before the S2 classification.
+  assert.deepEqual(
+    check(issuer(() => ({ overall: 'INDETERMINATE', reason: 'AUTHORITY_STATUS_UNKNOWN' }))),
+    unsupported,
+  );
+  assert.deepEqual(
+    check(issuer(() => ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' }))),
+    ['INVALID', 'AUTHORITY_REVOKED'],
+  );
+});
+
 test('the post-quantum subset reports an X.509 document certificate under a classical issuer', async (t) => {
   // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
@@ -1618,10 +1648,10 @@ test('the post-quantum subset reports an X.509 document certificate under a clas
     const f = x509Fixture(base, now(), { issuerAlgorithm });
     assert.equal(verdict('CMS', f, f.bundle, { ...f.trust, ...subset }).overall, 'VALID');
   }
+  // An unknown selection is verifier configuration: it throws before input evaluation.
   const f = x509Fixture(base);
-  assert.equal(
-    verdict('CMS', f, f.bundle, { ...f.trust, postQuantumSubset: 'CERTCONCORD-PQ-SUBSET-v2' })
-      .reason,
-    'ECP_POST_QUANTUM_SUBSET',
+  assert.throws(
+    () => verdict('CMS', f, f.bundle, { ...f.trust, postQuantumSubset: 'CERTCONCORD-PQ-SUBSET-v2' }),
+    { code: 'ECP_POST_QUANTUM_SUBSET' },
   );
 });
