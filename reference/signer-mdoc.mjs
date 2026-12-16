@@ -21,7 +21,7 @@ import {
   requireClassicalPrimitive,
 } from './core.mjs';
 import { encode, decode, get, coseJWK, sign1SignatureValue } from './cose.mjs';
-import { importPublicJWK, decodeJWS } from './jose.mjs';
+import { importPublicJWK, decodeJWS, thumbprint } from './jose.mjs';
 import { intervalBound } from './timestamp.mjs';
 import { parseJSON } from './json.mjs';
 import { derToP1363, p1363ToDER } from './ecdsa.mjs';
@@ -386,12 +386,32 @@ export class PersonalMdocCA extends CredentialIssuer {
       stateTime: now(),
       knowledgeTime: now(),
     });
-    const binding = this.bindings.active(offer.claims.device_binding_id),
+    const binding = this.bindings.active(offer.claims.device_binding_id);
+    // DCP section 12: an offer has at most one log entry. The log append commits in its own
+    // journal, so a retry after a failure (a missed mirror quorum) rebuilds the identical entry
+    // from the reserved credential and reuses its index; its status index is taken back here.
+    const reservationKey = b64u(offer.claims.ra_authorization_hash),
+      holderThumbprint = thumbprint(holderJWK),
+      reserved = this.credentialLog.reservation(reservationKey);
+    let validUntil, credential;
+    if (reserved) {
+      requireThat(
+        reserved.holderThumbprint === holderThumbprint &&
+          reserved.status.status_list.uri === status.status_list.uri &&
+          reserved.validUntil > now(),
+        'PERSONAL_MDOC_LOG_RESERVATION',
+      );
+      if (reserved.status.status_list.idx !== status.status_list.idx)
+        this.status.reassign(status.status_list.idx, reserved.status.status_list.idx);
+      ({ validUntil } = reserved);
+      status = reserved.status;
+      credential = Buffer.from(reserved.credential);
+    } else {
       validUntil = Math.min(
         binding.expiresAt,
         now() + this.validity,
         offer.claims.passkey_binding?.expiresAt ?? Infinity,
-      ),
+      );
       credential = issueMdoc({
         claims: { ...offer.claims, credential_id: random(), issuer: this.issuer, status },
         holderJWK,
@@ -402,8 +422,9 @@ export class PersonalMdocCA extends CredentialIssuer {
         certificateProfile: this.certificateProfile,
         additionalNamespaces: this.additionalNamespaces({ offer, binding }),
         validUntil,
-      }),
-      credentialID = H('MdocIssuerAuth', authBytes(credential)),
+      });
+    }
+    const credentialID = H('MdocIssuerAuth', authBytes(credential)),
       entry = {
         schemaVersion: 1,
         trustDomainID: binding.trustDomainID,
@@ -412,7 +433,12 @@ export class PersonalMdocCA extends CredentialIssuer {
         documentKeyID: binding.documentKeyID,
         policyHash: binding.policyHash,
       },
-      logProof = this.credentialLog.append(entry);
+      logProof = this.credentialLog.append(entry, {
+        reservation: {
+          key: reservationKey,
+          value: { credential, status, validUntil, holderThumbprint },
+        },
+      });
     const verifiedLog = verifyCredentialLog(logProof, entry, this.credentialLogTrust),
       issuedAt = now(),
       logScope = {

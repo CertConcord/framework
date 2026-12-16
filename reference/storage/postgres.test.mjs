@@ -7,6 +7,8 @@ import { PostgresJournal } from './postgres.mjs';
 import { IndexedMerkleLog } from './merkle.mjs';
 import { runDemo } from '../demo.mjs';
 import { runFoundationDemo } from '../foundation-demo.mjs';
+import { OpenIDWallet } from '../wallet.mjs';
+import { TlogMirror } from '../transparency.mjs';
 
 // The dedicated CI job must provide a reachable PostgreSQL database; no skip or emulation path.
 assert(process.env.CERTCONCORD_PG_HOST, 'CERTCONCORD_PG_HOST is required');
@@ -136,6 +138,47 @@ test('PostgreSQL backs complete MTC and signer-mdoc issuance, activation and ver
     assert.equal(result.verification.overall, 'VALID_UNDER_POLICY');
     assert.equal(result.verification.execution.enforcement, 'BROKER_ENFORCED');
   }
+});
+test('PostgreSQL credential log keeps one entry per offer across quorum failures', async () => {
+  const journals = {},
+    receive = OpenIDWallet.prototype.receive,
+    addCheckpoint = TlogMirror.prototype.addCheckpoint,
+    head = () =>
+      new IndexedMerkleLog(journals.log, 'credential:synthetic.example/personal-mdoc').head().size,
+    heads = [];
+  let retried = false;
+  // Before the demo's own request, the mirrors are unavailable for three identical attempts.
+  OpenIDWallet.prototype.receive = async function (options) {
+    if (!retried && !options.transactionID) {
+      retried = true;
+      TlogMirror.prototype.addCheckpoint = () => {
+        throw new Error('mirror unavailable');
+      };
+      try {
+        for (let i = 0; i < 3; i++) {
+          await assert.rejects(receive.call(this, options), /CREDENTIAL_LOG_QUORUM/);
+          heads.push(head());
+        }
+      } finally {
+        TlogMirror.prototype.addCheckpoint = addCheckpoint;
+      }
+    }
+    const received = await receive.call(this, options);
+    if (heads.length === 3) heads.push(head());
+    return received;
+  };
+  try {
+    const result = await runFoundationDemo({
+      journalFactory: (role) =>
+        (journals[role] = new PostgresJournal({ ...config, tenant: tenant + ':retry:' + role })),
+    });
+    assert.equal(result.verification.overall, 'VALID_UNDER_POLICY');
+  } finally {
+    OpenIDWallet.prototype.receive = receive;
+    TlogMirror.prototype.addCheckpoint = addCheckpoint;
+  }
+  // Each failed attempt and the delivered credential share the offer's single entry.
+  assert.deepEqual(heads, [1, 1, 1, 1]);
 });
 test('PostgreSQL lock timeout fails closed without leaving an idle transaction', async () => {
   const lock = new pg.Client(connection);

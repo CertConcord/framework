@@ -179,6 +179,24 @@ export class StatusList {
   save(state, revision) {
     this.journal.put('status-list', this.uri, state, revision - 1);
   }
+  // Moves a fresh allocation to an index that an earlier, rolled-back attempt already put into
+  // a credential. The index must still be free.
+  reassign(from, to) {
+    this.journal.transaction(() => {
+      const r = this.journal.get('status-list', this.uri);
+      requireThat(
+        r &&
+          r.value.used.includes(from) &&
+          Number.isSafeInteger(to) &&
+          to >= 0 &&
+          to < this.size * 8 &&
+          !r.value.used.includes(to),
+        'STATUS_INDEX',
+      );
+      r.value.used = [...r.value.used.filter((idx) => idx !== from), to];
+      this.save(r.value, r.revision + 1);
+    });
+  }
   revoke(idx) {
     this.journal.transaction(() => {
       const r = this.journal.get('status-list', this.uri);
@@ -722,11 +740,22 @@ export class CredentialIssuer {
       return result;
     };
     this.journal.put('offers', access.offerID, { ...offer.value, issued: true }, offer.revision);
-    const credentials = holderKeys.map((k) => {
+    for (const k of holderKeys)
       requireThat(
         this.authorizeCredential({ offer: offer.value, holderJWK: k.jwk, access }) === true,
         'credential_request_denied',
       );
+    // Every check of the request comes before the first mint: a mint may append to a credential
+    // log in its own journal, which a later rejection here would not roll back.
+    if (params.credential_response_encryption) {
+      requireResponseEncryption(params.credential_response_encryption);
+      try {
+        importPublicJWK(params.credential_response_encryption.jwk);
+      } catch {
+        throw new ProtocolError('invalid_encryption_parameters');
+      }
+    }
+    const credentials = holderKeys.map((k) => {
       const status = this.status.allocate();
       if (this.mintCredential)
         return this.mintCredential({
@@ -761,8 +790,6 @@ export class CredentialIssuer {
               ).credential,
       };
     });
-    if (params.credential_response_encryption)
-      requireResponseEncryption(params.credential_response_encryption);
     const notification_id = b64u(random());
     this.journal.put('notifications', notification_id, {
       clientID: access.clientID,

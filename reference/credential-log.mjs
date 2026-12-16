@@ -37,9 +37,23 @@ export class CredentialLog {
     );
     this.store = new IndexedMerkleLog(journal, 'credential:' + log.name, { maxEntries, maxBytes });
   }
-  append(entry) {
+  /** The entry an earlier issuance attempt reserved under key, if any. */
+  reservation(key) {
+    return this.journal.get('credential-reservation:' + this.log.name, key)?.value;
+  }
+  // A reservation commits with the entry it names, in this journal. A retry that rebuilds the
+  // same entry under the same key reuses its index; a different entry under the key fails.
+  append(entry, { reservation } = {}) {
     const id = b64u(H('CredentialLogEntry', entry));
-    const index = this.store.append(D('PersonalMdocLogEntry', entry), id),
+    const index = this.journal.transaction(() => {
+        if (reservation) {
+          const ns = 'credential-reservation:' + this.log.name,
+            old = this.journal.get(ns, reservation.key);
+          if (old) requireThat(old.value.entryID === id, 'CREDENTIAL_LOG_RESERVATION');
+          else this.journal.put(ns, reservation.key, { ...reservation.value, entryID: id });
+        }
+        return this.store.append(D('PersonalMdocLogEntry', entry), id);
+      }),
       size = this.store.head().size,
       body = checkpointBody(this.log.name, size, this.store.root(size)),
       checkpoint = body + '\n' + noteSignature(body, this.log),
