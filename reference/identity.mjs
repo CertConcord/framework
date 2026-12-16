@@ -1,4 +1,15 @@
-import { H, sha512, equal, random, now, b64u, requireThat, requireClassicalPrimitive } from './core.mjs';
+import {
+  H,
+  sha256,
+  sha512,
+  equal,
+  random,
+  now,
+  b64u,
+  requireThat,
+  requireClassicalPrimitive,
+} from './core.mjs';
+import { decode } from './cose.mjs';
 import { verifyCSR, issueRAR } from './enrollment.mjs';
 import { snapshotIssuanceScope } from './enrollment-scope.mjs';
 import { verifyCRL } from './revocation.mjs';
@@ -84,7 +95,40 @@ export function identityCRLValidator({
   };
 }
 
-export function assessIdentityStatus(status, profile, mso, at = now()) {
+// The issuer-signed facts that identify one verified mdoc issuance. msoDigest is SHA-256 over
+// the exact issuerAuth payload (the tagged MobileSecurityObject bytes the issuer signed). The
+// MSO carries salted value digests and the holder key, so it differs per issuance even when the
+// disclosed values are equal. The issuerAuth signature is not hashed: an ECDSA signature can be
+// rewritten without the issuer key, so its bytes do not name an issuance.
+export function identityCredentialBinding({ mso, issuerAuthBytes, holderThumbprint }) {
+  const payload = decode(issuerAuthBytes)?.[2],
+    validity = mso?.get('validityInfo'),
+    seconds = (name) => Date.parse(validity.get(name).value) / 1000;
+  requireThat(
+    Buffer.isBuffer(payload) && validity instanceof Map && typeof holderThumbprint === 'string',
+    'IDENTITY_CREDENTIAL_BINDING',
+  );
+  const binding = {
+    docType: mso.get('docType'),
+    msoDigest: sha256(payload),
+    signed: seconds('signed'),
+    validFrom: seconds('validFrom'),
+    validUntil: seconds('validUntil'),
+    holderThumbprint,
+  };
+  requireThat(
+    typeof binding.docType === 'string' &&
+      [binding.signed, binding.validFrom, binding.validUntil].every(Number.isSafeInteger),
+    'IDENTITY_CREDENTIAL_BINDING',
+  );
+  return Object.freeze({ ...binding, digest: H('IdentityCredentialBinding', binding) });
+}
+
+// validateIdentityStatus receives {claims, namespaces, at, certificate, credential}, where
+// credential is identityCredentialBinding of the presented mdoc. Disclosed values need not
+// distinguish two issuances, so a PER_CREDENTIAL callback decides on credential and returns
+// credentialDigest equal to credential.digest; the assessment records that digest.
+export function assessIdentityStatus(status, profile, mso, at = now(), credential) {
   requireThat(
     status?.status === 'GOOD' &&
       status.thisUpdate <= at &&
@@ -109,16 +153,29 @@ export function assessIdentityStatus(status, profile, mso, at = now()) {
     ['ISSUER_CERTIFICATE', 'ISSUER_AND_CREDENTIAL'].includes(status.coverage),
     'IDENTITY_STATUS_COVERAGE',
   );
-  if (profile.statusMode === 'PER_CREDENTIAL')
+  if (profile.statusMode === 'PER_CREDENTIAL') {
     requireThat(
       status.coverage === 'ISSUER_AND_CREDENTIAL' && status.credentialStatus === 'GOOD',
       'IDENTITY_INDIVIDUAL_STATUS_REQUIRED',
     );
-  else
+    requireThat(
+      credential?.digest?.length === 64 &&
+        Buffer.isBuffer(status.credentialDigest) &&
+        equal(status.credentialDigest, credential.digest),
+      'IDENTITY_STATUS_CREDENTIAL_BINDING',
+    );
+  } else {
     requireThat(
       ['NOT_PROVIDED', 'GOOD'].includes(status.credentialStatus),
       'IDENTITY_CREDENTIAL_REVOKED',
     );
+    // An issuer-certificate result says nothing about the individual credential, so only
+    // ISSUER_AND_CREDENTIAL coverage can carry an individual GOOD.
+    requireThat(
+      status.credentialStatus === 'NOT_PROVIDED' || status.coverage === 'ISSUER_AND_CREDENTIAL',
+      'IDENTITY_STATUS_COVERAGE',
+    );
+  }
   return {
     mode: profile.statusMode,
     coverage: status.coverage,
@@ -126,6 +183,7 @@ export function assessIdentityStatus(status, profile, mso, at = now()) {
     checkedAt: at,
     validUntil: Math.min(status.nextUpdate, status.validUntil ?? status.nextUpdate, end),
     evidenceHash: status.evidenceHash,
+    ...(profile.statusMode === 'PER_CREDENTIAL' ? { credentialDigest: credential.digest } : {}),
   };
 }
 

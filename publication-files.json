@@ -246,6 +246,7 @@
   "reference/http.mjs",
   "reference/human-mdoc-vectors.mjs",
   "reference/human-mdoc-vectors.test.mjs",
+  "reference/identity-credential-binding.test.mjs",
   "reference/identity-crl-usage.test.mjs",
   "reference/identity-profiles.mjs",
   "reference/identity-profiles.test.mjs",

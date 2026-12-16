@@ -200,8 +200,8 @@
     },
     {
       "path": "docs/ecosystem.md",
-      "bytes": 11868,
-      "sha256": "aaf49e63d6c1156db7a806ee0e2f83ad93d837ff65587e6d77c48244a85aeb17"
+      "bytes": 12134,
+      "sha256": "b49db558c6116aaace47a06bf75bd1318ab00c8e5c51b65d547ffc6a6eb23dad"
     },
     {
       "path": "docs/eudi-architecture.md",
@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 365638,
-      "sha256": "81d6996ee2015675a79015a9b86e4d136dc28d68c4db7e96fd97a00afda3aa7e"
+      "bytes": 365690,
+      "sha256": "5adbe0961a47300db451f2386e6f4b988e133e79c15567b840918109337ce7d1"
     },
     {
       "path": "reference/README.md",
@@ -400,8 +400,8 @@
     },
     {
       "path": "reference/annex-verifier.mjs",
-      "bytes": 7893,
-      "sha256": "74cde39a238baedd38d05fea87fe7d82d22d15ff86788b382e0b591223527311"
+      "bytes": 8229,
+      "sha256": "a255d038c5d9d0a285eaa9c00482d9165d0e90f8c8ce73a79975606eeda19a01"
     },
     {
       "path": "reference/archive-demo.mjs",
@@ -1239,6 +1239,11 @@
       "sha256": "718c1f4d6c432544f8a20a3cbd9b76bb3bc59f2e2e4e9e1fa28c6e825fa541df"
     },
     {
+      "path": "reference/identity-credential-binding.test.mjs",
+      "bytes": 13377,
+      "sha256": "786c7e582da6dfd2cf956c5a4548028d001109a49381355dc24c2067a3a064f5"
+    },
+    {
       "path": "reference/identity-crl-usage.test.mjs",
       "bytes": 5711,
       "sha256": "fca855cc29e8e6dbf16947c52fec1b250c01b97d0eef075db1e06046e87878a5"
@@ -1255,8 +1260,8 @@
     },
     {
       "path": "reference/identity.mjs",
-      "bytes": 11621,
-      "sha256": "3a42621448a8fd2f52a606a729a3aa461c60c6b32eb7c4e39d1731b70b1a0940"
+      "bytes": 14057,
+      "sha256": "982f7da7f83d9867396746a17fd1429fe4bcb16f2160fe22f7b563f4357be0af"
     },
     {
       "path": "reference/independent.test.mjs",
@@ -1650,8 +1655,8 @@
     },
     {
       "path": "reference/openid.mjs",
-      "bytes": 52484,
-      "sha256": "b36df16f90f81d3a103b62d0bcce3a9d5904f6ea8620d35dd569159e782a5701"
+      "bytes": 52876,
+      "sha256": "45f722a0ffa42c680422089455f67d5c5f142ff178c425529df24b94933ce2d4"
     },
     {
       "path": "reference/openssl.test.mjs",
@@ -2260,8 +2265,8 @@
     },
     {
       "path": "reference/schemas.cddl",
-      "bytes": 28508,
-      "sha256": "76052ed933d78cd2dc324ab802cc38b999fa5304b18859139b1378c5dad3c664"
+      "bytes": 28911,
+      "sha256": "e1d818ac70015f55053ab0307d7c7fb9c62ffa9e4ebb2af7b692caf121f514bc"
     },
     {
       "path": "reference/sd-jwt-hash-contract.test.mjs",
@@ -15025,8 +15030,8 @@
     },
     {
       "path": "spec/bindings/DCP-draft-03.md",
-      "bytes": 69899,
-      "sha256": "f02188dc8a851493e598bbf7e2a8e5c1fa9e94621af2a784d13cbca6e97ef8f5"
+      "bytes": 70643,
+      "sha256": "b2d44fd8dc6d43a80eb9883552b35838fa35826b5f45408d1507c1f2df7b30c9"
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",

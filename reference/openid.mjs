@@ -2,7 +2,11 @@ import { createPublicKey, createPrivateKey, X509Certificate, randomInt } from 'n
 import { deflateSync, inflateSync } from 'node:zlib';
 import { parseJSON } from './json.mjs';
 import { evaluateStatusEvidence } from './status-result.mjs';
-import { assessIdentityStatus, requireFreshIdentityAssessment } from './identity.mjs';
+import {
+  assessIdentityStatus,
+  identityCredentialBinding,
+  requireFreshIdentityAssessment,
+} from './identity.mjs';
 import {
   identityClaimPaths,
   identityProfileHash,
@@ -1078,6 +1082,7 @@ export class PresentationVerifier {
             )
           : undefined,
         holderJWK: v.holderJWK,
+        issuerAuthBytes: v.issuerAuthBytes,
       };
       if (!r.identityIssuerID)
         requireThat(this.issuerRegistry.get(credential.claims.issuer) === issuer, 'MDOC_ISSUER_ID');
@@ -1129,13 +1134,26 @@ export class PresentationVerifier {
         'DCQL_TRUSTED_AUTHORITY',
       );
     if (r.identityIssuerID) {
+      const at = now(),
+        binding = identityCredentialBinding({
+          mso: credential.mso,
+          issuerAuthBytes: credential.issuerAuthBytes,
+          holderThumbprint: thumbprint(credential.holderJWK),
+        });
       const status = await issuer.validateIdentityStatus({
         claims: credential.claims,
         namespaces: credential.namespaces,
-        at: now(),
+        at,
         certificate: issuer.certificate,
+        credential: binding,
       });
-      statusAssessment = assessIdentityStatus(status, issuer.identityProfile, credential.mso);
+      statusAssessment = assessIdentityStatus(
+        status,
+        issuer.identityProfile,
+        credential.mso,
+        at,
+        binding,
+      );
       statusEvidenceHash = H('IdentityStatusAssessment', statusAssessment);
     } else {
       const status = credential.claims.status?.status_list;
