@@ -160,6 +160,7 @@
   "reference/core.mjs",
   "reference/core.test.mjs",
   "reference/cose.mjs",
+  "reference/credential-log-issuance-retry.test.mjs",
   "reference/credential-log-ml-dsa-87.test.mjs",
   "reference/credential-log.mjs",
   "reference/crl-authority-key-identifier-vectors.test.mjs",

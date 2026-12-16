@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 365972,
-      "sha256": "6d51e30a7f25b61d2ee182c5659befbc56c9bcae4a20191de08c169b5fcc637a"
+      "bytes": 366026,
+      "sha256": "d0bcefcee7c7e93b921ea48e523d7f4891272f5f51b8abd4a9a18d7baf852b54"
     },
     {
       "path": "reference/README.md",
@@ -809,14 +809,19 @@
       "sha256": "3709bdad8613e4b266b1338ab4b7cc0543abfecaceec0513bd990197f6cb104d"
     },
     {
+      "path": "reference/credential-log-issuance-retry.test.mjs",
+      "bytes": 4642,
+      "sha256": "a49bd8a17919cbeb2dc36336d32c6801127f81244cad7cbc6a89e02209ce77de"
+    },
+    {
       "path": "reference/credential-log-ml-dsa-87.test.mjs",
       "bytes": 4112,
       "sha256": "18b153a379995b55911379aee87f6e1412c706a5d3900cbbf610d1849570b7f3"
     },
     {
       "path": "reference/credential-log.mjs",
-      "bytes": 9505,
-      "sha256": "caf51fa6d8980246cd01159be15e6aacf392d831e18014ce58ac0f9dc8257f34"
+      "bytes": 10295,
+      "sha256": "c839f397f45ea0ae0a66191fda68434d69793dac90617423837746a302dad8fd"
     },
     {
       "path": "reference/crl-authority-key-identifier-vectors.test.mjs",
@@ -1680,8 +1685,8 @@
     },
     {
       "path": "reference/openid.mjs",
-      "bytes": 53667,
-      "sha256": "04c17e4d41b50737d0846d9272ea31259306de89edbcd93ff198a2bc211bc757"
+      "bytes": 54682,
+      "sha256": "6eace3a33abe32421a6441239324454547c60bf466326f5ab2770ba55597370d"
     },
     {
       "path": "reference/openssl.test.mjs",
@@ -2400,8 +2405,8 @@
     },
     {
       "path": "reference/signer-mdoc.mjs",
-      "bytes": 52429,
-      "sha256": "a9f982a49d55af961f6ffdc164fc14f9fbe9cabc5ee971cf5ae1276a512f7249"
+      "bytes": 53645,
+      "sha256": "5c7efbd7856d79d3142fc8d0ac75df6e568566e0bf5c3703d9378874eb2f65e1"
     },
     {
       "path": "reference/source-lock.json",
@@ -2490,8 +2495,8 @@
     },
     {
       "path": "reference/storage/postgres.test.mjs",
-      "bytes": 5961,
-      "sha256": "bbcac3369253dda16529b5312b3941e6ee4f8ca0d9696071fe35990150cf0ae8"
+      "bytes": 7675,
+      "sha256": "bf5efc128d6e3aea154d06380148820498712b0e034fc552a447ed84bd926b44"
     },
     {
       "path": "reference/storage/schema.sql",
