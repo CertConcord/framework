@@ -59,6 +59,7 @@ const layers = {
   afterDeadline: ['narrow', D + 5], // ML-DSA-65, bound D + 6
   contradicting: ['narrow', D - 35], // ML-DSA-65, bound D - 34, before the wide layer's lower bound
   classicalLate: ['classical', D - 5], // P-256, bound D - 4
+  beforeDeadline: ['narrow', D - 100], // ML-DSA-65, bound D - 99
 };
 async function record(names, data, { xml = false } = {}) {
   let raw;
@@ -349,4 +350,66 @@ test('S2 cover reaches verifyPreservedDocument', async (t) => {
   };
   assert.deepEqual(actual.control, valid);
   assert.deepEqual(actual.e, valid);
+});
+
+// A signature timestamp token is passed beside the CMS, so an evidence record over the CMS bytes
+// does not cover it. After the deadline a classical P-256 signature timestamp counts only
+// through the relying party's coverage source, whatever covers the document signature.
+test('S2 CMS signature timestamp is not covered by the record over the CMS', async (t) => {
+  const judgedAt = D + 1800,
+    doc = signedDocument(Buffer.from('S2 classical signature timestamp document\n'));
+  const classicalStamp = (time) => {
+    clock = time;
+    return {
+      token: authorities.classical.issue(c.sha512(doc.signature)),
+      trust: { ...authorities.classical.trust, status: () => true },
+    };
+  };
+  const evidenceRecord = {
+    record: await record(['beforeDeadline'], doc.cms),
+    policy: { ...policy({}), at: undefined },
+  };
+  const cms = (options) => {
+    const outcome = settle(() =>
+      verifyClassicalCMS(doc.cms, {
+        content: doc.content,
+        certificate: doc.certificate,
+        at: judgedAt,
+        ...options,
+      }),
+    );
+    if (outcome.status !== 'VALID') return { status: outcome.status, code: outcome.code };
+    const { classicalDeadline, postQuantumCoverMicros, timestampGenerationTime } = outcome.value;
+    return {
+      status: 'VALID',
+      classicalDeadline,
+      cover: postQuantumCoverMicros ?? null,
+      timestampGenerationTime: timestampGenerationTime ?? null,
+    };
+  };
+  const late = classicalStamp(D + 1000),
+    early = classicalStamp(D - 100);
+  const timestampOnly = (query) =>
+    query.role === 'SIGNATURE_TIMESTAMP' ? { coverUpperBound: D - 50 } : undefined;
+  const actual = {
+    a: cms({ signatureTimestamp: late }),
+    b: cms({ signatureTimestamp: early, evidenceRecord }),
+    c: cms({ evidenceRecord }),
+    d: cms({ signatureTimestamp: late, evidenceRecord }),
+    e: cms({ signatureTimestamp: early }),
+    // Control: the relying party's own source still covers the classical token.
+    f: cms({ signatureTimestamp: early, evidenceRecord, classicalCoverage: timestampOnly }),
+  };
+  report(t, actual);
+  const covered = {
+    status: 'VALID',
+    classicalDeadline: 'COVERED',
+    cover: String(micros(D - 99)),
+  };
+  assert.deepEqual(actual.a, NO_POE, 'post-deadline classical token only');
+  assert.deepEqual(actual.b, NO_POE, 'pre-deadline classical token and record');
+  assert.deepEqual(actual.c, { ...covered, timestampGenerationTime: null }, 'record only');
+  assert.deepEqual(actual.d, NO_POE, 'post-deadline classical token and record');
+  assert.deepEqual(actual.e, NO_POE, 'pre-deadline classical token only');
+  assert.deepEqual(actual.f, { ...covered, timestampGenerationTime: D - 100 }, 'own coverage');
 });

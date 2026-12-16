@@ -720,8 +720,8 @@
     },
     {
       "path": "reference/classical-cms.mjs",
-      "bytes": 7330,
-      "sha256": "01e639162768d4e113be24fce0ae2629f0d29087c6d9d691b1810623359f7058"
+      "bytes": 7861,
+      "sha256": "4c821f12804a283b4b53e903adcbe77ba65004f66212836c1ef65936ad74a858"
     },
     {
       "path": "reference/classical-deadline.mjs",
@@ -1005,8 +1005,8 @@
     },
     {
       "path": "reference/ers-pq-cover.test.mjs",
-      "bytes": 13974,
-      "sha256": "3c4532f9f62a2e4aaac09acc0524eba2ae325812456c0f3aa303e97c0a044eff"
+      "bytes": 16741,
+      "sha256": "8051684d2121f63ffae99dd4f67ca7895f59e1944212baaf16ee29fd99650d01"
     },
     {
       "path": "reference/evidence-plan.mjs",
@@ -17285,8 +17285,8 @@
     },
     {
       "path": "spec/profiles.md",
-      "bytes": 28602,
-      "sha256": "c419a843634a540fb9a312520cf64a0eccb01e937b19cb2fb214d467aa8cdf06"
+      "bytes": 28852,
+      "sha256": "c7e605cdc10b99fd88ed3b74a073c6da1847d90f51d59109a0ef7fc7237a73c6"
     },
     {
       "path": "spec/trust-core.md",
