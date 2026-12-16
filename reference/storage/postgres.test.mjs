@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import * as c from '../core.mjs';
+import { executionResolutionFixture } from '../execution-resolution-fixtures.mjs';
 import pg from 'pg';
 import { PostgresJournal } from './postgres.mjs';
 import { IndexedMerkleLog, migrateArrayLog, requireLogMigration } from './merkle.mjs';
@@ -214,4 +216,55 @@ test('PostgreSQL lock timeout fails closed without leaving an idle transaction',
   blocked.put('timeout', 'key', { n: 2 });
   assert.equal(blocked.get('timeout', 'key').value.n, 2);
   blocked.close();
+});
+test('PostgreSQL dispatch lease holds an in-flight call across gateway hosts', async () => {
+  const pending = [],
+    tick = () => new Promise((resolve) => setImmediate(resolve)),
+    a = new PostgresJournal({ ...config, tenant: tenant + ':lease' }),
+    b = new PostgresJournal({ ...config, tenant: tenant + ':lease' });
+  try {
+    const f = executionResolutionFixture(
+      (x) => new Promise((resolve) => pending.push({ x, resolve })),
+      { journal: a },
+    );
+    const sign = (n) => pending[n].resolve(c.sign(pending[n].x.tbs, f.document.privateKey));
+    const hostA = f.another({ instanceID: 'host-a', dispatchLeaseSeconds: 20 }),
+      hostB = f.another({ journal: b, instanceID: 'host-b' });
+    const first = f.request('first document');
+    const running = hostA.execute(first.input);
+    while (!pending.length) await tick();
+    await assert.rejects(
+      hostB.reconcile({ operationID: first.operationID, signature: c.random(64) }),
+      /EXECUTION_SIGNATURE/,
+    );
+    await assert.rejects(
+      hostB.abandon(f.resolution(first.operationID)),
+      /EXECUTION_RESOLUTION_IN_FLIGHT/,
+    );
+    await assert.rejects(hostB.execute(f.request('blocked').input), /EXECUTION_KEY_PENDING/);
+    assert.equal(f.state.calls, 1);
+    sign(0);
+    await running;
+    assert.equal(hostB.getOperationResult(first.operationID).status, 'COMPLETED');
+    // Host A stops during its next call; host B abandons only after the lease expires.
+    const lost = f.request('lost document');
+    hostA.execute(lost.input).catch(() => {});
+    while (pending.length < 2) await tick();
+    f.advance(19);
+    await assert.rejects(
+      hostB.abandon(f.resolution(lost.operationID)),
+      /EXECUTION_RESOLUTION_IN_FLIGHT/,
+    );
+    f.advance(1);
+    assert.equal((await hostB.abandon(f.resolution(lost.operationID))).outcome, 'ABANDONED');
+    const next = f.request('next document');
+    const resumed = hostB.execute(next.input);
+    while (pending.length < 3) await tick();
+    sign(2);
+    assert.ok(c.verify(next.input.tbs, (await resumed).signature, f.document.publicKey));
+    assert.equal(f.state.calls, 3);
+  } finally {
+    a.close();
+    b.close();
+  }
 });

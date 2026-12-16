@@ -216,6 +216,7 @@
   "reference/execution-binding.mjs",
   "reference/execution-binding.test.mjs",
   "reference/execution-outcome-resolution.test.mjs",
+  "reference/execution-resolution-fixtures.mjs",
   "reference/external-cms-attribute-types.test.mjs",
   "reference/external-cms-container-shape.test.mjs",
   "reference/external-cms.mjs",
