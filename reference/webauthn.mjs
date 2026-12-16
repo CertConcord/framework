@@ -15,6 +15,7 @@ import {
   keyID,
 } from './core.mjs';
 import { issuePermit, readControl } from './state.mjs';
+import { requireAuthority } from './authority-history.mjs';
 const decoder = {
   decode: decodeISO,
   decodeMultiple(input) {
@@ -247,6 +248,7 @@ export function authorizeHumanActivation({
   sim,
   orp,
   orpCertificate,
+  authorityResolver,
   journal,
   permitCertificate,
   permitKey,
@@ -294,6 +296,12 @@ export function authorizeHumanActivation({
       policy.activationMode === 'HUMAN_WEBAUTHN',
     'ACTIVATION_POLICY',
   );
+  // The authority validates the context's audience (COMMON section 6), as the bridge does
+  // through validateActivation, so a permit is never issued for another audience.
+  requireThat(
+    typeof policy.audience === 'string' && activation.audience === policy.audience,
+    'ACTIVATION_TIME_OR_AUDIENCE',
+  );
   const hash = H('ActivationContext', activation),
     proof = verifyAssertion(assertion, registration, {
       challenge: hash,
@@ -311,6 +319,15 @@ export function authorizeHumanActivation({
         o.profileID === sim.profileID,
       'ORGANIZATIONAL_AUTHORITY',
     );
+    // DSCP section 15: the endorsement certificate must be authorized. The pin only selects
+    // it; the relying-party resolver admits it as ORGANIZATION_AUTHORITY for the profile.
+    requireAuthority(authorityResolver, {
+      certificate: orpCertificate,
+      role: 'ORGANIZATION_AUTHORITY',
+      scope: { trustDomainID: activation.trustDomainID, profileID: sim.profileID },
+      stateTime: o.issuedAt,
+      knowledgeTime: now(),
+    });
   }
   if (policy.capabilityRequired) {
     requireThat(capability && capabilityRegistry, 'CAPABILITY_REQUIRED');

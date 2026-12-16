@@ -11,6 +11,9 @@ import { CredentialIssuer, CONFIG_ID, TX_CODE_MAX_ATTEMPTS } from './openid.mjs'
 import * as browser from './browser.mjs';
 import * as protection from './protection.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { authorizeHumanActivation } from './webauthn.mjs';
+import { exampleAssertion } from './example-authenticator.mjs';
+import { exampleAuthorityResolver } from './example-authorities.mjs';
 
 test('ACME finalize rejects a CSR whose extensionRequest repeats subjectAltName', async () => {
   const ec = () => generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
@@ -81,6 +84,62 @@ test('WebAuthn batch activation refuses policies that require endorsement or cap
         authorizeItem: () => true }), { code: 'BATCH_ENDORSEMENT_UNSUPPORTED' });
     } finally { journal.close(); }
   }
+});
+
+function humanActivationFixture({ audience = 'gateway', orpRequired = false } = {}) {
+  const control = (name) => {
+    const key = c.generate('ml-dsa-87'), subject = p.name('Synthetic ' + name);
+    return { ...key, certificate: p.issueCertificate({ publicKey: key.publicKey, subject, issuer: subject,
+      serial: 1, profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1' }, key.privateKey) };
+  };
+  const permit = control('permit authority'), endorser = control('endorsement authority');
+  const journal = new Journal(), docKey = c.generate(), origin = 'https://example.org', at = c.now();
+  const policy = { schemaVersion: 1, activationMode: 'HUMAN_WEBAUTHN', allowedProfiles: ['CERTCONCORD-PERSON-SIGN-v1'],
+    allowedOrigins: [origin], rpID: 'example.org', audience: 'gateway', maxActivationLifetime: 120, orpRequired };
+  const sim = { schemaVersion: 1, trustDomainID: c.random(), transactionID: c.random(), subjectID: c.random(),
+    profileID: 'CERTCONCORD-PERSON-SIGN-v1', keyID: c.keyID(docKey.publicKey), certificateID: c.random(64),
+    certificateRepresentationHash: c.random(64), policyHash: c.H('SignaturePolicy', policy), origin,
+    organizationID: c.random(), issuedAt: at, expiresAt: at + 120 };
+  const activation = activationContext({ ...sim, tbs: Buffer.from('message'), publicKey: docKey.publicKey,
+    simHash: c.H('SIM', sim), rpID: policy.rpID, audience, issuedAt: at, expiresAt: at + 120,
+    serverNonce: c.unb64u(journal.issueNonce('activation')) });
+  const proof = exampleAssertion({ challenge: c.H('ActivationContext', activation), origin, rpID: policy.rpID,
+    keyID: sim.keyID, subjectID: sim.subjectID });
+  const orp = p.signCMS({ content: c.D('OrganizationalEndorsement', { simHash: activation.simHash,
+    organizationID: sim.organizationID, profileID: sim.profileID, issuedAt: at, expiresAt: at + 120 }),
+  certificate: endorser.certificate }, endorser.privateKey);
+  const resolver = (roles) => exampleAuthorityResolver({ trustDomainID: sim.trustDomainID, at: at - 60,
+    authorities: [{ certificate: endorser.certificate, roles }] });
+  const authorize = (extra = {}) => authorizeHumanActivation({ ...proof, activation, policy, sim, journal,
+    permitCertificate: permit.certificate, permitKey: permit.privateKey, ...extra });
+  return { journal, orp, endorser, resolver, authorize };
+}
+
+test('WebAuthn activation refuses a context for another audience before issuing a permit', () => {
+  const other = humanActivationFixture({ audience: 'another-gateway' });
+  try {
+    // Research BJ: the activation names an audience the signing policy does not serve.
+    assert.throws(() => other.authorize(), { code: 'ACTIVATION_TIME_OR_AUDIENCE' });
+  } finally { other.journal.close(); }
+  const same = humanActivationFixture();
+  try {
+    assert.ok(Buffer.isBuffer(same.authorize().permit));
+  } finally { same.journal.close(); }
+});
+
+test('a required organizational endorsement needs its pinned certificate and an admitted authority', () => {
+  const run = (extra) => {
+    const f = humanActivationFixture({ orpRequired: true });
+    try { return f.authorize(extra(f)); } finally { f.journal.close(); }
+  };
+  // DSCP section 15: the pin alone does not authorize the endorsement certificate.
+  assert.throws(() => run((f) => ({ orp: f.orp })), { code: 'CONTROL_TRUST_REQUIRED' });
+  assert.throws(() => run((f) => ({ orp: f.orp, orpCertificate: f.endorser.certificate })),
+    { overall: 'INDETERMINATE', code: 'AUTHORITY_RESOLVER_REQUIRED' });
+  assert.throws(() => run((f) => ({ orp: f.orp, orpCertificate: f.endorser.certificate,
+    authorityResolver: f.resolver(['PERMIT_AUTHORITY']) })), { overall: 'INVALID', code: 'AUTHORITY_ROLE' });
+  assert.ok(Buffer.isBuffer(run((f) => ({ orp: f.orp, orpCertificate: f.endorser.certificate,
+    authorityResolver: f.resolver(['ORGANIZATION_AUTHORITY']) })).permit));
 });
 
 test('pre-authorized transaction codes stop after the attempt limit', () => {

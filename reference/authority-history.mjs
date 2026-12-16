@@ -214,8 +214,10 @@ export function statusAuthorityQueries(certificate, scope, publishedAt, knowledg
 
 // A revocation probe asks only whether the key is known compromised at its stateTime.
 // Ordinary appointment or certificate expiry after the claimed time is not evidence
-// of backdating, so only AUTHORITY_REVOKED from a probe rejects.
+// of backdating, so only AUTHORITY_REVOKED from a probe rejects. A probe whose status could
+// not be obtained is INDETERMINATE, not a status that records no revocation.
 const revocationProbes = new WeakSet();
+const probeExpiry = Object.freeze(['AUTHORITY_EXPIRED', 'AUTHORITY_ALGORITHM_EXPIRED']);
 export const isRevocationProbe = (query) => revocationProbes.has(query);
 /** A revocation probe for the same authority at a later existence bound. */
 export function revocationProbe(query, stateTime) {
@@ -273,7 +275,11 @@ export function requireAuthority(resolver, query) {
       : result('INDETERMINATE', 'AUTHORITY_RESOLVER_REQUIRED');
   } catch (error) {
     if (reservedRole) rejectReservedRole();
-    throw error;
+    // An implementation-owned error keeps its code and outcome. Any other exception is a
+    // resolver that could not answer, so it is INDETERMINATE and joins the other members'
+    // failures.
+    if (error instanceof ProtocolError) throw error;
+    throw new AuthorityError(result('INDETERMINATE', 'AUTHORITY_RESOLVER_UNAVAILABLE'));
   }
   const missing = () => {
     if (reservedRole) rejectReservedRole();
@@ -289,27 +295,28 @@ export function requireAuthority(resolver, query) {
     if (reservedRole) throw new AuthorityError(result('INVALID', 'AUTHORITY_ROLE'));
     return result('VALID', 'AUTHORITY_REVOCATION_NOT_KNOWN');
   };
-  if (!outcome || typeof outcome !== 'object' || isProxy(outcome)) {
-    if (probe) return revocationNotKnown();
-    missing();
-  }
+  // A probe needs a usable decision like any other query: a missing, malformed or pending
+  // decision has not shown that no revocation was known at the bound.
+  if (!outcome || typeof outcome !== 'object' || isProxy(outcome)) missing();
   const prototype = Object.getPrototypeOf(outcome);
-  if ((prototype !== Object.prototype && prototype !== null) || 'then' in outcome) {
-    if (probe) return revocationNotKnown();
-    missing();
-  }
+  if ((prototype !== Object.prototype && prototype !== null) || 'then' in outcome) missing();
   const decision = Object.getOwnPropertyDescriptor(outcome, 'overall');
   if (!decision || !Object.hasOwn(decision, 'value') ||
-    !['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(decision.value)) {
-    if (probe) return revocationNotKnown();
-    missing();
-  }
+    !['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(decision.value)) missing();
   if (probe) {
-    const reason = Object.getOwnPropertyDescriptor(outcome, 'reason');
-    if (decision.value === 'INVALID' && reason && Object.hasOwn(reason, 'value') &&
-        reason.value === 'AUTHORITY_REVOKED')
+    const described = Object.getOwnPropertyDescriptor(outcome, 'reason');
+    const reason = described && Object.hasOwn(described, 'value') &&
+      typeof described.value === 'string' && described.value.length ? described.value : undefined;
+    if (decision.value === 'INVALID' && reason === 'AUTHORITY_REVOKED')
       throw new AuthorityError(result('INVALID', 'AUTHORITY_REVOKED'));
-    return revocationNotKnown();
+    // The probe passes on an obtained status that records no revocation at the bound, or on
+    // ordinary expiry after the claimed time. Anything else, such as an unavailable status
+    // source, leaves the revocation question open.
+    if (decision.value === 'VALID' ||
+        (decision.value === 'INVALID' && probeExpiry.includes(reason)))
+      return revocationNotKnown();
+    if (reservedRole) rejectReservedRole();
+    throw new AuthorityError(result('INDETERMINATE', reason ?? 'AUTHORITY_DECISION_MISSING'));
   }
   if (reservedRole) {
     const reason = Object.getOwnPropertyDescriptor(outcome, 'reason');

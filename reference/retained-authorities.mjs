@@ -272,7 +272,7 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
           return { ...record, knownAt: admittedAt,
             validFrom: Math.max(record.validFrom, admittedAt),
             algorithmValidUntil: Math.min(record.algorithmValidUntil ?? deadline, deadline),
-            status: incidents.has(id) ? { ...incidents.get(id), nextUpdate: status.nextUpdate } : status };
+            status };
         });
         selected = { manifest, records };
         // Select appointments at the operation time; use subsequently learned status below.
@@ -299,12 +299,13 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       if (!atState.records.some((record) => equal(recordKeyID(record), requestedID)) &&
         selected.records.some((record) => equal(recordKeyID(record), requestedID)))
         fail('INVALID', 'HISTORY_AUTHORITY_NOT_YET_ADMITTED');
+      // Each appointment is evaluated with its latest authenticated status statement: its
+      // status, critical list, publication time and lifetime. The earliest incident decides
+      // only the effective-time revocation above.
       const historicalRecords = atState.records.map((record) => {
         const publicKey = record.mode === 'CERTIFICATE'
           ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER);
-        const id = b64u(keyID(publicKey)), latest = currentStatus.get(id);
-        return { ...record, status: incidents.has(id)
-          ? { ...incidents.get(id), nextUpdate: latest.nextUpdate } : latest };
+        return { ...record, status: currentStatus.get(b64u(keyID(publicKey))) };
       });
       const resolve = createAuthorityResolver({ trustDomainID: domain, authorities: historicalRecords });
       const result = resolve(query);

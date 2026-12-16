@@ -1264,9 +1264,10 @@ export function verifyMdocSignaturePackage(
             deferClassicalDeadline: true,
             audience: policy.audience,
             at,
-            status: ({ binding }) =>
-              typeof trust.passkeyStatus === 'function' &&
-              trust.passkeyStatus(binding, { at, knowledgeTime }) === true,
+            status:
+              typeof trust.passkeyStatus === 'function'
+                ? ({ binding }) => trust.passkeyStatus(binding, { at, knowledgeTime })
+                : undefined,
           },
         ),
       authorityFailures,

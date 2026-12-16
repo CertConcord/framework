@@ -25,6 +25,7 @@ import {
 } from './core.mjs';
 import { parseCertificate, signCMS } from './pki.mjs';
 import { readControl, validateActivation } from './state.mjs';
+import { requireCallerStatus } from './status-result.mjs';
 
 export const EXECUTION_BINDING_PROFILE = 'certconcord-execution-binding-draft-03';
 const copy = (value) => decodeCBOR(dcbor(value));
@@ -646,11 +647,17 @@ export class ExecutionBindingGateway {
       Buffer.isBuffer(operationID) && operationID.length === 32,
       'EXECUTION_OPERATION_ID',
     );
-    const result = this.journal.result(b64u(operationID)),
-      resolution = this.journal.get('execution-resolution', b64u(operationID))?.value;
+    const id = b64u(operationID),
+      result = this.journal.result(id),
+      resolution = this.journal.get('execution-resolution', id)?.value;
+    // EBP section 6: while any instance holds a live dispatch lease the provider call is in
+    // flight. The reservation's UNKNOWN_EXECUTION placeholder is reported as DISPATCHED, so a
+    // held operation is not read as one that needs a governed ABANDON.
+    const dispatched = result?.status === 'UNKNOWN_EXECUTION' && !resolution &&
+      liveLease(this.journal, this.#lease(id), this.clock());
     return (
       result && {
-        status: result.status,
+        status: dispatched ? 'DISPATCHED' : result.status,
         ...(resolution ? { resolution: resolution.outcome } : {}),
         ...(result.result ? { result: decodeCBOR(result.result) } : {}),
       }
@@ -726,7 +733,6 @@ function executionEvidenceMath(
 }
 
 export function verifyExecutionEvidence(input, options) {
-  requireThat(typeof options.status === 'function', 'EXECUTION_TRUST_REQUIRED');
   const { binding, trust } = executionEvidenceMath(input, options);
   const {
     at,
@@ -737,7 +743,16 @@ export function verifyExecutionEvidence(input, options) {
     trustDomainID,
   } = options;
   const { sim } = input;
-  requireThat(status(copy(binding), { at, knowledgeTime }) === true, 'EXECUTION_STATUS');
+  // The binding status is a caller decision. An explicit rejection is INVALID at once; a
+  // missing or unavailable status is INDETERMINATE after the authority checks.
+  let statusFailure;
+  try {
+    requireCallerStatus(status, [copy(binding), { at, knowledgeTime }], 'EXECUTION_STATUS',
+      'EXECUTION_STATUS_REQUIRED');
+  } catch (error) {
+    if (error.overall === 'INVALID') throw error;
+    statusFailure = error;
+  }
   const scope = { trustDomainID, profileID: sim.profileID };
   requireAuthorities(authorityResolver, [
     {
@@ -749,6 +764,7 @@ export function verifyExecutionEvidence(input, options) {
     },
     ...operationAuthorityQueries(trust, scope, at, knowledgeTime),
   ]);
+  if (statusFailure) throw statusFailure;
   return {
     profile: EXECUTION_BINDING_PROFILE,
     enforcement: 'BROKER_ENFORCED',

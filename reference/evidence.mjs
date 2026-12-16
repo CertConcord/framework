@@ -523,9 +523,10 @@ export function verifySignaturePackage(
             deferClassicalDeadline: true,
             audience: policy.audience,
             at,
-            status: ({ binding: b }) =>
-              typeof passkeyStatus === 'function' &&
-              passkeyStatus(b, { at, knowledgeTime }) === true,
+            status:
+              typeof passkeyStatus === 'function'
+                ? ({ binding: b }) => passkeyStatus(b, { at, knowledgeTime })
+                : undefined,
           },
         ),
     );

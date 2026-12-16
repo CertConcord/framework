@@ -147,7 +147,7 @@ test('a dispatch lease that expires without an outcome permits governed abandonm
     while (!pending.length) await new Promise((resolve) => setImmediate(resolve));
     // The dispatching instance stops without recording an outcome; another one recovers.
     const c2 = f.another();
-    assert.equal(c2.getOperationResult(first.operationID).status, 'UNKNOWN_EXECUTION');
+    assert.equal(c2.getOperationResult(first.operationID).status, 'DISPATCHED');
     f.advance(19);
     await assert.rejects(c2.abandon(f.resolution(first.operationID)), /EXECUTION_RESOLUTION_IN_FLIGHT/);
     f.advance(1);
@@ -162,6 +162,45 @@ test('a dispatch lease that expires without an outcome permits governed abandonm
     // A late original signature never completes the abandoned operation.
     pending[0].resolve(c.sign(pending[0].x.tbs, f.document.privateKey));
     await assert.rejects(lost, /EXECUTION_OPERATION_RESOLVED/);
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('a result query reports DISPATCHED while any instance holds a live dispatch lease', async () => {
+  const pending = [];
+  const f = fixture((x) => new Promise((resolve) => pending.push({ x, resolve })));
+  try {
+    const a = f.another({ dispatchLeaseSeconds: 20 });
+    const first = f.request('first document');
+    const lost = a.execute(first.input);
+    while (!pending.length) await new Promise((resolve) => setImmediate(resolve));
+    // Research BG K1: an operator on any instance sees the held call as dispatched, not as an
+    // UNKNOWN_EXECUTION that asks for a governed ABANDON.
+    const other = f.another();
+    assert.equal(other.getOperationResult(first.operationID).status, 'DISPATCHED');
+    assert.equal(a.getOperationResult(first.operationID).status, 'DISPATCHED');
+    f.advance(19);
+    assert.equal(other.getOperationResult(first.operationID).status, 'DISPATCHED');
+    // Lease expiry without a recorded outcome leaves the operation possibly dispatched.
+    f.advance(1);
+    assert.equal(other.getOperationResult(first.operationID).status, 'UNKNOWN_EXECUTION');
+    assert.equal((await other.abandon(f.resolution(first.operationID))).outcome, 'ABANDONED');
+    assert.deepEqual(other.getOperationResult(first.operationID),
+      { status: 'UNKNOWN_EXECUTION', resolution: 'ABANDONED' });
+    pending[0].resolve(c.sign(pending[0].x.tbs, f.document.privateKey));
+    await assert.rejects(lost, /EXECUTION_OPERATION_RESOLVED/);
+  } finally {
+    f.journal.close();
+  }
+});
+
+test('a dispatcher that records its outcome leaves UNKNOWN_EXECUTION for the result query', async () => {
+  const f = fixture(() => { throw Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }); });
+  try {
+    const first = f.request('first document');
+    await assert.rejects(f.gateway.execute(first.input), { code: 'ECONNRESET' });
+    assert.equal(f.another().getOperationResult(first.operationID).status, 'UNKNOWN_EXECUTION');
   } finally {
     f.journal.close();
   }

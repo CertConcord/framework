@@ -391,10 +391,15 @@ export class AuthorizedIssuer {
   issue({ csr, rar }) {
     const r = readControl(rar, 'RegistrationAuthorization', this.raCertificate),
       p = verifyCSR(csr, { validatePossessionCertificate: this.validatePossessionCertificate });
-    requireIssuanceAuthority(r, this);
+    // DTI section 13: an identical retry of a durably issued request returns that result. Its
+    // RAR was checked against the decision interval when it was consumed, so the retry is not
+    // refused after expiry; the RA's authority still uses current knowledge.
+    const stored = this.journal.get('issuance', issuanceRequestID(r))?.value,
+      reconciling = Boolean(stored && equal(stored.rarHash, sha512(rar)));
+    requireIssuanceAuthority(r, this, now(), reconciling ? { committedAt: r.issuedAt } : {});
     requireThat(
       r.schemaVersion === 2 &&
-        r.expiresAt > now() &&
+        (reconciling || r.expiresAt > now()) &&
         r.issuedAt <= now() &&
         r.expiresAt - r.issuedAt <= 300 &&
         equal(r.policyHash, this.policyHash) &&

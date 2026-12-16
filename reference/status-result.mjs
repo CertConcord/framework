@@ -10,6 +10,68 @@ function carriesNoRevocationAvailable(certificate) {
   return (extensions?.children ?? []).some((entry) => oidText(entry.children[0]) === '2.5.29.56');
 }
 
+// The three-state core shared by every external status callback. A throw is an unavailable
+// evaluator (INDETERMINATE <code>_UNAVAILABLE), `false` is INVALID <code>, a Proxy or a
+// promise is a caller programming error (INVALID <code>_DECISION), and any other value must
+// be a plain {overall, reason} decision. `inspect` reads further fields of that decision;
+// anything it throws is a malformed decision.
+function callerDecision(evaluate, query, code, dimension, inspect) {
+  let decision;
+  try {
+    decision = evaluate(query);
+  } catch {
+    // Exceptions describe an unavailable evaluator, not an authenticated verdict.
+    throw new VerificationError(code + '_UNAVAILABLE', 'INDETERMINATE', dimension);
+  }
+  // Legacy booleans cannot distinguish missing information from a rejection.
+  if (decision === true) return { legacy: true };
+  if (decision === false) throw new VerificationError(code, 'INVALID', dimension);
+  if (isProxy(decision))
+    throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
+  if (isPromise(decision)) {
+    // Observe ordinary native rejections without invoking a supplied thenable.
+    try { Promise.prototype.then.call(decision, undefined, () => {}); }
+    catch { /* Custom constructors/species can prevent rejection observation. */ }
+    throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
+  }
+  try {
+    const prototype = decision && Object.getPrototypeOf(decision);
+    const selected = decision && Object.getOwnPropertyDescriptor(decision, 'overall');
+    const explanation = decision && Object.getOwnPropertyDescriptor(decision, 'reason');
+    if (
+      decision === null ||
+      typeof decision !== 'object' ||
+      (prototype !== Object.prototype && prototype !== null) ||
+      Object.hasOwn(decision, 'then') ||
+      !selected ||
+      !Object.hasOwn(selected, 'value') ||
+      !explanation ||
+      !Object.hasOwn(explanation, 'value') ||
+      !['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(selected.value) ||
+      typeof explanation.value !== 'string' ||
+      explanation.value.trim().length === 0
+    )
+      throw new Error('Invalid status decision');
+    return { overall: selected.value, reason: explanation.value, details: inspect?.(decision) };
+  } catch {
+    throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
+  }
+}
+
+/**
+ * Admit a caller status callback such as `passkeyStatus` or `executionStatus`, called with
+ * `args`. A missing callback is INDETERMINATE with `missingCode`; the callback's result
+ * follows the three-state core above, and a non-VALID structured decision keeps its outcome
+ * and reason.
+ */
+export function requireCallerStatus(callback, args, code, missingCode, dimension = 'status') {
+  if (typeof callback !== 'function')
+    throw new VerificationError(missingCode, 'INDETERMINATE', dimension);
+  const decision = callerDecision(() => callback(...args), undefined, code, dimension);
+  if (!decision.legacy && decision.overall !== 'VALID')
+    throw new VerificationError(decision.reason, decision.overall, dimension);
+}
+
 /**
  * Admit a synchronous, explicit decision from an external status evaluator. The callers
  * evaluate a TSA certificate. When `query.certificate` carries noRevAvail, its issuer provides
@@ -32,13 +94,14 @@ export function requireStatusDecision(
   { postQuantumSubset } = {},
 ) {
   const subset = postQuantumSubsetSelected(postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
-  let decision;
-  try {
-    decision = evaluate(query);
-  } catch {
-    // Exceptions describe an unavailable evaluator, not an authenticated verdict.
-    throw new VerificationError(code + '_UNAVAILABLE', 'INDETERMINATE', dimension);
-  }
+  const decision = callerDecision(evaluate, query, code, dimension, subset ? (value) => {
+    const declared = Object.getOwnPropertyDescriptor(value, 'evidenceAlgorithms');
+    if (declared && (!Object.hasOwn(declared, 'value') || isProxy(declared.value)))
+      throw new Error('Invalid status decision');
+    const algorithms = declaredStatusAlgorithms(declared?.value);
+    if (algorithms === 'MALFORMED') throw new Error('Invalid status decision');
+    return algorithms;
+  } : undefined);
   // Every current caller evaluates a TSA certificate, so the code carries the TSA role. A
   // caller for another role must pass its own role prefix instead.
   const requireRevocationAvailable = () => {
@@ -49,52 +112,12 @@ export function requireStatusDecision(
   };
   const undeclared = () =>
     new VerificationError('PQ_SUBSET_STATUS_ALGORITHM_UNDECLARED', 'INDETERMINATE', dimension);
-  // Legacy booleans cannot distinguish missing information from a rejection.
-  if (decision === true) {
+  if (decision.legacy) {
     requireRevocationAvailable();
     if (subset) throw undeclared();
     return;
   }
-  if (decision === false) throw new VerificationError(code, 'INVALID', dimension);
-  if (isProxy(decision))
-    throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
-  if (isPromise(decision)) {
-    // Observe ordinary native rejections without invoking a supplied thenable.
-    try { Promise.prototype.then.call(decision, undefined, () => {}); }
-    catch { /* Custom constructors/species can prevent rejection observation. */ }
-    throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
-  }
-  let overall, reason, algorithms;
-  try {
-    const prototype = decision && Object.getPrototypeOf(decision);
-    const selected = decision && Object.getOwnPropertyDescriptor(decision, 'overall');
-    const explanation = decision && Object.getOwnPropertyDescriptor(decision, 'reason');
-    if (
-      decision === null ||
-      typeof decision !== 'object' ||
-      (prototype !== Object.prototype && prototype !== null) ||
-      Object.hasOwn(decision, 'then') ||
-      !selected ||
-      !Object.hasOwn(selected, 'value') ||
-      !explanation ||
-      !Object.hasOwn(explanation, 'value') ||
-      !['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED'].includes(selected.value) ||
-      typeof explanation.value !== 'string' ||
-      explanation.value.trim().length === 0
-    )
-      throw new Error('Invalid status decision');
-    overall = selected.value;
-    reason = explanation.value;
-    if (subset) {
-      const declared = Object.getOwnPropertyDescriptor(decision, 'evidenceAlgorithms');
-      if (declared && (!Object.hasOwn(declared, 'value') || isProxy(declared.value)))
-        throw new Error('Invalid status decision');
-      algorithms = declaredStatusAlgorithms(declared?.value);
-      if (algorithms === 'MALFORMED') throw new Error('Invalid status decision');
-    }
-  } catch {
-    throw new VerificationError(code + '_DECISION', 'INVALID', dimension);
-  }
+  const { overall, reason, details: algorithms } = decision;
   if (overall === 'INVALID') throw new VerificationError(reason, overall, dimension);
   if (algorithms === 'OUTSIDE' && overall !== 'UNSUPPORTED')
     throw new VerificationError('PQ_SUBSET_CLASSICAL_STATUS', 'UNSUPPORTED', dimension);
