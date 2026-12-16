@@ -1,5 +1,9 @@
 import { createPrivateKey } from 'node:crypto';
-import { assessIdentityStatus, requireFreshIdentityAssessment } from './identity.mjs';
+import {
+  assessIdentityStatus,
+  identityCredentialBinding,
+  requireFreshIdentityAssessment,
+} from './identity.mjs';
 import {
   identityClaimPaths,
   identityProfileHash,
@@ -135,13 +139,26 @@ export class AnnexCVerifier {
       : undefined;
     let statusEvidenceHash, statusAssessment;
     if (r.identityIssuerID) {
+      const at = now(),
+        binding = identityCredentialBinding({
+          mso: result.mso,
+          issuerAuthBytes: result.issuerAuthBytes,
+          holderThumbprint: thumbprint(result.holderJWK),
+        });
       const status = await issuer.validateIdentityStatus({
         claims,
         namespaces,
-        at: now(),
+        at,
         certificate: issuer.certificate,
+        credential: binding,
       });
-      statusAssessment = assessIdentityStatus(status, issuer.identityProfile, result.mso);
+      statusAssessment = assessIdentityStatus(
+        status,
+        issuer.identityProfile,
+        result.mso,
+        at,
+        binding,
+      );
       statusEvidenceHash = H('IdentityStatusAssessment', statusAssessment);
     } else {
       const status = claims.status?.status_list;

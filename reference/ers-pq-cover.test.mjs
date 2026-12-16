@@ -303,7 +303,7 @@ test('S2 cover reaches a classical CMS', async (t) => {
     },
   });
   report(t, actual);
-  assert.deepEqual(actual.a, { status: 'VALID', poe: D + 10, cover: String(micros(D - 4)) });
+  assert.deepEqual(actual.a, { status: 'VALID', poe: D - 4, cover: String(micros(D - 4)) });
   assert.deepEqual(actual.b, { status: 'VALID', cover: String(micros(D - 4)) });
   assert.deepEqual(actual.cRecord, { status: 'VALID', poe: D - 4, cover: String(micros(D - 4)) });
   assert.deepEqual(actual.c, { status: 'VALID', cover: String(micros(D - 4)) });

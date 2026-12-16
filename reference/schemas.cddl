@@ -101,8 +101,16 @@ identity-status-assessment = {
   mode: "ISSUER_AND_VALIDITY" / "PER_CREDENTIAL",
   coverage: "ISSUER_CERTIFICATE" / "ISSUER_AND_CREDENTIAL",
   credentialStatus: "NOT_PROVIDED" / "GOOD",
-  checkedAt: time, validUntil: time, evidenceHash: hash64
+  checkedAt: time, validUntil: time, evidenceHash: hash64,
+  ? credentialDigest: hash64
 }
+; credentialDigest is present exactly for PER_CREDENTIAL and equals the digest below.
+identity-credential-binding = {
+  docType: tstr, msoDigest: bstr .size 32,
+  signed: time, validFrom: time, validUntil: time, holderThumbprint: tstr
+}
+; digest = H("IdentityCredentialBinding", identity-credential-binding); msoDigest is SHA-256
+; over the exact issuerAuth payload bytes.
 device-registration-authorization = {
   schemaVersion: 1, trustDomainID: id32, subjectID: id32, ? profileID: tstr,
   holderKeyID: hash64, documentKeyID: hash64, policyHash: hash64,

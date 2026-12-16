@@ -427,9 +427,18 @@ export function verifySDJWT(
       'SD_KEY_BINDING',
     );
     if (transactionData) {
-      const hashes = transactionData.map((t) => b64u(sha256(Buffer.from(t))));
+      // OpenID4VP 1.0 B.3.3.1: an absent transaction_data_hashes_alg means sha-256. Every
+      // transaction data object that lists algorithms must list the one used.
+      const hashes = transactionData.map((t) => b64u(sha256(Buffer.from(t)))),
+        algorithm = Object.hasOwn(k.claims, 'transaction_data_hashes_alg')
+          ? k.claims.transaction_data_hashes_alg
+          : 'sha-256',
+        listed = transactionData.map(
+          (t) => parseJSON(unb64u(t).toString('utf8')).transaction_data_hashes_alg,
+        );
       requireThat(
-        k.claims.transaction_data_hashes_alg === 'sha-256' &&
+        algorithm === 'sha-256' &&
+          listed.every((a) => a === undefined || (Array.isArray(a) && a.includes('sha-256'))) &&
           JSON.stringify(k.claims.transaction_data_hashes) === JSON.stringify(hashes),
         'SD_TRANSACTION_BINDING',
       );

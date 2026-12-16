@@ -647,13 +647,18 @@ function verifyPreservation(
   }
   const { chains, records } = verified,
     lastClassical = layers.findLastIndex((layer) => layer.classical);
+  // With no classical layer every verified layer counts, and each covers the data under RFC
+  // 4998 section 5.3. Accuracy intervals may overlap, so a renewal can carry an earlier upper
+  // bound than the first layer; the earliest bound is the one proven.
   const result = {
     chains,
     timestamps: records.length,
     integrity: 'VALID',
     preservation: 'VALID',
     proofOfExistenceUpperBound:
-      lastClassical < 0 ? records[0].poeUpperBound : coveredAt(lastClassical),
+      lastClassical < 0
+        ? Math.min(...records.map((record) => record.poeUpperBound))
+        : coveredAt(lastClassical),
     latestRenewalUpperBound: records.at(-1).poeUpperBound,
     verifiedAt: at,
   };
