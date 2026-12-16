@@ -1,4 +1,4 @@
-import { requireOperationAuthorities } from './control-authority.mjs';
+import { requirePermitAuthority } from './control-authority.mjs';
 import {
   KeyObject,
   X509Certificate,
@@ -172,7 +172,7 @@ export class RemoteCryptoKeyService {
           b64u(p.activation.operationID) === data.operationID,
         'REMOTE_PERMIT',
       );
-      requireOperationAuthorities(this, { trustDomainID: p.activation.trustDomainID }, at);
+      requirePermitAuthority(this, { trustDomainID: p.activation.trustDomainID }, at);
     };
     checkTime();
     const authorize = async () =>

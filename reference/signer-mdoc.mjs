@@ -39,6 +39,7 @@ import {
   operationAuthorityQueries,
   requireAuthorities,
   collectAuthorityFailure,
+  requireOperationControlPins,
 } from './control-authority.mjs';
 import { signCMS, parseCertificate } from './pki.mjs';
 import { readControl, validateActivation } from './state.mjs';
@@ -1005,6 +1006,8 @@ export function createMdocSignaturePackage({
 export function verifyMdocSignaturePackage(
   bundle, trust, evaluation, { currentStatusAtKnowledgeTime = false } = {},
 ) {
+  // The permit and receipt control certificates are mandatory relying-party pins.
+  requireOperationControlPins(trust);
   // Relying-party S2 configuration: per-algorithm deadlines of classical signatures.
   const s2 = classicalDeadlinePolicy(trust),
     classical = { signatures: [], cover: undefined };

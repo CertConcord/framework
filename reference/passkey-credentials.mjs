@@ -1,4 +1,4 @@
-import { requireOperationAuthorities } from './control-authority.mjs';
+import { requireOperationAuthorities, requireOperationControlPins } from './control-authority.mjs';
 import { requireAuthority } from './authority-history.mjs';
 import {
   D,
@@ -72,6 +72,7 @@ export class PasskeySigningRegistry {
     origin,
     attestationPolicy,
     registrationAuthorityCertificate,
+    authorityResolver,
     certificateVerifier,
     mdocVerifier,
     maxValidity = 90 * 86400,
@@ -94,6 +95,7 @@ export class PasskeySigningRegistry {
       origin,
       attestationPolicy,
       registrationAuthorityCertificate,
+      authorityResolver,
       certificateVerifier,
       mdocVerifier,
       maxValidity,
@@ -457,11 +459,8 @@ export class PasskeySigningRegistry {
     };
   }
   change({ authorization }) {
-    const c = readControl(
-      authorization,
-      'PasskeyBindingChange',
-      this.registrationAuthorityCertificate,
-    );
+    const at = now(),
+      c = readControl(authorization, 'PasskeyBindingChange', this.registrationAuthorityCertificate);
     requireThat(
       c.schemaVersion === 1 &&
         equal(c.trustDomainID, this.trustDomainID) &&
@@ -475,6 +474,14 @@ export class PasskeySigningRegistry {
         c.reason.length <= 128,
       'PASSKEY_LIFECYCLE_AUTHORITY',
     );
+    // The pinned RA certificate must hold the registration authority role, as for abandon.
+    requireAuthority(this.authorityResolver, {
+      certificate: this.registrationAuthorityCertificate,
+      role: 'REGISTRATION_AUTHORITY',
+      scope: { trustDomainID: this.trustDomainID, profileID: PASSKEY_SIGN_PROFILE },
+      stateTime: at,
+      knowledgeTime: at,
+    });
     return this.journal.transaction(() => {
       const id = idText(c.bindingID),
         row = this.journal.get('passkey-enrollment', id);
@@ -865,6 +872,8 @@ export function verifyPasskeyOperation(
     deferClassicalDeadline = false,
   },
 ) {
+  // The permit and receipt control certificates are mandatory relying-party pins.
+  requireOperationControlPins({ permitCertificate, receiptCertificate });
   // S2 configuration. The raw signature is a named external-authenticator exception bound by
   // the ecdsa-p256 deadline; it carries no post-quantum claim.
   const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });

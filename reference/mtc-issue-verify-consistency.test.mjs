@@ -411,7 +411,14 @@ test('K1: CA and mirror cosigners admit ML-DSA-87 only, decided from the SPKI be
   }
   for (const der of [Buffer.from('3000', 'hex'), c.spki(ca.publicKey).subarray(0, 100), Buffer.alloc(0)])
     assert.throws(() => m.verifyMTC(raw, { ...trust, caPublicKey: der }), { code: 'MTC_COSIGNER_SPKI' });
+  const distribution = p.name('Synthetic landmark distribution'),
+    distributionCertificate = p.issueCertificate({ publicKey: ca.publicKey, issuer: distribution,
+      subject: distribution, serial: 1 }, ca.privateKey),
+    distributionDomain = c.random();
   const store = new LandmarkStore({ journal: undefined, caID, logNumber, caPublicKey: ca.publicKey,
+    certificate: distributionCertificate, trustDomainID: distributionDomain,
+    authorityResolver: exampleAuthorityResolver({ trustDomainID: distributionDomain,
+      authorities: [{ certificate: distributionCertificate, roles: ['ISSUER'] }] }),
     members: [mirrors[0], { ...mirrors[1], publicKey: bindClassicalFixture(generateKeyPairSync('ed25519')).publicKey }], threshold: 2,
     policyHash, rtmHash, membershipEpoch: 1 });
   assert.throws(() => store.accept(Buffer.alloc(0)), unsupported);

@@ -1,6 +1,6 @@
 import { types } from 'node:util';
 import { H, b64u, dcbor, decodeCBOR, equal, keyID, sha512 } from './core.mjs';
-import { parseCertificate, verifyCMS } from './pki.mjs';
+import { parseCertificate } from './pki.mjs';
 import { readControl } from './state.mjs';
 
 export const ORGANIZATION_PROFILE = 'certconcord-organization-delegation-v1';
@@ -569,12 +569,20 @@ export class OrganizationState {
         addKey(keyID(parseCertificate(cert).publicKey));
       } catch {}
     }
+    // Only a binding signed under a pinned execution-binding certificate selects stored
+    // execution observations; the certificate carried in the binding is never the pin.
+    const bindingPins = context.controlTrust
+      .filter((item) => item.purpose === 'ORGANIZATION_DELEGATION_EXECUTION_BINDING')
+      .map((item) => item.certificate);
     for (const raw of [context.executionCurrent?.binding, binding?.cms]) {
-      try {
-        if (!raw) continue;
-        const body = readControl(raw, 'ExecutionBinding', verifyCMS(raw).certificate);
-        if (equal(body.trustDomainID, this.domain)) executions.set(executionIndex(body), body);
-      } catch {}
+      if (!raw) continue;
+      for (const certificate of bindingPins) {
+        try {
+          const body = readControl(raw, 'ExecutionBinding', certificate);
+          if (equal(body.trustDomainID, this.domain)) executions.set(executionIndex(body), body);
+          break;
+        } catch {}
+      }
     }
     for (const [id] of executions) {
       const row = this.journal.get(PREFIX + 'execution', id)?.value;

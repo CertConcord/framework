@@ -88,8 +88,8 @@ An authority query is `{identity, role, scope, stateTime, knowledgeTime}`. The i
 
 | Role | Authorizes | State time of the query | Dimension |
 | --- | --- | --- | --- |
-| `REGISTRATION_AUTHORITY` | RegistrationAuthorization; with scope purpose `ORGANIZATION_APPROVER_REGISTRATION`, organization approver registrations | The decision's `issuedAt` | `qualification` |
-| `ISSUER` | Issuance with the key committed by `issuanceScope.issuerKeyID` | Issuance services: the issuance instant. CMS/MTC evidence: the RegistrationAuthorization `issuedAt`. Native mdoc: MSO `validityInfo.signed` | `issuerTrust` |
+| `REGISTRATION_AUTHORITY` | RegistrationAuthorization; with scope purpose `ORGANIZATION_APPROVER_REGISTRATION`, organization approver registrations; the lifecycle controls PasskeyBindingChange, PasskeyOperationResolution and CapabilityRevocation | The decision's `issuedAt`; for a lifecycle control, the time it is applied | `qualification` |
+| `ISSUER` | Issuance with the key committed by `issuanceScope.issuerKeyID`; for an MTC CA, the signed `LandmarkDistribution` under scope `issuerID` = CAID and `representation` = `MTC` | Issuance services: the issuance instant. CMS/MTC evidence: the RegistrationAuthorization `issuedAt`. Native mdoc: MSO `validityInfo.signed`. Landmark distribution: the acceptance instant | `issuerTrust` |
 | `PERMIT_AUTHORITY` | OperationPermit | The verification state time (declared execution time, or the trusted proof upper bound when one is selected) | `authorization` |
 | `RECEIPT_AUTHORITY` | ExecutionReceipt | As for `PERMIT_AUTHORITY` | `authorization` |
 | `EXECUTION_BINDING_AUTHORITY` | EBP ExecutionBinding | The verification state time | `authorization` |
@@ -138,7 +138,7 @@ The other external trust inputs are:
 | Native mdoc issuer roots and seal certificate | DER IACA certificates; DER ML-DSA-87 seal certificate | DCP sections 2 and 12 |
 | Native credential-log trust | `credential-log-trust` | DCP section 12 |
 
-None of these inputs may be read from the evidence being evaluated.
+None of these inputs may be read from the evidence being evaluated. Every control input MUST be pinned: each verifier, service or store that reads a control MUST be given the pinned control certificate of that label, including the OperationPermit and ExecutionReceipt certificates of every document, native mdoc and passkey operation verification. A missing pin is refused with `CONTROL_TRUST_REQUIRED`. The reader MUST NOT substitute the certificate carried in the control or omit the authority query of that control. An authority resolver supplied by a deployment MUST bind its decision to the presented certificate or key. The reference resolver refuses an identity it cannot parse with `AUTHORITY_IDENTITY` and matches certificate appointments on exact bytes; a custom resolver that ignores the presented identity would grant the role to any signer.
 
 ### 4.2. KeyAssurance assessment (normative)
 

@@ -150,7 +150,12 @@ test('RA-authorized MTC issuance requires independent durable mirrors; landmark 
       });
     publisher.allocate(entries, { expiresAt: c.now() + 2 * 86400 });
     const distribution = await publisher.publish(entries),
-      store = new LandmarkStore({ ...options, certificate: ca.certificate }),
+      store = new LandmarkStore({
+        ...options,
+        certificate: ca.certificate,
+        trustDomainID: issuanceScope.trustDomainID,
+        authorityResolver,
+      }),
       trustedSubtrees = store.accept(distribution),
       relative = publisher.relative(p.parseCertificate(cert).tbs, { entries, index: 0 });
     assert(c.equal(p.parseCertificate(relative).tbs, p.parseCertificate(cert).tbs));
@@ -288,10 +293,15 @@ test('PRF capability public enrollment binds credential and document key, revoca
       counter: 0,
       backupEligible: false,
     },
+    trustDomainID = c.random(),
     registry = new CapabilityRegistry({
       journal,
       certificate: authority.certificate,
-      trustDomainID: c.random(),
+      trustDomainID,
+      authorityResolver: exampleAuthorityResolver({
+        trustDomainID,
+        authorities: [{ certificate: authority.certificate, roles: ['REGISTRATION_AUTHORITY'] }],
+      }),
     });
   try {
     const context = registry.challenge({

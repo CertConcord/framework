@@ -2,6 +2,7 @@ import { createPublicKey } from 'node:crypto';
 import { requireThat, now, equal, H, D, sign, verify, b64u, keyID } from './core.mjs';
 import { signCMS } from './pki.mjs';
 import { readControl } from './state.mjs';
+import { requireAuthority } from './authority-history.mjs';
 import {
   coverInterval,
   treeHash,
@@ -218,10 +219,14 @@ export class LandmarkStore {
   #members;
   #caPublicKey;
   #certificate;
+  #trustDomainID;
+  #authorityResolver;
 
   constructor({
     journal,
     certificate,
+    trustDomainID,
+    authorityResolver,
     caID,
     logNumber,
     caPublicKey,
@@ -231,6 +236,17 @@ export class LandmarkStore {
     rtmHash,
     membershipEpoch,
   }) {
+    // The distribution certificate is a mandatory pin; it is never read from a distribution.
+    // Each accepted distribution also resolves that certificate as the CA's ISSUER authority.
+    requireThat(
+      Buffer.isBuffer(certificate) &&
+        Buffer.isBuffer(trustDomainID) &&
+        trustDomainID.length === 32 &&
+        typeof authorityResolver === 'function',
+      'CONTROL_TRUST_REQUIRED',
+    );
+    this.#trustDomainID = Buffer.from(trustDomainID);
+    this.#authorityResolver = authorityResolver;
     this.journal = journal;
     // Keep the selected identity and quorum fixed for this verifier instance.
     Object.defineProperties(this, {
@@ -240,7 +256,7 @@ export class LandmarkStore {
       membershipEpoch: { value: membershipEpoch, enumerable: true },
       id: { value: caID + ':' + logNumber, enumerable: true },
     });
-    this.#certificate = Buffer.isBuffer(certificate) ? Buffer.from(certificate) : certificate;
+    this.#certificate = Buffer.from(certificate);
     this.#caPublicKey = copyCosignerKey(caPublicKey);
     requireThat(Array.isArray(members) && members.every((member) =>
       typeof member?.id === 'string' && typeof member?.operatorID === 'string'), 'MTC_POLICY');
@@ -262,7 +278,7 @@ export class LandmarkStore {
     }));
   }
   get certificate() {
-    return Buffer.isBuffer(this.#certificate) ? Buffer.from(this.#certificate) : this.#certificate;
+    return Buffer.from(this.#certificate);
   }
   get caPublicKey() {
     return copyCosignerKey(this.#caPublicKey);
@@ -279,6 +295,14 @@ export class LandmarkStore {
     requireScopeHash(this.#rtmHash, { required: true });
     requireMTCCosignerKeys(this.#caPublicKey, this.#members);
     const s = readControl(envelope, 'LandmarkDistribution', this.#certificate);
+    // Role, status and revocation of the pinned distribution signer at the acceptance time.
+    requireAuthority(this.#authorityResolver, {
+      certificate: this.#certificate,
+      role: 'ISSUER',
+      scope: { trustDomainID: this.#trustDomainID, issuerID: this.caID, representation: 'MTC' },
+      stateTime: Math.floor(at),
+      knowledgeTime: Math.floor(at),
+    });
     requireThat(
       s.adapterID === 'certconcord-mtc-landmarks-v1' &&
         s.schemaVersion === 1 &&

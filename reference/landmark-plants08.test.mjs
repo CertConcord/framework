@@ -6,6 +6,20 @@ import { readControl, Journal } from './state.mjs';
 import { LandmarkPublisher, LandmarkStore, parseLandmarks } from './landmark.mjs';
 import { createMTCTBS, issueMTC, logEntryFromTBS, requireRecognizedLogEntry } from './mtc.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { exampleAuthorityResolver } from './example-authorities.mjs';
+
+// Appoints the pinned distribution certificate as the CA's ISSUER authority, with a status
+// statement current at every acceptance time.
+const landmarkAuthority = (certificate, status = 'GOOD', effectiveTime) => {
+  const trustDomainID = c.random();
+  return {
+    trustDomainID,
+    authorityResolver: exampleAuthorityResolver({ trustDomainID, at: 0, authorities: [{ certificate,
+      roles: ['ISSUER'], validFrom: 0, status: ({ authorityID, knowledgeTime }) => ({ authorityID, trustDomainID,
+        scope: 'AUTHORITY', status, publishedAt: knowledgeTime, nextUpdate: knowledgeTime + 3600,
+        ...(effectiveTime === undefined ? {} : { effectiveTime }) }) }] }),
+  };
+};
 
 // MTC draft-ietf-plants-merkle-tree-certs-08 sections 5.4 and 6.4.3.
 const control = () => {
@@ -76,7 +90,8 @@ const landmarkWindow = async ({ signedFor } = {}) => {
       certificate: ca.certificate }, ca.privateKey);
   }
   const accept = (at, mode) => {
-    const store = new LandmarkStore({ journal: new Journal(), certificate: ca.certificate, caID: '32473.1',
+    const store = new LandmarkStore({ journal: new Journal(), certificate: ca.certificate,
+      ...landmarkAuthority(ca.certificate), caID: '32473.1',
       logNumber: 1, caPublicKey: ca.publicKey, members: [], threshold: 0, policyHash, rtmHash, membershipEpoch: 1 });
     try {
       return store.accept(envelope, { mode, at }).map((t) => `${t.start}-${t.end}`);
@@ -150,7 +165,7 @@ test('the publisher signs a bounded prefix and the LIVE reader advances after ex
     logNumber, caKey: ca.privateKey, certificate: ca.certificate, mirrors: [],
     policyHash, rtmHash, membershipEpoch: 1 });
   const journal = new Journal();
-  const store = new LandmarkStore({ journal, certificate: ca.certificate, caID,
+  const store = new LandmarkStore({ journal, certificate: ca.certificate, ...landmarkAuthority(ca.certificate), caID,
     logNumber, caPublicKey: ca.publicKey, members: [], threshold: 0,
     policyHash, rtmHash, membershipEpoch: 1 });
   const relativeAt = (index, time) => atClock(time, () => publisher.relative(tbsFor(index),
