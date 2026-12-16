@@ -220,8 +220,8 @@
     },
     {
       "path": "docs/implementation.md",
-      "bytes": 30772,
-      "sha256": "beec48ed5e2f1ee5ab6fa1b03ef81282ff6280441b80134805880f33989d528c"
+      "bytes": 32101,
+      "sha256": "af1815429d9ca51379c571f1a89d71116b97e00daccd5856cfa5ca07779d15af"
     },
     {
       "path": "docs/jose-p256-admission.md",
@@ -260,8 +260,8 @@
     },
     {
       "path": "docs/passkey-signing.md",
-      "bytes": 8581,
-      "sha256": "3716ef0791d860293c86c0e8f0c7ec230234146aa07d543c4de4ab55ad6fb2df"
+      "bytes": 8645,
+      "sha256": "3b58f3c22f443877acd8539d615b8fa071021f2c7a03bf3049a04525e06cd92c"
     },
     {
       "path": "docs/research.md",
@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 366026,
-      "sha256": "d0bcefcee7c7e93b921ea48e523d7f4891272f5f51b8abd4a9a18d7baf852b54"
+      "bytes": 366073,
+      "sha256": "aed1e99a75e532fe6b5224cd5e5b69fa35c7d183a8c3e00c2767d0474472f706"
     },
     {
       "path": "reference/README.md",
@@ -790,8 +790,8 @@
     },
     {
       "path": "reference/control-authority.mjs",
-      "bytes": 5094,
-      "sha256": "d3b85fd64891e5c2bad9cb0248694ec7f1d9af883f6f90a23eca608e0dd05c8e"
+      "bytes": 5954,
+      "sha256": "122825ae9aac12edfa817f13cc92934542df6816a1475e286b3e9eab2ae6ba8f"
     },
     {
       "path": "reference/core.mjs",
@@ -1035,8 +1035,8 @@
     },
     {
       "path": "reference/evidence.mjs",
-      "bytes": 23404,
-      "sha256": "2e3a69babf307568e1a37b890000a68ac3c4c7c369383bde582e61437bad4c55"
+      "bytes": 23592,
+      "sha256": "df9e4f8b0492660d2061bace3cb04f39a6a5322b34b112a2a1d9d231c3824a7a"
     },
     {
       "path": "reference/evidence.test.mjs",
@@ -1340,23 +1340,23 @@
     },
     {
       "path": "reference/landmark-plants08.test.mjs",
-      "bytes": 12510,
-      "sha256": "a5d07b50524a500fa72459175c3faea05117c275567eed456cfb0d4f05e076ad"
+      "bytes": 13342,
+      "sha256": "c7998960053e1650e171c14db20be271c4c44a50fac62a2ff03d9b831de2f79f"
     },
     {
       "path": "reference/landmark.mjs",
-      "bytes": 20482,
-      "sha256": "3d75ceb7d5ef0fa226d208bfe1f5984ea830fed66bde375d21bb3f7c04c877f4"
+      "bytes": 21414,
+      "sha256": "a6dbcc94c78970c6bd57c5cbae5a08f5785a75f723a4cc582939df07a51d7fd4"
     },
     {
       "path": "reference/lifecycle.mjs",
-      "bytes": 14709,
-      "sha256": "307174e15d32925da8b3b59119d12852f62e5703fe752cf51f3330b6ef6bebaa"
+      "bytes": 15134,
+      "sha256": "9e0ea315a8ff94ed0e9dc684b2c742ff039e589b6db87eb078ec21992b598d3c"
     },
     {
       "path": "reference/lifecycle.test.mjs",
-      "bytes": 13337,
-      "sha256": "bb88cb57f7a7234fd3923217008173098eac7cc5be83091984b9db754bfc50c8"
+      "bytes": 13642,
+      "sha256": "2df27262445eb70d6b9195b9d13ccad51e77722801ac095b7d92818e7c64f9c4"
     },
     {
       "path": "reference/mdoc-activation-evidence.test.mjs",
@@ -1485,8 +1485,8 @@
     },
     {
       "path": "reference/mtc-extra-invalid-cosignature.test.mjs",
-      "bytes": 13990,
-      "sha256": "b8e03b6eed4df57c452a31a3f1d05b10f9bbc77ee30388334575958196da6f92"
+      "bytes": 14781,
+      "sha256": "68edd46504d629835badb5884bf8dbda66db1cab868bbf55e7354ff685fde9e1"
     },
     {
       "path": "reference/mtc-identity-boundary.test.mjs",
@@ -1500,13 +1500,13 @@
     },
     {
       "path": "reference/mtc-issue-verify-consistency.test.mjs",
-      "bytes": 21327,
-      "sha256": "9be5f03dfca8121359b4a36f4b69a017f351c479efe4f6be753433098d475d27"
+      "bytes": 21833,
+      "sha256": "72646fc9fc8f1c28d49a042464aed397144dc389afef21ff2cf1f06924c562ec"
     },
     {
       "path": "reference/mtc-landmark-state.test.mjs",
-      "bytes": 29288,
-      "sha256": "77173edf7353c6ac91dc793a22680e7fc0d35da9afa581bcf7a5a29ce11e709b"
+      "bytes": 30112,
+      "sha256": "505891bfb2d33c6475223f605ea92682665f37c1897c4bdbaaa545738df7fd47"
     },
     {
       "path": "reference/mtc-migrated-entry.test.mjs",
@@ -1694,6 +1694,11 @@
       "sha256": "1d01e5effb7fcf5371fcc7a87abecc2b091a7e5c4218cecb9c6d222b49e22e21"
     },
     {
+      "path": "reference/operation-control-pins.test.mjs",
+      "bytes": 17809,
+      "sha256": "641d320cb75303e6226aa5da2890c92151fbbd61f6f744507f98f8b32b28c8d6"
+    },
+    {
       "path": "reference/organization-delegation-api.test.mjs",
       "bytes": 1192,
       "sha256": "3fe2adffc1f1b01fedc301f7f22b400322276a1591eaaecdb5075afd715f05f4"
@@ -1740,8 +1745,8 @@
     },
     {
       "path": "reference/organization-delegation-state.mjs",
-      "bytes": 26816,
-      "sha256": "3c4e3006a066e995974f41cf048cb2ed0861e168359a2ae15e052e36ea731cef"
+      "bytes": 27216,
+      "sha256": "7ce3c5c6b951f3bc146b38c54dca078cab2aa73a5a82b7ddaef4c68234850044"
     },
     {
       "path": "reference/organization-delegation-state.test.mjs",
@@ -2060,13 +2065,13 @@
     },
     {
       "path": "reference/passkey-credentials.mjs",
-      "bytes": 38747,
-      "sha256": "b91144a719763a7aa5ce9bd7572a68df2c3c117b97e1d677b443da662c88b001"
+      "bytes": 39348,
+      "sha256": "70d75dd6e78e63630e6ef1046ebee32a6d0da9f8854ca0d22d215b594d0bb134"
     },
     {
       "path": "reference/passkey-demo.mjs",
-      "bytes": 15131,
-      "sha256": "e7b021e108bc61d653a0c81b2046e463966735de12ca0909cbf47652ce95fc0e"
+      "bytes": 15156,
+      "sha256": "b760aa1fe8c833139d2a430419e67c22640e7fcc496b7cb318a02a8fe52c38c9"
     },
     {
       "path": "reference/passkey-operation-resolution.test.mjs",
@@ -2190,8 +2195,8 @@
     },
     {
       "path": "reference/providers.mjs",
-      "bytes": 15667,
-      "sha256": "c665d80a85cb098d6b9fed26775a4c1e2207943ab1f31e7e938e73cb69f625e4"
+      "bytes": 15657,
+      "sha256": "b9db4a814dad442ebfcc0cbd73c18bbffd0fb483043c2419d39eac74a3707d94"
     },
     {
       "path": "reference/quorum-authorities.test.mjs",
@@ -2405,8 +2410,8 @@
     },
     {
       "path": "reference/signer-mdoc.mjs",
-      "bytes": 53645,
-      "sha256": "5c7efbd7856d79d3142fc8d0ac75df6e568566e0bf5c3703d9378874eb2f65e1"
+      "bytes": 53797,
+      "sha256": "aac6802f2e8d28a3c176a35e34a21bf659e3887da1bb2360957ef39c5c98a68c"
     },
     {
       "path": "reference/source-lock.json",
@@ -2425,8 +2430,8 @@
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 19434,
-      "sha256": "a5798602bd876831a698c7d31de6bbb695009aec2b2cb27c24643286e3357c4f"
+      "bytes": 19687,
+      "sha256": "4e368bcef5224995243c480a288268963ef5cd34ccc1348e4518480582df459b"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -15055,8 +15060,8 @@
     },
     {
       "path": "spec/bindings/COMMON-draft-03.md",
-      "bytes": 54795,
-      "sha256": "e18e66d5b5fd863c02231911b65a5c0034c4f6393d4163b734b8e70a1c35f25c"
+      "bytes": 55884,
+      "sha256": "925ae2f8498e64ff97c2132ecb5dfd813f23691cd1a32a3b96fb769830b8da6b"
     },
     {
       "path": "spec/bindings/CONFORMANCE-draft-03.md",
@@ -15080,8 +15085,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 68013,
-      "sha256": "ff025cae9035152038a29659af45f989376d610c9f3a3f8ef50a5593523c9aa2"
+      "bytes": 68337,
+      "sha256": "665c49e8c4f799de0f2584dc6a9e24f5f99f399163df42a96f006debd015765c"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",

@@ -238,7 +238,10 @@ export function issuePermit(
   };
   return signCMS({ content: D('OperationPermit', permit), certificate }, privateKey);
 }
+// The caller supplies the control certificate pinned for this label. Without it the control is
+// refused; the certificate embedded in the envelope is never taken as the authority.
 export function readControl(envelope, label, certificate) {
+  requireThat(Buffer.isBuffer(certificate), 'CONTROL_TRUST_REQUIRED');
   const r = verifyCMS(envelope, { expectedCertificate: certificate });
   const a = decodeCBOR(r.content);
   requireThat(

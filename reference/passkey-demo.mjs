@@ -125,6 +125,7 @@ export async function runPasskeyDemo({
       origin,
       attestationPolicy: authenticator.attestationPolicy,
       registrationAuthorityCertificate: raControl.certificate,
+      authorityResolver,
       certificateVerifier,
       // The ESP256 signature value comes from an external WebAuthn authenticator.
       classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR,

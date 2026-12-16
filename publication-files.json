@@ -337,6 +337,7 @@
   "reference/oid4vp-request-audience.test.mjs",
   "reference/openid.mjs",
   "reference/openssl.test.mjs",
+  "reference/operation-control-pins.test.mjs",
   "reference/organization-delegation-api.test.mjs",
   "reference/organization-delegation-application.test.mjs",
   "reference/organization-delegation-callbacks.test.mjs",

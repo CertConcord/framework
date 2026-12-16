@@ -136,19 +136,27 @@ export function requireAuthorities(
   if (failure) throw failure;
 }
 
+// The relying party pins the permit and receipt control certificates. Neither pin is read from
+// the evidence, and a missing pin fails closed before any control or authority is evaluated.
+export function requireOperationControlPins({ permitCertificate, receiptCertificate } = {}) {
+  requireThat(
+    Buffer.isBuffer(permitCertificate) && Buffer.isBuffer(receiptCertificate),
+    'CONTROL_TRUST_REQUIRED',
+  );
+}
+
 export function operationAuthorityQueries(trust, scope, stateTime, knowledgeTime = stateTime) {
+  requireOperationControlPins(trust);
   return [
     ['PERMIT_AUTHORITY', trust.permitCertificate],
     ['RECEIPT_AUTHORITY', trust.receiptCertificate],
-  ]
-    .filter(([, certificate]) => certificate)
-    .map(([role, certificate]) => ({
-      certificate,
-      role,
-      scope,
-      stateTime,
-      knowledgeTime,
-    }));
+  ].map(([role, certificate]) => ({
+    certificate,
+    role,
+    scope,
+    stateTime,
+    knowledgeTime,
+  }));
 }
 
 export function requireOperationAuthorities(trust, scope, stateTime, knowledgeTime = stateTime) {
@@ -156,4 +164,18 @@ export function requireOperationAuthorities(trust, scope, stateTime, knowledgeTi
     trust.authorityResolver,
     operationAuthorityQueries(trust, scope, stateTime, knowledgeTime),
   );
+}
+
+// A service that consumes a permit and returns no receipt resolves the permit authority alone.
+export function requirePermitAuthority(trust, scope, stateTime, knowledgeTime = stateTime) {
+  requireThat(Buffer.isBuffer(trust.permitCertificate), 'CONTROL_TRUST_REQUIRED');
+  requireAuthorities(trust.authorityResolver, [
+    {
+      certificate: trust.permitCertificate,
+      role: 'PERMIT_AUTHORITY',
+      scope,
+      stateTime,
+      knowledgeTime,
+    },
+  ]);
 }

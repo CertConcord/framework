@@ -23,6 +23,7 @@ import {
   operationAuthorityQueries,
   requireAuthorities,
   collectAuthorityFailure,
+  requireOperationControlPins,
 } from './control-authority.mjs';
 import { executionRequirement, verifyExecutionEvidence } from './execution-binding.mjs';
 import {
@@ -173,6 +174,8 @@ export function verifySignaturePackage(
   },
   evaluation,
 ) {
+  // The permit and receipt control certificates are mandatory relying-party pins.
+  requireOperationControlPins({ permitCertificate, receiptCertificate });
   // Relying-party selection of the post-quantum subset for the X.509 issuer key below.
   const subset = postQuantumSubsetSelected(postQuantumSubset, 'ECP_POST_QUANTUM_SUBSET');
   // Relying-party S2 configuration: per-algorithm deadlines of classical signatures.

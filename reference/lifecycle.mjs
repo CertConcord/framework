@@ -1,5 +1,6 @@
 import { createPublicKey } from 'node:crypto';
 import { requireAuthorities } from './control-authority.mjs';
+import { requireAuthority } from './authority-history.mjs';
 import {
   D,
   H,
@@ -154,8 +155,8 @@ export function authorizeWebAuthnBatch({
 }
 
 export class CapabilityRegistry {
-  constructor({ journal, certificate, trustDomainID }) {
-    Object.assign(this, { journal, certificate, trustDomainID });
+  constructor({ journal, certificate, trustDomainID, authorityResolver }) {
+    Object.assign(this, { journal, certificate, trustDomainID, authorityResolver });
   }
   challenge({ registration, publicKey, expiresAt }) {
     requireThat(
@@ -220,15 +221,24 @@ export class CapabilityRegistry {
     return { ...r, publicKey: publicFromDER(r.publicKey) };
   }
   revoke(registration, { authorization }) {
-    const r = this.journal.get('capability', b64u(registration.credentialID)),
+    const at = now(),
+      r = this.journal.get('capability', b64u(registration.credentialID)),
       a = readControl(authorization, 'CapabilityRevocation', this.certificate);
     requireThat(
       r &&
         equal(a.credentialIDHash, r.value.credentialIDHash) &&
         a.epoch === r.value.epoch &&
-        a.expiresAt > now(),
+        a.expiresAt > at,
       'CAPABILITY_REVOCATION_AUTHORITY',
     );
+    // The pinned revocation certificate must hold the registration authority role.
+    requireAuthority(this.authorityResolver, {
+      certificate: this.certificate,
+      role: 'REGISTRATION_AUTHORITY',
+      scope: { trustDomainID: this.trustDomainID },
+      stateTime: at,
+      knowledgeTime: at,
+    });
     this.journal.put(
       'capability',
       b64u(registration.credentialID),

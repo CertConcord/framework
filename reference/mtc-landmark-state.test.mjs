@@ -7,6 +7,7 @@ import { Journal, TrustStore, readControl } from './state.mjs';
 import { LandmarkPublisher, LandmarkStore, parseLandmarks } from './landmark.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import { landmarkRelativeCertificate } from './transparency.mjs';
+import { exampleAuthorityResolver } from './example-authorities.mjs';
 
 const hashes64 = { policyHash: Buffer.alloc(64, 0x11), rtmHash: Buffer.alloc(64, 0x22) };
 const PERSON = 'CERTCONCORD-PERSON-SIGN-v1',
@@ -39,7 +40,20 @@ async function distribution(entries, sequence, hashes) {
     for (const mirror of mirrors) mirror.journal.close();
   }
 }
+// Appoints the pinned distribution certificate as the CA's ISSUER authority, with a status
+// statement current at every acceptance time.
+const landmarkAuthority = (certificate, status = 'GOOD', effectiveTime) => {
+  const trustDomainID = c.random();
+  return {
+    trustDomainID,
+    authorityResolver: exampleAuthorityResolver({ trustDomainID, at: 0, authorities: [{ certificate,
+      roles: ['ISSUER'], validFrom: 0, status: ({ authorityID, knowledgeTime }) => ({ authorityID, trustDomainID,
+        scope: 'AUTHORITY', status, publishedAt: knowledgeTime, nextUpdate: knowledgeTime + 3600,
+        ...(effectiveTime === undefined ? {} : { effectiveTime }) }) }] }),
+  };
+};
 const storeFor = (journal, hashes) => new LandmarkStore({ ...base(hashes), journal, certificate: ca.certificate,
+  ...landmarkAuthority(ca.certificate),
   caPublicKey: ca.publicKey, members, threshold: 2 });
 const code = (action) => {
   try {
@@ -539,7 +553,7 @@ test('landmark mirror membership and nested public keys are fixed at constructio
   const configured = members.map(({ id, operatorID, publicKey }) =>
     ({ id, operatorID, publicKey }));
   const makeStore = (journal, selected, certificate = ca.certificate) => new LandmarkStore({
-    ...base(), journal, certificate, caPublicKey: ca.publicKey,
+    ...base(), journal, certificate, ...landmarkAuthority(certificate), caPublicKey: ca.publicKey,
     members: selected, threshold: 2,
   });
   const journal = new Journal();

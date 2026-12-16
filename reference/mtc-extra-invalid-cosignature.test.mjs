@@ -17,6 +17,20 @@ import { LandmarkPublisher, LandmarkStore } from './landmark.mjs';
 import { Journal } from './state.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
+import { exampleAuthorityResolver } from './example-authorities.mjs';
+
+// Appoints the pinned distribution certificate as the CA's ISSUER authority, with a status
+// statement current at every acceptance time.
+const landmarkAuthority = (certificate, status = 'GOOD', effectiveTime) => {
+  const trustDomainID = c.random();
+  return {
+    trustDomainID,
+    authorityResolver: exampleAuthorityResolver({ trustDomainID, at: 0, authorities: [{ certificate,
+      roles: ['ISSUER'], validFrom: 0, status: ({ authorityID, knowledgeTime }) => ({ authorityID, trustDomainID,
+        scope: 'AUTHORITY', status, publishedAt: knowledgeTime, nextUpdate: knowledgeTime + 3600,
+        ...(effectiveTime === undefined ? {} : { effectiveTime }) }) }] }),
+  };
+};
 
 // MTC -08 section 7.2 step 12 and COMMON section 135: a sufficient set of valid cosignatures
 // stands; a recognized cosigner's failing signature is not counted and cannot veto it.
@@ -259,6 +273,7 @@ test('a landmark store counts only valid recognized cosignatures', async () => {
     const store = new LandmarkStore({
       journal: new Journal(),
       certificate,
+      ...landmarkAuthority(certificate),
       caID,
       logNumber: 1,
       caPublicKey: key.publicKey,
