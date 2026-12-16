@@ -270,8 +270,8 @@
     },
     {
       "path": "docs/security-claims.md",
-      "bytes": 11721,
-      "sha256": "504a1f4fee5764cb61e9f04e1eb590e4847bbc3826e08c87f7f7a6b3dd81f9e2"
+      "bytes": 11729,
+      "sha256": "652ba6be59c14492e02427deef736c9c8c6458d2a01a0c71987b27a327ccf5e2"
     },
     {
       "path": "docs/storage.md",
@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 365601,
-      "sha256": "294aa2f41bf1f973f342c4f85ddfa5fd35f92e2383113a8b6baadad6a709a985"
+      "bytes": 365638,
+      "sha256": "81d6996ee2015675a79015a9b86e4d136dc28d68c4db7e96fd97a00afda3aa7e"
     },
     {
       "path": "reference/README.md",
@@ -430,8 +430,8 @@
     },
     {
       "path": "reference/archive.mjs",
-      "bytes": 34687,
-      "sha256": "1871cc414e09eb7511ba47dd8fb407d573b8e2c64f71a1d0debd779900e9cef0"
+      "bytes": 35398,
+      "sha256": "60168dfc07cf73ec7c54e1bbb7afdc68883dfc893456e0f0209c13f4121ed42c"
     },
     {
       "path": "reference/arkg.mjs",
@@ -720,8 +720,8 @@
     },
     {
       "path": "reference/classical-cms.mjs",
-      "bytes": 7334,
-      "sha256": "6f20787bf3571e6d4be1c61e7b9480919fafe58925a9d685d60f248447ad8a69"
+      "bytes": 7330,
+      "sha256": "01e639162768d4e113be24fce0ae2629f0d29087c6d9d691b1810623359f7058"
     },
     {
       "path": "reference/classical-deadline.mjs",
@@ -1004,6 +1004,11 @@
       "sha256": "eab4fd08d07df98afa1ab6f70d2c8eae4b03ccc565215892c33e8d96ba5357f0"
     },
     {
+      "path": "reference/ers-pq-cover.test.mjs",
+      "bytes": 13974,
+      "sha256": "3c4532f9f62a2e4aaac09acc0524eba2ae325812456c0f3aa303e97c0a044eff"
+    },
+    {
       "path": "reference/evidence-plan.mjs",
       "bytes": 4324,
       "sha256": "185ae048063922fae753a4e932ac2ed3b3344d86af1d1d198c6644680a63c0e0"
@@ -1215,8 +1220,8 @@
     },
     {
       "path": "reference/historical-validation.mjs",
-      "bytes": 12556,
-      "sha256": "645667b8742aa574df1f78f7395ca08397f679b8160fa1902f7be40efb4103e3"
+      "bytes": 12628,
+      "sha256": "a471c90d3b2eb0fe93fd47225e918b16dae4ba447085fb4613009a33f88cb322"
     },
     {
       "path": "reference/http.mjs",
@@ -2525,8 +2530,8 @@
     },
     {
       "path": "reference/timestamp-pq-subset.test.mjs",
-      "bytes": 34328,
-      "sha256": "84944faff3d8097c0e360e69aea9845626c4aa186654f09530b1405d6bae0c9b"
+      "bytes": 34337,
+      "sha256": "f1a312d3b344c42ff25886c17e5d00a9aee98dc2cc2c98fb72be8f6715f06cbd"
     },
     {
       "path": "reference/timestamp-protocol.mjs",
@@ -17280,8 +17285,8 @@
     },
     {
       "path": "spec/profiles.md",
-      "bytes": 28395,
-      "sha256": "3073f5342851a8b8fc5d59370406c2423d1efb0875fb749c044dfbb0a59c1233"
+      "bytes": 28602,
+      "sha256": "c419a843634a540fb9a312520cf64a0eccb01e937b19cb2fb214d467aa8cdf06"
     },
     {
       "path": "spec/trust-core.md",

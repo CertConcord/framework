@@ -33,7 +33,7 @@ const earlier = (a, b) => (a === undefined ? b : b === undefined || a < b ? a : 
  *   evaluated by verifyERSPreservation at `at` under `policy`.
  *
  * Coverage of the signature is the earliest exact upper bound among a post-quantum signature
- * timestamp and the first post-quantum layer of the record. A classical signature timestamp
+ * timestamp and every post-quantum layer of the record. A classical signature timestamp
  * is itself evaluated under S2 and is covered only by the relying party's source. The signer
  * certificate is the caller's pin: its path and status are not evaluated here.
  *

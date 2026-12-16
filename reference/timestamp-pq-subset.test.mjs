@@ -709,7 +709,7 @@ test('an external evidence-record layer with an unselected signature algorithm y
 
 // K1-S1 B1: a post-quantum layer renewed by a classical layer depends on that renewal once its
 // own lifetime ends before the next post-quantum layer. The preserved bound is therefore that of
-// the first covering layer after the last classical layer.
+// the earliest-bound covering layer after the last classical layer.
 test('a classical layer after a post-quantum layer moves the preserved bound past the last classical layer', async () => {
   let clock;
   const validity = { notBefore: at - 600, notAfter: at + 3600 },
