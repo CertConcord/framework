@@ -84,6 +84,11 @@ export function normalizeIdentityProfile(profile) {
           ['any', 'string', 'boolean', 'uint', 'bytes'].includes(rule?.type),
         'IDENTITY_SCHEMA_TYPE',
       );
+      // The profile hash commits to every rule property, so only enforced ones are admitted.
+      requireThat(
+        Object.keys(rule).every((key) => key === 'type' || key === 'maxLength'),
+        'IDENTITY_SCHEMA_RULE',
+      );
       if (rule.maxLength !== undefined)
         requireThat(
           Number.isSafeInteger(rule.maxLength) && rule.maxLength > 0 && rule.maxLength <= 65536,

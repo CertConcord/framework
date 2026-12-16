@@ -404,7 +404,9 @@ export async function runDocumentDemo({ onComplete, timestampOptions } = {}) {
     const encodedKey = recipient.key.privateKey.export({ type: 'pkcs8', format: 'der' });
     const vault = encryptVault(root, encodedKey, {
       rootID,
+      rootVersion: 1,
       objectID,
+      objectVersion: 1,
       purpose: 'ENCRYPTION_PRIVATE_KEY',
     });
     encodedKey.fill(0);
@@ -499,7 +501,9 @@ export async function runDocumentDemo({ onComplete, timestampOptions } = {}) {
     );
     const restoredBytes = decryptVault(recovered.root, vault, {
       expectedRootID: rootID,
+      expectedRootVersion: 1,
       expectedObjectID: objectID,
+      expectedObjectVersion: 1,
     });
     const restoredKey = documentDecryptionKey(restoredBytes);
     restoredBytes.fill(0);

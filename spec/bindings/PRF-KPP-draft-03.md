@@ -128,7 +128,7 @@ Transaction secrets use TRANSACTION_SECRET and an independently random ContextID
 
 A PRF-unlocked capability key signs the exact DSCP ActivationContext binding under its registered domain separator. A fresh verified WebAuthn assertion remains required when the policy declares HUMAN_WEBAUTHN. The capability record binds trust domain, subject, credential, document KeyID, purpose, public key, epoch and expiry. Enrollment requires existing authorized control of that binding; revocation and epoch changes invalidate outstanding capabilities. Possession of PRF ciphertext alone grants no signing authority.
 
-The reference capability registry is local to the authorization service. Enrollment returns unsigned public metadata; authorization reads the current authenticated journal record. No independent relying party consumes a signed CapabilityRegistration object. A returned record cannot replace that lookup or convey portable signing authority. Remote capability delegation is outside this local interface.
+The reference capability registry is local to the authorization service. Enrollment returns unsigned public metadata; authorization reads the current authenticated journal record. No independent relying party consumes a signed CapabilityRegistration object. A returned record cannot replace that lookup or convey portable signing authority. Remote capability delegation is outside this local interface. The reference registry refuses to enroll a public key it has revoked for the same credential. Capability revocation ends that key and its outstanding capabilities, not the holder's control of the credential: the holder can still enroll a new key, so stopping the holder requires credential revocation.
 
 ## 22. Local signing
 

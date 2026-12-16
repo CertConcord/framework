@@ -176,6 +176,7 @@
   "reference/crl-time-choice-replay.test.mjs",
   "reference/crl-time-choice.test.mjs",
   "reference/csc.test.mjs",
+  "reference/custody-hardening.test.mjs",
   "reference/datasets/benchmarks-draft02/results.json",
   "reference/datasets/benchmarks-draft02/samples.csv",
   "reference/datasets/privacy-v1/config.json",

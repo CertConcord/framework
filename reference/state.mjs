@@ -253,6 +253,8 @@ export function issuePermit(
 // refused; the certificate embedded in the envelope is never taken as the authority.
 export function readControl(envelope, label, certificate) {
   requireThat(Buffer.isBuffer(certificate), 'CONTROL_TRUST_REQUIRED');
+  // A missing or non-byte envelope, such as an absent credential seal, is a protocol failure.
+  requireThat(envelope instanceof Uint8Array, 'CONTROL_ENVELOPE');
   const r = verifyCMS(envelope, { expectedCertificate: certificate });
   const a = decodeCBOR(r.content);
   requireThat(
@@ -539,6 +541,8 @@ export function assertRecoverySeparation(graph, attackerRoots, signingSecrets) {
       signingSecrets.every((s) => graph.nodes.includes(s)),
     'RCG_SIGNING_TARGETS',
   );
+  // An empty root set reaches nothing, so the separation check below would hold vacuously.
+  requireThat(attackerRoots.length > 0, 'RCG_ATTACKER_ROOTS');
   requireThat(
     signingSecrets.every((s) => !r.has(s)),
     'SIGNING_ESCROW_PATH',

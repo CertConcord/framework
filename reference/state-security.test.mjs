@@ -168,9 +168,21 @@ test('wrapper verification and commit are atomic across write failure, restart a
     assert.throws(() => transition.retire('rewrap', prepared.revision), /EPOCH_STATE/);
     transition.retire('rewrap', revision);
     assert.throws(() => transition.retire('rewrap', revision), /EPOCH_STATE/);
+    // Epoch 1 of this context is committed, so a substitution there is refused at prepare.
+    assert.throws(
+      () =>
+        transition.prepare('substitution-committed', {
+          oldWrapper: wrapRoot(oldPRF, root, header),
+          newWrapper: wrapRoot(newPRF, c.random(), nextHeader),
+        }),
+      { code: 'EPOCH_WATERMARK' },
+    );
+    assert.equal(journal.get('epoch', 'substitution-committed'), undefined);
+    // The substitution check at commit runs in a fresh context.
+    const contextID = c.random();
     transition.prepare('substitution', {
-      oldWrapper: wrapRoot(oldPRF, root, header),
-      newWrapper: wrapRoot(newPRF, c.random(), nextHeader),
+      oldWrapper: wrapRoot(oldPRF, root, { ...header, contextID }),
+      newWrapper: wrapRoot(newPRF, c.random(), { ...nextHeader, contextID }),
     });
     assert.throws(() => transition.commit('substitution', newPRF, oldPRF), /EPOCH_ROOT_CHANGED/);
     assert.equal(journal.get('epoch', 'substitution').value.state, 'PREPARED');
