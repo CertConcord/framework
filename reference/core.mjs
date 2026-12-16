@@ -259,8 +259,18 @@ export function parseDER(input) {
   requireThat(p === b.length, 'DER_TRAILING');
   return out;
 }
+// OBJECT IDENTIFIER text. A RELATIVE-OID (tag 13) with the same arcs has a different type and is
+// refused, so a dotted-text comparison cannot accept one in place of the other.
 export function oidText(node) {
-  requireThat([6, 13].includes(node.tag), 'EXPECTED_OID');
+  requireThat(node?.tag === 6, 'EXPECTED_OID');
+  return arcText(node);
+}
+// RELATIVE-OID text, only where a schema names that type (TrustAnchorID).
+export function relativeOidText(node) {
+  requireThat(node?.tag === 13, 'EXPECTED_RELATIVE_OID');
+  return arcText(node);
+}
+function arcText(node) {
   const a = [];
   let n = 0n,
     open = false;

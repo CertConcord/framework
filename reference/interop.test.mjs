@@ -703,3 +703,34 @@ test('OpenID4VCI -> selective VP -> session redirect -> one-use activation quali
     journal.close();
   }
 });
+
+test('JAdES verification requires the x5c certificate to carry the verification key', () => {
+  const issuer = c.generate('ml-dsa-87'),
+    signer = c.generate('ml-dsa-65'),
+    other = c.generate('ml-dsa-65'),
+    certify = (publicKey, serial) =>
+      issueCertificate(
+        {
+          publicKey,
+          subject: name('Synthetic JAdES signer'),
+          issuer: name('Synthetic CA'),
+          serial,
+        },
+        issuer.privateKey,
+      ),
+    certificate = certify(signer.publicKey, 1),
+    options = { context: { schemaVersion: 1 }, simHash: c.random(64), policyHash: c.random(64) },
+    payload = Buffer.from('Synthetic JAdES payload');
+  const token = j.signJAdES(payload, signer.privateKey, { certificate, ...options });
+  assert.deepEqual(
+    j.verifyJAdES(token, signer.publicKey, { certificate, ...options }).payload,
+    payload,
+  );
+  // A certificate for another key, signed and bound in the protected header by the same signer.
+  const foreign = certify(other.publicKey, 2),
+    substituted = j.signJAdES(payload, signer.privateKey, { certificate: foreign, ...options });
+  assert.throws(
+    () => j.verifyJAdES(substituted, signer.publicKey, { certificate: foreign, ...options }),
+    { code: 'JADES_CERTIFICATE_KEY' },
+  );
+});

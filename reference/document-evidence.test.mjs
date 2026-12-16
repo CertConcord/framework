@@ -348,6 +348,42 @@ test('CMS KEM rejects tag substitution without releasing plaintext', () => {
   }
   const wrapped = c.seq(top.children[0].raw, c.der(0xa1, top.children[1].value));
   assert.throws(() => decryptCMS(wrapped, options), /CMS_ENVELOPE_TYPE/);
+  // A RELATIVE-OID with the same dotted arcs is a different type at each OBJECT IDENTIFIER site.
+  const replace = (node, target) => {
+    if (node.tag === 6 && c.oidText(node) === target) return { raw: c.oid(target, true), count: 1 };
+    if (!(node.tag & 32)) return { raw: node.raw, count: 0 };
+    const parts = node.children.map((child) => replace(child, target));
+    return {
+      raw: c.der(node.tag, Buffer.concat(parts.map((part) => part.raw))),
+      count: parts.reduce((sum, part) => sum + part.count, 0),
+    };
+  };
+  for (const [target, code] of [
+    ['1.2.840.113549.1.9.16.1.23', 'CMS_ENVELOPE_TYPE'],
+    ['1.2.840.113549.1.9.16.13.3', 'CMS_RECIPIENT_TYPE'],
+    ['1.2.840.113549.1.7.1', 'ENCRYPTED_CONTENT'],
+    ['2.16.840.1.101.3.4.1.46', 'ENCRYPTED_CONTENT'],
+  ]) {
+    const changed = replace(top, target);
+    assert.equal(changed.count, 1, target);
+    assert.throws(() => decryptCMS(changed.raw, options), { code }, target);
+  }
+  // A KEM ciphertext of the wrong length is a parameter error, not a native decapsulation error.
+  const recipientInfo = top.children[1].children[0].children[1].children[0];
+  const kri = recipientInfo.children[1].children;
+  for (const length of [kri[3].value.length - 1, kri[3].value.length + 1]) {
+    const shortened = c.octet(Buffer.alloc(length, 1));
+    const info = c.der(
+      0xa4,
+      Buffer.concat([
+        recipientInfo.children[0].raw,
+        c.seq(...kri.map((node, i) => (i === 3 ? shortened : node.raw))),
+      ]),
+    );
+    const parts = envelope.map((node, i) => (i === 1 ? c.set(info) : node.raw));
+    const changed = c.seq(top.children[0].raw, c.der(0xa0, c.seq(...parts)));
+    assert.throws(() => decryptCMS(changed, options), { code: 'KEM_PARAMETERS' }, String(length));
+  }
 });
 
 test('recipient status preserves knowledge time and known authority failures', async (t) => {

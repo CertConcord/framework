@@ -8,6 +8,7 @@ import {
   parseDER,
   oid,
   oidText,
+  relativeOidText,
   integer,
   sign,
   verify,
@@ -384,7 +385,7 @@ export function decodeProof(input) {
           (previous.length === id.length && Buffer.compare(previous, id) < 0)),
       'MTC_COSIGNER_ORDER',
     );
-    const cosignerID = oidText({ tag: 13, value: id });
+    const cosignerID = relativeOidText({ tag: 13, value: id });
     signatures.push({ cosignerID, signature });
     previous = id;
   }

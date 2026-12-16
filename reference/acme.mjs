@@ -176,6 +176,15 @@ export class ACMEClient {
     for (const authURL of order.authorizations) {
       const authorization = (await this.post(authURL, null)).json;
       if (authorization.status === 'valid') continue;
+      // Provision a DNS record or attest a device only for an identifier this order requested.
+      requireThat(
+        order.identifiers?.some(
+          (i) =>
+            i?.type === authorization.identifier?.type &&
+            i?.value === authorization.identifier?.value,
+        ),
+        'ACME_AUTHORIZATION_IDENTIFIER',
+      );
       const ch = authorization.challenges.find(
         (c) => c.type === (attestDevice ? 'device-attest-01' : 'dns-01'),
       );
@@ -535,7 +544,27 @@ export class ACMEService {
           );
           return result(error, 400, { 'content-type': 'application/problem+json' });
         }
-      } else requireThat((await this.verifyChallenge(context)) === true, 'ACME_DNS_VALIDATION');
+      } else {
+        let validated = false;
+        try {
+          validated = (await this.verifyChallenge(context)) === true;
+        } catch {}
+        if (!validated) {
+          // RFC 8555 section 7.5.1: a failed validation makes the challenge and the
+          // authorization invalid; the client needs a new order to retry.
+          const error = {
+            type: 'urn:ietf:params:acme:error:incorrectResponse',
+            detail: 'DNS validation did not find the key authorization.',
+          };
+          this.journal.put(
+            'acme-authorization',
+            id,
+            { ...a, status: 'invalid', challenges: [{ ...ch, status: 'invalid', error }] },
+            row.revision,
+          );
+          throw Error('ACME_DNS_VALIDATION');
+        }
+      }
       this.journal.put(
         'acme-authorization',
         id,
@@ -554,7 +583,7 @@ export class ACMEService {
       const row = this.journal.get('acme-order', id),
         order = row?.value;
       requireThat(
-        order && order.account === kid && Date.parse(order.expires) > Date.now(),
+        order && order.account === kid && Date.parse(order.expires) / 1000 > now(),
         'ACME_ORDER_STATE',
       );
       if (kind === 'certificate') {
@@ -621,27 +650,32 @@ export class ACMEService {
           'ACME_CSR_IDENTIFIERS',
         );
       }
-      this.journal.put(
-        'acme-order',
-        id,
-        { ...order, status: 'processing', csrHash: sha512(csr) },
-        row.revision,
-      );
-      const approval = await this.authorizeFinalize({ csr, order, accountID: kid, deviceProofs });
-      requireThat(approval, 'ACME_RA_DENIED');
-      const certificate = await this.issue({ csr, approval, profile: order.profile }),
+      const processing = { ...order, status: 'processing', csrHash: sha512(csr) };
+      this.journal.put('acme-order', id, processing, row.revision);
+      let certificate, x;
+      try {
+        const approval = await this.authorizeFinalize({ csr, order, accountID: kid, deviceProofs });
+        requireThat(approval, 'ACME_RA_DENIED');
+        certificate = await this.issue({ csr, approval, profile: order.profile });
         x = new X509Certificate(certificate);
-      requireThat(
-        x.publicKey.export({ type: 'spki', format: 'der' }).equals(parsed.spki),
-        'ACME_CERTIFICATE_KEY',
-      );
-      const issuedSAN = parseCertificate(certificate).extensions.get('2.5.29.17');
-      requireThat(
-        deviceProofs.length
-          ? !issuedSAN
-          : issuedSAN && equal(issuedSAN.value, san.children.at(-1).value),
-        'ACME_CERTIFICATE_IDENTIFIERS',
-      );
+        requireThat(
+          x.publicKey.export({ type: 'spki', format: 'der' }).equals(parsed.spki),
+          'ACME_CERTIFICATE_KEY',
+        );
+        const issued = parseCertificate(certificate),
+          issuedSAN = issued.extensions.get('2.5.29.17');
+        requireThat(
+          deviceProofs.length
+            ? !issuedSAN
+            : issuedSAN && equal(issuedSAN.value, san.children.at(-1).value),
+          'ACME_CERTIFICATE_IDENTIFIERS',
+        );
+        // The subject is the one requested; the order identifiers are bound through the SAN.
+        requireThat(equal(issued.subject, parsed.subject), 'ACME_CERTIFICATE_SUBJECT');
+      } catch (error) {
+        await this.#failOrder(id, processing, row.revision + 1, certificate, kid);
+        throw error;
+      }
       const certificatePEM = x.toString();
       this.journal.put(
         'acme-order',
@@ -695,9 +729,32 @@ export class ACMEService {
     }
     throw Error('ACME_RESOURCE_NOT_FOUND');
   }
+  // RFC 8555 section 7.1.6: a finalization that fails leaves the order invalid. A certificate
+  // that was produced is recorded first, so its account can still revoke it, and then revoked.
+  async #failOrder(id, processing, revision, certificate, accountID) {
+    const produced = certificate instanceof Uint8Array ? Buffer.from(certificate) : undefined,
+      failed = {
+        ...processing,
+        status: 'invalid',
+        error: {
+          type: 'urn:ietf:params:acme:error:serverInternal',
+          detail: 'The order could not be finalized.',
+        },
+        ...(produced ? { certificateHash: sha512(produced) } : {}),
+      };
+    this.journal.put('acme-order', id, failed, revision);
+    if (!produced) return;
+    try {
+      await this.revoke({ certificate: produced, accountID });
+    } catch {
+      return;
+    }
+    this.journal.put('acme-order', id, { ...failed, certificateRevoked: true }, revision + 1);
+  }
 }
 function publicOrder(o) {
-  const { account, certificatePEM, certificateHash, csrHash, ...publicValue } = o;
+  const { account, certificatePEM, certificateHash, certificateRevoked, csrHash, ...publicValue } =
+    o;
   return publicValue;
 }
 function publicAuthorization(a) {

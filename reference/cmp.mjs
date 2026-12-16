@@ -218,29 +218,44 @@ export class CMPService {
         transactionID: message.transactionID,
       });
       requireThat(approval, 'CMP_RA_DENIED');
-      const certificate = await this.issue({ csr, approval, profile: message.profile }),
-        issued = parseCertificate(certificate);
-      requireThat(
-        equal(issued.spki, parsed.spki) && equal(issued.subject, parsed.subject),
-        'CMP_ISSUED_BINDING',
-      );
-      const nonce = random(),
-        body = seq(seq(seq(MINUS_ONE, seq(integer(0)), seq(explicit(0, certificate))))),
-        response = reply(3, body, nonce);
-      this.journal.put(
-        'cmp',
-        id,
-        {
-          state: 'AWAITING_CONFIRMATION',
-          lastRequestHash: hash,
-          response,
-          certificate,
-          nonce,
-          expiresAt: now() + 300,
-        },
-        0,
-      );
-      return response;
+      // Record the issuance attempt first: if the issuer or this process fails before the
+      // certificate is recorded, expire() still hands the attempt to the rejection handler.
+      const pending = {
+        state: 'PENDING_ISSUE',
+        lastRequestHash: hash,
+        csr,
+        profile: message.profile,
+        expiresAt: now() + 300,
+      };
+      this.journal.put('cmp', id, pending, 0);
+      const certificate = await this.issue({ csr, approval, profile: message.profile });
+      try {
+        const issued = parseCertificate(certificate);
+        requireThat(
+          equal(issued.spki, parsed.spki) && equal(issued.subject, parsed.subject),
+          'CMP_ISSUED_BINDING',
+        );
+        const nonce = random(),
+          body = seq(seq(seq(MINUS_ONE, seq(integer(0)), seq(explicit(0, certificate))))),
+          response = reply(3, body, nonce);
+        this.journal.put(
+          'cmp',
+          id,
+          {
+            state: 'AWAITING_CONFIRMATION',
+            lastRequestHash: hash,
+            response,
+            certificate,
+            nonce,
+            expiresAt: now() + 300,
+          },
+          1,
+        );
+        return response;
+      } catch (error) {
+        await this.#revokeUnconfirmed(id, pending, 1, certificate);
+        throw error;
+      }
     }
     requireThat(
       message.bodyTag === 24 &&
@@ -253,16 +268,18 @@ export class CMPService {
     let accepted = false;
     if (confirmations.length) {
       requireThat(confirmations.length === 1, 'CMP_CONFIRM_COUNT');
-      const c = confirmations[0].children;
+      // CertStatus: certHash, certReqId, optional statusInfo, hashAlg.
+      const c = confirmations[0].children,
+        statusInfo = c?.length === 4 ? c[2] : undefined;
       requireThat(
-        c.length === 3 &&
+        [3, 4].includes(c?.length) &&
           c[0].tag === 4 &&
           equal(c[1].raw, MINUS_ONE) &&
-          equal(c[2].raw, explicit(0, algID(OID.sha512))) &&
+          equal(c.at(-1).raw, explicit(0, algID(OID.sha512))) &&
           equal(c[0].value, sha512(old.value.certificate)),
         'CMP_CONFIRM_HASH',
       );
-      accepted = true;
+      accepted = !statusInfo || confirmationStatus(statusInfo) === 0n;
     }
     if (!accepted) await this.rejectCertificate(old.value.certificate);
     const response = reply(19, der(5, Buffer.alloc(0)));
@@ -274,15 +291,54 @@ export class CMPService {
     );
     return response;
   }
+  // A certificate returned for a request that does not complete is recorded before it is
+  // handed to the rejection handler, so a handler failure leaves it for expire().
+  async #revokeUnconfirmed(id, pending, revision, certificate) {
+    const recorded =
+        certificate instanceof Uint8Array ? { certificate: Buffer.from(certificate) } : {},
+      row = { ...pending, ...recorded, state: 'REVOKING' };
+    this.journal.put('cmp', id, row, revision);
+    try {
+      await this.rejectCertificate(recorded.certificate, { transactionID: id, csr: pending.csr });
+    } catch {
+      return;
+    }
+    this.journal.put('cmp', id, { ...row, state: 'REJECTED' }, revision + 1);
+  }
   async expire() {
     for (const row of this.journal.list('cmp')) {
-      const r = this.journal.get('cmp', row.id);
-      if (r.value.state === 'AWAITING_CONFIRMATION' && r.value.expiresAt <= now()) {
-        await this.rejectCertificate(r.value.certificate);
+      const r = this.journal.get('cmp', row.id),
+        { state, expiresAt, certificate, csr } = r.value;
+      if (expiresAt > now()) continue;
+      if (['AWAITING_CONFIRMATION', 'PENDING_ISSUE', 'REVOKING'].includes(state)) {
+        // PENDING_ISSUE has no recorded certificate: the handler receives the request so the
+        // issuer can revoke whatever it issued for it.
+        await this.rejectCertificate(certificate, { transactionID: row.id, csr });
         this.journal.put('cmp', row.id, { ...r.value, state: 'EXPIRED' }, r.revision);
-      }
+      } else if (state === 'PROCESSING')
+        this.journal.put('cmp', row.id, { ...r.value, state: 'EXPIRED' }, r.revision);
     }
   }
+}
+
+// PKIStatusInfo: status, optional statusString, optional failInfo. A certificate is accepted
+// only with status accepted (0); rejection (2) revokes it.
+function confirmationStatus(node) {
+  const [status, ...rest] = node.tag === 0x30 ? node.children : [];
+  requireThat(status?.tag === 2 && rest.length <= 2, 'CMP_CONFIRM_STATUS');
+  const value = intValue(status);
+  requireThat(value === 0n || value === 2n, 'CMP_CONFIRM_STATUS');
+  let i = 0;
+  if (rest[i]?.tag === 0x30) {
+    requireThat(
+      rest[i].children.length > 0 && rest[i].children.every((n) => n.tag === 12),
+      'CMP_CONFIRM_STATUS',
+    );
+    i++;
+  }
+  if (rest[i]?.tag === 3) i++;
+  requireThat(i === rest.length, 'CMP_CONFIRM_STATUS');
+  return value;
 }
 
 export class CMPClient {
@@ -343,33 +399,49 @@ export class CMPClient {
         c[2].children[0].tag === 0xa0,
       'CMP_CERTIFICATE_RESPONSE',
     );
-    const certificate = c[2].children[0].children[0].raw,
-      cert = validateCertificate(certificate, this.issuerPublicKey, { profileID: profile }),
-      requested = verifyCSR(csr);
-    requireThat(
-      equal(cert.spki, requested.spki) && equal(cert.subject, requested.subject),
-      'CMP_CERTIFICATE_BINDING',
-    );
-    const confirmNonce = random(),
-      confirmation = protectCMP({
-        ...this,
+    const certificate = c[2].children[0].children[0].raw;
+    const confirm = async (statusInfo) => {
+      const confirmNonce = random(),
+        confirmation = protectCMP({
+          ...this,
+          transactionID,
+          senderNonce: confirmNonce,
+          recipNonce: response.senderNonce,
+          bodyTag: 24,
+          body: seq(
+            seq(
+              octet(sha512(certificate)),
+              MINUS_ONE,
+              ...(statusInfo ? [statusInfo] : []),
+              explicit(0, algID(OID.sha512)),
+            ),
+          ),
+        });
+      const ack = verifyCMP(await this.post(confirmation), {
+        sender: this.recipient,
+        recipient: this.sender,
+        publicKey: this.serverPublicKey,
         transactionID,
-        senderNonce: confirmNonce,
-        recipNonce: response.senderNonce,
-        bodyTag: 24,
-        body: seq(seq(octet(sha512(certificate)), MINUS_ONE, explicit(0, algID(OID.sha512)))),
+        recipNonce: confirmNonce,
       });
-    const ack = verifyCMP(await this.post(confirmation), {
-      sender: this.recipient,
-      recipient: this.sender,
-      publicKey: this.serverPublicKey,
-      transactionID,
-      recipNonce: confirmNonce,
-    });
-    requireThat(
-      ack.bodyTag === 19 && equal(ack.body.raw, der(5, Buffer.alloc(0))),
-      'CMP_CONFIRM_ACK',
-    );
+      requireThat(
+        ack.bodyTag === 19 && equal(ack.body.raw, der(5, Buffer.alloc(0))),
+        'CMP_CONFIRM_ACK',
+      );
+    };
+    try {
+      const cert = validateCertificate(certificate, this.issuerPublicKey, { profileID: profile }),
+        requested = verifyCSR(csr);
+      requireThat(
+        equal(cert.spki, requested.spki) && equal(cert.subject, requested.subject),
+        'CMP_CERTIFICATE_BINDING',
+      );
+    } catch (error) {
+      // RFC 9810 section 5.3.18: reject the certificate explicitly so the RA revokes it.
+      await confirm(seq(integer(2))).catch(() => {});
+      throw error;
+    }
+    await confirm();
     return certificate;
   }
 }

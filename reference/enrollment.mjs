@@ -56,6 +56,8 @@ function approvalCSR(parsed) {
 export const possessionOID = '1.3.6.1.4.1.22112.2.1';
 // DOCUMENT section 5.1: the RA accepts a challenge valid for at most this many seconds.
 export const KEM_POSSESSION_MAX_LIFETIME = 120;
+const kemAnswerHash = (answer) =>
+  H('KEMPossessionAnswer', Buffer.isBuffer(answer) ? answer : Buffer.alloc(0));
 export class KEMPossessionService {
   constructor({ journal, audience }) {
     Object.assign(this, { journal, audience });
@@ -69,10 +71,14 @@ export class KEMPossessionService {
         expiresAt: createdAt + lifetime,
       }),
       id = b64u(result.challenge.context.requestID);
+    // The row holds only a hash of the answer, so a reader of the journal cannot answer for
+    // the key holder.
+    const expectedHash = kemAnswerHash(result.expected);
+    result.expected.fill(0);
     this.journal.put('kem-pop', id, {
       context: result.challenge.context,
       spki: spki(publicKey),
-      expected: result.expected,
+      expectedHash,
       createdAt,
       used: false,
     });
@@ -97,7 +103,7 @@ export class KEMPossessionService {
           r.value.context.audience === this.audience &&
           equal(r.value.context.subjectID, subjectID) &&
           equal(r.value.spki, spki(publicKey)) &&
-          equal(r.value.expected, response),
+          equal(r.value.expectedHash, kemAnswerHash(response)),
         'KEM_POP_INVALID_OR_REPLAY',
       );
       this.journal.put(

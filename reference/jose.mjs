@@ -23,6 +23,7 @@ import {
   requireClassicalPrimitive,
 } from './core.mjs';
 import { uint, vector } from './mtc.mjs';
+import { parseCertificate } from './pki.mjs';
 export function joseAlgorithm(key) {
   if (key.asymmetricKeyType === 'ec')
     return key.asymmetricKeyDetails?.namedCurve === 'prime256v1' ? 'ES256' : undefined;
@@ -232,6 +233,11 @@ export function verifyJAdES(
       h.certconcord_sim === b64u(simHash) &&
       h.certconcord_policy === b64u(policyHash),
     'JADES_BINDING',
+  );
+  // The x5c certificate names the signer only when it carries the verification key.
+  requireThat(
+    equal(spki(parseCertificate(certificate).publicKey), spki(publicKey)),
+    'JADES_CERTIFICATE_KEY',
   );
   return r;
 }

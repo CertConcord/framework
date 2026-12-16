@@ -30,7 +30,8 @@ async function fixture(t, v, options = {}) {
   const journal = new Journal(),
     account = keyPair(),
     baseURL = 'https://acme.example.invalid';
-  const calls = { challenge: 0, authorize: 0, issue: 0 };
+  const calls = { challenge: 0, authorize: 0, issue: 0 },
+    revoked = [];
   const approval = { syntheticApproval: true };
   let kid,
     expectedCSR = csrBytes(v);
@@ -62,7 +63,11 @@ async function fixture(t, v, options = {}) {
       calls.issue++;
       return options.certificate ?? certificateBytes(v);
     },
-    revoke: () => assert.fail('DNS admission cannot revoke certificates'),
+    // Only a certificate produced for a failed finalization reaches revocation here.
+    revoke: async ({ certificate, ...rest }) => {
+      assert.deepEqual(rest, { accountID: kid });
+      revoked.push(certificate);
+    },
   });
   const signed = (path, payload, key = account.privateKey, headers = {}) => {
     const protectedHeader = Buffer.from(
@@ -107,6 +112,7 @@ async function fixture(t, v, options = {}) {
     service,
     account,
     calls,
+    revoked,
     kid,
     signed,
     post,
@@ -337,9 +343,11 @@ test('ACME DNS still requires RA approval after exact identifier admission', asy
     message: 'ACME_RA_DENIED',
   });
   assert.deepEqual(f.calls, { challenge: 1, authorize: 1, issue: 0 });
-  assert.equal(f.snapshot().revision, before.revision + 1);
-  assert.equal(f.snapshot().value.status, 'processing');
+  assert.equal(f.snapshot().revision, before.revision + 2);
+  assert.equal(f.snapshot().value.status, 'invalid');
   assert.equal(f.snapshot().value.certificatePEM, undefined);
+  assert.equal(f.snapshot().value.certificateHash, undefined);
+  assert.deepEqual(f.revoked, []);
 });
 
 test('ACME DNS still binds the issued certificate SAN to the exact CSR bytes', async (t) => {
@@ -349,8 +357,14 @@ test('ACME DNS still binds the issued certificate SAN to the exact CSR bytes', a
     message: 'ACME_CERTIFICATE_IDENTIFIERS',
   });
   assert.deepEqual(f.calls, { challenge: 1, authorize: 1, issue: 1 });
-  assert.equal(f.snapshot().value.status, 'processing');
+  assert.equal(f.snapshot().value.status, 'invalid');
   assert.equal(f.snapshot().value.certificatePEM, undefined);
+  assert.equal(f.revoked.length, 1);
+  assert.deepEqual(
+    f.snapshot().value.certificateHash,
+    createHash('sha512').update(f.revoked[0]).digest(),
+  );
+  assert.equal(f.snapshot().value.certificateRevoked, true);
 });
 
 test('ACME DNS still binds the issued certificate public key to the CSR', async (t) => {
@@ -371,6 +385,12 @@ test('ACME DNS still binds the issued certificate public key to the CSR', async 
     message: 'ACME_CERTIFICATE_KEY',
   });
   assert.deepEqual(f.calls, { challenge: 1, authorize: 1, issue: 1 });
-  assert.equal(f.snapshot().value.status, 'processing');
+  assert.equal(f.snapshot().value.status, 'invalid');
   assert.equal(f.snapshot().value.certificatePEM, undefined);
+  assert.equal(f.revoked.length, 1);
+  assert.deepEqual(
+    f.snapshot().value.certificateHash,
+    createHash('sha512').update(f.revoked[0]).digest(),
+  );
+  assert.equal(f.snapshot().value.certificateRevoked, true);
 });

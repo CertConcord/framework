@@ -155,7 +155,8 @@ test('MTC identity: generic relative OID retains a thirty-three-byte value', () 
   const raw = c.oid(overlong, true),
     node = c.parseDER(raw);
   assert.equal(node.value.length, 33);
-  assert.equal(c.oidText(node), overlong);
+  assert.equal(c.relativeOidText(node), overlong);
+  assert.throws(() => c.oidText(node), { code: 'EXPECTED_OID' });
   assert.throws(() => p.trustAnchorID(overlong), error);
   assert.throws(() => p.anchorName(overlong), error);
 });

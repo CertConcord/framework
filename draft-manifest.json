@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 55328,
-      "sha256": "74853a611bda294beeb1c9fa8162b60ccd4f1ff683983311cc2aee42439eac47"
+      "bytes": 56198,
+      "sha256": "e622094f63ba03be44dd4eec57e266aa0aae5cbfff8e4ada937e486eaf5b9610"
     },
     {
       "path": "docs/apple-identity.md",
@@ -160,8 +160,8 @@
     },
     {
       "path": "docs/composition-review.md",
-      "bytes": 26140,
-      "sha256": "bca19ff75867f64f56e3ab9f1fd423eeb98452db1fff82d243354afcb4596b1d"
+      "bytes": 26324,
+      "sha256": "dcb4740aa2fd94ed548263594bb6ddca21f6bbf60133097a60009a0b37b3e050"
     },
     {
       "path": "docs/conformance-marks.md",
@@ -340,8 +340,8 @@
     },
     {
       "path": "reference/acme-dns-ia5.test.mjs",
-      "bytes": 15605,
-      "sha256": "d0699ee8b66be5ade1c5625edbc76323f6ae9e9e07bfb6b5913c5e360652276e"
+      "bytes": 16314,
+      "sha256": "ef65c65e88c064f0f8e14b9dffdda7300e2ffece54ed58c0b4ad301c66371811"
     },
     {
       "path": "reference/acme-pem-chain.test.mjs",
@@ -360,13 +360,13 @@
     },
     {
       "path": "reference/acme.mjs",
-      "bytes": 25865,
-      "sha256": "693efe7ce51ad7b04b8562a4e488aa9e9241fd0e30ef7a1aeb1b3b59d837379a"
+      "bytes": 28260,
+      "sha256": "dd04bff009f7dea27627bb5fee373300d55be5c532c4379a58237e8689d1cf67"
     },
     {
       "path": "reference/acme.test.mjs",
-      "bytes": 9625,
-      "sha256": "90d8fe83a5f1b25898ea8af9f1ab46fce194c3749a0b95f0e217a9fc8d24f513"
+      "bytes": 14551,
+      "sha256": "a4fa3c6eb9ee425e88f3d6f656fc9e39815384e960e6cf30f66649fb67b8a1b2"
     },
     {
       "path": "reference/activation-evidence.mjs",
@@ -760,8 +760,8 @@
     },
     {
       "path": "reference/cmp.mjs",
-      "bytes": 11178,
-      "sha256": "0110700a77275f28f762de5b55949fa5ab2f07d1305c6d802a6801905a3ba994"
+      "bytes": 14226,
+      "sha256": "a8d62e66eff7b17bcd28e6cfe93337c638e088363f50241b716d5cdaf9a2e385"
     },
     {
       "path": "reference/cms-algorithm-protection-replay.test.mjs",
@@ -795,13 +795,13 @@
     },
     {
       "path": "reference/core.mjs",
-      "bytes": 17032,
-      "sha256": "6c9e7c67b50f4315eb31f0e913170235e78bed5b11b2c83efb2525d7a33be1bc"
+      "bytes": 17450,
+      "sha256": "f1913b60793de18bb13dc63026b61d8f28afd35c2cfa416c39ade72b58ba645a"
     },
     {
       "path": "reference/core.test.mjs",
-      "bytes": 4013,
-      "sha256": "eac2a6f1e54a0b0dfd1ffa2c80b1124acd840ee241ca0223bfc1543d64957409"
+      "bytes": 4602,
+      "sha256": "734580709675c09da53d33dc198fe6def43e6a653d49b750bd012eb5830f21e8"
     },
     {
       "path": "reference/cose.mjs",
@@ -955,8 +955,8 @@
     },
     {
       "path": "reference/document-evidence.test.mjs",
-      "bytes": 19530,
-      "sha256": "8391f46c063894fbfdbe459f570c2c24e0b34f262d8845847567b191f2636316"
+      "bytes": 21298,
+      "sha256": "3a51c9142ea4fd6274ede95818664c1d06dd17843d391d527d2abc46f82e6f88"
     },
     {
       "path": "reference/document-field-shapes.test.mjs",
@@ -980,8 +980,8 @@
     },
     {
       "path": "reference/enrollment-network.test.mjs",
-      "bytes": 8302,
-      "sha256": "1f0f77c6d094123a41073c5d19c3ad22ea45293f7cf0bc574cabd45418467c24"
+      "bytes": 17031,
+      "sha256": "7d81268dfb8e95a839371072d708675ad147d2e236b8f31b8481a9bc3da32f2b"
     },
     {
       "path": "reference/enrollment-scope.mjs",
@@ -995,8 +995,8 @@
     },
     {
       "path": "reference/enrollment.mjs",
-      "bytes": 15480,
-      "sha256": "c3be50e6c295e8400536d2de8a7d4273de198eb5d13a52a15641db01f5ef4d65"
+      "bytes": 15802,
+      "sha256": "45d99bc951c7e7635fa7a9bc692aa7461aaef7ec7a5c1462b24f1c2e692818f9"
     },
     {
       "path": "reference/ers-bc186-vectors.test.mjs",
@@ -1290,8 +1290,8 @@
     },
     {
       "path": "reference/interop.test.mjs",
-      "bytes": 24033,
-      "sha256": "dbe50f39a866c71c5aef69bc83d1d170f8749f1326ced26ed6b2f7698c1022ae"
+      "bytes": 25298,
+      "sha256": "067dc77654d580508d407446cf8124112ac91c946d768a5f5f5c1dfa6f14c587"
     },
     {
       "path": "reference/interop/import-result.mjs",
@@ -1315,8 +1315,8 @@
     },
     {
       "path": "reference/jose.mjs",
-      "bytes": 19721,
-      "sha256": "562c1b62cb3320b651453ddab01bea815ac9ca5f3f14f512f617bcaa37ceba99"
+      "bytes": 19976,
+      "sha256": "25b8de1a2484322d6f452eef5fa67fcf5b3593d8aff47ac89258af019258f8f7"
     },
     {
       "path": "reference/json.mjs",
@@ -1495,8 +1495,8 @@
     },
     {
       "path": "reference/mtc-identity-boundary.test.mjs",
-      "bytes": 19928,
-      "sha256": "f800fe674678f52b59ba104d6733d30b7825f23eb0f4cf2850ba4b6d0c9373a8"
+      "bytes": 20002,
+      "sha256": "19dacfd8b7f962083245c2842419b246d17651bf8512f2a12e2cfa3b758803b8"
     },
     {
       "path": "reference/mtc-issuance-log-integrity.test.mjs",
@@ -1550,8 +1550,8 @@
     },
     {
       "path": "reference/mtc.mjs",
-      "bytes": 26271,
-      "sha256": "640669f5966474bed1d24a3bbe372c7fc6a5ae99f37da81c513f50499e4a0b8b"
+      "bytes": 26298,
+      "sha256": "b1a39a895ce28aab90c88fb881ba8b9304fb34901b48ead7b6bf238858fdc0b1"
     },
     {
       "path": "reference/mtc08-cms-vectors.mjs",
@@ -2145,8 +2145,8 @@
     },
     {
       "path": "reference/pki.mjs",
-      "bytes": 27433,
-      "sha256": "004fac3c9e706b5cc55f26aa25c31769bf637327a83ff809b26701e9fa30fd45"
+      "bytes": 27460,
+      "sha256": "aa9a61bb62afa3f2ae8c6cae1939df752ce71bbf2173093cc1ae50b3d21d56c7"
     },
     {
       "path": "reference/post-quantum-subset.mjs",
@@ -2195,8 +2195,8 @@
     },
     {
       "path": "reference/protection.mjs",
-      "bytes": 16855,
-      "sha256": "e1711ab0ba37f02ffdf003f7d10823f0617102e6a22abad71ab740f39d6b5c7c"
+      "bytes": 17236,
+      "sha256": "93fc7c55165a5734025952a1bf8e874e423ef4d5c22c66deb16bd67dbdb12a4a"
     },
     {
       "path": "reference/protocols.test.mjs",
