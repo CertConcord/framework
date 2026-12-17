@@ -90,7 +90,9 @@ test('fixed ERS imprint distinguishes binary sorting from BC data-then-chain ord
   assert.notEqual(hash('sha512', chains[0].raw).toString('hex'), diagnostic.previousSequenceSHA512);
 });
 
-test('fixed hash renewal retains the selected sorted construction and exact archived bytes', async () => {
+test('hash renewal now requests the BC data-then-chain imprint over the fixed prefix', async () => {
+  // The fixed record was renewed over the sorted pair. Renewal now generates RFC 4998 section
+  // 5.2 step 4 order, which equals the BC ERSByteData hash; the archived bytes stay unchanged.
   let requests = 0;
   const renewed = await renewERS(prefix(2), original, {
     hashRenewal: true,
@@ -98,12 +100,13 @@ test('fixed hash renewal retains the selected sorted construction and exact arch
     tsa: async (imprint, hashOID) => {
       requests++;
       assert.equal(hashOID, OID.sha512);
-      assert.equal(imprint.toString('hex'), diagnostic.sortedPairSHA512);
-      assert.notEqual(imprint.toString('hex'), diagnostic.bcERSByteDataHash);
+      assert.equal(imprint.toString('hex'), diagnostic.bcERSByteDataHash);
+      assert.notEqual(imprint.toString('hex'), diagnostic.sortedPairSHA512);
       return tokens[2];
     },
   });
   assert.equal(requests, 1);
+  // Only the encoding is compared here: the reused token covers the sorted imprint.
   assert.deepEqual(renewed, timely);
 });
 

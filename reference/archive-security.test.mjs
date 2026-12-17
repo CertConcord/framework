@@ -73,6 +73,9 @@ test('ERS preservation enforces initial, TSA and hash lifetimes across renewal',
   f.clock(f.start + 200);
   const record = await a.renewERS(renewed, data, { tsa: f.tsa, hashRenewal: true });
   const verify = (r = record, policy = f.preservation) => a.verifyERSPreservation(r, data, policy);
+  // DER renewal hashes H(data) then H(S); that is a distinct reading only when H(data) sorts last.
+  const dataLast =
+    Buffer.compare(c.sha512(data), c.sha512(c.parseDER(renewed).children[2].raw)) > 0;
   assert.deepEqual(verify(), {
     chains: 2,
     timestamps: 3,
@@ -81,6 +84,7 @@ test('ERS preservation enforces initial, TSA and hash lifetimes across renewal',
     proofOfExistenceUpperBound: f.start,
     latestRenewalUpperBound: f.start + 200,
     verifiedAt: f.start + 1000,
+    ...(dataLast ? { renewalOrders: ['data-then-chain'] } : {}),
   });
   assert.equal(
     a.verifyERS(record, data, { ...f.trust, at: f.preservation.at }).preservation,
@@ -208,7 +212,7 @@ test('ERS reduced trees use sibling-only later levels and reject empty chains', 
   );
 });
 
-test('ERS hash renewal selects sorted Figure 4 inputs and rejects legacy unsorted input', async (t) => {
+test('ERS hash renewal generates the section 5.2 order and accepts sorted Figure 4 inputs', async (t) => {
   const f = fixture(t),
     h = c.sha512;
   let data, first, values;
@@ -223,24 +227,34 @@ test('ERS hash renewal selects sorted Figure 4 inputs and rejects legacy unsorte
   const record = await a.renewERS(first, data, { tsa: f.tsa, hashRenewal: true });
   const nodes = c.parseDER(record).children,
     token = nodes[2].children[1].children[0].children.at(-1).raw;
+  // RFC 4998 section 5.2 step 4: H(data) then H(S), unsorted.
   a.verifyTimestampToken(token, {
     ...f.trust,
     at: f.start + 100,
-    imprint: h(Buffer.concat([...values].sort(Buffer.compare))),
+    imprint: h(Buffer.concat(values)),
   });
-  const wrong = await f.tsa(h(Buffer.concat(values)), p.OID.sha512),
-    forged = c.seq(
+  assert.deepEqual(a.verifyERS(record, data, { ...f.trust, at: f.start + 100 }).renewalOrders, [
+    'data-then-chain',
+  ]);
+  // The sorted pair of RFC 4998 Figure 4 and RFC 6283 also verifies, without a reported order.
+  const figure = await f.tsa(h(Buffer.concat([...values].sort(Buffer.compare))), p.OID.sha512),
+    sorted = c.seq(
       nodes[0].raw,
       nodes[1].raw,
       c.seq(
         nodes[2].children[0].raw,
-        c.seq(c.seq(c.der(0xa0, c.parseDER(p.algID(p.OID.sha512)).value), wrong)),
+        c.seq(c.seq(c.der(0xa0, c.parseDER(p.algID(p.OID.sha512)).value), figure)),
       ),
     );
-  assert.throws(
-    () => a.verifyERS(forged, data, { ...f.trust, at: f.start + 100 }),
-    /TSA_REQUEST_BINDING/,
+  assert.equal(
+    Object.hasOwn(a.verifyERS(sorted, data, { ...f.trust, at: f.start + 100 }), 'renewalOrders'),
+    false,
   );
+  for (const raw of [record, sorted])
+    assert.throws(
+      () => a.verifyERS(raw, Buffer.from('substituted'), { ...f.trust, at: f.start + 100 }),
+      /TSA_REQUEST_BINDING/,
+    );
 });
 
 test('standalone MTC document evidence survives certificate expiry with a distinct historical result', async (t) => {

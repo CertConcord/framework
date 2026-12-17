@@ -841,7 +841,7 @@
       "id": "certconcord-ers-xmlers-v1",
       "name": "ERS / XMLERS",
       "version": "1.0.1",
-      "wireProfile": "RFC 4998/RFC 6283 single-object renewal. ERS hashes the complete DER ArchiveTimeStampSequence and selects Figure 4 sorted renewal inputs (erratum 7411 remains Reported); earlier unframed/unsorted records are incompatible.",
+      "wireProfile": "RFC 4998/RFC 6283 single-object renewal. ERS hashes the complete DER ArchiveTimeStampSequence with its tag and length; DER renewal generates the RFC 4998 section 5.2 data-then-chain input, and verification accepts that order or the Figure 4 sorted order and reports a data-then-chain match; unframed records are incompatible.",
       "modules": [
         "archive.mjs",
         "retained-authorities.mjs",
