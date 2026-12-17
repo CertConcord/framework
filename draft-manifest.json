@@ -1500,8 +1500,8 @@
     },
     {
       "path": "reference/mtc-binding-negatives.test.mjs",
-      "bytes": 2770,
-      "sha256": "40a215d830f82af74ae8fe8d1fa0528550f474c16355d2072370b97bf86df4c1"
+      "bytes": 3923,
+      "sha256": "aa3612c3f2bd3f85bb315439d144bd6d7ebbb460ddf73de87be38ff9bdc17283"
     },
     {
       "path": "reference/mtc-extra-invalid-cosignature.test.mjs",
@@ -1575,8 +1575,8 @@
     },
     {
       "path": "reference/mtc.mjs",
-      "bytes": 26298,
-      "sha256": "b1a39a895ce28aab90c88fb881ba8b9304fb34901b48ead7b6bf238858fdc0b1"
+      "bytes": 26523,
+      "sha256": "efd26c409226933cfd18e031d1a5d2560c9dfde0774045e5a53484a0b4f7ec1e"
     },
     {
       "path": "reference/mtc08-cms-vectors.mjs",
@@ -15130,8 +15130,8 @@
     },
     {
       "path": "spec/bindings/DTI-draft-03.md",
-      "bytes": 69316,
-      "sha256": "b5605f27f3759baba8b24597d61002dc186c14c2ec2dd1896658352b4c5e1989"
+      "bytes": 69526,
+      "sha256": "b1be0e23562ce16a83569078b7851205bb2f3d42822d6356b222b8525f231848"
     },
     {
       "path": "spec/bindings/EBP-draft-03.md",

@@ -45,3 +45,25 @@ test('the MTC cosigner threshold counts distinct operators, not distinct keys', 
   assert.equal(run(false)().verifiedCosigners.length, 2);
   assert.throws(run(true), /MTC_QUORUM/);
 });
+
+test('an empty-tree consistency proof requires the empty root hash', () => {
+  const empty = c.sha256(Buffer.alloc(0));
+  const check = (size, root, start = 0) =>
+    verifyConsistency({ start, end: start, size, node: empty, root, proof: [] });
+  assert.equal(check(0, empty), true);
+  assert.throws(() => check(0, c.random(32)), /EMPTY_CONSISTENCY/);
+  assert.throws(() => check(0, Buffer.alloc(0)), /EMPTY_CONSISTENCY/);
+  // An empty subtree of a non-empty tree does not compare the root.
+  assert.equal(check(4, c.random(32), 2), true);
+});
+
+test('the first consistency proof element must be one hash long', () => {
+  const entries = Array.from({ length: 7 }, (_, i) => Buffer.from('entry ' + i));
+  const proof = consistencyProof(entries, 0, 3);
+  const check = (first) =>
+    verifyConsistency({ start: 0, end: 3, size: 7, node: treeHash(entries.slice(0, 3)),
+      root: treeHash(entries), proof: [first, ...proof.slice(1)] });
+  assert.equal(check(proof[0]), true);
+  assert.throws(() => check(proof[0].subarray(0, 31)), /CONSISTENCY_LENGTH/);
+  assert.throws(() => check(Buffer.concat([proof[0], Buffer.alloc(1)])), /CONSISTENCY_LENGTH/);
+});

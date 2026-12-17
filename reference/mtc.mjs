@@ -212,8 +212,13 @@ export function verifyConsistency({ start, end, size, node, root, proof }) {
   size = BigInt(size);
   requireThat(validSubtree(start, end) && end <= size && proof.length <= 128, 'CONSISTENCY_RANGE');
   proof = [...proof];
+  const empty = sha256(Buffer.alloc(0));
   if (start === end) {
-    requireThat(!proof.length && equal(node, sha256(Buffer.alloc(0))), 'EMPTY_CONSISTENCY');
+    // MTC section 4.4.3 step 2: an empty tree (size 0) also requires root == HASH().
+    requireThat(
+      !proof.length && equal(node, empty) && (size !== 0n || equal(root, empty)),
+      'EMPTY_CONSISTENCY',
+    );
     return true;
   }
   let fn = start,
@@ -237,6 +242,7 @@ export function verifyConsistency({ start, end, size, node, root, proof }) {
   else {
     requireThat(proof.length > 0, 'CONSISTENCY_SHORT');
     fr = sr = proof.shift();
+    requireThat(fr?.length === 32, 'CONSISTENCY_LENGTH');
   }
   for (const c of proof) {
     requireThat(tn !== 0n && c.length === 32, 'CONSISTENCY_LENGTH');
