@@ -80,6 +80,23 @@ export function snapshotTrust(value, seen = new WeakMap()) {
   return result;
 }
 
+// Refuse a non-enumerable field anywhere in plain trust objects and arrays. Object spread
+// and enumeration skip such a field, so a selection set that way would be silently ignored.
+export function requireEnumerableTrust(value, seen = new WeakSet()) {
+  if (value === null || typeof value !== 'object' || types.isProxy(value) || seen.has(value))
+    return;
+  const proto = Object.getPrototypeOf(value);
+  const array = Array.isArray(value);
+  if (!array && proto !== Object.prototype && proto !== null) return;
+  seen.add(value);
+  for (const key of Reflect.ownKeys(value)) {
+    if (array && key === 'length') continue;
+    const descriptor = Object.getOwnPropertyDescriptor(value, key);
+    if (!descriptor.enumerable) throw new TypeError('SDK_TRUST_NON_ENUMERABLE');
+    if ('value' in descriptor) requireEnumerableTrust(descriptor.value, seen);
+  }
+}
+
 function copyOwnValues(source, target, seen) {
   for (const key of Reflect.ownKeys(source)) {
     if (Array.isArray(source) && key === 'length') continue;

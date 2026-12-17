@@ -87,7 +87,8 @@ export function publicationAuthorityFromInput(input, trustDomainID) {
 /** The fixture inventory is integrity metadata, never an authority appointment. */
 export function loadVectorCorpus(directory = defaultVectorDirectory) {
   const { root, readContained } = createVectorReader(directory);
-  const manifest = json(readContained('manifest.json', 4 * 1024 * 1024, 'VECTOR_JSON_SIZE'));
+  const manifestBytes = readContained('manifest.json', 4 * 1024 * 1024, 'VECTOR_JSON_SIZE');
+  const manifest = json(manifestBytes);
   keys(manifest, [
     'schemaVersion',
     'profile',
@@ -215,7 +216,44 @@ export function loadVectorCorpus(directory = defaultVectorDirectory) {
       } else read(entry.options);
     }
   }
-  return Object.freeze({ directory: root, manifest: freeze(manifest), read, config });
+  // The identity of a case's inputs: its id, format and input paths, and the decoded SHA-256
+  // of every file those inputs reach through `$file` references.
+  const inputIdentity = (entry) => {
+    const reached = new Map();
+    const visit = (path) => {
+      if (reached.has(path)) return;
+      const bytes = read(path);
+      reached.set(path, sha256(bytes));
+      if (path.endsWith('.json')) collect(json(bytes));
+    };
+    const collect = (value) => {
+      if (Array.isArray(value)) value.forEach(collect);
+      else if (object(value)) {
+        if (typeof value.$file === 'string') visit(value.$file);
+        Object.values(value).forEach(collect);
+      }
+    };
+    const inputs = [entry.bytes, entry.trust, entry.options].map((path) => path ?? null);
+    for (const path of inputs) if (path !== null) visit(path);
+    return sha256(
+      Buffer.from(
+        JSON.stringify([
+          entry.id,
+          entry.format ?? null,
+          inputs,
+          [...reached].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+        ]),
+      ),
+    );
+  };
+  return Object.freeze({
+    directory: root,
+    manifest: freeze(manifest),
+    manifestSHA256: sha256(manifestBytes),
+    inputIdentity,
+    read,
+    config,
+  });
 }
 
 function timestampStatus(certificate, record) {
@@ -1018,9 +1056,43 @@ export const ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS = Object.freeze({
   },
 });
 
-// The current entry selects the mdoc profile table, then the activation evidence table,
-// then the manifest; the legacy replay skips the profile table.
-function selectedExpectation(entry, profileTable, activationTable, legacyMdocReplay) {
+/**
+ * SHA-256 of the manifest.json of each published corpus whose frozen expectations the tables
+ * above override. A table entry applies to a case of one of these corpora, or to a case of
+ * another corpus with the same id and the same input identity as the published case. Any
+ * other case, such as a third-party case that reuses an id, is compared with its own
+ * manifest expectation.
+ */
+export const EXPECTATION_TABLE_CORPORA = Object.freeze({
+  'document-acceptance-mtc07-rar2-mdoc2':
+    'bce6a1ff3bbae3d0b7ee756d146fab5b7acf63c12d941e22d83ed443af99230a',
+  'cms-retirement-mtc07-rar2': 'e18ef3a1f74d70698ca685f13c3afe55ff9bc73e09e4b0aba0789e6a1f5acfa1',
+  'original-status-proof-mtc07-rar2':
+    '0243948d18eeed35664b163b02b866156fac0220306bdf6d179f531db4f7a1e0',
+});
+const expectationTableCorpora = new Set(Object.values(EXPECTATION_TABLE_CORPORA));
+let publishedInputs;
+function publishedInputIdentities() {
+  if (publishedInputs) return publishedInputs;
+  const identities = new Map();
+  for (const [name, manifestSHA256] of Object.entries(EXPECTATION_TABLE_CORPORA)) {
+    const corpus = loadVectorCorpus(resolve(defaultVectorDirectory, '..', name));
+    need(corpus.manifestSHA256 === manifestSHA256, 'VECTOR_TABLE_CORPUS');
+    for (const group of ['documents', 'retained'])
+      for (const entry of corpus.manifest[group])
+        identities.set(group + ':' + entry.id, corpus.inputIdentity(entry));
+  }
+  return (publishedInputs = identities);
+}
+
+// The current entry of a published case selects the mdoc profile table, then the activation
+// evidence table, then the manifest; the legacy replay skips the profile table.
+function selectedExpectation(corpus, group, entry, profileTable, activationTable, legacyMdocReplay) {
+  if (
+    !expectationTableCorpora.has(corpus.manifestSHA256) &&
+    publishedInputIdentities().get(group + ':' + entry.id) !== corpus.inputIdentity(entry)
+  )
+    return entry.expected;
   if (!legacyMdocReplay && Object.hasOwn(profileTable, entry.id)) return profileTable[entry.id];
   if (Object.hasOwn(activationTable, entry.id)) return activationTable[entry.id];
   return entry.expected;
@@ -1051,6 +1123,8 @@ export function runDocumentVectors({
     const expected = manifestExpectations
       ? entry.expected
       : selectedExpectation(
+          corpus,
+          'documents',
           entry,
           CURRENT_MDOC_DOCUMENT_EXPECTATIONS,
           ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS,
@@ -1245,6 +1319,8 @@ export function runRetainedVectors({
     const expected = manifestExpectations
       ? entry.expected
       : selectedExpectation(
+          corpus,
+          'retained',
           entry,
           CURRENT_MDOC_RETAINED_EXPECTATIONS,
           ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS,
@@ -1256,11 +1332,15 @@ export function runRetainedVectors({
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   try {
-    need(process.argv.length <= 3, 'VECTOR_ARGUMENTS');
-    const options = process.argv[2] ? { directory: resolve(process.argv[2]) } : {};
-    const documents = runDocumentVectors(options),
+    // Usage: verify-vectors.mjs [--manifest-expectations] [directory]
+    const args = process.argv.slice(2);
+    const manifestExpectations = args[0] === '--manifest-expectations';
+    if (manifestExpectations) args.shift();
+    need(args.length <= 1 && !args[0]?.startsWith('--'), 'VECTOR_ARGUMENTS');
+    const options = args[0] ? { directory: resolve(args[0]) } : {};
+    const documents = runDocumentVectors({ ...options, manifestExpectations }),
       preservation = runPreservationVectors(options),
-      retained = runRetainedVectors(options);
+      retained = runRetainedVectors({ ...options, manifestExpectations });
     console.log(
       JSON.stringify(
         {

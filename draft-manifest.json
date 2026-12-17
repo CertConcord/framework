@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 366219,
-      "sha256": "739f6550bacb6b38625306f59ca6a31db254dc04edd7cd3ce42d1403c08f9a0c"
+      "bytes": 366310,
+      "sha256": "177c6a966c14c024233aa15f7d5bac85a95a2e4db726a15943cbda68d00fb16b"
     },
     {
       "path": "reference/README.md",
@@ -482,6 +482,11 @@
       "path": "reference/authority.test.mjs",
       "bytes": 17100,
       "sha256": "ee5f6251e9e87a86d9d973d860848abd8b3a94098c1e0eb49481b71a6580d170"
+    },
+    {
+      "path": "reference/available-checks.mjs",
+      "bytes": 20522,
+      "sha256": "ca9b0ece45821bfa65417a0207fac0a26db58f95c78360d811c8ad84d31ba3d4"
     },
     {
       "path": "reference/benchmarks/privacy.mjs",
@@ -1035,8 +1040,8 @@
     },
     {
       "path": "reference/evidence.mjs",
-      "bytes": 23612,
-      "sha256": "da05048767672410c0c87bb8464a7605c029706e0d1ce3f25008431636c89281"
+      "bytes": 25463,
+      "sha256": "d1f0f5c94544b381c7760be80b44b9d8df310345ddffdaa436ae1c1358df74c1"
     },
     {
       "path": "reference/evidence.test.mjs",
@@ -1105,8 +1110,8 @@
     },
     {
       "path": "reference/external-cms.mjs",
-      "bytes": 9170,
-      "sha256": "6b5f515474f6f3cee99c96f9884524bff9b297873be953a0375233dddb70ffca"
+      "bytes": 10622,
+      "sha256": "47b41bb416910726983ad879ab7e11bdb248dd60776ac446ce5a296fecb1d1b0"
     },
     {
       "path": "reference/external-tsa-certificate-admission.test.mjs",
@@ -1455,8 +1460,8 @@
     },
     {
       "path": "reference/mdoc.mjs",
-      "bytes": 17384,
-      "sha256": "ada41d5bb9a1f5f6a1e583f66baad417a5db7f13752df60b0c352647aca4159a"
+      "bytes": 17932,
+      "sha256": "2439783d4455173de25291d4f5a1ae63b41a2e0405e088988481bbc536331290"
     },
     {
       "path": "reference/mdoc.test.mjs",
@@ -1740,8 +1745,8 @@
     },
     {
       "path": "reference/organization-delegation-evidence.mjs",
-      "bytes": 82911,
-      "sha256": "f561163119e765054eb82544cd249b02bce135ecef4a080d7b0b07b0fc265ad8"
+      "bytes": 83429,
+      "sha256": "598e82a3b6e2808494483f1655a71b104069d2e89a8a52dc68a687bac92528d5"
     },
     {
       "path": "reference/organization-delegation-evidence.test.mjs",
@@ -1857,6 +1862,11 @@
       "path": "reference/original-status-vectors.test.mjs",
       "bytes": 10179,
       "sha256": "34e765e94f39fa491748cbc12449121276c49f364a2073f1678b90119623c3f0"
+    },
+    {
+      "path": "reference/outcome-precedence-regressions.test.mjs",
+      "bytes": 21662,
+      "sha256": "891abdad596eb8893fbcdc88e0150f71ed0b36dab357f2b94dc9e7300a81a445"
     },
     {
       "path": "reference/package.json",
@@ -2340,8 +2350,8 @@
     },
     {
       "path": "reference/sdk-conformance.test.mjs",
-      "bytes": 63330,
-      "sha256": "05448d0afdde5f8e1ac842227d691d8070845623899f13c42739830743595025"
+      "bytes": 64712,
+      "sha256": "11d1c5dd6238321a69831838022815d97aa0a05bb1cf75932bedc95c2fd913d3"
     },
     {
       "path": "reference/sdk-results.test.mjs",
@@ -2355,8 +2365,8 @@
     },
     {
       "path": "reference/sdk/README.md",
-      "bytes": 13666,
-      "sha256": "feaeab26118b7d76ae5865e90adcdce801acf5675d044fc47d8e5ed9fb9cb9de"
+      "bytes": 13998,
+      "sha256": "dee7e32ef1989030625bc8ab90b1f7c638fe2bb4e919ccd3e18af4ffe52b11e6"
     },
     {
       "path": "reference/sdk/build.mjs",
@@ -2375,8 +2385,8 @@
     },
     {
       "path": "reference/sdk/index.mjs",
-      "bytes": 24939,
-      "sha256": "e46cc491c2e5651082a4ed6ed19d54915000079a17741a9dc405d08fdfe161cf"
+      "bytes": 9657,
+      "sha256": "b6bdecb43cf6c30278c1732c670016a22dec6ec31790ec84cbd5d887eef425f0"
     },
     {
       "path": "reference/sdk/organization-consumer.mjs",
@@ -2410,8 +2420,8 @@
     },
     {
       "path": "reference/sdk/trust-snapshot.mjs",
-      "bytes": 3947,
-      "sha256": "304178788e13368b54e2bb5a749b36c0c9cb992cf37abc9473aa14dec2b71dc4"
+      "bytes": 4806,
+      "sha256": "8ea5e61898be9c92e93dfba3d225ae8139451bf07f424c5687e841f30ac57381"
     },
     {
       "path": "reference/security-engineering.test.mjs",
@@ -3215,8 +3225,8 @@
     },
     {
       "path": "reference/vectors/document-acceptance-mtc07-rar2-mdoc2/README.md",
-      "bytes": 6155,
-      "sha256": "f200d1d158863ae0e041925579c61b6ae8203ccdede870521acc8e12781a8123"
+      "bytes": 6515,
+      "sha256": "ddc686f27070ee8d234f4e345acdf689593c72d45132eeee343394d8859b2431"
     },
     {
       "path": "reference/vectors/document-acceptance-mtc07-rar2-mdoc2/certified-contract.json",
@@ -15000,8 +15010,8 @@
     },
     {
       "path": "reference/verify-vectors.mjs",
-      "bytes": 54110,
-      "sha256": "1348e7952345ed17d11843edefc9655a38c1167c792c2b03e0e82335cdbfd56c"
+      "bytes": 57362,
+      "sha256": "27aa204f0b1ed2eb364bbbf234e7b8362b9e43354f6a4b6f7cbe653e3e723cba"
     },
     {
       "path": "reference/wallet-metadata-envelope.test.mjs",

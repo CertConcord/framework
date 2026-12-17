@@ -102,10 +102,26 @@ export function verifyIssuerSigned(
     certificateProfile = defaultCertificateProfile(issuerKey),
     at = now(),
     allowPartial = true,
+    allowLegacyClassical = false,
   } = {},
 ) {
   validateMdocCertificate(certificate, { at, certificateProfile });
-  return verifyBaseIssuerSigned(credential, { issuerKey, certificate, docType, at, allowPartial });
+  const verified = verifyBaseIssuerSigned(credential, {
+    issuerKey,
+    certificate,
+    docType,
+    at,
+    allowPartial,
+  });
+  // The selected v3 profile authenticates the holder with ML-DSA-65. A classical holder key
+  // under it is accepted only with an explicit Boolean allowLegacyClassical.
+  requireThat(
+    certificateProfile !== MDOC_SIGNING_PQ_CERTIFICATE_PROFILE ||
+      allowLegacyClassical === true ||
+      verified.holderPublicKey.asymmetricKeyType === 'ml-dsa-65',
+    'MDOC_PQC_AUTHENTICATION_REQUIRED',
+  );
+  return verified;
 }
 // Structure and original-byte mathematics only. These facts do not establish
 // certificate-profile admission or credential validity at an operation time.
@@ -284,6 +300,7 @@ export function verifyMdoc(
     at = now(),
     expectedDeviceClaims = new Map(),
     certificateProfile = 'ISO_MDOC',
+    allowLegacyClassical = false,
   },
 ) {
   const r = decode(response);
@@ -299,6 +316,7 @@ export function verifyMdoc(
     docType,
     at,
     certificateProfile,
+    allowLegacyClassical,
   });
   for (const [ns, names] of requested)
     for (const name of names) requireThat(signed.claims.get(ns)?.has(name), 'MDOC_CLAIM_MISSING');

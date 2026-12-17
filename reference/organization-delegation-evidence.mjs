@@ -1377,11 +1377,52 @@ function currentExecution(e) {
   return { body, member };
 }
 
+// Seal and credential authority checks that do not depend on the operation leaves.
+function sealAuthorities(e) {
+  const { context: c } = e;
+  e.authorityQuery(c.credentialTrust.certificate, 'DOCUMENT_SEAL', {
+    trustDomainID: c.trustDomainID,
+    profileID: PROFILE,
+    issuerID: c.issuerID,
+    representation: 'X509',
+    purpose: 'ORGANIZATION_SEAL',
+  });
+  // Credential issuance retains its original scope; it is not replaced by an organization-purpose wildcard.
+  const credentialScope = {
+    trustDomainID: c.trustDomainID,
+    profileID: SEAL_PROFILE,
+    issuerID: c.credentialTrust.issuanceScope.issuerID,
+    representation: 'X509',
+  };
+  for (const [field, role] of [
+    ['issuerCertificate', 'ISSUER'],
+    ['raCertificate', 'REGISTRATION_AUTHORITY'],
+    ['statusCertificate', 'STATUS_AUTHORITY'],
+  ]) {
+    e.protection(c.credentialTrust[field]);
+    e.authorityQuery(c.credentialTrust[field], role, credentialScope);
+  }
+  need(
+    equal(
+      c.credentialTrust.issuanceScope.issuerKeyID,
+      keyID(e.cert(c.credentialTrust.issuerCertificate).publicKey),
+    ),
+    'ORG_CREDENTIAL_ISSUER',
+  );
+  e.deadline(c.hashDeadlines, SHA512, 'ORG_HASH');
+}
+
 function operation(e) {
   const { sim, activation, tbs } = e.input,
     { context: c } = e;
-  need(sim && activation, 'ORG_OPERATION_MISSING', 'INDETERMINATE');
-  need(tbs !== null && tbs !== undefined, 'ORG_TBS_MISSING', 'INDETERMINATE');
+  // Missing operation leaves are reported after the semantic and authority checks the
+  // available leaves support, so an established INVALID result keeps its outcome.
+  if (!(sim && activation)) {
+    e.protection(c.credentialTrust.certificate);
+    sealAuthorities(e);
+    need(false, 'ORG_OPERATION_MISSING', 'INDETERMINATE');
+  }
+  const tbsMissing = tbs === null || tbs === undefined;
   fields(
     sim,
     [
@@ -1440,7 +1481,7 @@ function operation(e) {
     document.digestAlgorithm === 'SHA-512' && document.scope === 'CMS_CONTENT',
     'ORG_DOCUMENT_SCOPE',
   );
-  sized(tbs, 16 * MiB, 'ORG_TBS');
+  if (!tbsMissing) sized(tbs, 16 * MiB, 'ORG_TBS');
   fields(activation, [
     'schemaVersion',
     'trustDomainID',
@@ -1479,13 +1520,14 @@ function operation(e) {
   const seal = e.protection(c.credentialTrust.certificate);
   const actualTuple = certificateTuple(seal);
   for (const k of Object.keys(actualTuple)) need(equal(sim[k], actualTuple[k]), 'ORG_SEAL_TUPLE');
-  validateActivation(activation, {
-    tbs,
-    publicKey: seal.publicKey,
-    audience: c.policy.audience,
-    at: e.operationTime,
-    maxLifetime: c.policy.maxActivationLifetime,
-  });
+  if (!tbsMissing)
+    validateActivation(activation, {
+      tbs,
+      publicKey: seal.publicKey,
+      audience: c.policy.audience,
+      at: e.operationTime,
+      maxLifetime: c.policy.maxActivationLifetime,
+    });
   for (const name of [
     'trustDomainID',
     'transactionID',
@@ -1528,36 +1570,8 @@ function operation(e) {
     activation.expiresAt,
     e.history ? Infinity : c.operator.validUntil,
   );
-  e.authorityQuery(c.credentialTrust.certificate, 'DOCUMENT_SEAL', {
-    trustDomainID: c.trustDomainID,
-    profileID: PROFILE,
-    issuerID: c.issuerID,
-    representation: 'X509',
-    purpose: 'ORGANIZATION_SEAL',
-  });
-  // Credential issuance retains its original scope; it is not replaced by an organization-purpose wildcard.
-  const credentialScope = {
-    trustDomainID: c.trustDomainID,
-    profileID: SEAL_PROFILE,
-    issuerID: c.credentialTrust.issuanceScope.issuerID,
-    representation: 'X509',
-  };
-  for (const [field, role] of [
-    ['issuerCertificate', 'ISSUER'],
-    ['raCertificate', 'REGISTRATION_AUTHORITY'],
-    ['statusCertificate', 'STATUS_AUTHORITY'],
-  ]) {
-    e.protection(c.credentialTrust[field]);
-    e.authorityQuery(c.credentialTrust[field], role, credentialScope);
-  }
-  need(
-    equal(
-      c.credentialTrust.issuanceScope.issuerKeyID,
-      keyID(e.cert(c.credentialTrust.issuerCertificate).publicKey),
-    ),
-    'ORG_CREDENTIAL_ISSUER',
-  );
-  e.deadline(c.hashDeadlines, SHA512, 'ORG_HASH');
+  sealAuthorities(e);
+  need(!tbsMissing, 'ORG_TBS_MISSING', 'INDETERMINATE');
   return { seal, tuple: actualTuple };
 }
 function pathOperation(e, info, operationInfo) {

@@ -15,7 +15,13 @@ import { verifyCMS, parseCertificate, validateCertificate, OID, RRA } from './pk
 import { PASSKEY_SIGN_PROFILE } from './raw-signing.mjs';
 import { verifyPasskeyOperation } from './passkey-credentials.mjs';
 import { readControl, validateActivation, evaluateStatus } from './state.mjs';
-import { evidenceLeaf, createEvidencePackage, verifyEvidencePackage } from './evidence-plan.mjs';
+import {
+  evidenceLeaf,
+  createEvidencePackage,
+  verifyEvidencePackage,
+  inspectEvidencePackage,
+} from './evidence-plan.mjs';
+import { availableChecks } from './available-checks.mjs';
 import { verifyMTC } from './mtc.mjs';
 import { snapshotIssuanceScope } from './enrollment-scope.mjs';
 import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
@@ -147,8 +153,40 @@ export function createSignaturePackage({
   );
 }
 
+// A package that cannot complete (a missing selected leaf or an unsupported schema version)
+// first runs the checks its available leaves support, as the SDK entry does: an established
+// INVALID result wins, then an UNSUPPORTED result, then the incompleteness itself.
+function incompletePackage(error, bundle, trust, evaluation) {
+  if (verificationOutcome(error).overall === 'INVALID') return error;
+  let values, missingTypes;
+  try {
+    ({ values, missingTypes } = inspectEvidencePackage(bundle));
+  } catch {
+    return error;
+  }
+  const failures = availableChecks('CMS', values, trust, evaluation, false, missingTypes);
+  return (
+    failures.find((value) => verificationOutcome(value).overall === 'INVALID') ??
+    (verificationOutcome(error).overall === 'UNSUPPORTED'
+      ? error
+      : failures.find((value) => verificationOutcome(value).overall === 'UNSUPPORTED')) ??
+    error
+  );
+}
+
 // Trust inputs are provided by the relying party, never taken as authority from the package itself.
-export function verifySignaturePackage(
+export function verifySignaturePackage(bundle, trust, evaluation, { reportAvailableChecks = true } = {}) {
+  const complete = (options) => {
+    try {
+      return verifyEvidencePackage(bundle, options);
+    } catch (error) {
+      throw reportAvailableChecks ? incompletePackage(error, bundle, trust, evaluation) : error;
+    }
+  };
+  return verifyCompletePackage(bundle, trust, evaluation, complete);
+}
+
+function verifyCompletePackage(
   bundle,
   {
     issuerPublicKey,
@@ -173,6 +211,7 @@ export function verifySignaturePackage(
     ...documentTrust
   },
   evaluation,
+  complete,
 ) {
   // The permit and receipt control certificates are mandatory relying-party pins.
   requireOperationControlPins({ permitCertificate, receiptCertificate });
@@ -182,7 +221,7 @@ export function verifySignaturePackage(
   const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage }),
     classical = { signatures: [], cover: undefined };
   evaluationPhase(evaluation, 'integrity');
-  const { plan, values: preliminaryValues } = verifyEvidencePackage(bundle);
+  const { plan, values: preliminaryValues } = complete();
   if (plan.profile === ORGANIZATION_PLAN)
     throw orgError('ORG_CURRENT_VERIFIER_REQUIRED', 'UNSUPPORTED');
   if (
@@ -214,7 +253,7 @@ export function verifySignaturePackage(
   // so an established INVALID or UNSUPPORTED result keeps its outcome.
   const activationMissing = missingTypes.length === 1 && missingTypes[0] === ACTIVATION_EVIDENCE;
   if (!activationMissing) evaluationMissing(evaluation, missingTypes);
-  const { values } = verifyEvidencePackage(bundle, {
+  const { values } = complete({
     requiredTypes: activationMissing
       ? selectedTypes.filter((type) => type !== ACTIVATION_EVIDENCE)
       : selectedTypes,
@@ -589,21 +628,28 @@ export function verifySignaturePackage(
     evaluated(evaluation, 'issuerTrust', issuerSubsetFailure.overall, issuerSubsetFailure.code);
     authorityFailures.push(issuerSubsetFailure);
   }
-  subsetPrecedence(() =>
-    requireAuthorities(
-      authorityResolver,
-      authorityQueries,
-      unavailable,
-      authorityFailures,
-      authorityQuorums,
-      evaluation,
-    ),
-  );
-  if (cert.algorithm === OID.mtc)
+  let authorityFailure;
+  try {
+    subsetPrecedence(() =>
+      requireAuthorities(
+        authorityResolver,
+        authorityQueries,
+        unavailable,
+        authorityFailures,
+        authorityQuorums,
+        evaluation,
+      ),
+    );
+  } catch (error) {
+    if (verificationOutcome(error).overall === 'INVALID') throw error;
+    authorityFailure = error;
+  }
+  if (cert.algorithm === OID.mtc && !authorityFailure)
     evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');
-  // S2 at the validation time knowledgeTime, after every INVALID and UNSUPPORTED result above:
-  // the document signature and an X.509 issuer signature are covered by a post-quantum
-  // DOCUMENT timestamp; a classical DOCUMENT timestamp only by the relying party's source.
+  // S2 at the validation time knowledgeTime. An UNSUPPORTED deadline result outranks an
+  // INDETERMINATE authority result; otherwise the authority result comes first. The document
+  // signature and an X.509 issuer signature are covered by a post-quantum DOCUMENT timestamp;
+  // a classical DOCUMENT timestamp only by the relying party's source.
   const classicalFailure = classicalDeadlineFailure(
     [
       {
@@ -627,10 +673,17 @@ export function verifySignaturePackage(
     ],
     { at: knowledgeTime, policy: s2 },
   );
-  if (classicalFailure) {
+  if (classicalFailure)
     evaluated(evaluation, classicalFailure.dimension ?? 'time', classicalFailure.overall, classicalFailure.code);
-    throw classicalFailure;
-  }
+  if (
+    authorityFailure &&
+    !(
+      classicalFailure?.overall === 'UNSUPPORTED' &&
+      verificationOutcome(authorityFailure).overall === 'INDETERMINATE'
+    )
+  )
+    throw authorityFailure;
+  if (classicalFailure) throw classicalFailure;
   if (activationGap) throw activationGap;
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   return {
