@@ -201,21 +201,78 @@ function atsParts(n) {
   const token = a.at(-1).raw;
   // Reading the hash algorithm defers an unselected signature algorithm, and a token outside
   // the closed CMS profile, to verifyTimestampToken.
-  if (hashOID == null) {
-    let read;
-    try {
-      read = verifyCMS(token, { expectedContentType: OID.tstInfo, deferUnsupported: true });
-    } catch (error) {
-      read = readTimestampOutsideProfile(error, token);
-    }
-    hashOID = parseTSTInfo(read.content).hashOID;
-  }
+  if (hashOID == null) hashOID = readTokenInfo(token).hashOID;
   return { hashOID, reduced, token, attributes };
 }
-// RFC 4998 Figure 4; erratum 7411 reports the conflicting prose in section 5.2.
-function renewedImprint(h, data, chains) {
-  return h(Buffer.concat([h(data), h(seq(...chains))].sort(Buffer.compare)));
+// The TSTInfo of a token without a certificates field, read without signature or certificate
+// checks, or undefined. A single-object ArchiveTimeStamp may omit digestAlgorithm, and a
+// certReq=false token then names no signer certificate. Its signature and the relying party's
+// TSA certificate are verified once, later, by verifyTimestampToken.
+function certlessTSTInfo(token) {
+  try {
+    const root = parseDER(token),
+      sd = root.children?.[1]?.children?.[0]?.children,
+      enc = sd?.[2]?.children;
+    if (
+      root.tag === 0x30 &&
+      root.children.length === 2 &&
+      oidText(root.children[0]) === OID.signed &&
+      root.children[1].tag === 0xa0 &&
+      sd?.length === 4 &&
+      sd[3].tag === 0x31 &&
+      sd[2].tag === 0x30 &&
+      enc?.length === 2 &&
+      enc[0].tag === 6 &&
+      oidText(enc[0]) === OID.tstInfo &&
+      enc[1].tag === 0xa0 &&
+      enc[1].children?.length === 1 &&
+      enc[1].children[0].tag === 4
+    )
+      return enc[1].children[0].value;
+  } catch {
+    // Not a certificate-free SignedData; the original error stands.
+  }
+  return undefined;
 }
+// TSTInfo of an ArchiveTimeStamp token, read only to select its hash algorithm or renewal reading.
+function readTokenInfo(token) {
+  let read;
+  try {
+    read = verifyCMS(token, { expectedContentType: OID.tstInfo, deferUnsupported: true });
+  } catch (error) {
+    try {
+      read = readTimestampOutsideProfile(error, token);
+    } catch (outside) {
+      const content = certlessTSTInfo(token);
+      if (content === undefined) throw outside;
+      read = { content };
+    }
+  }
+  return parseTSTInfo(read.content);
+}
+// Hash renewal input. RFC 4998 section 5.2 step 4 concatenates H(data) then H(S), and DER
+// renewal generates that order. RFC 6283 section 4.2.2 item 6 sorts the two digests, and XMLERS
+// renewal generates that order. Verification accepts either order in both encodings; both bind
+// the same two digests. The sorted reading is tried first, and equal values report it.
+const RENEWAL_ORDERS = ['sorted', 'data-then-chain'];
+function renewalPairs(dataHash, sequenceHash) {
+  return [[dataHash, sequenceHash].sort(Buffer.compare), [dataHash, sequenceHash]];
+}
+function renewedImprint(h, data, chains) {
+  return h(Buffer.concat(renewalPairs(h(data), h(seq(...chains)))[1]));
+}
+// The message imprint of a token, read only to select the renewal reading. A token that cannot
+// be read here selects the sorted reading, and its own verification decides the result.
+function tokenImprint(token) {
+  try {
+    return readTokenInfo(token).imprint;
+  } catch {
+    return undefined;
+  }
+}
+// Hash-renewal readings, reported only when one renewal matched the data-then-chain reading.
+const renewalOrderField = (orders) =>
+  orders.includes(RENEWAL_ORDERS[1]) ? { renewalOrders: orders } : {};
 export async function createERS(data, { tsa, hashOID = OID.sha512 }) {
   requireThat(hashes[hashOID], 'ERS_HASH');
   const token = await tsa(hashes[hashOID](data), hashOID);
@@ -266,7 +323,21 @@ function walkERS(raw, data, verifyToken) {
   const e = parseERS(raw);
   let previous, latest;
   const records = [],
+    renewalOrders = [],
     unsupported = [...e.unsupported];
+  const reduce = (reduced, h, start) => {
+    let expected = start;
+    for (const [index, level] of (reduced ?? []).entries()) {
+      requireThat(
+        level.every((x) => x.length === expected.length) &&
+          (index > 0 || level.some((x) => equal(x, expected))),
+        'ERS_TREE_MEMBERSHIP',
+      );
+      const sorted = [...level, ...(index > 0 ? [expected] : [])].sort(Buffer.compare);
+      expected = sorted.length === 1 ? sorted[0] : h(Buffer.concat(sorted));
+    }
+    return expected;
+  };
   for (let i = 0; i < e.chains.length; i++) {
     const chain = e.chains[i];
     let chainHash;
@@ -282,24 +353,24 @@ function walkERS(raw, data, verifyToken) {
       if (a.attributes && !unsupported.includes('ERS_ATS_ATTRIBUTES_UNSUPPORTED'))
         unsupported.push('ERS_ATS_ATTRIBUTES_UNSUPPORTED');
       let expected;
-      if (k > 0) expected = h(atsParts(chain.children[k - 1]).token);
-      else if (i === 0) expected = h(data);
-      else
-        expected = renewedImprint(
-          h,
-          data,
-          e.chains.slice(0, i).map((n) => n.raw),
-        );
-      if (a.reduced) {
-        for (const [index, level] of a.reduced.entries()) {
-          requireThat(
-            level.every((x) => x.length === expected.length) &&
-              (index > 0 || level.some((x) => equal(x, expected))),
-            'ERS_TREE_MEMBERSHIP',
-          );
-          const sorted = [...level, ...(index > 0 ? [expected] : [])].sort(Buffer.compare);
-          expected = sorted.length === 1 ? sorted[0] : h(Buffer.concat(sorted));
-        }
+      if (k > 0) expected = reduce(a.reduced, h, h(atsParts(chain.children[k - 1]).token));
+      else if (i === 0) expected = reduce(a.reduced, h, h(data));
+      else {
+        const sequenceHash = h(seq(...e.chains.slice(0, i).map((n) => n.raw))),
+          imprint = tokenImprint(a.token);
+        const readings = renewalPairs(h(data), sequenceHash).map((pair, index) => {
+          try {
+            return [RENEWAL_ORDERS[index], reduce(a.reduced, h, h(Buffer.concat(pair)))];
+          } catch {
+            return [RENEWAL_ORDERS[index]];
+          }
+        });
+        const [order, value] = readings.find(([, v]) => v && imprint && equal(v, imprint)) ?? [
+          RENEWAL_ORDERS[0],
+          reduce(a.reduced, h, h(Buffer.concat(renewalPairs(h(data), sequenceHash)[0]))),
+        ];
+        renewalOrders.push(order);
+        expected = value;
       }
       latest = verifyToken(a.token, { imprint: expected, hashOID });
       requireThat(!contradictsOrder(previous, latest), 'ERS_TIME_ORDER');
@@ -307,13 +378,13 @@ function walkERS(raw, data, verifyToken) {
       records.push({ ...latest, chain: i, hashOID });
     }
   }
-  return { chains: e.chains.length, records, unsupported };
+  return { chains: e.chains.length, records, unsupported, renewalOrders };
 }
 const unsupportedFailures = (codes = []) =>
   codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
 export function verifyERS(raw, data, trust) {
   const subsetFailures = [];
-  const { chains, records, unsupported } = collectedWalk(
+  const { chains, records, unsupported, renewalOrders } = collectedWalk(
     () =>
       walkERS(raw, data, (token, binding) =>
         timestampLayer(token, { ...trust, ...binding }, subsetFailures),
@@ -327,6 +398,7 @@ export function verifyERS(raw, data, trust) {
     poeUpperBound: records.at(-1).poeUpperBound,
     integrity: 'VALID',
     preservation: 'NOT_EVALUATED',
+    ...renewalOrderField(renewalOrders),
   };
 }
 
@@ -661,6 +733,7 @@ function verifyPreservation(
         : coveredAt(lastClassical),
     latestRenewalUpperBound: records.at(-1).poeUpperBound,
     verifiedAt: at,
+    ...renewalOrderField(verified.renewalOrders),
   };
   return { result, postQuantumCoverMicros: postQuantumCover(-1) };
 }
@@ -732,7 +805,7 @@ export async function renewXMLERS(xml, data, { tsa, hashRenewal = false, hashOID
   if (hashRenewal) {
     const h = hashes[hashOID];
     requireThat(h, 'XMLERS_HASH');
-    const values = [h(data), h(canonical(sequence))].sort(Buffer.compare),
+    const values = renewalPairs(h(data), h(canonical(sequence)))[0],
       imprint = h(Buffer.concat(values)),
       token = await tsa(imprint, hashOID),
       digests = values.map((v) => `<DigestValue>${v.toString('base64')}</DigestValue>`).join(''),
@@ -769,7 +842,8 @@ function walkXMLERS(xml, data, verifyToken) {
     chains = children(sequence);
   requireThat(chains.length > 0 && chains.length <= 64, 'XMLERS_LIMIT');
   let latest, previous;
-  const records = [];
+  const records = [],
+    renewalOrders = [];
   for (let i = 0; i < chains.length; i++) {
     const chain = chains[i];
     requireThat(
@@ -806,8 +880,10 @@ function walkXMLERS(xml, data, verifyToken) {
           if (node === chain) break;
           preceding.appendChild(node.cloneNode(true));
         }
-        required = [h(data), h(canonical(preceding))].sort(Buffer.compare);
-        expected = h(Buffer.concat(required));
+        // The first HashTree level lists the pair in the order that was hashed: sorted, or
+        // H(data) then H(sequence). Equal listings select the sorted reading.
+        required = renewalPairs(h(data), h(canonical(preceding)));
+        expected = h(Buffer.concat(required[0]));
       }
       const trees = children(ats).filter((n) => n.localName === 'HashTree');
       requireThat(
@@ -831,16 +907,19 @@ function walkXMLERS(xml, data, verifyToken) {
             values.length > 0 && values.every((v) => v.length === h(Buffer.alloc(0)).length),
             'XMLERS_DIGEST_LENGTH',
           );
-          if (i > 0 && j === 0 && n === 0)
-            requireThat(
-              values.length === 2 && values.every((v, k) => equal(v, required[k])),
-              'XMLERS_RENEWAL_DATA',
+          if (i > 0 && j === 0 && n === 0) {
+            const index = required.findIndex(
+              (pair) => values.length === 2 && values.every((v, k) => equal(v, pair[k])),
             );
-          else
-            requireThat(
-              values.some((v) => equal(v, expected)),
-              'XMLERS_TREE_MEMBERSHIP',
-            );
+            requireThat(index >= 0, 'XMLERS_RENEWAL_DATA');
+            renewalOrders.push(RENEWAL_ORDERS[index]);
+            expected = h(Buffer.concat(required[index]));
+            continue;
+          }
+          requireThat(
+            values.some((v) => equal(v, expected)),
+            'XMLERS_TREE_MEMBERSHIP',
+          );
           expected =
             values.length === 1 ? values[0] : h(Buffer.concat([...values].sort(Buffer.compare)));
         }
@@ -862,12 +941,12 @@ function walkXMLERS(xml, data, verifyToken) {
       records.push({ ...latest, chain: i, hashOID });
     }
   }
-  return { chains: chains.length, records };
+  return { chains: chains.length, records, renewalOrders };
 }
 
 export function verifyXMLERS(xml, data, trust) {
   const subsetFailures = [];
-  const { chains, records } = collectedWalk(
+  const { chains, records, renewalOrders } = collectedWalk(
     () =>
       walkXMLERS(xml, data, (token, binding) =>
         timestampLayer(token, { ...trust, ...binding }, subsetFailures),
@@ -880,6 +959,7 @@ export function verifyXMLERS(xml, data, trust) {
     poeUpperBound: records.at(-1).poeUpperBound,
     integrity: 'VALID',
     preservation: 'NOT_EVALUATED',
+    ...renewalOrderField(renewalOrders),
   };
 }
 

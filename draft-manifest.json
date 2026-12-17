@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 57157,
-      "sha256": "122bdfd61c2e28129f06f9edb0cae2ac90a24f392cd7036e7ae11cafc68cdeb3"
+      "bytes": 57198,
+      "sha256": "5966038064a1033369fc0070aa4131894ecaa3b3b9d3584986caab2a1ef741b9"
     },
     {
       "path": "docs/apple-identity.md",
@@ -185,8 +185,8 @@
     },
     {
       "path": "docs/document-preservation.md",
-      "bytes": 21320,
-      "sha256": "d7aee33b6cf3f48d93dcb054b4313c83ab0a2c0223ad37623faaed63e3f82c61"
+      "bytes": 22204,
+      "sha256": "38e4fde719aae9f382d470312a7064035aa767e354b88f94c6a2cddbf4b3be13"
     },
     {
       "path": "docs/draft-acceptance.md",
@@ -295,8 +295,8 @@
     },
     {
       "path": "docs/timestamp-time.md",
-      "bytes": 4265,
-      "sha256": "9ed91587974230158ce3346d032380b71247a4fc042246104d4fd6f1f0232c4d"
+      "bytes": 4272,
+      "sha256": "0046b2483a52499bc5f49e2e9fdf611e8bf20a92731cef7c1ef12228d1af62a8"
     },
     {
       "path": "docs/upstream-baseline.md",
@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 367078,
-      "sha256": "c0aa8ce8b26a90d782a74a4a6a048817579901fcbfcd4abc3be19b2d8db729ef"
+      "bytes": 367214,
+      "sha256": "623447ed41d977cc3b818f227be19c2c9b4596b3d86fcd84915ff6ffed23f583"
     },
     {
       "path": "reference/README.md",
@@ -385,8 +385,8 @@
     },
     {
       "path": "reference/adapter-lock.json",
-      "bytes": 51336,
-      "sha256": "40b0fe8038b72d15bb0fe7d43327b17304e9f0d9ef7f685c40380704dc7c4099"
+      "bytes": 51440,
+      "sha256": "bfca3a0f9d844e5910d034d5a322d2cde5263e78415c1711282c7d3abc0ed05a"
     },
     {
       "path": "reference/adapters-network.test.mjs",
@@ -425,13 +425,13 @@
     },
     {
       "path": "reference/archive-security.test.mjs",
-      "bytes": 12011,
-      "sha256": "b9eddd58e35ed7138e8e835bb5face0b122f1098f17a92f0e3f2c4b9e771df8d"
+      "bytes": 12766,
+      "sha256": "19a3328ac70732166c164575c74d31e6d321202090ac2eea48197daea3654775"
     },
     {
       "path": "reference/archive.mjs",
-      "bytes": 35707,
-      "sha256": "9bdd21d52c93396053b81fa93e3b02c0ab35cb02ea0799e9eebad0937a877138"
+      "bytes": 39322,
+      "sha256": "14005adcd6664894635f8a8a6a89d8099cc51b006647dcd093f8e6ecbccad949"
     },
     {
       "path": "reference/arkg.mjs",
@@ -1015,8 +1015,8 @@
     },
     {
       "path": "reference/ers-bc186-vectors.test.mjs",
-      "bytes": 5249,
-      "sha256": "d5e3d8d93b287ce72334eb7ad0fe1a8e8830facc29d280111db047d1657ffde8"
+      "bytes": 5519,
+      "sha256": "2e96faf752b8791a1b147214774fcd6e762cc7bda49a0ed60f4028c63c22c90b"
     },
     {
       "path": "reference/ers-optional-fields.test.mjs",
@@ -1032,6 +1032,11 @@
       "path": "reference/ers-preservation-earliest.test.mjs",
       "bytes": 6733,
       "sha256": "1e4d3d334f411b01fb58d16c2821bd22e2ee875fd73e27f8c67a494da047aaf7"
+    },
+    {
+      "path": "reference/ers-renewal-order.test.mjs",
+      "bytes": 15825,
+      "sha256": "3dff3d0af4a3c8fd856d311be2e0daf1705ce48ca3af8d4baa9373594a237402"
     },
     {
       "path": "reference/ers-time-order.test.mjs",
@@ -6177,6 +6182,11 @@
       "path": "reference/vectors/ers-optional-fields.json",
       "bytes": 313001,
       "sha256": "d53942c58af58e2f0757aec281ec2311f13ba7e933bd78715084c6910b0565c0"
+    },
+    {
+      "path": "reference/vectors/ers-renewal-order.json",
+      "bytes": 71747,
+      "sha256": "838d6a0f31d925ff9eff5f232963adbc0963240298b513e05c44a38a41171f9d"
     },
     {
       "path": "reference/vectors/external-cms-attribute-types.json",
@@ -15130,8 +15140,8 @@
     },
     {
       "path": "spec/bindings/DOCUMENT-draft-03.md",
-      "bytes": 47721,
-      "sha256": "82060339c1ad78a3a967fa23419f60bbdac8dda4675f93605e4af1e6a32af16d"
+      "bytes": 47990,
+      "sha256": "ab63fad29dfe6317955635e51bbc0ec7eb8edd8c06ed3ad471083c6da86231cd"
     },
     {
       "path": "spec/bindings/DSCP-draft-03.md",
@@ -17469,6 +17479,11 @@
       "sha256": "fe840444ad324eb71735369d458d8f61b41c3a5f161af23dcf70240663d2e550"
     },
     {
+      "path": "tools/create-ers-renewal-order-vectors.mjs",
+      "bytes": 3803,
+      "sha256": "520f893ac3a7e75fcad71a4d58ea4dbbe37379eb6108e88916ad980bcfb84ec1"
+    },
+    {
       "path": "tools/create-jose-p256-admission-vectors.mjs",
       "bytes": 9682,
       "sha256": "7be31aa91b47f4831ccd754fe49665b89cc208b01e5bf940a6001e2fca00f5ae"
@@ -17535,8 +17550,8 @@
     },
     {
       "path": "tools/ers-bc186/README.md",
-      "bytes": 3891,
-      "sha256": "cd7f6893eda9f908149dd40b7169f0859cf6111bfbcfc62a6df051d488ee0401"
+      "bytes": 3976,
+      "sha256": "d85c33e5c056fe58dfc3028c91e4be73903b5a47be5f2ade1c39c21ef9aad21d"
     },
     {
       "path": "tools/ers-bc186/dependencies.json",
