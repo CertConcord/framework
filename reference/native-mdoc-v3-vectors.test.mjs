@@ -83,9 +83,13 @@ test('source-only mdoc v3 retained decisions keep status, authorization and ERS 
   assert.equal(byID.incident.historicalAuthorization.overall, 'VALID');
   assert.equal(byID.incident.currentAdmissibility.reason, 'AUTHORITY_REVOKED');
   assert.equal(byID.incident.preservation.overall, 'VALID');
-  for (const id of ['staleTsa', 'staleTsaIncident']) {
-    assert.equal(byID[id].currentAdmissibility.reason, 'TIMESTAMP_STATUS_STALE');
-  }
+  assert.equal(byID.staleTsa.currentAdmissibility.reason, 'TIMESTAMP_STATUS_STALE');
+  // The history's own publication proof establishes the incident, independent of the stale
+  // document TSA status.
+  assert.deepEqual(byID.staleTsaIncident.currentAdmissibility, {
+    overall: 'INVALID',
+    reason: 'AUTHORITY_REVOKED',
+  });
   assert.equal(byID.incompleteHistory.preservation.reason, 'HISTORY_KNOWLEDGE_COVERAGE');
   assert.equal(byID.oneSecondBefore.overall, 'VALID');
   assert.equal(byID.atCutoff.preservation.reason, 'ERS_HASH_RENEWAL_LATE');

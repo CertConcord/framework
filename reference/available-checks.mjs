@@ -536,6 +536,42 @@ export function availableChecks(
         }),
       );
   }
+  // The operation's permit and receipt authorities, under the scope the selected issuance and
+  // policy fix. A known revocation of either is established even while another leaf is absent.
+  const operationScope =
+    boundReceipt &&
+    selected &&
+    safe(() =>
+      equal(selected.trustDomainID, trust.trustDomainID) &&
+      equal(sim.trustDomainID, trust.trustDomainID) &&
+      equal(H('SignaturePolicy', policy), H('SignaturePolicy', trust.expectedPolicy)) &&
+      equal(sim.policyHash, H('SignaturePolicy', policy)) &&
+      policy.allowedProfiles.includes(sim.profileID)
+        ? {
+            trustDomainID: trust.trustDomainID,
+            profileID: sim.profileID,
+            issuerID: selected.issuerID,
+            representation: selected.representation,
+          }
+        : undefined,
+    );
+  if (operationScope)
+    for (const [role, certificate] of [
+      ['PERMIT_AUTHORITY', trust.permitCertificate],
+      // The status branch above has already resolved the receipt authority.
+      ...(controls.CertificateStatus || controls.OrganizationAuthorizationStatus
+        ? []
+        : [['RECEIPT_AUTHORITY', trust.receiptCertificate]]),
+    ])
+      check('authorization', () =>
+        requireAuthority(authorityResolver, {
+          certificate,
+          role,
+          scope: operationScope,
+          stateTime: receipt.executedAt,
+          knowledgeTime,
+        }),
+      );
   if (undefinedActivationBody)
     check('authorization', () => {
       throw undefinedActivationBody;

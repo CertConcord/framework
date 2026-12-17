@@ -29,6 +29,8 @@ import {
   operationAuthorityQueries,
   requireAuthorities,
   collectAuthorityFailure,
+  collectComponentFailure,
+  rankedFailure,
   requireOperationControlPins,
 } from './control-authority.mjs';
 import { executionRequirement, verifyExecutionEvidence } from './execution-binding.mjs';
@@ -523,12 +525,19 @@ function verifyCompletePackage(
         : error;
     }
   };
+  // A nested component that ends INDETERMINATE or UNSUPPORTED is held, so an INVALID result
+  // of another component, an authority or a classical deadline is still established.
+  const componentFailures = [];
   const nested = (check) =>
-    subsetPrecedence(() =>
-      collectPostQuantumSubsetFailure(
-        () => collectAuthorityFailure(check, authorityFailures),
-        authorityFailures,
-      ),
+    collectComponentFailure(
+      () =>
+        subsetPrecedence(() =>
+          collectPostQuantumSubsetFailure(
+            () => collectAuthorityFailure(check, authorityFailures),
+            authorityFailures,
+          ),
+        ),
+      componentFailures,
     );
   evaluationPhase(evaluation, 'authorization');
   if (passkey) {
@@ -675,15 +684,18 @@ function verifyCompletePackage(
   );
   if (classicalFailure)
     evaluated(evaluation, classicalFailure.dimension ?? 'time', classicalFailure.overall, classicalFailure.code);
-  if (
+  const packageFailure =
     authorityFailure &&
     !(
       classicalFailure?.overall === 'UNSUPPORTED' &&
       verificationOutcome(authorityFailure).overall === 'INDETERMINATE'
     )
-  )
-    throw authorityFailure;
-  if (classicalFailure) throw classicalFailure;
+      ? authorityFailure
+      : classicalFailure;
+  // A held component result ranks with the package result: INVALID, then UNSUPPORTED, then
+  // the earlier result.
+  const failure = rankedFailure([...componentFailures, ...(packageFailure ? [packageFailure] : [])]);
+  if (failure) throw failure;
   if (activationGap) throw activationGap;
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   return {

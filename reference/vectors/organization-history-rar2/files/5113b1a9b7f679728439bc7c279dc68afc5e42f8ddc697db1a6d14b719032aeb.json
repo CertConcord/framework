@@ -11,7 +11,7 @@
     "path": "package-lock.json",
     "sha256": "bf9ee76327cd7ddb6f9898d1c62c828dac065da51291acb675e52ac122a1f41a"
   },
-  "semanticSHA256": "06e4e6316e91a5b64a9699ede9b27a76e9417dc1a61e370260b9d6e067d6a640",
+  "semanticSHA256": "e9eac1c4050211ef5bc8d2754f986d806eb1af6cba56818ee9c5ba9fc26f5829",
   "sources": [
     {
       "path": "tools/freeze-organization-vectors.mjs",
@@ -19,7 +19,7 @@
     },
     {
       "path": "reference/organization-history-vector-semantics.mjs",
-      "sha256": "06e4e6316e91a5b64a9699ede9b27a76e9417dc1a61e370260b9d6e067d6a640"
+      "sha256": "e9eac1c4050211ef5bc8d2754f986d806eb1af6cba56818ee9c5ba9fc26f5829"
     },
     {
       "path": "reference/fixtures-history-independent.mjs",
@@ -98,5 +98,5 @@
       "sha256": "b7e36dd0fc06e98a06e5a8d65228e8cfd2c9790d9712e056faa15c0b96d0e216"
     }
   ],
-  "command": "node tools/freeze-organization-vectors.mjs --write --approved-semantic-sha256 06e4e6316e91a5b64a9699ede9b27a76e9417dc1a61e370260b9d6e067d6a640"
+  "command": "node tools/freeze-organization-vectors.mjs --write --approved-semantic-sha256 e9eac1c4050211ef5bc8d2754f986d806eb1af6cba56818ee9c5ba9fc26f5829"
 }

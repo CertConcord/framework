@@ -38,6 +38,16 @@ const requiredOriginals = Object.freeze([
   'OrganizationApprovalSet',
   'OrganizationDelegationStatus',
 ]);
+const ledgerOriginals = new Set([
+  'Certificate',
+  'OperationPermit',
+  'ExecutionReceipt',
+  'ExecutionBindingEvidence',
+  'OrganizationAuthorization',
+  'OrganizationDelegationPath',
+  'OrganizationApprovalSet',
+  'OrganizationDelegationStatus',
+]);
 const definition = (id, kind, description, outcomes = [V, V, V, V], details = {}) =>
   Object.freeze({
     id,
@@ -77,13 +87,15 @@ export const organizationHistorySemantics = Object.freeze([
       { proofOffset: seconds + millis / 1000, proofUpperBound, seconds, millis },
     ),
   ),
+  // An absent original that supplies protection-ledger dependencies (certificates or
+  // approver keys) leaves no derivable protection deadline, so preservation is unknown.
   ...requiredOriginals.map((missing) =>
     definition(
       `missing-original-${slug(missing)}`,
       'missing-original',
       `Current knowledge cannot replace the absent original ${missing}.`,
-      [U, U, U, missing === 'Certificate' ? U : V],
-      { missing, proofUnavailable: missing === 'Certificate' },
+      [U, U, U, ledgerOriginals.has(missing) ? U : V],
+      { missing, proofUnavailable: ledgerOriginals.has(missing) },
     ),
   ),
   definition(

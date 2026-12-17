@@ -139,6 +139,46 @@ test('saved organization history cases satisfy independently frozen semantics an
   }
 });
 
+test('an absent ledger-bearing original leaves preservation unknown, not valid', () => {
+  const corpus = loadOrganizationHistoryVectorCorpus();
+  const ledgerBearing = [
+    'operation-permit',
+    'execution-receipt',
+    'execution-binding-evidence',
+    'organization-authorization',
+    'organization-delegation-path',
+    'organization-approval-set',
+    'organization-delegation-status',
+    'certificate',
+  ];
+  for (const suffix of ledgerBearing) {
+    const entry = corpus.manifest.cases.find((value) => value.id === `missing-original-${suffix}`);
+    const fixture = corpus.input(entry);
+    const source = createOrganizationHistorySource({
+      configuration: fixture.configuration,
+      publicationAuthority: fixture.publicationAuthority,
+      readKnowledge: () => fixture.knowledge,
+    });
+    try {
+      const actual = createOrganizationHistoryVerifier({ source }).verify({
+        originalBytes: fixture.originalBytes,
+        evidenceRecord: fixture.evidenceRecord,
+      });
+      assert.equal(actual.overall, 'INDETERMINATE', entry.id);
+      assert.deepEqual(
+        [actual.preservation.overall, actual.preservation.reason],
+        ['INDETERMINATE', 'ORG_HISTORY_PROOF_UNAVAILABLE'],
+        entry.id,
+      );
+      assert.equal(actual.proofOfExistenceUpperBound, null, entry.id);
+      assert.equal(Object.hasOwn(actual, 'originalProtectionDeadline'), false, entry.id);
+      assert.equal(Object.hasOwn(actual, 'protectionLedger'), false, entry.id);
+    } finally {
+      source.close();
+    }
+  }
+});
+
 test('saved organization corpus retains exact public original bytes and declared provenance', () => {
   const corpus = loadOrganizationHistoryVectorCorpus();
   for (const file of corpus.manifest.files) {

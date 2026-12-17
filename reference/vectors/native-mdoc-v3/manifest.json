@@ -1181,7 +1181,7 @@
         "timestampStatus": "H",
         "sha256Deadline": null,
         "expected": {
-          "overall": "INDETERMINATE",
+          "overall": "INVALID",
           "preservation": {
             "overall": "VALID"
           },
@@ -1190,8 +1190,8 @@
             "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED"
           },
           "currentAdmissibility": {
-            "overall": "INDETERMINATE",
-            "reason": "TIMESTAMP_STATUS_STALE"
+            "overall": "INVALID",
+            "reason": "AUTHORITY_REVOKED"
           },
           "historicalKnowledgeTime": 1797167831,
           "currentKnowledgeTime": 1797340631

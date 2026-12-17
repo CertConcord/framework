@@ -1,6 +1,6 @@
 import { requireAuthority, AuthorityError } from './authority-history.mjs';
 import { requireThat } from './core.mjs';
-import { evaluatedCheck } from './verification-result.mjs';
+import { evaluatedCheck, verificationOutcome } from './verification-result.mjs';
 
 export function collectAuthorityFailure(check, failures) {
   try {
@@ -10,6 +10,31 @@ export function collectAuthorityFailure(check, failures) {
     failures.push(error);
     return undefined;
   }
+}
+
+/**
+ * Run one component of a composite verification. An INDETERMINATE or UNSUPPORTED result is
+ * held in `failures` so the remaining components still run; an INVALID result, or any
+ * exception without an implementation-owned outcome, propagates at once.
+ */
+export function collectComponentFailure(check, failures) {
+  try {
+    return check();
+  } catch (error) {
+    if (verificationOutcome(error).overall === 'INVALID') throw error;
+    failures.push(error);
+    return undefined;
+  }
+}
+
+/** The first INVALID result, else the first UNSUPPORTED one, else the first held result. */
+export function rankedFailure(failures) {
+  const outcome = (error) => verificationOutcome(error).overall;
+  return (
+    failures.find((error) => outcome(error) === 'INVALID') ??
+    failures.find((error) => outcome(error) === 'UNSUPPORTED') ??
+    failures[0]
+  );
 }
 
 // Only verified participants supplied by the cryptographic primitive may contribute a vote.

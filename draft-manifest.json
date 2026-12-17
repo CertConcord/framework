@@ -250,8 +250,8 @@
     },
     {
       "path": "docs/organization-history.md",
-      "bytes": 13683,
-      "sha256": "3fa053b1baa5df9e07df04790b03e331d8223f0a167d2b65edeeda1efcb2a43e"
+      "bytes": 14045,
+      "sha256": "5ced454259a6f29a8947e8846c57c2fa30ce4a24f057c11a60cd8f4ae314e877"
     },
     {
       "path": "docs/pades-preservation.md",
@@ -331,7 +331,7 @@
     {
       "path": "publication-files.json",
       "bytes": 366491,
-      "sha256": "ac73964dc36a2b2d5f68026e27716df263777b125fb6fa1a954a6e2d1cce52ff"
+      "sha256": "77b9b7a739e66b4f86bf8a9727c7ea6c136e8731534e66123b2676f97defcae4"
     },
     {
       "path": "reference/README.md",
@@ -485,8 +485,8 @@
     },
     {
       "path": "reference/available-checks.mjs",
-      "bytes": 20522,
-      "sha256": "ca9b0ece45821bfa65417a0207fac0a26db58f95c78360d811c8ad84d31ba3d4"
+      "bytes": 21934,
+      "sha256": "5c4ea25c6f6f6f8808fc787fe737e64e1f1846aabfe04afe572193c3d9c70b7c"
     },
     {
       "path": "reference/benchmarks/privacy.mjs",
@@ -795,8 +795,8 @@
     },
     {
       "path": "reference/control-authority.mjs",
-      "bytes": 5954,
-      "sha256": "122825ae9aac12edfa817f13cc92934542df6816a1475e286b3e9eab2ae6ba8f"
+      "bytes": 6832,
+      "sha256": "11f0c53a7c8165d0552b3ad3290b5b14149628c43152a29a495c5b0cb404c234"
     },
     {
       "path": "reference/core.mjs",
@@ -980,8 +980,8 @@
     },
     {
       "path": "reference/document-vectors.test.mjs",
-      "bytes": 43384,
-      "sha256": "647b7035ea9ba25d3711df4686e3256127daf7aa3c85e35f5a63ee7ae509ab40"
+      "bytes": 43971,
+      "sha256": "a1ce32a5652c25894003fa5ac08b927fa7c3d8b3e46968353edc4d7496ac530f"
     },
     {
       "path": "reference/draft-domain.test.mjs",
@@ -1050,8 +1050,8 @@
     },
     {
       "path": "reference/evidence.mjs",
-      "bytes": 25463,
-      "sha256": "d1f0f5c94544b381c7760be80b44b9d8df310345ddffdaa436ae1c1358df74c1"
+      "bytes": 26053,
+      "sha256": "3de0db85a9df31d0bdb57af301bad9d901a738a192010fab9a172088866b22c9"
     },
     {
       "path": "reference/evidence.test.mjs",
@@ -1596,12 +1596,12 @@
     {
       "path": "reference/native-mdoc-v3-vectors.mjs",
       "bytes": 5856,
-      "sha256": "0e4c480b17bec872f85f14ea303e6d1ef050e7b69675857edd95fc014414575e"
+      "sha256": "9f5f50566c13b8d37ffd835c7b405c71359c91795b1e1cfd29ceb5874d861e2b"
     },
     {
       "path": "reference/native-mdoc-v3-vectors.test.mjs",
-      "bytes": 9035,
-      "sha256": "42cd5150aa1563673269d71f6b45bcc209c993ef953c2bc716e27829e9254a39"
+      "bytes": 9225,
+      "sha256": "6edff0652c908226177c6eb4518b16971db698eed146b8fbecbf6a639c0d2f98"
     },
     {
       "path": "reference/native/README.md",
@@ -1845,18 +1845,18 @@
     },
     {
       "path": "reference/organization-history-vector-semantics.mjs",
-      "bytes": 22940,
-      "sha256": "06e4e6316e91a5b64a9699ede9b27a76e9417dc1a61e370260b9d6e067d6a640"
+      "bytes": 23375,
+      "sha256": "e9eac1c4050211ef5bc8d2754f986d806eb1af6cba56818ee9c5ba9fc26f5829"
     },
     {
       "path": "reference/organization-history-vectors.test.mjs",
-      "bytes": 13292,
-      "sha256": "900121315902c13d3e4bdc7d635081489e07ab5e0af826a42308001f880b8f1a"
+      "bytes": 14826,
+      "sha256": "15a703f6bb2858de6e261b4290eb5bab18eeda0bd9eb09d5f3065d2407322425"
     },
     {
       "path": "reference/organization-history.mjs",
-      "bytes": 39926,
-      "sha256": "dcb28b0fc48273bdcf6886ad503cbaa1eb37fba825e6f1a20be77fa2ce2ab434"
+      "bytes": 40659,
+      "sha256": "5bfa47b20e16459de570a1d3876dfaf2c6dc2be01d7d42d48d4b021a3bbb7d66"
     },
     {
       "path": "reference/organization-vector-corpus.mjs",
@@ -1885,8 +1885,8 @@
     },
     {
       "path": "reference/outcome-precedence-regressions.test.mjs",
-      "bytes": 21662,
-      "sha256": "891abdad596eb8893fbcdc88e0150f71ed0b36dab357f2b94dc9e7300a81a445"
+      "bytes": 22356,
+      "sha256": "58bb910de2e7dda9139c60299da07aa371931fc837b9f199f623511acac05e3e"
     },
     {
       "path": "reference/package.json",
@@ -2385,8 +2385,8 @@
     },
     {
       "path": "reference/sdk/README.md",
-      "bytes": 13998,
-      "sha256": "dee7e32ef1989030625bc8ab90b1f7c638fe2bb4e919ccd3e18af4ffe52b11e6"
+      "bytes": 14098,
+      "sha256": "1fb1843c14aa9b1d06e2b1c604d1e33f8b748cb58a75d4ee8293e8d87771616a"
     },
     {
       "path": "reference/sdk/build.mjs",
@@ -2455,8 +2455,8 @@
     },
     {
       "path": "reference/signer-mdoc.mjs",
-      "bytes": 56622,
-      "sha256": "b573b93fdc3071c80f7771405b114763cd4d3769511e41e73ec0999d1d2b6ea2"
+      "bytes": 57501,
+      "sha256": "14c7d2ccb0a15e52dd3e490aea93534fe90f647778b2c81b1def92686974ef04"
     },
     {
       "path": "reference/source-lock.json",
@@ -6510,8 +6510,8 @@
     },
     {
       "path": "reference/vectors/native-mdoc-v3/README.md",
-      "bytes": 4802,
-      "sha256": "2332fd5182c59256e21f8609efb0b2765c9ba06eb8d18cf8d3f99af769220137"
+      "bytes": 4978,
+      "sha256": "4b071fb1a2df169cf978f8a553676fca8c995d480e4f1527de578fe73160289c"
     },
     {
       "path": "reference/vectors/native-mdoc-v3/files/00425b506eaa0cf771e682e6f7d33d82e72f0dc8d29803ae54d7c582f1ad4760.b64",
@@ -6965,8 +6965,8 @@
     },
     {
       "path": "reference/vectors/native-mdoc-v3/manifest.json",
-      "bytes": 53921,
-      "sha256": "99dc4c6c2f4a9f79322ff8a0fa7479a6bf548c4f18685200ddfcfda3955858e5"
+      "bytes": 53904,
+      "sha256": "845227c0cba3458ba913c6388f4791868a7d2705b92f358d44ea339915b02ca2"
     },
     {
       "path": "reference/vectors/ocsp-algorithm-admission.json",
@@ -7114,16 +7114,6 @@
       "sha256": "1bb59227211c42af949c9b7d56c408d003156bf80d4a065255bc26f5c1cd53e9"
     },
     {
-      "path": "reference/vectors/organization-history-rar2/files/1f445306b0299973c13e79ab3d8f6dc5fcb87052059b0229f5c67dcd1eba7380.json",
-      "bytes": 21897,
-      "sha256": "1f445306b0299973c13e79ab3d8f6dc5fcb87052059b0229f5c67dcd1eba7380"
-    },
-    {
-      "path": "reference/vectors/organization-history-rar2/files/1fdfb69291ed87ed50fccbd27ba961354d687422a29f9e95122eb9b2889dac11.json",
-      "bytes": 21896,
-      "sha256": "1fdfb69291ed87ed50fccbd27ba961354d687422a29f9e95122eb9b2889dac11"
-    },
-    {
       "path": "reference/vectors/organization-history-rar2/files/2065a3979f1a9d2bed1eb7a78bd6873ec3727f1729e8b0b3735a053dae763478.bin.b64",
       "bytes": 6173,
       "sha256": "0d881bb3508d70e1013813341ecafe1357f6acf5c80bd8455f6948c357782d14"
@@ -7172,11 +7162,6 @@
       "path": "reference/vectors/organization-history-rar2/files/296d91127c6d18e644de2e7f6b58b6c4c9bd1a9ecae0ed207cc08eb61d5e45b0.bin.b64",
       "bytes": 17437,
       "sha256": "7cad67c1019db8cd0f43438632fed5488d2042276ce25afd1bc90360f699d611"
-    },
-    {
-      "path": "reference/vectors/organization-history-rar2/files/297f8550d06e9937fa2b2e988166f6114df42716f33d3de6be8ef6032fb24af2.json",
-      "bytes": 20822,
-      "sha256": "297f8550d06e9937fa2b2e988166f6114df42716f33d3de6be8ef6032fb24af2"
     },
     {
       "path": "reference/vectors/organization-history-rar2/files/2a3c509a569f5a478f0effdc5afc223235b44db8d6f25fbf2f7a4bf8306bae0b.json",
@@ -7274,6 +7259,11 @@
       "sha256": "d31179cc6e9c7e7827bba6bb514994b48a955859cf6db69cd0f5e4e311c80c27"
     },
     {
+      "path": "reference/vectors/organization-history-rar2/files/42f647c88c29e34e8ae4d5a55efcf0040c6fab31e40ab83fbcb2073ceec8c76f.json",
+      "bytes": 7170,
+      "sha256": "42f647c88c29e34e8ae4d5a55efcf0040c6fab31e40ab83fbcb2073ceec8c76f"
+    },
+    {
       "path": "reference/vectors/organization-history-rar2/files/4338121cdebd91a62a73e0693c495109d559aec7ce9b1c4a74408aa58aeb62c2.bin.b64",
       "bytes": 89,
       "sha256": "c756c4ddab5b5beac306516a96e95b838e305ac0a7af087122ebe9c044495bf5"
@@ -7292,11 +7282,6 @@
       "path": "reference/vectors/organization-history-rar2/files/45d8a627a496fef3666ebbd2e1b08474d52ec5f0f7827e82528eca7ffaf79200.bin.b64",
       "bytes": 17437,
       "sha256": "c1c8579129ce326dd9d93a9a2dc07146ce575b5c20c47477fab161c9fd897aa1"
-    },
-    {
-      "path": "reference/vectors/organization-history-rar2/files/46567e4ea629020f5d25d9b36c6317db4d6a8ec89d518ebadd351c3871feff92.json",
-      "bytes": 3925,
-      "sha256": "46567e4ea629020f5d25d9b36c6317db4d6a8ec89d518ebadd351c3871feff92"
     },
     {
       "path": "reference/vectors/organization-history-rar2/files/46654b333236e821ab1ba80cd8498d3d924f62f7261196411cd0f531bc964241.json",
@@ -7354,9 +7339,9 @@
       "sha256": "df325e95185e2bbb384b353b67042c4a52e9cdc600674f2f0f0f3d7a604dc067"
     },
     {
-      "path": "reference/vectors/organization-history-rar2/files/52163bb442f29d51f3a2444906f57006ce14ff3055978dc7e3e0ab850829516f.json",
-      "bytes": 23476,
-      "sha256": "52163bb442f29d51f3a2444906f57006ce14ff3055978dc7e3e0ab850829516f"
+      "path": "reference/vectors/organization-history-rar2/files/5113b1a9b7f679728439bc7c279dc68afc5e42f8ddc697db1a6d14b719032aeb.json",
+      "bytes": 3925,
+      "sha256": "5113b1a9b7f679728439bc7c279dc68afc5e42f8ddc697db1a6d14b719032aeb"
     },
     {
       "path": "reference/vectors/organization-history-rar2/files/52458be98ab20b93cfca80a06d0b7c6a5cbc2f7362fda15ed6cc19a20ad56329.ers.b64",
@@ -7419,11 +7404,6 @@
       "sha256": "bb52ee6f57bb32f7f18b4cf55367f5854716114f62413f36820017683e548ac2"
     },
     {
-      "path": "reference/vectors/organization-history-rar2/files/621a51b42198781f7e958d708d5420faf01461da1544e84105a1e3c9fb62f767.json",
-      "bytes": 21268,
-      "sha256": "621a51b42198781f7e958d708d5420faf01461da1544e84105a1e3c9fb62f767"
-    },
-    {
       "path": "reference/vectors/organization-history-rar2/files/62a2a4a64642a3b171d033b53b588e4add9e63352266ba7f339384a4ecda1274.json",
       "bytes": 24307,
       "sha256": "62a2a4a64642a3b171d033b53b588e4add9e63352266ba7f339384a4ecda1274"
@@ -7469,6 +7449,11 @@
       "sha256": "f05fccbebeb5527c9aeb2a4e1c231f70e65a27c36d8bda4332033d1301ec5e1b"
     },
     {
+      "path": "reference/vectors/organization-history-rar2/files/6a15195e8fd85e1e35aa28bdcedcf5ab2b4fa507bdf5928fc95ccb752622e497.json",
+      "bytes": 7397,
+      "sha256": "6a15195e8fd85e1e35aa28bdcedcf5ab2b4fa507bdf5928fc95ccb752622e497"
+    },
+    {
       "path": "reference/vectors/organization-history-rar2/files/6aa22125620c3379c00b32e222089021ab13379437d5a2b218197dd26642bb03.bin.b64",
       "bytes": 9165,
       "sha256": "2c7cc1f5cd7e574a797b9862fe454a80b77cedb8a3f220fe7c2a60e9478ede01"
@@ -7477,6 +7462,11 @@
       "path": "reference/vectors/organization-history-rar2/files/6b217d06d610294824efa41253357aa064d5cbd8ed5b8e800bbcc9c9a479d4f9.ers.b64",
       "bytes": 33865,
       "sha256": "c6429f58e93e463d5fbb989be7294723bbdd8895156b236aae181101b9bd2bf4"
+    },
+    {
+      "path": "reference/vectors/organization-history-rar2/files/6b8d181edc0000a884b45a9ab7706d7b7b878c349ae6feddbecff65766f323d6.json",
+      "bytes": 6789,
+      "sha256": "6b8d181edc0000a884b45a9ab7706d7b7b878c349ae6feddbecff65766f323d6"
     },
     {
       "path": "reference/vectors/organization-history-rar2/files/6c29fe0817e8372c8ba4d9da39589c8efc89399e8a736bc83f0c1f10262f86d7.bin.b64",
@@ -7499,19 +7489,9 @@
       "sha256": "6dc15d352752d3544e623960051130f4b2bf8404b596158ebcebffdee5f5cb6d"
     },
     {
-      "path": "reference/vectors/organization-history-rar2/files/6e01eee7976f1368a521547f4dc1a57c6dd389e1a07b17a1a8e0ffaa5ed00bac.json",
-      "bytes": 21781,
-      "sha256": "6e01eee7976f1368a521547f4dc1a57c6dd389e1a07b17a1a8e0ffaa5ed00bac"
-    },
-    {
       "path": "reference/vectors/organization-history-rar2/files/70ac6fa45728492e235df047e924fa4ba1c8de2e1573817ec6801cbb04bf646a.json",
       "bytes": 24228,
       "sha256": "70ac6fa45728492e235df047e924fa4ba1c8de2e1573817ec6801cbb04bf646a"
-    },
-    {
-      "path": "reference/vectors/organization-history-rar2/files/73b16f1c319799c3d9e2b2b3312a1de9542763a19430fe49779d4f482f96a7cc.json",
-      "bytes": 19715,
-      "sha256": "73b16f1c319799c3d9e2b2b3312a1de9542763a19430fe49779d4f482f96a7cc"
     },
     {
       "path": "reference/vectors/organization-history-rar2/files/75f731ef655d1e9d753bb2b99b6594180d019216544016a77c8c24d6a921dd24.bin.b64",
@@ -7654,6 +7634,16 @@
       "sha256": "9c594cd609763e3f1020c58d3be8420c5b354ee7b6412f3e6871f914c5e59f10"
     },
     {
+      "path": "reference/vectors/organization-history-rar2/files/9dca441016412f3a1e44132bb47717ee9e2cdbe10a346b86f9bce322dc38a7fc.json",
+      "bytes": 7286,
+      "sha256": "9dca441016412f3a1e44132bb47717ee9e2cdbe10a346b86f9bce322dc38a7fc"
+    },
+    {
+      "path": "reference/vectors/organization-history-rar2/files/9e6de018b004e69f8ea30a4d0a3304a8b6f9391d42e03fe7339e154a844dec81.json",
+      "bytes": 7285,
+      "sha256": "9e6de018b004e69f8ea30a4d0a3304a8b6f9391d42e03fe7339e154a844dec81"
+    },
+    {
       "path": "reference/vectors/organization-history-rar2/files/9ea353e6a75d15149bc4f3e8df05c48824e96eb241f2dba550500e0e912f73b5.ers.b64",
       "bytes": 33865,
       "sha256": "b9faacd36ee0ea11c71ac788c0cc94d3c2d5316b234ea1628803723f4049d43a"
@@ -7662,6 +7652,11 @@
       "path": "reference/vectors/organization-history-rar2/files/9f6b990827ad645c0514495c70bb01e7fb3a6bc5d3b7ca99c94728a40a048a79.bin.b64",
       "bytes": 17401,
       "sha256": "04c43f2d8196890e46740f9bedb25bbdbe76369f47a01fd7c692f0e2442be63c"
+    },
+    {
+      "path": "reference/vectors/organization-history-rar2/files/a000d10db9b91c220710c06dacc6ca2cccf766f29f4829d7f581a3a692479375.json",
+      "bytes": 7029,
+      "sha256": "a000d10db9b91c220710c06dacc6ca2cccf766f29f4829d7f581a3a692479375"
     },
     {
       "path": "reference/vectors/organization-history-rar2/files/a066f701c02fcf03e911a2bba25f2933c9d3889f48b3e5e635a5a0bc329388bf.ers.b64",
@@ -7787,6 +7782,11 @@
       "path": "reference/vectors/organization-history-rar2/files/c72f6c2358644772d63765b3a3633c9c429a54c609fc1a6b5691cd7d9defaf8c.bin.b64",
       "bytes": 17437,
       "sha256": "fdb711463be4f9ddbf3b6c1d75182bb2975f189118f3173364b8a44cb5b219e6"
+    },
+    {
+      "path": "reference/vectors/organization-history-rar2/files/c74eb1196004367c376a284f7a689dee7a497f9d05a0e227b88fd52d46e6b16a.json",
+      "bytes": 6684,
+      "sha256": "c74eb1196004367c376a284f7a689dee7a497f9d05a0e227b88fd52d46e6b16a"
     },
     {
       "path": "reference/vectors/organization-history-rar2/files/c769e99a8f825eadb5b6c7a29ebd4046e32e84409bcb3a6f702677aecf90f0cc.json",
@@ -8020,8 +8020,8 @@
     },
     {
       "path": "reference/vectors/organization-history-rar2/manifest.json",
-      "bytes": 122001,
-      "sha256": "33fbdbde169428c0364b579f575bb1dc78dffc3402bbe32e31fcc21c4fe39376"
+      "bytes": 121987,
+      "sha256": "f9d08bde8e32b035322b79ac40549e91c8d2dbcaf1c941a5f5e8e3359315099a"
     },
     {
       "path": "reference/vectors/organization-history/README.md",
