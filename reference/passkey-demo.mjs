@@ -111,6 +111,7 @@ export async function runPasskeyDemo({
       policyHash,
       rtmHash: c.H('SyntheticRTM', { trustDomainID, policyHash }),
       membershipEpoch: 1,
+      revokedRanges: [],
     };
     const certificateVerifier = (raw, options) => {
       if (mtc) verifyMTC(raw, { ...mtcTrust, ...options });

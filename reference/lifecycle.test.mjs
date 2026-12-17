@@ -123,6 +123,7 @@ test('RA-authorized MTC issuance requires independent durable mirrors; landmark 
       policyHash,
       rtmHash,
       membershipEpoch: 1,
+      revokedRanges: [],
       members,
       threshold: 2,
       caPublicKey: ca.publicKey,

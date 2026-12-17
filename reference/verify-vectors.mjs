@@ -1065,10 +1065,10 @@ export const ACTIVATION_EVIDENCE_RETAINED_EXPECTATIONS = Object.freeze({
  */
 export const EXPECTATION_TABLE_CORPORA = Object.freeze({
   'document-acceptance-mtc07-rar2-mdoc2':
-    'bce6a1ff3bbae3d0b7ee756d146fab5b7acf63c12d941e22d83ed443af99230a',
-  'cms-retirement-mtc07-rar2': 'e18ef3a1f74d70698ca685f13c3afe55ff9bc73e09e4b0aba0789e6a1f5acfa1',
+    '5008aa433e3d1806c77def18108b0284da9eb521ef8a6f57a11e907fa9512ba4',
+  'cms-retirement-mtc07-rar2': '295aef495db564cab0ac900988ebc298f63a6191318e9f76ee195e7c84341f4a',
   'original-status-proof-mtc07-rar2':
-    '0243948d18eeed35664b163b02b866156fac0220306bdf6d179f531db4f7a1e0',
+    'c276d1977c72e2014857eeb0d538a685d96f9c5f5a2e55f78049eabfc63d3798',
 });
 const expectationTableCorpora = new Set(Object.values(EXPECTATION_TABLE_CORPORA));
 let publishedInputs;

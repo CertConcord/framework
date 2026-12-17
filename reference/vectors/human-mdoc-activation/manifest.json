@@ -22,6 +22,15 @@
       "decodedSHA256": "08351e712d8859d6cdd06e8b7b17a32c8d7f2eb27296c8803597e5b751f27eda"
     },
     {
+      "path": "files/0cb36d911a9b4c1b9d416ab5ad76ae0fa84f635cbb4ed99042f97024430759a0.json",
+      "bytes": 29569,
+      "sha256": "0cb36d911a9b4c1b9d416ab5ad76ae0fa84f635cbb4ed99042f97024430759a0",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 29569,
+      "decodedSHA256": "0cb36d911a9b4c1b9d416ab5ad76ae0fa84f635cbb4ed99042f97024430759a0"
+    },
+    {
       "path": "files/0dbf3eeaa3ccdad428d96278eb23be37135c998ef9ad05a4aab56c6f3a1fd15c.spki.b64",
       "bytes": 3489,
       "sha256": "9cddc5b51c70fb026443112bb680d627c0e9d5946960d1525486777313ee02cf",
@@ -65,6 +74,15 @@
       "encoding": "base64",
       "decodedBytes": 2614,
       "decodedSHA256": "19a3ce3e097f5e4365c58f0cdc6059c96ae141334cf848a6bce1a990cc2ff9fd"
+    },
+    {
+      "path": "files/1c692c4dc150b98eb8be697e9596a313ee1c48563c645048dba8f7c76c7d42e7.json",
+      "bytes": 30650,
+      "sha256": "1c692c4dc150b98eb8be697e9596a313ee1c48563c645048dba8f7c76c7d42e7",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 30650,
+      "decodedSHA256": "1c692c4dc150b98eb8be697e9596a313ee1c48563c645048dba8f7c76c7d42e7"
     },
     {
       "path": "files/1fda3ee89ba33c422e469436c30d58773869ee17b12f93a10b40b3aef02d94e1.cbor.b64",
@@ -193,15 +211,6 @@
       "decodedSHA256": "605f9938049340b2e566d231153e70b128faa1a5ae4230d85a9bc93b18d4ddbc"
     },
     {
-      "path": "files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
-      "bytes": 30623,
-      "sha256": "633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 30623,
-      "decodedSHA256": "633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc"
-    },
-    {
       "path": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
       "bytes": 138365,
       "sha256": "a361317fe78581deed49c3016ae0c32f0a969b419e97c0829be626336229d4c4",
@@ -218,15 +227,6 @@
       "encoding": "base64",
       "decodedBytes": 7506,
       "decodedSHA256": "75541ac8b6fa0e2f58ed5b2b8c6cb182d58e71fa5197e20fe7e6b508163ce2ef"
-    },
-    {
-      "path": "files/7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99.json",
-      "bytes": 30623,
-      "sha256": "7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 30623,
-      "decodedSHA256": "7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99"
     },
     {
       "path": "files/7bf667d9638814e2605100b8eae6e56a5a689705f8fa44b790d762687561e2c9.json",
@@ -283,15 +283,6 @@
       "decodedSHA256": "954bd6649a50651773e7d260adede645aa7d1659bdd6d674881126c41f6c21c6"
     },
     {
-      "path": "files/9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de.json",
-      "bytes": 30623,
-      "sha256": "9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 30623,
-      "decodedSHA256": "9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de"
-    },
-    {
       "path": "files/a10047d5287f5a9967cc43d09cbb7440e22a61bbbf23de69f2329abefd468733.spki.b64",
       "bytes": 3489,
       "sha256": "8b63ae13f35b79fad705f5ade09d9d32e290a9294fb6adbae8f013fe77e0a891",
@@ -319,6 +310,24 @@
       "decodedSHA256": "a1f77784c213b2de1e5c7b5b77c2f3ec6a8fff07957bb1c6fadec77f54604a4e"
     },
     {
+      "path": "files/ab3f3a5c88429942bfea6fbfb50d365d456ba5cb35113ba1f089693e9c961365.json",
+      "bytes": 29529,
+      "sha256": "ab3f3a5c88429942bfea6fbfb50d365d456ba5cb35113ba1f089693e9c961365",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 29529,
+      "decodedSHA256": "ab3f3a5c88429942bfea6fbfb50d365d456ba5cb35113ba1f089693e9c961365"
+    },
+    {
+      "path": "files/affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a.json",
+      "bytes": 30652,
+      "sha256": "affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 30652,
+      "decodedSHA256": "affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a"
+    },
+    {
       "path": "files/b6d755b62ad633792d4df57c0d6da22d65b7e311626b48cb5c1943ab84206177.spki.b64",
       "bytes": 3489,
       "sha256": "31629f360298e6f9e24c06894852d4ccb9445d572bbbf8e8b786e77e813af087",
@@ -337,13 +346,13 @@
       "decodedSHA256": "bcb13d838fa00ceba231f4eb5ddee3a311c0d9323138628df084c3ba3a378bfa"
     },
     {
-      "path": "files/bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8.json",
-      "bytes": 29502,
-      "sha256": "bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8",
+      "path": "files/bdabc727593227dbecc62c78cc4fc2060d928f3c8ed3ee5f227017442bad1ac4.json",
+      "bytes": 30650,
+      "sha256": "bdabc727593227dbecc62c78cc4fc2060d928f3c8ed3ee5f227017442bad1ac4",
       "mediaType": "application/json",
       "encoding": "utf8",
-      "decodedBytes": 29502,
-      "decodedSHA256": "bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8"
+      "decodedBytes": 30650,
+      "decodedSHA256": "bdabc727593227dbecc62c78cc4fc2060d928f3c8ed3ee5f227017442bad1ac4"
     },
     {
       "path": "files/c2221c1ceb696e9978c45f5d6e4e56a8b73f68260d66f5c0a1b66a429060e2d5.cbor.b64",
@@ -364,13 +373,13 @@
       "decodedSHA256": "c2b579f1c6cf9c48e0e826c0a1c1338d9ac6a80d556fe50bfd52a83869bdebe1"
     },
     {
-      "path": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
-      "bytes": 30625,
-      "sha256": "c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58",
+      "path": "files/c33cbe3b557a7ef9215439fde4c172d7e5c9747cf5a9b75db58848213fad22a4.json",
+      "bytes": 30650,
+      "sha256": "c33cbe3b557a7ef9215439fde4c172d7e5c9747cf5a9b75db58848213fad22a4",
       "mediaType": "application/json",
       "encoding": "utf8",
-      "decodedBytes": 30625,
-      "decodedSHA256": "c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58"
+      "decodedBytes": 30650,
+      "decodedSHA256": "c33cbe3b557a7ef9215439fde4c172d7e5c9747cf5a9b75db58848213fad22a4"
     },
     {
       "path": "files/d50e52b4b57e1f0a32bd1daea9de1a85ef73e261c77e2174a5d5329723ca1b87.bin.b64",
@@ -398,15 +407,6 @@
       "encoding": "base64",
       "decodedBytes": 103828,
       "decodedSHA256": "e022537049d419858261150e4ef089d3f52f07f79f9b5be1de02b1e8e812b0e1"
-    },
-    {
-      "path": "files/e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554.json",
-      "bytes": 29542,
-      "sha256": "e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 29542,
-      "decodedSHA256": "e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554"
     },
     {
       "path": "files/e362908b57f8b818833fa645697d2188c310fc1aade73c7bbfe8f26247a0960a.cbor.b64",
@@ -478,7 +478,7 @@
       "description": "CMS plan, ISO_18013_7_ANNEX_C, disclosed qualification credential; qualificationStatus NOT_EVALUATED.",
       "format": "CMS",
       "bytes": "files/d80564d7a51d03398888627da1c4777ad5e68ec32a9dd993ebb1e0894ec43718.cbor.b64",
-      "trust": "files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
+      "trust": "files/1c692c4dc150b98eb8be697e9596a313ee1c48563c645048dba8f7c76c7d42e7.json",
       "expected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
@@ -531,7 +531,7 @@
       "description": "CMS plan, OPENID4VP_DC_API_JWT, disclosed qualification credential; qualificationStatus NOT_EVALUATED.",
       "format": "CMS",
       "bytes": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
-      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "trust": "files/affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a.json",
       "expected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
@@ -584,7 +584,7 @@
       "description": "CMS plan, OPENID4VP_DIRECT_POST_JWT, disclosed qualification credential; qualificationStatus NOT_EVALUATED.",
       "format": "CMS",
       "bytes": "files/a16ca94731533d8796327a7b5a55bf0f409f4b81857d94decf3c49289925f6bb.cbor.b64",
-      "trust": "files/7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99.json",
+      "trust": "files/bdabc727593227dbecc62c78cc4fc2060d928f3c8ed3ee5f227017442bad1ac4.json",
       "expected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
@@ -690,7 +690,7 @@
       "description": "DeviceSigned differs from the committed structure.",
       "format": "CMS",
       "bytes": "files/c2221c1ceb696e9978c45f5d6e4e56a8b73f68260d66f5c0a1b66a429060e2d5.cbor.b64",
-      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "trust": "files/affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_HASH",
@@ -709,7 +709,7 @@
       "description": "A SessionTranscript input (the OpenID4VP nonce) differs.",
       "format": "CMS",
       "bytes": "files/484aaa3b291cb005ae4dd37790dcafab23a9ddc671ee89bf27227089b3521faf.cbor.b64",
-      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "trust": "files/affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_HASH",
@@ -728,7 +728,7 @@
       "description": "The DC API origin differs from the activation origin.",
       "format": "CMS",
       "bytes": "files/08351e712d8859d6cdd06e8b7b17a32c8d7f2eb27296c8803597e5b751f27eda.cbor.b64",
-      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "trust": "files/affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_HASH",
@@ -747,7 +747,7 @@
       "description": "A disclosed element outside the activation set (issuer).",
       "format": "CMS",
       "bytes": "files/3cac369415c04533b6ef86776835816dfad99871e868a0d7a4dfd563ca20217f.cbor.b64",
-      "trust": "files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
+      "trust": "files/1c692c4dc150b98eb8be697e9596a313ee1c48563c645048dba8f7c76c7d42e7.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_SHAPE",
@@ -766,7 +766,7 @@
       "description": "A disclosed credential status reference.",
       "format": "CMS",
       "bytes": "files/e022537049d419858261150e4ef089d3f52f07f79f9b5be1de02b1e8e812b0e1.cbor.b64",
-      "trust": "files/633abc535594aa354d199523aad9429da71b4407a1ee5314c376334f510cecfc.json",
+      "trust": "files/1c692c4dc150b98eb8be697e9596a313ee1c48563c645048dba8f7c76c7d42e7.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_SHAPE",
@@ -785,7 +785,7 @@
       "description": "binding_epoch is not disclosed.",
       "format": "CMS",
       "bytes": "files/f90749cf25a675bd0f1be87f2f8ab17616fb5c03aac18026fda82854ccee3439.cbor.b64",
-      "trust": "files/7af486648d050b3185cba089ed88e55f1585fb378358691fa234448b44a31d99.json",
+      "trust": "files/bdabc727593227dbecc62c78cc4fc2060d928f3c8ed3ee5f227017442bad1ac4.json",
       "expected": {
         "overall": "INVALID",
         "reason": "MDOC_CLAIM_MISSING",
@@ -804,7 +804,7 @@
       "description": "qualificationIssuers lists only another issuer certificate.",
       "format": "CMS",
       "bytes": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
-      "trust": "files/9c1e594d0dffab6331724fd80882cb60e45478fb1886543c30d582f96dd590de.json",
+      "trust": "files/c33cbe3b557a7ef9215439fde4c172d7e5c9747cf5a9b75db58848213fad22a4.json",
       "expected": {
         "overall": "INVALID",
         "reason": "UNTRUSTED_ISSUER",
@@ -823,7 +823,7 @@
       "description": "No qualificationIssuers trust input is configured.",
       "format": "CMS",
       "bytes": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
-      "trust": "files/bcecfa55febd02e0b0fd55f82f63c7fcd13e5f298a8fb897e43fb2a2d4f06df8.json",
+      "trust": "files/ab3f3a5c88429942bfea6fbfb50d365d456ba5cb35113ba1f089693e9c961365.json",
       "expected": {
         "overall": "INDETERMINATE",
         "reason": "ACTIVATION_QUALIFICATION_ISSUERS_MISSING",
@@ -850,7 +850,7 @@
       "description": "No qualificationIssuers and a revoked permit authority.",
       "format": "CMS",
       "bytes": "files/6f0ef00c0ae1e2318f3c60f88746aca2c2e4dfb01f8f5b9a6d34d776838bc5f3.cbor.b64",
-      "trust": "files/e27c644069106490b5c1e9ac1be0be52d881fe9b9f29cc4a08181f98cc7ec554.json",
+      "trust": "files/0cb36d911a9b4c1b9d416ab5ad76ae0fa84f635cbb4ed99042f97024430759a0.json",
       "expected": {
         "overall": "INVALID",
         "reason": "AUTHORITY_REVOKED",
@@ -877,7 +877,7 @@
       "description": "A re-signed permit commits to a bindingID other than the issuer-signed device_binding_id.",
       "format": "CMS",
       "bytes": "files/ecfb866f1ca20bd8460e72f8591c049acd5d84557ba8dbf1890797dedb2ddb77.cbor.b64",
-      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "trust": "files/affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a.json",
       "expected": {
         "overall": "INVALID",
         "reason": "QUALIFICATION_DEVICE_BINDING",
@@ -896,7 +896,7 @@
       "description": "The PERSONAL_MDOC form in a CMS plan.",
       "format": "CMS",
       "bytes": "files/a1f77784c213b2de1e5c7b5b77c2f3ec6a8fff07957bb1c6fadec77f54604a4e.cbor.b64",
-      "trust": "files/c8e469306b005a8386eac41190a1097ab537ee5c82214aee31e4de4760d3ad58.json",
+      "trust": "files/affe1facbe5aade42f2f15efde56dde9e1476db2eff37d5190156a2ad499d93a.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_SHAPE",

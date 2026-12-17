@@ -85,6 +85,7 @@ function fixture() {
     policyHash,
     rtmHash: c.H('SyntheticRTM', {}),
     membershipEpoch: 1,
+    revokedRanges: [],
   };
   const journal = new Journal(),
     journals = [journal];
@@ -140,7 +141,7 @@ function fixture() {
       .list('mtc-issuance')
       .map((r) => ({ id: r.id, ...journal.get('mtc-issuance', r.id).value }));
   const rowAt = (index) => rows().find((row) => row.index === index);
-  const verify = (certificate, revokedRanges) =>
+  const verify = (certificate, revokedRanges = []) =>
     verifyMTC(certificate, { ...trust, profileID, revokedRanges });
   return {
     journal,

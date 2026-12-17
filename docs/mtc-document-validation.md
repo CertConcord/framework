@@ -4,7 +4,7 @@ The independent [MTC Document Validation draft](../spec/external/mtc-document-va
 
 ## Framework selection
 
-CertConcord selects standalone MTC before document signing, the published draft-08 verifier (wire-compatible with draft-07) and separately admitted issuer/cosigner policy. The [revision transition](evolution.md#mtc-revision-07-selection) preserves exact evidence interpretation and rejects revision-06 placeholder certificates. MTC, C2SP and Root Registration Authority governance remain separately sourced mechanisms in this composition.
+CertConcord selects standalone MTC before document signing, the published draft-09 verifier (wire-compatible with draft-07 and draft-08) and separately admitted issuer/cosigner policy. The [revision transition](evolution.md#mtc-revision-07-selection) preserves exact evidence interpretation and rejects revision-06 placeholder certificates. MTC, C2SP and Root Registration Authority governance remain separately sourced mechanisms in this composition.
 
 A cosigner policy that no member set can satisfy, an empty member list or an integer threshold above the member count, is missing relying-party trust input: standalone MTC verification reports it as `INDETERMINATE/MTC_INDEPENDENT_POLICY_REQUIRED` after the structural checks of the policy. Any other malformed threshold or member list is `INVALID/MTC_POLICY`.
 

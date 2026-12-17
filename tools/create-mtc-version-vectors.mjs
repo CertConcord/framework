@@ -1,9 +1,12 @@
 // Fixed public certificates, assembled without the reference MTC/PKI encoder.
 // Generation uses native ML-DSA and writes no private keys. The output must not exist.
+// With --grease, only the reserved GREASE entry-extension cases are written, as a separate
+// corpus under fresh keys (the frozen main corpus has no private keys to extend it).
 import { generateKeyPairSync, sign, createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 
-const output = process.argv[2];
+const greaseOnly = process.argv[2] === '--grease';
+const output = process.argv[greaseOnly ? 3 : 2];
 if (!output) throw Error('Supply a new output JSON path');
 const concat = (...items) => Buffer.concat(items);
 const uint = (value, width) => {
@@ -170,7 +173,23 @@ function build(id, profile, options = {}) {
 function add(name, certificate, expected, options = {}) {
   cases.push({ name, certificate, expected, ...options });
 }
-for (const profile of Object.keys(ids)) {
+// MTC -09 editor's copy (#378): MTCLogEntryExtensionType values 0x0A0A, 0x1A1A, ... 0xEAEA are
+// reserved for GREASE. A relying party ignores them like any unknown entry extension; the
+// entry still needs strictly ascending, unique extension types.
+const greaseCases = [
+  ['grease-entry-extension', { entryExtensions: Buffer.from('0a0a0003a1b2c3', 'hex') }, 'STANDALONE'],
+  [
+    'grease-entry-extensions-ascending',
+    { entryExtensions: Buffer.from('0a0a00001a1a0001ff', 'hex') },
+    'STANDALONE',
+  ],
+  [
+    'grease-entry-extensions-descending',
+    { entryExtensions: Buffer.from('1a1a00000a0a0000', 'hex') },
+    'MTC_EXTENSION_ORDER',
+  ],
+];
+for (const profile of greaseOnly ? [] : Object.keys(ids)) {
   build(profile, profile);
   const legacy = profile === 'mtc-draft06';
   add(
@@ -188,17 +207,19 @@ for (const profile of Object.keys(ids)) {
     { cacheRoot: profile },
   );
 }
-add('rejects an old-version root for draft07', 'mtc-draft07-landmark', 'MTC_CACHED_ROOT', {
-  cacheRoot: 'mtc-draft06',
-});
-add('accepts draft07 exact certificate notAfter', 'mtc-draft07', 'STANDALONE', {
-  atOffset: 86400,
-});
-add('rejects an expired draft07 certificate', 'mtc-draft07', 'MTC_SERIAL_OR_TIME', {
-  atOffset: 86401,
-});
-add('rejects a revoked draft07 range', 'mtc-draft07', 'MTC_REVOKED', { revoked: true });
-for (const [id, options, expected] of [
+if (!greaseOnly) {
+  add('rejects an old-version root for draft07', 'mtc-draft07-landmark', 'MTC_CACHED_ROOT', {
+    cacheRoot: 'mtc-draft06',
+  });
+  add('accepts draft07 exact certificate notAfter', 'mtc-draft07', 'STANDALONE', {
+    atOffset: 86400,
+  });
+  add('rejects an expired draft07 certificate', 'mtc-draft07', 'MTC_SERIAL_OR_TIME', {
+    atOffset: 86401,
+  });
+  add('rejects a revoked draft07 range', 'mtc-draft07', 'MTC_REVOKED', { revoked: true });
+}
+for (const [id, options, expected] of greaseOnly ? greaseCases : [
   ['sorted-unknown-cosigner', { grease: true }, 'STANDALONE'],
   ['only-unknown-cosigner', { onlyGrease: true }, 'MTC_QUORUM'],
   ['unknown-cosigner-does-not-replace-ca', { grease: true, noCA: true }, 'MTC_QUORUM'],
@@ -252,7 +273,9 @@ writeFileSync(
       schemaVersion: 1,
       description:
         'Synthetic native ML-DSA certificates; separate byte assembler, not a second complete verifier or security assessment.',
-      sources: ['draft-ietf-plants-merkle-tree-certs-06', 'draft-ietf-plants-merkle-tree-certs-07'],
+      sources: greaseOnly
+        ? ['draft-ietf-plants-merkle-tree-certs-09', 'merkle-tree-certs editor copy 765824546dd7']
+        : ['draft-ietf-plants-merkle-tree-certs-06', 'draft-ietf-plants-merkle-tree-certs-07'],
       at: 1792454400,
       caID,
       publicKeys,

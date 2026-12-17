@@ -192,7 +192,7 @@
       "logKeys": [
         "mldsa44"
       ],
-      "expected": "ADD_CHECKPOINT_POLICY"
+      "expected": "HTTP_403"
     },
     {
       "id": "log-witness-key-admitted-as-log-key",

@@ -1,4 +1,5 @@
 import {X509Certificate, createHash, verify} from 'node:crypto';
+import {types} from 'node:util';
 import {DerError, bitString, children, content, encodedTime, expect, extensions,
   one, oid, positiveInteger, raw} from './der.mjs';
 import {ISSUER_EXTENSIONS, SUBJECT_EXTENSIONS, pinnedLink, subjectPolicies} from './pinned-constraints.mjs';
@@ -33,7 +34,7 @@ export const MTC_ALGORITHMS = Object.freeze({
 // when the caller's classicalCoverage callback shows post-quantum evidence of the signature bound strictly
 // before the deadline. Every algorithm defaults to 2027-03-15T00:00:00Z, as in the Framework S2 table; a relying
 // party configures others per evaluation through classicalDeadlines, whose keys must be keys of this table and
-// whose values must be non-negative safe integers (otherwise MTC_POLICY).
+// whose values must be non-negative safe integers (otherwise MTC_CLASSICAL_DEADLINE_CONFIG).
 export const CLASSICAL_DEADLINES = Object.freeze({
   'ed25519': 1805068800,
   'ecdsa-p256': 1805068800,
@@ -41,39 +42,54 @@ export const CLASSICAL_DEADLINES = Object.freeze({
   'ecdsa-p521': 1805068800,
   'rsa': 1805068800
 });
-// Reads a classicalDeadlines configuration once and returns a frozen snapshot. Only a plain object (prototype
-// Object.prototype or null) is accepted; every own key, string or symbol, must name a table entry and be an
-// enumerable own data property whose value is a non-negative safe integer. Anything else is MTC_POLICY, never a
-// missing-coverage result and never ignored.
-const classicalDeadlinesValid = overrides => {
-  if (!overrides || typeof overrides !== 'object') return false;
-  const prototype = Object.getPrototypeOf(overrides);
-  if (prototype !== Object.prototype && prototype !== null) return false;
-  return Reflect.ownKeys(overrides).every(key => {
-    const property = Object.getOwnPropertyDescriptor(overrides, key);
-    return typeof key === 'string' && Object.hasOwn(CLASSICAL_DEADLINES, key) && property?.enumerable === true &&
-      Object.hasOwn(property, 'value') && Number.isSafeInteger(property.value) && property.value >= 0;
-  });
-};
+// The S2 configuration errors are thrown DerErrors, the INVALID form of this component, raised before any
+// evidence is read. A plain object is one whose prototype is Object.prototype or null and that is neither a
+// proxy nor an array.
+const CONFIG = 'MTC_CLASSICAL_DEADLINE_CONFIG';
+const plainRecord = value => value !== null && typeof value === 'object' && !types.isProxy(value) &&
+  !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value));
+// Reads a classicalDeadlines configuration once and returns a frozen snapshot. Every own key, string or symbol,
+// must name a table entry and be an enumerable own data property whose value is a non-negative safe integer.
+// Anything else is MTC_CLASSICAL_DEADLINE_CONFIG, never a missing-coverage result and never ignored.
 export function checkClassicalDeadlines(overrides) {
   if (overrides === undefined) return undefined;
-  if (!classicalDeadlinesValid(overrides)) throw new DerError('MTC_POLICY');
+  if (!plainRecord(overrides)) throw new DerError(CONFIG);
   const snapshot = Object.create(null);
-  for (const key of Reflect.ownKeys(overrides)) snapshot[key] = Object.getOwnPropertyDescriptor(overrides, key).value;
-  if (!classicalDeadlinesValid(snapshot)) throw new DerError('MTC_POLICY');
+  for (const key of Reflect.ownKeys(overrides)) {
+    const property = Object.getOwnPropertyDescriptor(overrides, key);
+    if (!(typeof key === 'string' && Object.hasOwn(CLASSICAL_DEADLINES, key) && property.enumerable &&
+      Object.hasOwn(property, 'value') && Number.isSafeInteger(property.value) && property.value >= 0))
+      throw new DerError(CONFIG);
+    snapshot[key] = property.value;
+  }
   return Object.freeze(snapshot);
 }
+// A classicalCoverage that is given and is not a function is MTC_CLASSICAL_DEADLINE_CONFIG.
+export function checkClassicalCoverage(coverage) {
+  if (coverage !== undefined && typeof coverage !== 'function') throw new DerError(CONFIG);
+  return coverage;
+}
 
-// The classical algorithm name of a verifying key, or null for a post-quantum key.
+// The classical algorithm name of a verifying key, or null for a post-quantum (ML-DSA) key. Every other key
+// type is classical. RSA of any length, an RSA-PSS key included, is 'rsa'; a key outside CLASSICAL_DEADLINES
+// keeps a name that is not a table key ('ecdsa-other', 'ed448', 'dsa').
 export function classicalAlgorithm(key) {
   const type = key?.asymmetricKeyType;
-  if (type === 'ed25519' || type === 'rsa') return type;
+  if (typeof type !== 'string' || type.startsWith('ml-dsa-')) return null;
+  if (type === 'rsa-pss') return 'rsa';
   if (type === 'ec') {
     const curve = key.asymmetricKeyDetails?.namedCurve;
     return curve === 'prime256v1' ? 'ecdsa-p256' : curve === 'secp384r1' ? 'ecdsa-p384' :
       curve === 'secp521r1' ? 'ecdsa-p521' : 'ecdsa-other';
   }
-  return null;
+  return type;
+}
+// A classical algorithm outside the deadline table is not admitted at any state time, and not by an entry without
+// one: UNSUPPORTED, thrown as MTC_CLASSICAL_ALGORITHM_UNSUPPORTED. It is refused before the signature is verified.
+export const CLASSICAL_ALGORITHM_UNSUPPORTED = 'MTC_CLASSICAL_ALGORITHM_UNSUPPORTED';
+export function assertClassicalSupported(key) {
+  const algorithm = classicalAlgorithm(key);
+  if (algorithm !== null && !Object.hasOwn(CLASSICAL_DEADLINES, algorithm)) bad(CLASSICAL_ALGORITHM_UNSUPPORTED);
 }
 
 // Every evaluation scope open while a classical signature verifies records it. A raw function reports the
@@ -81,23 +97,29 @@ export function classicalAlgorithm(key) {
 const classicalScopes = [];
 let classicalObserver = null;
 export function observeClassical(observer) { classicalObserver = observer; }
-export function noteClassical(key, role, signature) {
+// certificate: the parsed certificate whose key verified the signature; absent for a bare key. Its record then
+// carries certificateHash, the lower-case hex SHA-256 of that certificate's DER.
+export function noteClassical(key, role, signature, certificate) {
+  assertClassicalSupported(key);
   const algorithm = classicalAlgorithm(key);
   if (algorithm === null) return;
-  const entry = {algorithm, role, signatureHash: createHash('sha256').update(signature).digest('hex')};
+  const entry = {algorithm, role, signatureHash: createHash('sha256').update(signature).digest('hex'),
+    ...(certificate ? {certificateHash: createHash('sha256').update(certificate.encoded).digest('hex')} : {})};
   for (const scope of classicalScopes) scope.records.push(entry);
   classicalObserver?.({event: 'note', gated: classicalScopes.some(scope => scope.gated), ...entry});
 }
 // crypto.verify that records a classical signature once it verifies.
-export function verifyNoted(role, algorithm, data, key, signature) {
+export function verifyNoted(role, algorithm, data, key, signature, certificate) {
+  assertClassicalSupported(key);
   const ok = verify(algorithm, data, key, signature);
-  if (ok) noteClassical(key, role, signature);
+  if (ok) noteClassical(key, role, signature, certificate);
   return ok;
 }
 // X509Certificate.verify that records the issuer's classical signature over the certificate.
 export function x509Verified(role, cert, issuer) {
+  assertClassicalSupported(issuer.x509.publicKey);
   const ok = cert.x509.verify(issuer.x509.publicKey);
-  if (ok) noteClassical(issuer.x509.publicKey, role, bitString(children(one(cert.encoded, 0x30))[2]).bytes);
+  if (ok) noteClassical(issuer.x509.publicKey, role, bitString(children(one(cert.encoded, 0x30))[2]).bytes, issuer);
   return ok;
 }
 export function collectClassical(fn, gated = false) {
@@ -108,22 +130,33 @@ export function collectClassical(fn, gated = false) {
 }
 
 // The single S2 decision for one classical signature at one state time (seconds).
-export function classicalAdmitted({algorithm, role, signatureHash, stateTime, policy}) {
+export function classicalAdmitted({algorithm, role, signatureHash, certificateHash, stateTime, policy}) {
   classicalObserver?.({event: 'decide', algorithm, role, signatureHash});
   const overrides = checkClassicalDeadlines(policy?.classicalDeadlines);
+  const coverage = checkClassicalCoverage(policy?.classicalCoverage);
+  if (!Object.hasOwn(CLASSICAL_DEADLINES, algorithm)) bad(CLASSICAL_ALGORITHM_UNSUPPORTED);
   const deadline = overrides && Object.hasOwn(overrides, algorithm) ? overrides[algorithm] : CLASSICAL_DEADLINES[algorithm];
-  if (!Number.isSafeInteger(deadline)) return {admitted: false, basis: 'no-deadline'};
   if (stateTime < deadline) return {admitted: true, basis: 'before-deadline', deadline};
-  const coverage = policy?.classicalCoverage;
-  if (typeof coverage !== 'function') return {admitted: false, basis: 'no-coverage', deadline};
+  if (coverage === undefined) return {admitted: false, basis: 'no-coverage', deadline};
   let cover;
-  // The callback receives the SHA-256 hex of the signature value bytes and returns {coverUpperBound}, or
-  // undefined when it has no coverage.
-  try { cover = coverage({algorithm, role, signatureHash, deadline}); }
+  // The callback receives the SHA-256 hex of the signature value bytes and, for a key taken from a certificate,
+  // certificateHash, the SHA-256 hex of that certificate's DER (no such field for a bare key). It returns
+  // {coverUpperBound}, or undefined when it has no coverage. A callback that throws supplies no coverage.
+  const query = {algorithm, role, signatureHash, ...(certificateHash === undefined ? {} : {certificateHash}), deadline};
+  try { cover = coverage(Object.freeze(query)); }
   catch { return {admitted: false, basis: 'coverage-error', deadline}; }
-  if (!cover || !Number.isSafeInteger(cover.coverUpperBound) || !(cover.coverUpperBound < deadline))
-    return {admitted: false, basis: 'not-covered', deadline};
-  return {admitted: true, basis: 'covered', deadline, coverUpperBound: cover.coverUpperBound};
+  if (cover === undefined) return {admitted: false, basis: 'no-coverage', deadline};
+  // Any other answer must be a plain object whose own keys, string or symbol, are exactly coverUpperBound, held
+  // as an enumerable data property (a getter is never called) whose value is a finite non-negative number of
+  // seconds; else MTC_CLASSICAL_COVERAGE_DECISION.
+  const keys = plainRecord(cover) ? Reflect.ownKeys(cover) : [];
+  const field = keys.length === 1 && keys[0] === 'coverUpperBound' ?
+    Object.getOwnPropertyDescriptor(cover, 'coverUpperBound') : undefined;
+  const upper = field?.enumerable && Object.hasOwn(field, 'value') ? field.value : undefined;
+  if (typeof upper !== 'number' || !Number.isFinite(upper) || upper < 0)
+    throw new DerError('MTC_CLASSICAL_COVERAGE_DECISION');
+  if (!(upper < deadline)) return {admitted: false, basis: 'not-covered', deadline};
+  return {admitted: true, basis: 'covered', deadline, coverUpperBound: upper};
 }
 
 // Runs an entry that has a state time (seconds) and applies classicalAdmitted to every classical signature
@@ -132,7 +165,7 @@ export function classicalAdmitted({algorithm, role, signatureHash, stateTime, po
 // admitted; other conclusions stand. A caller that wants a post-quantum-only conclusion at or after a deadline
 // admits no classical cosigner or classical key for that evaluation.
 const uniqueRecords = records => [...new Map(records.map(r =>
-  [`${r.algorithm} ${r.role} ${r.signatureHash}`, r])).values()];
+  [`${r.algorithm} ${r.role} ${r.signatureHash} ${r.certificateHash ?? ''}`, r])).values()];
 // A raw function without a state time reports every classical signature it verified. That list alone never
 // makes a conclusion acceptable at or after a deadline: a caller with a state time applies classicalAdmitted.
 export function reportClassical(fn) {
@@ -152,8 +185,9 @@ export const classicalDeny = (code, result, reasonObjects = false) => ({...resul
 export function classicalEntry(prefix, stateTime, policy, fn, {reasonObjects = false} = {}) {
   // One snapshot of the configuration, taken before the entry runs, is what classicalAdmitted reads.
   const classicalDeadlines = checkClassicalDeadlines(policy?.classicalDeadlines);
+  const classicalCoverage = checkClassicalCoverage(policy?.classicalCoverage);
   if (stateTime === undefined) return reportClassical(fn);
-  const snapshot = Object.freeze({classicalDeadlines, classicalCoverage: policy?.classicalCoverage});
+  const snapshot = Object.freeze({classicalDeadlines, classicalCoverage});
   return gateClassical({prefix, stateTime, policy: snapshot, positive: classicalPositive,
     deny: (code, result) => classicalDeny(code, result, reasonObjects)}, fn);
 }

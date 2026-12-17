@@ -1,19 +1,19 @@
 {
-  "reviewDate": "2026-11-27",
+  "reviewDate": "2026-12-17",
   "sources": [
     {
       "id": "mtc",
-      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-07.txt",
-      "sha256": "adb411d371dc3474d7cd8c6fc3555bba3e4d6f7b1333cbaa7b0bf86c8925ca74",
-      "bytes": 234288,
-      "retrievedAt": "2026-10-20T21:12:29.223Z"
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-09.txt",
+      "sha256": "45235b15b62b4a8a163183e8bf66782b4f96f15eca6614cffddc6c7b1197659c",
+      "bytes": 234091,
+      "retrievedAt": "2026-12-17T03:10:00Z"
     },
     {
       "id": "mtcEditor",
-      "url": "https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/44b1c0b8c54669a35e8d9e96f0e55bb3cab67757/draft-ietf-plants-merkle-tree-certs.md",
-      "sha256": "b778cb1f9c325b64bba9f177c78f5edc6b790b1695dd5cce27941fe26a5569cb",
-      "bytes": 192184,
-      "retrievedAt": "2026-10-06T02:05:12.059Z"
+      "url": "https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/765824546dd7fca5fe784d33d439830e8d5428e5/draft-ietf-plants-merkle-tree-certs.md",
+      "sha256": "2354b081b25a63abde2cf63f1e5d1010503d60792ce4958266e2fe5778f188d6",
+      "bytes": 200733,
+      "retrievedAt": "2026-12-17T03:10:00Z"
     },
     {
       "id": "rfc6962MerkleHash",
@@ -24,57 +24,67 @@
     },
     {
       "id": "c2spCosignature",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-cosignature.md",
-      "sha256": "f9549ff0ac74b09dc75a2e425b19ae9bb675dbff3113314121a33a04aff9aeef",
-      "bytes": 10665,
-      "revision": "a29318317776ae8a0e65ff45cfe450fd935a1aca",
-      "status": "editor-copy",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-cosignature.md",
+      "sha256": "9cf3f0ef2690319697fcbb4d1e823b593d90a1769912fdcb859ab89a3f924fbe",
+      "bytes": 10715,
+      "revision": "b2dd9892338af7009733a4575a6da05811ffae6c",
+      "tag": "tlog-cosignature/v1.1.0",
+      "retrievedAt": "2026-12-17T03:10:00Z",
+      "status": "tagged-release",
       "license": "CC-BY-4.0"
     },
     {
       "id": "c2spNote",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/signed-note.md",
-      "sha256": "03e2703bb9f97a5c76a1d9a92af6e6b7b7441c3c67c15a87f16ed29a160a2782",
-      "bytes": 7609,
-      "revision": "a29318317776ae8a0e65ff45cfe450fd935a1aca",
-      "status": "editor-copy",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/signed-note.md",
+      "sha256": "bd9bf002294385e0cf3c79aac74b193a3831ccc7b32073fb00baa727653816ae",
+      "bytes": 7841,
+      "revision": "b2dd9892338af7009733a4575a6da05811ffae6c",
+      "tag": "signed-note/v1.1.0",
+      "retrievedAt": "2026-12-17T03:10:00Z",
+      "status": "tagged-release",
       "license": "CC-BY-4.0"
     },
     {
       "id": "c2spWitness",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-witness.md",
-      "sha256": "7cdf67fb841181a072e6cad0d7da3e861457679d33f9db2b3e83e3e96e12a484",
-      "bytes": 14353,
-      "revision": "a29318317776ae8a0e65ff45cfe450fd935a1aca",
-      "status": "editor-copy",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-witness.md",
+      "sha256": "c9eaf9f403f0e8b3e61229d19f174022b9d80a3851c8c008bfc0ca9ee1180b89",
+      "bytes": 14392,
+      "revision": "b2dd9892338af7009733a4575a6da05811ffae6c",
+      "tag": "tlog-witness/v1.1.0",
+      "retrievedAt": "2026-12-17T03:10:00Z",
+      "status": "tagged-release",
       "license": "CC-BY-4.0"
     },
     {
       "id": "c2spCheckpoint",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-checkpoint.md",
-      "sha256": "82b023046a998e08545f2cc2fa75668135ae78ee0a4badb86a1da019f6335f40",
-      "bytes": 5938,
-      "revision": "a29318317776ae8a0e65ff45cfe450fd935a1aca",
-      "status": "editor-copy",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-checkpoint.md",
+      "sha256": "528317ad4dabb0568a1c20728b74fdab6fbad99749cc2fb089e8fe92c8ddf00e",
+      "bytes": 5999,
+      "revision": "b2dd9892338af7009733a4575a6da05811ffae6c",
+      "tag": "tlog-checkpoint/v1.1.0",
+      "retrievedAt": "2026-12-17T03:10:00Z",
+      "status": "tagged-release",
       "license": "CC-BY-4.0"
     },
     {
       "id": "c2spTiles",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-tiles.md",
-      "sha256": "5bb3fd974559b56f4f5d35ed55a8c89ae6bd5185c026fa2320b66f3d15204e86",
-      "bytes": 12426,
-      "revision": "a29318317776ae8a0e65ff45cfe450fd935a1aca",
-      "status": "editor-copy",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-tiles.md",
+      "sha256": "951b7c96d57b1563a427ecc2c916a44daf4b12b0fa5d0d5188f9c0868855ab1b",
+      "bytes": 12447,
+      "revision": "b2dd9892338af7009733a4575a6da05811ffae6c",
+      "tag": "tlog-tiles/v1.0.0",
+      "retrievedAt": "2026-12-17T03:10:00Z",
+      "status": "tagged-release",
       "license": "CC-BY-4.0"
     },
     {
       "id": "c2spMtcTlog",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/mtc-tlog.md",
-      "sha256": "d4cb827114feb7e5bdf5a5083eddc8805afcf135ee102543319711e607abf978",
-      "bytes": 8019,
-      "revision": "b2dd9892338af7009733a4575a6da05811ffae6c",
-      "tag": "mtc-tlog/v0.1.0",
-      "retrievedAt": "2026-11-29T08:00:23Z",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/1ccf0a21f3619b210a791c7df2bb5018798cf430/mtc-tlog.md",
+      "sha256": "5d26491d1eac7cc19b01a14f8c7403b3577517d0444923af9ff6c1d80d295db2",
+      "bytes": 9799,
+      "revision": "1ccf0a21f3619b210a791c7df2bb5018798cf430",
+      "tag": "mtc-tlog/v0.2.0",
+      "retrievedAt": "2026-12-17T03:10:00Z",
       "status": "tagged-release",
       "license": "CC-BY-4.0"
     },
@@ -88,12 +98,11 @@
     }
   ],
   "reviewNotes": [
-    "MTC revision 07 was published on 7 October 2026 as an active Internet-Draft, not an RFC. Its assigned OIDs change certificate bytes; preserved evidence requires its original exact verifier.",
-    "The independently compared official MTC draft-08 text has SHA-256 fe50c3576e3f6f6891e43324a0dc16aa6ca56869ae5a6b9c94051ebd0895b9d1. Its subtree and cosignature wire semantics are compatible with the selected draft-07; it moves the trust-anchor-ID definition to a separate draft. Retain the evaluated draft-07 source pin.",
-    "The retained mtcEditor snapshot is a historical comparison, not the latest published baseline.",
-    "C2SP published signed-note, tlog-checkpoint, tlog-cosignature and tlog-witness v1.1.0 on 7 October 2026. Comparison a29318317776ae8a0e65ff45cfe450fd935a1aca...b2dd9892338af7009733a4575a6da05811ffae6c changes links and references only; retain the evaluated source bytes and unchanged ML-DSA-87 contract.",
-    "The selected C2SP checkpoint uses the RFC 6962 SHA-256 Merkle tree hash. RFC 6962 Section 2.1 supplies the empty and internal-node hash operations for the new standalone subtree consistency verifier; the source was fetched from the official RFC Editor text endpoint.",
-    "Unicode 18.0 PropList.txt pins the 25 White_Space code points used to interpret C2SP's Unicode-space exclusion for cosigner names and log origins.",
-    "C2SP mtc-tlog v0.1.0 requires ML-DSA-44 for MTC cosigners. draft.md Section 1 places the experimental ML-DSA-87 cosigner outside that profile."
+    "MTC revision 09 was published on 2 December 2026 as an active Internet-Draft, not an RFC. Its change log states that draft-07 and draft-08 are wire-compatible; draft-09 fixes the ASN.1 module, addresses IANA feedback, moves the landmark publishing format to mtc-tlog and drops the trust_anchor_negotiation certificate property. Sections 4.1, 5.3.1 to 5.3.3 and the Appendix C test procedures are unchanged from draft-07; Section 4.4.3 now states that the subtree consistency proof is defined for valid subtrees, which Section 4.1 already includes for empty ranges.",
+    "The mtcEditor snapshot at 765824546dd7fca5fe784d33d439830e8d5428e5 includes ietf-plants-wg/merkle-tree-certs #385, which requires the tree hash to equal the empty hash when the tree size is zero in the empty-subtree branch, and #387, which names the format a subtree cosignature. The reference verifier refuses a zero-size checkpoint with another root before that branch, which gives the same result.",
+    "C2SP signed-note, tlog-checkpoint, tlog-cosignature and tlog-witness v1.1.0 and tlog-tiles v1.0.0 are tagged at b2dd9892338af7009733a4575a6da05811ffae6c. Against the previously retained a29318317776ae8a0e65ff45cfe450fd935a1aca snapshot, the five documents change link labels and versioned link targets only. The transport profile identifier C2SP-20261007-MLDSA87-v2 is unchanged.",
+    "C2SP mtc-tlog v0.2.0 adds the landmark publishing format moved out of MTC and cites MTC draft-09. It requires ML-DSA-44 for MTC cosigners. draft.md Section 1 places the experimental ML-DSA-87 cosigner outside that profile; the reference verifies ML-DSA-44 log signatures and external ML-DSA-44 witness cosignatures without producing them.",
+    "The selected C2SP checkpoint uses the RFC 6962 SHA-256 Merkle tree hash. RFC 6962 Section 2.1 supplies the empty and internal-node hash operations for the standalone subtree consistency verifier; the source was fetched from the official RFC Editor text endpoint.",
+    "Unicode 18.0 PropList.txt pins the 25 White_Space code points used to interpret C2SP's Unicode-space exclusion for cosigner names and log origins."
   ]
 }

@@ -122,26 +122,27 @@ export { base64url, uniqueJson };
 
 // This synchronous single-token verifier selects mathematics and historical
 // coverage. A separate status signer requires an explicit external policy.
-export function verifyPqStatusToken(request, { selectedURI, selectedAudience,
-  externalStatusIssuer } = {}) {
+export function verifyPqStatusToken(request, options = {}) {
   try {
-    const { evidence, reference, certificate,
-      trustAnchorCertificate: selectedTrustAnchorCertificate,
-      stateTime, knowledgeTime, statusAlgorithm } = request;
-    if (evidence === undefined || evidence === null) return decision('MISSING');
-    insist(typeof evidence === 'string' && evidence.length <= MAX_TOKEN_CHARS);
+    const selectedURI = options.selectedURI;
+    const { evidence, reference, stateTime, knowledgeTime, statusAlgorithm } = request;
+    if (evidence !== undefined && evidence !== null)
+      insist(typeof evidence === 'string' && evidence.length <= MAX_TOKEN_CHARS);
     insist(object(reference));
     const referenceURI = reference.uri, index = reference.idx;
     insist(typeof referenceURI === 'string' && referenceURI === selectedURI &&
       Number.isSafeInteger(index) && index >= 0);
     const uri = new URL(selectedURI);
     insist(uri.protocol === 'https:' && !uri.username && !uri.password &&
-      !uri.hash && uri.href === selectedURI);
+      !uri.hash && !selectedURI.includes('#') && uri.href === selectedURI);
     insist(safeTime(stateTime) && safeTime(knowledgeTime) && stateTime <= knowledgeTime &&
       statusAlgorithm === 'ML-DSA-65');
+    if (evidence === undefined || evidence === null) return decision('MISSING');
+    const { externalStatusIssuer } = options;
+    const { certificate } = request;
     const documentLeaf = selectedCertificate(certificate);
     const selectedRoot = externalStatusIssuer !== undefined ?
-      selectedCertificate(selectedTrustAnchorCertificate) : undefined;
+      selectedCertificate(request.trustAnchorCertificate) : undefined;
     let statusLeaf = documentLeaf;
     let selectedIssuer = selectedURI;
     let external;
@@ -154,7 +155,8 @@ export function verifyPqStatusToken(request, { selectedURI, selectedAudience,
         request.issuer === documentIssuer && typeof authorize === 'function');
       const issuerURI = new URL(identity);
       insist(issuerURI.protocol === 'https:' && !issuerURI.username &&
-        !issuerURI.password && !issuerURI.hash && issuerURI.href === identity);
+        !issuerURI.password && !issuerURI.hash && !identity.includes('#') &&
+        issuerURI.href === identity);
       const root = selectedCertificate(trustAnchorCertificate);
       insist(root.bytes.equals(selectedRoot.bytes));
       statusLeaf = selectedCertificate(statusCertificate);
@@ -225,6 +227,18 @@ export function verifyPqStatusToken(request, { selectedURI, selectedAudience,
       safeTime(claims.iat) && safeTime(claims.exp) && claims.exp > claims.iat &&
       claims.exp - claims.iat <= 300 && claims.iat <= knowledgeTime &&
       safeTime(claims.ttl) && claims.ttl > 0 && claims.ttl <= 300);
+    if (Object.hasOwn(claims, 'aud')) {
+      const audience = claims.aud;
+      const selectedAudience = options.selectedAudience;
+      insist(typeof selectedAudience === 'string' && selectedAudience.length > 0 &&
+        (typeof audience === 'string' ? audience === selectedAudience :
+          Array.isArray(audience) && audience.length > 0 &&
+          audience.every(value => typeof value === 'string') &&
+          audience.includes(selectedAudience)));
+    }
+    if (Object.hasOwn(claims, 'nbf'))
+      insist(safeTime(claims.nbf) && claims.nbf < claims.exp &&
+        claims.nbf <= knowledgeTime);
     if (!external) insist(activeAt(statusLeaf.certificate, claims.iat));
     if (external) {
       insist(activeAt(external.root.certificate, claims.iat) &&
@@ -235,7 +249,9 @@ export function verifyPqStatusToken(request, { selectedURI, selectedAudience,
         activeAt(external.statusLeaf.certificate, knowledgeTime));
       insist(external.authorize.call(external.receiver, {
         documentIssuer: external.documentIssuer, statusIssuer: external.statusIssuer,
-        statusURI: external.statusURI,
+        statusURI: external.statusURI, stateTime, knowledgeTime,
+        iat: claims.iat, exp: claims.exp, ttl: claims.ttl,
+        ...(Object.hasOwn(claims, 'nbf') ? { nbf: claims.nbf } : {}),
         documentCertificate: nativeUint8Copy(intrinsicUint8View(external.documentLeaf.bytes)),
         statusCertificate: nativeUint8Copy(intrinsicUint8View(external.statusLeaf.bytes)),
         trustAnchorCertificate: nativeUint8Copy(intrinsicUint8View(external.root.bytes)),
@@ -248,17 +264,6 @@ export function verifyPqStatusToken(request, { selectedURI, selectedAudience,
         } : {}),
       }) === true);
     }
-    if (Object.hasOwn(claims, 'aud')) {
-      const audience = claims.aud;
-      insist(typeof selectedAudience === 'string' && selectedAudience.length > 0 &&
-        (typeof audience === 'string' ? audience === selectedAudience :
-          Array.isArray(audience) && audience.length > 0 &&
-          audience.every(value => typeof value === 'string') &&
-          audience.includes(selectedAudience)));
-    }
-    if (Object.hasOwn(claims, 'nbf'))
-      insist(safeTime(claims.nbf) && claims.nbf < claims.exp &&
-        claims.nbf <= knowledgeTime);
     insist(object(claims.status_list) && claims.status_list.bits === 1);
     const compressed = base64url(claims.status_list.lst);
     const inflated = inflateSync(compressed,

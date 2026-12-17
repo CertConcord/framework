@@ -426,8 +426,9 @@
         "at": 1795992747,
         "profileID": "CERTCONCORD-PERSON-SIGN-v1"
       },
-      "expected": "MTC_COSIGNER_ALGORITHM",
-      "expectedOverall": "UNSUPPORTED"
+      "expected": "STANDALONE",
+      "historicalExpected": "MTC_COSIGNER_ALGORITHM",
+      "historicalExpectedOverall": "UNSUPPORTED"
     },
     {
       "id": "K1-ca_slh-dsa-sha2-128s",
@@ -641,8 +642,9 @@
         "at": 1795992747,
         "profileID": "CERTCONCORD-PERSON-SIGN-v1"
       },
-      "expected": "MTC_COSIGNER_ALGORITHM",
-      "expectedOverall": "UNSUPPORTED"
+      "expected": "STANDALONE",
+      "historicalExpected": "MTC_COSIGNER_ALGORITHM",
+      "historicalExpectedOverall": "UNSUPPORTED"
     },
     {
       "id": "K1-mirror_slh-dsa-sha2-128s",

@@ -30,6 +30,7 @@ import {
   parseCertificateTime,
   validateKeyUsage,
 } from './pki.mjs';
+import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
 import { VerificationError } from './verification-result.mjs';
 
@@ -40,9 +41,18 @@ export const MTC_CERTIFICATE_LIMIT = 4 * 1024 * 1024;
 const unsupported = (code) => new VerificationError(code, 'UNSUPPORTED', 'transparency');
 
 // DTI draft-03 section 18: CA and mirror cosigners admit ML-DSA-87 only, decided from the
-// SPKI algorithm identifier before any signature verification.
-const ML_DSA_87 = '2.16.840.1.101.3.4.3.19';
-export function requireMTCCosignerKey(publicKey) {
+// SPKI algorithm identifier before any signature verification. A relying party also verifies
+// ML-DSA-44 cosigners (C2SP mtc-tlog v0.2.0 "Cosigners" requires ML-DSA-44 output); this
+// reference never signs with ML-DSA-44, so only verifyMTC passes { verifyOnly: true }.
+const ML_DSA_87 = '2.16.840.1.101.3.4.3.19',
+  ML_DSA_44 = '2.16.840.1.101.3.4.3.17';
+// FIPS 204 public keys: ML-DSA-87 2592 octets, ML-DSA-44 1312 octets (RFC 9881 section 4),
+// each after the BIT STRING unused-bits octet.
+const COSIGNER_KEY_BITS = new Map([
+  [ML_DSA_87, 2593],
+  [ML_DSA_44, 1313],
+]);
+export function requireMTCCosignerKey(publicKey, { verifyOnly = false } = {}) {
   let der;
   try {
     der = Buffer.isBuffer(publicKey)
@@ -71,16 +81,28 @@ export function requireMTCCosignerKey(publicKey) {
   } catch {
     requireThat(false, 'MTC_COSIGNER_SPKI');
   }
-  if (oidText(algorithm.children[0]) !== ML_DSA_87 || algorithm.children.length !== 1)
+  const oid = oidText(algorithm.children[0]);
+  if (
+    !(oid === ML_DSA_87 || (verifyOnly && oid === ML_DSA_44)) ||
+    algorithm.children.length !== 1
+  )
     throw unsupported('MTC_COSIGNER_ALGORITHM');
-  // FIPS 204 ML-DSA-87 public keys are 2592 octets (RFC 9881 section 4).
-  requireThat(keyBits.length === 2593, 'MTC_COSIGNER_SPKI');
+  requireThat(keyBits.length === COSIGNER_KEY_BITS.get(oid), 'MTC_COSIGNER_SPKI');
   return der;
 }
 /** The configured CA key and every configured mirror key, as one policy decision. */
-export function requireMTCCosignerKeys(caPublicKey, members) {
-  requireMTCCosignerKey(caPublicKey);
-  for (const member of members) requireMTCCosignerKey(member.publicKey);
+export function requireMTCCosignerKeys(caPublicKey, members, options) {
+  requireMTCCosignerKey(caPublicKey, options);
+  for (const member of members) requireMTCCosignerKey(member.publicKey, options);
+}
+// ML-DSA-44 is outside the core signing table, which this reference uses to sign. A verify-only
+// ML-DSA-44 cosignature is a pure ML-DSA signature with the empty context: 2420 octets.
+function verifyCosignature(message, signature, publicKey) {
+  const key = Buffer.isBuffer(publicKey)
+    ? createPublicKey({ key: publicKey, format: 'der', type: 'spki' })
+    : publicKey;
+  if (key.asymmetricKeyType !== 'ml-dsa-44') return verify(message, signature, publicKey);
+  return signature.length === 2420 && cryptoVerify(null, message, key, signature);
 }
 
 // DTI draft-03 section 21: cache scope hashes are SHA-512 commitments. A hash that is
@@ -293,6 +315,19 @@ export function mtcLogID(caID, logNumber) {
   trustAnchorID(id);
   return id;
 }
+// MTC -09 editor's copy (#384): the landmark and landmark-group IDs {caID 1 N L} and
+// {caID 2 N L} are trust anchor IDs, so a CA ID must leave room for them within 32 octets.
+// Landmark numbers stay below 2^48 (C2SP mtc-tlog v0.2.0 "Landmarks"), so the check uses
+// the largest one a log can publish and fails at configuration, not at a later landmark.
+export const MAX_LANDMARK_NUMBER = (1n << 48n) - 1n;
+export function mtcLandmarkIDs(caID, logNumber) {
+  mtcLogID(caID, logNumber);
+  return [1, 2].map((arc) => {
+    const id = `${caID}.${arc}.${logNumber}.${MAX_LANDMARK_NUMBER}`;
+    trustAnchorID(id);
+    return id;
+  });
+}
 export function cosignedMessage({ cosignerID, caID, logNumber, start, end, root, timestamp = 0 }) {
   trustAnchorID(cosignerID);
   const logID = mtcLogID(caID, logNumber);
@@ -384,6 +419,9 @@ export function decodeProof(input) {
   while (p < stop) {
     const id = vec(1),
       signature = vec(2);
+    // MTC -09 editor's copy (4966b4f1): cosigner_id is TrustAnchorID<1..32>, aligned with the
+    // 32-octet limit of the Trust Anchor IDs draft. A longer identifier is a malformed proof.
+    requireThat(id.length <= 32, 'MTC_TRUST_ANCHOR_ID_LENGTH');
     requireThat(
       id.length > 0 &&
         (!previous ||
@@ -400,9 +438,10 @@ export function decodeProof(input) {
   return { extensions, start, end, inclusion, signatures };
 }
 /**
- * MTC -08 section 5.4: a CA MUST NOT sign a subtree containing an entry whose type or
+ * MTC -09 section 5.4: a CA MUST NOT sign a subtree containing an entry whose type or
  * extension_type it does not recognize. This CA recognizes null_entry and
- * tbs_cert_entry with well-formed DER fields, and no entry extension types.
+ * tbs_cert_entry with well-formed DER fields, and no entry extension types, including the
+ * reserved GREASE values, which it never emits.
  */
 export function requireRecognizedLogEntry(entry) {
   requireThat(Buffer.isBuffer(entry) && entry.length >= 4 && entry.length <= 65535, 'MTC_ENTRY_UNRECOGNIZED');
@@ -559,7 +598,9 @@ export function verifyMTC(
     members,
     threshold,
     at = now(),
-    revokedRanges = [],
+    // Required (MTC -09 section 7.5): a relying party states its revoked serial ranges, even when
+    // the list is empty. A missing list is MTC_POLICY, like any other malformed trust input.
+    revokedRanges,
     trustedSubtrees = [],
     policyHash,
     membershipEpoch,
@@ -602,7 +643,7 @@ export function verifyMTC(
     });
   trustAnchorID(caID);
   for (const member of members) trustAnchorID(member.id);
-  requireMTCCosignerKeys(caPublicKey, members);
+  requireMTCCosignerKeys(caPublicKey, members, { verifyOnly: true });
   if (unreachable)
     throw new VerificationError('MTC_INDEPENDENT_POLICY_REQUIRED', 'INDETERMINATE', 'transparency');
   if (bytes(raw).length > MTC_CERTIFICATE_LIMIT) throw unsupported('MTC_CERTIFICATE_SIZE_LIMIT');
@@ -671,10 +712,10 @@ export function verifyMTC(
       requireThat(!keys.has(key) && !equal(memberKeyDER, caKeyDER), 'MTC_DUPLICATE_KEY');
       keys.add(key);
     }
-    // -08 section 7.2 step 12 needs a sufficient set of valid signatures. A recognized
+    // MTC -09 section 7.2 step 12 needs a sufficient set of valid signatures. A recognized
     // cosigner's failing signature is not counted and cannot veto that set (COMMON 135).
     if (
-      !verify(
+      !verifyCosignature(
         cosignedMessage({
           cosignerID: s.cosignerID,
           caID,

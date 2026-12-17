@@ -98,7 +98,7 @@
       "id": "mtc-draft07",
       "name": "MTC standalone with CertConcord policy",
       "version": "2.0.0",
-      "wireProfile": "IETF MTC draft-07/-08 compatible assigned certificate OIDs, subtree and cosigner bytes; old placeholder and mixed identifiers rejected; CertConcord adds RA-authorized allocation and operator/quorum policy; C2SP transport is separately selected",
+      "wireProfile": "IETF MTC draft-07 to draft-09 compatible assigned certificate OIDs, subtree and cosigner bytes; MTCProof cosigner IDs of at most 32 octets; ML-DSA-44 cosignatures verified, never produced; revoked ranges a required relying-party input; old placeholder and mixed identifiers rejected; CertConcord adds RA-authorized allocation and operator/quorum policy; C2SP transport is separately selected",
       "modules": [
         "mtc.mjs",
         "issuance.mjs"
@@ -110,6 +110,8 @@
       ],
       "sources": [
         "mtc",
+        "mtcEditor",
+        "mtcTlog",
         "trustAnchorIds"
       ],
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
@@ -122,7 +124,7 @@
       "id": "certconcord-mtc-landmarks-v1",
       "name": "MTC landmarks",
       "version": "1.0.0",
-      "wireProfile": "Draft-07 landmarks with the corrected row bound; authenticated sequence and independent subtree quorum; scoped, expiring caches",
+      "wireProfile": "MTC draft-09 landmarks in the C2SP mtc-tlog v0.2.0 text format with the corrected row bound, carried in a signed distribution; landmark and landmark-group IDs checked within 32 octets at configuration; authenticated sequence and independent subtree quorum; scoped, expiring caches",
       "modules": [
         "landmark.mjs"
       ],
@@ -131,7 +133,8 @@
       ],
       "sources": [
         "mtc",
-        "mtcEditor"
+        "mtcEditor",
+        "mtcTlog"
       ],
       "inputSemantics": "Exact adapter-defined bytes; upstream encodings preserved as specified in ADAPTERS.md",
       "environment": "Node.js 24.15+; external peer credentials/trust as applicable",

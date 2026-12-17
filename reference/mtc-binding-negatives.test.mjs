@@ -40,7 +40,7 @@ test('the MTC cosigner threshold counts distinct operators, not distinct keys', 
     const cert = issueMTC(tbs, { entries: [logEntryFromTBS(tbs)], index: 0, caID, logNumber: 1,
       cosigners: [{ id: caID, ...ca }, ...members] });
     return () => verifyMTC(cert, { caID, caPublicKey: ca.publicKey, members, threshold: 2,
-      policyHash: c.random(64), membershipEpoch: 1, rtmHash: c.random(64), profileID });
+      policyHash: c.random(64), membershipEpoch: 1, revokedRanges: [], rtmHash: c.random(64), profileID });
   };
   assert.equal(run(false)().verifiedCosigners.length, 2);
   assert.throws(run(true), /MTC_QUORUM/);

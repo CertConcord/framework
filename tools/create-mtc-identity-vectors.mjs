@@ -157,10 +157,15 @@ for (const [id, ca, member] of [
 const cases = [];
 const add = (id, fixture, expected, options = {}) =>
   cases.push({ id, fixture, expected, ...options });
-for (const id of ['short', 'member32', 'log32', 'multibyte-log32', 'unknown33-known'])
-  add(id, id, 'STANDALONE');
+for (const id of ['short', 'member32', 'log32', 'multibyte-log32']) add(id, id, 'STANDALONE');
+// MTC -09 editor's copy (4966b4f1): a cosigner_id longer than 32 octets makes the proof malformed.
+add('unknown33-known', 'unknown33-known', 'MTC_TRUST_ANCHOR_ID_LENGTH', {
+  historicalExpected: 'STANDALONE',
+});
 for (const id of ['member33', 'ca33', 'log33', 'multibyte-log33']) add(id, id, 'TRUST_ANCHOR_ID');
-add('unknown33-only', 'unknown33-only', 'MTC_QUORUM');
+add('unknown33-only', 'unknown33-only', 'MTC_TRUST_ANCHOR_ID_LENGTH', {
+  historicalExpected: 'MTC_QUORUM',
+});
 add('cache-short', 'cache-short', 'LANDMARK', { cache: true });
 for (const id of ['cache-ca33', 'cache-member33', 'cache-log33'])
   add(id, id, 'TRUST_ANCHOR_ID', { cache: true });

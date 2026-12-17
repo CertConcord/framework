@@ -48,6 +48,27 @@ export function snapshotEd25519LogKey(key) {
   requireValue(facts.algorithm==='ed25519','MONITOR_POLICY');
   return facts.canonical;
 }
+// ML-DSA-44 is admitted only to verify log signatures and external witness
+// cosignatures. This component never signs with it. The check reads native
+// key slots only, so a caller-owned object cannot run code here.
+export function isMlDsa44Key(key) {
+  if(utilTypes.isProxy(key)||!utilTypes.isKeyObject(key))return false;
+  let role,algorithm;
+  try {
+    role=Reflect.apply(keyRoleGetter,key,[]);
+    if(role!=='public'&&role!=='private')return false;
+    algorithm=Reflect.apply(nativeAlgorithmGetter,key,[]);
+  } catch {return false;}
+  return algorithm==='ml-dsa-44';
+}
+export function admitMlDsa44PublicKey(key) {
+  requireValue(isMlDsa44Key(key),'NOTE_KEY_SCHEME');
+  const role=Reflect.apply(keyRoleGetter,key,[]);
+  const publicKey=role==='private'?createPublicKey(structuredClone(key)):key;
+  const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
+  requireValue(facts.algorithm==='ml-dsa-44','NOTE_KEY_SCHEME');
+  return facts.canonical;
+}
 export function admitMlDsa87PublicKey(key) {
   requireValue(!utilTypes.isProxy(key)&&utilTypes.isKeyObject(key),'NOTE_KEY_SCHEME');
   const role=Reflect.apply(keyRoleGetter,key,[]);
@@ -134,6 +155,16 @@ export function subtreeInput({name,origin,start=0n,end,root,timestamp=0}) {
   requireValue(start%width===0n&&!utilTypes.isProxy(root)&&Buffer.isBuffer(root)&&utilTypes.isUint8Array(root)&&Reflect.apply(nativeByteLength,root,[])===32,'SUBTREE_CONTEXT');
   const nativeRoot=copyNativeSpan(root,32,'SUBTREE_CONTEXT');
   return Buffer.concat([Buffer.from('subtree/v1\n\0'),text(name),u64(timestamp),text(origin),u64(start),u64(end),nativeRoot]);
+}
+// Verify-only ML-DSA-44 counterpart of verifyCosignature over the same
+// CosignedSubtree input; the signature must be exactly 2,420 bytes.
+export function verifyMlDsa44Cosignature(context,signature,key) {
+  const publicKey=admitMlDsa44PublicKey(key);
+  if(utilTypes.isProxy(signature)||!Buffer.isBuffer(signature)||!utilTypes.isUint8Array(signature)||Reflect.apply(nativeByteLength,signature,[])!==2420)return false;
+  let nativeSignature;
+  try {nativeSignature=copyNativeSpan(signature,2420,'NOTE_SIGNATURE_SPAN');}
+  catch {return false;}
+  return verify(null,subtreeInput(context),{key:publicKey,context:Buffer.alloc(0)},nativeSignature);
 }
 export function verifyCosignature(context,signature,key) {
   const publicKey=admitMlDsa87PublicKey(key);

@@ -83,7 +83,7 @@ for (const mode of ['STANDALONE', 'LANDMARK']) {
         { publicKey: leaf.publicKey, subject: p.name('Range contract') },
         { caID: ca.id, logNumber: 1, index: 0 },
       ),
-      // A CA signs only recognized entries (draft-08 section 5.4); the null entry fills the tree.
+      // A CA signs only recognized entries (draft-09 section 5.4); the null entry fills the tree.
       nullEntry = Buffer.alloc(4),
       entries = [m.logEntryFromTBS(tbs), nullEntry, nullEntry],
       certificate = m.issueMTC(tbs, {
@@ -103,6 +103,7 @@ for (const mode of ['STANDALONE', 'LANDMARK']) {
         policyHash: c.random(64),
         rtmHash: c.random(64),
         membershipEpoch: 1,
+        revokedRanges: [],
       };
     assert.equal(m.verifyMTC(certificate, options).mode, 'STANDALONE');
     assert.deepEqual(m.evaluateInclusion(m.leafHash(entries[0]), 0, 0, 4, proof.inclusion), root);

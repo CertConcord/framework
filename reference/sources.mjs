@@ -12,7 +12,7 @@ export const sources = {
   scittContinuity01:
     'https://www.ietf.org/archive/id/draft-nikolaichuk-scitt-continuity-receipts-01.txt',
   c2spCheckpoint:
-    'https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-checkpoint.md',
+    'https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-checkpoint.md',
   rfc9360: 'https://www.rfc-editor.org/rfc/rfc9360.txt',
   wg10WorkingDraft:
     'https://raw.githubusercontent.com/ISOWG10/ISO-18013/b250e7a64f99e22ceed10d2a5799bed38ee89f85/Working%20Documents/Working%20Draft%20ISO_IEC_18013-5_second-edition_CD_ballot_resolution_v4.pdf',
@@ -95,10 +95,10 @@ export const sources = {
   webauthnPR2078Supplemental:
     'https://raw.githubusercontent.com/w3c/webauthn/f2a5c86f6a093964d1cf471abadc1ab6ee4bc90d/index.bs',
   rawSigningV4: 'https://yubicolabs.github.io/webauthn-sign-extension/4/',
-  mtc: 'https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-08.txt',
-  trustAnchorIds: 'https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-07.txt',
+  mtc: 'https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-09.txt',
+  trustAnchorIds: 'https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-08.txt',
   mtcEditor:
-    'https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/44b1c0b8c54669a35e8d9e96f0e55bb3cab67757/draft-ietf-plants-merkle-tree-certs.md',
+    'https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/765824546dd7fca5fe784d33d439830e8d5428e5/draft-ietf-plants-merkle-tree-certs.md',
   webauthn: 'https://www.w3.org/TR/2026/REC-webauthn-3-20260825/',
   rawSigning:
     'https://raw.githubusercontent.com/w3c/webauthn/9d88b7681b10926a41fd18b78e206a01804ed855/explainers/raw-signing-extension.md',
@@ -113,18 +113,20 @@ export const sources = {
     'https://raw.githubusercontent.com/openid/OpenID4VC-HAIP/aac5372e4aa735667cd066ce4975904b27d120b4/1.1/openid4vc-high-assurance-interoperability-profile-1_1.md',
   joseHPKE: 'https://www.ietf.org/archive/id/draft-ietf-jose-hpke-encrypt-22.txt',
   oauthFirstParty: 'https://www.ietf.org/archive/id/draft-ietf-oauth-first-party-apps-04.txt',
+  mtcTlog:
+    'https://raw.githubusercontent.com/C2SP/C2SP/1ccf0a21f3619b210a791c7df2bb5018798cf430/mtc-tlog.md',
   c2spMirror:
     'https://raw.githubusercontent.com/C2SP/C2SP/625d8db08a0f196540e40f0a2256332275492f78/tlog-mirror.md',
   c2spWitness:
-    'https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-witness.md',
+    'https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-witness.md',
   c2spCosignature:
-    'https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-cosignature.md',
+    'https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-cosignature.md',
   tlogCosignature:
     'https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-cosignature.md',
   c2spNote:
-    'https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/signed-note.md',
+    'https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/signed-note.md',
   c2spTiles:
-    'https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-tiles.md',
+    'https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-tiles.md',
   pkcs11:
     'https://raw.githubusercontent.com/oasis-tcs/pkcs11/6edf334c5b324626c95e82b0cb9737eaaa37a340/published/3-02/pkcs11t.h',
   openssl365:

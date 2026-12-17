@@ -1,0 +1,49 @@
+{
+  "source": {
+    "vector": "vectors/holder-auth.json",
+    "sha256": "d7e7040693da0be8e10beb114d5a23253ca5b4b6ab18f1386324ea3980539efb"
+  },
+  "cases": [
+    {
+      "id": "holder-direct-original-proof",
+      "sourceCaseID": "holder-device-signature",
+      "restoreDuring": "none",
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "holder-direct-proof-fixed-before-key-getter",
+      "sourceCaseID": "changed-holder-signature",
+      "restoreDuring": "issuer-key",
+      "restoredInput": "deviceSigned",
+      "expected": { "overall": "INVALID", "reason": "MDOC_HOLDER_SIGNATURE" }
+    },
+    {
+      "id": "holder-direct-proof-fixed-before-transcript-getter",
+      "sourceCaseID": "changed-holder-signature",
+      "restoreDuring": "session-transcript",
+      "restoredInput": "deviceSigned",
+      "expected": { "overall": "INVALID", "reason": "MDOC_HOLDER_SIGNATURE" }
+    },
+    {
+      "id": "holder-direct-credential-fixed-before-key-getter",
+      "sourceCaseID": "changed-issuer-auth",
+      "restoreDuring": "issuer-key",
+      "restoredInput": "credential",
+      "expected": { "overall": "INVALID", "reason": "COSE_SIGNATURE" }
+    },
+    {
+      "id": "holder-direct-credential-fixed-before-transcript-getter",
+      "sourceCaseID": "changed-issuer-auth",
+      "restoreDuring": "session-transcript",
+      "restoredInput": "credential",
+      "expected": { "overall": "INVALID", "reason": "COSE_SIGNATURE" }
+    },
+    {
+      "id": "holder-direct-transcript-fixed-after-selection",
+      "sourceCaseID": "changed-session-transcript",
+      "restoreDuring": "issuer-key",
+      "restoredInput": "sessionTranscript",
+      "expected": { "overall": "INVALID", "reason": "MDOC_HOLDER_SIGNATURE" }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import {certificate, admittedIssuer, admittedMtcIssuer, digest, noRevocationAvailable, outerSignatureAlgorithm, rejectUnprocessedCritical, basicConstraintsCa, x509Verified, classicalEntry} from './cert-der.mjs';
+import {certificate, admittedIssuer, admittedMtcIssuer, digest, noRevocationAvailable, outerSignatureAlgorithm, rejectUnprocessedCritical, basicConstraintsCa, x509Verified, classicalEntry, CLASSICAL_ALGORITHM_UNSUPPORTED} from './cert-der.mjs';
 import {DerError} from './der.mjs';
 import {sameDirectoryName} from './pinned-constraints.mjs';
 import {parseOcsp, admitOcspSigner, assertOcspSigningUsage, ocspCoversExpired} from './ocsp-der.mjs';
@@ -83,7 +83,8 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
       // as a delegate of the CA above.
       if (!directMtcCa) {
         let signed = false;
-        try { signed = x509Verified('crl-issuer-certificate', crlIssuer, issuer); } catch { signed = false; }
+        try { signed = x509Verified('crl-issuer-certificate', crlIssuer, issuer); }
+        catch (error) { if (error?.code === CLASSICAL_ALGORITHM_UNSUPPORTED) throw error; signed = false; }
         if (!crlIssuer.issuer.equals(issuer.subject) || !signed) throw new DerError('CRL_ISSUER_NOT_AUTHORIZED');
       }
     }

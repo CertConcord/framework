@@ -43,6 +43,8 @@ export interface MTCTrust {
   policyHash: Buffer;
   rtmHash: Buffer;
   membershipEpoch: number;
+  /** Revoked serial ranges of the relying party; required, and an empty list is valid. */
+  revokedRanges: { logNumber: number | bigint; start: number | bigint; end: number | bigint }[];
   [field: string]: unknown;
 }
 export interface LogSigner {

@@ -166,6 +166,7 @@ test('MTC standalone real CA + mirror signatures, DER serial, landmark and revok
     policyHash: c.random(64),
     rtmHash: c.random(64),
     membershipEpoch: 1,
+    revokedRanges: [],
   };
   const result = m.verifyMTC(certificate, options);
   assert.equal(result.mode, 'STANDALONE');

@@ -40,15 +40,6 @@
       "decodedSHA256": "156f64961774c2cd0e33b9907949705c63b7a7c1de4f098284b3748843ccdbc4"
     },
     {
-      "path": "files/18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145.json",
-      "bytes": 31109,
-      "sha256": "18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 31109,
-      "decodedSHA256": "18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145"
-    },
-    {
       "path": "files/27520c5f29cc5642825d73775cc67b58b4c5a8760ad4603af266d9fb1485dc33.bin.b64",
       "bytes": 153553,
       "sha256": "4f9b697770b8dd7f2e037bb74f7c2a77d0eacd5ebc2ac2aaf563e46bbfcf2b14",
@@ -85,6 +76,15 @@
       "decodedSHA256": "34472142707a7f8656dea1b986abe0be0525a10d6fd0ab9f1df2d84b7952051f"
     },
     {
+      "path": "files/373f8e7973f422ec612b9e367bc837e5376c79f024150856b0b296a3e0c5f9a6.json",
+      "bytes": 8191,
+      "sha256": "373f8e7973f422ec612b9e367bc837e5376c79f024150856b0b296a3e0c5f9a6",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 8191,
+      "decodedSHA256": "373f8e7973f422ec612b9e367bc837e5376c79f024150856b0b296a3e0c5f9a6"
+    },
+    {
       "path": "files/3a132b434695d34b100d302b053ab1e460b5026b2a912f81a9314cf3afffdee2.cbor.b64",
       "bytes": 153553,
       "sha256": "516faf9690eeaa95e2354b57e15852c442754d9ed62c3da4df50e26b66c8056d",
@@ -112,6 +112,15 @@
       "decodedSHA256": "4169be7af45b6d6ce1bdc128756f5304c59cf140c57843010b38663c76cf927d"
     },
     {
+      "path": "files/489ab62539a052347f2ce67667f019815f1c6a30a74e53d048425c5acbaec4b6.json",
+      "bytes": 8191,
+      "sha256": "489ab62539a052347f2ce67667f019815f1c6a30a74e53d048425c5acbaec4b6",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 8191,
+      "decodedSHA256": "489ab62539a052347f2ce67667f019815f1c6a30a74e53d048425c5acbaec4b6"
+    },
+    {
       "path": "files/5930adb42485cd26be11ef922b72a909ac06c3043d3441bac8f09664c4d81f47.cbor.b64",
       "bytes": 153553,
       "sha256": "0d517790410df44c28f0b1b0a60c2820266cbdeb5892d3d9074c3cb3f659462b",
@@ -119,15 +128,6 @@
       "encoding": "base64",
       "decodedBytes": 115163,
       "decodedSHA256": "5930adb42485cd26be11ef922b72a909ac06c3043d3441bac8f09664c4d81f47"
-    },
-    {
-      "path": "files/5aaf832dade3dfaad32bd7118fc5e566ae0a24a44e6a2ddcc096dcba0ca6ff4c.json",
-      "bytes": 31105,
-      "sha256": "5aaf832dade3dfaad32bd7118fc5e566ae0a24a44e6a2ddcc096dcba0ca6ff4c",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 31105,
-      "decodedSHA256": "5aaf832dade3dfaad32bd7118fc5e566ae0a24a44e6a2ddcc096dcba0ca6ff4c"
     },
     {
       "path": "files/6569af5389f9f9eb9eed4f344742cad6b01be890e67b98a5cc11d66a9c798647.bin.b64",
@@ -139,13 +139,22 @@
       "decodedSHA256": "6569af5389f9f9eb9eed4f344742cad6b01be890e67b98a5cc11d66a9c798647"
     },
     {
-      "path": "files/67c7502cd2eccf69a6ad506803db8deffd29d860f945f797161f21363cdfa1ce.json",
+      "path": "files/65f5e8515f9604d60a5117c72b930d15bff4aad7954de5f43c72c6cf3f065dd9.json",
       "bytes": 8191,
-      "sha256": "67c7502cd2eccf69a6ad506803db8deffd29d860f945f797161f21363cdfa1ce",
+      "sha256": "65f5e8515f9604d60a5117c72b930d15bff4aad7954de5f43c72c6cf3f065dd9",
       "mediaType": "application/json",
       "encoding": "utf8",
       "decodedBytes": 8191,
-      "decodedSHA256": "67c7502cd2eccf69a6ad506803db8deffd29d860f945f797161f21363cdfa1ce"
+      "decodedSHA256": "65f5e8515f9604d60a5117c72b930d15bff4aad7954de5f43c72c6cf3f065dd9"
+    },
+    {
+      "path": "files/6be47a0306a2c85f2c01b8a8576656daa09e6f75d1b5d22f9fa3b42a0b141589.json",
+      "bytes": 31136,
+      "sha256": "6be47a0306a2c85f2c01b8a8576656daa09e6f75d1b5d22f9fa3b42a0b141589",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 31136,
+      "decodedSHA256": "6be47a0306a2c85f2c01b8a8576656daa09e6f75d1b5d22f9fa3b42a0b141589"
     },
     {
       "path": "files/6cc319ae4d4f98c4247ad5af63fa0b952aa248817c30a393cae12a42f837b68a.spki.b64",
@@ -175,15 +184,6 @@
       "decodedSHA256": "8062082f231f957e9057b7d363f698bce2c48ae57f9ea75487f9f24c7218d625"
     },
     {
-      "path": "files/8503f0a786cc33a8fbad099b1af1cc82abaafe33369811c6263eef65efc8f4af.json",
-      "bytes": 8191,
-      "sha256": "8503f0a786cc33a8fbad099b1af1cc82abaafe33369811c6263eef65efc8f4af",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 8191,
-      "decodedSHA256": "8503f0a786cc33a8fbad099b1af1cc82abaafe33369811c6263eef65efc8f4af"
-    },
-    {
       "path": "files/87274fc406f1b6de0dd26c624cd5e1365858a7c35e480b2de48b280f4736e246.bin.b64",
       "bytes": 50625,
       "sha256": "a48a8d35d5979bbddb5320e84e71a1487ca36c01897909fddc496e011a04ada1",
@@ -191,15 +191,6 @@
       "encoding": "base64",
       "decodedBytes": 37967,
       "decodedSHA256": "87274fc406f1b6de0dd26c624cd5e1365858a7c35e480b2de48b280f4736e246"
-    },
-    {
-      "path": "files/8828ef542831873f4c66abe29cc166878f946ec36ac2ff0ba9d7559cd5c2996d.json",
-      "bytes": 8191,
-      "sha256": "8828ef542831873f4c66abe29cc166878f946ec36ac2ff0ba9d7559cd5c2996d",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 8191,
-      "decodedSHA256": "8828ef542831873f4c66abe29cc166878f946ec36ac2ff0ba9d7559cd5c2996d"
     },
     {
       "path": "files/98f615379bae27e603bc420467e7b8c8fef1e69cd2e464c65c2e3d2dc3007b56.bin.b64",
@@ -211,22 +202,13 @@
       "decodedSHA256": "98f615379bae27e603bc420467e7b8c8fef1e69cd2e464c65c2e3d2dc3007b56"
     },
     {
-      "path": "files/a1b1d833562cec6f88013928b8eee4dc618275de58d039a9ca10e565be2282a0.json",
-      "bytes": 8191,
-      "sha256": "a1b1d833562cec6f88013928b8eee4dc618275de58d039a9ca10e565be2282a0",
+      "path": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
+      "bytes": 31136,
+      "sha256": "a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883",
       "mediaType": "application/json",
       "encoding": "utf8",
-      "decodedBytes": 8191,
-      "decodedSHA256": "a1b1d833562cec6f88013928b8eee4dc618275de58d039a9ca10e565be2282a0"
-    },
-    {
-      "path": "files/a3fdbaaa9cca1577309030d77eecad04cc3d37086448ac5a00932976fb9229ad.json",
-      "bytes": 31081,
-      "sha256": "a3fdbaaa9cca1577309030d77eecad04cc3d37086448ac5a00932976fb9229ad",
-      "mediaType": "application/json",
-      "encoding": "utf8",
-      "decodedBytes": 31081,
-      "decodedSHA256": "a3fdbaaa9cca1577309030d77eecad04cc3d37086448ac5a00932976fb9229ad"
+      "decodedBytes": 31136,
+      "decodedSHA256": "a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883"
     },
     {
       "path": "files/a991a2c32cef84d9876f2c0805b137f1ae824565817db18f63615c27b147e012.bin.b64",
@@ -254,6 +236,15 @@
       "encoding": "base64",
       "decodedBytes": 149231,
       "decodedSHA256": "ab7c2e85b72aea8f95c690737f690c7ad73ac4f8afee3066e818d519ba1a0a02"
+    },
+    {
+      "path": "files/aee6b391fd85a419df349b59bc12f29a9eb8fbcff90ea6f6f51b5f152d7f0eb0.json",
+      "bytes": 31108,
+      "sha256": "aee6b391fd85a419df349b59bc12f29a9eb8fbcff90ea6f6f51b5f152d7f0eb0",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 31108,
+      "decodedSHA256": "aee6b391fd85a419df349b59bc12f29a9eb8fbcff90ea6f6f51b5f152d7f0eb0"
     },
     {
       "path": "files/b0ea0b0d846ac5dd89b2cc1009b35feba3e0c3343cba9090bbc0545cd2c6a6e9.bin.b64",
@@ -301,6 +292,15 @@
       "decodedSHA256": "db4716ac31f799176c32e4f0e8f7fe69a48153918df796201031ca7027339ae5"
     },
     {
+      "path": "files/dc2826d8ebd35d4696b424956db25251ad03e4728235de0964b36d100e85ce42.json",
+      "bytes": 8191,
+      "sha256": "dc2826d8ebd35d4696b424956db25251ad03e4728235de0964b36d100e85ce42",
+      "mediaType": "application/json",
+      "encoding": "utf8",
+      "decodedBytes": 8191,
+      "decodedSHA256": "dc2826d8ebd35d4696b424956db25251ad03e4728235de0964b36d100e85ce42"
+    },
+    {
       "path": "files/e1d1a9c0df75033ca31526e03e7cc4cfbea44d80dbfb28b44aa74da2ea48e348.bin.b64",
       "bytes": 9985,
       "sha256": "e5065363e9abed668a68cb71d3cecbff49c15edb3f44a4225ff3576838a7a93b",
@@ -319,13 +319,13 @@
       "decodedSHA256": "eb10d75a0a9df87f9ab01840ada465a93182ad45f97a192b8c5f73e6e02c33e7"
     },
     {
-      "path": "files/f6f806078a74db4d70d91eb8a568b43eb56c69c1d9cb5e6c9193195a44359fdd.json",
-      "bytes": 31109,
-      "sha256": "f6f806078a74db4d70d91eb8a568b43eb56c69c1d9cb5e6c9193195a44359fdd",
+      "path": "files/f2fcdff0c055408bb1625ae367363b9c961894ffe1f2e745e76a630aeeaa0eb9.json",
+      "bytes": 31132,
+      "sha256": "f2fcdff0c055408bb1625ae367363b9c961894ffe1f2e745e76a630aeeaa0eb9",
       "mediaType": "application/json",
       "encoding": "utf8",
-      "decodedBytes": 31109,
-      "decodedSHA256": "f6f806078a74db4d70d91eb8a568b43eb56c69c1d9cb5e6c9193195a44359fdd"
+      "decodedBytes": 31132,
+      "decodedSHA256": "f2fcdff0c055408bb1625ae367363b9c961894ffe1f2e745e76a630aeeaa0eb9"
     },
     {
       "path": "files/fc25a5711dba96eed90c7675ee62d69bcdc8f9bc337f117700a57a8b8770dd3e.spki.b64",
@@ -343,7 +343,7 @@
       "description": "Original MTC -08 certificate, CMS signature and signed WebAuthn ActivationEvidence body under the selected trust input.",
       "format": "CMS",
       "bytes": "files/27520c5f29cc5642825d73775cc67b58b4c5a8760ad4603af266d9fb1485dc33.cbor.b64",
-      "trust": "files/18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145.json",
+      "trust": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
       "expected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
@@ -398,7 +398,7 @@
       "description": "The ActivationEvidence leaf is absent; the same TSA timestamps the remaining package at P.",
       "format": "CMS",
       "bytes": "files/a991a2c32cef84d9876f2c0805b137f1ae824565817db18f63615c27b147e012.cbor.b64",
-      "trust": "files/18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145.json",
+      "trust": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
       "expected": {
         "overall": "INDETERMINATE",
         "reason": "ECP_MISSING_OBJECT",
@@ -429,7 +429,7 @@
       "description": "The leaf is absent and the permit signer is appointed without PERMIT_AUTHORITY.",
       "format": "CMS",
       "bytes": "files/a991a2c32cef84d9876f2c0805b137f1ae824565817db18f63615c27b147e012.cbor.b64",
-      "trust": "files/a3fdbaaa9cca1577309030d77eecad04cc3d37086448ac5a00932976fb9229ad.json",
+      "trust": "files/aee6b391fd85a419df349b59bc12f29a9eb8fbcff90ea6f6f51b5f152d7f0eb0.json",
       "expected": {
         "overall": "INVALID",
         "reason": "AUTHORITY_ROLE",
@@ -456,7 +456,7 @@
       "description": "One byte of the retained assertion signature differs from the committed assertion.",
       "format": "CMS",
       "bytes": "files/3a132b434695d34b100d302b053ab1e460b5026b2a912f81a9314cf3afffdee2.cbor.b64",
-      "trust": "files/18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145.json",
+      "trust": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_HASH",
@@ -479,7 +479,7 @@
       "description": "The retained credential states the other backupEligible value, so its credentialHash differs.",
       "format": "CMS",
       "bytes": "files/34472142707a7f8656dea1b986abe0be0525a10d6fd0ab9f1df2d84b7952051f.cbor.b64",
-      "trust": "files/18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145.json",
+      "trust": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_HASH",
@@ -502,7 +502,7 @@
       "description": "A re-signed permit commits to the same assertion under the other backupEligible credential; the receipt is re-signed over it.",
       "format": "CMS",
       "bytes": "files/8062082f231f957e9057b7d363f698bce2c48ae57f9ea75487f9f24c7218d625.cbor.b64",
-      "trust": "files/18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145.json",
+      "trust": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ACTIVATION_EVIDENCE_HASH",
@@ -525,7 +525,7 @@
       "description": "The permit signer is appointed only as RECEIPT, STATUS and EXECUTION_BINDING authority.",
       "format": "CMS",
       "bytes": "files/27520c5f29cc5642825d73775cc67b58b4c5a8760ad4603af266d9fb1485dc33.cbor.b64",
-      "trust": "files/a3fdbaaa9cca1577309030d77eecad04cc3d37086448ac5a00932976fb9229ad.json",
+      "trust": "files/aee6b391fd85a419df349b59bc12f29a9eb8fbcff90ea6f6f51b5f152d7f0eb0.json",
       "expected": {
         "overall": "INVALID",
         "reason": "AUTHORITY_ROLE",
@@ -552,7 +552,7 @@
       "description": "The registration authority certificate is appointed only as RECOVERY_AUTHORITY.",
       "format": "CMS",
       "bytes": "files/27520c5f29cc5642825d73775cc67b58b4c5a8760ad4603af266d9fb1485dc33.cbor.b64",
-      "trust": "files/5aaf832dade3dfaad32bd7118fc5e566ae0a24a44e6a2ddcc096dcba0ca6ff4c.json",
+      "trust": "files/f2fcdff0c055408bb1625ae367363b9c961894ffe1f2e745e76a630aeeaa0eb9.json",
       "expected": {
         "overall": "INVALID",
         "reason": "AUTHORITY_ROLE",
@@ -579,7 +579,7 @@
       "description": "The document timestamp is issued 30 seconds after the permit expired.",
       "format": "CMS",
       "bytes": "files/cfd9283f91064e361c2f453bd950aa272c2cf2831f61651e07ee0ddd3ad3f280.cbor.b64",
-      "trust": "files/18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145.json",
+      "trust": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
       "expected": {
         "overall": "INVALID",
         "reason": "DOCUMENT_TIMESTAMP_OPERATION_WINDOW",
@@ -602,7 +602,7 @@
       "description": "A re-signed receipt states execution at the permit expiry instant.",
       "format": "CMS",
       "bytes": "files/5930adb42485cd26be11ef922b72a909ac06c3043d3441bac8f09664c4d81f47.cbor.b64",
-      "trust": "files/18dd379e614d20b65b5bc9cd0086d418cc83ccc9011530da2ba5ae547cc5f145.json",
+      "trust": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ECP_PERMIT",
@@ -625,7 +625,7 @@
     {
       "id": "cms-webauthn-retained-renewed",
       "description": "The original package under timestamp and SHA-512 hash renewal; historical authorization at H = first proof and current admissibility with a refreshed status statement.",
-      "options": "files/8503f0a786cc33a8fbad099b1af1cc82abaafe33369811c6263eef65efc8f4af.json",
+      "options": "files/373f8e7973f422ec612b9e367bc837e5376c79f024150856b0b296a3e0c5f9a6.json",
       "expected": {
         "overall": "VALID",
         "preservation": {
@@ -646,7 +646,7 @@
     {
       "id": "cms-webauthn-retained-stale-current",
       "description": "The current package keeps the original status statement, which is stale at the current knowledge time.",
-      "options": "files/67c7502cd2eccf69a6ad506803db8deffd29d860f945f797161f21363cdfa1ce.json",
+      "options": "files/65f5e8515f9604d60a5117c72b930d15bff4aad7954de5f43c72c6cf3f065dd9.json",
       "expected": {
         "overall": "INDETERMINATE",
         "preservation": {
@@ -667,7 +667,7 @@
     {
       "id": "cms-webauthn-retained-known-compromise",
       "description": "The retained history publishes an authenticated compromise of the permit and receipt key at the current knowledge time.",
-      "options": "files/a1b1d833562cec6f88013928b8eee4dc618275de58d039a9ca10e565be2282a0.json",
+      "options": "files/dc2826d8ebd35d4696b424956db25251ad03e4728235de0964b36d100e85ce42.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {
@@ -688,7 +688,7 @@
     {
       "id": "cms-webauthn-retained-missing-evidence",
       "description": "The preserved package lacks its ActivationEvidence leaf; both decisions report the missing body.",
-      "options": "files/8828ef542831873f4c66abe29cc166878f946ec36ac2ff0ba9d7559cd5c2996d.json",
+      "options": "files/489ab62539a052347f2ce67667f019815f1c6a30a74e53d048425c5acbaec4b6.json",
       "expected": {
         "overall": "INDETERMINATE",
         "preservation": {

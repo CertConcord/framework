@@ -214,7 +214,7 @@ test('LF1: revokedRanges take integers of either type and refuse other types', (
     entries = [nul, nul, m.logEntryFromTBS(tbs), nul],
     raw = m.issueMTC(tbs, { entries, index: 2, caID, logNumber,
       cosigners: [{ id: caID, privateKey: ca.privateKey }, ...members] }),
-    trust = { caID, caPublicKey: ca.publicKey, members, threshold: 2, membershipEpoch: 1, at, ...hashes64 };
+    trust = { caID, caPublicKey: ca.publicKey, members, threshold: 2, membershipEpoch: 1, revokedRanges: [], at, ...hashes64 };
   const result = (revokedRanges) => {
     try {
       return m.verifyMTC(raw, { ...trust, revokedRanges }).mode;
@@ -251,7 +251,7 @@ test('CH1: scope hashes are 64-byte commitments on the standalone, cache and lan
       cosigners: [{ id: caID, privateKey: ca.privateKey }, ...members] }),
     relative = p.certificateFromTBS(tbs, p.OID.mtc, m.encodeProof({ start: 0, end: 2,
       inclusion: m.inclusionProof(entries, 0, 0, 2) })),
-    trust = { caID, caPublicKey: ca.publicKey, members, threshold: 2, membershipEpoch: 1, at, ...hashes64 };
+    trust = { caID, caPublicKey: ca.publicKey, members, threshold: 2, membershipEpoch: 1, revokedRanges: [], at, ...hashes64 };
   const cacheFor = (h) => [{ caID, logNumber, start: 0, end: 2, root: m.treeHash(entries), membershipEpoch: 1,
     mode: 'LIVE', policyHash: h, rtmHash: h, validFrom: at - 1, expiresAt: at + 60 }];
   const result = (raw, options) => {
@@ -352,7 +352,7 @@ test('LW1: a landmark-derived cache entry ends at E + 1, matching the last activ
       const subtrees = storeFor(journal).accept(dist, { at: acceptAt });
       assert.ok(subtrees.every((t) => t.expiresAt === E + 1));
       return m.verifyMTC(relative, { ...base(), members, threshold: 2, caPublicKey: ca.publicKey,
-        profileID: PERSON, at: verifyAt, trustedSubtrees: subtrees }).mode;
+        profileID: PERSON, at: verifyAt, trustedSubtrees: subtrees, revokedRanges: [] }).mode;
     } catch (error) {
       return error.code;
     } finally {
@@ -420,7 +420,7 @@ test('P1: MTCProof and certificate size limits are UNSUPPORTED with coded reason
   const at = c.now(),
     tbs = m.createMTCTBS({ publicKey: c.generate('ml-dsa-65').publicKey, subject: p.name('Synthetic size'),
       notBefore: at - 60, notAfter: at + 3600, profileID: PERSON }, { caID, logNumber, index: 0 }),
-    trust = { caID, caPublicKey: ca.publicKey, members, threshold: 2, membershipEpoch: 1, at, ...hashes64 };
+    trust = { caID, caPublicKey: ca.publicKey, members, threshold: 2, membershipEpoch: 1, revokedRanges: [], at, ...hashes64 };
   const outcomeOf = (raw) => {
     try {
       return m.verifyMTC(raw, trust).mode;
@@ -463,7 +463,7 @@ test('landmark root scope snapshots survive caller and returned-cache mutation',
     try {
       return m.verifyMTC(relative, {
         caID, caPublicKey: ca.publicKey, members, threshold: 2,
-        membershipEpoch: 1, policyHash, rtmHash,
+        membershipEpoch: 1, revokedRanges: [], policyHash, rtmHash,
         trustedSubtrees: cache, profileID: PERSON, at,
       }).mode;
     } catch (error) {
@@ -530,11 +530,15 @@ test('landmark mirror membership and nested public keys are fixed at constructio
   const at = c.now(), expiry = at + 1000,
     entries = entriesFor(2, 'member snapshot'),
     sequence = [{ number: 0, size: 0, expiry: 0 }, { number: 1, size: 2, expiry }],
-    alternate = c.generate('ml-dsa-87');
-  const signedWith = async (first) => {
+    alternate = c.generate('ml-dsa-87'),
+    // MTC -09 section 5.3: a cosigner ID specifies its public key, so the rotated key of the
+    // first operator is a distinct cosigner with its own ID.
+    alternateID = '32473.10';
+  const signedWith = async (first, firstID = members[0].id) => {
     const journals = [new Journal(), new Journal()];
     const mirrors = [first, members[1]].map((key, index) => new m.Mirror({
-      journal: journals[index], id: members[index].id, privateKey: key.privateKey,
+      journal: journals[index], id: index === 0 ? firstID : members[index].id,
+      privateKey: key.privateKey,
     }));
     try {
       for (const mirror of mirrors) mirror.cosign({ caID, logNumber, entries });
@@ -545,7 +549,7 @@ test('landmark mirror membership and nested public keys are fixed at constructio
     }
   };
   const signedA = await signedWith(members[0]),
-    signedB = await signedWith(alternate),
+    signedB = await signedWith(alternate, alternateID),
     acceptanceAt = Math.max(
       readControl(signedA, 'LandmarkDistribution', ca.certificate).issuedAt,
       readControl(signedB, 'LandmarkDistribution', ca.certificate).issuedAt,
@@ -570,17 +574,22 @@ test('landmark mirror membership and nested public keys are fixed at constructio
     store.policyHash.fill(0);
     store.rtmHash.fill(0);
     const before = journal.get('landmark-store', store.id);
-    assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'LANDMARK_SIGNATURE');
+    // The rotated key signs under its own cosigner ID, which this store does not select.
+    assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'LANDMARK_QUORUM');
     assert.deepEqual(journal.get('landmark-store', store.id), before);
 
+    // Rewriting a caller member to the rotated cosigner must not reach the retained store.
+    configured[0].id = alternateID;
     configured[0].publicKey = alternate.publicKey;
     configured.splice(1, 1, { ...configured[1], publicKey: alternate.publicKey });
     callerCertificate.fill(0);
     assert.deepEqual(store.certificate, ca.certificate);
     const exposed = store.members;
+    exposed[0].id = alternateID;
     exposed[0].publicKey = alternate.publicKey;
     exposed.pop();
-    assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'LANDMARK_SIGNATURE');
+    // The rotated key signs under its own cosigner ID, which this store does not select.
+    assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'LANDMARK_QUORUM');
     assert.deepEqual(journal.get('landmark-store', store.id), before);
     assert.equal(code(() => store.accept(signedA, { at: acceptanceAt })), 'ACCEPT');
   } finally {
@@ -590,9 +599,10 @@ test('landmark mirror membership and nested public keys are fixed at constructio
   const rotated = new Journal();
   try {
     const selected = members.map(({ id, operatorID, publicKey }, index) =>
-      ({ id, operatorID, publicKey: index === 0 ? alternate.publicKey : publicKey }));
+      index === 0 ? { id: alternateID, operatorID, publicKey: alternate.publicKey }
+        : { id, operatorID, publicKey });
     const store = makeStore(rotated, selected);
-    assert.equal(code(() => store.accept(signedA, { at: acceptanceAt })), 'LANDMARK_SIGNATURE');
+    assert.equal(code(() => store.accept(signedA, { at: acceptanceAt })), 'LANDMARK_QUORUM');
     assert.equal(code(() => store.accept(signedB, { at: acceptanceAt })), 'ACCEPT');
   } finally {
     rotated.close();

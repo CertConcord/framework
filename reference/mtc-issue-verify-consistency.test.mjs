@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createPublicKey, generateKeyPairSync } from 'node:crypto';
+import { createPublicKey, generateKeyPairSync, sign as cryptoSign, verify as cryptoVerify } from 'node:crypto';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import * as m from './mtc.mjs';
@@ -58,6 +58,7 @@ for (const row of corpus.cases)
           members: policy.members.map((v) => ({ ...v, publicKey: keyOf(v.publicKeyHex) })),
           threshold: policy.threshold,
           membershipEpoch: 1,
+          revokedRanges: [],
           policyHash,
           rtmHash,
           at: policy.at,
@@ -72,7 +73,7 @@ const caID = '32473.10',
   at = c.now(),
   ca = c.generate('ml-dsa-87'),
   mirrors = [0, 1].map((i) => ({ id: '32473.' + (20 + i), operatorID: 'op-' + i, ...c.generate('ml-dsa-87') })),
-  trust = { caID, caPublicKey: ca.publicKey, members: mirrors, threshold: 2, membershipEpoch: 1, at, policyHash, rtmHash };
+  trust = { caID, caPublicKey: ca.publicKey, members: mirrors, threshold: 2, membershipEpoch: 1, revokedRanges: [], at, policyHash, rtmHash };
 const cosigners = [{ id: caID, privateKey: ca.privateKey }, ...mirrors];
 const nul = Buffer.from('00000000', 'hex');
 const tlv = (tag, body) => c.der(tag, body);
@@ -253,7 +254,7 @@ function issuerFixture(t, { path, mirrorFailure, caPrivateKey } = {}) {
     ra) };
   };
   const verifyTrust = { caID: scope.issuerID, caPublicKey: caControl.publicKey, members: [member], threshold: 1,
-    policyHash, rtmHash, membershipEpoch: 1, profileID: PERSON, at };
+    policyHash, rtmHash, membershipEpoch: 1, revokedRanges: [], profileID: PERSON, at };
   return { state, reopen, rows, approved, signedWithoutRACheck, verifyTrust, ra, failure,
     journal: () => issuerJournal, scope };
 }
@@ -389,7 +390,51 @@ test(`IG1: a mirror fault (${failure}) keeps the request APPENDED and reconciles
   assert.deepEqual(f.state.issuer.revokedRanges(), []);
 });
 
-test('K1: CA and mirror cosigners admit ML-DSA-87 only, decided from the SPKI before signatures', () => {
+test('an ML-DSA-87 CA cosignature uses the empty context and is 4627 octets', () => {
+  // MTC -09 editor's copy (#379): an ML-DSA CA cosignature signs the encoded CosignedSubtree with
+  // the default empty context string.
+  const tbs = m.createMTCTBS(fields(c.generate('ml-dsa-65')), { caID, logNumber, index: 0 }),
+    entries = [m.logEntryFromTBS(tbs)],
+    raw = m.issueMTC(tbs, { entries, index: 0, caID, logNumber, cosigners }),
+    { root } = m.verifyMTC(raw, trust),
+    proof = m.decodeProof(p.parseCertificate(raw).signature),
+    { signature } = proof.signatures.find((s) => s.cosignerID === caID),
+    message = m.cosignedMessage({ cosignerID: caID, caID, logNumber, start: proof.start, end: proof.end, root });
+  assert.equal(signature.length, 4627);
+  assert.equal(cryptoVerify(null, message, { key: ca.publicKey, context: Buffer.alloc(0) }, signature), true);
+  assert.equal(cryptoVerify(null, message, { key: ca.publicKey, context: Buffer.from('MTC') }, signature), false);
+});
+
+test('an ML-DSA-44 mirror cosignature is verified but never produced', () => {
+  // C2SP mtc-tlog v0.2.0 "Cosigners": an MTC cosigner signs with ML-DSA-44. The reference
+  // verifies such a cosignature; its CA, mirrors and landmark publisher still sign ML-DSA-87.
+  const tbs = m.createMTCTBS(fields(c.generate('ml-dsa-65')), { caID, logNumber, index: 0 }),
+    entries = [m.logEntryFromTBS(tbs)],
+    raw = m.issueMTC(tbs, { entries, index: 0, caID, logNumber, cosigners: [cosigners[0], cosigners[1]] }),
+    { root } = m.verifyMTC(raw, { ...trust, threshold: 1, members: [mirrors[0]] }),
+    mirror44 = { id: '32473.30', operatorID: 'op-44', ...generateKeyPairSync('ml-dsa-44') },
+    proof = m.decodeProof(p.parseCertificate(raw).signature);
+  const message = m.cosignedMessage({ cosignerID: mirror44.id, caID, logNumber, start: proof.start, end: proof.end, root }),
+    signature = cryptoSign(null, message, mirror44.privateKey);
+  assert.equal(signature.length, 2420);
+  const withMirror44 = p.certificateFromTBS(tbs, p.OID.mtc,
+    m.encodeProof({ ...proof, signatures: [...proof.signatures, { cosignerID: mirror44.id, signature }] }));
+  const policy = { ...trust, members: [mirrors[0], mirror44] };
+  const result = m.verifyMTC(withMirror44, policy);
+  assert.equal(result.mode, 'STANDALONE');
+  assert.deepEqual(result.verifiedCosigners.map((v) => v.id).sort(), [mirrors[0].id, mirror44.id].sort());
+  // A wrong-length or altered ML-DSA-44 signature does not count.
+  for (const bad of [signature.subarray(0, 2419), Buffer.concat([signature.subarray(0, 2419), Buffer.from([signature[2419] ^ 1])])]) {
+    const altered = p.certificateFromTBS(tbs, p.OID.mtc,
+      m.encodeProof({ ...proof, signatures: [...proof.signatures, { cosignerID: mirror44.id, signature: bad }] }));
+    assert.throws(() => m.verifyMTC(altered, policy), { code: 'MTC_COSIGNATURE' });
+  }
+  // Output stays ML-DSA-87: the issuer and the landmark publisher refuse an ML-DSA-44 key.
+  assert.throws(() => m.requireMTCCosignerKey(mirror44.publicKey), { code: 'MTC_COSIGNER_ALGORITHM' });
+  assert.equal(m.requireMTCCosignerKey(mirror44.publicKey, { verifyOnly: true }).length, 1334);
+});
+
+test('K1: CA and mirror cosigners admit ML-DSA-87 (and verify-only ML-DSA-44), decided from the SPKI before signatures', () => {
   const tbs = m.createMTCTBS(fields(c.generate('ml-dsa-65')), { caID, logNumber, index: 0 }),
     entries = [m.logEntryFromTBS(tbs)],
     unknown = { id: '32473.99', privateKey: bindClassicalFixture(generateKeyPairSync('ed25519')).privateKey },
@@ -397,7 +442,15 @@ test('K1: CA and mirror cosigners admit ML-DSA-87 only, decided from the SPKI be
   // Control: all ML-DSA-87; an unknown cosigner ID is ignored whatever its algorithm.
   assert.equal(m.verifyMTC(raw, trust).mode, 'STANDALONE');
   const unsupported = { code: 'MTC_COSIGNER_ALGORITHM', overall: 'UNSUPPORTED' };
-  for (const type of ['ml-dsa-44', 'ml-dsa-65', 'ed25519']) {
+  // A configured ML-DSA-44 key is admitted for verification; a CA signature made by another key
+  // then fails, and a valid quorum of the remaining mirror still stands.
+  const mlDsa44 = generateKeyPairSync('ml-dsa-44').publicKey;
+  assert.throws(() => m.verifyMTC(raw, { ...trust, caPublicKey: mlDsa44 }), { code: 'MTC_COSIGNATURE' });
+  assert.equal(
+    m.verifyMTC(raw, { ...trust, threshold: 1, members: [mirrors[0], { ...mirrors[1], publicKey: mlDsa44 }] }).mode,
+    'STANDALONE',
+  );
+  for (const type of ['ml-dsa-65', 'ed25519']) {
     const other = bindClassicalFixture(generateKeyPairSync(type)).publicKey;
     assert.throws(() => m.verifyMTC(raw, { ...trust, caPublicKey: other }), unsupported, type);
     // A recognized mirror outside the set makes the policy unsupported even with a quorum left.

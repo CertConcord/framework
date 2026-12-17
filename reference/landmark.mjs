@@ -12,6 +12,7 @@ import {
   requireMTCCosignerKey,
   requireMTCCosignerKeys,
   logEntryNotAfter,
+  mtcLandmarkIDs,
 } from './mtc.mjs';
 import { landmarkRelativeCertificate } from './transparency.mjs';
 
@@ -43,8 +44,8 @@ function parseLandmarkSequence(text, { at = now(), maxActive = 1024 } = {}) {
     if (v.number === 0n) requireThat(v.size === 0n && v.expiry === 0n, 'LANDMARK_GENESIS');
     if (next) requireThat(v.size > next.size && v.expiry >= next.expiry, 'LANDMARK_ORDER');
   }
-  // MTC -08 section 6.4.3: the document needs at least one expiration time before the
-  // current time. A decoder processes only the prefix that ends at the first expired line;
+  // C2SP mtc-tlog v0.2.0 "Landmarks" (the format MTC -08 section 6.4.3 carried): the
+  // document needs at least one expiration time before the current time. A decoder processes only the prefix that ends at the first expired line;
   // landmarks that expired after publication follow it. An expiry equal to `at` is active.
   // MTC -09 section 6.4.1: landmark zero is never active, so it always ends the prefix,
   // even at time 0 when its zero expiry is not yet in the past.
@@ -80,6 +81,7 @@ export class LandmarkPublisher {
     rtmHash,
     membershipEpoch,
   }) {
+    mtcLandmarkIDs(caID, logNumber);
     Object.assign(this, {
       journal,
       caID,
@@ -103,7 +105,7 @@ export class LandmarkPublisher {
         sequence = row?.value.sequence ?? [{ number: 0, size: 0, expiry: 0 }],
         last = sequence.at(-1);
       requireThat(entries.length > last.size && expiresAt >= last.expiry, 'LANDMARK_ALLOCATION');
-      // -08 section 6.4.1: a landmark expires no earlier than every certificate it covers.
+      // MTC -09 section 6.4.1: a landmark expires no earlier than every certificate it covers.
       // Each notAfter is read from the logged entry bytes, not taken from the caller.
       for (const entry of entries.slice(Number(last.size))) {
         const notAfter = logEntryNotAfter(entry);
@@ -169,14 +171,16 @@ export class LandmarkPublisher {
       issuedAt: at,
       // The signed window is half-open and ends at E + 1 for the earliest active landmark
       // expiry E: that landmark is active through E, so a store accepts the whole published
-      // prefix throughout the window and no later (-08 section 6.4.3).
+      // prefix throughout the window and no later (mtc-tlog v0.2.0 "Landmarks"). The signed
+      // CMS distribution is this Framework's way of publishing landmarks (MTC -09 section 6.4.3);
+      // the mtc-tlog URL and content type do not apply to it.
       expiresAt: Math.min(at + 300, live[0] ? live[0].expiry + 1 : Infinity),
     };
     const signed = signCMS(
       { content: D('LandmarkDistribution', statement), certificate: this.certificate },
       this.caKey,
     );
-    // A relative certificate may omit subtree signatures only while its covering
+    // A relative certificate may omit subtree cosignatures only while its covering
     // landmark appears in a distribution this publisher has completed signing.
     this.#publishedWindow = Object.freeze({ first, last, issuedAt: statement.issuedAt, expiresAt: statement.expiresAt });
     return signed;
@@ -247,6 +251,7 @@ export class LandmarkStore {
         typeof authorityResolver === 'function',
       'CONTROL_TRUST_REQUIRED',
     );
+    mtcLandmarkIDs(caID, logNumber);
     this.#trustDomainID = Buffer.from(trustDomainID);
     this.#authorityResolver = authorityResolver;
     this.journal = journal;

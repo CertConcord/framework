@@ -1,15 +1,19 @@
 // C2SP signed-note key ID for an ML-DSA-87 cosigner under the reserved 0xff
-// signature type (pinned signed-note.md a29318317776ae8a0e65ff45cfe450fd935a1aca):
+// signature type (pinned signed-note.md v1.1.0, b2dd9892338af7009733a4575a6da05811ffae6c):
 //   key ID = SHA-256(key name || 0x0A || signature type || public key)[:4]
 // 0xff is reserved for types without an assigned byte and is followed by a longer
 // identifier. The public key is the raw 2,592-byte ML-DSA-87 key, not DER SPKI.
 // Checkpoint and subtree verification still use the experimental key hint.
 import {createHash} from 'node:crypto';
-import {admitMlDsa87PublicKey} from './extension.mjs';
+import {admitMlDsa44PublicKey,admitMlDsa87PublicKey} from './extension.mjs';
 import {c2spNameBytes} from './name.mjs';
 
 const requireValue=(condition,code) => {if(!condition){const e=new Error(code);e.code=code;throw e;}};
 const spkiPrefix=Buffer.from('30820a32300b060960864801650304031303820a2100','hex');
+const mlDsa44SpkiPrefix=Buffer.from('30820532300b06096086480165030403110382052100','hex');
+// signed-note assigns 0x06 to ML-DSA-44 checkpoint cosignatures; tlog-checkpoint
+// uses the same type when a log authenticates itself with ML-DSA-44.
+export const MLDSA44_SIGNATURE_TYPE='06';
 
 // Replacing this constant with an assigned one-byte type is the only change needed
 // once C2SP allocates an ML-DSA-87 signature type.
@@ -24,6 +28,12 @@ export function mlDsa87RawPublicKey(key) {
   return Buffer.from(spki.subarray(spkiPrefix.length));
 }
 
+export function mlDsa44RawPublicKey(key) {
+  const spki=admitMlDsa44PublicKey(key).export({type:'spki',format:'der'});
+  requireValue(spki.length===mlDsa44SpkiPrefix.length+1312&&spki.subarray(0,mlDsa44SpkiPrefix.length).equals(mlDsa44SpkiPrefix),'NOTE_KEY_SCHEME');
+  return Buffer.from(spki.subarray(mlDsa44SpkiPrefix.length));
+}
+
 export function signedNoteKeyID(name,signatureType,publicKey) {
   const nameBytes=c2spNameBytes(name);
   requireValue(nameBytes!==null,'SUBTREE_NAME');
@@ -34,6 +44,10 @@ export function signedNoteKeyID(name,signatureType,publicKey) {
 
 export function mlDsa87C2spKeyID(name,key) {
   return signedNoteKeyID(name,Buffer.from(MLDSA87_PRIVATE_SIGNATURE_TYPE,'hex'),mlDsa87RawPublicKey(key));
+}
+
+export function mlDsa44C2spKeyID(name,key) {
+  return signedNoteKeyID(name,Buffer.from(MLDSA44_SIGNATURE_TYPE,'hex'),mlDsa44RawPublicKey(key));
 }
 
 export function mlDsa87C2spVerifierKey(name,key) {

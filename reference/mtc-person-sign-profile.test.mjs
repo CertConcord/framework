@@ -53,6 +53,7 @@ for (const mode of ['STANDALONE', 'LANDMARK'])
           policyHash: Buffer.alloc(64, 1),
           rtmHash: Buffer.alloc(64, 2),
           membershipEpoch: 1,
+          revokedRanges: [],
           at,
         };
       if (mode === 'LANDMARK')

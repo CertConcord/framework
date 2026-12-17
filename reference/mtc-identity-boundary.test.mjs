@@ -52,6 +52,7 @@ function options(f, row = {}, keys = publicKeys) {
     policyHash,
     rtmHash,
     membershipEpoch: 1,
+    revokedRanges: [],
     at: corpus.at,
     profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
   };
@@ -85,8 +86,14 @@ function options(f, row = {}, keys = publicKeys) {
 for (const { label, vectors, keys } of corpora) {
   test(`MTC identity: ${label}raw signatures, transcripts and certificate commitments are independently fixed`, () => {
     for (const f of vectors.fixtures) {
-      const cert = p.parseCertificate(b(f.certificateHex)),
-        proof = m.decodeProof(cert.signature);
+      const cert = p.parseCertificate(b(f.certificateHex));
+      if (f.signatures.some((s) => m.anchorBytes(s.id).length > 32)) {
+        // MTC -09 TrustAnchorID<1..32>: the fixed bytes stay, the proof no longer decodes.
+        assert.deepEqual(cert.signature, b(f.proofHex));
+        assert.throws(() => m.decodeProof(cert.signature), { code: 'MTC_TRUST_ANCHOR_ID_LENGTH' });
+        continue;
+      }
+      const proof = m.decodeProof(cert.signature);
       assert.deepEqual(cert.tbs, b(f.tbsHex));
       assert.deepEqual(cert.signature, b(f.proofHex));
       assert.equal(cert.serial, BigInt(f.logNumber) << 48n);
@@ -160,7 +167,7 @@ test('MTC identity: generic relative OID retains a thirty-three-byte value', () 
   assert.throws(() => p.trustAnchorID(overlong), error);
   assert.throws(() => p.anchorName(overlong), error);
 });
-test('MTC identity: fixed 32/33-octet proof wire keeps unknown IDs outside trust', () => {
+test('MTC identity: fixed 32-octet proof ID decodes and a 33-octet ID is a malformed proof', () => {
   const vectors = [
     {
       size: 32,
@@ -173,22 +180,25 @@ test('MTC identity: fixed 32/33-octet proof wire keeps unknown IDs outside trust
       sha256: 'e4c2f668afc7c5958a49984d3215df98e26e5e7976522383c18a012f07702865',
     },
   ];
+  const malformed = (e) =>
+    e.code === 'MTC_TRUST_ANCHOR_ID_LENGTH' && verificationOutcome(e).overall === 'INVALID';
   for (const { size, hex, sha256 } of vectors) {
-    const wire = b(hex),
-      decoded = m.decodeProof(wire),
-      id = decoded.signatures[0].cosignerID;
+    const wire = b(hex);
     assert.equal(c.sha256(wire).toString('hex'), sha256);
+    if (size === 33) {
+      assert.throws(() => m.decodeProof(wire), malformed);
+      continue;
+    }
+    const decoded = m.decodeProof(wire),
+      id = decoded.signatures[0].cosignerID;
     assert.equal(m.anchorBytes(id).length, size);
     assert.deepEqual(m.encodeProof(decoded), wire);
-    if (size === 32) assert.deepEqual(p.trustAnchorID(id), m.anchorBytes(id));
-    else assert.throws(() => p.trustAnchorID(id), error);
+    assert.deepEqual(p.trustAnchorID(id), m.anchorBytes(id));
   }
-  const withKnown = corpus.fixtures.find((f) => f.id === 'unknown33-known'),
-    withoutKnown = corpus.fixtures.find((f) => f.id === 'unknown33-only');
-  assert.equal(m.verifyMTC(b(withKnown.certificateHex), options(withKnown)).mode, 'STANDALONE');
-  assert.throws(() => m.verifyMTC(b(withoutKnown.certificateHex), options(withoutKnown)), {
-    code: 'MTC_QUORUM',
-  });
+  for (const id of ['unknown33-known', 'unknown33-only']) {
+    const f = corpus.fixtures.find((v) => v.id === id);
+    assert.throws(() => m.verifyMTC(b(f.certificateHex), options(f)), malformed);
+  }
 });
 for (const [name, id] of [
   ['empty', ''],
@@ -518,6 +528,7 @@ async function liveIssuer(t) {
     caPublicKey: ca.publicKey,
     profileID,
     at: corpus.at,
+    revokedRanges: [],
   });
   assert.equal(result.mode, 'STANDALONE');
   assert.deepEqual(

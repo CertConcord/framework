@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "vector": "vectors/issuer-native-map.json",
+    "sha256": "726082e826dee5a01772cf0d60e1779793ea592aa1582a66a910b31aedc2264f"
+  },
+  "certificateSHA256": "a4d25f8bf837c2a41218192559c3dd18e144dfc8d398c32b400217a2b22a8805",
+  "changedCertificateSHA256": "36a031e66caeb9d6a39f55c0f17c0613087281e6403024f8c46c68ebf28d0748",
+  "cases": [
+    {
+      "id": "issuer-certificate-snapshot-stable",
+      "kind": "stable",
+      "expected": { "outcome": "RETURNED" }
+    },
+    {
+      "id": "issuer-certificate-snapshot-iterator-change",
+      "kind": "iterator-change",
+      "expected": {
+        "outcome": "RETURNED",
+        "changedCertificateReason": "MDOC_ISSUER_PIN"
+      }
+    }
+  ]
+}

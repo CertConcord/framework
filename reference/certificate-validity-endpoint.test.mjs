@@ -117,6 +117,7 @@ for (const encoding of ['utc', 'generalized']) {
       policyHash: Buffer.alloc(64, 1),
       rtmHash: Buffer.alloc(64, 2),
       membershipEpoch: 7,
+      revokedRanges: [],
       profileID,
     },
     root = m.verifyMTC(standalone, { ...options, at: notBefore }).root,

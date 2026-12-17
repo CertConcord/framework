@@ -184,9 +184,9 @@ export function verifyNote(
       continue;
     const timestamp = signer.scheme === 'ed25519-log' ? 0 : s.signature.readBigUInt64BE(0),
       sig = signer.scheme === 'ed25519-log' ? s.signature : s.signature.subarray(8);
-    // MTC -08 sections 5.3.1-5.3.2: a zero timestamp makes no statement about the signer's
+    // MTC -09 sections 5.3.1-5.3.2: a zero timestamp makes no statement about the signer's
     // view, so a subtree-scheme signature with it is not a checkpoint cosignature. It is not
-    // counted, before signature verification. Subtree signatures in certificates keep zero.
+    // counted, before signature verification. Subtree cosignatures in certificates keep zero.
     if (expectedType !== 'ed25519' && timestamp === 0n) {
       zeroTimestamp = true;
       continue;

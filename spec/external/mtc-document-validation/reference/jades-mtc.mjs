@@ -201,7 +201,8 @@ function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, 
     base64url(jws.payload, 'JADES_PAYLOAD');
     const signature = base64url(jws.signature, 'JADES_SIGNATURE');
     // Pure signature over the JWS Signing Input; the empty context for ML-DSA (RFC 9964).
-    if (!verifyNoted('document-signer', null, Buffer.from(`${jws.protected}.${jws.payload}`, 'ascii'), key, signature)) fail('JADES_SIGNATURE');
+    if (!verifyNoted('document-signer', null, Buffer.from(`${jws.protected}.${jws.payload}`, 'ascii'), key, signature,
+      cert)) fail('JADES_SIGNATURE');
 
     const {found: etsiU, items, archives, later} = unsigned(jws.header);
     let stamp = null, longTerm = null, archiveTimestamps = [], crlEvidence = [], ocspEvidence = [], tsaCheck = null;
