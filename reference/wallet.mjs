@@ -246,6 +246,13 @@ export class OpenIDWallet {
     requireThat(response.credentials?.length === 1, 'CREDENTIAL_COUNT');
     const credential = response.credentials[0].credential;
     let claims, holderJWK;
+    // A CertConcord credential seal is verified and stored before acceptance. Without the
+    // extension verifier the wallet refuses a sealed response instead of passing the seal on.
+    requireThat(
+      this.verifyCredentialExtension ||
+        !Object.hasOwn(response.credentials[0], 'certconcord_credential_seal'),
+      'CREDENTIAL_EXTENSION_VERIFIER',
+    );
     if (configurationID === MDOC_CONFIG) {
       const verified = verifyIssuerSigned(unb64u(credential), {
         issuerKey: this.issuerPublicKey,

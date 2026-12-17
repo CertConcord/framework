@@ -224,7 +224,12 @@ for (const algorithm of algorithms) {
       if (scenario === 'equal-valid') {
         const revision = transition.commit(id, newPRF, oldPRF),
           after = j.get('epoch', id);
-        assert.equal(writes, 1);
+        // The commit transaction writes the epoch watermark and the committed record.
+        assert.equal(writes, 2);
+        assert.deepEqual(
+          j.list('epoch-watermark').map(({ id: key }) => j.get('epoch-watermark', key).value.epoch),
+          [1],
+        );
         assert.equal(revision, before.revision + 1);
         const expectedValue = decodeCBOR(dcbor(before.value));
         expectedValue.state = 'COMMITTED';

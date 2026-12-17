@@ -120,8 +120,8 @@
     },
     {
       "path": "docs/adapters.md",
-      "bytes": 56298,
-      "sha256": "ce8679a5520bc57641d1e17f1f1c5bc58a1ed714cc0126e5aaa0c0c2dcb8bdab"
+      "bytes": 56730,
+      "sha256": "6eec9283e5209f2f0084524e2dd481ae93c436a1f4aafafcbb6a79364773f341"
     },
     {
       "path": "docs/apple-identity.md",
@@ -220,8 +220,8 @@
     },
     {
       "path": "docs/implementation.md",
-      "bytes": 33420,
-      "sha256": "f21f2d89772c3bd435d84f40fc9b800dac1c154d80a4ce6307cb8917b1753b94"
+      "bytes": 33843,
+      "sha256": "2de24d1f8b2d0bcb8f2fa0ff53ae0d54c4a0aa91f10bde100d3bb88079cf3b12"
     },
     {
       "path": "docs/jose-p256-admission.md",
@@ -330,8 +330,8 @@
     },
     {
       "path": "publication-files.json",
-      "bytes": 366310,
-      "sha256": "177c6a966c14c024233aa15f7d5bac85a95a2e4db726a15943cbda68d00fb16b"
+      "bytes": 366352,
+      "sha256": "9c34cff9cea0f1bba50efca62ed59c44e8defd9167608a15019e72700da01fc2"
     },
     {
       "path": "reference/README.md",
@@ -480,8 +480,8 @@
     },
     {
       "path": "reference/authority.test.mjs",
-      "bytes": 17100,
-      "sha256": "ee5f6251e9e87a86d9d973d860848abd8b3a94098c1e0eb49481b71a6580d170"
+      "bytes": 17636,
+      "sha256": "00191802e3871bf2c44e89553197a96c02544e69c76ca74751f78e9f18dab1d7"
     },
     {
       "path": "reference/available-checks.mjs",
@@ -889,6 +889,11 @@
       "sha256": "b668cf0766d6feab3c541815699a9e4d86fd7cccb0b38ba7dafeee456ff26920"
     },
     {
+      "path": "reference/custody-hardening.test.mjs",
+      "bytes": 14318,
+      "sha256": "feb6c136a55dedb30bcb768dc83c494ad84ec4eaa1c17118ceb4c1c6d684f7c4"
+    },
+    {
       "path": "reference/datasets/benchmarks-draft02/results.json",
       "bytes": 13104,
       "sha256": "a14ca859b61d80b19f0722956efcecf1c83d9faeb8f442de7c97ae9ad72af14f"
@@ -945,8 +950,8 @@
     },
     {
       "path": "reference/document-demo.mjs",
-      "bytes": 18907,
-      "sha256": "6008e314f3d9ce87171dbf420f6e7f745d864da1a130ef639350b1e7e28709ec"
+      "bytes": 19015,
+      "sha256": "4a0c175556c91d80b2e842595de10893f5b9a26c213ed15c1c0d49f06207304e"
     },
     {
       "path": "reference/document-encryption.mjs",
@@ -1275,8 +1280,8 @@
     },
     {
       "path": "reference/identity-profiles.mjs",
-      "bytes": 5737,
-      "sha256": "8759e600690496f9f9c3e564fb181ff9911f490c6dbb0c08b3a2f10809172956"
+      "bytes": 5972,
+      "sha256": "ec0d9b10d04c5ff3d3cba2dff7a9bfd661b3343908f2b2fa5832c4014f249789"
     },
     {
       "path": "reference/identity-profiles.test.mjs",
@@ -1360,8 +1365,8 @@
     },
     {
       "path": "reference/lifecycle.mjs",
-      "bytes": 15134,
-      "sha256": "9e0ea315a8ff94ed0e9dc684b2c742ff039e589b6db87eb078ec21992b598d3c"
+      "bytes": 16471,
+      "sha256": "c7595056462476a5ae47c055b757c8a7caa6623a2a9417d15d572862ba7d4c39"
     },
     {
       "path": "reference/lifecycle.test.mjs",
@@ -2200,8 +2205,8 @@
     },
     {
       "path": "reference/prf-kpp-root-admission.test.mjs",
-      "bytes": 9954,
-      "sha256": "c2e7e99ee03316f736dd73671d5d2a76d871fcd100baff73e3fb1d7c1e311c7f"
+      "bytes": 10194,
+      "sha256": "4024582ca2597cc9408fa0450f16d418df8e88232888a9e9bfecb249394832f9"
     },
     {
       "path": "reference/proof-time-regressions.test.mjs",
@@ -2210,8 +2215,8 @@
     },
     {
       "path": "reference/protection.mjs",
-      "bytes": 17236,
-      "sha256": "93fc7c55165a5734025952a1bf8e874e423ef4d5c22c66deb16bd67dbdb12a4a"
+      "bytes": 18652,
+      "sha256": "17c3678cbb9d85cc9162bfa6647f7c1972503f51affdb1e6cab7e71d29496a48"
     },
     {
       "path": "reference/protocols.test.mjs",
@@ -2450,13 +2455,13 @@
     },
     {
       "path": "reference/state-security.test.mjs",
-      "bytes": 7505,
-      "sha256": "6573dc5f84c4c81e460bc18e479c50690736a62872d9b3a3f95343b424eeda01"
+      "bytes": 8067,
+      "sha256": "01a2e706100efe547117d72a959e09e48e4b929a2d7ee670a47f17588f20b97d"
     },
     {
       "path": "reference/state.mjs",
-      "bytes": 20224,
-      "sha256": "0f7ee783d1d1eb42ac6e856f5a43b6b2beb37590392f7cc5e407809c3d2bbfa5"
+      "bytes": 20541,
+      "sha256": "57b55fdd0374d375ace424d677dbd4baf897fef41945dd5558f6b70e47f2ee19"
     },
     {
       "path": "reference/status-authority-backdating.test.mjs",
@@ -2525,8 +2530,8 @@
     },
     {
       "path": "reference/storage/postgres.test.mjs",
-      "bytes": 15813,
-      "sha256": "b9d8db275c9442ce7d38717290d7f13135ea610fd4f705d6453fc786cb02d9b7"
+      "bytes": 22332,
+      "sha256": "ad03354bd3b8d5acd8ccd138e17e9c5e0dc71094672050aac8232772b5f28951"
     },
     {
       "path": "reference/storage/schema.sql",
@@ -15025,8 +15030,8 @@
     },
     {
       "path": "reference/wallet.mjs",
-      "bytes": 14859,
-      "sha256": "b1b92caf2c382ce8bed7840d4e20a566cd418cd1777c8eb3a328c0ad39c35898"
+      "bytes": 15228,
+      "sha256": "64fe6cfb9c70f94e9bcd758d0e2c3fe538a5dceab28cab22b92769d42abb1e79"
     },
     {
       "path": "reference/webauthn-extensions.test.mjs",
@@ -15125,8 +15130,8 @@
     },
     {
       "path": "spec/bindings/PRF-KPP-draft-03.md",
-      "bytes": 23881,
-      "sha256": "ff2dc3dac120fad5f4c1ac89432eab7462826effaade3be59fa9d333890bd625"
+      "bytes": 24183,
+      "sha256": "07458b834bceed3f0258a7343faefea140c21d7fed8824a117c60a3fbc361dd6"
     },
     {
       "path": "spec/bindings/PSCP-draft-03.md",

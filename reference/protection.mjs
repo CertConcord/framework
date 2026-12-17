@@ -184,6 +184,7 @@ export class EpochTransition {
         !equal(oldWrapper.header.kdfSalt, newWrapper.header.kdfSalt),
       'EPOCH_BINDING',
     );
+    this.#requireAboveWatermark(newWrapper.header);
     return this.journal.put(
       'epoch',
       id,
@@ -200,6 +201,14 @@ export class EpochTransition {
         const newRoot = unwrapRoot(newPRF, r.value.newWrapper);
         try {
           requireThat(equal(oldRoot, newRoot), 'EPOCH_ROOT_CHANGED');
+          const header = r.value.newWrapper.header,
+            watermark = this.#requireAboveWatermark(header);
+          this.journal.put(
+            'epoch-watermark',
+            watermark.id,
+            { epoch: header.epoch },
+            watermark.record?.revision ?? -1,
+          );
           return this.journal.put('epoch', id, { ...r.value, state: 'COMMITTED' }, r.revision);
         } finally {
           newRoot.fill(0);
@@ -208,6 +217,18 @@ export class EpochTransition {
         oldRoot.fill(0);
       }
     });
+  }
+  // The highest committed epoch per trust domain, subject, context and purpose. A transition
+  // whose new epoch is not above it would commit a second wrapper for an epoch already
+  // committed, or migrate a retired wrapper again.
+  #requireAboveWatermark(header) {
+    const id = [header.trustDomainID, header.subjectID, header.contextID]
+        .map((value) => b64u(value))
+        .concat(header.purpose)
+        .join(':'),
+      record = this.journal.get('epoch-watermark', id);
+    requireThat(!record || header.epoch > record.value.epoch, 'EPOCH_WATERMARK');
+    return { id, record };
   }
   retire(id, revision) {
     const r = this.journal.get('epoch', id);
@@ -318,7 +339,13 @@ export function encryptVault(
 export function decryptVault(
   root,
   vault,
-  { expectedObjectID, expectedRootID, maxBytes = 1024 * 1024 * 1024 } = {},
+  {
+    expectedObjectID,
+    expectedObjectVersion,
+    expectedRootID,
+    expectedRootVersion,
+    maxBytes = 1024 * 1024 * 1024,
+  } = {},
 ) {
   fields(vault, ['header', 'wrapped', 'chunks']);
   const h = vault.header;
@@ -349,6 +376,12 @@ export function decryptVault(
   );
   if (expectedObjectID) requireThat(equal(h.objectID, expectedObjectID), 'VAULT_OBJECT');
   if (expectedRootID) requireThat(equal(h.rootID, expectedRootID), 'VAULT_ROOT');
+  // Versions are authenticated in the header. A caller that names one detects an older object
+  // or root replayed by storage under the same identifiers.
+  if (expectedObjectVersion !== undefined)
+    requireThat(h.objectVersion === expectedObjectVersion, 'VAULT_OBJECT_VERSION');
+  if (expectedRootVersion !== undefined)
+    requireThat(h.rootVersion === expectedRootVersion, 'VAULT_ROOT_VERSION');
   const k = hkdf(root, h.salt, D('VaultDEK', h)),
     decoded = [];
   let dek;

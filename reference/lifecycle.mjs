@@ -196,13 +196,20 @@ export class CapabilityRegistry {
     return this.journal.transaction(() => {
       this.journal.consumeNonce('capability-enrollment', context.nonce);
       const id = b64u(registration.credentialID),
-        old = this.journal.get('capability', id),
-        record = {
-          ...context,
-          epoch: (old?.value.epoch ?? -1) + 1,
-          status: 'ACTIVE',
-          assertionHash: proof.assertionHash,
-        };
+        old = this.journal.get('capability', id);
+      // Revocation stops the key itself: the same public key cannot return to ACTIVE for this
+      // credential. A new key remains enrollable under the same registration.
+      requireThat(
+        !this.journal.get('capability-revoked-key', revokedKeyID(id, context.publicKey)) &&
+          !(old?.value.status === 'REVOKED' && equal(old.value.publicKey, context.publicKey)),
+        'CAPABILITY_KEY_REVOKED',
+      );
+      const record = {
+        ...context,
+        epoch: (old?.value.epoch ?? -1) + 1,
+        status: 'ACTIVE',
+        assertionHash: proof.assertionHash,
+      };
       this.journal.put('capability', id, record, old?.revision ?? -1);
       return record;
     });
@@ -239,14 +246,21 @@ export class CapabilityRegistry {
       stateTime: at,
       knowledgeTime: at,
     });
-    this.journal.put(
-      'capability',
-      b64u(registration.credentialID),
-      { ...r.value, status: 'REVOKED', revokedAt: now() },
-      r.revision,
-    );
+    const id = b64u(registration.credentialID),
+      revokedKey = Buffer.isBuffer(r.value.publicKey) && revokedKeyID(id, r.value.publicKey);
+    this.journal.transaction(() => {
+      this.journal.put(
+        'capability',
+        id,
+        { ...r.value, status: 'REVOKED', revokedAt: now() },
+        r.revision,
+      );
+      if (revokedKey && !this.journal.get('capability-revoked-key', revokedKey))
+        this.journal.put('capability-revoked-key', revokedKey, { revokedAt: now() });
+    });
   }
 }
+const revokedKeyID = (credential, publicKey) => credential + ':' + b64u(sha256(publicKey));
 
 export class EncryptionRecoveryService {
   constructor({
@@ -280,6 +294,17 @@ export class EncryptionRecoveryService {
       'RECOVERY_THRESHOLD',
     );
     assertRecoverySeparation(graph, attackerRoots, signingTargets);
+    // The graph is declared by the caller. Every node without an incoming edge, other than a
+    // signing target, must be an attacker root, so the closure cannot start from a chosen
+    // subset of the independent material.
+    const derived = new Set(graph.edges.map((edge) => edge.to));
+    requireThat(
+      graph.nodes.every(
+        (node) =>
+          derived.has(node) || signingTargets.includes(node) || attackerRoots.includes(node),
+      ),
+      'RCG_ATTACKER_ROOTS',
+    );
     Object.assign(this, {
       journal,
       approvers: approvers.map((a) => ({

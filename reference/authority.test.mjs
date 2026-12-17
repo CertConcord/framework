@@ -297,9 +297,21 @@ test('epoch commit requires the same root and the evidence plan binds its leaf c
     });
     const revision = transition.commit('good', newPRF, oldPRF);
     transition.retire('good', revision);
+    // Epoch 1 of this context is committed, so a substitution there is refused at prepare.
+    assert.throws(
+      () =>
+        transition.prepare('bad-committed', {
+          oldWrapper: wrapRoot(oldPRF, root, h),
+          newWrapper: wrapRoot(newPRF, c.random(), h2),
+        }),
+      { code: 'EPOCH_WATERMARK' },
+    );
+    assert.equal(journal.get('epoch', 'bad-committed'), undefined);
+    // The root substitution check at commit runs in a fresh context.
+    const contextID = c.random();
     transition.prepare('bad', {
-      oldWrapper: wrapRoot(oldPRF, root, h),
-      newWrapper: wrapRoot(newPRF, c.random(), h2),
+      oldWrapper: wrapRoot(oldPRF, root, { ...h, contextID }),
+      newWrapper: wrapRoot(newPRF, c.random(), { ...h2, contextID }),
     });
     assert.throws(() => transition.commit('bad', newPRF, oldPRF), /ROOT_CHANGED/);
     const leaf = evidenceLeaf('Certificate', Buffer.from('original')),

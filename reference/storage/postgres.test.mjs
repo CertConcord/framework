@@ -4,6 +4,10 @@ import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import * as c from '../core.mjs';
 import { executionResolutionFixture } from '../execution-resolution-fixtures.mjs';
+import * as pki from '../pki.mjs';
+import { EpochTransition, wrapperHeader, wrapRoot } from '../protection.mjs';
+import { CapabilityRegistry } from '../lifecycle.mjs';
+import { exampleAuthorityResolver } from '../example-authorities.mjs';
 import pg from 'pg';
 import { PostgresJournal } from './postgres.mjs';
 import { IndexedMerkleLog, migrateArrayLog, requireLogMigration } from './merkle.mjs';
@@ -269,6 +273,197 @@ test('PostgreSQL dispatch lease holds an in-flight call across gateway hosts', a
   } finally {
     a.close();
     b.close();
+  }
+});
+test('PostgreSQL rolls back an epoch watermark with its commit and keeps revoked capability keys', () => {
+  const scope = tenant + ':custody',
+    a = new PostgresJournal({ ...config, tenant: scope }),
+    b = new PostgresJournal({ ...config, tenant: scope }),
+    root = c.random(),
+    h0 = wrapperHeader({
+      trustDomainID: c.random(),
+      subjectID: c.random(),
+      credentialIDHash: c.random(),
+      contextID: c.random(),
+      rpID: 'example.org',
+      purpose: 'ACCOUNT_WRAP',
+    }),
+    next = (header) => ({
+      ...header,
+      epoch: header.epoch + 1,
+      prfSalt: c.random(),
+      kdfSalt: c.random(),
+      wrapperID: c.random(),
+    }),
+    watermarkID = [h0.trustDomainID, h0.subjectID, h0.contextID]
+      .map((value) => c.b64u(value))
+      .concat(h0.purpose)
+      .join(':');
+  // The epoch record write fails inside the commit transaction, after the watermark write.
+  const seen = [],
+    failing = {
+      get: (...x) => a.get(...x),
+      transaction: (fn) => a.transaction(fn),
+      put(namespace, id, value, expectedRevision) {
+        if (namespace === 'epoch' && value.state === 'COMMITTED') {
+          seen.push(a.get('epoch-watermark', watermarkID)?.value.epoch);
+          throw Error('SYNTHETIC_EPOCH_WRITE');
+        }
+        return a.put(namespace, id, value, expectedRevision);
+      },
+    };
+  try {
+    const p0 = c.random(),
+      p1 = c.random(),
+      p2 = c.random(),
+      h1 = next(h0),
+      h2 = next(h1),
+      w0 = wrapRoot(p0, root, h0),
+      w1 = wrapRoot(p1, root, h1);
+    const transition = new EpochTransition(a);
+    transition.prepare('first', { oldWrapper: w0, newWrapper: w1 });
+    transition.commit('first', p1, p0);
+    assert.equal(b.get('epoch-watermark', watermarkID).value.epoch, 1);
+    transition.prepare('second', { oldWrapper: w1, newWrapper: wrapRoot(p2, root, h2) });
+    assert.throws(
+      () => new EpochTransition(failing).commit('second', p2, p1),
+      /SYNTHETIC_EPOCH_WRITE/,
+    );
+    // The watermark was written in the transaction before the failure.
+    assert.deepEqual(seen, [2]);
+    for (const j of [a, b]) {
+      assert.equal(j.get('epoch', 'second').value.state, 'PREPARED');
+      assert.equal(j.get('epoch-watermark', watermarkID).value.epoch, 1);
+    }
+    // A later prepare on the same key sees the old watermark: epoch 1 stays refused and
+    // epoch 2 is still open.
+    const later = new EpochTransition(b);
+    assert.throws(
+      () =>
+        later.prepare('replay', {
+          oldWrapper: w0,
+          newWrapper: wrapRoot(c.random(), root, next(h0)),
+        }),
+      { code: 'EPOCH_WATERMARK' },
+    );
+    later.prepare('retry', { oldWrapper: w1, newWrapper: wrapRoot(p2, root, next(h1)) });
+    later.commit('retry', p2, p1);
+    assert.equal(a.get('epoch-watermark', watermarkID).value.epoch, 2);
+  } finally {
+    a.close();
+    b.close();
+  }
+
+  // A revoked capability public key stays refused after the journal is reopened, also when a
+  // later key replaced the revoked record.
+  const control = (() => {
+      const key = c.generate('ml-dsa-87'),
+        name = pki.name('Synthetic custody authority');
+      return {
+        ...key,
+        certificate: pki.issueCertificate(
+          {
+            publicKey: key.publicKey,
+            issuer: name,
+            subject: name,
+            serial: 1,
+            profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+          },
+          key.privateKey,
+        ),
+      };
+    })(),
+    credential = c.generate('ml-dsa-65'),
+    registration = {
+      active: true,
+      credentialID: c.random(),
+      publicKey: credential.publicKey,
+      subjectID: c.random(),
+      keyID: c.random(64),
+      rpID: 'example.org',
+      origin: 'https://example.org',
+      counter: 0,
+      backupEligible: false,
+    },
+    trustDomainID = c.random(),
+    registry = (journal) =>
+      new CapabilityRegistry({
+        journal,
+        certificate: control.certificate,
+        trustDomainID,
+        authorityResolver: exampleAuthorityResolver({
+          trustDomainID,
+          authorities: [{ certificate: control.certificate, roles: ['REGISTRATION_AUTHORITY'] }],
+        }),
+      }),
+    assertion = (challenge) => {
+      const cd = Buffer.from(
+          JSON.stringify({
+            type: 'webauthn.get',
+            challenge: c.b64u(challenge),
+            origin: registration.origin,
+            crossOrigin: false,
+          }),
+        ),
+        ad = Buffer.concat([
+          c.sha256(Buffer.from(registration.rpID)),
+          Buffer.from([5]),
+          Buffer.alloc(4),
+        ]),
+        id = c.b64u(registration.credentialID);
+      return {
+        id,
+        rawId: id,
+        type: 'public-key',
+        response: {
+          clientDataJSON: c.b64u(cd),
+          authenticatorData: c.b64u(ad),
+          signature: c.b64u(c.sign(Buffer.concat([ad, c.sha256(cd)]), credential.privateKey)),
+        },
+      };
+    },
+    enroll = (r, key) => {
+      const context = r.challenge({
+        registration,
+        publicKey: key.publicKey,
+        expiresAt: c.now() + 3600,
+      });
+      return r.enroll(context, assertion(c.H('CapabilityEnrollment', context)), registration);
+    },
+    revoke = (r, record) =>
+      r.revoke(registration, {
+        authorization: pki.signCMS(
+          {
+            content: c.D('CapabilityRevocation', {
+              credentialIDHash: record.credentialIDHash,
+              epoch: record.epoch,
+              expiresAt: c.now() + 60,
+            }),
+            certificate: control.certificate,
+          },
+          control.privateKey,
+        ),
+      }),
+    k1 = c.generate(),
+    k2 = c.generate(),
+    capabilities = { ...config, tenant: tenant + ':capability' };
+  const first = new PostgresJournal(capabilities);
+  try {
+    const r = registry(first);
+    revoke(r, enroll(r, k1));
+    revoke(r, enroll(r, k2));
+  } finally {
+    first.close();
+  }
+  const reopened = new PostgresJournal(capabilities);
+  try {
+    const r = registry(reopened);
+    assert.throws(() => r.active(registration), /CAPABILITY_INACTIVE/);
+    for (const key of [k1, k2])
+      assert.throws(() => enroll(r, key), { code: 'CAPABILITY_KEY_REVOKED' });
+    assert.equal(enroll(r, c.generate()).epoch, 2);
+  } finally {
+    reopened.close();
   }
 });
 test('PostgreSQL retention deletes by revision and purges only expired nonces', () => {
