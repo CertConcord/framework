@@ -39,6 +39,8 @@ import {
   operationAuthorityQueries,
   requireAuthorities,
   collectAuthorityFailure,
+  collectComponentFailure,
+  rankedFailure,
   requireOperationControlPins,
 } from './control-authority.mjs';
 import { signCMS, parseCertificate } from './pki.mjs';
@@ -63,6 +65,7 @@ import {
   evaluated,
   evaluatedCheck,
   VerificationError,
+  verificationOutcome,
 } from './verification-result.mjs';
 import { MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
 
@@ -1301,9 +1304,13 @@ export function verifyMdocSignaturePackage(
     'MDOC_ECP_RECEIPT',
   );
   requireThat(passkey === (v.documentKeyMode === 'PASSKEY_KEY'), 'MDOC_ECP_PASSKEY_PROFILE');
+  // A component that ends INDETERMINATE or UNSUPPORTED is held, so an INVALID result of
+  // another component or an authority is still established.
+  const componentFailures = [];
+  const component = (check) => collectComponentFailure(check, componentFailures);
   if (passkey) {
     const evidence = decodeCBOR(value.PasskeyRawEvidence);
-    const operation = collectAuthorityFailure(
+    const operation = component(() => collectAuthorityFailure(
       () =>
         verifyPasskeyOperation(
           {
@@ -1338,11 +1345,11 @@ export function verifyMdocSignaturePackage(
           },
         ),
       authorityFailures,
-    );
+    ));
     signatureCounters = operation?.signatureCounters;
   }
   const executionResult = execution
-    ? collectAuthorityFailure(
+    ? component(() => collectAuthorityFailure(
         () =>
           verifyExecutionEvidence(
             {
@@ -1367,10 +1374,10 @@ export function verifyMdocSignaturePackage(
             },
           ),
         authorityFailures,
-      )
+      ))
     : undefined;
   // A post-quantum subset result of the document evidence is ranked with the failures here.
-  const documentResult = collectPostQuantumSubsetFailure(
+  const documentResult = component(() => collectPostQuantumSubsetFailure(
     () =>
       collectAuthorityFailure(
         () =>
@@ -1394,20 +1401,33 @@ export function verifyMdocSignaturePackage(
         authorityFailures,
       ),
     authorityFailures,
-  );
+  ));
   evaluated(evaluation, 'integrity', 'VALID', 'SELECTED_SIGNATURES_AND_BINDINGS_VALID');
   evaluationPhase(evaluation, undefined);
   // An undefined body for the proofMode ranks with the other UNSUPPORTED outcomes: after every
   // INVALID and before INDETERMINATE. A missing body is INDETERMINATE and is raised last.
   if (activationGap?.overall === 'UNSUPPORTED') authorityFailures.push(activationGap);
-  requireAuthorities(
-    trust.authorityResolver,
-    authorityQueries,
-    v.statusAssessment.overall === 'VALID' ? [] : [v.statusAssessment.reason],
-    authorityFailures,
-    authorityQuorums,
-    evaluation,
-  );
+  let authorityFailure;
+  try {
+    requireAuthorities(
+      trust.authorityResolver,
+      authorityQueries,
+      v.statusAssessment.overall === 'VALID' ? [] : [v.statusAssessment.reason],
+      authorityFailures,
+      authorityQuorums,
+      evaluation,
+    );
+  } catch (error) {
+    if (!componentFailures.length || verificationOutcome(error).overall === 'INVALID') throw error;
+    authorityFailure = error;
+  }
+  // A held component result ranks with the authority result: INVALID, then UNSUPPORTED,
+  // then the earlier result.
+  const componentFailure = rankedFailure([
+    ...componentFailures,
+    ...(authorityFailure ? [authorityFailure] : []),
+  ]);
+  if (componentFailure) throw componentFailure;
   evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   requireThat(v.statusAssessment.overall === 'VALID', v.statusAssessment.reason);

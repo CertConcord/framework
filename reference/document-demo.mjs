@@ -110,6 +110,7 @@ export async function runDocumentDemo({ onComplete, timestampOptions } = {}) {
       policyHash,
       rtmHash: c.H('SyntheticRTM', { trustDomainID, policyHash }),
       membershipEpoch: 1,
+      revokedRanges: [],
     };
     const possessionKey = c.generate(),
       possessionSubject = p.name('Synthetic Recipient');

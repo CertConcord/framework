@@ -4,17 +4,17 @@
   "sources": [
     {
       "id": "mtc",
-      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-08.txt",
-      "sha256": "fe50c3576e3f6f6891e43324a0dc16aa6ca56869ae5a6b9c94051ebd0895b9d1",
-      "bytes": 232748,
-      "retrievedAt": "2026-11-27T23:26:19.261Z"
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-09.txt",
+      "sha256": "45235b15b62b4a8a163183e8bf66782b4f96f15eca6614cffddc6c7b1197659c",
+      "bytes": 234091,
+      "retrievedAt": "2026-12-17T00:00:00Z"
     },
     {
       "id": "trustAnchorIds",
-      "url": "https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-07.txt",
-      "sha256": "624df5bf7afc1c950fc0c5489c5bc5ffdef8c30488efb108c6c9d10b434caaaf",
-      "bytes": 98587,
-      "retrievedAt": "2026-11-27T23:26:19.261Z"
+      "url": "https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-08.txt",
+      "sha256": "4c2ab3ecbbec0efc3f538a9f049669f6602f8fcce3676ebc842863be75190140",
+      "bytes": 101445,
+      "retrievedAt": "2026-12-17T00:00:00Z"
     },
     {
       "id": "webauthn",
@@ -47,6 +47,13 @@
       "bytes": 150031
     },
     {
+      "id": "mtcTlog",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/1ccf0a21f3619b210a791c7df2bb5018798cf430/mtc-tlog.md",
+      "sha256": "5d26491d1eac7cc19b01a14f8c7403b3577517d0444923af9ff6c1d80d295db2",
+      "bytes": 9799,
+      "retrievedAt": "2026-12-17T00:00:00Z"
+    },
+    {
       "id": "c2spMirror",
       "url": "https://raw.githubusercontent.com/C2SP/C2SP/625d8db08a0f196540e40f0a2256332275492f78/tlog-mirror.md",
       "sha256": "cb46bd3117bc3987337b7fbb0dc71c26b5b20e02ed571b8c82863d50fcb2732a",
@@ -54,31 +61,31 @@
     },
     {
       "id": "c2spWitness",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-witness.md",
-      "sha256": "7cdf67fb841181a072e6cad0d7da3e861457679d33f9db2b3e83e3e96e12a484",
-      "bytes": 14353,
-      "retrievedAt": "2026-10-07T16:24:32.837Z"
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-witness.md",
+      "sha256": "c9eaf9f403f0e8b3e61229d19f174022b9d80a3851c8c008bfc0ca9ee1180b89",
+      "bytes": 14392,
+      "retrievedAt": "2026-12-17T00:00:00Z"
     },
     {
       "id": "c2spCosignature",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-cosignature.md",
-      "sha256": "f9549ff0ac74b09dc75a2e425b19ae9bb675dbff3113314121a33a04aff9aeef",
-      "bytes": 10665,
-      "retrievedAt": "2026-10-07T16:24:32.839Z"
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-cosignature.md",
+      "sha256": "9cf3f0ef2690319697fcbb4d1e823b593d90a1769912fdcb859ab89a3f924fbe",
+      "bytes": 10715,
+      "retrievedAt": "2026-12-17T00:00:00Z"
     },
     {
       "id": "c2spNote",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/signed-note.md",
-      "sha256": "03e2703bb9f97a5c76a1d9a92af6e6b7b7441c3c67c15a87f16ed29a160a2782",
-      "bytes": 7609,
-      "retrievedAt": "2026-10-07T16:24:32.840Z"
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/signed-note.md",
+      "sha256": "bd9bf002294385e0cf3c79aac74b193a3831ccc7b32073fb00baa727653816ae",
+      "bytes": 7841,
+      "retrievedAt": "2026-12-17T00:00:00Z"
     },
     {
       "id": "c2spTiles",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-tiles.md",
-      "sha256": "5bb3fd974559b56f4f5d35ed55a8c89ae6bd5185c026fa2320b66f3d15204e86",
-      "bytes": 12426,
-      "retrievedAt": "2026-10-07T16:24:32.840Z"
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-tiles.md",
+      "sha256": "951b7c96d57b1563a427ecc2c916a44daf4b12b0fa5d0d5188f9c0868855ab1b",
+      "bytes": 12447,
+      "retrievedAt": "2026-12-17T00:00:00Z"
     },
     {
       "id": "pkcs11",
@@ -744,10 +751,10 @@
     },
     {
       "id": "mtcEditor",
-      "url": "https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/44b1c0b8c54669a35e8d9e96f0e55bb3cab67757/draft-ietf-plants-merkle-tree-certs.md",
-      "sha256": "b778cb1f9c325b64bba9f177c78f5edc6b790b1695dd5cce27941fe26a5569cb",
-      "bytes": 192184,
-      "retrievedAt": "2026-10-06T02:05:12.059Z"
+      "url": "https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/765824546dd7fca5fe784d33d439830e8d5428e5/draft-ietf-plants-merkle-tree-certs.md",
+      "sha256": "2354b081b25a63abde2cf63f1e5d1010503d60792ce4958266e2fe5778f188d6",
+      "bytes": 200733,
+      "retrievedAt": "2026-12-17T00:00:00Z"
     },
     {
       "id": "oid4vp11",
@@ -786,10 +793,10 @@
     },
     {
       "id": "c2spCheckpoint",
-      "url": "https://raw.githubusercontent.com/C2SP/C2SP/a29318317776ae8a0e65ff45cfe450fd935a1aca/tlog-checkpoint.md",
-      "sha256": "82b023046a998e08545f2cc2fa75668135ae78ee0a4badb86a1da019f6335f40",
-      "bytes": 5938,
-      "retrievedAt": "2026-10-07T16:24:32.840Z"
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-checkpoint.md",
+      "sha256": "528317ad4dabb0568a1c20728b74fdab6fbad99749cc2fb089e8fe92c8ddf00e",
+      "bytes": 5999,
+      "retrievedAt": "2026-12-17T00:00:00Z"
     },
     {
       "id": "rfc9360",

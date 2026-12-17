@@ -1,6 +1,6 @@
-// Outcome precedence across evidence leaves and the SDK entry, and regressions for rejections
-// that already hold. A known INVALID result is reported even when another leaf is missing or
-// the unsigned plan names another profile.
+// Outcome precedence across evidence leaves, components and the SDK entry, and regressions for
+// rejections that already hold. A known INVALID result is reported even when another leaf is
+// missing, another component is INDETERMINATE or the unsigned plan names another profile.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -13,6 +13,7 @@ import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { Journal, readControl } from './state.mjs';
 import { runDocumentDemo } from './document-demo.mjs';
+import { runPasskeyDemo } from './passkey-demo.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { createVerifier } from './sdk/index.mjs';
 import { verifySignaturePackage } from './evidence.mjs';
@@ -102,6 +103,22 @@ test('the direct package verifier runs the available checks before reporting a m
   );
   assert.deepEqual(
     outcome(() => verifySignaturePackage(missing, revoking(trust, 'REGISTRATION_AUTHORITY'))),
+    ['INVALID', 'AUTHORITY_REVOKED'],
+  );
+});
+
+test('a known authority INVALID wins over another component that is INDETERMINATE', async () => {
+  const result = await runPasskeyDemo();
+  const { passkeyStatus, ...withoutStatus } = result.packageTrust;
+  assert.equal(typeof passkeyStatus, 'function');
+  assert.deepEqual(
+    outcome(() => verifySignaturePackage(result.bundle, withoutStatus)),
+    ['INDETERMINATE', 'PASSKEY_STATUS_REQUIRED'],
+  );
+  assert.deepEqual(
+    outcome(() =>
+      verifySignaturePackage(result.bundle, revoking(withoutStatus, 'REGISTRATION_AUTHORITY')),
+    ),
     ['INVALID', 'AUTHORITY_REVOKED'],
   );
 });

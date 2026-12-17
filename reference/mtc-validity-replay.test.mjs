@@ -105,6 +105,7 @@ for (const state of ['APPENDED', 'CERTIFIED'])
           policyHash,
           rtmHash,
           membershipEpoch: 1,
+          revokedRanges: [],
           members,
           threshold: 2,
           mirrors: members.map(
@@ -128,6 +129,7 @@ for (const state of ['APPENDED', 'CERTIFIED'])
           policyHash,
           rtmHash,
           membershipEpoch: 1,
+          revokedRanges: [],
           profileID,
           at,
         };

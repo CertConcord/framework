@@ -1,0 +1,67 @@
+{
+  "source": {
+    "vector": "vectors/pqc-holder-document-relation.json",
+    "sha256": "54f55189074c30d56ba989c18a6badfdb81c61ef868603cfd05960e2f9cf53a3",
+    "caseID": "pqc-holder-document-a"
+  },
+  "selected": {
+    "issuer": "https://issuer.example/pq/",
+    "certificateSha256": "72897040690d8b0209ac36ccdf5e8dba4938901ad4b6e2974b6109b683dd54d5",
+    "uri": "https://issuer.example/pq/holder-document-status/1",
+    "iat": 1796990000,
+    "stateTime": 1796990010,
+    "knowledgeTime": 1796990020
+  },
+  "cases": [
+    {
+      "id": "pqc-default-status-authority-allowed",
+      "record": { "permission": "STATUS_SIGN", "decision": "ALLOW" },
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "pqc-default-status-authority-denied",
+      "record": { "permission": "STATUS_SIGN", "decision": "DENY" },
+      "expected": { "overall": "INVALID", "reason": "MDOC_STATUS_INVALID" }
+    },
+    {
+      "id": "pqc-default-status-authority-no-record",
+      "record": null,
+      "expected": { "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN" }
+    },
+    {
+      "id": "pqc-default-status-authority-document-only",
+      "record": { "permission": "DOCUMENT_SIGN", "decision": "ALLOW" },
+      "expected": { "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN" }
+    },
+    {
+      "id": "pqc-default-status-authority-other-issuer",
+      "record": { "permission": "STATUS_SIGN", "decision": "ALLOW", "issuer": "https://other.example/pq/" },
+      "expected": { "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN" }
+    },
+    {
+      "id": "pqc-default-status-authority-other-certificate",
+      "record": { "permission": "STATUS_SIGN", "decision": "ALLOW", "certificateSha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+      "expected": { "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN" }
+    },
+    {
+      "id": "pqc-default-status-authority-other-uri",
+      "record": { "permission": "STATUS_SIGN", "decision": "ALLOW", "uri": "https://issuer.example/pq/other-list" },
+      "expected": { "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN" }
+    },
+    {
+      "id": "pqc-default-status-authority-other-issue-time",
+      "record": { "permission": "STATUS_SIGN", "decision": "ALLOW", "iat": 1796990001 },
+      "expected": { "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN" }
+    },
+    {
+      "id": "pqc-default-status-authority-other-request-time",
+      "record": { "permission": "STATUS_SIGN", "decision": "ALLOW", "stateTime": 1796990011 },
+      "expected": { "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN" }
+    },
+    {
+      "id": "pqc-default-status-authority-late-record",
+      "record": { "permission": "STATUS_SIGN", "decision": "ALLOW", "knowledgeTime": 1796990021 },
+      "expected": { "overall": "INDETERMINATE", "reason": "MDOC_STATUS_UNKNOWN" }
+    }
+  ]
+}

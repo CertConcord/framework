@@ -123,6 +123,7 @@ function fixture(t, representation, { statusURI } = {}) {
       policyHash: body.policyHash,
       rtmHash: c.random(64),
       membershipEpoch: 1,
+      revokedRanges: [],
       profileID,
     },
     issuerJournal = journal(),

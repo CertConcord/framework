@@ -9,7 +9,7 @@ import { Mirror, verifyMTC } from './mtc.mjs';
 import { migrateArrayLog, IndexedMerkleLog } from './storage/merkle.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 
-// MTC draft-ietf-plants-merkle-tree-certs-08 section 5.4: a CA MUST NOT sign a subtree
+// MTC draft-ietf-plants-merkle-tree-certs-09 section 5.4: a CA MUST NOT sign a subtree
 // containing an entry whose type or extension_type it does not recognize, whichever
 // path wrote that entry. Synthetic CA, RA and three mirrors with threshold 2.
 const TYPE_2 = Buffer.from('0000000201', 'hex');
@@ -68,6 +68,7 @@ async function issueAfterMigration(legacy) {
     policyHash,
     rtmHash: c.H('SyntheticRTM', {}),
     membershipEpoch: 1,
+    revokedRanges: [],
   };
   const journal = new Journal(),
     journals = [journal];

@@ -74,6 +74,7 @@ export function mtcLogRotationFixture({ journal: issuerJournal } = {}) {
     policyHash,
     rtmHash,
     membershipEpoch: 1,
+    revokedRanges: [],
   };
   let shared = issuerJournal ?? journal();
   const mirrors = members.map(

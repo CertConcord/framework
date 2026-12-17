@@ -4,7 +4,7 @@ These synthetic draft-03 inputs exercise the personal document plan. They select
 
 ## Inputs
 
-Pin the SHA-256 of [manifest.json](manifest.json) independently to `99dc4c6c2f4a9f79322ff8a0fa7479a6bf548c4f18685200ddfcfda3955858e5`. Check the length and SHA-256 of every named file, then verify the decoded length and SHA-256. Each base64 file contains one standard padded encoding followed by one LF. The file name is the SHA-256 of the decoded bytes. UTF-8 files are separate relying-party inputs. No private key or network lookup is required. A valid inventory only identifies the materials.
+Pin the SHA-256 of [manifest.json](manifest.json) independently to `845227c0cba3458ba913c6388f4791868a7d2705b92f358d44ea339915b02ca2`. Check the length and SHA-256 of every named file, then verify the decoded length and SHA-256. Each base64 file contains one standard padded encoding followed by one LF. The file name is the SHA-256 of the decoded bytes. UTF-8 files are separate relying-party inputs. No private key or network lookup is required. A valid inventory only identifies the materials.
 
 Each document row names the original CBOR evidence package and the external policy file. A `$file` in policy resolves to the indicated bytes, a DER public key (spki) or a DER certificate (x509). Copy each value on use. The caller supplies the listed synthetic authority appointments and the unsigned status of the document time-stamping authority (TSA). The signed credential status list and the signed retained histories are separate. Neither authenticates the caller-supplied TSA status.
 
@@ -28,7 +28,7 @@ Under [COMMON draft 03](../../../spec/bindings/COMMON-draft-03.md), the personal
 
 The original document stays fixed. Each row selects the current package, ERS record, signed history and document TSA status input. H is the historical knowledge time and K is the later knowledge time. Rows marked H deliberately reuse the stale record at K. The K record is synthetic GOOD and unsigned. The refreshed package replaces only CredentialStatusList. Report preservation, historical authorization and current admissibility separately.
 
-The full combination passes. Old credential status, old TSA status with either history, and incomplete history give four indeterminate results. A known incident with current status, initial protection alone, an absent hash renewal and renewal at the cutoff give four invalid results. The remaining positive case protects the original one second before the cutoff. Deadline equality is too late.
+The full combination passes. Old credential status, old TSA status with the incident-free history, and incomplete history give three indeterminate results. A known incident gives an invalid result with either current or old TSA status: the history's own publication proof establishes the revocation, independent of the stale document TSA status. With initial protection alone, an absent hash renewal and renewal at the cutoff, that makes five invalid results. The remaining positive case protects the original one second before the cutoff. Deadline equality is too late.
 
 ## Offline replay
 

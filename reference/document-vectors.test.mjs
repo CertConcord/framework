@@ -659,7 +659,18 @@ test('public timestamp status bridge preserves staleness and known revocation fo
           ...entry.expected,
           overall,
           reason,
-          dimensions: { authorization: missingBody, time: { overall, reason } },
+          // A known INVALID time ends evaluation. A stale status is only INDETERMINATE, so the
+          // later checks still run and could report a known INVALID; here they are VALID.
+          dimensions: revoked
+            ? { authorization: missingBody, time: { overall, reason } }
+            : {
+                authorization: missingBody,
+                time: { overall, reason },
+                integrity: { overall: 'VALID', reason: 'SELECTED_SIGNATURES_AND_BINDINGS_VALID' },
+                ...(format === 'cms'
+                  ? { transparency: { overall: 'VALID', reason: 'SELECTED_TRANSPARENCY_VALID' } }
+                  : {}),
+              },
         };
         changeManifest(directory, (manifest) => {
           manifest.documents = [{ ...entry, expected }];

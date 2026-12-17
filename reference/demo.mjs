@@ -203,6 +203,7 @@ export async function runDemo({
       policyHash,
       rtmHash: c.H('SyntheticRTM', { trustDomainID, policyHash }),
       membershipEpoch: 1,
+      revokedRanges: [],
     };
   let handler;
   const server = createServer((req, res) => handler(req, res));

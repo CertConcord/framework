@@ -631,7 +631,7 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
     const signed = Buffer.from(raw(attributesNode));
     signed[0] = 0x31;
     // Pure signature over the DER SignedAttributes; no context for ML-DSA.
-    if (!verifyNoted('document-signer', null, signed, key, signature)) fail('CADES_SIGNATURE');
+    if (!verifyNoted('document-signer', null, signed, key, signature, cert)) fail('CADES_SIGNATURE');
 
     let timestampResult = null, longTermResult = null, archiveResult = null, recordResult = null, signatureTsaStatus = null;
     if (lt !== undefined) {

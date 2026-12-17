@@ -26,7 +26,7 @@ async function fixture() {
     { certificate: raCertificate, roles: ['REGISTRATION_AUTHORITY'] }, rawKey(ca.publicKey, ['ISSUER']),
     ...members.map((m) => rawKey(m.publicKey, ['COSIGNER']))] });
   const trust = { caID: '32473.10', caPublicKey: ca.publicKey, members, threshold: 2, policyHash,
-    rtmHash: c.H('SyntheticRTM', {}), membershipEpoch: 1 };
+    rtmHash: c.H('SyntheticRTM', {}), membershipEpoch: 1, revokedRanges: [] };
   const state = { mirrorsUp: false };
   const journals = [];
   const journal = new Journal();

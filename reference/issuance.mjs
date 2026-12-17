@@ -192,7 +192,7 @@ export class MTCIssuer {
         return old.value;
       }
       // Everything the verifier rejects for this profile is refused before log.append: the
-      // subject key here, the whole TBS in createMTCTBS (-08 section 5.4). A stored request
+      // subject key here, the whole TBS in createMTCTBS (MTC -09 section 5.4). A stored request
       // is checked again on its certification path instead.
       requireMTCSubjectKey(a.profileID, q.publicKey);
       const index = this.log.head().size,
@@ -259,6 +259,8 @@ export class MTCIssuer {
           rtmHash: this.rtmHash,
           membershipEpoch: this.membershipEpoch,
           profileID: issuance.profileID,
+          // The issuer checks its own new certificate; it is not a relying-party revocation view.
+          revokedRanges: [],
           at,
         });
       requireAuthorityQuorum(this.authorityResolver, {
@@ -301,7 +303,7 @@ export class MTCIssuer {
   }
   async #certify(issuance, { id, a, csr, admission, committed, verifyCosigners }) {
     const size = this.log.head().size;
-    // -08 section 5.4: check every entry in the signed range, whichever path wrote it.
+    // MTC -09 section 5.4: check every entry in the signed range, whichever path wrote it.
     for (let i = 0; i < size; i++) requireRecognizedLogEntry(this.log.entry(i));
     const root = this.log.root(size),
       params = { caID: this.caID, logNumber: this.logNumber, start: 0, end: size, root },

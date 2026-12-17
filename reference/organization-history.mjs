@@ -301,8 +301,27 @@ function inspectOriginal(raw, trust, checks) {
   return { values, sim, policy, signed, controls, binding, parsed, A: operation ? A : undefined };
 }
 
+// Originals whose certificates or approver keys enter the protection ledger.
+const dependencyOriginals = [
+  'Certificate',
+  'OrganizationAuthorization',
+  'OperationPermit',
+  'ExecutionReceipt',
+  'ExecutionBindingEvidence',
+  'OrganizationDelegationPath',
+  'OrganizationApprovalSet',
+  'OrganizationDelegationStatus',
+];
 function originalDeadline(original, trust) {
   const { values, controls, binding, parsed } = original;
+  // The deadline is the minimum over every original signature, key and hash dependency.
+  // An absent original that carries such dependencies leaves the ledger incomplete, so no
+  // deadline is derived and preservation cannot be established from the remainder.
+  need(
+    dependencyOriginals.every((name) => Buffer.isBuffer(values[name])),
+    'ORG_HISTORY_ORIGINAL_MISSING',
+    'INDETERMINATE',
+  );
   const certificates = [
     values.Certificate,
     trust.credentialTrust.issuerCertificate,

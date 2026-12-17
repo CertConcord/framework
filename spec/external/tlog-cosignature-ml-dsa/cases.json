@@ -2769,7 +2769,7 @@
     },
     {
       "id": "monitor-witness-preflight-ml-dsa-44",
-      "expected": "NOTE_KEY_SCHEME",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
       "vector": "vectors/monitor-witness-preflight.json"
     },
     {
@@ -2929,7 +2929,7 @@
     },
     {
       "id": "sign-legacy44-before-send",
-      "expected": "NOTE_KEY_SCHEME",
+      "expected": "SUBTREE_WITNESS_KEY",
       "vector": "vectors/http-key-snapshot.json"
     },
     {
@@ -2984,7 +2984,7 @@
     },
     {
       "id": "add-legacy44",
-      "expected": "NOTE_KEY_SCHEME",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
       "vector": "vectors/http-key-snapshot.json"
     },
     {
@@ -3519,7 +3519,7 @@
     },
     {
       "id": "log-mldsa44-key-admitted",
-      "expected": "ADD_CHECKPOINT_POLICY",
+      "expected": "HTTP_403",
       "vector": "vectors/mldsa87-log-key.json"
     },
     {
@@ -3536,6 +3536,436 @@
       "id": "log-witness-cosignature-beside-log-signature",
       "expected": "HTTP_200",
       "vector": "vectors/mldsa87-log-key.json"
+    },
+    {
+      "id": "subtree-extension-v1-verifySubtreeCheckpoint",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-verifySubtreeRequest",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-verifySubtreeRequestForHttp",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-processSignSubtree",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-processSignSubtreeBytes",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v1-postSignSubtree",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-verifySubtreeCheckpoint",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-verifySubtreeRequest",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-verifySubtreeRequestForHttp",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-processSignSubtree",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-processSignSubtreeBytes",
+      "expected": "HTTP_400",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-extension-v2-postSignSubtree",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-verifySubtreeCheckpoint",
+      "expected": "VALID",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-verifySubtreeRequest",
+      "expected": "VALID",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-verifySubtreeRequestForHttp",
+      "expected": "VALID",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-processSignSubtree",
+      "expected": "HTTP_200",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-processSignSubtreeBytes",
+      "expected": "HTTP_200",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "subtree-without-extension-postSignSubtree",
+      "expected": "VALID",
+      "vector": "vectors/subtree-extension-lines.json"
+    },
+    {
+      "id": "log44-text-accepted",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-beside-log87",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-extension-line-not-counted",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-timestamp-zero",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-timestamp-future",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-timestamp-at-skew-limit",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-bad-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-one-byte-short",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-mldsa87-signature-under-0x06-key-id",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-key-id-under-other-type",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-text-mldsa87-key-for-mldsa44-line",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "service-text-refuses-mldsa44-witness-key",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-accepted",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-beside-log87",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-extension-line-not-counted",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-timestamp-zero",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-timestamp-future",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-timestamp-at-skew-limit",
+      "expected": "HTTP_200",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-bad-signature",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-one-byte-short",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-mldsa87-signature-under-0x06-key-id",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-key-id-under-other-type",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "log44-bytes-mldsa87-key-for-mldsa44-line",
+      "expected": "HTTP_403",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "service-bytes-refuses-mldsa44-witness-key",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "service-text-refuses-mldsa44-subtree-witness",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "service-bytes-refuses-mldsa44-subtree-witness",
+      "expected": "NOTE_KEY_SCHEME",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeCheckpoint-accepted",
+      "expected": "VALID",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeCheckpoint-bad-checkpoint-signature",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeCheckpoint-mldsa87-signature-under-0x06-key-id",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeCheckpoint-extension-line",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeCheckpoint-timestamp-zero",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeCheckpoint-mldsa87-key-for-mldsa44-line",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeRequest-accepted",
+      "expected": "VALID",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeRequest-bad-checkpoint-signature",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeRequest-mldsa87-signature-under-0x06-key-id",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeRequest-extension-line",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeRequest-timestamp-zero",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeRequest-mldsa87-key-for-mldsa44-line",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeResponse-accepted",
+      "expected": "VALID",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeResponse-bad-checkpoint-signature",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeResponse-mldsa87-signature-under-0x06-key-id",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeResponse-extension-line",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeResponse-timestamp-zero",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeResponse-mldsa87-key-for-mldsa44-line",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeResponse-bad-response",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-verifySubtreeResponse-mldsa87-length-response",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postSignSubtree-accepted",
+      "expected": "VALID",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postSignSubtree-bad-checkpoint-signature",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postSignSubtree-mldsa87-signature-under-0x06-key-id",
+      "expected": "CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postSignSubtree-extension-line",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postSignSubtree-timestamp-zero",
+      "expected": "CHECKPOINT_TIMESTAMP_ZERO",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postSignSubtree-mldsa87-key-for-mldsa44-line",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postSignSubtree-bad-response",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postSignSubtree-mldsa87-length-response",
+      "expected": "SUBTREE_SIGNATURE_LENGTH",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postAddCheckpoint-accepted",
+      "expected": "VALID",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postAddCheckpoint-bad-signature",
+      "expected": "ADD_CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postAddCheckpoint-mldsa87-length-under-0x06-key-id",
+      "expected": "ADD_CHECKPOINT_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "witness44-postAddCheckpoint-mldsa87-key-for-mldsa44-line",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "monitor-log44-witness44-accepted",
+      "expected": "VALID",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "monitor-log44-witness44-bad-witness-signature",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "monitor-log44-witness44-mldsa87-length",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "monitor-witness44-key-also-log-key",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "monitor-mldsa87-log-key-for-mldsa44-line",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/mldsa44-verify-only.json"
+    },
+    {
+      "id": "consistency-63-hashes-accepted",
+      "expected": "VALID",
+      "vector": "vectors/proof-boundaries.json"
+    },
+    {
+      "id": "consistency-64-hashes-over-transport-limit",
+      "expected": "INVALID",
+      "vector": "vectors/proof-boundaries.json"
+    },
+    {
+      "id": "zero-tree-canonical-root",
+      "expected": "VALID",
+      "vector": "vectors/proof-boundaries.json"
+    },
+    {
+      "id": "zero-tree-root-first-bit-flipped",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/proof-boundaries.json"
+    },
+    {
+      "id": "zero-tree-root-last-bit-flipped",
+      "expected": "SUBTREE_PROOF",
+      "vector": "vectors/proof-boundaries.json"
     }
   ]
 }

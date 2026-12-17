@@ -403,7 +403,8 @@
     {
       "id": "unknown33-known",
       "fixture": "unknown33-known",
-      "expected": "STANDALONE"
+      "expected": "MTC_TRUST_ANCHOR_ID_LENGTH",
+      "historicalExpected": "STANDALONE"
     },
     {
       "id": "member33",
@@ -428,7 +429,8 @@
     {
       "id": "unknown33-only",
       "fixture": "unknown33-only",
-      "expected": "MTC_QUORUM"
+      "expected": "MTC_TRUST_ANCHOR_ID_LENGTH",
+      "historicalExpected": "MTC_QUORUM"
     },
     {
       "id": "cache-short",

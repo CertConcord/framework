@@ -32,7 +32,7 @@ const landmarkAuthority = (certificate, status = 'GOOD', effectiveTime) => {
   };
 };
 
-// MTC -08 section 7.2 step 12 and COMMON section 135: a sufficient set of valid cosignatures
+// MTC -09 section 7.2 step 12 and COMMON section 135: a sufficient set of valid cosignatures
 // stands; a recognized cosigner's failing signature is not counted and cannot veto it.
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/mtc-extra-invalid-cosignature.json', import.meta.url)),
@@ -50,6 +50,7 @@ const policy = {
   policyHash: Buffer.alloc(64),
   rtmHash: Buffer.alloc(64),
   membershipEpoch: 1,
+  revokedRanges: [],
 };
 const outcome = (raw, trust = policy) => {
   try {

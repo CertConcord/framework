@@ -74,6 +74,7 @@ for (const fixture of vectors.mtc) {
       policyHash: Buffer.from(fixture.policyHash, 'hex'),
       rtmHash: Buffer.from(fixture.rtmHash, 'hex'),
       membershipEpoch: fixture.membershipEpoch,
+      revokedRanges: [],
     },
     cache = {
       ...options,

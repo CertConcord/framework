@@ -112,15 +112,6 @@
       "mediaType": "application/octet-stream"
     },
     {
-      "path": "files/139360363126afb6544bb0ee61e358bd7b1ef4ccaa9e3db2ea84a26d3acb2fb4.json",
-      "bytes": 3228,
-      "sha256": "139360363126afb6544bb0ee61e358bd7b1ef4ccaa9e3db2ea84a26d3acb2fb4",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "139360363126afb6544bb0ee61e358bd7b1ef4ccaa9e3db2ea84a26d3acb2fb4",
-      "mediaType": "application/json"
-    },
-    {
       "path": "files/1462400ae3e54f7578eab6fa9d5e74843783433df7733e8c46d2c146b472fd02.json",
       "bytes": 13662,
       "sha256": "1462400ae3e54f7578eab6fa9d5e74843783433df7733e8c46d2c146b472fd02",
@@ -236,15 +227,6 @@
       "decodedBytes": 114435,
       "decodedSHA256": "255c5404c4d73fbd4abb374a3acd5796e9c2b363cdc5b1ae680aaa3988813e59",
       "mediaType": "application/octet-stream"
-    },
-    {
-      "path": "files/281e18f626849789733db9bd1df5f177e24e1b4052dab0726c1fbf82148e2bf2.json",
-      "bytes": 10852,
-      "sha256": "281e18f626849789733db9bd1df5f177e24e1b4052dab0726c1fbf82148e2bf2",
-      "encoding": "utf8",
-      "decodedBytes": 10852,
-      "decodedSHA256": "281e18f626849789733db9bd1df5f177e24e1b4052dab0726c1fbf82148e2bf2",
-      "mediaType": "application/json"
     },
     {
       "path": "files/2dc7ee212caf5bb74456a8a7a5c25005ab1eb666a56189c92b08d9abb0b95ab2.der.b64",
@@ -427,15 +409,6 @@
       "mediaType": "application/octet-stream"
     },
     {
-      "path": "files/614a87056fa1273618ff43c065929c1a898c1c48319924183523a7d6a01c2ac1.json",
-      "bytes": 3228,
-      "sha256": "614a87056fa1273618ff43c065929c1a898c1c48319924183523a7d6a01c2ac1",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "614a87056fa1273618ff43c065929c1a898c1c48319924183523a7d6a01c2ac1",
-      "mediaType": "application/json"
-    },
-    {
       "path": "files/646da00a34d06262fee47471c7b59f42d312fb868e128300f8312e79bbbeb7bb.cbor.b64",
       "bytes": 134689,
       "sha256": "41b9f79f700b65008729ce3b3c696c045f619a518db97383ec8fb6f0ddb7ce34",
@@ -454,6 +427,15 @@
       "mediaType": "application/json"
     },
     {
+      "path": "files/6d8e5f9afebf76f451c677fab6315643358af24b62156fafc4599ae70c58eb94.json",
+      "bytes": 3228,
+      "sha256": "6d8e5f9afebf76f451c677fab6315643358af24b62156fafc4599ae70c58eb94",
+      "encoding": "utf8",
+      "decodedBytes": 3228,
+      "decodedSHA256": "6d8e5f9afebf76f451c677fab6315643358af24b62156fafc4599ae70c58eb94",
+      "mediaType": "application/json"
+    },
+    {
       "path": "files/7397a9cd8419e9f8109655d6b30b2a9859d40556807d7cd738fe52625e44d65d.der.b64",
       "bytes": 649,
       "sha256": "59888b94487ee6e39f93ce042b9d1c8508c03bc9de056ad8a7ecc1ef37995520",
@@ -461,6 +443,15 @@
       "decodedBytes": 486,
       "decodedSHA256": "7397a9cd8419e9f8109655d6b30b2a9859d40556807d7cd738fe52625e44d65d",
       "mediaType": "application/octet-stream"
+    },
+    {
+      "path": "files/74cd84ce0ee5feb3bb43c5f4a8fc3ef64504baf34f33a4a3d319361342bb59a1.json",
+      "bytes": 3228,
+      "sha256": "74cd84ce0ee5feb3bb43c5f4a8fc3ef64504baf34f33a4a3d319361342bb59a1",
+      "encoding": "utf8",
+      "decodedBytes": 3228,
+      "decodedSHA256": "74cd84ce0ee5feb3bb43c5f4a8fc3ef64504baf34f33a4a3d319361342bb59a1",
+      "mediaType": "application/json"
     },
     {
       "path": "files/755a97400c6b7e446e85b4fedafe6f5b0de6960248f828e01c2effb774681db4.cbor.b64",
@@ -544,12 +535,12 @@
       "mediaType": "application/octet-stream"
     },
     {
-      "path": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
-      "bytes": 10852,
-      "sha256": "8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e",
+      "path": "files/8ae6ead88432d411e92796dd22b26e63baf9035595eab48ace53e1e0806e6b22.json",
+      "bytes": 10879,
+      "sha256": "8ae6ead88432d411e92796dd22b26e63baf9035595eab48ace53e1e0806e6b22",
       "encoding": "utf8",
-      "decodedBytes": 10852,
-      "decodedSHA256": "8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e",
+      "decodedBytes": 10879,
+      "decodedSHA256": "8ae6ead88432d411e92796dd22b26e63baf9035595eab48ace53e1e0806e6b22",
       "mediaType": "application/json"
     },
     {
@@ -607,6 +598,24 @@
       "mediaType": "application/octet-stream"
     },
     {
+      "path": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
+      "bytes": 10879,
+      "sha256": "a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf",
+      "encoding": "utf8",
+      "decodedBytes": 10879,
+      "decodedSHA256": "a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf",
+      "mediaType": "application/json"
+    },
+    {
+      "path": "files/a8c31880cdea1d12c1df5df09d879d16a1b535ef3b0d8f0d2ab1125391269e99.json",
+      "bytes": 3228,
+      "sha256": "a8c31880cdea1d12c1df5df09d879d16a1b535ef3b0d8f0d2ab1125391269e99",
+      "encoding": "utf8",
+      "decodedBytes": 3228,
+      "decodedSHA256": "a8c31880cdea1d12c1df5df09d879d16a1b535ef3b0d8f0d2ab1125391269e99",
+      "mediaType": "application/json"
+    },
+    {
       "path": "files/a8e9ef815892270c04e9886c017c3134ad31288bb36fd79101fa543f5eeae8a2.cbor.b64",
       "bytes": 152581,
       "sha256": "692b220708a4caef6d94191c6b2a6bb7e8fdd600573a97142a27c3566e7c5341",
@@ -650,15 +659,6 @@
       "decodedBytes": 2614,
       "decodedSHA256": "b352f1e724c55add17d739647367c018c17187e9bda195ddab2ce2cfdb0dcdd2",
       "mediaType": "application/octet-stream"
-    },
-    {
-      "path": "files/b3b573b67caccf90f409f3dc91e1b2d190238d99ac7b9b5d76aedd50b86ac623.json",
-      "bytes": 3228,
-      "sha256": "b3b573b67caccf90f409f3dc91e1b2d190238d99ac7b9b5d76aedd50b86ac623",
-      "encoding": "utf8",
-      "decodedBytes": 3228,
-      "decodedSHA256": "b3b573b67caccf90f409f3dc91e1b2d190238d99ac7b9b5d76aedd50b86ac623",
-      "mediaType": "application/json"
     },
     {
       "path": "files/b4ace5358b4c193c1d25df7ae365c049d909cce3cb3658cd694b3dcec3bbeaf1.json",
@@ -706,6 +706,15 @@
       "mediaType": "application/octet-stream"
     },
     {
+      "path": "files/c06637f5f37ffac46e60a6a9ef7f949fa8594e346354b61af4fba3dd4634d91b.json",
+      "bytes": 10879,
+      "sha256": "c06637f5f37ffac46e60a6a9ef7f949fa8594e346354b61af4fba3dd4634d91b",
+      "encoding": "utf8",
+      "decodedBytes": 10879,
+      "decodedSHA256": "c06637f5f37ffac46e60a6a9ef7f949fa8594e346354b61af4fba3dd4634d91b",
+      "mediaType": "application/json"
+    },
+    {
       "path": "files/c0aaddf127306f855782c140de562ab849d6aa535c6e5b2c4c012fe3e0edf11a.der.b64",
       "bytes": 9981,
       "sha256": "206e37e48d43774e197464d7aaf7c43dc2f8151398142fbc47b68f2e13d54ac9",
@@ -713,24 +722,6 @@
       "decodedBytes": 7484,
       "decodedSHA256": "c0aaddf127306f855782c140de562ab849d6aa535c6e5b2c4c012fe3e0edf11a",
       "mediaType": "application/octet-stream"
-    },
-    {
-      "path": "files/c375546e1138529bb33d207b7b55455c6c591da6d7296e03cd17f94d178cb298.json",
-      "bytes": 10848,
-      "sha256": "c375546e1138529bb33d207b7b55455c6c591da6d7296e03cd17f94d178cb298",
-      "encoding": "utf8",
-      "decodedBytes": 10848,
-      "decodedSHA256": "c375546e1138529bb33d207b7b55455c6c591da6d7296e03cd17f94d178cb298",
-      "mediaType": "application/json"
-    },
-    {
-      "path": "files/c7744a4e7b7cabf2fcbab30c20c0bb97ea147bb6b150cd37e9039bd37fa9ed6f.json",
-      "bytes": 10852,
-      "sha256": "c7744a4e7b7cabf2fcbab30c20c0bb97ea147bb6b150cd37e9039bd37fa9ed6f",
-      "encoding": "utf8",
-      "decodedBytes": 10852,
-      "decodedSHA256": "c7744a4e7b7cabf2fcbab30c20c0bb97ea147bb6b150cd37e9039bd37fa9ed6f",
-      "mediaType": "application/json"
     },
     {
       "path": "files/c7c39c64fe21640b7fc16bc3ba0c82507aac1b5aa9456f8afff9b52a3e564836.der.b64",
@@ -785,6 +776,15 @@
       "decodedBytes": 101015,
       "decodedSHA256": "d6be6943c2f19da2596d30f23ecc63c7de986f1a9c98f1e2ba40d0e0e8f1cc08",
       "mediaType": "application/octet-stream"
+    },
+    {
+      "path": "files/dac4541fd19b8ad952d3586a4724b5425341f700356602e4c025435f5cfa009e.json",
+      "bytes": 10875,
+      "sha256": "dac4541fd19b8ad952d3586a4724b5425341f700356602e4c025435f5cfa009e",
+      "encoding": "utf8",
+      "decodedBytes": 10875,
+      "decodedSHA256": "dac4541fd19b8ad952d3586a4724b5425341f700356602e4c025435f5cfa009e",
+      "mediaType": "application/json"
     },
     {
       "path": "files/de58c1edb64e87691ca17cfb5c51134bf0499711a3c46c854028d99a21ac62be.der.b64",
@@ -910,7 +910,7 @@
       "description": "Original ordinary WebAuthn activation and trusted document time.",
       "format": "CMS",
       "bytes": "files/255c5404c4d73fbd4abb374a3acd5796e9c2b363cdc5b1ae680aaa3988813e59.cbor.b64",
-      "trust": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
+      "trust": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
       "expected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
@@ -957,7 +957,7 @@
       "description": "Original leaf commitment with one altered document byte.",
       "format": "CMS",
       "bytes": "files/b54342d425e00e5c996c85e5a2c03cc4be0d615f1093c573be8e9763e6d05bac.cbor.b64",
-      "trust": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
+      "trust": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ECP_HASH",
@@ -976,7 +976,7 @@
       "description": "Required timestamp reference remains but its raw leaf is absent.",
       "format": "CMS",
       "bytes": "files/755a97400c6b7e446e85b4fedafe6f5b0de6960248f828e01c2effb774681db4.cbor.b64",
-      "trust": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
+      "trust": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
       "expected": {
         "overall": "INDETERMINATE",
         "reason": "ECP_MISSING_OBJECT",
@@ -995,7 +995,7 @@
       "description": "Well-formed flat commitments with an unimplemented plan profile.",
       "format": "CMS",
       "bytes": "files/1c911111c5826cb85c0eed092c79703d0277096d19496607027dc3f5d005bfe2.cbor.b64",
-      "trust": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
+      "trust": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
       "expected": {
         "overall": "UNSUPPORTED",
         "reason": "SDK_UNSUPPORTED_PROFILE",
@@ -1009,7 +1009,7 @@
       "description": "Unsupported profile cannot conceal a known leaf hash failure.",
       "format": "CMS",
       "bytes": "files/0f0c633f50d42afc4148094b2eca96c5d9cd86625beee996f996435246844c04.cbor.b64",
-      "trust": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
+      "trust": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ECP_HASH",
@@ -1028,7 +1028,7 @@
       "description": "Original bytes under a different relying-party domain.",
       "format": "CMS",
       "bytes": "files/255c5404c4d73fbd4abb374a3acd5796e9c2b363cdc5b1ae680aaa3988813e59.cbor.b64",
-      "trust": "files/281e18f626849789733db9bd1df5f177e24e1b4052dab0726c1fbf82148e2bf2.json",
+      "trust": "files/8ae6ead88432d411e92796dd22b26e63baf9035595eab48ace53e1e0806e6b22.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ECP_POLICY_AUTHORITY",
@@ -1047,7 +1047,7 @@
       "description": "The pinned RA key is appointed only to a different explicit role.",
       "format": "CMS",
       "bytes": "files/255c5404c4d73fbd4abb374a3acd5796e9c2b363cdc5b1ae680aaa3988813e59.cbor.b64",
-      "trust": "files/c375546e1138529bb33d207b7b55455c6c591da6d7296e03cd17f94d178cb298.json",
+      "trust": "files/dac4541fd19b8ad952d3586a4724b5425341f700356602e4c025435f5cfa009e.json",
       "expected": {
         "overall": "INVALID",
         "reason": "AUTHORITY_ROLE",
@@ -1070,7 +1070,7 @@
       "description": "Same original bytes evaluated two days later with stale credential status.",
       "format": "CMS",
       "bytes": "files/255c5404c4d73fbd4abb374a3acd5796e9c2b363cdc5b1ae680aaa3988813e59.cbor.b64",
-      "trust": "files/c7744a4e7b7cabf2fcbab30c20c0bb97ea147bb6b150cd37e9039bd37fa9ed6f.json",
+      "trust": "files/c06637f5f37ffac46e60a6a9ef7f949fa8594e346354b61af4fba3dd4634d91b.json",
       "expected": {
         "overall": "INDETERMINATE",
         "reason": "ECP_STATUS_STALE",
@@ -1093,7 +1093,7 @@
       "description": "Altered document signature with a freshly computed outer leaf commitment.",
       "format": "CMS",
       "bytes": "files/a8e9ef815892270c04e9886c017c3134ad31288bb36fd79101fa543f5eeae8a2.cbor.b64",
-      "trust": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
+      "trust": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
       "expected": {
         "overall": "INVALID",
         "reason": "CMS_SIGNATURE",
@@ -1112,7 +1112,7 @@
       "description": "Known available signature failure together with absent required time.",
       "format": "CMS",
       "bytes": "files/5b24088c0a98823e5d81c05a80a64b3108b61e7db65ec9bf4a4a180e87209506.cbor.b64",
-      "trust": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
+      "trust": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
       "expected": {
         "overall": "INVALID",
         "reason": "CMS_SIGNATURE",
@@ -1135,7 +1135,7 @@
       "description": "Genuinely signed later status applies compromise before signing.",
       "format": "CMS",
       "bytes": "files/0da2489cd72f8a1fe0351b9d8829080bdfce299e202ce75ec07ff328956c8c77.cbor.b64",
-      "trust": "files/8ccc4562f1b396bda30e91fa5ef3c0b4a5ff962977038a5cf2e86710ef00c79e.json",
+      "trust": "files/a3dd87a75f54202a0d288863e0518832e5927553451cc823978aa9fe19925ebf.json",
       "expected": {
         "overall": "INVALID",
         "reason": "ECP_STATUS_REVOKED",
@@ -1507,7 +1507,7 @@
     {
       "id": "cms-retained-renewed",
       "description": "Retired issuer, retained root succession, renewed original bytes and refreshed status.",
-      "options": "files/b3b573b67caccf90f409f3dc91e1b2d190238d99ac7b9b5d76aedd50b86ac623.json",
+      "options": "files/a8c31880cdea1d12c1df5df09d879d16a1b535ef3b0d8f0d2ab1125391269e99.json",
       "expected": {
         "overall": "VALID",
         "preservation": {
@@ -1528,7 +1528,7 @@
     {
       "id": "cms-retained-stale-current",
       "description": "Preserved original bytes do not make stale current status fresh.",
-      "options": "files/614a87056fa1273618ff43c065929c1a898c1c48319924183523a7d6a01c2ac1.json",
+      "options": "files/6d8e5f9afebf76f451c677fab6315643358af24b62156fafc4599ae70c58eb94.json",
       "expected": {
         "overall": "INDETERMINATE",
         "preservation": {
@@ -1549,7 +1549,7 @@
     {
       "id": "cms-retained-known-compromise",
       "description": "A later authenticated incident preserves archive integrity but invalidates current admissibility.",
-      "options": "files/139360363126afb6544bb0ee61e358bd7b1ef4ccaa9e3db2ea84a26d3acb2fb4.json",
+      "options": "files/74cd84ce0ee5feb3bb43c5f4a8fc3ef64504baf34f33a4a3d319361342bb59a1.json",
       "expected": {
         "overall": "INVALID",
         "preservation": {

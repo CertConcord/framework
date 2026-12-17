@@ -16,7 +16,7 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 // This reader accepts one fixed inventory, including its expectations and external inputs.
 // File integrity establishes fixture identity only. The trust inputs are synthetic.
-const inventoryHash = '99dc4c6c2f4a9f79322ff8a0fa7479a6bf548c4f18685200ddfcfda3955858e5';
+const inventoryHash = '845227c0cba3458ba913c6388f4791868a7d2705b92f358d44ea339915b02ca2';
 export function loadNativeMdocV3Corpus(directory) {
   const { readContained } = createVectorReader(directory);
   const index = readContained('manifest.json', 1024 * 1024, 'VECTOR_JSON_SIZE');

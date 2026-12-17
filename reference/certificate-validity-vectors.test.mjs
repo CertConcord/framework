@@ -25,6 +25,7 @@ function options(value) {
     policyHash: bytes(value.policyHashHex),
     rtmHash: bytes(value.rtmHashHex),
     membershipEpoch: value.membershipEpoch,
+    revokedRanges: [],
     at: value.at,
     profileID: 'CERTCONCORD-PERSON-SIGN-v1',
   };

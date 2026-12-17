@@ -62,7 +62,7 @@ The subset excludes these draft-106 profile allowances:
 | Profile section | Allowance outside the subset | Subset | Framework verifier |
 | --- | --- | --- | --- |
 | P2 Original signed authority-source claims | Ed25519 and ML-DSA-44 source keys | ML-DSA-65 or ML-DSA-87 | Not a Framework runtime path; the component reference is mirrored for review only |
-| P3.1 Original standalone MTC issuance proof | ML-DSA-44 cosigners, Ed25519 cosigners by policy, Ed25519 and ML-DSA-44 CA keys | ML-DSA-87 CA and cosigners | MTC verification already reports another cosigner key as `UNSUPPORTED/MTC_COSIGNER_ALGORITHM` |
+| P3.1 Original standalone MTC issuance proof | ML-DSA-44 cosigners, Ed25519 cosigners by policy, Ed25519 and ML-DSA-44 CA keys | ML-DSA-87 CA and cosigners | MTC verification accepts ML-DSA-44 CA and cosigner keys for verification only, as C2SP mtc-tlog v0.2.0 requires of MTC cosigners, and reports any other cosigner key as `UNSUPPORTED/MTC_COSIGNER_ALGORITHM`; the reference signs with ML-DSA-87 only |
 | P4.1 Original RFC 3161 timestamp claims | RSA PKCS #1 v1.5, ECDSA and ML-DSA-44 TSA signers | ML-DSA-65 or ML-DSA-87 | Enforced by the subset selection; ML-DSA-44 is UNSUPPORTED in both timestamp profiles |
 | P4.3 Original TSA retirement CRL and OCSP observation | RSA and ECDSA CRL and OCSP signers | No classical status evidence | Enforced on the status evaluator's declaration of its evidence algorithms, which Framework cannot verify |
 | P6.1 CAdES signature with a standalone or landmark-relative MTC signing certificate | Ed25519 and ML-DSA-44 CMS signers | ML-DSA-65 or ML-DSA-87 | The CertConcord CMS profile selects ML-DSA-65 and ML-DSA-87; the Passkey P-256 signer is a separately reported classical path |
@@ -135,7 +135,7 @@ For a classical signature with deadline D, verified at validation time T:
 - T < D: the signature counts, and the result is unchanged by this section.
 - T >= D: the signature counts only with a cover upper bound U < D. U = D does not cover.
 
-U is compared with D exactly. A timestamp bound is its exact `genTime` plus `accuracy` in microseconds, never truncated; a timestamp without `accuracy` has no bound and covers nothing. A bound converted to seconds is rounded up only. The strict comparison follows draft-morrison-pq-durable-statements-00, section 8, which accepts a binding shown to have existed before its cut-over date. That draft names the cut-over date as the date after which a classical component no longer suffices and leaves the cut-over instant itself open; Framework treats a validation at the deadline instant as after it.
+U is compared with D exactly. A timestamp bound is its exact `genTime` plus `accuracy` in microseconds, never truncated; a timestamp without `accuracy` has no bound and covers nothing. A bound converted to seconds is rounded up only. An instant exactly at the deadline counts as after the deadline: a validation at D is after D, and a bound U = D does not cover.
 
 ### Coverage
 

@@ -8,7 +8,7 @@ import { checkpointBody, noteSignature, verifyNote, verifyPublishedCheckpoint, p
 import { verificationOutcome } from './verification-result.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
 
-// MTC08 W1: draft-08 sections 5.3.1-5.3.2. A zero timestamp makes no statement about the
+// MTC08 W1: draft-09 sections 5.3.1-5.3.2. A zero timestamp makes no statement about the
 // signer's view, so it is never counted as a checkpoint cosignature (tlog component 377fd987).
 test('W1: a subtree-scheme checkpoint cosignature with timestamp zero is not counted', () => {
   const at = c.now(),

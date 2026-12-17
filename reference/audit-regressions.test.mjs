@@ -153,6 +153,7 @@ async function issuanceFixture(t, representation) {
         policyHash,
         rtmHash: c.H('SyntheticRTM', { trustDomainID: scope.trustDomainID, policyHash }),
         membershipEpoch: 1,
+        revokedRanges: [],
         profileID,
       },
       issuer = new MTCIssuer({ ...common, ...trust, logNumber: 1, mirrors });
@@ -364,6 +365,7 @@ async function documentFixture(t, { expiredPermitAuthority = false, timestamp } 
       policyHash,
       rtmHash: c.H('SyntheticRTM', { trustDomainID, policyHash }),
       membershipEpoch: 1,
+      revokedRanges: [],
     },
     authorities = [
       { certificate: raCertificate, roles: ['REGISTRATION_AUTHORITY'] },

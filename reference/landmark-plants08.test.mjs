@@ -4,7 +4,13 @@ import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { readControl, Journal } from './state.mjs';
 import { LandmarkPublisher, LandmarkStore, parseLandmarks } from './landmark.mjs';
-import { createMTCTBS, issueMTC, logEntryFromTBS, requireRecognizedLogEntry } from './mtc.mjs';
+import {
+  createMTCTBS,
+  issueMTC,
+  logEntryFromTBS,
+  mtcLandmarkIDs,
+  requireRecognizedLogEntry,
+} from './mtc.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 
@@ -21,7 +27,8 @@ const landmarkAuthority = (certificate, status = 'GOOD', effectiveTime) => {
   };
 };
 
-// MTC draft-ietf-plants-merkle-tree-certs-08 sections 5.4 and 6.4.3.
+// MTC draft-ietf-plants-merkle-tree-certs-09 section 5.4 and the landmark text format of
+// C2SP mtc-tlog v0.2.0 "Landmarks" (MTC -08 section 6.4.3).
 const control = () => {
   const key = c.generate('ml-dsa-87'), subject = p.name('Synthetic landmark CA');
   return { ...key, certificate: p.issueCertificate({ publicKey: key.publicKey, subject, issuer: subject,
@@ -43,13 +50,62 @@ test('landmark text ends in exactly one landmark that expired before the current
   // Equality with the current time is not "before" it: that landmark is still active.
   assert.throws(() => parseLandmarks('2\n2 150\n1 100\n', { at: 100 }), /LANDMARK_EXPIRED_PREDECESSOR/);
   assert.throws(() => parseLandmarks('2\n2 150\n1 101\n', { at: 100 }), /LANDMARK_EXPIRED_PREDECESSOR/);
-  // A landmark that expired after publication ends the processed prefix (-08 section 6.4.3).
+  // A landmark that expired after publication ends the processed prefix (mtc-tlog "Landmarks").
   assert.deepEqual(parseLandmarks('2\n2 70\n1 50\n', { at: 100 }).map((v) => v.number), [2n]);
   assert.equal(parseLandmarks('2\n2 70\n', { at: 100 }).length, 1);
   // Lines after the processed prefix still meet the format, order and genesis rules.
   assert.throws(() => parseLandmarks('2\n2 70\n1 80\n', { at: 100 }), /LANDMARK_ORDER/);
   assert.throws(() => parseLandmarks('1\n1 70\n0 5\n', { at: 100 }), /LANDMARK_GENESIS/);
   assert.throws(() => parseLandmarks('1\n1 70\n0 0\n9 0\n', { at: 100 }), /LANDMARK_COUNT/);
+});
+
+test('the mtc-tlog v0.2.0 example document parses to landmarks 42 to 40 and expired 39', () => {
+  // C2SP mtc-tlog v0.2.0 "Landmarks": published at 1700000000, latest landmark 42.
+  const text = '42\n1234567 1700009800\n1230000 1700006200\n1225000 1700002600\n1220000 1699999000\n';
+  assert.deepEqual(
+    parseLandmarks(text, { at: 1700000000 }).map(({ number, size, expiry }) => [number, size, expiry]),
+    [
+      [42n, 1234567n, 1700009800n],
+      [41n, 1230000n, 1700006200n],
+      [40n, 1225000n, 1700002600n],
+      [39n, 1220000n, 1699999000n],
+    ],
+  );
+});
+
+test('landmark and landmark-group IDs of a configured log fit 32 octets', () => {
+  // MTC -09 editor's copy (#384): {caID 1 N L} and {caID 2 N L} are trust anchor IDs, checked
+  // for the largest landmark number when a publisher or store is configured.
+  const sized = (length) => '32473' + '.1'.repeat(length - 3);
+  assert.deepEqual(mtcLandmarkIDs('32473.1', 8), ['32473.1.1.8.281474976710655', '32473.1.2.8.281474976710655']);
+  // 23 + 1 + 1 + 7 = 32 octets for log 1; one more CA octet or a two-octet log number is too long.
+  assert.equal(mtcLandmarkIDs(sized(23), 1).length, 2);
+  assert.throws(() => mtcLandmarkIDs(sized(24), 1), { code: 'TRUST_ANCHOR_ID' });
+  assert.throws(() => mtcLandmarkIDs(sized(23), 128), { code: 'TRUST_ANCHOR_ID' });
+  // The log ID itself fits ({caID 0 1} is 26 octets), so only the landmark rule refuses it.
+  assert.throws(() => new LandmarkPublisher({ caID: sized(24), logNumber: 1 }), { code: 'TRUST_ANCHOR_ID' });
+  const { certificate } = control();
+  assert.throws(
+    () => new LandmarkStore({ certificate, ...landmarkAuthority(certificate), caID: sized(24), logNumber: 1 }),
+    { code: 'TRUST_ANCHOR_ID' },
+  );
+});
+
+test('landmark zero is never active and only ends the processed prefix', () => {
+  const numbers = (text, at) => parseLandmarks(text, { at }).map((v) => v.number);
+  // MTC -09 section 6.4.1. At time 0 the zero expiry is not yet past, yet landmark zero is
+  // still the expired end of the sequence rather than an active landmark.
+  assert.deepEqual(numbers('0\n0 0\n', 0), [0n]);
+  assert.deepEqual(numbers('1\n10 0\n0 0\n', 0), [1n, 0n]);
+  assert.deepEqual(numbers('2\n20 5\n10 0\n0 0\n', 0), [2n, 1n, 0n]);
+  // From time 1 on, a sequence with no allocated landmark has no active landmark either:
+  // landmark zero is the end marker, never one of the selected active landmarks.
+  for (const at of [1, 2.5, 100]) {
+    const selected = parseLandmarks('0\n0 0\n', { at });
+    assert.deepEqual(selected.map((v) => v.number), [0n]);
+    assert.deepEqual(selected.slice(0, -1), []);
+  }
+  assert.deepEqual(numbers('1\n10 1\n0 0\n', 1), [1n, 0n]);
 });
 
 test('the bounded sequence selects the oldest 1024 active landmarks and one predecessor', () => {

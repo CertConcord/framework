@@ -1,9 +1,0 @@
-{
-  "scope": "Freeze the intrinsic source extent of the synthetic compact JWS header and payload before copying",
-  "originalHeaderHex": "7b22616c67223a224564445341227d",
-  "grownHeaderHex": "7b22616c67223a224564445341227d20",
-  "originalPayloadHex": "00ff43657274436f6e636f7264204a57532076310a",
-  "grownPayloadHex": "00ff43657274436f6e636f7264204a57532076310a41",
-  "shortenedPayloadHex": "00ff43657274436f6e636f7264204a5753207631",
-  "expectedOriginalCompactSha256": "8fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7"
-}

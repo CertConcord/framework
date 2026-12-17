@@ -59,6 +59,7 @@ for (const representation of ['PKIX', 'MTC']) {
         threshold: 1,
         policyHash: c.random(64),
         membershipEpoch: 1,
+        revokedRanges: [],
         rtmHash: c.random(64),
         profileID,
       },

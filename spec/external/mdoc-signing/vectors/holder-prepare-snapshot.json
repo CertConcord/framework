@@ -1,0 +1,27 @@
+{
+  "source": {
+    "vector": "vectors/holder-auth.json",
+    "sha256": "d7e7040693da0be8e10beb114d5a23253ca5b4b6ab18f1386324ea3980539efb",
+    "caseID": "holder-device-signature"
+  },
+  "cases": [
+    {
+      "id": "holder-prepare-original-readonly-options",
+      "inputMutation": "none",
+      "getterMutation": "none",
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "holder-prepare-malformed-before-option-getter",
+      "inputMutation": "array-length-two",
+      "getterMutation": "restore-signed-transcript",
+      "expected": { "overall": "INVALID", "reason": "CBOR_TRAILING" }
+    },
+    {
+      "id": "holder-prepare-original-before-option-getter-mutation",
+      "inputMutation": "none",
+      "getterMutation": "flip-last-transcript-byte",
+      "expected": { "overall": "VALID" }
+    }
+  ]
+}
