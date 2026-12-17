@@ -20,7 +20,9 @@ import { Journal } from './state.mjs';
 import { classicalFixtureKey, CLASSICAL_VERIFICATION_FIXTURE } from './classical-fixtures.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 
-test('WebAuthn activation authorizes the MTC/CMS document path', async () => {
+test('WebAuthn activation authorizes the MTC/CMS document path', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const { verification, summary } = await runDemo({ activationMode: 'HUMAN_WEBAUTHN' });
   assert.equal(summary.activationMode, 'HUMAN_WEBAUTHN');
   assert.equal(verification.overall, 'VALID_UNDER_POLICY');
@@ -28,7 +30,9 @@ test('WebAuthn activation authorizes the MTC/CMS document path', async () => {
 
 for (const identityType of ['mdl', 'photoid', 'pid', 'custom'])
   for (const identityTransport of ['openid4vp', 'annex-c'])
-    test(`${identityType} over ${identityTransport}: typed identity admission through document verification`, async () => {
+    test(`${identityType} over ${identityTransport}: typed identity admission through document verification`, async (t) => {
+      // A fixed clock one day before the tier A classical signature deadline (S2).
+      t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
       const { summary, verification } = await runFoundationDemo({
         identityType,
         identityTransport,
@@ -40,7 +44,7 @@ for (const identityType of ['mdl', 'photoid', 'pid', 'custom'])
 
 const pidDirectBytes = readFileSync(new URL('./vectors/pid-direct-v2-frozen.json', import.meta.url));
 assert.equal(createHash('sha256').update(pidDirectBytes).digest('hex'),
-  'dafafed8ca660e4d9e19c33fa271bce3c758d5f1b78010539c33993984ae5b0b');
+  'a761140939b0441d3ac31fa426438dba463c90ae9710356341bee8c660a273fb');
 const pidDirectCases = JSON.parse(pidDirectBytes).cases;
 const revivePidValue = value => {
   if (Array.isArray(value)) return value.map(revivePidValue);
@@ -60,7 +64,7 @@ const revivePidValue = value => {
 
 for (const frozen of pidDirectCases)
   test(`${frozen.documentKeyMode}: frozen PID direct signature and WebAuthn activation remain distinct`, (t) => {
-    // A fixed clock before the classical signature deadline (S2).
+    // The capture time, after the tier A deadline of its ES256 signatures (S2).
     t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
     const bundle = revivePidValue(frozen.bundle);
     const trust = revivePidValue(frozen.trust);
@@ -68,10 +72,11 @@ for (const frozen of pidDirectCases)
       trustDomainID: trust.trustDomainID,
       authorities: revivePidValue(frozen.authorities),
     });
-    const verification = verifyMdocSignaturePackage(bundle, trust);
     assert.equal(trust.expectedPolicy.activationMode, 'HUMAN_WEBAUTHN');
-    assert.equal(verification.overall, 'VALID_UNDER_POLICY');
-    assert.equal(verification.mdocProfile, frozen.expected.mdocProfile);
+    // Retained ES256 evidence without post-quantum time evidence before the deadline.
+    assert.throws(() => verifyMdocSignaturePackage(bundle, trust), (error) =>
+      error.code === frozen.expected.reason && error.overall === frozen.expected.overall);
+    assert.equal(frozen.historicalExpected.overall, 'VALID_UNDER_POLICY');
     assert.equal(trust.docType, identityProfiles.pid.docType);
     assert.throws(
       () => verifyMdocSignaturePackage(bundle, { ...trust, certificateProfile: 'ISO_MDOC' }),

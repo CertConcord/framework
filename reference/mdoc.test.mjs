@@ -17,17 +17,18 @@ import { classicalFixtureKey } from './classical-fixtures.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 const profile = identityProfiles.mdl;
 const IDENTITY_NAMESPACE = profile.namespace;
-// Bind every direct fixture operation to the named ISO identity profile.
+// Bind every direct fixture operation to the named ISO identity profile. Its verifications are
+// live ISO 18013 uses, so they pass the ISO-18013-IDENTITY exception.
 const m = {
   ...baseM,
   issueMdoc: options => baseM.issueMdoc({ ...options,
     docType: profile.docType, namespace: IDENTITY_NAMESPACE }),
   verifyIssuerSigned: (credential, options) => baseM.verifyIssuerSigned(credential,
-    { ...options, docType: profile.docType }),
+    { ...options, docType: profile.docType, classicalException: ISO_18013_IDENTITY }),
   presentMdoc: (credential, options) => baseM.presentMdoc(credential,
     { ...options, docType: profile.docType }),
   verifyMdoc: (response, options) => baseM.verifyMdoc(response,
-    { ...options, docType: profile.docType }),
+    { ...options, docType: profile.docType, classicalException: ISO_18013_IDENTITY }),
   annexCRequest: options => baseM.annexCRequest({ ...options, docType: profile.docType }),
 };
 function fixture() {

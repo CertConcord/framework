@@ -190,7 +190,9 @@ for (const format of ['DER', 'XML']) {
     });
 }
 
-test('complete DOCUMENT authority and status queries use authenticated outward endpoints', async () => {
+test('complete DOCUMENT authority and status queries use authenticated outward endpoints', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runDemo({
     trustedTime: true,
     activationMode: 'HUMAN_WEBAUTHN',
@@ -246,7 +248,9 @@ test('complete DOCUMENT authority and status queries use authenticated outward e
   });
 });
 
-test('DOCUMENT proof upper bound cannot equal the selected TSA certificate notAfter', async () => {
+test('DOCUMENT proof upper bound cannot equal the selected TSA certificate notAfter', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runDemo({
     trustedTime: true,
     activationMode: 'HUMAN_WEBAUTHN',

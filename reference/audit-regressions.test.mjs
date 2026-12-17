@@ -575,6 +575,8 @@ async function documentFixture(t, { expiredPermitAuthority = false, timestamp } 
 }
 
 test('MTC WebAuthn document accepts a current permit authority and trusted timestamp', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const fixture = await documentFixture(t),
     { bundle, trust } = fixture.pack(await fixture.execute()),
     result = createVerifier({ format: 'CMS', trust }).verify(c.dcbor(bundle));
@@ -594,8 +596,8 @@ const declaredStatus =
   () => ({ overall: 'VALID', reason: 'TSA_STATUS_GOOD', evidenceAlgorithms });
 
 test('the post-quantum subset reports a valid classical document timestamp as UNSUPPORTED', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
   const classical = classicalTimestampAuthority({ accuracySeconds: 0 }),
     fixture = await documentFixture(t, {
@@ -637,6 +639,8 @@ test('the post-quantum subset reports a valid classical document timestamp as UN
 });
 
 test('the post-quantum subset requires a declared ML-DSA status for the document TSA', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const subset = { postQuantumSubset: POST_QUANTUM_SUBSET },
     fixture = await documentFixture(t),
     { bundle, trust } = fixture.pack(await fixture.execute()),
@@ -733,8 +737,8 @@ test('a classical document timestamp under the subset outranks later INDETERMINA
 // preservation result to T_r. The DOCUMENT timestamp and the original proof, which supplies the
 // existence time compared with the signing window, keep the strict subset rule.
 test('a covered classical evidence-record layer leaves the document and its signing window strict', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
   const classical = classicalTimestampAuthority({ accuracySeconds: 0 }),
     fixture = await documentFixture(t, {
@@ -808,6 +812,8 @@ test('a covered classical evidence-record layer leaves the document and its sign
 
 // K3-2: an MTC cosigner policy that no member set can satisfy is missing trust input.
 test('an unreachable MTC cosigner policy is INDETERMINATE through the SDK', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const fixture = await documentFixture(t),
     { bundle, trust } = fixture.pack(await fixture.execute()),
     verify = (mtc) =>
@@ -844,7 +850,9 @@ test('offline verification rejects a document authorized by an expired permit au
   assert.match(result.reason, /^AUTHORITY_/);
 });
 
-test('MDOC offer retries after issuance allocate no other grant', async () => {
+test('MDOC offer retries after issuance allocate no other grant', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const directory = mkdtempSync(join(tmpdir(), 'certconcord-mdoc-retry-')),
     path = join(directory, 'authority.sqlite');
   try {
@@ -895,7 +903,9 @@ test('MDOC offer retries after issuance allocate no other grant', async () => {
   }
 });
 
-test('MDOC offer enforces signed scope and authorization lifetime before durable allocation', async () => {
+test('MDOC offer enforces signed scope and authorization lifetime before durable allocation', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runFoundationDemo({
     activationMode: 'HUMAN_WEBAUTHN',
     onComplete: async (r) => {

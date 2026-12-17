@@ -155,8 +155,9 @@ test('an externally valid token carries no external reason', () => {
   );
 });
 
-// RFC 5035 variants generated from a selected-profile token with signCMS keys.
-const at = 1_800_000_000;
+// RFC 5035 variants generated from a selected-profile token with signCMS keys. The time is one
+// day before the tier A deadline of the classical layers below (S2).
+const at = 1_796_083_200;
 const tsa = selectedTimestampAuthority({ at });
 const other = selectedTimestampAuthority({ at });
 const imprint = c.sha512(Buffer.from('rfc 5035 variants'));

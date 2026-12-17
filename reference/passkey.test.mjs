@@ -107,8 +107,8 @@ for (const [i, v] of vectors.vectors.entries())
   });
 
 test('Passkey example authorization stays inside consent when the clock crosses seconds', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   let clock = Date.now();
   const issueNonce = Journal.prototype.issueNonce;
   t.mock.method(Date, 'now', () => clock);
@@ -136,8 +136,8 @@ for (const version of ['previewSign-4', version5])
         algorithm +
         ': independently certified key, preauthorization and dual-proof CMS',
       async (t) => {
-        // A fixed clock before the classical signature deadline (S2).
-        t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+        // A fixed clock one day before the tier A classical signature deadline (S2).
+        t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
         const result = await runPasskeyDemo({ version, algorithm, mtc: algorithm === -300 });
         assert.equal(result.verification.authorization, 'PREAUTHORIZED_EVIDENCE');
         assert.equal(result.verification.quantumResistance, 'CLASSICAL');
@@ -432,8 +432,8 @@ test('registry consumes enrollment once and rejects issuance with a different su
 });
 
 test('durable execution rejects duplicate dispatch, reconciles a response once, and propagates signed revocation to CRL', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runPasskeyDemo({
     onComplete: async (x) => {
       const {
@@ -615,8 +615,8 @@ test('durable execution rejects duplicate dispatch, reconciles a response once, 
 });
 
 test('reserved operations block concurrent prompts; bad responses leave unknown execution without redispatch', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runPasskeyDemo({
     onComplete: async (x) => {
       const activation = { ...x.activation, operationID: c.random(), serverNonce: c.random() };

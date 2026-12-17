@@ -17,6 +17,14 @@ import { Mirror, verifyMTC } from './mtc.mjs';
 import { createSignaturePackage, verifySignaturePackage } from './evidence.mjs';
 import { exampleAuthorityResolver } from './example-authorities.mjs';
 import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
+import { DEMONSTRATION_TIME, useDemonstrationClock } from './demonstration-clock.mjs';
+
+/**
+ * The passkey demonstration clock, the shared demonstration instant one day before the tier A
+ * classical signature deadline: the passkey raw signature is ESP256, a tier A signature that
+ * the demonstration makes and verifies without post-quantum cover.
+ */
+export const PASSKEY_DEMO_TIME = DEMONSTRATION_TIME;
 
 export async function runPasskeyDemo({
   version = 'previewSign5-2026-09-09',
@@ -455,6 +463,7 @@ export async function runPasskeyDemo({
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  useDemonstrationClock(PASSKEY_DEMO_TIME);
   c.requireThat(
     !(process.argv.includes('--arkg') && process.argv.includes('--split')),
     'CONFLICTING_ALGORITHM_OPTIONS',

@@ -14,6 +14,7 @@ import { IndexedMerkleLog, migrateArrayLog, requireLogMigration } from './merkle
 import { mtcLogRotationFixture } from '../mtc-log-rotation-fixtures.mjs';
 import { runDemo } from '../demo.mjs';
 import { runFoundationDemo } from '../foundation-demo.mjs';
+import { DEMONSTRATION_TIME } from '../demonstration-clock.mjs';
 import { OpenIDWallet } from '../wallet.mjs';
 import { TlogMirror } from '../transparency.mjs';
 import * as p from '../pki.mjs';
@@ -172,7 +173,9 @@ test('PostgreSQL keeps the active MTC log across reopening and rotates it atomic
     j.close();
   }
 });
-test('PostgreSQL backs complete MTC and signer-mdoc issuance, activation and verification', async () => {
+test('PostgreSQL backs complete MTC and signer-mdoc issuance, activation and verification', async (t) => {
+  // The ES256 WebAuthn activations are retained evidence without post-quantum cover.
+  t.mock.timers.enable({ apis: ['Date'], now: DEMONSTRATION_TIME * 1000 });
   const factory = (prefix) => (role) =>
     new PostgresJournal({ ...config, tenant: tenant + ':' + prefix + ':' + role });
   assert.equal(
@@ -216,7 +219,8 @@ test('PostgreSQL backs complete MTC and signer-mdoc issuance, activation and ver
     assert.equal(result.verification.execution.enforcement, 'BROKER_ENFORCED');
   }
 });
-test('PostgreSQL credential log keeps one entry per offer across quorum failures', async () => {
+test('PostgreSQL credential log keeps one entry per offer across quorum failures', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: DEMONSTRATION_TIME * 1000 });
   const journals = {},
     receive = OpenIDWallet.prototype.receive,
     addCheckpoint = TlogMirror.prototype.addCheckpoint,

@@ -59,7 +59,9 @@ async function backdatingFixture(trustedTime) {
 }
 
 for (const trustedTime of [false, true])
-  test(`status signer known compromised cannot backdate a GOOD status (trustedTime ${trustedTime})`, async () => {
+  test(`status signer known compromised cannot backdate a GOOD status (trustedTime ${trustedTime})`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await backdatingFixture(trustedTime);
     const fresh = f.verify({ ...f.original, publishedAt: f.at, nextUpdate: f.at + 7200 }, f.sGood);
     assert.equal(fresh.overall, 'VALID');

@@ -4,7 +4,7 @@ import { exampleAuthorityResolver } from './example-authorities.mjs';
 
 const original = readFileSync(new URL('./vectors/mdoc-legacy-composed-v2.json', import.meta.url));
 if (createHash('sha256').update(original).digest('hex') !==
-  '0a788c0b8e2a1edf319fb3810bfcedc2bf95ab14a1012737f1a21a842ed76b33')
+  '11db259cc2e0f60575e148f8f3488e79cd53bfc8a38bade4fb880b339da0bcf9')
   throw new Error('MDOC_LEGACY_VECTOR_HASH');
 const saved = JSON.parse(original);
 const revive = value => {
@@ -29,5 +29,6 @@ export function frozenLegacyCase(id) {
   });
   if (id === 'passkey-certified') trust.passkeyStatus = () => true;
   if (id === 'execution-device') trust.executionStatus = () => true;
-  return { bundle: revive(entry.bundle), trust, expected: entry.expected };
+  return { bundle: revive(entry.bundle), trust, expected: entry.expected,
+    historicalExpected: entry.historicalExpected };
 }

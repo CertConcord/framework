@@ -178,5 +178,281 @@
         "firstUpper": 1805068799
       }
     }
-  ]
+  ],
+  "tierDefault": {
+    "tiers": {
+      "A": {
+        "algorithms": [
+          "ed25519",
+          "ecdsa-p256"
+        ],
+        "deadline": 1796169600
+      },
+      "B": {
+        "algorithms": [
+          "ecdsa-p384",
+          "ecdsa-p521",
+          "rsa"
+        ],
+        "deadline": 1805068800
+      }
+    },
+    "signatures": [
+      {
+        "id": "p256-document",
+        "algorithm": "ecdsa-p256",
+        "tier": "A",
+        "role": "DOCUMENT_SIGNATURE",
+        "source": {
+          "file": "cades-ec-signer-key-usage.json",
+          "cms": "variants.digitalSignature.cms.derBase64",
+          "certificate": "variants.digitalSignature.certificate.derBase64",
+          "content": "fixture.document.derBase64",
+          "value": "the SignerInfo signature OCTET STRING of the CMS"
+        },
+        "signatureHash": "98c12a0fafdd83c389442d7f971a2ffd871d0b93b9698bccfea51ffed6777994",
+        "certificateHash": "a03ad9e043aa7625f45b0f7d33381ab3d82f58cff1c66ec0f0a9a022739b79d1"
+      },
+      {
+        "id": "ed25519-checkpoint",
+        "algorithm": "ed25519",
+        "tier": "A",
+        "role": "CREDENTIAL_LOG_CHECKPOINT",
+        "source": {
+          "file": "checkpoint-extension-line.json",
+          "note": "note",
+          "publicKey": "log.publicKeyHex",
+          "value": "the 64 bytes after the 4-byte key ID in the base64 of the note signature line"
+        },
+        "signatureHash": "d38a36919c6b46b7db3c994a391d939bc6e22b4a184c30026a5b387f86bb76a1"
+      },
+      {
+        "id": "p384-timestamp",
+        "algorithm": "ecdsa-p384",
+        "tier": "B",
+        "role": "SIGNATURE_TIMESTAMP",
+        "source": {
+          "file": "timestamp-pq-subset.json",
+          "token": "tokens.local-ecdsa-p384.token.der",
+          "certificate": "tokens.local-ecdsa-p384.certificate.der",
+          "value": "the SignerInfo signature OCTET STRING of the RFC 3161 token"
+        },
+        "signatureHash": "e0c59b5fb86a6c7d38f78439bcb6f1e681be2de2dc0e558f8aaf6fb6c81690ca",
+        "certificateHash": "a57bbe6ed8f8e0979e6807860027a99bbaf4806a4ead2d8af216ff88c6addd41"
+      }
+    ],
+    "cases": [
+      {
+        "id": "p256-document-before",
+        "signature": "p256-document",
+        "at": 1796169599,
+        "expected": {
+          "overall": "VALID",
+          "deadline": 1796169600
+        }
+      },
+      {
+        "id": "p256-document-at-deadline",
+        "signature": "p256-document",
+        "at": 1796169600,
+        "expected": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE",
+          "classicalSignature": {
+            "algorithm": "ecdsa-p256",
+            "tier": "A",
+            "role": "DOCUMENT_SIGNATURE",
+            "signatureHash": "98c12a0fafdd83c389442d7f971a2ffd871d0b93b9698bccfea51ffed6777994",
+            "deadline": 1796169600
+          }
+        }
+      },
+      {
+        "id": "p256-document-covered",
+        "signature": "p256-document",
+        "at": 1796169900,
+        "coverUpperBound": 1796169599,
+        "expected": {
+          "overall": "VALID",
+          "deadline": 1796169600,
+          "coverageQuery": {
+            "algorithm": "ecdsa-p256",
+            "tier": "A",
+            "role": "DOCUMENT_SIGNATURE",
+            "signatureHash": "98c12a0fafdd83c389442d7f971a2ffd871d0b93b9698bccfea51ffed6777994",
+            "certificateHash": "a03ad9e043aa7625f45b0f7d33381ab3d82f58cff1c66ec0f0a9a022739b79d1",
+            "deadline": 1796169600
+          }
+        }
+      },
+      {
+        "id": "p256-document-cover-at-deadline",
+        "signature": "p256-document",
+        "at": 1796169900,
+        "coverUpperBound": 1796169600,
+        "expected": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE",
+          "coverageQuery": {
+            "algorithm": "ecdsa-p256",
+            "tier": "A",
+            "role": "DOCUMENT_SIGNATURE",
+            "signatureHash": "98c12a0fafdd83c389442d7f971a2ffd871d0b93b9698bccfea51ffed6777994",
+            "certificateHash": "a03ad9e043aa7625f45b0f7d33381ab3d82f58cff1c66ec0f0a9a022739b79d1",
+            "deadline": 1796169600
+          },
+          "classicalSignature": {
+            "algorithm": "ecdsa-p256",
+            "tier": "A",
+            "role": "DOCUMENT_SIGNATURE",
+            "signatureHash": "98c12a0fafdd83c389442d7f971a2ffd871d0b93b9698bccfea51ffed6777994",
+            "deadline": 1796169600
+          }
+        }
+      },
+      {
+        "id": "ed25519-checkpoint-before",
+        "signature": "ed25519-checkpoint",
+        "at": 1796169599,
+        "expected": {
+          "overall": "VALID",
+          "deadline": 1796169600
+        }
+      },
+      {
+        "id": "ed25519-checkpoint-at-deadline",
+        "signature": "ed25519-checkpoint",
+        "at": 1796169600,
+        "expected": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE",
+          "classicalSignature": {
+            "algorithm": "ed25519",
+            "tier": "A",
+            "role": "CREDENTIAL_LOG_CHECKPOINT",
+            "signatureHash": "d38a36919c6b46b7db3c994a391d939bc6e22b4a184c30026a5b387f86bb76a1",
+            "deadline": 1796169600
+          }
+        }
+      },
+      {
+        "id": "ed25519-checkpoint-covered",
+        "signature": "ed25519-checkpoint",
+        "at": 1796169900,
+        "coverUpperBound": 1796169599,
+        "expected": {
+          "overall": "VALID",
+          "deadline": 1796169600,
+          "coverageQuery": {
+            "algorithm": "ed25519",
+            "tier": "A",
+            "role": "CREDENTIAL_LOG_CHECKPOINT",
+            "signatureHash": "d38a36919c6b46b7db3c994a391d939bc6e22b4a184c30026a5b387f86bb76a1",
+            "deadline": 1796169600
+          }
+        }
+      },
+      {
+        "id": "ed25519-checkpoint-cover-at-deadline",
+        "signature": "ed25519-checkpoint",
+        "at": 1796169900,
+        "coverUpperBound": 1796169600,
+        "expected": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE",
+          "coverageQuery": {
+            "algorithm": "ed25519",
+            "tier": "A",
+            "role": "CREDENTIAL_LOG_CHECKPOINT",
+            "signatureHash": "d38a36919c6b46b7db3c994a391d939bc6e22b4a184c30026a5b387f86bb76a1",
+            "deadline": 1796169600
+          },
+          "classicalSignature": {
+            "algorithm": "ed25519",
+            "tier": "A",
+            "role": "CREDENTIAL_LOG_CHECKPOINT",
+            "signatureHash": "d38a36919c6b46b7db3c994a391d939bc6e22b4a184c30026a5b387f86bb76a1",
+            "deadline": 1796169600
+          }
+        }
+      },
+      {
+        "id": "p384-timestamp-before",
+        "signature": "p384-timestamp",
+        "at": 1805068799,
+        "expected": {
+          "overall": "VALID",
+          "deadline": 1805068800
+        }
+      },
+      {
+        "id": "p384-timestamp-at-deadline",
+        "signature": "p384-timestamp",
+        "at": 1805068800,
+        "expected": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE",
+          "classicalSignature": {
+            "algorithm": "ecdsa-p384",
+            "tier": "B",
+            "role": "SIGNATURE_TIMESTAMP",
+            "signatureHash": "e0c59b5fb86a6c7d38f78439bcb6f1e681be2de2dc0e558f8aaf6fb6c81690ca",
+            "deadline": 1805068800
+          }
+        }
+      },
+      {
+        "id": "p384-timestamp-covered",
+        "signature": "p384-timestamp",
+        "at": 1805069100,
+        "coverUpperBound": 1805068799,
+        "expected": {
+          "overall": "VALID",
+          "deadline": 1805068800,
+          "coverageQuery": {
+            "algorithm": "ecdsa-p384",
+            "tier": "B",
+            "role": "SIGNATURE_TIMESTAMP",
+            "signatureHash": "e0c59b5fb86a6c7d38f78439bcb6f1e681be2de2dc0e558f8aaf6fb6c81690ca",
+            "certificateHash": "a57bbe6ed8f8e0979e6807860027a99bbaf4806a4ead2d8af216ff88c6addd41",
+            "deadline": 1805068800
+          }
+        }
+      },
+      {
+        "id": "p384-timestamp-cover-at-deadline",
+        "signature": "p384-timestamp",
+        "at": 1805069100,
+        "coverUpperBound": 1805068800,
+        "expected": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE",
+          "coverageQuery": {
+            "algorithm": "ecdsa-p384",
+            "tier": "B",
+            "role": "SIGNATURE_TIMESTAMP",
+            "signatureHash": "e0c59b5fb86a6c7d38f78439bcb6f1e681be2de2dc0e558f8aaf6fb6c81690ca",
+            "certificateHash": "a57bbe6ed8f8e0979e6807860027a99bbaf4806a4ead2d8af216ff88c6addd41",
+            "deadline": 1805068800
+          },
+          "classicalSignature": {
+            "algorithm": "ecdsa-p384",
+            "tier": "B",
+            "role": "SIGNATURE_TIMESTAMP",
+            "signatureHash": "e0c59b5fb86a6c7d38f78439bcb6f1e681be2de2dc0e558f8aaf6fb6c81690ca",
+            "deadline": 1805068800
+          }
+        }
+      },
+      {
+        "id": "p384-timestamp-after-tier-a",
+        "signature": "p384-timestamp",
+        "at": 1796169900,
+        "expected": {
+          "overall": "VALID",
+          "deadline": 1805068800
+        }
+      }
+    ]
+  }
 }

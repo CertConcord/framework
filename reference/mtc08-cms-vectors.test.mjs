@@ -21,9 +21,13 @@ import {
   runMtc08CmsPackageVectors,
   runMtc08CmsRetainedVectors,
 } from './mtc08-cms-vectors.mjs';
+import { CLASSICAL_TIER_DEADLINES } from './classical-deadline.mjs';
 
+// Every time choice of this corpus is after the tier A deadline, so the retained ES256
+// WebAuthn activation assertion has no post-quantum time evidence before it (S2). The
+// manifest keeps the verdicts published before that rule as historicalExpected.
 const documents = Object.freeze({
-  'cms-webauthn-valid': ['VALID', 'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED'],
+  'cms-webauthn-valid': ['INDETERMINATE', 'CLASSICAL_DEADLINE_NO_POE'],
   'cms-webauthn-missing-evidence': ['INDETERMINATE', 'ECP_MISSING_OBJECT'],
   'cms-webauthn-missing-evidence-wrong-role': ['INVALID', 'AUTHORITY_ROLE'],
   'cms-webauthn-assertion-changed': ['INVALID', 'ACTIVATION_EVIDENCE_HASH'],
@@ -36,23 +40,23 @@ const documents = Object.freeze({
 });
 const retained = Object.freeze({
   'cms-webauthn-retained-renewed': [
+    'INDETERMINATE',
     'VALID',
-    'VALID',
-    'VALID',
-    'VALID',
-    'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED',
+    'INDETERMINATE',
+    'INDETERMINATE',
+    'CLASSICAL_DEADLINE_NO_POE',
   ],
   'cms-webauthn-retained-stale-current': [
     'INDETERMINATE',
     'VALID',
-    'VALID',
+    'INDETERMINATE',
     'INDETERMINATE',
     'ECP_STATUS_STALE',
   ],
   'cms-webauthn-retained-known-compromise': [
     'INVALID',
     'VALID',
-    'VALID',
+    'INDETERMINATE',
     'INVALID',
     'AUTHORITY_REVOKED',
   ],
@@ -72,13 +76,21 @@ test('published MTC -08 CMS vectors replay to their manifest expectations', () =
   assert.deepEqual(pairs(results), documents);
   const [positive] = results;
   assert.equal(positive.id, 'cms-webauthn-valid');
-  assert.deepEqual(positive.actual.activation, {
+  assert.equal(positive.actual.activation, undefined);
+  assert.equal(positive.actual.profile, 'certconcord-ecp-cms-document-draft-03');
+  assert.deepEqual(positive.actual.dimensions.time, {
+    overall: 'INDETERMINATE',
+    reason: 'CLASSICAL_DEADLINE_NO_POE',
+  });
+  // The verdict published before the tier deadlines.
+  const [published] = loadMtc08CmsVectorCorpus().manifest.documents;
+  assert.deepEqual(published.historicalExpected.activation, {
     activation: 'EVIDENCE_VERIFIED',
     activationCredential: 'PERMIT_AUTHORITY_ATTESTED',
   });
-  assert.equal(positive.actual.profile, 'certconcord-ecp-cms-document-draft-03');
-  for (const decision of Object.values(positive.actual.dimensions))
+  for (const decision of Object.values(published.historicalExpected.dimensions))
     assert.equal(decision.overall, 'VALID');
+  assert.equal(published.historicalPackageVerifier.overall, 'VALID_UNDER_POLICY');
   // The manifest is the only expectation source: no overlay table names these cases.
   for (const table of [
     ACTIVATION_EVIDENCE_DOCUMENT_EXPECTATIONS,
@@ -92,20 +104,19 @@ test('published MTC -08 CMS vectors replay to their manifest expectations', () =
 
 test('published MTC -08 CMS vectors give the same decision through verifySignaturePackage', () => {
   const results = runMtc08CmsPackageVectors();
-  assert.deepEqual(pairs(results), {
-    ...documents,
-    'cms-webauthn-valid': ['VALID_UNDER_POLICY', 'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED'],
-  });
+  assert.deepEqual(pairs(results), documents);
   const corpus = loadMtc08CmsVectorCorpus();
   const [entry] = corpus.manifest.documents;
-  const verified = verifySignaturePackage(
-    decodeCBOR(corpus.read(entry.bytes)),
-    loadTrust(corpus, entry.trust),
+  const { timeChoices } = corpus.manifest;
+  // The DOCUMENT timestamp is after the tier A deadline, so it cannot cover the assertion.
+  assert(timeChoices.documentProofOfExistence >= CLASSICAL_TIER_DEADLINES.A);
+  assert.throws(
+    () => verifySignaturePackage(decodeCBOR(corpus.read(entry.bytes)), loadTrust(corpus, entry.trust)),
+    (error) =>
+      error.code === 'CLASSICAL_DEADLINE_NO_POE' &&
+      error.classicalSignature.role === 'WEBAUTHN_ACTIVATION' &&
+      error.classicalSignature.deadline === CLASSICAL_TIER_DEADLINES.A,
   );
-  assert.equal(verified.activation, 'EVIDENCE_VERIFIED');
-  assert.equal(verified.time, 'TRUSTED_PROOF_OF_EXISTENCE');
-  assert.equal(verified.proofOfExistenceUpperBound, corpus.manifest.timeChoices.documentProofOfExistence);
-  assert.equal(verified.knowledgeTime, corpus.manifest.timeChoices.knowledgeTime);
 });
 
 test('published MTC -08 CMS retained cases separate preservation, H and current K', () => {
@@ -148,8 +159,8 @@ test('MTC -08 CMS vector time choices are explicit and replay ignores the clock'
     format: 'CMS',
     trust: loadTrust(corpus, positive.trust),
   }).verify(corpus.read(positive.bytes));
-  assert.equal(result.proofOfExistenceUpperBound, times.documentProofOfExistence);
-  assert.equal(result.stateTime, times.documentProofOfExistence);
+  assert.deepEqual([result.overall, result.reason], ['INDETERMINATE', 'CLASSICAL_DEADLINE_NO_POE']);
+  assert(times.operationTime >= CLASSICAL_TIER_DEADLINES.A);
   const before = [
     runMtc08CmsDocumentVectors(),
     runMtc08CmsPackageVectors(),

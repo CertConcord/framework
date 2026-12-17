@@ -1,4 +1,4 @@
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPublicKey } from 'node:crypto';
 import * as c from './core.mjs';
@@ -13,6 +13,8 @@ import { OPENID_TRANSPORT } from './classical-exceptions.mjs';
 // W0 to W12 follow the Labs run; each case
 // injects the issuer response into the demo wallet's post method.
 const results = {};
+// A fixed clock one day before the tier A classical signature deadline (S2).
+mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
 await runFoundationDemo({
   onComplete: async ({ wallet, credential, seal }) => {
     const K1 = c.generate('ec', { classicalException: OPENID_TRANSPORT }).privateKey;
@@ -96,6 +98,7 @@ await runFoundationDemo({
     await run('W8-null', { response: () => ({ ...issued(), notification_id: null }) });
   },
 });
+mock.timers.reset();
 
 const accepted = (path, encrypted) => ({
   outcome: 'ACCEPTED',

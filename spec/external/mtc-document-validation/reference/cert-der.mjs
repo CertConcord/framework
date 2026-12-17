@@ -32,16 +32,23 @@ export const MTC_ALGORITHMS = Object.freeze({
 // Classical signature deadlines (PQ-first S2, seconds since the epoch). A classical signature verified for a
 // conclusion counts at a state time before its algorithm's deadline. At or after the deadline it counts only
 // when the caller's classicalCoverage callback shows post-quantum evidence of the signature bound strictly
-// before the deadline. Every algorithm defaults to 2027-03-15T00:00:00Z, as in the Framework S2 table; a relying
-// party configures others per evaluation through classicalDeadlines, whose keys must be keys of this table and
-// whose values must be non-negative safe integers (otherwise MTC_CLASSICAL_DEADLINE_CONFIG).
-export const CLASSICAL_DEADLINES = Object.freeze({
-  'ed25519': 1805068800,
-  'ecdsa-p256': 1805068800,
-  'ecdsa-p384': 1805068800,
-  'ecdsa-p521': 1805068800,
-  'rsa': 1805068800
+// before the deadline. Each algorithm has a tier, as in the Framework S2 tiers: tier A (Ed25519, ECDSA P-256)
+// defaults to 2026-12-02T00:00:00Z and tier B (ECDSA P-384 and P-521, RSA of any length) to
+// 2027-03-15T00:00:00Z. A relying party configures other deadlines per evaluation through classicalDeadlines,
+// whose keys must be keys of CLASSICAL_DEADLINES and whose values must be non-negative safe integers (otherwise
+// MTC_CLASSICAL_DEADLINE_CONFIG). Every entry of this component turns signatures into evidence, so no entry is
+// exempt from its deadline.
+export const CLASSICAL_TIER_DEADLINES = Object.freeze({A: 1796169600, B: 1805068800});
+export const CLASSICAL_TIERS = Object.freeze({
+  'ed25519': 'A',
+  'ecdsa-p256': 'A',
+  'ecdsa-p384': 'B',
+  'ecdsa-p521': 'B',
+  'rsa': 'B'
 });
+export const classicalDefaultDeadline = algorithm => CLASSICAL_TIER_DEADLINES[CLASSICAL_TIERS[algorithm]];
+export const CLASSICAL_DEADLINES = Object.freeze(Object.fromEntries(Object.keys(CLASSICAL_TIERS)
+  .map(algorithm => [algorithm, classicalDefaultDeadline(algorithm)])));
 // The S2 configuration errors are thrown DerErrors, the INVALID form of this component, raised before any
 // evidence is read. A plain object is one whose prototype is Object.prototype or null and that is neither a
 // proxy nor an array.
@@ -98,12 +105,14 @@ const classicalScopes = [];
 let classicalObserver = null;
 export function observeClassical(observer) { classicalObserver = observer; }
 // certificate: the parsed certificate whose key verified the signature; absent for a bare key. Its record then
-// carries certificateHash, the lower-case hex SHA-256 of that certificate's DER.
+// carries certificateHash, the lower-case hex SHA-256 of that certificate's DER. Every record carries the
+// algorithm's classicalTier.
 export function noteClassical(key, role, signature, certificate) {
   assertClassicalSupported(key);
   const algorithm = classicalAlgorithm(key);
   if (algorithm === null) return;
-  const entry = {algorithm, role, signatureHash: createHash('sha256').update(signature).digest('hex'),
+  const entry = {algorithm, classicalTier: CLASSICAL_TIERS[algorithm], role,
+    signatureHash: createHash('sha256').update(signature).digest('hex'),
     ...(certificate ? {certificateHash: createHash('sha256').update(certificate.encoded).digest('hex')} : {})};
   for (const scope of classicalScopes) scope.records.push(entry);
   classicalObserver?.({event: 'note', gated: classicalScopes.some(scope => scope.gated), ...entry});

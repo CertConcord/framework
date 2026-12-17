@@ -82,6 +82,8 @@ export function issueClassicalIdentityIssuerSigned({
     { key: privateKey, dsaEncoding: 'ieee-p1363' });
   const credential = encode({ nameSpaces,
     issuerAuth: [protectedBytes, new Map([[33, certificate]]), payload, signature] });
-  verifyIssuerSigned(credential, { issuerKey, certificate, docType, at: validFrom, allowPartial: false });
+  // Issuance is a live ISO 18013 flow: the named live-use exception, never preservation.
+  verifyIssuerSigned(credential, { issuerKey, certificate, docType, at: validFrom, allowPartial: false,
+    classicalException: ISO_18013_IDENTITY });
   return credential;
 }

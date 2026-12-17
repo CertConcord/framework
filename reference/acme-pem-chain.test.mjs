@@ -50,6 +50,15 @@ test('ACME client accepts an exact two-certificate PEM chain', async () => {
   assert.deepEqual(calls, [finalizeURL, certificateURL]);
 });
 
+test('ACME retrieval is a live use and reports the tier of the certificate key', async () => {
+  const { chain, complete } = fixture();
+  const retrieved = await complete();
+  assert.equal(retrieved.classicalTier, 'A');
+  // The tier is not part of the chain bytes or of its enumerable properties.
+  assert.equal(Object.keys(retrieved).includes('classicalTier'), false);
+  assert.deepEqual(retrieved, chain);
+});
+
 test('ACME client accepts strict CRLF PEM and a case-insensitive media type', async () => {
   const { chain, complete } = fixture(
     (value) => Buffer.from(value.toString('ascii').replace(/\n/g, '\r\n')),

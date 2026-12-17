@@ -7,8 +7,26 @@ import { requireThat } from './errors.mjs';
 export const CLASSICAL_DEADLINES_OPTION = 'classicalDeadlines';
 export const CLASSICAL_COVERAGE_OPTION = 'classicalCoverage';
 export const CLASSICAL_ALGORITHMS = Object.freeze(['ed25519', 'ecdsa-p256', 'ecdsa-p384', 'ecdsa-p521', 'rsa']);
-// 2027-03-15T00:00:00Z in Unix seconds, the default for every classical algorithm.
-export const CLASSICAL_DEADLINE_DEFAULT = 1805068800;
+// Frozen classical tiers. Tier A: ECDSA below P-384 and EdDSA. Tier B: ECDSA P-384 and
+// P-521 and RSA, including RSA-2048 as legacy. Each tier default is a Unix-seconds deadline:
+// A is 2026-12-02T00:00:00Z and B is 2027-03-15T00:00:00Z.
+export const CLASSICAL_TIERS = Object.freeze({
+  A: Object.freeze(['ed25519', 'ecdsa-p256']),
+  B: Object.freeze(['ecdsa-p384', 'ecdsa-p521', 'rsa']),
+});
+export const CLASSICAL_TIER_DEADLINES = Object.freeze({ A: 1796169600, B: 1805068800 });
+export function classicalTier(algorithm) {
+  const tier = Object.keys(CLASSICAL_TIERS).find(name => CLASSICAL_TIERS[name].includes(algorithm));
+  requireThat(tier !== undefined, CLASSICAL_DEADLINE_CONFIG);
+  return tier;
+}
+export function classicalDefaultDeadline(algorithm) {
+  return CLASSICAL_TIER_DEADLINES[classicalTier(algorithm)];
+}
+// The one named live-use exception: an ISO 18013 identity issuerAuth verified for live use is
+// evaluated without the deadline and reports its tier. Every other entry and use keeps S2.
+export const CLASSICAL_LIVE_EXCEPTION_OPTION = 'classicalException';
+export const CLASSICAL_LIVE_EXCEPTIONS = Object.freeze(['ISO-18013-IDENTITY']);
 // Verifier configuration error, raised before any evidence is evaluated: classicalDeadlines
 // is not a plain object, has an unknown, symbol, non-enumerable or accessor key, or holds a
 // value that is not a nonnegative safe integer; or classicalCoverage is not a function.
@@ -25,7 +43,7 @@ const instant = value => Number.isSafeInteger(value) && value >= 0;
 // Returns a frozen snapshot with one deadline per classical algorithm.
 export function selectClassicalDeadlines(value) {
   const selected = Object.create(null);
-  for (const algorithm of CLASSICAL_ALGORITHMS) selected[algorithm] = CLASSICAL_DEADLINE_DEFAULT;
+  for (const algorithm of CLASSICAL_ALGORITHMS) selected[algorithm] = classicalDefaultDeadline(algorithm);
   if (value === undefined) return Object.freeze(selected);
   requireThat(plainRecord(value), CLASSICAL_DEADLINE_CONFIG);
   for (const key of Reflect.ownKeys(value)) {
@@ -40,6 +58,12 @@ export function selectClassicalDeadlines(value) {
 // classicalCoverage is optional verifier configuration; when given it must be a function.
 export function selectClassicalCoverage(value) {
   requireThat(value === undefined || typeof value === 'function', CLASSICAL_DEADLINE_CONFIG);
+  return value;
+}
+
+// classicalException is undefined or exactly one listed live-use exception name.
+export function selectClassicalException(value) {
+  requireThat(value === undefined || CLASSICAL_LIVE_EXCEPTIONS.includes(value), CLASSICAL_DEADLINE_CONFIG);
   return value;
 }
 
@@ -78,5 +102,5 @@ export function requireClassicalCoverage({ deadlines, coverage, at, algorithm, r
   const query = { algorithm, role, signatureHash, deadline, ...(certificateHash ? { certificateHash } : {}) };
   const bound = callback === undefined ? undefined : coverUpperBound(callback, Object.freeze(query));
   requireThat(bound !== undefined && bound < deadline, CLASSICAL_DEADLINE_NO_POE, 'INDETERMINATE');
-  return { ...query, coverUpperBound: bound };
+  return { ...query, coverUpperBound: bound, tier: classicalTier(algorithm) };
 }

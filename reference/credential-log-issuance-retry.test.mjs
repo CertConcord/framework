@@ -64,7 +64,9 @@ async function issuance(attack) {
 
 const rejected = /encryption_parameters/;
 
-test('unsupported response encryption is rejected before the credential log entry', async () => {
+test('unsupported response encryption is rejected before the credential log entry', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const offCurve = Buffer.alloc(32, 1).toString('base64url');
   const r = await issuance(async ({ wallet, send, head }) => {
     const proof = await wallet.proof((await wallet.post('/nonce', {})).c_nonce);
@@ -89,7 +91,9 @@ test('unsupported response encryption is rejected before the credential log entr
   assert.equal(r.after, 1);
 });
 
-test('a retry after a missed mirror quorum reuses the offer log entry', async () => {
+test('a retry after a missed mirror quorum reuses the offer log entry', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const addCheckpoint = TlogMirror.prototype.addCheckpoint;
   let attempts = 0;
   try {

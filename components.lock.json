@@ -4,7 +4,7 @@
     {
       "name": "mtc-document-validation",
       "repository": "https://github.com/CertConcord/mtc-document-validation",
-      "commit": "03790a4acd231041a776a6111419b9e3a1056827",
+      "commit": "1c328eec0da234595136799e525f84bb46a75f6d",
       "edition": "draft-106",
       "role": "selected-draft",
       "files": [
@@ -96,7 +96,7 @@
         {
           "source": "reference/status-resolution.mjs",
           "path": "spec/external/mtc-document-validation/reference/status-resolution.mjs",
-          "sha256": "8bef8a0312b69cf9de9cafcbe9ce8b8dcae1a5e818fca372f91323345077dc61"
+          "sha256": "61238a895f4cac6fa918bd8c15351d03e56db0cf16cea865da9f24037f1b1d19"
         },
         {
           "source": "vectors/raw-status-resolution.json",
@@ -201,7 +201,7 @@
         {
           "source": "vectors/raw-mtc-active-subtree-cases.json",
           "path": "spec/external/mtc-document-validation/vectors/raw-mtc-active-subtree-cases.json",
-          "sha256": "6d24c883fa8ff093a314c43d01b94028fd21bc9beeb76fa5f7f85c0543c09474"
+          "sha256": "e96f1f9d9469466bb70eaeef5d218f33ccdfb1e360101fce35f041055b9959e6"
         },
         {
           "source": "reference/lifetimes.mjs",
@@ -226,7 +226,7 @@
         {
           "source": "reference/raw-tsa-retirement.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-tsa-retirement.mjs",
-          "sha256": "26d4d90d8e1acc9d973afdb4ed3550b7ef37c782dabac80879f8cf7ee557a4df"
+          "sha256": "bfd291e87d3a47d1569955591b8e5e0a00e27f4cc07d5cb25d3bb262e9a54760"
         },
         {
           "source": "reference/raw-retirement-closure.mjs",
@@ -1361,7 +1361,7 @@
         {
           "source": "profile.md",
           "path": "spec/external/mtc-document-validation/profile.md",
-          "sha256": "51454454a3293ffc4bc1c52cf3aef2eb1e86e68e3fb275c44efe1c8e803cf9f0"
+          "sha256": "aa85c7f9d2f1e347a1b8ebe4a4b4177ae064cbf7910bcda0b909df3534f39837"
         },
         {
           "source": "vectors/coherent-relative-cross-format-new-timestamp-cases.json",
@@ -1751,21 +1751,21 @@
         {
           "source": "reference/cert-der.mjs",
           "path": "spec/external/mtc-document-validation/reference/cert-der.mjs",
-          "sha256": "c7775b9de88e23b5e75a3178e936c429ca4fb380287016ade51b18676429e7da"
+          "sha256": "305faf3cb06793b178d8d12e18b8e40a6419f80cc2c507c516315c228a607c31"
         }
       ]
     },
     {
       "name": "mdoc-signing",
       "repository": "https://github.com/CertConcord/mdoc-signing",
-      "commit": "8cc9deb514828130b383bc5f86936d12120ae13f",
+      "commit": "8f077eb29b2cb6bfc0ea5017dbd235bb6001d437",
       "edition": "draft-04",
       "role": "selected-draft",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/mdoc-signing/draft.md",
-          "sha256": "e70b3388cd2bbc639fa69bf4c8679b85f8f360fa1ed20e168d97bae8d33d3516"
+          "sha256": "0353398fc5e6ba61f4c621903fd7f3350344dbef69fe064698f079cb410d1ee5"
         },
         {
           "source": "sources.json",
@@ -1790,7 +1790,7 @@
         {
           "source": "reference/base.mjs",
           "path": "reference/vendor/mdoc-signing/base.mjs",
-          "sha256": "9c45c3dfa13bf1bb93a8909f1b12cee835dd4349453cb32e5377c48cb33ed390"
+          "sha256": "8d91b02f3ecd3d19fd799e0935584d42dbe336857db1534db6af2185fc61c3b4"
         },
         {
           "source": "reference/cbor.mjs",
@@ -1995,7 +1995,7 @@
         {
           "source": "reference/classical-deadline.mjs",
           "path": "reference/vendor/mdoc-signing/classical-deadline.mjs",
-          "sha256": "f90a4f25e24de6d4a9b0d669f8e184a85daa8442ba009c35497e42c3e4e62c0b"
+          "sha256": "3264a7d92973641b041e481ffe7f502eb7ca89a6dad7fd14036f088d8dee709f"
         },
         {
           "source": "reference/legacy-status-token.mjs",
@@ -2200,14 +2200,14 @@
     {
       "name": "webauthn-sign-evidence",
       "repository": "https://github.com/CertConcord/webauthn-sign-evidence",
-      "commit": "242d7aab25e46dc0bf07b7a5a0383ac8c0445b73",
-      "edition": "draft-16",
+      "commit": "636570fa8c6fd5ccf748fe04395fd24bf0302552",
+      "edition": "draft-17",
       "role": "experimental-research",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/webauthn-sign-evidence/draft.md",
-          "sha256": "79d2cf77070a54f83e594a4e5a724fd05c4acc0e81fc6bc567d6d93af54933ad"
+          "sha256": "411a239ab45608bdfef5abdf9e1037a7dd99f5a6f53caa0203b5885350ddd3c7"
         },
         {
           "source": "sources.json",

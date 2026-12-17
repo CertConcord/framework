@@ -107,7 +107,9 @@ test('the direct package verifier runs the available checks before reporting a m
   );
 });
 
-test('a known authority INVALID wins over another component that is INDETERMINATE', async () => {
+test('a known authority INVALID wins over another component that is INDETERMINATE', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const result = await runPasskeyDemo();
   const { passkeyStatus, ...withoutStatus } = result.packageTrust;
   assert.equal(typeof passkeyStatus, 'function');
@@ -224,7 +226,9 @@ test('the SDK reads binary input through the intrinsic view and rejects look-ali
   assert.deepEqual([limited.overall, limited.reason], ['INVALID', 'SIZE_LIMIT']);
 });
 
-test('SDK configuration errors throw, including a top-level mdoc subset and hidden trust', async () => {
+test('SDK configuration errors throw, including a top-level mdoc subset and hidden trust', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   let mdocTrust;
   await runFoundationDemo({ onComplete: ({ trust }) => void (mdocTrust = trust) });
   assert.doesNotThrow(() => createVerifier({ format: 'MDOC', trust: mdocTrust }));
@@ -365,7 +369,9 @@ test('organization evidence reports an established operation INVALID before a mi
   }
 });
 
-test('personal mdoc scope, key roles, package policy, credential log and note scheme stay rejected', async () => {
+test('personal mdoc scope, key roles, package policy, credential log and note scheme stay rejected', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   let checked = false;
   await runFoundationDemo({
     onComplete: async ({ credential, seal, credentialTrust, issuer, bundle, trust, binding }) => {
@@ -470,7 +476,9 @@ test('personal mdoc scope, key roles, package policy, credential log and note sc
   assert(checked);
 });
 
-test('a downgraded document evidence plan without its timestamp leaf is rejected', async () => {
+test('a downgraded document evidence plan without its timestamp leaf is rejected', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   let checked = false;
   await runFoundationDemo({
     trustedTime: true,

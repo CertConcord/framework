@@ -16,7 +16,11 @@ const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
 // This reader accepts one fixed inventory, including its expectations and external inputs.
 // File integrity establishes fixture identity only. The trust inputs are synthetic.
-const inventoryHash = '845227c0cba3458ba913c6388f4791868a7d2705b92f358d44ea339915b02ca2';
+// The inventory pin moved when the expectations took the classical tier deadlines (S2): each
+// changed case keeps its earlier verdict as historicalExpected. Inputs are unchanged.
+const inventoryHash = '090d3dc2ccc6954f3e724bc4c79fac90522e47759f7c62639576a537ab468dcb';
+export const historicalInventoryHash =
+  '845227c0cba3458ba913c6388f4791868a7d2705b92f358d44ea339915b02ca2';
 export function loadNativeMdocV3Corpus(directory) {
   const { readContained } = createVectorReader(directory);
   const index = readContained('manifest.json', 1024 * 1024, 'VECTOR_JSON_SIZE');

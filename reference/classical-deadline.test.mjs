@@ -22,7 +22,7 @@ import { runPasskeyDemo } from './passkey-demo.mjs';
 import { verifySignaturePackage } from './evidence.mjs';
 import {
   CLASSICAL_ALGORITHMS,
-  CLASSICAL_DEADLINE_DEFAULT,
+  CLASSICAL_TIER_DEADLINES,
   UNSUPPORTED_CLASSICAL_ALGORITHM,
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
@@ -40,8 +40,10 @@ import {
 import { classicalFixtureKey, fixtureKey, bindClassicalFixture } from './classical-fixtures.mjs';
 
 // S2: per-algorithm classical signature deadlines on the verification side. Every key and
-// signature here is generated per run; the times sit around the default deadline D.
-const D = CLASSICAL_DEADLINE_DEFAULT,
+// signature here is generated per run; the times sit around the tier A default deadline D of
+// P-256 and Ed25519. DB is the tier B default of P-384, P-521 and RSA.
+const D = CLASSICAL_TIER_DEADLINES.A,
+  DB = CLASSICAL_TIER_DEADLINES.B,
   NO_POE = 'INDETERMINATE CLASSICAL_DEADLINE_NO_POE',
   CONFIG = 'INVALID CLASSICAL_DEADLINE_CONFIG',
   OID_SHA384 = '2.16.840.1.101.3.4.2.2';
@@ -312,7 +314,8 @@ test('S2 deadlines are per algorithm and configurable earlier or later', () => {
     ['earlier deadline, cover before it', doc, { at: D - 1, classicalDeadlines: { 'ecdsa-p256': D - 7200 }, signatureTimestamp: stamp(generalized(D - 7300)) }, 'VALID'],
     ['another algorithm configured', doc, { at: after, classicalDeadlines: { 'ecdsa-p384': after + 1, rsa: after + 1 } }, NO_POE],
     ['P-384 later deadline', p384, { at: after, classicalDeadlines: { 'ecdsa-p384': after + 1 } }, 'VALID'],
-    ['P-384 default deadline', p384, { at: after, classicalDeadlines: { 'ecdsa-p256': after + 1 } }, NO_POE],
+    ['P-384 after tier A, before its tier B default', p384, { at: after }, 'VALID'],
+    ['P-384 tier B default deadline', p384, { at: DB + 3600, classicalDeadlines: { 'ecdsa-p256': DB + 3601 } }, NO_POE],
     ['deadline zero', doc, { at: D - 1, classicalDeadlines: { 'ecdsa-p256': 0 } }, NO_POE],
   ])
     assert.equal(verify(options, document), expected, label);
@@ -323,14 +326,17 @@ test('S2 deadlines are per algorithm and configurable earlier or later', () => {
 });
 
 test('S2 RSA signatures of every length share the rsa deadline', () => {
+  // rsa is tier B.
   const rsa = signedDocument('rsa', content);
   const options = (extra) => ({ content, certificate: rsa.certificate, ...extra });
+  const afterB = DB + 3600;
   assert.equal(verifyClassicalCMS(rsa.cms, options({ at: D - 1 })).algorithm, 'rsa');
-  assert.equal(verify({ at: after }, rsa), NO_POE);
-  assert.equal(verify({ at: after, classicalDeadlines: { rsa: after + 1 } }, rsa), 'VALID');
-  assert.equal(verify({ at: after, classicalDeadlines: { 'ecdsa-p256': after + 1 } }, rsa), NO_POE);
+  assert.equal(verifyClassicalCMS(rsa.cms, options({ at: after })).deadline, DB);
+  assert.equal(verify({ at: afterB }, rsa), NO_POE);
+  assert.equal(verify({ at: afterB, classicalDeadlines: { rsa: afterB + 1 } }, rsa), 'VALID');
+  assert.equal(verify({ at: afterB, classicalDeadlines: { 'ecdsa-p256': afterB + 1 } }, rsa), NO_POE);
   assert.equal(
-    verify({ at: after, signatureTimestamp: stamp(generalized(D - 100), accuracy.second, rsa) }, rsa),
+    verify({ at: afterB, signatureTimestamp: stamp(generalized(D - 100), accuracy.second, rsa) }, rsa),
     'VALID',
   );
 });
@@ -384,7 +390,13 @@ test('S2 configuration errors are INVALID CLASSICAL_DEADLINE_CONFIG before any e
   const policy = classicalDeadlinePolicy({ classicalDeadlines: mutable });
   mutable['ecdsa-p256'] = 0;
   assert.equal(policy.deadline('ecdsa-p256'), after + 1);
-  assert.equal(policy.deadline('ed448'), D);
+  assert.equal(policy.deadline('ed448'), undefined);
+  // The snapshot is the full resolved map: tier defaults with the configured entries over them.
+  assert.deepEqual(
+    { ...policy.deadlines },
+    { ed25519: D, 'ecdsa-p256': after + 1, 'ecdsa-p384': DB, 'ecdsa-p521': DB, rsa: DB },
+  );
+  assert(Object.isFrozen(policy.deadlines));
   assert(Object.isFrozen(policy));
 });
 
@@ -416,6 +428,7 @@ test('S2 external coverage source: strict bound, exact query and malformed answe
     { ...query },
     {
       algorithm: 'ecdsa-p256',
+      tier: 'A',
       role: 'DOCUMENT_SIGNATURE',
       signatureHash: sha256hex(doc.signature),
       certificateHash: sha256hex(doc.certificate),
@@ -590,7 +603,8 @@ test('an RFC 3161 token without signing-certificate is INVALID CADES_SIGNING_CER
 // Evidence records: a classical layer counts after its deadline only under a later
 // post-quantum layer bound strictly before that deadline.
 test('S2 evidence-record layers and an evidence record over a classical CMS', async () => {
-  const at = 1_800_000_000;
+  // A fixed evaluation time before the tier A default deadline of the P-256 layer.
+  const at = D - 86_400;
   let clock;
   const validity = { notBefore: at - 600, notAfter: at + 3600 },
     classical = classicalTimestampAuthority({ clock: () => clock, validity }),
@@ -768,8 +782,8 @@ test('S2 needs no coverage for an ML-DSA-87 credential-log checkpoint', (t) => {
 });
 
 test('S2 applies to passkey raw signatures, an ecdsa-p256 external-authenticator exception', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock before the tier A deadline of these ecdsa-p256 signatures (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: (D - 3600) * 1000 });
   for (const algorithm of [-9, -300, -65539]) {
     const result = await runPasskeyDemo({ algorithm, mtc: algorithm === -300 });
     const passed = { 'ecdsa-p256': c.now() - 10 };
@@ -789,11 +803,14 @@ test('S2 applies to passkey raw signatures, an ecdsa-p256 external-authenticator
       'VALID',
       String(algorithm),
     );
-    assert.equal(queries.at(-1).role, 'PASSKEY_RAW_SIGNATURE');
-    assert.equal(queries.at(-1).algorithm, 'ecdsa-p256');
-    assert.equal(queries.at(-1).signatureHash, sha256hex(result.evidence.signature));
+    // The raw signature, then the retained activation assertion of the same parent credential.
+    assert.deepEqual(queries.map((query) => query.role),
+      ['PASSKEY_RAW_SIGNATURE', 'WEBAUTHN_ACTIVATION']);
+    assert.equal(queries[0].algorithm, 'ecdsa-p256');
+    assert.equal(queries[0].signatureHash, sha256hex(result.evidence.signature));
     // A passkey raw signature is verified under a bare key, so the query has no certificateHash.
-    assert(!Object.hasOwn(queries.at(-1), 'certificateHash'));
+    assert(!Object.hasOwn(queries[0], 'certificateHash'));
+    queries.length = 0;
     assert.equal(operation({ classicalDeadlines: { 'ecdsa-p256': 'later' } }), CONFIG);
     // An algorithm-independent failure still wins after the deadline.
     assert.match(
@@ -823,6 +840,7 @@ test('S2 applies to passkey raw signatures, an ecdsa-p256 external-authenticator
     );
     assert(!roles.includes('PASSKEY_RAW_SIGNATURE'));
     assert(roles.includes('DOCUMENT_SIGNATURE'));
+    assert.equal(roles.filter((role) => role === 'WEBAUTHN_ACTIVATION').length, 1);
   }
 });
 
@@ -1043,17 +1061,18 @@ test('Tervoort T1, T6, T7: S2 coverage needs signing-certificate-v2 on the cover
   // T6: ESSCertID v1 only.
   const v1 = rsaDocument('Original classical document\n', (certificate) => ({ v1: certificate }));
   assert.equal(verify({ at: after, signatureTimestamp: coveredBefore(v1) }, v1), 'INVALID CMS_ESS_REQUIRED');
-  // T7: the control with ESSCertIDv2 bound to its certificate.
+  // T7: the control with ESSCertIDv2 bound to its certificate, after the tier B rsa deadline.
   const victim = rsaDocument('Original contract: pay 100\n');
+  const afterB = DB + 3600;
   const result = verifyClassicalCMS(victim.cms, {
     content: victim.content,
     certificate: victim.certificate,
-    at: after,
+    at: afterB,
     signatureTimestamp: coveredBefore(victim),
   });
   assert.equal(result.classicalDeadline, 'COVERED');
-  assert.equal(verify({ at: after, classicalCoverage: coverBySignature(victim) }, victim), 'VALID');
-  assert.equal(verify({ at: after }, victim), NO_POE);
+  assert.equal(verify({ at: afterB, classicalCoverage: coverBySignature(victim) }, victim), 'VALID');
+  assert.equal(verify({ at: afterB }, victim), NO_POE);
 });
 
 test('Tervoort T2-T5: an RSA key-substitution forgery of a covered signature value is INVALID', () => {

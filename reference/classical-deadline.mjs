@@ -13,8 +13,14 @@ import { VerificationError } from './verification-result.mjs';
  * coverage the positive conclusion becomes INDETERMINATE/CLASSICAL_DEADLINE_NO_POE: there is
  * no proof that the signature existed while its algorithm was still relied on.
  *
- * The relying party configures the deadlines as `classicalDeadlines` and may add an external
- * coverage source as `classicalCoverage`. Both are verifier configuration, never evidence.
+ * Each algorithm belongs to a tier whose deadline is its default. The relying party may
+ * configure other deadlines as `classicalDeadlines` and may add an external coverage source as
+ * `classicalCoverage`. Both are verifier configuration, never evidence.
+ *
+ * Every entry that turns a classical signature into evidence for later applies this rule.
+ * The list of live uses evaluated without the deadline is closed: WebAuthn authentication,
+ * ACME retrieval and the ISO-18013-IDENTITY live presentation. None of them calls this module's
+ * gate; each of their results reports `classicalTier` instead.
  *
  * Coverage is keyed by the signature value, not by the key that made it: an RSA or ECDSA
  * signature value also verifies under a substituted key chosen for other content. Coverage is
@@ -24,8 +30,22 @@ import { VerificationError } from './verification-result.mjs';
  * establish that binding first.
  */
 
-/** 2027-03-15T00:00:00Z, the default deadline of every classical algorithm. */
-export const CLASSICAL_DEADLINE_DEFAULT = 1805068800;
+/**
+ * The frozen classical tiers. Tier A is Ed25519 and ECDSA P-256; tier B is ECDSA P-384 and
+ * P-521 and RSA of every modulus length, RSA-2048 included as legacy. Ed448, ECDSA on other
+ * curves and pairing-based signatures belong to tier A for documentation only: they have no
+ * identifier and stay UNSUPPORTED/CLASSICAL_ALGORITHM_UNSUPPORTED.
+ */
+export const CLASSICAL_TIERS = Object.freeze({
+  A: Object.freeze(['ed25519', 'ecdsa-p256']),
+  B: Object.freeze(['ecdsa-p384', 'ecdsa-p521', 'rsa']),
+});
+
+/**
+ * The default deadline of each tier, in Unix seconds: tier A 2026-12-02T00:00:00Z, tier B
+ * 2027-03-15T00:00:00Z. An instant exactly at a deadline is after it.
+ */
+export const CLASSICAL_TIER_DEADLINES = Object.freeze({ A: 1796169600, B: 1805068800 });
 
 /** The configurable algorithm identifiers. `rsa` covers every RSA modulus length. */
 export const CLASSICAL_ALGORITHMS = Object.freeze([
@@ -35,6 +55,26 @@ export const CLASSICAL_ALGORITHMS = Object.freeze([
   'ecdsa-p521',
   'rsa',
 ]);
+
+/** The tier, 'A' or 'B', of a configurable algorithm identifier, or undefined. */
+export function classicalTier(algorithm) {
+  if (CLASSICAL_TIERS.A.includes(algorithm)) return 'A';
+  if (CLASSICAL_TIERS.B.includes(algorithm)) return 'B';
+  return undefined;
+}
+
+/** The default deadline of a configurable algorithm identifier: the deadline of its tier. */
+export function classicalDefaultDeadline(algorithm) {
+  const tier = classicalTier(algorithm);
+  return tier === undefined ? undefined : CLASSICAL_TIER_DEADLINES[tier];
+}
+
+/**
+ * The tier of a verified key, for a result of one of the three named live uses (WebAuthn
+ * authentication, ACME retrieval and the ISO-18013-IDENTITY live presentation), which are
+ * evaluated without the deadline. Undefined for a post-quantum or unsupported key.
+ */
+export const classicalKeyTier = (key) => classicalTier(classicalKeyAlgorithm(key));
 
 const curves = Object.freeze({
   prime256v1: 'ecdsa-p256',
@@ -90,10 +130,13 @@ const plainRecord = (value) =>
  * algorithm key, a symbol or non-enumerable key, an accessor, or a value that is not a
  * non-negative safe integer is a configuration error, as is a `classicalCoverage` that is not
  * a function: INVALID/CLASSICAL_DEADLINE_CONFIG, raised before any evidence is evaluated, as
- * for the other trust-configuration codes.
+ * for the other trust-configuration codes. The snapshot freezes the full resolved map, the
+ * tier defaults with the relying party's entries over them, as `deadlines`.
  */
 export function classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage } = {}) {
   const deadlines = Object.create(null);
+  for (const algorithm of CLASSICAL_ALGORITHMS)
+    deadlines[algorithm] = classicalDefaultDeadline(algorithm);
   if (classicalDeadlines !== undefined) {
     requireThat(plainRecord(classicalDeadlines), 'CLASSICAL_DEADLINE_CONFIG');
     for (const name of Reflect.ownKeys(classicalDeadlines)) {
@@ -116,7 +159,8 @@ export function classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage 
   );
   Object.freeze(deadlines);
   return Object.freeze({
-    deadline: (algorithm) => deadlines[algorithm] ?? CLASSICAL_DEADLINE_DEFAULT,
+    deadlines,
+    deadline: (algorithm) => deadlines[algorithm],
     coverage: classicalCoverage,
   });
 }
@@ -207,6 +251,7 @@ export function classicalSignatureCounts(
     policy,
     Object.freeze({
       algorithm,
+      tier: classicalTier(algorithm),
       role,
       signatureHash: signatureValueHash(read(signature)),
       ...(certificateBytes === undefined
@@ -237,6 +282,7 @@ export function classicalDeadlineFailure(signatures, { at, policy, dimension = '
       const error = new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', dimension);
       error.classicalSignature = Object.freeze({
         algorithm: entry.algorithm,
+        tier: classicalTier(entry.algorithm),
         role: entry.role,
         signatureHash: signatureValueHash(read(entry.signature)),
         deadline: policy.deadline(entry.algorithm),

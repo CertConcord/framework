@@ -12,7 +12,9 @@ import { readControl } from './state.mjs';
 
 const clone = (value) => c.decodeCBOR(c.dcbor(value));
 
-test('signed historical personal mdoc requires explicit evidence knowledge time', async () => {
+test('signed historical personal mdoc requires explicit evidence knowledge time', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runFoundationDemo({
     activationMode: 'HUMAN_WEBAUTHN',
     trustedTime: true,
@@ -129,6 +131,8 @@ async function withCredentials(callback) {
 }
 
 test('signed native mdoc status references reject malformed contracts before authority resolution', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await withCredentials(async (_r, issue) => {
     for (const [name, status] of statusCases)
       await t.test(name, () => {
@@ -178,6 +182,8 @@ test('signed native mdoc status references reject malformed contracts before aut
 });
 
 test('DOCUMENT requires distinct authenticated CMS-byte and RA-body commitments', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await withCredentials(async (r, issue) => {
     const values = Object.fromEntries(r.bundle.objects.map(({ type, payload }) => [type, payload]));
     const body = readControl(

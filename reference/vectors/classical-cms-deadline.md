@@ -5,8 +5,8 @@ establish that the original CMS signature existed **before** the relying
 party's P-256 deadline? A later renewal can preserve an earlier proof. It cannot
 move the time of that proof back.
 
-Run the six cases from the repository root with the reference dependencies
-installed and a supported Node version.
+Run the six renewal cases and the tier-default cases from the repository root
+with the reference dependencies installed and a supported Node version.
 
 ```sh
 node --test reference/classical-cms-deadline.test.mjs
@@ -32,7 +32,9 @@ signer and record intact.
 ## Apply the fixture policy
 
 All times are Unix seconds. The relying party selects the exclusive P-256
-deadline D = 1805068800 and knowledge time K = D + 300. In this fixture only,
+deadline D = 1805068800 and knowledge time K = D + 300. It passes D
+explicitly as `classicalDeadlines`; D is later than the tier A default of
+P-256, which the tier-default cases below use. In this fixture only,
 pin the original signer certificate, test root, issuer, three timestamp
 certificates and status signer. Use the trust domain and timestamp policy OID
 in the fixture. The data, SHA-512 and timestamp trust entries have the common
@@ -71,3 +73,39 @@ equal, after and changed cases. For equal and after, the original signature
 still lacks timely proof. For changed, the preserved CMS still refers to the
 original detached content. None of these results establishes identity,
 document authorization, a real appointment or continuous custody.
+
+## Tier defaults
+
+The `tierDefault` cases pass no `classicalDeadlines`, so each algorithm takes
+the deadline of its tier. Tier A (Ed25519, ECDSA P-256) ends at 1796169600
+(2026-12-02T00:00:00Z) and tier B (ECDSA P-384 and P-521, RSA) at 1805068800
+(2027-03-15T00:00:00Z). An instant exactly at a deadline counts as after it.
+
+The cases reuse three classical signature values already published in other
+vectors, so they add no new classical signature:
+
+| Signature | Algorithm | Tier | Source |
+| --- | --- | --- | --- |
+| p256-document | ecdsa-p256 | A | SignerInfo signature of the CMS in [cades-ec-signer-key-usage.json](cades-ec-signer-key-usage.json) |
+| ed25519-checkpoint | ed25519 | A | Note signature in [checkpoint-extension-line.json](checkpoint-extension-line.json), after the 4-byte key ID |
+| p384-timestamp | ecdsa-p384 | B | SignerInfo signature of `local-ecdsa-p384` in [timestamp-pq-subset.json](timestamp-pq-subset.json) |
+
+Each case evaluates one signature at validation time T against its tier
+deadline D, optionally with a relying-party coverage source that returns the
+given cover upper bound for that exact signature hash. The signature counts if
+T < D, or if the cover bound is strictly earlier than D. Otherwise the result
+is INDETERMINATE CLASSICAL_DEADLINE_NO_POE and reports the algorithm, tier,
+role, signature hash and deadline. The coverage query, when the source is
+consulted, carries the same tier and deadline.
+
+| Case suffix | T | Cover bound | Expected |
+| --- | --- | --- | --- |
+| before | D − 1 | none | VALID |
+| at-deadline | D | none | INDETERMINATE |
+| covered | D + 300 | D − 1 | VALID |
+| cover-at-deadline | D + 300 | D | INDETERMINATE |
+| after-tier-a (P-384 only) | 1796169900 | none | VALID: the tier B deadline is not reached |
+
+The P-256 cases also run end to end through the classical CMS verifier with
+the detached document. These cases check the deadline rule only. They do not
+check certificate paths, status or authority.

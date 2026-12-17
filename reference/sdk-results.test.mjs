@@ -9,7 +9,9 @@ import { runFoundationDemo } from './foundation-demo.mjs';
 import { createVerifier } from './sdk/index.mjs';
 import { decodeJWS, signJWS } from './jose.mjs';
 
-test('SDK binds closed trust bytes at construction across CMS and mdoc', async () => {
+test('SDK binds closed trust bytes at construction across CMS and mdoc', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   for (const format of ['CMS', 'MDOC']) {
     const r = format === 'CMS' ? await runDemo() : await runFoundationDemo();
     const bytes = dcbor(r.bundle);
@@ -34,7 +36,9 @@ function replacePlan(bundle, changes) {
   return { ...bundle, plan: { ...bundle.plan, ...changes } };
 }
 
-test('SDK distinguishes invalid, incomplete and unsupported evidence for CMS and mdoc', async () => {
+test('SDK distinguishes invalid, incomplete and unsupported evidence for CMS and mdoc', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   for (const format of ['CMS', 'MDOC']) {
     const r = format === 'CMS' ? await runDemo() : await runFoundationDemo();
     const verifier = createVerifier({ format, trust: r.trust });
@@ -84,7 +88,9 @@ test('SDK distinguishes invalid, incomplete and unsupported evidence for CMS and
   }
 });
 
-test('execution plans are declared in CDDL and SDK enforces the selected policy', async () => {
+test('execution plans are declared in CDDL and SDK enforces the selected policy', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const cddl = readFileSync('schemas.cddl', 'utf8');
   const declaration = cddl.match(/verification-plan = \{([\s\S]*?)\n\}/)[1];
   for (const format of ['CMS', 'MDOC']) {
@@ -113,7 +119,9 @@ test('execution plans are declared in CDDL and SDK enforces the selected policy'
   }
 });
 
-test('ordinary WebAuthn completes CMS and mdoc document verification without raw signing or execution proposals', async () => {
+test('ordinary WebAuthn completes CMS and mdoc document verification without raw signing or execution proposals', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   for (const format of ['CMS', 'MDOC']) {
     const options = { activationMode: 'HUMAN_WEBAUTHN', trustedTime: true };
     const r = format === 'CMS' ? await runDemo(options) : await runFoundationDemo(options);
@@ -146,7 +154,9 @@ test('ordinary WebAuthn completes CMS and mdoc document verification without raw
 for (const format of ['CMS', 'MDOC'])
   test(
     format + ' reports stale retained status as indeterminate at a later knowledge time',
-    async () => {
+    async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
       const options = { activationMode: 'HUMAN_WEBAUTHN', trustedTime: true },
         r = format === 'CMS' ? await runDemo(options) : await runFoundationDemo(options),
         bytes = dcbor(r.bundle);
@@ -163,7 +173,9 @@ for (const format of ['CMS', 'MDOC'])
 for (const format of ['CMS', 'MDOC'])
   test(
     format + ' treats signed status published after the knowledge bound as unavailable',
-    async () => {
+    async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
       const run = format === 'CMS' ? runDemo : runFoundationDemo;
       await run({
         activationMode: 'HUMAN_WEBAUTHN',
@@ -208,7 +220,9 @@ for (const format of ['CMS', 'MDOC'])
     },
   );
 
-test('invalid document signatures take precedence over stale status in both representations', async () => {
+test('invalid document signatures take precedence over stale status in both representations', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   for (const format of ['CMS', 'MDOC']) {
     const options = { activationMode: 'HUMAN_WEBAUTHN', trustedTime: true };
     const r = format === 'CMS' ? await runDemo(options) : await runFoundationDemo(options);

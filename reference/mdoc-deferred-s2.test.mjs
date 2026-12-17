@@ -23,6 +23,8 @@ function selectedHistorical(id = 'before-deadline') {
     sessionTranscript: bytes(input.sessionTranscript), certificate: bytes(input.certificate),
     profileID: input.profileID, documentKeyMode: input.documentKeyMode,
     stateTime: input.stateTime, knowledgeTime: input.knowledgeTime,
+    // Each saved case declares its own ES256 deadline beside its fixed times.
+    classicalDeadlines: { 'ecdsa-p256': input.deadline },
     statusEvidence: input.statusEvidence, statusURI: 'https://historical.example/status/1',
     authorizeIssuer: () => ({ overall: 'VALID' }),
     authorizeStatusIssuer: () => ({ overall: 'VALID' }) };
@@ -44,6 +46,18 @@ test('saved historical v2 signer bytes require Boolean selection and retain the 
   assert.deepEqual(outcome(evaluateMdocSigningDocument({ ...input,
     profileID: 'MDOC-SIGNING-PERSON-PQ-v3', allowLegacyClassical: true })),
     { overall: 'INVALID', reason: 'MDOC_PROFILE' });
+});
+
+test('saved historical v2 signer bytes follow the tier A default without a declared deadline', () => {
+  // The saved knowledge time 1797000001 is after the tier A default 1796169600 of ES256, and
+  // the case carries no post-quantum time evidence before it.
+  const { classicalDeadlines, ...input } = selectedHistorical();
+  assert.equal(classicalDeadlines['ecdsa-p256'], 1797000003);
+  assert.deepEqual(outcome(evaluateMdocSigningDocument({ ...input, allowLegacyClassical: true })),
+    { overall: 'INDETERMINATE', reason: 'CLASSICAL_DEADLINE_NO_POE' });
+  // At the case's own deadline the same bytes count as before it.
+  assert.equal(evaluateMdocSigningDocument({ ...input, classicalDeadlines,
+    allowLegacyClassical: true }).overall, 'VALID');
 });
 
 test('saved historical issuer invalidity precedes unselected profile', () => {

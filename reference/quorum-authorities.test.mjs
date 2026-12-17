@@ -84,6 +84,8 @@ function appointments({ bundle, trust }, format) {
 
 for (const format of ['CMS', 'MDOC']) {
   test(`${format} accepts only a quorum of independently authorized signing members`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const fixture = await (format === 'CMS' ? runDemo : runFoundationDemo)();
     const f = appointments(fixture, format);
     await t.test('finite raw-key appointments preserve the accepted operation', () => {
@@ -167,6 +169,8 @@ for (const format of ['CMS', 'MDOC']) {
   });
 
   test(`${format} requires the same authority quorum through the trusted proof upper bound`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     await (format === 'CMS' ? runDemo : runFoundationDemo)({
       trustedTime: true,
       onComplete: async (original) => {
@@ -214,6 +218,8 @@ for (const format of ['CMS', 'MDOC']) {
 }
 
 test('native mdoc log signatures require their own scoped authority appointment', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const fixture = await runFoundationDemo();
   const f = appointments(fixture, 'MDOC');
   const cases = [

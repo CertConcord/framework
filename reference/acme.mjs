@@ -19,6 +19,7 @@ import { requestBytes, endpoint } from './transport.mjs';
 import { verifyCSR } from './enrollment.mjs';
 import { parseCertificate } from './pki.mjs';
 import { decodeCBOR } from './core.mjs';
+import { classicalKeyTier } from './classical-deadline.mjs';
 const idFromURL = (url) => new URL(url).pathname.split('/').at(-1);
 function flattened(token) {
   const [p, payload, signature] = token.split('.');
@@ -232,7 +233,17 @@ export class ACMEClient {
         'application/pem-certificate-chain',
       'ACME_CERTIFICATE_MEDIA_TYPE',
     );
-    return certificateChain(certificate.body);
+    const chain = certificateChain(certificate.body);
+    // ACME retrieval is a named live use: no classical deadline applies. The returned chain
+    // reports, as a non-enumerable classicalTier, the tier of a classical end-entity key.
+    let tier;
+    try {
+      tier = classicalKeyTier(new X509Certificate(chain).publicKey);
+    } catch {
+      // A chain whose leaf key Node cannot read reports no tier; the bytes are unchanged.
+    }
+    if (tier !== undefined) Object.defineProperty(chain, 'classicalTier', { value: tier });
+    return chain;
   }
   async revoke(certificate, reason = 0) {
     return this.post(this.directory.revokeCert, { certificate: b64u(certificate), reason });

@@ -7,6 +7,7 @@ import { createServer } from 'node:http';
 import { listenLoopback } from './example-network.mjs';
 import { X509Certificate } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { useDemonstrationClock } from './demonstration-clock.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
@@ -665,6 +666,8 @@ export async function runDemo({
   }
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // The ES256 WebAuthn activation is retained evidence without post-quantum cover.
+  useDemonstrationClock();
   const r = await runDemo({
     outputDirectory: '.runtime/demo',
     executionBinding: process.argv.includes('--execution-binding'),

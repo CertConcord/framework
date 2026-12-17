@@ -5,14 +5,14 @@ import * as p from './pki.mjs';
 import { createERS } from './archive.mjs';
 import { verifyPreservedDocument } from './historical-validation.mjs';
 import { runPasskeyDemo } from './passkey-demo.mjs';
-import { CLASSICAL_DEADLINE_DEFAULT } from './classical-deadline.mjs';
+import { CLASSICAL_TIER_DEADLINES } from './classical-deadline.mjs';
 import { selectedTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
 
 // S2 end to end: a passkey signature package whose ESP256 document signature has no
 // post-quantum DOCUMENT timestamp, preserved by an evidence record with one ML-DSA-65 layer and
-// judged after the default deadline D. The record covers the signature only if its bound,
+// judged after the tier A default deadline D of ESP256. The record covers the signature only if its bound,
 // the layer's time plus one second of accuracy, is strictly before D.
-const D = CLASSICAL_DEADLINE_DEFAULT,
+const D = CLASSICAL_TIER_DEADLINES.A,
   judged = D + 60;
 
 test('an evidence-record ML-DSA layer covers a passkey ESP256 signature judged after the deadline', async (t) => {

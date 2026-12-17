@@ -106,7 +106,9 @@ function cmsAlgorithm(bundle, algorithm, { badSignature = false, digest = false 
 }
 
 for (const format of ['CMS', 'MDOC']) {
-  test(`${format} SDK returns stable identity and immutable evaluated dimensions`, async () => {
+  test(`${format} SDK returns stable identity and immutable evaluated dimensions`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await fixture(format, true);
     const good = verdict(format, f);
     assert.equal(good.overall, 'VALID', good.reason);
@@ -151,7 +153,9 @@ for (const format of ['CMS', 'MDOC']) {
     assert.equal(typeof malformed.reason, 'string');
   });
 
-  test(`${format} supported leaf commitments precede unsupported semantics and missing evidence`, async () => {
+  test(`${format} supported leaf commitments precede unsupported semantics and missing evidence`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await fixture(format);
     for (const mutate of [
       (bundle) => {
@@ -175,7 +179,9 @@ for (const format of ['CMS', 'MDOC']) {
     }
   });
 
-  test(`${format} missing timestamp cannot hide an available invalid permit signature`, async () => {
+  test(`${format} missing timestamp cannot hide an available invalid permit signature`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await fixture(format, true);
     assert.equal(
       verdict(format, f, without(f.bundle, 'DocumentTimestamp')).overall,
@@ -190,7 +196,9 @@ for (const format of ['CMS', 'MDOC']) {
     }
   });
 
-  test(`${format} an unsupported plan cannot hide an established invalid permit signature`, async () => {
+  test(`${format} an unsupported plan cannot hide an established invalid permit signature`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await fixture(format, true);
     const bad = corrupt(f.bundle, 'OperationPermit');
     const result = verdict(format, f, { ...bad, plan: { ...bad.plan, profile: 'urn:example:unknown-plan' } });
@@ -199,7 +207,9 @@ for (const format of ['CMS', 'MDOC']) {
     assert.equal(result.dimensions.integrity.overall, 'INVALID');
   });
 
-  test(`${format} stale status does not erase completed document integrity`, async () => {
+  test(`${format} stale status does not erase completed document integrity`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await fixture(format);
     const result = verdict(format, f, f.bundle, { ...f.trust, knowledgeTime: now() + 86400 });
     assert.equal(result.overall, 'INDETERMINATE');
@@ -209,7 +219,9 @@ for (const format of ['CMS', 'MDOC']) {
   });
 }
 
-test('native mdoc signed digest and version capability outcomes survive the SDK boundary', async () => {
+test('native mdoc signed digest and version capability outcomes survive the SDK boundary', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('MDOC');
   for (const [reason, change] of [
     ['MDOC_VERSION_UNSUPPORTED', ({ mso }) => mso.set('version', '1.1')],
@@ -252,7 +264,9 @@ test('native mdoc signed digest and version capability outcomes survive the SDK 
   }
 });
 
-test('native mdoc malformed capability discriminators remain invalid', async () => {
+test('native mdoc malformed capability discriminators remain invalid', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('MDOC');
   for (const change of [
     ({ headers }) => headers.delete(1),
@@ -270,7 +284,9 @@ test('native mdoc malformed capability discriminators remain invalid', async () 
   }
 });
 
-test('native mdoc unknown text algorithms are capabilities rather than malformed labels', async () => {
+test('native mdoc unknown text algorithms are capabilities rather than malformed labels', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('MDOC');
   for (const algorithm of ['-7', 'urn:example:signature-algorithm']) {
     const credential = mdocVariant(f, ({ headers }) => headers.set(1, algorithm));
@@ -280,7 +296,9 @@ test('native mdoc unknown text algorithms are capabilities rather than malformed
   }
 });
 
-test('native mdoc unsupported critical semantics cannot hide supported signature mathematics', async () => {
+test('native mdoc unsupported critical semantics cannot hide supported signature mathematics', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('MDOC');
   const change = ({ headers }) => {
     headers.set(2, ['urn:example:critical']);
@@ -298,7 +316,9 @@ test('native mdoc unsupported critical semantics cannot hide supported signature
   assert.equal(invalid.reason, 'COSE_SIGNATURE');
 });
 
-test('CMS unknown algorithm capability differs from implemented algorithm mismatch', async () => {
+test('CMS unknown algorithm capability differs from implemented algorithm mismatch', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('CMS');
   for (const digest of [false, true]) {
     const unknown = cmsAlgorithm(f.bundle, '1.3.6.1.4.1.55555.990.1', { digest });
@@ -320,7 +340,9 @@ test('CMS unknown algorithm capability differs from implemented algorithm mismat
   assert.equal(result.reason, 'CMS_SIGNATURE');
 });
 
-test('different evaluated dimensions retain independent failures with the same code', async () => {
+test('different evaluated dimensions retain independent failures with the same code', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('CMS', true);
   const bundle = without(
     corrupt(corrupt(f.bundle, 'OperationPermit'), 'CertificateStatus'),
@@ -335,7 +357,9 @@ test('different evaluated dimensions retain independent failures with the same c
   assert.equal(result.dimensions.time.overall, 'INDETERMINATE');
 });
 
-test('authority dimensions follow the evaluated role rather than shared reason text', async () => {
+test('authority dimensions follow the evaluated role rather than shared reason text', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('CMS', true);
   const result = verdict('CMS', f, f.bundle, {
     ...f.trust,
@@ -578,7 +602,9 @@ test('authority evaluation observes rejected native promise results', async () =
   await new Promise((resolve) => setImmediate(resolve));
 });
 
-test('transparency dimensions reflect the admitted operator quorum rather than every vote', async () => {
+test('transparency dimensions reflect the admitted operator quorum rather than every vote', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('CMS');
   assert.equal(f.trust.mtc.members.length, 3);
   assert.equal(f.trust.mtc.threshold, 2);
@@ -601,7 +627,9 @@ test('transparency dimensions reflect the admitted operator quorum rather than e
   }
 });
 
-test('reason strings alone do not create a capability outcome or move dimensions', async () => {
+test('reason strings alone do not create a capability outcome or move dimensions', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('CMS');
   for (const reason of ['PRIVATE_ALGORITHM_UNSUPPORTED', 'ECP_STATUS_STALE_SUFFIX']) {
     const result = verdict('CMS', f, f.bundle, {
@@ -627,7 +655,9 @@ test('reason strings alone do not create a capability outcome or move dimensions
   assert.equal(typed.dimensions.integrity.overall, 'VALID');
 });
 
-test('incomplete resolver decisions cannot omit the stable result reason', async () => {
+test('incomplete resolver decisions cannot omit the stable result reason', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('CMS');
   for (const overall of ['VALID', 'INVALID', 'INDETERMINATE', 'UNSUPPORTED']) {
     const result = verdict('CMS', f, f.bundle, {
@@ -646,7 +676,9 @@ test('incomplete resolver decisions cannot omit the stable result reason', async
 });
 
 for (const format of ['CMS', 'MDOC']) {
-  test(`${format} missing mapped type still reports its required time dimension`, async () => {
+  test(`${format} missing mapped type still reports its required time dimension`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await fixture(format, true);
     const bundle = copy(without(f.bundle, 'DocumentTimestamp'));
     delete bundle.plan.objects.DocumentTimestamp;
@@ -656,7 +688,9 @@ for (const format of ['CMS', 'MDOC']) {
     assert.notEqual(result.dimensions.integrity?.overall, 'VALID');
   });
 
-  test(`${format} registration signature failures are integrity failures`, async () => {
+  test(`${format} registration signature failures are integrity failures`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await fixture(format);
     const result = verdict(format, f, corrupt(f.bundle, 'RegistrationAuthorization'));
     assert.equal(result.overall, 'INVALID');
@@ -664,7 +698,9 @@ for (const format of ['CMS', 'MDOC']) {
     assert.equal(result.dimensions.integrity?.overall, 'INVALID');
   });
 
-  test(`${format} missing registration cannot hide an independently invalid timestamp signature`, async () => {
+  test(`${format} missing registration cannot hide an independently invalid timestamp signature`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const f = await fixture(format, true);
     const missing = without(f.bundle, 'RegistrationAuthorization');
     assert.equal(verdict(format, f, missing).overall, 'INDETERMINATE');
@@ -676,7 +712,9 @@ for (const format of ['CMS', 'MDOC']) {
   });
 }
 
-test('missing registration preserves only authenticated subject-bound certificate revocation', async () => {
+test('missing registration preserves only authenticated subject-bound certificate revocation', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('CMS');
   const original = readControl(
     payload(f.bundle, 'CertificateStatus'),
@@ -937,7 +975,9 @@ function x509Fixture(f, at = now(), { activationMode, issuerAlgorithm, policyUpd
   };
 }
 
-test('signed CMS policy extensions require exact expected policy bytes', async () => {
+test('signed CMS policy extensions require exact expected policy bytes', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const base = await fixture('CMS');
   const extended = x509Fixture(base, now() - 1, {
     policyUpdate: { futureRule: { permitAdditionalProfile: true } },
@@ -965,7 +1005,9 @@ test('signed CMS policy extensions require exact expected policy bytes', async (
   }
 });
 
-test('signed CMS certificate status distinguishes unknown text from malformed values', async () => {
+test('signed CMS certificate status distinguishes unknown text from malformed values', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = x509Fixture(await fixture('CMS'), now() - 1);
   const original = readControl(
     payload(f.bundle, 'CertificateStatus'), 'CertificateStatus', f.trust.statusCertificate,
@@ -984,7 +1026,9 @@ test('signed CMS certificate status distinguishes unknown text from malformed va
 });
 
 for (const representation of ['X509', 'MTC', 'MDOC']) {
-  test(`${representation} receipt permitHash binds the exact signed CMS bytes`, async () => {
+  test(`${representation} receipt permitHash binds the exact signed CMS bytes`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const format = representation === 'MDOC' ? 'MDOC' : 'CMS',
       base = await fixture(format),
       original = representation === 'X509' ? x509Fixture(base) : base;
@@ -1064,7 +1108,9 @@ for (const representation of ['X509', 'MTC', 'MDOC']) {
   });
 }
 
-test('unused MTC configuration does not claim transparency for an X509 signature', async () => {
+test('unused MTC configuration does not claim transparency for an X509 signature', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = x509Fixture(await fixture('CMS'));
   const original = verdict('CMS', f);
   assert.equal(original.overall, 'VALID', original.reason);
@@ -1077,7 +1123,9 @@ test('unused MTC configuration does not claim transparency for an X509 signature
 
 // HUMAN_SESSION has no draft 03 body. Its UNSUPPORTED outcome ranks with the other
 // UNSUPPORTED authority outcomes: after an established INVALID, before an INDETERMINATE.
-test('HUMAN_SESSION without a body is UNSUPPORTED over stale status and INVALID under a revoked authority', async () => {
+test('HUMAN_SESSION without a body is UNSUPPORTED over stale status and INVALID under a revoked authority', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const base = await fixture('CMS'),
     at = now();
   const f = x509Fixture(base, at, { activationMode: 'HUMAN_SESSION' });
@@ -1171,7 +1219,9 @@ const failsWith = (code, overall) => (error) => {
 };
 
 for (const activationMode of ['HUMAN_SESSION', 'WORKLOAD'])
-  test(`${activationMode} with an attached WebAuthn body is UNSUPPORTED, and INVALID under a revoked authority`, async () => {
+  test(`${activationMode} with an attached WebAuthn body is UNSUPPORTED, and INVALID under a revoked authority`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const base = await fixture('CMS');
     const f = x509Fixture(base, now(), { activationMode });
     const attached = withActivationLeaf(f.bundle, payload(base.bundle, 'ActivationEvidence'));
@@ -1206,7 +1256,9 @@ const humanMdocWithoutBody = async () => {
   };
 };
 
-test('MDOC HUMAN_MDOC with an attached WebAuthn body is INVALID ACTIVATION_EVIDENCE_KIND', async () => {
+test('MDOC HUMAN_MDOC with an attached WebAuthn body is INVALID ACTIVATION_EVIDENCE_KIND', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const base = await fixture('MDOC');
   // HUMAN_MDOC defines an MDOC_PRESENTATION body; the WebAuthn body replaces it.
   const f = await humanMdocWithoutBody();
@@ -1261,7 +1313,9 @@ test('MDOC HUMAN_MDOC with a malformed WebAuthn-kind leaf is INVALID ACTIVATION_
   }
 });
 
-test('MDOC HUMAN_MDOC with an attached WebAuthn body under a revoked authority', async () => {
+test('MDOC HUMAN_MDOC with an attached WebAuthn body under a revoked authority', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const base = await fixture('MDOC');
   const f = await humanMdocWithoutBody();
   const attached = withActivationLeaf(f.bundle, payload(base.bundle, 'ActivationEvidence'));
@@ -1278,6 +1332,8 @@ test('MDOC HUMAN_MDOC with an attached WebAuthn body under a revoked authority',
 
 for (const format of ['CMS', 'MDOC']) {
   test(`${format} incomplete evidence binds every receipt field before using operation time`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const original = await fixture(format),
       key = c.generate('ml-dsa-87'),
       certificate = p.issueCertificate(
@@ -1335,6 +1391,8 @@ for (const format of ['CMS', 'MDOC']) {
 }
 
 test('certificate status fallback never borrows another operation receipt time', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = x509Fixture(await fixture('CMS'), now() - 1),
     receipt = readControl(
       payload(f.bundle, 'ExecutionReceipt'),
@@ -1458,6 +1516,8 @@ test('organization status fallback requires the authorization bound to this oper
 });
 
 test('native credential fallback never borrows an unbound receipt time', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await fixture('MDOC'),
     originalReceipt = readControl(
       payload(f.bundle, 'ExecutionReceipt'),
@@ -1592,8 +1652,8 @@ test('an unsupported classical issuer outranks an indeterminate authority result
 });
 
 test('the post-quantum subset reports an X.509 document certificate under a classical issuer', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const base = await fixture('CMS'),
     subset = { postQuantumSubset: 'CERTCONCORD-PQ-SUBSET-v1' },
     issuerDecision = (f, decide) => (query) =>

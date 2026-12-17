@@ -937,17 +937,15 @@ function downgraded(bundle, profile) {
   return createEvidencePackage(profile, objects);
 }
 test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory anti-downgrade plans', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  t.mock.timers.enable({ apis: ['Date'] });
   for (const mode of ['CMS', 'INDEPENDENT_PQ', 'DEVICE_KEY']) {
+    // The saved DEVICE_KEY package is replayed at its capture time, after the tier A deadline
+    // of its ES256 evidence; the new packages run one day before that deadline (S2).
+    t.mock.timers.setTime(mode === 'DEVICE_KEY' ? 1_800_000_000_000 : 1_796_083_200_000);
     const r = mode === 'CMS'
       ? await runDemo({ executionBinding: true, activationMode: 'HUMAN_WEBAUTHN' })
       : mode === 'DEVICE_KEY'
-        ? (() => {
-            const saved = frozenLegacyCase('execution-device');
-            return { ...saved,
-              verification: verifyMdocSignaturePackage(saved.bundle, saved.trust) };
-          })()
+        ? frozenLegacyCase('execution-device')
         : await runFoundationDemo({
             executionBinding: true,
             documentKeyMode: mode,
@@ -956,11 +954,20 @@ test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory a
           });
     const format = mode === 'CMS' ? 'CMS' : 'MDOC',
       verify = format === 'CMS' ? verifySignaturePackage : verifyMdocSignaturePackage;
-    assert.equal(r.verification.execution.profile, EXECUTION_BINDING_PROFILE);
-    assert.equal(
-      createVerifier({ format, trust: r.trust }).verify(c.dcbor(r.bundle)).overall,
-      'VALID',
-    );
+    if (mode === 'DEVICE_KEY') {
+      // Retained ES256 evidence without post-quantum time evidence before the deadline.
+      assert.throws(() => verify(r.bundle, r.trust), (error) =>
+        error.code === r.expected.reason && error.overall === r.expected.overall);
+      const sdk = createVerifier({ format, trust: r.trust }).verify(c.dcbor(r.bundle));
+      assert.deepEqual([sdk.overall, sdk.reason], [r.expected.overall, r.expected.reason]);
+      assert.equal(r.historicalExpected.overall, 'VALID_UNDER_POLICY');
+    } else {
+      assert.equal(r.verification.execution.profile, EXECUTION_BINDING_PROFILE);
+      assert.equal(
+        createVerifier({ format, trust: r.trust }).verify(c.dcbor(r.bundle)).overall,
+        'VALID',
+      );
+    }
     assert.throws(
       () =>
         createVerifier({ format, trust: { ...r.trust, executionBindingCertificate: undefined } }),
@@ -970,9 +977,11 @@ test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory a
       () => createVerifier({ format, trust: { ...r.trust, executionStatus: undefined } }),
       /SDK_EXECUTION_TRUST_REQUIRED/,
     );
+    // The saved DEVICE_KEY package fails the deadline of its ES256 issuer evidence while its
+    // personal mdoc is read, before the execution status is consulted.
     assert.throws(
       () => verify(r.bundle, { ...r.trust, executionStatus: () => false }),
-      /EXECUTION_STATUS/,
+      mode === 'DEVICE_KEY' ? /MDOC_CLASSICAL_DEADLINE_NO_POE/ : /EXECUTION_STATUS/,
     );
     assert.throws(
       () =>
@@ -990,7 +999,9 @@ test('execution evidence closes CMS/MTC and both mdoc key modes with mandatory a
   }
 });
 
-test('passkeyStatus and executionStatus follow the three-state status decision', async () => {
+test('passkeyStatus and executionStatus follow the three-state status decision', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   // Research screen 20261216z: the package verifier classifies both caller callbacks as the
   // status-result helper does; the SDK construction gate above is a separate layer.
   const variants = {

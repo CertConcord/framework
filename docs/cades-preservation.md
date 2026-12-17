@@ -76,10 +76,10 @@ The caller supplies `validationTime`, the actual `knowledgeTime` and this extern
 | `keyDeadlines`       | Finite exclusive cutoffs keyed by `core.keyID(publicKey)` in hexadecimal                          |
 | `currentMaterial`    | Optional external DER certificates and CRLs for current authentication and later-known revocation |
 
-The S2 classical signature deadlines of the [selected profiles](../spec/profiles.md) do not apply to CAdES or PAdES, and a verifier does not stack them on this policy. This profile already requires a finite `algorithmDeadlines` cutoff for each signature it relies on. A relying party that follows the S2 defaults sets the one classical signature algorithm selected here, ECDSA with SHA-256 on P-256, to the same deadline:
+The S2 classical signature deadlines of the [selected profiles](../spec/profiles.md) do not apply to CAdES or PAdES, and a verifier does not stack them on this policy. This profile already requires a finite `algorithmDeadlines` cutoff for each signature it relies on. A relying party that follows the S2 defaults sets the one classical signature algorithm selected here, ECDSA with SHA-256 on P-256, to the same deadline, the tier A default:
 
 ```js
-algorithmDeadlines: { '1.2.840.10045.4.3.2': 1805068800 } // 2027-03-15T00:00:00Z, the S2 default
+algorithmDeadlines: { '1.2.840.10045.4.3.2': 1796169600 } // 2026-12-02T00:00:00Z, the S2 tier A default
 ```
 
 Each layer under it then needs a later archive proof before that cutoff, as the rules of this section require. The PAdES adapter reads the same policy.

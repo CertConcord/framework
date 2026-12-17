@@ -16,6 +16,7 @@ import {
 } from './core.mjs';
 import { issuePermit, readControl } from './state.mjs';
 import { requireAuthority } from './authority-history.mjs';
+import { classicalKeyTier } from './classical-deadline.mjs';
 const decoder = {
   decode: decodeISO,
   decodeMultiple(input) {
@@ -180,8 +181,12 @@ export function verifyAssertionBytes(
     'ASSERTION_SIGNATURE',
   );
   requireThat(data.backupEligible === backupEligible, 'BACKUP_ELIGIBILITY_CHANGED');
+  // WebAuthn authentication is a named live use: no classical deadline applies, and the
+  // result reports the tier of a classical credential key.
+  const tier = classicalKeyTier(publicKey);
   return {
     ...data,
+    ...(tier === undefined ? {} : { classicalTier: tier }),
     assertionHash: H('WebAuthnAssertion', {
       credentialID,
       clientDataJSON,

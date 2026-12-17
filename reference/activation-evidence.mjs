@@ -26,6 +26,7 @@ import { verifyAssertionBytes, webauthnActivationCommitment } from './webauthn.m
 import { makeBatch } from './lifecycle.mjs';
 import { VerificationError } from './verification-result.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
+import { classicalKeyAlgorithm } from './classical-deadline.mjs';
 
 // The retained activation evidence body of a selected CMS or mdoc plan. The commitment
 // in OperationPermit.activationEvidenceHash is recomputed from this leaf, and for a PSCP
@@ -333,12 +334,38 @@ function verifyBody(evidence, activation, parent) {
       publicKey: publicFromDER(evidence.credential.publicKeyDER),
       backupEligible: evidence.credential.backupEligible,
     };
-  return verifyAssertionBytes(evidence.assertion, credential, {
+  const proof = verifyAssertionBytes(evidence.assertion, credential, {
     challenge,
     origin,
     rpID,
     uv: true,
   });
+  return { proof, publicKey: credential.publicKey };
+}
+
+// The S2 entries of each verified activation result, keyed by the result object.
+const sign1Value = (value) => (value instanceof Tag && value.tag === 18 ? value.value : value)[3];
+const activationSignatures = new WeakMap();
+
+/**
+ * The S2 entries of a verified activation result: [] for no body or a post-quantum body. A
+ * WebAuthn body names its retained assertion signature, role WEBAUTHN_ACTIVATION. A HUMAN_MDOC
+ * body names a certificate-bound ES256 qualification issuerAuth, role
+ * MDOC_ACTIVATION_ISSUER_AUTH, verified at the permit time under the pinned qualification
+ * certificate, and DeviceAuth under a classical holder key, role MDOC_ACTIVATION_DEVICE_AUTH.
+ * The live exemptions cover authentication and presentation at the time of use only; a
+ * signature retained and relied on later is preservation evidence and follows the deadline of
+ * its key at the validation time. The body is a leaf of the DOCUMENT timestamp imprint, so the
+ * package verifiers give these entries the DOCUMENT timestamp cover.
+ * `carryActivationSignatures` passes the entries on to a derived result.
+ */
+export function activationClassicalSignatures(result) {
+  return (result !== null && typeof result === 'object' && activationSignatures.get(result)) || [];
+}
+export function carryActivationSignatures(target, result) {
+  const entries = activationClassicalSignatures(result);
+  if (entries.length) activationSignatures.set(target, entries);
+  return target;
 }
 
 const issuerProfile = (entry, publicKey) =>
@@ -352,13 +379,17 @@ const issuerProfile = (entry, publicKey) =>
  * the device-signed activation_hash, the binding claims, the qualification and, in an
  * mdoc plan, the PersonalMdoc holder key.
  */
-function verifyMdocBody(evidence, { permit, policy, qualificationIssuers, personalMdoc }) {
+function verifyMdocBody(
+  evidence,
+  { permit, policy, qualificationIssuers, personalMdoc, classicalDeadlines, classicalCoverage },
+) {
   const activationHash = H('ActivationContext', permit.activation),
     sessionTranscript = mdocSessionTranscript(evidence.transcript),
     expectedDeviceClaims = new Map([[NAMESPACE, new Map([['activation_hash', activationHash]])]]);
   let claims,
     holderPublicKey,
-    issuerConfigured = true;
+    issuerConfigured = true,
+    signatures = [];
   if (evidence.issuer === PERSONAL_MDOC) {
     requireThat(evidence.docType === personalMdoc.docType, 'MDOC_DOCUMENT');
     verifyDeviceSigned(decode(evidence.deviceSigned), {
@@ -406,11 +437,29 @@ function verifyMdocBody(evidence, { permit, policy, qualificationIssuers, person
         docType: evidence.docType,
         at: permit.issuedAt,
         expectedDeviceClaims,
+        // A certificate-bound ES256 issuerAuth is verified at the permit time and judged by
+        // the package verifier (S2); any other ES256 issuerAuth meets the relying party's
+        // deadlines at the permit time.
+        deferClassical: true,
+        ...(classicalDeadlines === undefined ? {} : { classicalDeadlines }),
+        ...(classicalCoverage === undefined ? {} : { classicalCoverage }),
       }),
       values = verified.claims.get(namespace);
     claims = Object.fromEntries(MDOC_ACTIVATION_ELEMENTS.map((name) => [name, values.get(name)]));
     holderPublicKey = verified.holderPublicKey;
+    signatures = (verified.classicalSignatures ?? []).map((entry) => ({
+      ...entry,
+      role: 'MDOC_ACTIVATION_ISSUER_AUTH',
+    }));
   }
+  // DeviceAuth under a classical holder key is retained classical evidence as well.
+  const holderAlgorithm = classicalKeyAlgorithm(holderPublicKey);
+  if (holderAlgorithm)
+    signatures.push({
+      algorithm: holderAlgorithm,
+      role: 'MDOC_ACTIVATION_DEVICE_AUTH',
+      signature: sign1Value(get(get(decode(evidence.deviceSigned), 'deviceAuth'), 'deviceSignature')),
+    });
   requireThat(
     claims.device_binding_id === b64u(evidence.bindingID) &&
       claims.binding_epoch === evidence.bindingEpoch &&
@@ -422,10 +471,14 @@ function verifyMdocBody(evidence, { permit, policy, qualificationIssuers, person
           personalMdoc.claims.binding_epoch === evidence.bindingEpoch)),
     'QUALIFICATION_DEVICE_BINDING',
   );
-  return { issuerConfigured };
+  return { issuerConfigured, signatures };
 }
 
-function verifyMdocEvidence(evidence, { permit, policy, qualificationIssuers, format, personalMdoc }) {
+function verifyMdocEvidence(
+  evidence,
+  { permit, policy, qualificationIssuers, format, personalMdoc, classicalDeadlines, classicalCoverage },
+  signaturesOut,
+) {
   // The PERSONAL_MDOC form exists only in an mdoc plan, and an mdoc plan requires it
   // whenever the presented issuerAuth is the PersonalMdoc's own.
   if (evidence.issuer === PERSONAL_MDOC) {
@@ -449,12 +502,15 @@ function verifyMdocEvidence(evidence, { permit, policy, qualificationIssuers, fo
   )
     failures.push(authorization('ACTIVATION_EVIDENCE_HASH'));
   try {
-    const { issuerConfigured } = verifyMdocBody(evidence, {
+    const { issuerConfigured, signatures } = verifyMdocBody(evidence, {
       permit,
       policy,
       qualificationIssuers,
       personalMdoc,
+      classicalDeadlines,
+      classicalCoverage,
     });
+    signaturesOut.push(...signatures);
     // Ranked after every established INVALID or UNSUPPORTED failure of this body.
     if (!issuerConfigured)
       failures.push(authorization('ACTIVATION_QUALIFICATION_ISSUERS_MISSING', 'INDETERMINATE'));
@@ -476,7 +532,16 @@ function verifyMdocEvidence(evidence, { permit, policy, qualificationIssuers, fo
  */
 export function verifyActivationEvidence(
   payload,
-  { permit, parent, policy, qualificationIssuers, format, personalMdoc },
+  {
+    permit,
+    parent,
+    policy,
+    qualificationIssuers,
+    format,
+    personalMdoc,
+    classicalDeadlines,
+    classicalCoverage,
+  },
 ) {
   if (!Object.hasOwn(proofKinds, permit.proofMode))
     throw authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED');
@@ -489,19 +554,18 @@ export function verifyActivationEvidence(
     throw authorization('ACTIVATION_EVIDENCE_KIND');
   if (evidence.kind === 'MDOC_PRESENTATION') {
     if (parent) throw authorization('ACTIVATION_EVIDENCE_KIND');
-    const failures = verifyMdocEvidence(evidence, {
-      permit,
-      policy,
-      qualificationIssuers,
-      format,
-      personalMdoc,
-    });
+    const signatures = [];
+    const failures = verifyMdocEvidence(
+      evidence,
+      { permit, policy, qualificationIssuers, format, personalMdoc, classicalDeadlines, classicalCoverage },
+      signatures,
+    );
     if (failures.length) {
       const error = failures[0];
       error.failures = failures.map((failure) => failure.code);
       throw error;
     }
-    return {
+    const result = {
       kind: evidence.kind,
       activation: 'EVIDENCE_VERIFIED',
       // Binding currency at activation remains the permit authority's statement.
@@ -510,6 +574,8 @@ export function verifyActivationEvidence(
       qualificationStatus:
         evidence.issuer === PERSONAL_MDOC ? 'COVERED_BY_PERSONAL_MDOC' : 'NOT_EVALUATED',
     };
+    if (signatures.length) activationSignatures.set(result, signatures);
+    return result;
   }
   if (
     (evidence.credential === 'PASSKEY_PARENT') !== !!parent ||
@@ -525,9 +591,9 @@ export function verifyActivationEvidence(
     : evidence.credential;
   if (!equal(activationEvidenceCommitment(evidence, credential), permit.activationEvidenceHash))
     failures.push(authorization('ACTIVATION_EVIDENCE_HASH'));
-  let proof;
+  let proof, publicKey;
   try {
-    proof = verifyBody(evidence, activation, parent);
+    ({ proof, publicKey } = verifyBody(evidence, activation, parent));
   } catch (error) {
     failures.push(error);
   }
@@ -536,12 +602,18 @@ export function verifyActivationEvidence(
     error.failures = failures.map((failure) => failure.code);
     throw error;
   }
-  return {
+  const result = {
     kind: evidence.kind,
     activation: 'EVIDENCE_VERIFIED',
     activationCredential: parent ? 'CERTIFIED_BINDING' : 'PERMIT_AUTHORITY_ATTESTED',
     counter: proof.counter,
   };
+  const algorithm = classicalKeyAlgorithm(publicKey);
+  if (algorithm)
+    activationSignatures.set(result, [
+      { algorithm, role: 'WEBAUTHN_ACTIVATION', signature: evidence.assertion.signature },
+    ]);
+  return result;
 }
 
 /**

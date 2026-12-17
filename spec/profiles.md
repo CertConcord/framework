@@ -77,17 +77,17 @@ Framework produces no new classical signature, key or encryption except through 
 
 The gated primitives are `generate` and `sign` in `core.mjs`, `issueCertificate`, `signCMS` and `prepareCMS` in `pki.mjs`, `issueCRL` and `issueOCSP`, `createCSR`, the CMP protection, `signJWS`, `encryptJWE`, COSE_Sign1, note signatures, `issueMdoc`, `SoftwareProvider`, `CSCProvider`, `GoogleKMSProvider`, `PKCS11Provider` for P-256 keys, `WindowsTPMProvider`, `AppleNativeProvider`, `remoteCryptoSign`, the AdES signing side, `TimestampService` and `PasskeySigningRegistry`. The CAdES, PAdES and timestamp entries report the refusal as `UNSUPPORTED/CLASSICAL_OUTPUT_UNSUPPORTED`.
 
-Every exception is isolated in the same three ways. Classical output requires its identifier at the call site, or a key generated under it; the identifier releases only the primitives listed for it, so its output stays on the named surface, and a key bound to it is refused on every other gated primitive. It makes no post-quantum claim. Every signature made under it is bound by the classical signature deadline of its algorithm, 2027-03-15T00:00:00Z by default.
+Every exception is isolated in the same three ways. Classical output requires its identifier at the call site, or a key generated under it; the identifier releases only the primitives listed for it, so its output stays on the named surface, and a key bound to it is refused on every other gated primitive. It makes no post-quantum claim. Every signature made under it that becomes evidence is bound by the classical signature deadline of its algorithm's tier: by default 2026-12-02T00:00:00Z for tier A and 2027-03-15T00:00:00Z for tier B. Only the three [live uses](#live-uses) are evaluated without the deadline.
 
-| Exception | Inventory rows | Reason | Covers | Isolation | Deadline identifiers |
+| Exception | Inventory rows | Reason | Covers | Isolation | Deadline identifiers (tier) |
 | --- | --- | --- | --- | --- | --- |
-| `ISO-18013-IDENTITY` | P10, P14, P16, V05 | ISO/IEC 18013-5 and 18013-7 fix ECDSA P-256 for issuer, reader and device authentication and the Annex C HPKE session, for wallets and readers outside the framework | The IACA, reader and Annex C transport keys (the HPKE module as a whole, used only by `mdoc.mjs`), the ISO mdoc identity credential, its CRL, its DeviceAuth and an issuer's explicit acceptance of ES256 holder proofs | The identity credential and its transport; never a signing credential or document signature | `ecdsa-p256` |
-| `OPENID-TRANSPORT` | P13, P15 | Deployed OAuth 2.0, OpenID4VCI and OpenID4VP wallets and servers use ES256 and ECDH-ES for these protocol steps | Client assertions, wallet attestation, DPoP, key proofs, request objects and response encryption | Transport only; never a credential, status or document signature | `ecdsa-p256` |
-| `WEBAUTHN-EXTERNAL-AUTHENTICATOR` | P07, V08, V18 | Deployed authenticators and the selected signing-extension revisions offer only P-256 keys; the authenticator, not the framework, computes the signature | Passkey raw signing (ESP256, ESP256-split, ARKG-P256), the Passkey certificate subject key (its issuer is ML-DSA), the authenticator vendor's P-256 attestation chain and the Passkey CMS container | The framework never holds the authenticator's private key; it binds the key and assembles the container around the signature value | `ecdsa-p256`, `ed25519` |
-| `HARDWARE-KEY-ATTESTATION` | V13 | Android, Apple and TPM attestation chains are issued by the platform vendors with classical keys | No output | Platform attestation chains are verified only | `ecdsa-p256`, `rsa` |
-| `CSC-REMOTE-SIGNING` | P25 | The selected CSC 2.2 remote signing service offers only ECDSA P-256 | `CSCProvider` | The key and the signature stay with the remote service | `ecdsa-p256` |
-| `GOOGLE-CLOUD-KMS` | P25 | The selected Google Cloud KMS key type is EC_SIGN_P256_SHA256 | `GoogleKMSProvider` | The key and the signature stay with the remote service | `ecdsa-p256` |
-| `ACME-TLS-ACQUISITION` | P30 | RFC 8555 servers and the TLS clients of a deployment require classical account keys and TLS certificates | ACME account and order keys, the TLS key and its certificate request | TLS server certificates for the deployment; never document evidence | `ecdsa-p256` |
+| `ISO-18013-IDENTITY` | P10, P14, P16, V05 | ISO/IEC 18013-5 and 18013-7 fix ECDSA P-256 for issuer, reader and device authentication and the Annex C HPKE session, for wallets and readers outside the framework | The IACA, reader and Annex C transport keys (the HPKE module as a whole, used only by `mdoc.mjs`), the ISO mdoc identity credential, its CRL, its DeviceAuth and an issuer's explicit acceptance of ES256 holder proofs | The identity credential and its transport; never a signing credential or document signature | `ecdsa-p256` (A) |
+| `OPENID-TRANSPORT` | P13, P15 | Deployed OAuth 2.0, OpenID4VCI and OpenID4VP wallets and servers use ES256 and ECDH-ES for these protocol steps | Client assertions, wallet attestation, DPoP, key proofs, request objects and response encryption | Transport only; never a credential, status or document signature | `ecdsa-p256` (A) |
+| `WEBAUTHN-EXTERNAL-AUTHENTICATOR` | P07, V08, V18 | Deployed authenticators and the selected signing-extension revisions offer only P-256 keys; the authenticator, not the framework, computes the signature | Passkey raw signing (ESP256, ESP256-split, ARKG-P256), the Passkey certificate subject key (its issuer is ML-DSA), the authenticator vendor's P-256 attestation chain and the Passkey CMS container | The framework never holds the authenticator's private key; it binds the key and assembles the container around the signature value | `ecdsa-p256` (A), `ed25519` (A) |
+| `HARDWARE-KEY-ATTESTATION` | V13 | Android, Apple and TPM attestation chains are issued by the platform vendors with classical keys | No output | Platform attestation chains are verified only | `ecdsa-p256` (A), `rsa` (B) |
+| `CSC-REMOTE-SIGNING` | P25 | The selected CSC 2.2 remote signing service offers only ECDSA P-256 | `CSCProvider` | The key and the signature stay with the remote service | `ecdsa-p256` (A) |
+| `GOOGLE-CLOUD-KMS` | P25 | The selected Google Cloud KMS key type is EC_SIGN_P256_SHA256 | `GoogleKMSProvider` | The key and the signature stay with the remote service | `ecdsa-p256` (A) |
+| `ACME-TLS-ACQUISITION` | P30 | RFC 8555 servers and the TLS clients of a deployment require classical account keys and TLS certificates | ACME account and order keys, the TLS key and its certificate request | TLS server certificates for the deployment; never document evidence | `ecdsa-p256` (A) |
 
 No identifier releases classical output for test fixtures. The fixtures that build classical material for the retained verification hold an unforgeable token from `classicalFixtureBinder`, which only the test module `classical-fixtures.mjs` imports; the package exports no generator for it and the SDK bundle does not contain one.
 
@@ -114,15 +114,16 @@ The relying party configures the deadlines as `classicalDeadlines` and may add a
 
 ### Deadlines
 
-`classicalDeadlines` maps an algorithm identifier to its deadline in Unix seconds. Every identifier in the table without an entry takes the default 1805068800 (2027-03-15T00:00:00Z). A configured value may be earlier or later than the default.
+`classicalDeadlines` maps an algorithm identifier to its deadline in Unix seconds. Each identifier belongs to a frozen tier, and an identifier without an entry takes the default of its tier: tier A 1796169600 (2026-12-02T00:00:00Z), tier B 1805068800 (2027-03-15T00:00:00Z). A configured value may be earlier or later than the default. The configuration snapshot holds the full resolved map, the tier defaults with the configured entries over them.
 
-| Identifier | Signatures |
-| --- | --- |
-| `ed25519` | Ed25519 |
-| `ecdsa-p256` | ECDSA on P-256, ES256 and the passkey raw-signing algorithms ESP256, ESP256-split and ARKG-P256 |
-| `ecdsa-p384` | ECDSA on P-384 |
-| `ecdsa-p521` | ECDSA on P-521 |
-| `rsa` | RSA PKCS #1 v1.5 and RSASSA-PSS of every modulus length |
+| Identifier | Tier | Signatures |
+| --- | --- | --- |
+| `ed25519` | A | Ed25519 |
+| `ecdsa-p256` | A | ECDSA on P-256, ES256 and the passkey raw-signing algorithms ESP256, ESP256-split and ARKG-P256 |
+| `ecdsa-p384` | B | ECDSA on P-384 |
+| `ecdsa-p521` | B | ECDSA on P-521 |
+| `rsa` | B | RSA PKCS #1 v1.5 and RSASSA-PSS of every modulus length, RSA-2048 included as legacy |
+| none | A | Ed448, ECDSA on another curve and pairing-based signatures, listed for documentation only |
 
 Another classical algorithm, such as Ed448, DSA or ECDSA on another curve, has no identifier and no deadline: a signature under it is `UNSUPPORTED/CLASSICAL_ALGORITHM_UNSUPPORTED` in the integrity dimension, before the deadline is evaluated and at any validation time. An INVALID result of the same verification still comes first. ML-DSA and SLH-DSA signatures are not classical and have no deadline here.
 
@@ -147,7 +148,7 @@ Coverage is post-quantum evidence over the signature value, under a TSA key of M
 
 A classical TSA, classical evidence-record layer or classical signature timestamp is itself a classical signature under this section. A signature timestamp token is passed beside the CMS, not inside it, so neither an evidence record over the CMS bytes nor the coverage of the document signature covers a classical signature timestamp; after its deadline only `classicalCoverage` can. Coverage does not move `proofOfExistenceUpperBound`.
 
-`classicalCoverage` is asked only after the deadline and only for a signature that Framework-derived evidence does not cover. It receives a frozen `{ algorithm, role, signatureHash, certificateHash, deadline }` and returns `{ coverUpperBound }` in seconds, or undefined for no coverage. `certificateHash` is the lowercase hexadecimal SHA-256 of the DER certificate the signature was verified under; it is absent for a bare key, such as a passkey raw key, an issuer key or a log checkpoint key. `coverUpperBound` may carry a fraction and is compared exactly. A thrown exception is no coverage. Any other answer is `INVALID/CLASSICAL_COVERAGE_DECISION`: another own key (a symbol or non-enumerable key included), a `coverUpperBound` that is an accessor rather than an own enumerable data property (the accessor is not invoked), a non-number, or a negative or non-finite value.
+`classicalCoverage` is asked only after the deadline and only for a signature that Framework-derived evidence does not cover. It receives a frozen `{ algorithm, tier, role, signatureHash, certificateHash, deadline }` and returns `{ coverUpperBound }` in seconds, or undefined for no coverage. `certificateHash` is the lowercase hexadecimal SHA-256 of the DER certificate the signature was verified under; it is absent for a bare key, such as a passkey raw key, an issuer key or a log checkpoint key. `coverUpperBound` may carry a fraction and is compared exactly. A thrown exception is no coverage. Any other answer is `INVALID/CLASSICAL_COVERAGE_DECISION`: another own key (a symbol or non-enumerable key included), a `coverUpperBound` that is an accessor rather than an own enumerable data property (the accessor is not invoked), a non-number, or a negative or non-finite value.
 
 Coverage is keyed by the signature value, not by the key that made it. An RSA or ECDSA signature value also verifies under a substituted key chosen for other content, so coverage counts only because each verifier has already established, before this section applies, that the signed content binds the verification certificate (signing-certificate-v2 in CMS signatures and RFC 3161 tokens) or that the key is fixed by relying-party configuration or a post-quantum control. `certificateHash` gives the coverage source a cross-check; it does not replace that binding.
 
@@ -162,6 +163,9 @@ Coverage is keyed by the signature value, not by the key that made it. An RSA or
 | `DOCUMENT_TIMESTAMP`, `ERS_TIMESTAMP`, `SIGNATURE_TIMESTAMP` | the timestamp token's own `SignerInfo.signature` content |
 | `CREDENTIAL_LOG_CHECKPOINT`, `CREDENTIAL_LOG_MIRROR` | the checkpoint note signature, without its cosignature timestamp |
 | `PASSKEY_RAW_SIGNATURE` | the passkey raw signature in `verifyPasskeyOperation` |
+| `WEBAUTHN_ACTIVATION` | the WebAuthn assertion signature of a retained HUMAN_WEBAUTHN activation body |
+| `MDOC_ACTIVATION_ISSUER_AUTH` | the ES256 issuerAuth COSE_Sign1 signature bstr content of the qualification credential in a retained HUMAN_MDOC activation body |
+| `MDOC_ACTIVATION_DEVICE_AUTH` | the DeviceAuth COSE_Sign1 signature bstr content of a retained HUMAN_MDOC activation body under a classical holder key |
 
 A credential-log proof counts after the deadline when its checkpoint counts and the mirrors that count reach the threshold: ML-DSA-87 mirrors always, classical mirrors only with coverage.
 
@@ -171,6 +175,18 @@ The result ranks INVALID, then UNSUPPORTED, then INDETERMINATE. The deadline res
 
 ### Scope
 
-The rule applies where Framework verifies a classical signature on a document claim: document CMS and COSE signatures, classical X.509 document certificate issuers, classical TSA and evidence-record layers, verify-only Ed25519 credential-log checkpoints and classical mirrors, the ES256 mdoc adapter path (issuerAuth, document signature and status token) and passkey raw signatures. Passkey raw signatures are an external-authenticator exception that carries no post-quantum claim; in a package they are evaluated once, as the document signature.
+The rule applies where Framework verifies a classical signature on a document claim: document CMS and COSE signatures, classical X.509 document certificate issuers, classical TSA and evidence-record layers, verify-only Ed25519 credential-log checkpoints and classical mirrors, the ES256 mdoc adapter path (issuerAuth, document signature and status token), passkey raw signatures and retained WebAuthn and HUMAN_MDOC activation signatures. Passkey raw signatures are an external-authenticator exception that carries no post-quantum claim; in a package they are evaluated once, as the document signature.
+
+A `CLASSICAL_DEADLINE_NO_POE` result carries `classicalSignature` with the `algorithm`, `tier`, `role`, `signatureHash` and `deadline` of the first signature that does not count.
+
+### Live uses
+
+Three live uses are evaluated without the deadline. The list is closed:
+
+- WebAuthn authentication: `verifyAssertion` and `verifyAssertionBytes`;
+- ACME retrieval: the certificate chain that `ACMEClient.complete` returns;
+- the `ISO-18013-IDENTITY` live presentation: mdoc issuance, wallet acceptance of an issued credential, and OpenID4VP and Annex C presentation, which pass `classicalException: 'ISO-18013-IDENTITY'` to the mdoc-signing component.
+
+Each result reports `classicalTier`, `A` or `B`, for a classical key, so the caller sees the tier of what it relied on. The ACME chain carries it as a non-enumerable property. The same signature used later as evidence is not a live use: a retained mdoc credential or presentation, activation evidence, a credential-log checkpoint or mirror and an external-log checkpoint follow the deadline. The WebAuthn exemption covers the authentication at the time of use only. The assertion inside a retained HUMAN_WEBAUTHN activation body is evaluated at the validation time as `WEBAUTHN_ACTIVATION`: its key is fixed by the post-quantum OperationPermit commitment, and the body is a leaf of the DOCUMENT timestamp imprint, so a post-quantum DOCUMENT timestamp bound before the deadline covers it. A package verifier evaluates it with the document signature; `verifyPasskeyOperation` evaluates it with the raw signature. The ISO 18013 identity exemption likewise covers a HUMAN_MDOC presentation at the time of use only. In a retained HUMAN_MDOC body, a certificate-bound ES256 qualification issuerAuth is verified at the permit time under the pinned qualification certificate and evaluated at the validation time as `MDOC_ACTIVATION_ISSUER_AUTH`; DeviceAuth under a classical holder key is evaluated as `MDOC_ACTIVATION_DEVICE_AUTH`. A post-quantum DOCUMENT timestamp or an evidence record over the original bytes bound before the deadline covers both, and the relying party's deadlines and coverage source apply. An ES256 issuerAuth without a certificate binding meets the relying party's deadlines at the permit time. After the tier A deadline, classical credential-log mirrors count toward a threshold only with coverage.
 
 These classical uses authenticate a live protocol step, not a durable document claim, and are outside the rule: ISO 18013 holder authentication and transport, DPoP, OAuth client assertions, JWE, ACME and hardware key attestation. Their classical use ends with their retirement in the algorithm inventory. The CAdES and PAdES validation reports already apply the relying party's ETSI algorithm deadlines and protection times, and the rule is not applied to them again; MTC cosigner algorithms are the MTC component's. `verifyERS` and `verifyXMLERS`, which check integrity without a validation time, are unchanged.

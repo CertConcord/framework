@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { evaluateERSPreservation } from './archive.mjs';
@@ -9,6 +9,15 @@ import {
   statusAuthorityQueries,
 } from './authority-history.mjs';
 import { verifyClassicalCMS } from './classical-cms.mjs';
+import {
+  CLASSICAL_TIERS,
+  CLASSICAL_TIER_DEADLINES,
+  classicalDeadlineFailure,
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+  classicalTier,
+  cmsSignatureValue,
+} from './classical-deadline.mjs';
 import { keyID } from './core.mjs';
 import { parseCertificate, validateCertificate } from './pki.mjs';
 import { evaluateStatus, readControl } from './state.mjs';
@@ -164,6 +173,102 @@ for (const row of fixture.cases) {
       assert.equal(proof.proofOfExistenceUpperBound, row.expected.firstUpper);
       assert.equal(proof.latestRenewalUpperBound, deadline + 61);
       if (!row.flipFirstBit) assert.equal(result.overall === 'VALID', row.expected.firstUpper < deadline);
+    }
+  });
+}
+
+// Tier defaults: no classicalDeadlines, so each algorithm takes its tier deadline. The signature
+// values are taken from other published vectors; an instant exactly at a deadline is after it.
+const tiers = fixture.tierDefault;
+const select = (file, path) => path.split('.').reduce((value, key) => value[key], vector(file));
+const tierSignatures = new Map(
+  tiers.signatures.map((s) => {
+    let signature, certificate, key;
+    if (s.source.note) {
+      const line = select(s.source.file, s.source.note).split('\n').find((l) => l.startsWith('\u2014 '));
+      signature = Buffer.from(line.split(' ').at(-1), 'base64').subarray(4);
+      key = createPublicKey({
+        key: Buffer.from(select(s.source.file, s.source.publicKey), 'hex'), format: 'der', type: 'spki',
+      });
+    } else {
+      const der = Buffer.from(select(s.source.file, s.source.cms ?? s.source.token), 'base64');
+      certificate = Buffer.from(select(s.source.file, s.source.certificate), 'base64');
+      signature = cmsSignatureValue(der);
+      key = parseCertificate(certificate).publicKey;
+      if (s.source.cms)
+        s.document = { cms: der, content: Buffer.from(select(s.source.file, s.source.content), 'base64') };
+    }
+    return [s.id, { ...s, signature, certificate, key }];
+  }),
+);
+
+test('tier defaults: the published tier table and resolved deadlines', () => {
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(tiers.tiers).map(([tier, t]) => [tier, t.algorithms])),
+    CLASSICAL_TIERS,
+  );
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(tiers.tiers).map(([tier, t]) => [tier, t.deadline])),
+    CLASSICAL_TIER_DEADLINES,
+  );
+  const { deadlines } = classicalDeadlinePolicy();
+  for (const [tier, t] of Object.entries(tiers.tiers))
+    for (const algorithm of t.algorithms) {
+      assert.equal(classicalTier(algorithm), tier);
+      assert.equal(deadlines[algorithm], t.deadline);
+    }
+  for (const s of tierSignatures.values()) {
+    assert.equal(classicalKeyAlgorithm(s.key), s.algorithm);
+    assert.equal(classicalTier(s.algorithm), s.tier);
+    assert.equal(createHash('sha256').update(s.signature).digest('hex'), s.signatureHash);
+    if (s.certificate)
+      assert.equal(createHash('sha256').update(s.certificate).digest('hex'), s.certificateHash);
+  }
+});
+
+for (const row of tiers.cases) {
+  test('tier default / ' + row.id, () => {
+    const s = tierSignatures.get(row.signature);
+    const queries = [];
+    const classicalCoverage =
+      row.coverUpperBound === undefined
+        ? undefined
+        : (query) => {
+            queries.push({ ...query });
+            return query.signatureHash === s.signatureHash
+              ? { coverUpperBound: row.coverUpperBound }
+              : undefined;
+          };
+    const policy = classicalDeadlinePolicy({ classicalCoverage });
+    const failure = classicalDeadlineFailure(
+      [{ algorithm: s.algorithm, role: s.role, signature: s.signature, certificate: s.certificate }],
+      { at: row.at, policy },
+    );
+    assert.deepEqual(queries, row.expected.coverageQuery ? [row.expected.coverageQuery] : []);
+    if (row.expected.overall === 'VALID') assert.equal(failure, undefined);
+    else {
+      assert.deepEqual(verificationOutcome(failure), {
+        overall: row.expected.overall, reason: row.expected.reason,
+      });
+      assert.deepEqual({ ...failure.classicalSignature }, row.expected.classicalSignature);
+    }
+    // The P-256 rows also run end to end through the classical CMS verifier.
+    if (s.document) {
+      let result;
+      try {
+        result = verifyClassicalCMS(s.document.cms, {
+          content: s.document.content, certificate: s.certificate, at: row.at, classicalCoverage,
+        });
+      } catch (error) {
+        if (!error.code || error.code === 'ERR_ASSERTION') throw error;
+        result = verificationOutcome(error);
+        assert.equal(result.reason, row.expected.reason);
+      }
+      assert.equal(result.overall, row.expected.overall);
+      if (result.overall === 'VALID') {
+        assert.equal(result.deadline, row.expected.deadline);
+        assert.equal(result.classicalDeadline, row.at < row.expected.deadline ? 'NOT_REACHED' : 'COVERED');
+      }
     }
   });
 }

@@ -7,7 +7,9 @@ import { runFoundationDemo } from './foundation-demo.mjs';
 import { createVerifier } from './sdk/index.mjs';
 
 for (const format of ['CMS', 'MDOC'])
-  test(format + ' signed evidence does not accept failed external authority policy', async () => {
+  test(format + ' signed evidence does not accept failed external authority policy', async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const fixture = format === 'CMS' ? await runDemo() : await runFoundationDemo();
     const bytes = dcbor(fixture.bundle);
     const trust = fixture.trust;
@@ -69,7 +71,9 @@ for (const format of ['CMS', 'MDOC'])
 for (const format of ['CMS', 'MDOC'])
   test(
     format + ' authority callback cannot rewrite selected trust during one evaluation',
-    async () => {
+    async (t) => {
+      // A fixed clock one day before the tier A classical signature deadline (S2).
+      t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
       const fixture = format === 'CMS' ? await runDemo() : await runFoundationDemo();
       const bytes = dcbor(fixture.bundle);
       const selectedDomain = Buffer.from(fixture.trust.trustDomainID);
@@ -108,7 +112,9 @@ for (const [name, makeFixture, targetRole] of [
   ['receipt', runDemo, 'RECEIPT_AUTHORITY'],
   ['status', runDocumentDemo, 'STATUS_AUTHORITY'],
 ])
-  test('CMS missing authorization fallback isolates ' + name + ' authority query', async () => {
+  test('CMS missing authorization fallback isolates ' + name + ' authority query', async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const fixture = await makeFixture();
     const bundle = {
       ...fixture.bundle,

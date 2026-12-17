@@ -341,7 +341,9 @@ test('CSR registration authority emits schema2', async (t) => {
   assert.equal(readControl(bytes, 'RegistrationAuthorization', f.ra.certificate).schemaVersion, 2);
 });
 
-test('identity registration authority emits schema2 for a complete native mdoc document', async () => {
+test('identity registration authority emits schema2 for a complete native mdoc document', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runFoundationDemo({
     activationMode: 'HUMAN_WEBAUTHN',
     onComplete: async (result) => {

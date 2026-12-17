@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, createPublicKey, verify } from 'node:crypto';
 import { decode, encode } from './cose.mjs';
 import { verifyRegistration, verifyAssertion } from './webauthn.mjs';
+import { CLASSICAL_TIER_DEADLINES } from './classical-deadline.mjs';
 
 const vectors = JSON.parse(
   readFileSync(new URL('./vectors/webauthn-authenticator-extensions.json', import.meta.url)),
@@ -90,6 +91,14 @@ for (const v of vectors.cases) {
     } else assert.equal(result.assertionHash.length, 64);
   });
 }
+
+test('WebAuthn authentication is a live use and reports the tier of its credential key', (t) => {
+  // After the tier A deadline a live P-256 assertion still verifies and names its tier.
+  t.mock.timers.enable({ apis: ['Date'], now: (CLASSICAL_TIER_DEADLINES.A + 3600) * 1000 });
+  const result = call(find('assertion-absent'));
+  assert.equal(result.classicalTier, 'A');
+  assert.equal(result.assertionHash.length, 64);
+});
 
 for (const kind of ['registration', 'assertion']) {
   const v = find(kind + '-unknown-text');

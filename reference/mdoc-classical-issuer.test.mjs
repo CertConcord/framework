@@ -40,8 +40,10 @@ const directInput = actors => {
 test('bounded ISO identity issuance survives the component relock', () => {
   const actors = context();
   const credential = issueMdoc(input(actors));
+  // The issuer checks its own new credential: a live ISO 18013 use.
   const facts = verifyIssuerSigned(credential, { issuerKey: actors.issuer.publicKey,
-    certificate: actors.certificate, docType: 'org.iso.18013.5.1.mDL', at: now() });
+    certificate: actors.certificate, docType: 'org.iso.18013.5.1.mDL', at: now(),
+    classicalException: ISO_18013_IDENTITY });
   assert.equal(facts.issuerAlgorithm, -7);
   assert.equal(facts.holderPublicKey.asymmetricKeyType, 'ec');
 });
@@ -54,7 +56,7 @@ test('bounded PID identity issuance retains its distinct certificate profile', (
     certificateProfile: 'EUDI_PID_ARF_1_4' });
   const facts = verifyIssuerSigned(credential, { issuerKey: actors.issuer.publicKey,
     certificate: actors.certificate, docType: 'eu.europa.ec.eudi.pid.1',
-    certificateProfile: 'EUDI_PID_ARF_1_4', at: now() });
+    certificateProfile: 'EUDI_PID_ARF_1_4', at: now(), classicalException: ISO_18013_IDENTITY });
   assert.equal(facts.issuerAlgorithm, -7);
 });
 
@@ -69,7 +71,8 @@ test('direct classical identity helper checks the original key binding and date 
   const iso = context();
   const credential = issueClassicalIdentityIssuerSigned(directInput(iso));
   const facts = verifyIssuerSigned(credential, { issuerKey: iso.issuer.publicKey,
-    certificate: iso.certificate, docType: 'org.iso.18013.5.1.mDL', at: now() });
+    certificate: iso.certificate, docType: 'org.iso.18013.5.1.mDL', at: now(),
+    classicalException: ISO_18013_IDENTITY });
   assert.equal(facts.issuerAlgorithm, -7);
   const copiedKey = createPrivateKey({
     key: iso.issuer.privateKey.export({ format: 'der', type: 'pkcs8' }),
