@@ -46,7 +46,9 @@ function parseLandmarkSequence(text, { at = now(), maxActive = 1024 } = {}) {
   // MTC -08 section 6.4.3: the document needs at least one expiration time before the
   // current time. A decoder processes only the prefix that ends at the first expired line;
   // landmarks that expired after publication follow it. An expiry equal to `at` is active.
-  const end = values.findIndex((v) => !active(v.expiry, at));
+  // MTC -09 section 6.4.1: landmark zero is never active, so it always ends the prefix,
+  // even at time 0 when its zero expiry is not yet in the past.
+  const end = values.findIndex((v) => v.number === 0n || !active(v.expiry, at));
   requireThat(end >= 0, 'LANDMARK_EXPIRED_PREDECESSOR');
   const all = values.slice(0, end + 1);
   // Retain the oldest bounded active prefix and its expired predecessor. The signed

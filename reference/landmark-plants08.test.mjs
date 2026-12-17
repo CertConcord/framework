@@ -52,6 +52,23 @@ test('landmark text ends in exactly one landmark that expired before the current
   assert.throws(() => parseLandmarks('1\n1 70\n0 0\n9 0\n', { at: 100 }), /LANDMARK_COUNT/);
 });
 
+test('landmark zero is never active and only ends the processed prefix', () => {
+  const numbers = (text, at) => parseLandmarks(text, { at }).map((v) => v.number);
+  // MTC -09 section 6.4.1. At time 0 the zero expiry is not yet past, yet landmark zero is
+  // still the expired end of the sequence rather than an active landmark.
+  assert.deepEqual(numbers('0\n0 0\n', 0), [0n]);
+  assert.deepEqual(numbers('1\n10 0\n0 0\n', 0), [1n, 0n]);
+  assert.deepEqual(numbers('2\n20 5\n10 0\n0 0\n', 0), [2n, 1n, 0n]);
+  // From time 1 on, a sequence with no allocated landmark has no active landmark either:
+  // landmark zero is the end marker, never one of the selected active landmarks.
+  for (const at of [1, 2.5, 100]) {
+    const selected = parseLandmarks('0\n0 0\n', { at });
+    assert.deepEqual(selected.map((v) => v.number), [0n]);
+    assert.deepEqual(selected.slice(0, -1), []);
+  }
+  assert.deepEqual(numbers('1\n10 1\n0 0\n', 1), [1n, 0n]);
+});
+
 test('the bounded sequence selects the oldest 1024 active landmarks and one predecessor', () => {
   const text = '1025\n' + Array.from({ length: 1025 }, (_, i) => {
     const n = 1025 - i;
