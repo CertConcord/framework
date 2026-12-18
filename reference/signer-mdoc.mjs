@@ -1290,6 +1290,8 @@ export function verifyMdocSignaturePackage(
           format: 'MDOC',
           qualificationIssuers: trust.qualificationIssuers,
           personalMdoc: personalMdocFacts(value.PersonalMdoc, v, trust),
+          classicalDeadlines: trust.classicalDeadlines,
+          classicalCoverage: trust.classicalCoverage,
         })
       : {};
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
@@ -1436,8 +1438,8 @@ export function verifyMdocSignaturePackage(
   requireThat(v.statusAssessment.overall === 'VALID', v.statusAssessment.reason);
   // S2 at the validation time knowledgeTime, after every INVALID and UNSUPPORTED result above.
   // A post-quantum DOCUMENT timestamp covers issuerAuth, the document signature, the retained
-  // WebAuthn activation assertion and the credential-log proof; the status token is a mutable
-  // leaf and is not covered by it.
+  // activation signatures and the credential-log proof; the status token is a mutable leaf and
+  // is not covered by it.
   const classicalFailures = [
     classicalDeadlineFailure(
       [

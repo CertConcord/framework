@@ -390,6 +390,8 @@ function verifyCompletePackage(
           policy,
           format: 'CMS',
           qualificationIssuers,
+          classicalDeadlines,
+          classicalCoverage,
         })
       : {};
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
@@ -660,9 +662,9 @@ function verifyCompletePackage(
     evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');
   // S2 at the validation time knowledgeTime. An UNSUPPORTED deadline result outranks an
   // INDETERMINATE authority result; otherwise the authority result comes first. The document
-  // signature, an X.509 issuer signature and the retained WebAuthn activation assertion are
-  // covered by a post-quantum DOCUMENT timestamp; a classical DOCUMENT timestamp only by the
-  // relying party's source.
+  // signature, an X.509 issuer signature and the retained activation signatures are covered
+  // by a post-quantum DOCUMENT timestamp; a classical DOCUMENT timestamp only by the relying
+  // party's source.
   const classicalFailure = classicalDeadlineFailure(
     [
       {

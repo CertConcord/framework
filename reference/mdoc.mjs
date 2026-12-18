@@ -2,6 +2,7 @@ import {
   issueIssuerSigned,
   inspectIssuerSigned as inspectBaseIssuerSigned,
   verifyIssuerSigned as verifyBaseIssuerSigned,
+  verifyIssuerSignedDeferred as verifyBaseIssuerSignedDeferred,
 } from './vendor/mdoc-signing/base.mjs';
 import { validateMdocCertificate, MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
 import { createPublicKey, webcrypto } from 'node:crypto';
@@ -30,6 +31,7 @@ import {
   requireClassicalOutput,
 } from './core.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
+import { classicalTier } from './classical-deadline.mjs';
 import { issueClassicalIdentityIssuerSigned } from './mdoc-classical-issuer.mjs';
 import { publicJWK, thumbprint, decodeJWS } from './jose.mjs';
 import { parseJSON } from './json.mjs';
@@ -104,9 +106,45 @@ export function verifyIssuerSigned(
     allowPartial = true,
     allowLegacyClassical = false,
     classicalException,
+    classicalDeadlines,
+    classicalCoverage,
+    deferClassical = false,
   } = {},
 ) {
   validateMdocCertificate(certificate, { at, certificateProfile });
+  // deferClassical is for retained evidence that a package verifier judges later: a
+  // certificate-bound ES256 issuerAuth is verified at `at` without its deadline, and the result
+  // names the signature in `classicalSignatures` for the caller's S2 evaluation at its own
+  // validation time and cover. Any other issuerAuth takes the gated path below.
+  if (deferClassical === true && classicalException === undefined) {
+    const facts = inspectBaseIssuerSigned(credential, { issuerKey, certificate, docType, allowPartial });
+    if (facts.issuerAlgorithm === -7 && facts.certificateBound) {
+      const { overall, reason, ...deferred } = verifyBaseIssuerSignedDeferred(credential, {
+        issuerKey,
+        certificate,
+        docType,
+        at,
+        allowPartial,
+      });
+      requireThat(
+        certificateProfile !== MDOC_SIGNING_PQ_CERTIFICATE_PROFILE ||
+          allowLegacyClassical === true ||
+          deferred.holderPublicKey.asymmetricKeyType === 'ml-dsa-65',
+        'MDOC_PQC_AUTHENTICATION_REQUIRED',
+      );
+      return {
+        ...deferred,
+        classicalTier: classicalTier('ecdsa-p256'),
+        classicalSignatures: [
+          {
+            algorithm: 'ecdsa-p256',
+            signature: decode(deferred.issuerAuthBytes)[3],
+            certificate: deferred.certificateBytes,
+          },
+        ],
+      };
+    }
+  }
   // classicalException is ISO-18013-IDENTITY only for a live ISO 18013 flow: issuance,
   // wallet acceptance and a live presentation. An ES256 issuerAuth is then evaluated without
   // the tier deadline and the result reports its classicalTier. A retained credential or
@@ -118,6 +156,8 @@ export function verifyIssuerSigned(
     at,
     allowPartial,
     ...(classicalException === undefined ? {} : { classicalException }),
+    ...(classicalDeadlines === undefined ? {} : { classicalDeadlines }),
+    ...(classicalCoverage === undefined ? {} : { classicalCoverage }),
   });
   // The selected v3 profile authenticates the holder with ML-DSA-65. A classical holder key
   // under it is accepted only with an explicit Boolean allowLegacyClassical.
@@ -308,6 +348,9 @@ export function verifyMdoc(
     certificateProfile = 'ISO_MDOC',
     allowLegacyClassical = false,
     classicalException,
+    classicalDeadlines,
+    classicalCoverage,
+    deferClassical = false,
   },
 ) {
   const r = decode(response);
@@ -325,6 +368,9 @@ export function verifyMdoc(
     certificateProfile,
     allowLegacyClassical,
     classicalException,
+    classicalDeadlines,
+    classicalCoverage,
+    deferClassical,
   });
   for (const [ns, names] of requested)
     for (const name of names) requireThat(signed.claims.get(ns)?.has(name), 'MDOC_CLAIM_MISSING');

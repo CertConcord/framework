@@ -276,6 +276,7 @@
   "reference/landmark.mjs",
   "reference/lifecycle.mjs",
   "reference/lifecycle.test.mjs",
+  "reference/mdoc-activation-deadline.test.mjs",
   "reference/mdoc-activation-evidence.test.mjs",
   "reference/mdoc-certified-contract.test.mjs",
   "reference/mdoc-classical-issuer.mjs",
