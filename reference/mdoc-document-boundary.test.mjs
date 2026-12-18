@@ -191,7 +191,9 @@ test('framework document key-mode restrictions remain independent of component c
   }
 });
 
-test('a complete SDK native document uses the same component wire contract', async () => {
+test('a complete SDK native document uses the same component wire contract', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await runFoundationDemo({ activationMode: 'HUMAN_WEBAUTHN' }),
     values = Object.fromEntries(f.bundle.objects.map((object) => [object.type, object.payload])),
     sim = decodeCBOR(values.SIM),
@@ -245,6 +247,8 @@ function withWallClock(milliseconds, callback) {
 }
 
 test('native document verification uses declared knowledge time independently of wall clock', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await runFoundationDemo({ activationMode: 'HUMAN_WEBAUTHN' }),
     knowledgeTime = Math.floor(Date.now() / 1000),
     verifier = createVerifier({ format: 'MDOC', trust: { ...f.trust, knowledgeTime } }),
@@ -297,7 +301,8 @@ test('credential log checkpoint and mirror checks share explicit knowledge time'
       operatorID: 'independent-mirror',
       scheme: 'ed25519-cosign',
     },
-    knowledgeTime = 1_800_000_000,
+    // One day before the tier A deadline of the Ed25519 checkpoint and mirror (S2).
+    knowledgeTime = 1_796_083_200,
     expectedEntry = { schemaVersion: 1, credentialID: random(64) },
     entry = D('PersonalMdocLogEntry', expectedEntry),
     root = leafHash(entry),

@@ -978,6 +978,7 @@ import {
 import {
   ACTIVATION_EVIDENCE,
   activationEvidenceLeaves,
+  activationClassicalSignatures,
   activationResultFields,
   packageActivationOutcome,
 } from './activation-evidence.mjs';
@@ -1292,7 +1293,8 @@ export function verifyMdocSignaturePackage(
         })
       : {};
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
-  let signatureCounters = activated?.counter !== undefined && { activation: activated.counter };
+  let signatureCounters = activated?.counter !== undefined && { activation: activated.counter },
+    activationSignatures = activationClassicalSignatures(activated);
   const activationCredential = passkey ? 'CERTIFIED_BINDING' : activated?.activationCredential;
   requireThat(
     equal(receipt.operationID, activation.operationID) &&
@@ -1347,6 +1349,7 @@ export function verifyMdocSignaturePackage(
       authorityFailures,
     ));
     signatureCounters = operation?.signatureCounters;
+    activationSignatures = activationClassicalSignatures(operation);
   }
   const executionResult = execution
     ? component(() => collectAuthorityFailure(
@@ -1432,8 +1435,9 @@ export function verifyMdocSignaturePackage(
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   requireThat(v.statusAssessment.overall === 'VALID', v.statusAssessment.reason);
   // S2 at the validation time knowledgeTime, after every INVALID and UNSUPPORTED result above.
-  // A post-quantum DOCUMENT timestamp covers issuerAuth, the document signature and the
-  // credential-log proof; the status token is a mutable leaf and is not covered by it.
+  // A post-quantum DOCUMENT timestamp covers issuerAuth, the document signature, the retained
+  // WebAuthn activation assertion and the credential-log proof; the status token is a mutable
+  // leaf and is not covered by it.
   const classicalFailures = [
     classicalDeadlineFailure(
       [
@@ -1456,6 +1460,7 @@ export function verifyMdocSignaturePackage(
           signature: () =>
             Buffer.from(value.CredentialStatusList.toString('utf8').split('.')[2], 'base64url'),
         },
+        ...activationSignatures.map((entry) => ({ ...entry, cover: classical.cover })),
         ...classical.signatures,
       ],
       { at: knowledgeTime, policy: s2 },

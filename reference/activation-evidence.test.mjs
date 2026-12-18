@@ -501,7 +501,9 @@ function changedBody(payload, edit) {
 }
 
 for (const format of ['CMS', 'MDOC'])
-  test(`${format} WebAuthn package: verified body, absent body and changed commitment`, async () => {
+  test(`${format} WebAuthn package: verified body, absent body and changed commitment`, async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
     const { bundle, trust } =
       format === 'CMS' ? await runDemo() : await runFoundationDemo();
     const verifier = createVerifier({ format, trust });
@@ -550,8 +552,8 @@ for (const format of ['CMS', 'MDOC'])
   });
 
 test('CMS PSCP package: the parent credential is anchored by the certified binding', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const { bundle, packageTrust, packageVerification, evidence, trust, verification } =
     await runPasskeyDemo({ version: 'previewSign5-2026-09-09', algorithm: -9 });
   assert.equal(packageVerification.activation, 'EVIDENCE_VERIFIED');
@@ -585,14 +587,14 @@ test('CMS PSCP package: the parent credential is anchored by the certified bindi
   );
 });
 
-test('retained mdoc PSCP package reports CERTIFIED_BINDING', (t) => {
-  // A fixed clock before the classical signature deadline (S2).
+test('retained mdoc PSCP package is judged after the tier A deadline of its ES256 evidence', (t) => {
+  // The capture time, after the tier A deadline, with no post-quantum time evidence before it.
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const { bundle, trust } = frozenLegacyCase('passkey-certified');
-  const verification = verifyMdocSignaturePackage(bundle, trust);
-  assert.equal(verification.overall, 'VALID_UNDER_POLICY');
-  assert.equal(verification.activation, 'EVIDENCE_VERIFIED');
-  assert.equal(verification.activationCredential, 'CERTIFIED_BINDING');
+  const { bundle, trust, expected, historicalExpected } = frozenLegacyCase('passkey-certified');
+  assert.throws(() => verifyMdocSignaturePackage(bundle, trust), (error) =>
+    error.code === expected.reason && error.overall === expected.overall);
+  assert.equal(historicalExpected.activation, 'EVIDENCE_VERIFIED');
+  assert.equal(historicalExpected.activationCredential, 'CERTIFIED_BINDING');
 });
 
 test('organization document seal: OrganizationAuthorization is the body and a second body is refused', async () => {
@@ -713,8 +715,8 @@ test('organization history verification refuses a second activation body', (t) =
 // unchanged, and the retained registration counter is zero, so only the PSCP order of the two
 // assertions of the parent credential decides the counter outcome.
 test('PSCP package: a raw-signing counter not above the activation counter is INVALID SIGN_COUNT_ROLLBACK', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   let context;
   const { bundle, packageTrust } = await runPasskeyDemo({ onComplete: (value) => (context = value) });
   const values = leaves(bundle);

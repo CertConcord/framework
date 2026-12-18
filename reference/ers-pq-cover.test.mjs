@@ -15,7 +15,7 @@ import {
 import { verifyClassicalCMS } from './classical-cms.mjs';
 import { verifyPreservedDocument } from './historical-validation.mjs';
 import { runPasskeyDemo } from './passkey-demo.mjs';
-import { CLASSICAL_DEADLINE_DEFAULT } from './classical-deadline.mjs';
+import { CLASSICAL_TIER_DEADLINES } from './classical-deadline.mjs';
 import { POST_QUANTUM_SUBSET } from './post-quantum-subset.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
@@ -27,9 +27,9 @@ import {
 // S2 cover from an RFC 4998 record whose post-quantum layers have overlapping accuracy
 // intervals. Each layer covers every earlier layer and the data, so the cover is the earliest
 // upper bound among all later verified post-quantum layers, not the bound of the first one.
-// Times sit around the default P-256 deadline D and the record is judged at D + 60. Every key
+// Times sit around the tier A default P-256 deadline D and the record is judged at D + 60. Every key
 // is generated per run. Each case reports its actual result as a test diagnostic.
-const D = CLASSICAL_DEADLINE_DEFAULT,
+const D = CLASSICAL_TIER_DEADLINES.A,
   at = D + 60,
   micros = (seconds) => BigInt(seconds) * 1000000n,
   subset = { postQuantumSubset: POST_QUANTUM_SUBSET };

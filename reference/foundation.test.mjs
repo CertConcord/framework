@@ -9,7 +9,9 @@ for (const identityTransport of ['openid4vp', 'annex-c'])
   test(
     identityTransport +
       ': government mDL -> RA -> CA personal mdoc -> ML-DSA document, no personal X.509 certificate',
-    async () => {
+    async (t) => {
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
       const { bundle, trust, verification } = await runFoundationDemo({
         identityTransport,
         identityType: 'mdl',
@@ -38,12 +40,16 @@ for (const identityTransport of ['openid4vp', 'annex-c'])
       assert.throws(() => verifyMdocSignaturePackage({ ...bundle, objects }, trust), /HASH/);
     },
   );
+// The saved packages are judged at their capture time, after the tier A deadline of their ES256
+// signatures, with no post-quantum time evidence before it: the current verdict is expected,
+// the verdict published before the tier deadlines is historicalExpected (S2).
+const noPoE = (expected) => (error) =>
+  error.code === expected.reason && error.overall === expected.overall;
 test('a retained direct mDL and signer package verifies without new v2 issuance', (t) => {
-  // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const { bundle, trust } = frozenLegacyCase('direct-mdl');
-  const verification = verifyMdocSignaturePackage(bundle, trust);
-  assert.equal(verification.overall, 'VALID_UNDER_POLICY');
+  const { bundle, trust, expected, historicalExpected } = frozenLegacyCase('direct-mdl');
+  assert.throws(() => verifyMdocSignaturePackage(bundle, trust), noPoE(expected));
+  assert.equal(historicalExpected.overall, 'VALID_UNDER_POLICY');
   assert.equal(trust.docType, 'org.iso.18013.5.1.mDL');
   assert.throws(
     () => verifyMdocSignaturePackage(bundle, { ...trust, docType: 'org.certconcord.signer.1' }),
@@ -80,31 +86,27 @@ for (const issuerModel of ['delegated', 'direct'])
     issuerModel +
       ': a retained DeviceKey signing mdoc has a distinct ES256 document signature',
     (t) => {
-      // A fixed clock before the classical signature deadline (S2).
       t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-      const { bundle, trust, expected } = frozenLegacyCase(issuerModel + '-device');
-      const verification = verifyMdocSignaturePackage(bundle, trust);
-      assert.equal(verification.overall, 'VALID_UNDER_POLICY');
-      assert.equal(verification.documentAlgorithm, 'ES256');
-      assert.equal(verification.documentAlgorithmAssurance, 'CLASSICAL');
-      assert.equal(verification.holderKeyAssurance, 'UNATTESTED');
-      assert.equal(expected.custody, 'SYNTHETIC_SOFTWARE');
+      const { bundle, trust, expected, historicalExpected } = frozenLegacyCase(issuerModel + '-device');
+      assert.throws(() => verifyMdocSignaturePackage(bundle, trust), noPoE(expected));
+      assert.equal(historicalExpected.documentAlgorithm, 'ES256');
+      assert.equal(historicalExpected.documentAlgorithmAssurance, 'CLASSICAL');
+      assert.equal(historicalExpected.holderKeyAssurance, 'UNATTESTED');
+      assert.equal(historicalExpected.custody, 'SYNTHETIC_SOFTWARE');
     },
   );
 test('retained hardware admission remains bound through the signed package', (t) => {
-  // A fixed clock before the classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
   for (const documentKeyMode of ['DEVICE_KEY', 'INDEPENDENT_PQ']) {
-    const { bundle, trust, expected } = frozenLegacyCase(
+    const { bundle, trust, expected, historicalExpected } = frozenLegacyCase(
       documentKeyMode === 'DEVICE_KEY' ? 'hardware-device' : 'hardware-independent');
-    const verification = verifyMdocSignaturePackage(bundle, trust);
-    assert.equal(verification.overall, 'VALID_UNDER_POLICY');
-    assert.equal(verification.holderKeyAssurance, 'HARDWARE_KEY_VERIFIED');
+    assert.throws(() => verifyMdocSignaturePackage(bundle, trust), noPoE(expected));
+    assert.equal(historicalExpected.holderKeyAssurance, 'HARDWARE_KEY_VERIFIED');
     assert.equal(
-      verification.documentKeyAssurance,
+      historicalExpected.documentKeyAssurance,
       documentKeyMode === 'DEVICE_KEY' ? 'KAL2' : 'KAL1',
     );
-    assert.equal(expected.custody, 'SYNTHETIC_ATTESTATION_FIXTURE');
+    assert.equal(historicalExpected.custody, 'SYNTHETIC_ATTESTATION_FIXTURE');
     assert.throws(
       () =>
         verifyMdocSignaturePackage(bundle, {

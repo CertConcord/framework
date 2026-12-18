@@ -22,6 +22,7 @@ const recordCoveredRoles = new Set([
   'MDOC_ISSUER_AUTH',
   'CREDENTIAL_LOG_CHECKPOINT',
   'CREDENTIAL_LOG_MIRROR',
+  'WEBAUTHN_ACTIVATION',
 ]);
 function failure(error) {
   return verificationOutcome(error);

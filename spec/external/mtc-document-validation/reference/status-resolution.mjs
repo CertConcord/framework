@@ -3,6 +3,7 @@ import {capturePremises, captureHead, headObservation, laterHeadEntries, witness
 import {assessRawMtcStatus, assessRawStatus} from './raw-status.mjs';
 import {carriedDelegates, ocspSignedBy} from './ocsp-der.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
+import {checkClassicalCoverage, checkClassicalDeadlines, classicalEntry} from './cert-der.mjs';
 
 const fail = code => { const e = new Error(code); e.code = code; throw e; };
 const instant = value => Number.isSafeInteger(value) && value >= 0;
@@ -96,7 +97,7 @@ function captureResponderCertificates(value, kind) {
 
 // Each logged entry is one original DER record of the stream's admitted kind.
 function observe(entry, context) {
-  const {stream, targetDer, issuerDer, crlIssuerDer, crlIssuerProof, crlIssuerSignerDer, crlIssuerSignerProof, responderCrlDer, crlSignerDer, ocspSignerDer, mtcPolicy, relative, responderProofs, responderCertificates, evaluatedAt} = context;
+  const {stream, targetDer, issuerDer, crlIssuerDer, crlIssuerProof, crlIssuerSignerDer, crlIssuerSignerProof, responderCrlDer, crlSignerDer, ocspSignerDer, mtcPolicy, relative, responderProofs, responderCertificates, evaluatedAt, classical} = context;
   // The monitored head is the receipt; evaluatedAt bounds every record time.
   const input = {kind: stream.kind, recordDer: entry, targetDer, issuerDer,
     ...(crlIssuerDer === undefined ? {} : {crlIssuerDer}),
@@ -117,7 +118,7 @@ function observe(entry, context) {
       ...(stream.responderCrlSha256 === undefined ? {} : {responderCrlSha256: stream.responderCrlSha256,
         responderCrlDistributionPoint: stream.responderCrlDistributionPoint})},
     admittedReceipt: {recordSha256: createHash('sha256').update(entry).digest('hex'),
-      observedAt: evaluatedAt, sourceId: stream.sourceId}};
+      observedAt: evaluatedAt, sourceId: stream.sourceId}, ...classical};
   // An MTC target is standalone (mtcPolicy) or landmark-relative (relative, the section 3.5
   // inputs); without either the target is an ordinary certificate.
   const assess = (responderDer, proof = {}, signerDer) => {
@@ -198,7 +199,15 @@ function effectiveRevocation(record, mode) {
 // Converts original status records from one monitored head into history.mjs
 // certificate-status facts only under the independently admitted premises of
 // section 3.3.2. Without them the publication result is returned unchanged.
+// PQ-first S2: the entry is gated at evaluatedAt (HISTORY). The S2 configuration is read once, before the entry
+// runs, and the same frozen copy decides both this gate and each raw status reading inside it.
 export function resolveStatusHistory(input) {
+  const classical = Object.freeze({classicalDeadlines: checkClassicalDeadlines(input?.classicalDeadlines),
+    classicalCoverage: checkClassicalCoverage(input?.classicalCoverage)});
+  return classicalEntry('HISTORY', input?.evaluatedAt, classical, () => resolveStatusHistory_unchecked(input, classical));
+}
+
+function resolveStatusHistory_unchecked(input, classical) {
   if (!input || typeof input !== 'object') fail('HISTORY_INPUT');
   const suppliedResponderCertificates = input.responderCertificates;
   const suppliedResponderProofs = input.responderProofs;
@@ -226,7 +235,7 @@ export function resolveStatusHistory(input) {
   const context = {stream, targetDer: Buffer.from(input.targetDer),
     targetNotBefore: Math.floor(targetCert.validFromDate.getTime() / 1000),
     targetNotAfter: Math.floor(targetCert.validToDate.getTime() / 1000),
-    issuerDer: Buffer.from(input.issuerDer), mtcPolicy, relative,
+    issuerDer: Buffer.from(input.issuerDer), mtcPolicy, relative, classical,
     ...(stream.crlIssuerSha256 === undefined || !Buffer.isBuffer(input.crlIssuerDer) ? {} : {crlIssuerDer: Buffer.from(input.crlIssuerDer)}),
     ...(input.crlIssuerProof === undefined ? {} : {crlIssuerProof: {mtcPolicy: input.crlIssuerProof?.mtcPolicy,
       relative: input.crlIssuerProof?.relative}}),

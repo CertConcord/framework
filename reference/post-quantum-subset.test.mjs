@@ -169,8 +169,8 @@ function credentialLog(t) {
 }
 
 test('credential-log mirrors count toward a subset threshold only under ML-DSA-87', (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const { log, members, entry, proof } = credentialLog(t);
   assert.equal(proof.receipts.length, 4);
   const only = (...indexes) => ({
@@ -250,8 +250,8 @@ test('a subset mirror quorum fails as UNSUPPORTED when classical members carried
 });
 
 test('native mdoc verification refuses a credential log carried by classical mirrors', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const classical = await runFoundationDemo({ classicalException: CLASSICAL_VERIFICATION_FIXTURE,
     mirrorSchemes: ['CERTCONCORD-MLDSA87-SUBTREE-v1', 'ed25519-cosign', 'ed25519-cosign'],
   });

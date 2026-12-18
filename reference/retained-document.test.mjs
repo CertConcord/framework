@@ -153,6 +153,8 @@ async function fixture(r, format) {
 }
 
 for (const format of ['CMS', 'MDOC']) test(`${format} retains offline authorization, renewed preservation and later admissibility separately`, async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await (format === 'CMS' ? runDemo : runFoundationDemo)({ trustedTime: true, activationMode: 'HUMAN_WEBAUTHN',
     onComplete: async (r) => {
       const f = await fixture(r, format);
@@ -163,9 +165,10 @@ for (const format of ['CMS', 'MDOC']) test(`${format} retains offline authorizat
         assert.equal(result.historicalAuthorization.overall, 'VALID', result.historicalAuthorization.reason);
         assert.equal(result.currentAdmissibility.overall, 'VALID', result.currentAdmissibility.reason);
         assert.equal(result.overall, 'VALID');
-        // S2: with every classical deadline before the operation, both demos are unchanged:
-        // the CMS demo is post-quantum throughout and the MDOC demo signs its credential-log
-        // checkpoint with ML-DSA-87.
+        // S2: with every classical deadline before the operation, the only classical signature
+        // of both demos is the retained ES256 WebAuthn activation assertion: the CMS demo is
+        // otherwise post-quantum and the MDOC demo signs its credential-log checkpoint with
+        // ML-DSA-87. The relying party's source is asked for that assertion at H and at K.
         {
           const deadline = f.historicalTime - 3600;
           const all = Object.fromEntries(CLASSICAL_ALGORITHMS.map((name) => [name, deadline]));
@@ -176,12 +179,14 @@ for (const format of ['CMS', 'MDOC']) test(`${format} retains offline authorizat
           };
           const uncovered = s2((query) => { roles.push(query.role + ' ' + query.algorithm); });
           assert.equal(uncovered.preservation.overall, 'VALID');
-          assert.equal(uncovered.historicalAuthorization.overall, 'VALID');
-          assert.equal(uncovered.currentAdmissibility.overall, 'VALID');
-          assert.deepEqual(roles, []);
+          for (const decision of [uncovered.historicalAuthorization, uncovered.currentAdmissibility])
+            assert.deepEqual([decision.overall, decision.reason], ['INDETERMINATE', 'CLASSICAL_DEADLINE_NO_POE']);
+          assert.equal(uncovered.overall, 'INDETERMINATE');
+          assert.deepEqual(roles, ['WEBAUTHN_ACTIVATION ecdsa-p256', 'WEBAUTHN_ACTIVATION ecdsa-p256']);
           const covered = s2((query) => ({ coverUpperBound: query.deadline - 1 }));
           assert.equal(covered.historicalAuthorization.overall, 'VALID');
           assert.equal(covered.currentAdmissibility.overall, 'VALID');
+          assert.equal(covered.overall, 'VALID');
         }
         const compromised = verifyPreservedDocument({ ...f.options, authorityResolver: f.withIncident() });
         assert.equal(compromised.preservation.overall, 'VALID');

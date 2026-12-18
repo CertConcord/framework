@@ -11,7 +11,10 @@ import {
   verifyXMLERS,
   verifyXMLERSPreservation,
 } from './archive.mjs';
-import { CLASSICAL_DEADLINE_DEFAULT as D } from './classical-deadline.mjs';
+import { CLASSICAL_TIER_DEADLINES } from './classical-deadline.mjs';
+
+// Times sit around the tier A default deadline of the P-256 layers.
+const D = CLASSICAL_TIER_DEADLINES.A;
 import { POST_QUANTUM_SUBSET } from './post-quantum-subset.mjs';
 import { selectedTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
 import { TimestampAuthority, timestampRequest, tokenFromResponse } from './timestamp.mjs';

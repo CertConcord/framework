@@ -830,6 +830,26 @@
       "stateTime": 1797167829,
       "knowledgeTime": 1797167831,
       "expected": {
+        "overall": "INDETERMINATE",
+        "reason": "CLASSICAL_DEADLINE_NO_POE",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-document-draft-03",
+        "dimensions": {
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          },
+          "time": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          }
+        }
+      },
+      "historicalExpected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
         "coreRevision": "draft-03",
@@ -926,6 +946,26 @@
       "stateTime": 1797168498,
       "knowledgeTime": 1797168500,
       "expected": {
+        "overall": "INDETERMINATE",
+        "reason": "CLASSICAL_DEADLINE_NO_POE",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-document-draft-03",
+        "dimensions": {
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          },
+          "time": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          }
+        }
+      },
+      "historicalExpected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
         "coreRevision": "draft-03",
@@ -1006,6 +1046,26 @@
       "stateTime": 1797168498,
       "knowledgeTime": 1797168500,
       "expected": {
+        "overall": "INDETERMINATE",
+        "reason": "CLASSICAL_DEADLINE_NO_POE",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-mdoc-document-draft-03",
+        "dimensions": {
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          },
+          "time": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          }
+        }
+      },
+      "historicalExpected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
         "coreRevision": "draft-03",
@@ -1085,6 +1145,22 @@
         "timestampStatus": "K",
         "sha256Deadline": null,
         "expected": {
+          "overall": "INDETERMINATE",
+          "preservation": {
+            "overall": "VALID"
+          },
+          "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
           "overall": "VALID",
           "preservation": {
             "overall": "VALID"
@@ -1114,6 +1190,22 @@
             "overall": "VALID"
           },
           "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INDETERMINATE",
+            "reason": "STATUS_LIST_STALE"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
+          "overall": "INDETERMINATE",
+          "preservation": {
+            "overall": "VALID"
+          },
+          "historicalAuthorization": {
             "overall": "VALID",
             "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED"
           },
@@ -1133,6 +1225,22 @@
         "timestampStatus": "K",
         "sha256Deadline": null,
         "expected": {
+          "overall": "INVALID",
+          "preservation": {
+            "overall": "VALID"
+          },
+          "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INVALID",
+            "reason": "AUTHORITY_REVOKED"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
           "overall": "INVALID",
           "preservation": {
             "overall": "VALID"
@@ -1162,6 +1270,22 @@
             "overall": "VALID"
           },
           "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INDETERMINATE",
+            "reason": "TIMESTAMP_STATUS_STALE"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
+          "overall": "INDETERMINATE",
+          "preservation": {
+            "overall": "VALID"
+          },
+          "historicalAuthorization": {
             "overall": "VALID",
             "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED"
           },
@@ -1186,6 +1310,22 @@
             "overall": "VALID"
           },
           "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INVALID",
+            "reason": "AUTHORITY_REVOKED"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
+          "overall": "INVALID",
+          "preservation": {
+            "overall": "VALID"
+          },
+          "historicalAuthorization": {
             "overall": "VALID",
             "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED"
           },
@@ -1205,6 +1345,23 @@
         "timestampStatus": "K",
         "sha256Deadline": null,
         "expected": {
+          "overall": "INDETERMINATE",
+          "preservation": {
+            "overall": "INDETERMINATE",
+            "reason": "HISTORY_KNOWLEDGE_COVERAGE"
+          },
+          "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INDETERMINATE",
+            "reason": "HISTORY_KNOWLEDGE_COVERAGE"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
           "overall": "INDETERMINATE",
           "preservation": {
             "overall": "INDETERMINATE",
@@ -1236,6 +1393,23 @@
             "reason": "ERS_FINAL_PROTECTION_EXPIRED"
           },
           "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
+          "overall": "INVALID",
+          "preservation": {
+            "overall": "INVALID",
+            "reason": "ERS_FINAL_PROTECTION_EXPIRED"
+          },
+          "historicalAuthorization": {
             "overall": "VALID",
             "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED"
           },
@@ -1261,6 +1435,23 @@
             "reason": "ERS_HASH_RENEWAL_LATE"
           },
           "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
+          "overall": "INVALID",
+          "preservation": {
+            "overall": "INVALID",
+            "reason": "ERS_HASH_RENEWAL_LATE"
+          },
+          "historicalAuthorization": {
             "overall": "VALID",
             "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED"
           },
@@ -1280,6 +1471,22 @@
         "timestampStatus": "K",
         "sha256Deadline": 1797169832,
         "expected": {
+          "overall": "INDETERMINATE",
+          "preservation": {
+            "overall": "VALID"
+          },
+          "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
           "overall": "VALID",
           "preservation": {
             "overall": "VALID"
@@ -1304,6 +1511,23 @@
         "timestampStatus": "K",
         "sha256Deadline": 1797169831,
         "expected": {
+          "overall": "INVALID",
+          "preservation": {
+            "overall": "INVALID",
+            "reason": "ERS_HASH_RENEWAL_LATE"
+          },
+          "historicalAuthorization": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "currentAdmissibility": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          },
+          "historicalKnowledgeTime": 1797167831,
+          "currentKnowledgeTime": 1797340631
+        },
+        "historicalExpected": {
           "overall": "INVALID",
           "preservation": {
             "overall": "INVALID",

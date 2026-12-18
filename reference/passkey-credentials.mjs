@@ -31,7 +31,12 @@ import {
 } from './raw-signing.mjs';
 import { deriveARKG, ARKG_OPERATION } from './arkg.mjs';
 import { issueCRL } from './revocation.mjs';
-import { verifyActivationEvidence, requireParentCounterOrder } from './activation-evidence.mjs';
+import {
+  activationClassicalSignatures,
+  carryActivationSignatures,
+  verifyActivationEvidence,
+  requireParentCounterOrder,
+} from './activation-evidence.mjs';
 import { requireCallerStatus } from './status-result.mjs';
 import {
   classicalDeadlineFailure,
@@ -969,8 +974,9 @@ export function verifyPasskeyOperation(
   requireOperationAuthorities({ permitCertificate, receiptCertificate, authorityResolver },
     { trustDomainID: binding.trustDomainID, profileID: PASSKEY_SIGN_PROFILE }, at, knowledgeTime);
   // S2 at the validation time knowledgeTime, after every other check of the operation. This
-  // entry holds no post-quantum evidence over the raw signature, so after the deadline only
-  // the relying party's coverage source can show that it existed before.
+  // entry holds no post-quantum evidence over the raw signature or the retained activation
+  // assertion, so after the deadline only the relying party's coverage source can show that
+  // they existed before. A package verifier defers both to its own S2 evaluation.
   if (!deferClassicalDeadline) {
     const classicalFailure = classicalDeadlineFailure(
       [
@@ -979,13 +985,14 @@ export function verifyPasskeyOperation(
           role: 'PASSKEY_RAW_SIGNATURE',
           signature,
         },
+        ...activationClassicalSignatures(activated),
       ],
       { at: knowledgeTime, policy: s2 },
     );
     if (classicalFailure) throw classicalFailure;
   }
   if (statusFailure) throw statusFailure;
-  return {
+  return carryActivationSignatures({
     cryptographicValidity: 'VALID',
     authorization: 'PREAUTHORIZED_EVIDENCE',
     ...(activated
@@ -1000,7 +1007,7 @@ export function verifyPasskeyOperation(
     quantumResistance: 'CLASSICAL',
     proof,
     receipt: r,
-  };
+  }, activated);
 }
 
 export function publishPasskeyCRL({

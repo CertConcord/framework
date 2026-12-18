@@ -409,9 +409,13 @@ test('a disclosed body outside the qualification namespace is malformed', async 
   }
 });
 
-test('HUMAN_MDOC: a WebAuthn body is the wrong kind and a malformed leaf is malformed', async () => {
+test('HUMAN_MDOC: a WebAuthn body is the wrong kind and a malformed leaf is malformed', async (t) => {
   const f = await fixture('OPENID4VP_DC_API_JWT');
+  // The WebAuthn demo runs at a fixed clock one day before the tier A classical signature
+  // deadline (S2); the mdoc fixture keeps its own clock.
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const webauthn = await runDemo();
+  t.mock.timers.reset();
   const body = leaves(webauthn.bundle).ActivationEvidence;
   const options = { permit: f.permit, policy: f.policy, format: 'CMS' };
   assert.throws(

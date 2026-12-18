@@ -136,17 +136,20 @@ test('a re-signed permit and receipt under another ML-DSA-87 certificate are ref
 });
 
 test('the native mdoc package verifier requires both control pins', (t) => {
-  // A fixed clock before the classical signature deadline (S2).
+  // The capture time, after the tier A deadline of the saved ES256 evidence (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
-  const { bundle, trust } = frozenLegacyCase('direct-mdl');
-  assert.equal(verifyMdocSignaturePackage(bundle, trust).overall, 'VALID_UNDER_POLICY');
+  const { bundle, trust, expected } = frozenLegacyCase('direct-mdl');
+  assert.throws(
+    () => verifyMdocSignaturePackage(bundle, trust),
+    (error) => error.code === expected.reason && error.overall === expected.overall,
+  );
   for (const pin of ['permitCertificate', 'receiptCertificate'])
     assert.throws(() => verifyMdocSignaturePackage(bundle, withoutPin(trust, pin)), REQUIRED);
 });
 
 test('the passkey operation verifier requires both control pins', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const { evidence, trust } = await runPasskeyDemo();
   assert.equal(verifyPasskeyOperation(evidence, trust).cryptographicValidity, 'VALID');
   for (const pin of ['permitCertificate', 'receiptCertificate'])
@@ -250,8 +253,8 @@ test('the signing gateway refuses a permit without the receipt pin before signin
 });
 
 test('passkey service checks and binding changes require their pins', async (t) => {
-  // A fixed clock before the classical signature deadline (S2).
-  t.mock.timers.enable({ apis: ['Date'], now: 1_800_000_000_000 });
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   let checked = false;
   await runPasskeyDemo({
     onComplete: async ({ journal, registry, service, raControl, bindingID, evidence }) => {

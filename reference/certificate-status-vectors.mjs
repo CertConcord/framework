@@ -11,13 +11,18 @@ import { loadTrust } from './verify-vectors.mjs';
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 
+// The historical verdict of the GOOD rows, before the classical tier deadlines (S2).
+const historicalGood = Object.freeze(['VALID', 'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED']);
+
 function versionCases(original, executedAt) {
   const omitted = { ...original };
   delete omitted.schemaVersion;
   const revoked = { ...original, status: 'REVOKED', effectiveTime: executedAt };
   const malformed = ['INVALID', 'ECP_STATUS_SCHEMA'];
   return {
-    good: [original, 'VALID', 'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED'],
+    // The base package's ES256 activation assertion has no post-quantum time evidence before
+    // the tier A deadline (S2). The fourth value is the verdict published before that rule.
+    good: [original, 'INDETERMINATE', 'CLASSICAL_DEADLINE_NO_POE', historicalGood],
     revoked: [revoked, 'INVALID', 'ECP_STATUS_REVOKED'],
     unknown: [{ ...original, status: 'FUTURE_STATUS' }, 'INDETERMINATE', 'ECP_STATUS_UNKNOWN'],
     nonText: [{ ...original, status: 7 }, ...malformed],
@@ -35,8 +40,9 @@ function timeCases(original, executedAt) {
   return {
     goodTimes: [
       { ...original, effectiveTime: executedAt, compromiseStart: 0 },
-      'VALID',
-      'ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED',
+      'INDETERMINATE',
+      'CLASSICAL_DEADLINE_NO_POE',
+      historicalGood,
     ],
     goodText: [{ ...original, effectiveTime: String(executedAt) }, ...invalid],
     goodBoolean: [{ ...original, compromiseStart: false }, ...invalid],
@@ -117,7 +123,9 @@ function runCases(createVerifier, path, digest, expectedCases) {
       const result = verifier.verify(dcbor(packet));
       assert.equal(result.overall, outcome, id);
       assert.equal(result.reason, code, id);
-      assert.equal(result.dimensions.status.overall, outcome, id);
+      // A deadline result is ranked before the status dimension is reported.
+      if (code === 'CLASSICAL_DEADLINE_NO_POE') assert.equal(result.dimensions.status, undefined, id);
+      else assert.equal(result.dimensions.status.overall, outcome, id);
       if (code === 'ECP_STATUS_REVOCATION_TIME') {
         // Missing proof must not mask an authenticated, malformed status.
         const objects = packet.objects.filter((obj) => obj.type !== 'DocumentTimestamp');

@@ -392,7 +392,9 @@ test('bare CAdES/PAdES signing and the standalone timestamp application are veri
   passesGate(() => service(CLASSICAL_VERIFICATION_FIXTURE));
 });
 
-test('DEVICE_KEY, PASSKEY_KEY and v2 issuance refuse; passkey raw signing needs its exception', async () => {
+test('DEVICE_KEY, PASSKEY_KEY and v2 issuance refuse; passkey raw signing needs its exception', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const issuer = bound(ISO_18013_IDENTITY),
     subject = p.name('Synthetic v2 issuer'),
     certificate = p.issueCertificate(
@@ -595,7 +597,9 @@ const matrix = {
     }),
 };
 
-test('cross-primitive matrix: a production exception releases only the primitives it lists', async () => {
+test('cross-primitive matrix: a production exception releases only the primitives it lists', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   passkeyCMS = await runPasskeyDemo();
   const production = Object.keys(CLASSICAL_EXCEPTIONS);
   let refusedCount = 0;

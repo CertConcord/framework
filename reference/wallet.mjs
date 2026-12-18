@@ -15,6 +15,7 @@ import {
 import { verifyX5C, verifyStatusList, CONFIG_ID, VC_TYPE } from './openid.mjs';
 import { verifySDJWT } from './jose.mjs';
 import { MDOC_CONFIG, verifyIssuerSigned, NAMESPACE } from './mdoc.mjs';
+import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 
 export class OpenIDWallet {
   constructor({
@@ -254,9 +255,12 @@ export class OpenIDWallet {
       'CREDENTIAL_EXTENSION_VERIFIER',
     );
     if (configurationID === MDOC_CONFIG) {
+      // Accepting a freshly issued credential is a live ISO 18013 flow: the named live-use
+      // exception. The wallet does not retain this verification as evidence.
       const verified = verifyIssuerSigned(unb64u(credential), {
         issuerKey: this.issuerPublicKey,
         certificate: this.issuerCertificate,
+        classicalException: ISO_18013_IDENTITY,
         allowPartial: false,
         certificateProfile: this.mdocCertificateProfile,
         ...(this.mdocDocType ? { docType: this.mdocDocType } : {}),

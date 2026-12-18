@@ -10,7 +10,7 @@ import {
   verifyERSOriginalProof,
   verifyXMLERSPreservation,
 } from './archive.mjs';
-import { CLASSICAL_DEADLINE_DEFAULT } from './classical-deadline.mjs';
+import { CLASSICAL_TIER_DEADLINES } from './classical-deadline.mjs';
 import { POST_QUANTUM_SUBSET } from './post-quantum-subset.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import {
@@ -23,7 +23,8 @@ import {
 // and accuracy intervals may overlap, so a renewal can end before the first layer's interval.
 // Downstream case a of the S2 cover regressions: two ML-DSA-65 layers bound D + 10, then D - 4.
 // Case c: three ML-DSA-65 layers bound D + 10, D - 7 and D - 4, so the earliest is the middle one.
-const D = CLASSICAL_DEADLINE_DEFAULT,
+// D is the tier A default deadline of the P-256 layer.
+const D = CLASSICAL_TIER_DEADLINES.A,
   at = D + 60,
   subset = { postQuantumSubset: POST_QUANTUM_SUBSET };
 let clock;

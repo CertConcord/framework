@@ -103,15 +103,21 @@ export function verifyIssuerSigned(
     at = now(),
     allowPartial = true,
     allowLegacyClassical = false,
+    classicalException,
   } = {},
 ) {
   validateMdocCertificate(certificate, { at, certificateProfile });
+  // classicalException is ISO-18013-IDENTITY only for a live ISO 18013 flow: issuance,
+  // wallet acceptance and a live presentation. An ES256 issuerAuth is then evaluated without
+  // the tier deadline and the result reports its classicalTier. A retained credential or
+  // presentation is preservation and never passes it.
   const verified = verifyBaseIssuerSigned(credential, {
     issuerKey,
     certificate,
     docType,
     at,
     allowPartial,
+    ...(classicalException === undefined ? {} : { classicalException }),
   });
   // The selected v3 profile authenticates the holder with ML-DSA-65. A classical holder key
   // under it is accepted only with an explicit Boolean allowLegacyClassical.
@@ -301,6 +307,7 @@ export function verifyMdoc(
     expectedDeviceClaims = new Map(),
     certificateProfile = 'ISO_MDOC',
     allowLegacyClassical = false,
+    classicalException,
   },
 ) {
   const r = decode(response);
@@ -317,6 +324,7 @@ export function verifyMdoc(
     at,
     certificateProfile,
     allowLegacyClassical,
+    classicalException,
   });
   for (const [ns, names] of requested)
     for (const name of names) requireThat(signed.claims.get(ns)?.has(name), 'MDOC_CLAIM_MISSING');
@@ -507,8 +515,10 @@ export async function annexCVerify(response, session, issuer) {
       info: encode(session.sessionTranscript),
     }),
     plain = Buffer.from(await ctx.open(get(v[1], 'cipherText'), new Uint8Array()));
+  // A live Annex C presentation: the named ISO 18013 identity live-use exception.
   const verified = verifyMdoc(plain, {
     ...issuer,
+    classicalException: ISO_18013_IDENTITY,
     sessionTranscript: session.sessionTranscript,
     requested: session.requested,
     docType: session.docType ?? DOCTYPE,

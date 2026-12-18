@@ -364,7 +364,9 @@ test('identity profiles refuse rule properties that admission does not enforce',
     assert.throws(() => normalizeIdentityProfile(profile(rule)), { code: 'IDENTITY_SCHEMA_RULE' });
 });
 
-test('the wallet refuses a sealed credential response without an extension verifier', async () => {
+test('the wallet refuses a sealed credential response without an extension verifier', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runFoundationDemo({
     onComplete: async ({ wallet, credential, seal }) => {
       assert.equal(typeof wallet.verifyCredentialExtension, 'function');

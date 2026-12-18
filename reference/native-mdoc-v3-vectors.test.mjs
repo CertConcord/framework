@@ -24,10 +24,17 @@ test('native mdoc v3 checks direct WebAuthn activation and trusted time separate
   const rows = runNativeMdocV3Documents();
   const byID = Object.fromEntries(rows.map(({ id, actual }) => [id, actual]));
   assert.equal(rows.length, 7);
+  // The complete operations are after the tier A deadline: their retained ES256 WebAuthn
+  // assertions have no post-quantum time evidence before it (S2). historicalExpected keeps the
+  // verdict published before that rule.
   for (const id of ['original', 'activation-full', 'time-full']) {
-    assert.equal(byID[id].overall, 'VALID');
-    assert.equal(byID[id].activation.activation, 'EVIDENCE_VERIFIED');
-    assert.equal(byID[id].activation.activationCredential, 'PERMIT_AUTHORITY_ATTESTED');
+    assert.equal(byID[id].overall, 'INDETERMINATE');
+    assert.equal(byID[id].reason, 'CLASSICAL_DEADLINE_NO_POE');
+    assert.equal(byID[id].activation, undefined);
+    const { historicalExpected } = manifest.documents.find((entry) => entry.id === id);
+    assert.equal(historicalExpected.overall, 'VALID');
+    assert.equal(historicalExpected.activation.activation, 'EVIDENCE_VERIFIED');
+    assert.equal(historicalExpected.activation.activationCredential, 'PERMIT_AUTHORITY_ATTESTED');
   }
   for (const id of ['activation-missing', 'time-missing', 'original-without-time']) {
     assert.equal(byID[id].overall, 'INDETERMINATE');
@@ -79,8 +86,19 @@ test('source-only mdoc v3 retained decisions keep status, authorization and ERS 
   const rows = runNativeMdocV3Retained();
   assert.equal(rows.length, 10);
   const byID = Object.fromEntries(rows.map(({ id, actual }) => [id, actual]));
-  assert.equal(byID.full.overall, 'VALID');
-  assert.equal(byID.incident.historicalAuthorization.overall, 'VALID');
+  const historical = Object.fromEntries(
+    manifest.retained.cases.map(({ id, historicalExpected }) => [id, historicalExpected]),
+  );
+  // Historical authorization relies on the retained ES256 WebAuthn assertion (S2).
+  for (const row of rows)
+    assert.deepEqual(row.actual.historicalAuthorization, {
+      overall: 'INDETERMINATE',
+      reason: 'CLASSICAL_DEADLINE_NO_POE',
+    });
+  assert.equal(byID.full.overall, 'INDETERMINATE');
+  assert.equal(byID.full.preservation.overall, 'VALID');
+  assert.equal(historical.full.overall, 'VALID');
+  assert.equal(historical.incident.historicalAuthorization.overall, 'VALID');
   assert.equal(byID.incident.currentAdmissibility.reason, 'AUTHORITY_REVOKED');
   assert.equal(byID.incident.preservation.overall, 'VALID');
   assert.equal(byID.staleTsa.currentAdmissibility.reason, 'TIMESTAMP_STATUS_STALE');
@@ -91,7 +109,9 @@ test('source-only mdoc v3 retained decisions keep status, authorization and ERS 
     reason: 'AUTHORITY_REVOKED',
   });
   assert.equal(byID.incompleteHistory.preservation.reason, 'HISTORY_KNOWLEDGE_COVERAGE');
-  assert.equal(byID.oneSecondBefore.overall, 'VALID');
+  assert.equal(byID.oneSecondBefore.preservation.overall, 'VALID');
+  assert.equal(byID.oneSecondBefore.overall, 'INDETERMINATE');
+  assert.equal(historical.oneSecondBefore.overall, 'VALID');
   assert.equal(byID.atCutoff.preservation.reason, 'ERS_HASH_RENEWAL_LATE');
 });
 
@@ -197,7 +217,9 @@ test('native mdoc uses the signed proof bound without relaxing public whole seco
     [K, exact, 1000n],
   ]) {
     const result = verify(second, accuracy);
-    assert.equal(result.overall, 'VALID', result.reason);
+    // The interval is accepted; the retained ES256 activation assertion then has no
+    // post-quantum time evidence before the tier A deadline (S2).
+    assert.deepEqual([result.overall, result.reason], ['INDETERMINATE', 'CLASSICAL_DEADLINE_NO_POE']);
     const center = BigInt(second) * 1000000n - 1000n;
     assert.deepEqual(endpoints, [intervalBound(center - width, -1), intervalBound(center + width, 1)]);
   }

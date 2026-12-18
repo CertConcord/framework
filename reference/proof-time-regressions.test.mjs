@@ -169,8 +169,16 @@ test('ERS original proof accepts certReq=false and external RFC 3161 first token
     for (const [issue, trust] of [[pqIssue(true), pqTrust], [pqIssue(false), pqTrust], [externalIssue, externalTrust]]) {
       clock = U + 5;
       const record = await createERS(bytes, { tsa: issue });
-      const proof = verifyERSOriginalProof(record, bytes, { dataValidUntil: U + 600,
+      const verify = () => verifyERSOriginalProof(record, bytes, { dataValidUntil: U + 600,
         hashValidUntil: { [p.OID.sha512]: U + 600 }, resolveTimestamp: () => trust });
+      if (trust === externalTrust) {
+        // The external ECDSA P-256 token is accepted up to the classical deadline check, which
+        // comes last: at P = U + 5, after the tier A deadline, it has no post-quantum cover (S2).
+        assert.throws(verify, (error) => error.code === 'CLASSICAL_DEADLINE_NO_POE' &&
+          error.overall === 'INDETERMINATE');
+        continue;
+      }
+      const proof = verify();
       assert.equal(proof.integrity, 'VALID');
       assert.equal(proof.proofOfExistenceUpperBound, U + 5);
       // The candidate time is never accepted without the selected TSA.

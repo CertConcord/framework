@@ -26,6 +26,7 @@ import { verifyAssertionBytes, webauthnActivationCommitment } from './webauthn.m
 import { makeBatch } from './lifecycle.mjs';
 import { VerificationError } from './verification-result.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
+import { classicalKeyAlgorithm } from './classical-deadline.mjs';
 
 // The retained activation evidence body of a selected CMS or mdoc plan. The commitment
 // in OperationPermit.activationEvidenceHash is recomputed from this leaf, and for a PSCP
@@ -333,12 +334,34 @@ function verifyBody(evidence, activation, parent) {
       publicKey: publicFromDER(evidence.credential.publicKeyDER),
       backupEligible: evidence.credential.backupEligible,
     };
-  return verifyAssertionBytes(evidence.assertion, credential, {
+  const proof = verifyAssertionBytes(evidence.assertion, credential, {
     challenge,
     origin,
     rpID,
     uv: true,
   });
+  return { proof, publicKey: credential.publicKey };
+}
+
+// The S2 entries of each verified WebAuthn activation result, keyed by the result object.
+const activationSignatures = new WeakMap();
+
+/**
+ * The S2 entries of a verified activation result: [] for an mdoc body or no body, and for a
+ * WebAuthn body its retained assertion signature, role WEBAUTHN_ACTIVATION. The live exemption
+ * covers WebAuthn authentication at the time of use only; an assertion retained and relied on
+ * later is preservation evidence and follows the deadline of its key at the validation time.
+ * Its key is fixed by the post-quantum OperationPermit commitment, and its body is a leaf of
+ * the DOCUMENT timestamp imprint, so the package verifiers give it the DOCUMENT timestamp
+ * cover. `carryActivationSignatures` passes the entries on to a derived result.
+ */
+export function activationClassicalSignatures(result) {
+  return (result !== null && typeof result === 'object' && activationSignatures.get(result)) || [];
+}
+export function carryActivationSignatures(target, result) {
+  const entries = activationClassicalSignatures(result);
+  if (entries.length) activationSignatures.set(target, entries);
+  return target;
 }
 
 const issuerProfile = (entry, publicKey) =>
@@ -525,9 +548,9 @@ export function verifyActivationEvidence(
     : evidence.credential;
   if (!equal(activationEvidenceCommitment(evidence, credential), permit.activationEvidenceHash))
     failures.push(authorization('ACTIVATION_EVIDENCE_HASH'));
-  let proof;
+  let proof, publicKey;
   try {
-    proof = verifyBody(evidence, activation, parent);
+    ({ proof, publicKey } = verifyBody(evidence, activation, parent));
   } catch (error) {
     failures.push(error);
   }
@@ -536,12 +559,18 @@ export function verifyActivationEvidence(
     error.failures = failures.map((failure) => failure.code);
     throw error;
   }
-  return {
+  const result = {
     kind: evidence.kind,
     activation: 'EVIDENCE_VERIFIED',
     activationCredential: parent ? 'CERTIFIED_BINDING' : 'PERMIT_AUTHORITY_ATTESTED',
     counter: proof.counter,
   };
+  const algorithm = classicalKeyAlgorithm(publicKey);
+  if (algorithm)
+    activationSignatures.set(result, [
+      { algorithm, role: 'WEBAUTHN_ACTIVATION', signature: evidence.assertion.signature },
+    ]);
+  return result;
 }
 
 /**

@@ -43,7 +43,8 @@ function statusWriter(r, type) {
 
 for (const [label, format, type, demo] of variants)
   test(label + ' historical visibility and authority bounds', async (t) => {
-    let clock = 1_800_000_000;
+    // A fixed clock one day before the tier A classical signature deadline (S2).
+    let clock = 1_796_083_200;
     t.mock.method(Date, 'now', () => clock * 1000);
     await demo({
       trustedTime: true,

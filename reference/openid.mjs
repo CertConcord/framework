@@ -47,7 +47,7 @@ import {
   decryptJWE,
 } from './jose.mjs';
 import { parseCertificate } from './pki.mjs';
-import { OPENID_TRANSPORT } from './classical-exceptions.mjs';
+import { ISO_18013_IDENTITY, OPENID_TRANSPORT } from './classical-exceptions.mjs';
 import {
   MDOC_CONFIG,
   DOCTYPE,
@@ -1267,9 +1267,11 @@ export class PresentationVerifier {
       const expectedDeviceClaims = r.activationHash.length
         ? new Map([[NAMESPACE, new Map([['activation_hash', r.activationHash]])]])
         : new Map();
+      // A live OpenID4VP presentation: the named ISO 18013 identity live-use exception.
       const v = verifyMdoc(bytes, {
         issuerKey: issuer.publicKey,
         certificate,
+        classicalException: ISO_18013_IDENTITY,
         sessionTranscript,
         requested: requestedNamespaces(query.claims.map((c) => c.path)),
         docType: query.meta.doctype_value,

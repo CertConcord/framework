@@ -47,6 +47,7 @@ import {
   ACTIVATION_EVIDENCE,
   activationEvidenceLeaves,
   activationEvidenceTypes,
+  activationClassicalSignatures,
   activationResultFields,
   organizationActivationBody,
   packageActivationOutcome,
@@ -392,7 +393,8 @@ function verifyCompletePackage(
         })
       : {};
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
-  let signatureCounters = activated?.counter !== undefined && { activation: activated.counter };
+  let signatureCounters = activated?.counter !== undefined && { activation: activated.counter },
+    activationSignatures = activationClassicalSignatures(activated);
   const activationCredential = organizationActivationBody(policy)
     ? 'ORGANIZATION_AUTHORIZATION'
     : passkey
@@ -579,6 +581,7 @@ function verifyCompletePackage(
         ),
     );
     signatureCounters = operation?.signatureCounters;
+    activationSignatures = activationClassicalSignatures(operation);
   }
   const executionResult = execution
     ? nested(
@@ -657,8 +660,9 @@ function verifyCompletePackage(
     evaluated(evaluation, 'transparency', 'VALID', 'SELECTED_TRANSPARENCY_VALID');
   // S2 at the validation time knowledgeTime. An UNSUPPORTED deadline result outranks an
   // INDETERMINATE authority result; otherwise the authority result comes first. The document
-  // signature and an X.509 issuer signature are covered by a post-quantum DOCUMENT timestamp;
-  // a classical DOCUMENT timestamp only by the relying party's source.
+  // signature, an X.509 issuer signature and the retained WebAuthn activation assertion are
+  // covered by a post-quantum DOCUMENT timestamp; a classical DOCUMENT timestamp only by the
+  // relying party's source.
   const classicalFailure = classicalDeadlineFailure(
     [
       {
@@ -678,6 +682,7 @@ function verifyCompletePackage(
               cover: classical.cover,
             },
           ]),
+      ...activationSignatures.map((entry) => ({ ...entry, cover: classical.cover })),
       ...classical.signatures,
     ],
     { at: knowledgeTime, policy: s2 },

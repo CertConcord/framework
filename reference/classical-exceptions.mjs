@@ -3,8 +3,11 @@
 // Post-quantum is the default. Classical key generation, signing and encryption are refused
 // with CLASSICAL_OUTPUT_UNSUPPORTED unless the caller names one of the exceptions below and the
 // exception covers the primitive. Verification of classical signatures is never gated here; on
-// the verification side every classical signature stays bound by the S2 per-algorithm deadline
-// (classical-deadline.mjs), and no exception makes a post-quantum claim.
+// the verification side every classical signature that becomes evidence stays bound by the S2
+// deadline of its algorithm's tier (classical-deadline.mjs), and no exception makes a
+// post-quantum claim. Only three live uses are evaluated without that deadline, and each
+// reports its classicalTier: WebAuthn authentication, ACME retrieval and the
+// ISO-18013-IDENTITY live presentation. The list is closed.
 //
 // Each entry lists the classical inventory rows it covers, the primitives it may reach, the S2
 // algorithm identifiers that bound its signatures, and its isolation note.

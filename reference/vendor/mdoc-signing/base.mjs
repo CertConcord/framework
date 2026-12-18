@@ -4,7 +4,8 @@ import { Tag, DEFAULT_CBOR_MAX_ITEMS, boundedCborView, encode, encodeBounded, de
 import { documentKeyRelation } from './key-relation.mjs';
 import { requireThat, validationFailure } from './errors.mjs';
 import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
-import { requireClassicalCoverage, selectClassicalOptions } from './classical-deadline.mjs';
+import { classicalTier, requireClassicalCoverage, selectClassicalException,
+  selectClassicalOptions } from './classical-deadline.mjs';
 import { verifyLegacyStatusToken } from './legacy-status-token.mjs';
 
 export const SIGNING_DOCTYPE = 'org.certconcord.signer.1';
@@ -214,21 +215,26 @@ function issuerSignedAt(credential, { issuerKey, certificate, docType = SIGNING_
 }
 
 // Cryptographic issuer authentication at an explicit time. This does not admit an issuer.
-// An ES256 issuerAuth at or after the classical deadline also needs post-quantum coverage.
+// An ES256 issuerAuth at or after its tier deadline also needs post-quantum coverage, except
+// for the named ISO 18013 identity live-use exception, which skips the deadline. Every ES256
+// result reports its classical tier.
 export function verifyIssuerSigned(credential, options = {}) {
   const selectedBytes = selectedIssuerCredential(credential, true);
   const { issuerKey, certificate, docType = SIGNING_DOCTYPE, at,
-    allowPartial = false, classicalDeadlines, classicalCoverage } = options;
+    allowPartial = false, classicalDeadlines, classicalCoverage, classicalException } = options;
   const { classicalDeadlines: deadlines, classicalCoverage: coverage } =
     selectClassicalOptions({ classicalDeadlines, classicalCoverage });
+  const exception = selectClassicalException(classicalException);
   const facts = issuerSignedAt(credential, { issuerKey, certificate, docType, allowPartial }, at, selectedBytes);
   if (facts.issuerAlgorithm !== -7) return facts;
+  const classical = { ...facts, classicalTier: classicalTier('ecdsa-p256') };
+  if (exception !== undefined) return { ...classical, classicalException: exception };
   // Without a certificate binding, coverage of the signature value cannot be attributed to
   // this certificate, so the callback is not consulted.
   const covered = requireClassicalCoverage({ deadlines, coverage: facts.certificateBound ? coverage : undefined, at,
     algorithm: 'ecdsa-p256', role: 'ISSUER_AUTH', signature: decode(facts.issuerAuthBytes)[3],
     certificate: facts.certificateBytes });
-  return covered ? { ...facts, classicalCoverage: [covered] } : facts;
+  return covered ? { ...classical, classicalCoverage: [covered] } : classical;
 }
 
 // Historical composition verifies the issuer signature and its H validity before the
@@ -404,11 +410,11 @@ function verifySigningCredentialInternal(credential, options = {}, deferMissingS
     requireThat(decision.overall === 'VALID', 'MDOC_STATUS_' + decision.status, decision.overall);
   const issuerSignature = decode(validated.issuerAuthBytes)[3];
   const issuerPending = deferredV2 ? Object.freeze({ role: 'ISSUER_AUTH',
-    algorithm: 'ecdsa-p256', deadline: deadlines['ecdsa-p256'],
+    algorithm: 'ecdsa-p256', deadline: deadlines['ecdsa-p256'], tier: classicalTier('ecdsa-p256'),
     signatureHash: hash('sha256', issuerSignature).toString('hex'),
     certificateHash: hash('sha256', validated.certificateBytes).toString('hex') }) : undefined;
   const statusPending = deferredV2 ? Object.freeze({ ...decision.verifiedSignature,
-    deadline: deadlines['ecdsa-p256'] }) : undefined;
+    deadline: deadlines['ecdsa-p256'], tier: classicalTier('ecdsa-p256') }) : undefined;
   return { result: { ...validated,
     overall: deferredV2 ? 'INDETERMINATE' : decision.overall,
     ...(deferredV2 ? { reason: 'MDOC_CLASSICAL_S2_PENDING',
@@ -552,7 +558,7 @@ export function verifySignedDocument(document, signature, credential, options) {
     requireThat(documentSignature.signature.length === 64, 'MDOC_DOCUMENT_SIGNATURE');
     const documentPending = Object.freeze({ role: 'DOCUMENT_SIGNATURE',
       algorithm: 'ecdsa-p256', deadline: retainedOptions.classicalDeadlines['ecdsa-p256'],
-      signatureHash: hash('sha256', documentSignature.signature).toString('hex') });
+      tier: classicalTier('ecdsa-p256'), signatureHash: hash('sha256', documentSignature.signature).toString('hex') });
     return { ...validated, documentSignature,
       s2Pending: Object.freeze([...validated.s2Pending, documentPending]) };
   }

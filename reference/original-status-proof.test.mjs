@@ -33,7 +33,8 @@ function decision(error, overall, code) {
 }
 
 test('original CMS status proof derives its identity and preserves historical bounds', async (t) => {
-  let clock = 1_800_000_000;
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  let clock = 1_796_083_200;
   t.mock.method(Date, 'now', () => clock * 1000);
   await runDemo({
     trustedTime: true,
@@ -634,7 +635,8 @@ test('original CMS status proof derives its identity and preserves historical bo
 });
 
 test('native mdoc keeps its valid document decisions when CMS proof selection is unsupported', async (t) => {
-  let clock = 1_800_100_000;
+  // A fixed clock before the tier A classical signature deadline (S2).
+  let clock = 1_796_100_000;
   t.mock.method(Date, 'now', () => clock * 1000);
   await runFoundationDemo({
     trustedTime: true,

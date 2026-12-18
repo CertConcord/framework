@@ -569,7 +569,9 @@ test('M20: a wallet skips omitted optional metadata endpoints and classifies bad
   }
 });
 
-test('am: a credential-log reservation is released after delivery', async () => {
+test('am: a credential-log reservation is released after delivery', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await runFoundationDemo({
     activationMode: 'HUMAN_WEBAUTHN',
     onComplete: async (r) => {

@@ -39,7 +39,7 @@ Each case names its package bytes, a separate public trust input, the exact stab
 
 | Case | Change | SDK result | verifySignaturePackage |
 | --- | --- | --- | --- |
-| `cms-webauthn-valid` | none | VALID `ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED`, `EVIDENCE_VERIFIED`, `PERMIT_AUTHORITY_ATTESTED` | VALID_UNDER_POLICY |
+| `cms-webauthn-valid` | none | INDETERMINATE `CLASSICAL_DEADLINE_NO_POE` (historically VALID `ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED`, `EVIDENCE_VERIFIED`, `PERMIT_AUTHORITY_ATTESTED`) | INDETERMINATE `CLASSICAL_DEADLINE_NO_POE` (historically VALID_UNDER_POLICY) |
 | `cms-webauthn-missing-evidence` | ActivationEvidence absent; the same TSA timestamps the remaining package at P | INDETERMINATE `ECP_MISSING_OBJECT` | same |
 | `cms-webauthn-missing-evidence-wrong-role` | as above, and the permit signer lacks PERMIT_AUTHORITY | INVALID `AUTHORITY_ROLE` | same |
 | `cms-webauthn-assertion-changed` | one byte of the retained assertion signature | INVALID `ACTIVATION_EVIDENCE_HASH` | same |
@@ -50,6 +50,8 @@ Each case names its package bytes, a separate public trust input, the exact stab
 | `cms-webauthn-late-timestamp` | the document timestamp is issued after the permit expired | INVALID `DOCUMENT_TIMESTAMP_OPERATION_WINDOW` | same |
 | `cms-webauthn-late-execution` | a re-signed receipt states execution at the permit expiry | INVALID `ECP_PERMIT` | same |
 
+Every time choice of this corpus is after the tier A classical signature deadline (2026-12-02T00:00:00Z). The retained ES256 WebAuthn activation assertion therefore has no post-quantum time evidence before that deadline, and a result that relies on it is INDETERMINATE `CLASSICAL_DEADLINE_NO_POE` ([deadlines](../../../spec/profiles.md#live-uses)). A changed expectation keeps the verdict published before that rule as `historicalExpected` or `historicalPackageVerifier`. The bytes, trust inputs and time choices are unchanged.
+
 Each changed package except the trust-only cases is timestamped again by the same document TSA, so only the named input differs. Re-signed permits and receipts use the appointed permit and receipt authority. The missing-evidence ordering case shows that an established INVALID outranks the missing body.
 
 ## Retained cases
@@ -58,9 +60,9 @@ Each retained case holds the original and current package bytes, the ERS record,
 
 | Case | Change | Overall | Historical at H | Current at K |
 | --- | --- | --- | --- | --- |
-| `cms-webauthn-retained-renewed` | current package carries a refreshed GOOD status statement | VALID | VALID | VALID |
-| `cms-webauthn-retained-stale-current` | current package keeps the original status statement | INDETERMINATE | VALID | INDETERMINATE `ECP_STATUS_STALE` |
-| `cms-webauthn-retained-known-compromise` | the history publishes a compromise of the permit and receipt key at K | INVALID | VALID | INVALID `AUTHORITY_REVOKED` |
+| `cms-webauthn-retained-renewed` | current package carries a refreshed GOOD status statement | INDETERMINATE (historically VALID) | INDETERMINATE `CLASSICAL_DEADLINE_NO_POE` (historically VALID) | INDETERMINATE `CLASSICAL_DEADLINE_NO_POE` (historically VALID) |
+| `cms-webauthn-retained-stale-current` | current package keeps the original status statement | INDETERMINATE | INDETERMINATE `CLASSICAL_DEADLINE_NO_POE` (historically VALID) | INDETERMINATE `ECP_STATUS_STALE` |
+| `cms-webauthn-retained-known-compromise` | the history publishes a compromise of the permit and receipt key at K | INVALID | INDETERMINATE `CLASSICAL_DEADLINE_NO_POE` (historically VALID) | INVALID `AUTHORITY_REVOKED` |
 | `cms-webauthn-retained-missing-evidence` | the preserved package lacks its ActivationEvidence leaf | INDETERMINATE | INDETERMINATE `ECP_MISSING_OBJECT` | INDETERMINATE `ECP_MISSING_OBJECT` |
 
 Preservation is VALID in every retained case.

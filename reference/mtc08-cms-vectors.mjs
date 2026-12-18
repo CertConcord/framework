@@ -224,21 +224,14 @@ export function loadMtc08CmsVectorCorpus(directory = mtc08CmsVectorDirectory) {
       manifest.retained.length <= 128,
     'VECTOR_CASE_LIMIT',
   );
-  for (const entry of manifest.documents) {
-    keys(entry, ['id', 'description', 'format', 'bytes', 'trust', 'expected', 'packageVerifier']);
-    caseID(entry);
-    need(entry.format === 'CMS', 'VECTOR_FORMAT');
-    read(entry.bytes);
-    read(entry.trust);
-    keys(entry.expected, ['overall', 'reason', 'coreRevision', 'profile', 'dimensions'], ['activation']);
-    stableActivationResult(entry.expected);
-    outcome(entry.packageVerifier, 'VALID_UNDER_POLICY');
-  }
-  for (const entry of manifest.retained) {
-    keys(entry, ['id', 'description', 'options', 'expected']);
-    caseID(entry);
-    read(entry.options);
-    keys(entry.expected, [
+  // expected is the current verdict. historicalExpected and historicalPackageVerifier, when
+  // present, keep the verdict published before the classical tier deadlines (S2).
+  const documentExpected = (value) => {
+    keys(value, ['overall', 'reason', 'coreRevision', 'profile', 'dimensions'], ['activation']);
+    stableActivationResult(value);
+  };
+  const retainedExpected = (value) => {
+    keys(value, [
       'overall',
       'preservation',
       'historicalAuthorization',
@@ -247,7 +240,30 @@ export function loadMtc08CmsVectorCorpus(directory = mtc08CmsVectorDirectory) {
       'currentKnowledgeTime',
     ]);
     for (const name of ['preservation', 'historicalAuthorization', 'currentAdmissibility'])
-      outcome(entry.expected[name]);
+      outcome(value[name]);
+  };
+  for (const entry of manifest.documents) {
+    keys(
+      entry,
+      ['id', 'description', 'format', 'bytes', 'trust', 'expected', 'packageVerifier'],
+      ['historicalExpected', 'historicalPackageVerifier'],
+    );
+    caseID(entry);
+    need(entry.format === 'CMS', 'VECTOR_FORMAT');
+    read(entry.bytes);
+    read(entry.trust);
+    documentExpected(entry.expected);
+    outcome(entry.packageVerifier, 'VALID_UNDER_POLICY');
+    if (Object.hasOwn(entry, 'historicalExpected')) documentExpected(entry.historicalExpected);
+    if (Object.hasOwn(entry, 'historicalPackageVerifier'))
+      outcome(entry.historicalPackageVerifier, 'VALID_UNDER_POLICY');
+  }
+  for (const entry of manifest.retained) {
+    keys(entry, ['id', 'description', 'options', 'expected'], ['historicalExpected']);
+    caseID(entry);
+    read(entry.options);
+    retainedExpected(entry.expected);
+    if (Object.hasOwn(entry, 'historicalExpected')) retainedExpected(entry.historicalExpected);
   }
   return Object.freeze({ directory: root, manifest: freeze(manifest), read, config });
 }

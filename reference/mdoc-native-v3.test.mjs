@@ -35,7 +35,9 @@ const statusHeader = (bundle) =>
     bundle.objects.find((object) => object.type === 'CredentialStatusList').payload.toString('utf8'),
   ).header;
 
-test('the default native signer mdoc flow issues and verifies the selected v3 suite', async () => {
+test('the default native signer mdoc flow issues and verifies the selected v3 suite', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   let complete, signer;
   const { bundle, trust, verification } = await runFoundationDemo({
     onComplete: (value) => {
@@ -72,7 +74,9 @@ test('the default native signer mdoc flow issues and verifies the selected v3 su
   assert.equal(sdk.mdocProfile, MDOC_SUITE_V3);
 });
 
-test('v3 issuance refuses classical holder keys, DEVICE_KEY profiles and ISO certificate profiles', async () => {
+test('v3 issuance refuses classical holder keys, DEVICE_KEY profiles and ISO certificate profiles', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   let complete;
   await runFoundationDemo({
     onComplete: (value) => {

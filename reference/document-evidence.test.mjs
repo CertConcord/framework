@@ -26,6 +26,8 @@ function replace(bundle, type, payload, planChanges = {}) {
 }
 
 test('offline document verification retains standalone MTC trust, time and status requirements', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const r = await runDemo({ trustedTime: true, activationMode: 'HUMAN_WEBAUTHN' }),
     trust = { ...r.trust, mtc: { ...r.trust.mtc, trustedSubtrees: [] } },
     certificate = r.bundle.objects.find((o) => o.type === 'Certificate').payload,
@@ -54,7 +56,9 @@ test('offline document verification retains standalone MTC trust, time and statu
   assert.equal(network.mock.callCount(), 0);
 });
 
-test('document evidence binds trusted time and subject admission for CMS and native mdoc', async () => {
+test('document evidence binds trusted time and subject admission for CMS and native mdoc', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   for (const format of ['CMS', 'MDOC']) {
     const r = await (format === 'CMS' ? runDemo : runFoundationDemo)({
       trustedTime: true,

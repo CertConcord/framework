@@ -5,7 +5,9 @@ import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { runDemo } from '../demo.mjs';
+import { mock } from 'node:test';
 import { runFoundationDemo } from '../foundation-demo.mjs';
+import { DEMONSTRATION_TIME } from '../demonstration-clock.mjs';
 import { runDocumentDemo } from '../document-demo.mjs';
 import { dcbor, decodeCBOR } from '../core.mjs';
 import { runDocumentVectors } from '../verify-vectors.mjs';
@@ -96,7 +98,9 @@ const humanMdocVectors = runHumanMdocVectors({ createVerifier: sdk.createVerifie
 // The MTC -08 CMS original-byte cases replay through the installed package against their
 // manifest expectations.
 const mtc08CmsVectors = runMtc08CmsDocumentVectors({ createVerifier: sdk.createVerifier });
-assert.equal(mtc08CmsVectors[0].actual.overall, 'VALID');
+// Its retained ES256 WebAuthn assertion has no post-quantum time evidence before the tier A
+// deadline (S2); the manifest keeps the earlier VALID verdict as historicalExpected.
+assert.equal(mtc08CmsVectors[0].actual.reason, 'CLASSICAL_DEADLINE_NO_POE');
 const nativeV3 = runNativeMdocV3Documents({ createVerifier: sdk.createVerifier });
 assert.equal(nativeV3.length, 7);
 runCertificateStatusVectors(sdk.createVerifier);
@@ -275,6 +279,8 @@ console.log(
   JSON.stringify({ installedPreservedDelegationStatusDurableReplay: delegationDurableReplay }),
 );
 
+// The demonstrations retain ES256 WebAuthn activations without post-quantum cover.
+mock.timers.enable({ apis: ['Date'], now: DEMONSTRATION_TIME * 1000 });
 for (const [format, executionBinding, trustedTime = false] of [
   ['CMS', false],
   ['MDOC', false],
@@ -311,6 +317,7 @@ for (const [format, executionBinding, trustedTime = false] of [
   });
   assert.equal(wrong.verify(dcbor(r.bundle)).overall, 'INVALID');
 }
+mock.timers.reset();
 const sealed = await runDocumentDemo();
 assert.equal(
   sdk.createVerifier({ format: 'CMS', trust: sealed.trust }).verify(dcbor(sealed.bundle))

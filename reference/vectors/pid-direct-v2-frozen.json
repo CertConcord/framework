@@ -6,6 +6,7 @@
     "fixedUnixTime": 1800000000,
     "capture": "selected runtime signed output with public verification inputs only"
   },
+  "currentEntry": "expected is the current verdict under the tier A classical signature deadline (2026-12-02T00:00:00Z): the ES256 signatures captured at fixedUnixTime are retained evidence with no post-quantum time evidence before that deadline, so each case is INDETERMINATE MDOC_CLASSICAL_DEADLINE_NO_POE. historicalExpected is the outcome published before the tier deadlines. The captured bytes and fixedUnixTime are unchanged.",
   "cases": [
     {
       "id": "pid-direct-independent_pq",
@@ -344,6 +345,10 @@
         }
       ],
       "expected": {
+        "overall": "INDETERMINATE",
+        "reason": "MDOC_CLASSICAL_DEADLINE_NO_POE"
+      },
+      "historicalExpected": {
         "overall": "VALID_UNDER_POLICY",
         "mdocProfile": "MDOC-SIGNING-PERSON-PQ-v2",
         "satisfiesSelectedPolicy": false
@@ -686,6 +691,10 @@
         }
       ],
       "expected": {
+        "overall": "INDETERMINATE",
+        "reason": "MDOC_CLASSICAL_DEADLINE_NO_POE"
+      },
+      "historicalExpected": {
         "overall": "VALID_UNDER_POLICY",
         "mdocProfile": "MDOC-SIGNING-PERSON-DEVICE-v2",
         "satisfiesSelectedPolicy": false

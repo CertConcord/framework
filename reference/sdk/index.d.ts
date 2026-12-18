@@ -134,6 +134,31 @@ export interface CommonTrust {
    * ACTIVATION_QUALIFICATION_ISSUERS_MISSING.
    */
   qualificationIssuers?: { certificate: Buffer; certificateProfile?: string }[];
+  /**
+   * Relying-party deadlines of classical signatures, in Unix seconds, by algorithm. An omitted
+   * algorithm takes its tier default: tier A (ed25519, ecdsa-p256) 1796169600
+   * (2026-12-02T00:00:00Z), tier B (ecdsa-p384, ecdsa-p521, rsa) 1805068800
+   * (2027-03-15T00:00:00Z). Any other key or a value that is not a non-negative safe integer
+   * is INVALID CLASSICAL_DEADLINE_CONFIG.
+   */
+  classicalDeadlines?: Partial<
+    Record<'ed25519' | 'ecdsa-p256' | 'ecdsa-p384' | 'ecdsa-p521' | 'rsa', number>
+  >;
+  /**
+   * Relying-party source of post-quantum time evidence over a classical signature value at or
+   * after its deadline. It answers undefined or exactly { coverUpperBound }; the signature
+   * counts only when that bound is strictly earlier than the deadline.
+   */
+  classicalCoverage?: (query: ClassicalCoverageQuery) => { coverUpperBound: number } | undefined;
+}
+/** The frozen query given to classicalCoverage. */
+export interface ClassicalCoverageQuery {
+  algorithm: 'ed25519' | 'ecdsa-p256' | 'ecdsa-p384' | 'ecdsa-p521' | 'rsa';
+  tier: 'A' | 'B';
+  role: string;
+  signatureHash: string;
+  certificateHash?: string;
+  deadline: number;
 }
 export type CMSTrust = CommonTrust & {
   statusCertificate: Buffer;

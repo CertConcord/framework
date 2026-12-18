@@ -258,6 +258,8 @@ test('ERS hash renewal generates the section 5.2 order and accepts sorted Figure
 });
 
 test('standalone MTC document evidence survives certificate expiry with a distinct historical result', async (t) => {
+  // A fixed clock one day before the tier A classical signature deadline (S2).
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const r = await runArchiveDemo();
   const network = t.mock.method(globalThis, 'fetch', () => {
     throw Error('Network unavailable');

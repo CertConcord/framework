@@ -345,6 +345,26 @@
       "bytes": "files/27520c5f29cc5642825d73775cc67b58b4c5a8760ad4603af266d9fb1485dc33.cbor.b64",
       "trust": "files/a33b980c6e62c3a1a4fac667e92954dbddfdb7083f34bed4581f6dfeb7222883.json",
       "expected": {
+        "overall": "INDETERMINATE",
+        "reason": "CLASSICAL_DEADLINE_NO_POE",
+        "coreRevision": "draft-03",
+        "profile": "certconcord-ecp-cms-document-draft-03",
+        "dimensions": {
+          "integrity": {
+            "overall": "VALID",
+            "reason": "SELECTED_SIGNATURES_AND_BINDINGS_VALID"
+          },
+          "transparency": {
+            "overall": "VALID",
+            "reason": "SELECTED_TRANSPARENCY_VALID"
+          },
+          "time": {
+            "overall": "INDETERMINATE",
+            "reason": "CLASSICAL_DEADLINE_NO_POE"
+          }
+        }
+      },
+      "historicalExpected": {
         "overall": "VALID",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED",
         "coreRevision": "draft-03",
@@ -389,6 +409,10 @@
         }
       },
       "packageVerifier": {
+        "overall": "INDETERMINATE",
+        "reason": "CLASSICAL_DEADLINE_NO_POE"
+      },
+      "historicalPackageVerifier": {
         "overall": "VALID_UNDER_POLICY",
         "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED"
       }
@@ -627,6 +651,22 @@
       "description": "The original package under timestamp and SHA-512 hash renewal; historical authorization at H = first proof and current admissibility with a refreshed status statement.",
       "options": "files/373f8e7973f422ec612b9e367bc837e5376c79f024150856b0b296a3e0c5f9a6.json",
       "expected": {
+        "overall": "INDETERMINATE",
+        "preservation": {
+          "overall": "VALID"
+        },
+        "historicalAuthorization": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE"
+        },
+        "currentAdmissibility": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE"
+        },
+        "historicalKnowledgeTime": 1796691975,
+        "currentKnowledgeTime": 1796864775
+      },
+      "historicalExpected": {
         "overall": "VALID",
         "preservation": {
           "overall": "VALID"
@@ -653,6 +693,22 @@
           "overall": "VALID"
         },
         "historicalAuthorization": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE"
+        },
+        "currentAdmissibility": {
+          "overall": "INDETERMINATE",
+          "reason": "ECP_STATUS_STALE"
+        },
+        "historicalKnowledgeTime": 1796691975,
+        "currentKnowledgeTime": 1796864775
+      },
+      "historicalExpected": {
+        "overall": "INDETERMINATE",
+        "preservation": {
+          "overall": "VALID"
+        },
+        "historicalAuthorization": {
           "overall": "VALID",
           "reason": "ALL_SELECTED_POLICY_REQUIREMENTS_SATISFIED"
         },
@@ -669,6 +725,22 @@
       "description": "The retained history publishes an authenticated compromise of the permit and receipt key at the current knowledge time.",
       "options": "files/dc2826d8ebd35d4696b424956db25251ad03e4728235de0964b36d100e85ce42.json",
       "expected": {
+        "overall": "INVALID",
+        "preservation": {
+          "overall": "VALID"
+        },
+        "historicalAuthorization": {
+          "overall": "INDETERMINATE",
+          "reason": "CLASSICAL_DEADLINE_NO_POE"
+        },
+        "currentAdmissibility": {
+          "overall": "INVALID",
+          "reason": "AUTHORITY_REVOKED"
+        },
+        "historicalKnowledgeTime": 1796691975,
+        "currentKnowledgeTime": 1796864775
+      },
+      "historicalExpected": {
         "overall": "INVALID",
         "preservation": {
           "overall": "VALID"

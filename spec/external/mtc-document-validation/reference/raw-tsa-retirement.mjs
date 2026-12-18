@@ -1,4 +1,4 @@
-import {certificate, digest, noRevocationAvailable, OID, x509Verified} from './cert-der.mjs';
+import {certificate, classicalEntry, digest, noRevocationAvailable, OID, x509Verified} from './cert-der.mjs';
 import {parseCrl, combineBaseAndDelta, freshestUris, admitCrlSigner, crlReadKey, assertRolloverOrder, assertSameCrlIssuer} from './crl-der.mjs';
 import {carriedDelegates, parseOcsp, ocspSignedBy, admitOcspSigner, assertOcspSigningUsage} from './ocsp-der.mjs';
 import {DerError} from './der.mjs';
@@ -14,7 +14,13 @@ const result = (decision, reason, details = {}) => ({decision,
 // This is one source-signed revocation observation about a verified token.
 // Source admission, trusted receipt time, status-stream completeness and
 // clock reliability remain external to this bounded application profile.
+// PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs at
+// knownAt (TSA_RETIREMENT).
 export function assessRawTsaRetirement(input) {
+  return classicalEntry('TSA_RETIREMENT', input?.knownAt, input, () => assessRawTsaRetirement_unchecked(input));
+}
+
+function assessRawTsaRetirement_unchecked(input) {
   if (!input || typeof input !== 'object') fail('TSA_RETIREMENT_INPUT');
   const responseDer = snapshotMtcBuffer(input.responseDer, 'TSA_RETIREMENT_INPUT');
   const coveredDer = snapshotMtcBuffer(input.coveredDer, 'TSA_RETIREMENT_INPUT');
