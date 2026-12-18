@@ -1535,8 +1535,8 @@
     },
     {
       "path": "reference/mtc-landmark-state.test.mjs",
-      "bytes": 30832,
-      "sha256": "7700507b29f3eb89c666cc0058cd35b6c25618f9872b66d53da94b4d755d32ed"
+      "bytes": 31101,
+      "sha256": "e5810bedd4322f18cf32bf34979d3b865e5165621f01ee727d187b741e801571"
     },
     {
       "path": "reference/mtc-log-rotation-fixtures.mjs",

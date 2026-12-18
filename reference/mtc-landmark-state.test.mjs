@@ -453,9 +453,18 @@ test('landmark root scope snapshots survive caller and returned-cache mutation',
   const entries = [m.logEntryFromTBS(tbs), Buffer.from('00000000', 'hex')];
   const sequence = [{ number: 0, size: 0, expiry: 0 },
     { number: 1, size: 2, expiry: at + 3600 }];
-  const d0 = await distribution(entries, sequence, { rtmHash: r0 });
-  const d1 = await distribution(entries, sequence, { rtmHash: r1 });
-  const d2 = await distribution(entries, sequence, { rtmHash: r0, policyHash: p1 });
+  // The distributions are issued at `at`, so a second boundary while they are published cannot
+  // move their issue time past the acceptance time below.
+  const realNow = Date.now;
+  Date.now = () => at * 1000;
+  let d0, d1, d2;
+  try {
+    d0 = await distribution(entries, sequence, { rtmHash: r0 });
+    d1 = await distribution(entries, sequence, { rtmHash: r1 });
+    d2 = await distribution(entries, sequence, { rtmHash: r0, policyHash: p1 });
+  } finally {
+    Date.now = realNow;
+  }
   const relative = p.certificateFromTBS(tbs, p.OID.mtc, m.encodeProof({
     start: 0, end: 1, inclusion: m.inclusionProof(entries, 0, 0, 1),
   }));
