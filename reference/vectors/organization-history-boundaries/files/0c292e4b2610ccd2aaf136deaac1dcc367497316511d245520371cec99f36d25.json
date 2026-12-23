@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "46fa0f48a5070e2e3c2350bf0c2805d58124b5f4",
+  "baselineTree": "09c38ef193a964ad744775ce734afc64784a7e7d",
+  "description": "Synthetic public bytes authored from the named baseline plus the separately hashed reviewed sources. These declarations and inventory hashes are not authority signatures or executing-code attestation.",
+  "runtime": {
+    "node": "v24.15.0",
+    "openssl": "3.5.5"
+  },
+  "dependencyLock": {
+    "path": "package-lock.json",
+    "sha256": "6adb9b476ef5506cb0376d02a875427371e61552fa54117c80fed4fd96bb9637"
+  },
+  "semanticSHA256": "689d917ee9af4f4041f129fea78676c57a2f6b005e010036f2ca019617cc93ff",
+  "sources": [
+    {
+      "path": "tools/freeze-organization-boundary-vectors.mjs",
+      "sha256": "1edf603245056ebf7612efea9d0c8a6048938ae22769c6940d71dd6b88f68453"
+    },
+    {
+      "path": "reference/organization-history-boundary-semantics.mjs",
+      "sha256": "689d917ee9af4f4041f129fea78676c57a2f6b005e010036f2ca019617cc93ff"
+    },
+    {
+      "path": "tools/freeze-organization-vectors.mjs",
+      "sha256": "c2609e83526418c765273fed167808655c0c0ccbc9eb1e06d2a7f0134101aee0"
+    },
+    {
+      "path": "reference/fixtures-history-independent.mjs",
+      "sha256": "c6ae3be459b38f7fc418fba38b4ef47d46912d63bbc7aefcfc46af59512ce760"
+    },
+    {
+      "path": "reference/organization-delegation-fixtures.mjs",
+      "sha256": "e23f35b84f452fc2af1e7b22db7ecddad7d46701ac8b7e3f0b37c41b7ddefb3c"
+    },
+    {
+      "path": "reference/organization-vector-corpus.mjs",
+      "sha256": "bb010383ebe947ebeb149effd2e5104416ccda15515471301bd1d52dc8dc04e2"
+    },
+    {
+      "path": "reference/vector-corpus.mjs",
+      "sha256": "b78041f2ee023d067c0f243d5b1dcb7e8c277b3ed04dab32d9c8f31f7ed5fab0"
+    },
+    {
+      "path": "reference/verify-organization-vectors.mjs",
+      "sha256": "b4d89a537f9b51b7d61a5a9d701b64db3daddf605ca0ffba94340e4a65599c2e"
+    },
+    {
+      "path": "reference/organization-history.mjs",
+      "sha256": "32b70d19f001be5250fd14f97e053d13b71bcb7c76e9b9f5e370f2b7b95c6437"
+    },
+    {
+      "path": "reference/organization-history-source.mjs",
+      "sha256": "4e1238d59f5dcd6865bcf44e3d1a7ec790148e12c0ab12c1de9980ab1466144c"
+    },
+    {
+      "path": "reference/organization-delegation-evidence.mjs",
+      "sha256": "598e82a3b6e2808494483f1655a71b104069d2e89a8a52dc68a687bac92528d5"
+    },
+    {
+      "path": "reference/retained-authorities.mjs",
+      "sha256": "b0da807a22be1a8fa0d02ac55022b88565ceba00087ea44737a8125949d21fc2"
+    },
+    {
+      "path": "reference/authority-history.mjs",
+      "sha256": "ebdfee96a51d6c30c33bc5e4c20003c87dc17a5dbe99086e8e4d7b64f6bb133b"
+    },
+    {
+      "path": "reference/archive.mjs",
+      "sha256": "14005adcd6664894635f8a8a6a89d8099cc51b006647dcd093f8e6ecbccad949"
+    },
+    {
+      "path": "reference/timestamp.mjs",
+      "sha256": "e612a3dd367c2f9503c8693f5382a3aa2e0a80226ef1b0ab8d8665d0a9d2c0fd"
+    },
+    {
+      "path": "reference/document-evidence.mjs",
+      "sha256": "65fa19425b27f5008d3e2227db85b9dc5accab3fbef2f364a2985bd75f227161"
+    },
+    {
+      "path": "reference/enrollment-scope.mjs",
+      "sha256": "295cb41e35870a973eab53e4aa1490414fa21d357fcf5784ddbf825eb10ad71c"
+    },
+    {
+      "path": "reference/pki.mjs",
+      "sha256": "e05cf20cd0f7835e30c7a270fb7f3ed5c81b9b541c30f3d1780a51ccf13265c8"
+    },
+    {
+      "path": "reference/core.mjs",
+      "sha256": "f1913b60793de18bb13dc63026b61d8f28afd35c2cfa416c39ade72b58ba645a"
+    },
+    {
+      "path": "reference/state.mjs",
+      "sha256": "57b55fdd0374d375ace424d677dbd4baf897fef41945dd5558f6b70e47f2ee19"
+    },
+    {
+      "path": "reference/verification-result.mjs",
+      "sha256": "d4865199efc798800a644a463f1385e2d02b42abe2dde230abafcf9e053a41d1"
+    },
+    {
+      "path": "reference/sdk/index.mjs",
+      "sha256": "b6bdecb43cf6c30278c1732c670016a22dec6ec31790ec84cbd5d887eef425f0"
+    }
+  ],
+  "command": "node tools/freeze-organization-boundary-vectors.mjs --write --approved-semantic-sha256 689d917ee9af4f4041f129fea78676c57a2f6b005e010036f2ca019617cc93ff"
+}

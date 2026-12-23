@@ -1,0 +1,123 @@
+{
+  "knowledgeTime": 1800007200,
+  "statusMaterial": [
+    {
+      "cms": {
+        "$file": "files/1ac504ee7ce44ced05d1ee1f1f5dd9ff8321f5e3e50985554dd0f26256e0591b.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/c25b744e17a87ad57262bb6149bde63595d0690b2fc1841982b62389ca4f92bd.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "cms": {
+        "$file": "files/7cc7114ffe5ca3af39fa305be92f3bceefbcc8cb67c8b27a26bce56a9e087945.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/c25b744e17a87ad57262bb6149bde63595d0690b2fc1841982b62389ca4f92bd.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "cms": {
+        "$file": "files/d2ba9940a9a8c5437a99d5ea67a86c43ca18da38faab3340fb589c75f96370dd.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/c25b744e17a87ad57262bb6149bde63595d0690b2fc1841982b62389ca4f92bd.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "cms": {
+        "$file": "files/49c2be9aba9c81632a1536d5198d2aa21da649bee589d6bbf7abc3ab2d53c325.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/c25b744e17a87ad57262bb6149bde63595d0690b2fc1841982b62389ca4f92bd.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "cms": {
+        "$file": "files/96234ced74494ab638b6c899e7ed6ba215d6d66e068b240066b0a270ebef5819.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/c25b744e17a87ad57262bb6149bde63595d0690b2fc1841982b62389ca4f92bd.bin.b64",
+        "type": "bytes"
+      }
+    }
+  ],
+  "certificateStatusMaterial": [
+    {
+      "cms": {
+        "$file": "files/d51cc41f6bfac81d34105a03c946eeb8402b39de859438cb05a967b5e7cb01e0.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/6eca23762fc574750cf1b5a83d80ca0dea163f5b5d3b77c42a53cfeee2dd5b9e.bin.b64",
+        "type": "bytes"
+      }
+    }
+  ],
+  "authorityHistory": [
+    {
+      "manifest": {
+        "$file": "files/e0b1c64c93ccdf080dd0d2f4b75dd429defb06e73408f1736afcda9e93ec1a4d.bin.b64",
+        "type": "bytes"
+      },
+      "signatures": [
+        {
+          "keyID": {
+            "$file": "files/076dde59d39d8fb7f155223fab832006bf0dac90a6acb3a128f76ea5660c2627.bin.b64",
+            "type": "bytes"
+          },
+          "signature": {
+            "$file": "files/ff8d37d087737bda95fafde0252696757ec5940182aaca30caab9a977c54c955.bin.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "publicationProof": {
+        "$file": "files/c93c1d3cb9bb5c7ebb3a24c34309b2cfb32ec8975e60c6649384ec257bdc00e4.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "manifest": {
+        "$file": "files/ee34431168af800418a041ac0dec9c469e90c339c573496a216cff6283b0939a.bin.b64",
+        "type": "bytes"
+      },
+      "signatures": [
+        {
+          "keyID": {
+            "$file": "files/076dde59d39d8fb7f155223fab832006bf0dac90a6acb3a128f76ea5660c2627.bin.b64",
+            "type": "bytes"
+          },
+          "signature": {
+            "$file": "files/33ba4b091bca8edd54e3d59e188609f2f5e59373aa46e1139558cb6d344881fc.bin.b64",
+            "type": "bytes"
+          }
+        },
+        {
+          "keyID": {
+            "$file": "files/213736fd71bdb30967bc4315a4e523baec78253e863a95c6c2d5b8afcf46b792.bin.b64",
+            "type": "bytes"
+          },
+          "signature": {
+            "$file": "files/5e7e58a87a6d2874d4d538037a634c802e81a685e8045f8c8d47704a743b49c1.bin.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "publicationProof": {
+        "$file": "files/4d7a2631680c769ecde12f45f75305e451af0b24c2fb7cf1452d7ade97d67378.bin.b64",
+        "type": "bytes"
+      }
+    }
+  ]
+}

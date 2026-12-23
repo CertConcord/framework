@@ -81,10 +81,14 @@ jobs:
           node hardware-check.mjs
           node tpm-simulator-check.mjs
   apple:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Print Xcode and Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
       - name: Build macOS Secure Enclave provider
         run: swiftc reference/native/apple/AppleSecureEnclave.swift reference/native/apple/main.swift -o "$RUNNER_TEMP/certconcord-holder"
       - name: Build iOS holder application

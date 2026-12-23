@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "authorities": [
+    {
+      "mode": "CERTIFICATE",
+      "certificate": {
+        "$file": "files/6f13c769529c56eef89cd4d498d6d8e605da99a3e799b5f826f86225029c3682.bin.b64",
+        "type": "bytes"
+      },
+      "roles": [
+        "TIMESTAMP_AUTHORITY"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/68ad9e1981605ae6c4b109f7b5cf04991b5e357746cac7d6d4fd55451d85de88.bin.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "knownAt": 1799999940,
+      "validFrom": 1799999940,
+      "validUntil": 1800010000,
+      "status": {
+        "authorityID": {
+          "$file": "files/b3356602b0f4563b9c1f34ab2bfc82f1db724e6e0899ef8cc0dde918dedbeffa.bin.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/68ad9e1981605ae6c4b109f7b5cf04991b5e357746cac7d6d4fd55451d85de88.bin.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1799999940,
+        "nextUpdate": 1800010000
+      }
+    }
+  ]
+}

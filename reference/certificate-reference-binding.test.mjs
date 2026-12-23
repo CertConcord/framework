@@ -142,7 +142,7 @@ test('an external timestamp token with an unselected digest carries a typed resu
     .children[2];
   const changed = Buffer.from(token),
     at = token.lastIndexOf(digestAlgorithm.raw);
-  // SHA-256 becomes SHA3-256; the digest algorithm is refused before the signature is read.
+  // SHA-256 becomes SHA3-256 in the SignerInfo only, so SignedData no longer declares its digest.
   changed[at + digestAlgorithm.raw.indexOf(c.oid(O.sha256)) + c.oid(O.sha256).length - 1] = 8;
   assert.equal(
     c.oidText(
@@ -161,7 +161,7 @@ test('an external timestamp token with an unselected digest carries a typed resu
         trustedIssuerName: p.parseCertificate(root).subject,
         at: 1800000040,
       }),
-    { code: 'CMS_DIGEST_ALGORITHM', overall: 'INVALID' },
+    { code: 'CMS_DIGEST_SET' },
   );
 });
 

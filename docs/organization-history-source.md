@@ -71,7 +71,7 @@ statusMaterial: [{ cms: Buffer, issuerCertificate: Buffer, evidenceRecord?: Buff
 certificateStatusMaterial: [{ cms: Buffer, issuerCertificate: Buffer, evidenceRecord?: Buffer }]
 ```
 
-RTM bodies are retained as exact canonical bytes. The adapter does not reconstruct a signed manifest from JSON. Existing root quorum, predecessor continuity and dual-quorum root succession rules remain in force. The caller supplies a complete retained history to this memory adapter. Missing history or current coverage is not replaced by a cached positive decision.
+RTM bodies are retained as exact canonical bytes. The adapter does not reconstruct a signed manifest from JSON. Existing root quorum, predecessor continuity and dual-quorum root succession rules remain in force. The caller supplies a complete retained history to this memory adapter. Missing history or current coverage is not replaced by a cached positive decision. A manifest whose publication upper bound is after K adds nothing to the result, but it must authenticate, and a withdrawal in it that reaches the operation leaves the current result `INDETERMINATE`/`AUTHORITY_STATUS_NOT_YET_KNOWN`; see [retained authorities](historical-validation.md). A durable source reads such a manifest for that verification only and retains it once K reaches its upper bound.
 
 The historical view uses exact P, including fractional accuracy, as both state and knowledge time. Current historical admissibility uses state P and latest selected K. Publication coverage is evaluated for the corresponding knowledge view, so a missing latest window does not erase an independently established historical result. Every current status and authority check still uses current coverage.
 

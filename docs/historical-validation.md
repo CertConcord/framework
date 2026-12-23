@@ -121,7 +121,17 @@ its public key.
 The publication verifier authenticates existing RFC 3161 or ERS evidence at the
 configured `validationTime`. It returns a conservative proof-of-existence upper
 bound. This verification time is separate from the historical `knowledgeTime`:
-a valid later publication is excluded from an earlier knowledge view. Content
+a valid later publication is excluded from an earlier knowledge view. A
+publication is later than K when its upper bound, the declared time plus the
+stated accuracy, is greater than K; an upper bound of exactly K is known. Its
+token is verified in either case. For the latest knowledge time a later snapshot
+is also authenticated in full, with its root signatures, predecessor and status
+bindings, and a failure is reported as for any other snapshot. It adds no
+appointment, status or coverage. If it revokes the requested key from an
+effective or compromise time at or before the state time, a result that would
+otherwise be VALID is `INDETERMINATE/AUTHORITY_STATUS_NOT_YET_KNOWN`: the
+withdrawal is at hand but not yet known at K. An earlier knowledge view, such as the one at P, does not depend
+on the content of a later snapshot. Content
 timestamps cannot substitute for an authenticated publication bound. Appointments
 are selected at operation time, while status and incidents use the selected
 knowledge time. Retirement or rotation does not delete an earlier appointment;
@@ -198,7 +208,9 @@ verified with as `certificate`. Authority for that TSA comes only from
 the retained history: the resolver must admit the certificate in the trust
 domain at `poeUpperBound`, and a revocation probe at the knowledge time must obtain
 a status that does not report it revoked. The history cannot appoint, extend or replace that TSA, and a
-publication pin only selects the token's certificate. A missing resolver,
+publication pin only selects the token's certificate. The callback receives the
+validation time as `at`; how it bounds the token's time against it is the
+caller's responsibility, and a refusal by the callback stands. A missing resolver,
 certificate or decision, or any incomplete decision, produces
 `INDETERMINATE/HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; an established
 `INVALID` decision such as `AUTHORITY_REVOKED` is `INVALID` with that reason.

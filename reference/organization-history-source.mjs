@@ -294,13 +294,14 @@ function selectTimestamp(token, pins) {
   need(candidates.length === 1, 'ORG_HISTORY_SOURCE_TIMESTAMP_AMBIGUOUS', 'UNSUPPORTED');
   return candidates[0];
 }
-function publicationProof(proof, imprint, at, knowledgeTime, selected) {
+// The token is verified without a time limit. Whether its entry is later than the knowledge time
+// is decided once, by the retained resolver, from the upper bound returned here.
+function publicationProof(proof, imprint, knowledgeTime, selected) {
   const pin = selectTimestamp(proof, selected.publication);
   const { info, subsetFailure } = evaluateTimestampToken(proof, {
     ...pin,
     imprint,
-    at,
-    maxFutureSkew: 0,
+    at: Infinity,
   });
   // A classical token under the post-quantum subset is reported after the publication checks:
   // an INVALID result still wins, and the subset outranks missing information.
@@ -475,9 +476,9 @@ function verifierOptions(state, readKnowledge) {
         algorithmDeadlines: config.retainedAuthorities.algorithmDeadlines,
         history,
         validationTime: value.knowledgeTime,
-        verifyPublication: ({ imprint, proof, at }) => {
+        verifyPublication: ({ imprint, proof }) => {
           try {
-            return publicationProof(proof, imprint, at, query.knowledgeTime, selected);
+            return publicationProof(proof, imprint, query.knowledgeTime, selected);
           } catch (error) {
             return verificationOutcome(error);
           }
@@ -518,8 +519,10 @@ class RetainedHistory {
   constructor(selected) {
     this.selected = selected;
     this.nodes = new Map();
+    this.later = new Map();
   }
   add(entries, K) {
+    this.later.clear();
     const admitted = [],
       updates = [],
       failures = [],
@@ -531,8 +534,16 @@ class RetainedHistory {
         const previous =
           manifest.previousHash === null
             ? undefined
-            : this.nodes.get(manifest.previousHash?.toString('hex'));
-        need(manifest.serial === 0 || previous, 'HISTORY_PREDECESSOR_MISSING', 'INDETERMINATE');
+            : (this.nodes.get(manifest.previousHash?.toString('hex')) ??
+              this.later.get(manifest.previousHash?.toString('hex')));
+        if (manifest.serial !== 0 && !previous) {
+          // Another manifest with the preceding serial is a conflict; an absent one can still arrive.
+          const conflict = [...this.nodes.values(), ...this.later.values()].some(
+            (node) => node.manifest.serial === manifest.serial - 1,
+          );
+          need(!conflict, 'HISTORY_MANIFEST_CHAIN');
+          need(false, 'HISTORY_PREDECESSOR_MISSING', 'INDETERMINATE');
+        }
         const checkpoint = authenticateRetainedAuthorityEntry({
           trustDomainID: config.trust.trustDomainID,
           governance: config.retainedAuthorities.governance,
@@ -542,13 +553,22 @@ class RetainedHistory {
           validationTime: K,
           knowledgeTime: K,
           strictRecords: true,
-          verifyPublication: ({ proof, imprint, at }) =>
-            publicationProof(proof, imprint, at, K, this.selected),
+          verifyPublication: ({ proof, imprint }) =>
+            publicationProof(proof, imprint, K, this.selected),
           publicationAuthorityResolver: this.selected.publicationAuthorityResolver,
+          includeLater: true,
         });
-        if (!checkpoint) continue;
         const id = checkpoint.hash.toString('hex'),
           old = this.nodes.get(id);
+        if (checkpoint.published > K) {
+          // Consulted for this verification only; it is retained once it is known.
+          const fork = [...this.nodes, ...this.later].some(
+            ([other, node]) => other !== id && node.manifest.serial === checkpoint.serial,
+          );
+          need(!fork, 'HISTORY_FORK');
+          if (!old) this.later.set(id, { raw, manifest, checkpoint });
+          continue;
+        }
         if (!old || checkpoint.published < old.checkpoint.published) {
           this.nodes.set(id, { raw, manifest, checkpoint });
           updates.push(raw);
@@ -561,14 +581,15 @@ class RetainedHistory {
     return { admitted, updates, failures };
   }
   chain() {
-    let node = [...this.nodes.values()].sort((a, b) => b.manifest.serial - a.manifest.serial)[0];
+    const known = new Map([...this.later, ...this.nodes]);
+    let node = [...known.values()].sort((a, b) => b.manifest.serial - a.manifest.serial)[0];
     const entries = [];
     while (node) {
       entries.unshift({ ...node.raw, manifest: node.manifest });
       node =
         node.manifest.previousHash === null
           ? undefined
-          : this.nodes.get(node.manifest.previousHash.toString('hex'));
+          : known.get(node.manifest.previousHash.toString('hex'));
     }
     return entries;
   }

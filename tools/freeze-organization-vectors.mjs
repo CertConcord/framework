@@ -24,7 +24,7 @@ const repository = fileURLToPath(new URL('../', import.meta.url));
 const semanticsPath = 'reference/organization-history-vector-semantics.mjs';
 const body = (member) =>
   readControl(member.cms, 'OrganizationDelegationStatus', member.issuerCertificate);
-const rawHistory = (history) =>
+export const rawHistory = (history) =>
   history.map((entry) => ({
     manifest: c.dcbor(entry.manifest),
     signatures: copy(entry.signatures),
@@ -277,13 +277,26 @@ export async function createOrganizationHistoryVectorInputs() {
   }
 }
 
+const scenarioCorpus = {
+  tool: 'tools/freeze-organization-vectors.mjs',
+  semantics: semanticsPath,
+  sources: [],
+  baselineCommit: '986ae4d3aa4d2b0423bf92948e7cecba3ff98dbd',
+  baselineTree: '14f5bd41b6d7f9dc575c59e7e8e05d4361d8ba75',
+  description:
+    'Frozen synthetic original organization evidence with external public trust and explicit knowledge snapshots.',
+  createInputs: createOrganizationHistoryVectorInputs,
+  assertOutcome: assertOrganizationHistoryOutcome,
+};
+
 /** A separate, explicit authoring operation. Never imported by offline replay. */
 export async function freezeOrganizationHistoryVectors({
   directory = defaultOrganizationHistoryVectorDirectory,
   semanticSHA256,
   sdk,
+  corpus = scenarioCorpus,
 } = {}) {
-  const semanticBytes = fs.readFileSync(join(repository, semanticsPath));
+  const semanticBytes = fs.readFileSync(join(repository, corpus.semantics));
   assert.equal(
     semanticSHA256,
     vectorHash(semanticBytes),
@@ -293,7 +306,7 @@ export async function freezeOrganizationHistoryVectors({
     !fs.existsSync(join(directory, 'manifest.json')),
     'Refuse to overwrite an existing frozen corpus',
   );
-  const entries = await createOrganizationHistoryVectorInputs();
+  const entries = await corpus.createInputs();
   const selectedSDK = sdk ?? (await import('../reference/sdk/index.mjs'));
   const outcomes = [];
   for (const entry of entries) {
@@ -306,7 +319,7 @@ export async function freezeOrganizationHistoryVectors({
       const actual = selectedSDK
         .createOrganizationHistoryVerifier({ source })
         .verify({ originalBytes: entry.originalBytes, evidenceRecord: entry.evidenceRecord });
-      assertOrganizationHistoryOutcome(entry, actual);
+      corpus.assertOutcome(entry, actual);
       // Lossless representation and independent assertions precede every capture.
       outcomes.push(canonicalVectorJSON(actual));
     } catch (error) {
@@ -370,8 +383,9 @@ export async function freezeOrganizationHistoryVectors({
     expected: add(outcomes[index], 'json', 'application/json', 'utf8'),
   }));
   const sourcePaths = [
-    'tools/freeze-organization-vectors.mjs',
-    semanticsPath,
+    corpus.tool,
+    corpus.semantics,
+    ...corpus.sources,
     'reference/fixtures-history-independent.mjs',
     'reference/organization-delegation-fixtures.mjs',
     'reference/organization-vector-corpus.mjs',
@@ -394,8 +408,8 @@ export async function freezeOrganizationHistoryVectors({
   ];
   const provenance = json({
     schemaVersion: 1,
-    baselineCommit: '986ae4d3aa4d2b0423bf92948e7cecba3ff98dbd',
-    baselineTree: '14f5bd41b6d7f9dc575c59e7e8e05d4361d8ba75',
+    baselineCommit: corpus.baselineCommit,
+    baselineTree: corpus.baselineTree,
     description:
       'Synthetic public bytes authored from the named baseline plus the separately hashed reviewed sources. These declarations and inventory hashes are not authority signatures or executing-code attestation.',
     runtime: { node: process.version, openssl: process.versions.openssl },
@@ -408,15 +422,12 @@ export async function freezeOrganizationHistoryVectors({
       path,
       sha256: vectorHash(fs.readFileSync(join(repository, path))),
     })),
-    command:
-      'node tools/freeze-organization-vectors.mjs --write --approved-semantic-sha256 ' +
-      semanticSHA256,
+    command: 'node ' + corpus.tool + ' --write --approved-semantic-sha256 ' + semanticSHA256,
   });
   const manifest = {
     schemaVersion: 1,
     profile: organizationVectorProfile,
-    description:
-      'Frozen synthetic original organization evidence with external public trust and explicit knowledge snapshots.',
+    description: corpus.description,
     provenance,
     files: [...inventory.values()]
       .map(({ descriptor }) => descriptor)

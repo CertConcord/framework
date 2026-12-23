@@ -173,16 +173,19 @@ export function createPublicationAuthorityResolver({ trustDomainID, authorities 
 
 // Shared raw-entry authentication. The durable source replays this function at
 // each entry's recorded admission time; no serialized appointment is imported.
+// An entry is later than the knowledge time when the upper bound of its publication exceeds it.
+// It is left out (null), or with `includeLater` authenticated as known at its own publication.
 export function authenticateRetainedAuthorityEntry({ trustDomainID, governance, algorithmDeadlines,
   entry, previous, validationTime, knowledgeTime, verifyPublication, publicationAuthorityResolver,
-  strictRecords = false }) {
+  strictRecords = false, includeLater = false }) {
   fields(entry, ['manifest', 'signatures', 'publicationProof']);
   const { manifest, signatures } = entry;
   const publication = verifyPublication({ imprint: manifestPublicationImprint(entry),
     proof: Buffer.from(entry.publicationProof), at: validationTime });
   const published = publicationUpperBound(publication);
-  if (published > knowledgeTime) return null;
-  publicationAuthority(publicationAuthorityResolver, publication, trustDomainID, published, knowledgeTime);
+  if (published > knowledgeTime && !includeLater) return null;
+  publicationAuthority(publicationAuthorityResolver, publication, trustDomainID, published,
+    Math.max(published, knowledgeTime));
   fields(manifest, ['schemaVersion', 'trustDomainID', 'serial', 'previousHash', 'issuedAt',
     'notBefore', 'notAfter', 'coverageUntil', 'authorities'], ['successor']);
   requireThat(manifest.schemaVersion === 2 && equal(manifest.trustDomainID, trustDomainID) &&
@@ -238,16 +241,22 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       const incidents = new Map();
       const incidentKeys = new Map();
       const currentStatus = new Map();
+      // Entries later than K never decide the result. At the latest knowledge time they are
+      // authenticated all the same, because a withdrawal they carry must not pass unnoticed.
+      const laterIncidents = new Map();
+      const laterStatus = new Map();
       for (const entry of retained) {
         const checkpoint = authenticateRetainedAuthorityEntry({ trustDomainID: domain,
           governance: initial, algorithmDeadlines: deadlines, entry, previous, validationTime,
-          knowledgeTime: query.knowledgeTime, verifyPublication, publicationAuthorityResolver });
+          knowledgeTime: query.knowledgeTime, verifyPublication, publicationAuthorityResolver,
+          includeLater: query.knowledgeTime === validationTime });
         if (!checkpoint) break;
         const { manifest } = entry, { published } = checkpoint;
+        const later = published > query.knowledgeTime;
         const records = manifest.authorities.map((record) => {
           const { status, knownAt, ...appointment } = record;
           const appointmentHash = b64u(H('AuthorityAppointment', appointment));
-          if (!appointments.has(appointmentHash)) appointments.set(appointmentHash, Math.ceil(published));
+          if (!later && !appointments.has(appointmentHash)) appointments.set(appointmentHash, Math.ceil(published));
           const admittedAt = appointments.get(appointmentHash);
           const publicKey = record.mode === 'CERTIFICATE'
             ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER);
@@ -255,17 +264,17 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
           requireThat(status && equal(status.authorityID, authorityID) && equal(status.trustDomainID, domain) &&
             status.publishedAt <= published && status.nextUpdate <= manifest.coverageUntil,
           'HISTORY_STATUS_BINDING');
-          const priorStatus = currentStatus.get(id);
+          const priorStatus = laterStatus.get(id) ?? currentStatus.get(id);
           requireThat(!priorStatus || status.publishedAt >= priorStatus.publishedAt,
             'HISTORY_STATUS_ROLLBACK');
           if (priorStatus?.publishedAt === status.publishedAt)
             requireThat(equal(dcbor(priorStatus), dcbor(status)), 'HISTORY_STATUS_CONFLICT');
-          currentStatus.set(id, status);
+          (later ? laterStatus : currentStatus).set(id, status);
           if (status.status === 'REVOKED') {
             incidentKeys.set(id, publicKey);
-            const prior = incidents.get(id);
+            const known = later ? laterIncidents : incidents, prior = known.get(id);
             if (!prior || Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <
-              Math.min(prior.effectiveTime, prior.compromiseStart ?? Infinity)) incidents.set(id, status);
+              Math.min(prior.effectiveTime, prior.compromiseStart ?? Infinity)) known.set(id, status);
           }
           const deadline = deadlines[publicKey.asymmetricKeyType];
           if (!validTime(deadline)) fail('INDETERMINATE', 'HISTORY_ALGORITHM_DEADLINE_REQUIRED');
@@ -274,6 +283,10 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
             algorithmValidUntil: Math.min(record.algorithmValidUntil ?? deadline, deadline),
             status };
         });
+        if (later) {
+          previous = checkpoint;
+          continue;
+        }
         selected = { manifest, records };
         // Select appointments at the operation time; use subsequently learned status below.
         if (published <= query.stateTime) atState = selected;
@@ -285,10 +298,10 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       // RSA family and EC point encodings), authenticated by K and effective by stateTime is an
       // established failure for every query. It is decided before coverage, admission and
       // appointment, and as negative evidence it never admits an unselected encoding.
-      if ([...incidents].some(([id, status]) =>
+      const withdrawn = (statuses) => [...statuses].some(([id, status]) =>
         equivalentPublicKey(incidentKeys.get(id), requestedKey) &&
-        Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime))
-        fail('INVALID', 'AUTHORITY_REVOKED');
+        Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime);
+      if (withdrawn(incidents)) fail('INVALID', 'AUTHORITY_REVOKED');
       // No authenticated history covers the operation time: the evidence is incomplete.
       if (!atState) fail('INDETERMINATE', 'HISTORY_NOT_COVERING_STATE_TIME');
       const requestedID = keyID(requestedKey);
@@ -312,6 +325,8 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       // An established INVALID, then a required UNSUPPORTED capability, outranks missing
       // knowledge coverage (trust-core).
       if (result.overall === 'INVALID' || result.overall === 'UNSUPPORTED') return result;
+      // The caller holds an authenticated withdrawal that was published after K.
+      if (withdrawn(laterIncidents)) fail('INDETERMINATE', 'AUTHORITY_STATUS_NOT_YET_KNOWN');
       if (query.knowledgeTime >= selected.manifest.coverageUntil)
         fail('INDETERMINATE', 'HISTORY_KNOWLEDGE_COVERAGE');
       return result;

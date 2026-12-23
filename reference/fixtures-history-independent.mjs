@@ -59,9 +59,11 @@ export async function createIndependentOrganizationHistoryFixture({
         const request = timestampRequest(imprint, { policy, hashOID }).der;
         let token = tokenFromResponse(service.issue(request));
         if (milliseconds) {
-          assert(Number.isInteger(milliseconds) && milliseconds > 0 && milliseconds < 1000);
+          assert(Number.isInteger(milliseconds) && milliseconds > 0 && milliseconds < 60000);
           const body = c.parseDER(p.verifyCMS(token, { expectedContentType: p.OID.tstInfo }).content);
-          const accuracy = c.seq(c.der(0x80, c.parseDER(c.integer(milliseconds)).value));
+          const seconds = Math.floor(milliseconds / 1000), millis = milliseconds % 1000;
+          const accuracy = c.seq(...(seconds ? [c.integer(seconds)] : []),
+            ...(millis ? [c.der(0x80, c.parseDER(c.integer(millis)).value)] : []));
           const info = c.seq(...body.children.map((child, index) => index === 5 ? accuracy : child.raw));
           token = p.signCMS({ content: info, contentType: p.OID.tstInfo, certificate: identity.certificate }, identity.privateKey);
         }
@@ -107,7 +109,7 @@ export async function createIndependentOrganizationHistoryFixture({
     roles: ['STATUS_AUTHORITY'], scopes: [scope], knownAt: at + 60, validFrom: at + 60, validUntil: end,
     status: { authorityID: c.keyID(identity.publicKey), trustDomainID: source.trustDomainID,
       scope: 'AUTHORITY', status: 'GOOD', publishedAt: K - 1, nextUpdate: K + 300 } }));
-  function manifest(records, published, previous = null, { replacement = false, signers } = {}) {
+  function manifest(records, published, previous = null, { replacement = false, signers, milliseconds } = {}) {
     const body = { schemaVersion: 2, trustDomainID: source.trustDomainID,
       serial: previous ? previous.manifest.serial + 1 : 0,
       previousHash: previous ? c.H('RootTrustManifest', previous.manifest) : null,
@@ -118,7 +120,7 @@ export async function createIndependentOrganizationHistoryFixture({
       keyID: c.keyID(key.publicKey), signature: c.sign(c.D('RootTrustManifest', body), key.privateKey),
     }));
     clock = published;
-    return { manifest: body, signatures, publicationProof: publicationTSA.issue(manifestPublicationImprint({ manifest: body, signatures })) };
+    return { manifest: body, signatures, publicationProof: publicationTSA.issue(manifestPublicationImprint({ manifest: body, signatures }), undefined, milliseconds) };
   }
   const firstManifest = manifest(initialAuthorities, at - 30);
   const currentAuthorities = [...initialAuthorities.map((record) => ({ ...record,
