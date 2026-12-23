@@ -6,6 +6,7 @@ import {
   seq,
   octet,
   parseDER,
+  publicFromDER,
   oid,
   oidText,
   relativeOidText,
@@ -29,8 +30,9 @@ import {
   parseCertificate,
   parseCertificateTime,
   validateKeyUsage,
+  subjectKeyFailure,
 } from './pki.mjs';
-import { createPublicKey, verify as cryptoVerify } from 'node:crypto';
+import { verify as cryptoVerify } from 'node:crypto';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
 import { VerificationError } from './verification-result.mjs';
 
@@ -118,7 +120,7 @@ export function requireAppliedCosignerRules(policy, members) {
 // ML-DSA-44 cosignature is a pure ML-DSA signature with the empty context: 2420 octets.
 function verifyCosignature(message, signature, publicKey) {
   const key = Buffer.isBuffer(publicKey)
-    ? createPublicKey({ key: publicKey, format: 'der', type: 'spki' })
+    ? publicFromDER(publicKey)
     : publicKey;
   if (key.asymmetricKeyType !== 'ml-dsa-44') return verify(message, signature, publicKey);
   return signature.length === 2420 && cryptoVerify(null, message, key, signature);
@@ -529,15 +531,23 @@ const mtcCriticalExtensions = new Set([
   '2.5.29.37',
   ...Object.values(RRA),
 ]);
+function requireSelectedSubjectKey(profileID, certificate) {
+  if (profileID && subjectKeyFailure(profileID, certificate))
+    throw new VerificationError('CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED', 'integrity');
+}
 const parseTBS = (tbs) => parseCertificate(certificateFromTBS(tbs, OID.mtc, Buffer.alloc(0)));
 /**
  * The one structural check of an MTC TBSCertificate. verifyMTC applies it to every
  * certificate; createMTCTBS, issueMTC and landmarkRelativeCertificate apply it before a log
  * entry, proof or cosignature exists, so issuance admits only what verification accepts.
  * Optional inputs add their checks: `caID` the issuer name, `profileID` the profile rules,
- * `entries` and `index` the binding of the TBS to the logged entry.
+ * `entries` and `index` the binding of the TBS to the logged entry. A subject key that the
+ * profile does not select is UNSUPPORTED; `deferUnsupported` leaves that to the caller.
  */
-export function requireMTCTBS(certificate, { caID, profileID, entries, index } = {}) {
+export function requireMTCTBS(
+  certificate,
+  { caID, profileID, entries, index, deferUnsupported = false } = {},
+) {
   const c = Buffer.isBuffer(certificate) ? parseTBS(certificate) : certificate;
   requireThat(
     (caID === undefined || equal(c.issuer, anchorName(caID))) &&
@@ -563,6 +573,8 @@ export function requireMTCTBS(certificate, { caID, profileID, entries, index } =
       'MTC_CERTIFICATE_PROFILE',
     );
     validateKeyUsage(c.extensions.get('2.5.29.15'), p.ku, 'MTC_CERTIFICATE_PROFILE');
+    requireThat(subjectKeyFailure(profileID, c) !== 'INVALID', 'CERTIFICATE_PROFILE_KEY_ALGORITHM');
+    if (!deferUnsupported) requireSelectedSubjectKey(profileID, c);
   }
   if (entries !== undefined)
     requireThat(
@@ -669,7 +681,7 @@ export function verifyMTC(
     throw new VerificationError('MTC_INDEPENDENT_POLICY_REQUIRED', 'INDETERMINATE', 'transparency');
   if (bytes(raw).length > MTC_CERTIFICATE_LIMIT) throw unsupported('MTC_CERTIFICATE_SIZE_LIMIT');
   const c = parseCertificate(raw);
-  requireMTCTBS(c, { caID, profileID });
+  requireMTCTBS(c, { caID, profileID, deferUnsupported: true });
   requireThat(
     c.serial > 0n && c.serial <= 0xffffffffffffffffn && at >= c.notBefore && at <= c.notAfter,
     'MTC_SERIAL_OR_TIME',
@@ -709,6 +721,7 @@ export function verifyMTC(
       'MTC_CACHE_FRESHNESS',
     );
     requireThat(equal(cache.root, root), 'MTC_CACHED_ROOT');
+    requireSelectedSubjectKey(profileID, c);
     return { certificate: c, root, mode: 'LANDMARK' };
   }
   let ca = false,
@@ -767,6 +780,7 @@ export function verifyMTC(
     ca && operators.size >= threshold,
     invalidCarriedCosigners ? 'MTC_COSIGNATURE' : 'MTC_QUORUM',
   );
+  requireSelectedSubjectKey(profileID, c);
   return { certificate: c, root, mode: 'STANDALONE', verifiedCosigners, invalidCarriedCosigners };
 }
 export class Mirror {

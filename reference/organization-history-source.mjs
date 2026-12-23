@@ -70,7 +70,12 @@ function deadlines(value, pattern) {
 }
 function publicKey(raw) {
   binary(raw, 65536);
-  const key = publicFromDER(raw);
+  let key;
+  try {
+    key = publicFromDER(raw);
+  } catch {
+    need(false, 'ORG_HISTORY_SOURCE_PUBLIC_KEY');
+  }
   need(key.type === 'public' && equal(spki(key), raw), 'ORG_HISTORY_SOURCE_PUBLIC_KEY');
   return key;
 }

@@ -1,5 +1,5 @@
 import { createPublicKey } from 'node:crypto';
-import { requireThat, now, equal, H, D, sign, verify, b64u, keyID } from './core.mjs';
+import { requireThat, now, equal, H, D, sign, verify, b64u, keyID, publicFromDER } from './core.mjs';
 import { signCMS } from './pki.mjs';
 import { readControl } from './state.mjs';
 import { requireAuthority } from './authority-history.mjs';
@@ -214,7 +214,7 @@ const copyCosignerKey = (publicKey) => {
   let der;
   try {
     der = Buffer.from(publicKey.export({ type: 'spki', format: 'der' }));
-    return createPublicKey({ key: der, type: 'spki', format: 'der' });
+    return publicFromDER(der);
   } catch {
     requireThat(false, 'MTC_COSIGNER_SPKI');
   }

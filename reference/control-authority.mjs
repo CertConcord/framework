@@ -1,5 +1,5 @@
 import { requireAuthority, AuthorityError } from './authority-history.mjs';
-import { requireThat } from './core.mjs';
+import { b64u, keyID, publicFromDER, requireThat } from './core.mjs';
 import { evaluatedCheck, verificationOutcome } from './verification-result.mjs';
 
 export function collectAuthorityFailure(check, failures) {
@@ -60,7 +60,13 @@ export function requireAuthorityQuorum(
         Buffer.isBuffer(member.publicKeyDER),
       'AUTHORITY_QUORUM_MEMBER',
     );
-    const key = member.publicKeyDER.toString('base64');
+    // One key can have several encodings, so it is identified by its imported form.
+    let key;
+    try {
+      key = b64u(keyID(publicFromDER(member.publicKeyDER)));
+    } catch {
+      requireThat(false, 'AUTHORITY_QUORUM_MEMBER');
+    }
     requireThat(!keys.has(key), 'AUTHORITY_QUORUM_DUPLICATE_KEY');
     keys.add(key);
     const failures = [];

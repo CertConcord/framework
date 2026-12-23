@@ -1,9 +1,9 @@
-import { createPublicKey } from 'node:crypto';
 import {
   D,
   H,
   sha512,
   keyID,
+  publicFromDER,
   spki,
   random,
   b64u,
@@ -208,7 +208,7 @@ export class DeviceBindingRegistry {
     const evidence = this.journal.get('key-admission-evidence', b64u(row.value.bindingID))?.value;
     requireThat(evidence, 'KEY_ADMISSION_RECORD');
     const current = assessKeyAttestation(evidence.evidence, {
-      holderPublicKey: createPublicKey({ key: row.value.holderSPKI, format: 'der', type: 'spki' }),
+      holderPublicKey: publicFromDER(row.value.holderSPKI),
       challenge: evidence.nonce,
       policy: this.attestationPolicy,
       allowUnattested: this.allowUnattested,

@@ -38,6 +38,8 @@ The cases cover issuer expiry and scoped root/status succession; exact integral 
 
 Historical authorization uses state/knowledge P/P; current admissibility uses P/K; preservation must reach K. All three must be valid for overall acceptance. Every result is only retained evidence verification. No case grants current signing, reconciliation, recovery or output-release permission, and the signed live policy remains `CURRENT_STATE_ONLY`.
 
+A package that lacks one of the originals that supply a certificate or key has no derivable protection deadline; [Preservation and limitations](../../../docs/organization-history.md#preservation-and-limitations) lists these eight originals.
+
 ## Representation and limits
 
 `manifest.json` has schema version 1 and profile `certconcord-organization-history-vectors-draft-03-rar2`. Every inventoried file records stored and decoded sizes and SHA-256 digests. Binary data is canonical base64 plus exactly one LF; filenames carry the decoded digest. JSON uses the canonical representation checked by the loader. Bytes and public SPKI references use closed `$file` tags; a short bounded `$hex` tag is also supported. SPKI materializes to exact public DER bytes for the shared source, not a caller-supplied KeyObject.

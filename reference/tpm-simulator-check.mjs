@@ -104,6 +104,7 @@ try {
     holderPublicKey = createPublicKey(readFileSync(join(directory, 'holder.pem'))),
     akPublicKey = createPublicKey(readFileSync(join(directory, 'ak.pem'))),
     challenge = c.b64u(c.random()),
+    at = c.now(),
     pub = readPublicResponse(raw(readPublicCommand(0x81000003))),
     result = certifyResponse(
       raw(
@@ -128,8 +129,8 @@ try {
             publicKey: akPublicKey,
             qualifiedName: readFileSync(join(directory, 'ak.name')),
             status: 'ACTIVE',
-            notBefore: c.now() - 60,
-            expiresAt: c.now() + 3600,
+            notBefore: at - 60,
+            expiresAt: at + 3600,
             enrollmentMethod: 'AUDITED_HARDWARE_CEREMONY',
             restrictedSigning: true,
             fixedTPM: true,
@@ -143,14 +144,18 @@ try {
       ]),
       akStatus: () => ({
         status: 'GOOD',
-        checkedAt: c.now(),
-        nextUpdate: c.now() + 3600,
+        checkedAt: at,
+        nextUpdate: at + 3600,
         evidenceHash: c.H('SyntheticSimulatorStatus', {}),
       }),
     };
-  assert.equal(verifyTPMCertify(evidence, { holderPublicKey, challenge, policy }).boundary, 'TPM2');
+  assert.equal(
+    verifyTPMCertify(evidence, { holderPublicKey, challenge, at, policy }).boundary,
+    'TPM2',
+  );
   assert.throws(
-    () => verifyTPMCertify(evidence, { holderPublicKey, challenge: c.b64u(c.random()), policy }),
+    () =>
+      verifyTPMCertify(evidence, { holderPublicKey, challenge: c.b64u(c.random()), at, policy }),
     /CHALLENGE/,
   );
   assert.throws(
@@ -158,6 +163,7 @@ try {
       verifyTPMCertify(evidence, {
         holderPublicKey: classicalFixtureKey('ec').publicKey,
         challenge,
+        at,
         policy,
       }),
     /SUBJECT_KEY/,

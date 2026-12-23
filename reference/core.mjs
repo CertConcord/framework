@@ -439,5 +439,12 @@ export function unwrapAES(key, ciphertext, padded = false) {
 }
 export const encapsulate = (publicKey) => crypto.encapsulate(publicKey);
 export const decapsulate = (privateKey, ciphertext) => crypto.decapsulate(privateKey, ciphertext);
-export const publicFromDER = (value) =>
-  crypto.createPublicKey({ key: value, type: 'spki', format: 'der' });
+/** Import one DER SubjectPublicKeyInfo. Native import ignores bytes after it, so check them here. */
+export function publicFromDER(value) {
+  try {
+    parseDER(value);
+  } catch {
+    throw new ProtocolError('PUBLIC_KEY_ENCODING');
+  }
+  return crypto.createPublicKey({ key: value, type: 'spki', format: 'der' });
+}

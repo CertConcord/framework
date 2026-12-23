@@ -25,6 +25,7 @@ import {
   decodeCBOR,
   now,
   keyID,
+  publicFromDER,
   fields,
   requireClassicalPrimitive,
 } from './core.mjs';
@@ -73,7 +74,7 @@ export class RemoteCryptoKey {
     requireThat(r.version === 1 && r.input === 'MESSAGE', 'REMOTE_VERSION_OR_INPUT');
     return {
       ...r,
-      publicKey: createPublicKey({ key: unb64u(r.spki), format: 'der', type: 'spki' }),
+      publicKey: publicFromDER(unb64u(r.spki)),
     };
   }
   async sign({ keyRef, tbs, operationID, permit }) {

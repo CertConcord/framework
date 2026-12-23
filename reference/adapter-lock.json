@@ -828,7 +828,8 @@
       "modules": [
         "timestamp.mjs",
         "archive.mjs",
-        "external-cms.mjs"
+        "external-cms.mjs",
+        "cms-digest.mjs"
       ],
       "tests": [
         "containers.test.mjs",

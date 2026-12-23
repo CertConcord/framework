@@ -49,25 +49,28 @@ export function importPublicJWK(jwk) {
     'PUBLIC_JWK_REQUIRED',
   );
   if (jwk.kty === 'AKP') {
-    const algorithm = jwk.alg?.toLowerCase(),
-      pub = unb64u(jwk.pub);
+    // RFC 7517 section 4.4: the alg value is a case-sensitive string.
+    requireThat(['ML-DSA-65', 'ML-DSA-87'].includes(jwk.alg), 'AKP_PARAMETERS');
+    const pub = unb64u(jwk.pub);
     requireThat(
-      ['ml-dsa-65', 'ml-dsa-87'].includes(algorithm) &&
-        pub.length === { 'ml-dsa-65': 1952, 'ml-dsa-87': 2592 }[algorithm],
+      pub.length === { 'ML-DSA-65': 1952, 'ML-DSA-87': 2592 }[jwk.alg],
       'AKP_PARAMETERS',
     );
-    return publicFromDER(seq(seq(oid(ALG[algorithm].oid)), bit(pub)));
+    return publicFromDER(seq(seq(oid(ALG[jwk.alg.toLowerCase()].oid)), bit(pub)));
   }
   requireThat(
     (jwk.kty === 'EC' && jwk.crv === 'P-256') || (jwk.kty === 'OKP' && jwk.crv === 'Ed25519'),
     'JWK_ALGORITHM',
   );
-  if (jwk.kty === 'EC')
-    requireThat(unb64u(jwk.x).length === 32 && unb64u(jwk.y).length === 32, 'JWK_COORDINATES');
+  requireThat(
+    unb64u(jwk.x).length === 32 && (jwk.kty === 'OKP' || unb64u(jwk.y).length === 32),
+    'JWK_COORDINATES',
+  );
   return crypto.createPublicKey({ key: jwk, format: 'jwk' });
 }
-export function thumbprint(jwk) {
-  importPublicJWK(jwk);
+export function thumbprint(value) {
+  // The members come from the imported key, so one key has one thumbprint.
+  const jwk = publicJWK(importPublicJWK(value));
   const keys =
     jwk.kty === 'AKP'
       ? ['alg', 'kty', 'pub']

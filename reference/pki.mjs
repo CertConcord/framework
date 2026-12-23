@@ -1,5 +1,6 @@
-import { X509Certificate, createHash } from 'node:crypto';
+import { X509Certificate, verify as verifySignature } from 'node:crypto';
 import registry from './registry.json' with { type: 'json' };
+import { signerDigestAlgorithm } from './cms-digest.mjs';
 import { VerificationError } from './verification-result.mjs';
 import {
   ALG,
@@ -254,6 +255,17 @@ export const compositeSignatureAlgorithms = new Set(
   Array.from({ length: 18 }, (_, index) => `1.3.6.1.5.5.7.6.${37 + index}`),
 );
 
+// Public key octets of ML-DSA, FIPS 204 table 2, and of the 12 SLH-DSA sets, FIPS 205 table 2.
+const signatureKeyLengths = new Map([
+  ['2.16.840.1.101.3.4.3.17', 1312],
+  ['2.16.840.1.101.3.4.3.18', 1952],
+  ['2.16.840.1.101.3.4.3.19', 2592],
+  ...[32, 32, 48, 48, 64, 64, 32, 32, 48, 48, 64, 64].map((length, index) => [
+    `2.16.840.1.101.3.4.3.${20 + index}`,
+    length,
+  ]),
+]);
+
 /**
  * Parse one certificate. A composite subject key is UNSUPPORTED after every structural check.
  * With `deferUnsupported` the certificate is returned instead, with `compositeKey` as the
@@ -348,6 +360,15 @@ export function parseCertificate(raw, { deferUnsupported = false } = {}) {
         keyFields[1].value[0] === 0,
       'CERTIFICATE_SPKI',
     );
+  const signatureKeyLength = signatureKeyLengths.get(keyAlgorithm);
+  if (signatureKeyLength)
+    // The identifier has no parameters and the key is the whole BIT STRING.
+    requireThat(
+      keyFields[0].children.length === 1 &&
+        keyFields[1].value.length === signatureKeyLength + 1 &&
+        keyFields[1].value[0] === 0,
+      'CERTIFICATE_SPKI',
+    );
   if (keyAlgorithm === '1.2.840.10045.2.1')
     // RFC 5480 ECPoint is the signed BIT STRING payload, before native key import.
     requireThat(
@@ -432,10 +453,33 @@ export function validateKeyUsage(extension, expected, code = 'CERTIFICATE_KEY_US
   return node.value.subarray(1);
 }
 
+// Key types that cannot sign, and key types that can only sign. RSA can do both.
+const establishmentKeys = /^(?:ml-kem-.+|x25519|x448|dh)$/;
+const signatureOnlyKeys = /^(?:ml-dsa-.+|slh-dsa-.+|ec|ed25519|ed448|dsa|rsa-pss)$/;
+const selectedSubjectKeys = {
+  signature: /^(?:ml-dsa-65|ml-dsa-87|ec|ed25519)$/,
+  encryption: /^ml-kem-.+$/,
+};
 /**
- * Validate one certificate under its issuer key. A composite signature or subject key is
- * UNSUPPORTED after every check that does not need it; with `deferUnsupported` the result
- * carries that code as `unsupported` instead.
+ * The subject key rule of a certificate profile: undefined for a key type that the profile
+ * admits, INVALID for one that cannot serve the purpose of the profile, and UNSUPPORTED for
+ * one that could but is not selected. A composite ML-DSA key is a signature key.
+ */
+export function subjectKeyFailure(profileID, { compositeKey, publicKey }) {
+  const type = compositeKey ? 'ml-dsa-composite' : publicKey.asymmetricKeyType,
+    encryption = profileID === 'CERTCONCORD-DOC-ENC-v1';
+  if (selectedSubjectKeys[encryption ? 'encryption' : 'signature'].test(type)) return undefined;
+  return (encryption ? signatureOnlyKeys : establishmentKeys).test(type)
+    ? 'INVALID'
+    : 'UNSUPPORTED';
+}
+
+/**
+ * Validate one certificate under its issuer key. A signature or subject key of a standardized
+ * algorithm outside the profile is UNSUPPORTED after every check that can be made; with
+ * `deferUnsupported` the result carries that code as `unsupported` instead. An ML-DSA-44 or
+ * SLH-DSA signature is verified first, so a changed certificate is INVALID. A composite
+ * signature cannot be verified here.
  */
 export function validateCertificate(
   raw,
@@ -443,15 +487,23 @@ export function validateCertificate(
   { at = now(), profileID, allowCA = false, deferUnsupported = false } = {},
 ) {
   const c = parseCertificate(raw, { deferUnsupported: true }),
-    compositeSignature = compositeSignatureAlgorithms.has(c.algorithm);
+    compositeSignature = compositeSignatureAlgorithms.has(c.algorithm),
+    unselectedSignature = unselectedSignatureOID(issuerKey),
+    unselectedKey = c.compositeKey ?? unselectedSignatureOID(c.publicKey);
   requireThat(
     compositeSignature
       ? equal(c.algorithmRaw, algID(c.algorithm))
-      : c.algorithm === ALG[issuerKey.asymmetricKeyType]?.oid &&
-          equal(c.algorithmRaw, algID(issuerKey.asymmetricKeyType)),
+      : c.algorithm === (unselectedSignature ?? ALG[issuerKey.asymmetricKeyType]?.oid) &&
+          equal(c.algorithmRaw, algID(c.algorithm)),
     'CERTIFICATE_ALGORITHM',
   );
-  requireThat(compositeSignature || verify(c.tbs, c.signature, issuerKey), 'CERTIFICATE_SIGNATURE');
+  requireThat(
+    compositeSignature ||
+      (unselectedSignature
+        ? verifySignature(null, c.tbs, issuerKey, c.signature)
+        : verify(c.tbs, c.signature, issuerKey)),
+    'CERTIFICATE_SIGNATURE',
+  );
   requireThat(at >= c.notBefore && at <= c.notAfter, 'CERTIFICATE_TIME');
   const known = new Set([
     '2.5.29.19',
@@ -468,17 +520,18 @@ export function validateCertificate(
     'CA_NOT_ALLOWED',
   );
   if (c.extensions.has('2.5.29.15')) validateKeyUsage(c.extensions.get('2.5.29.15'));
+  let keyFailure;
   if (profileID) {
     const p = profiles[profileID];
     requireThat(p, 'UNKNOWN_PROFILE');
     if (profileID === 'CERTCONCORD-PERSON-SIGN-v1')
       requireThat(
-        c.compositeKey || ['ml-dsa-65', 'ml-dsa-87'].includes(c.publicKey.asymmetricKeyType),
+        unselectedKey || ['ml-dsa-65', 'ml-dsa-87'].includes(c.publicKey.asymmetricKeyType),
         'CERTIFICATE_DOCUMENT_KEY_ALGORITHM',
       );
     if (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1')
       requireThat(
-        (c.compositeKey ||
+        (unselectedKey ||
           (c.publicKey.asymmetricKeyType === 'ec' &&
             c.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1')) &&
           c.extensions.get(RRA['id-pe-certconcordPasskeyBinding'])?.critical,
@@ -491,10 +544,15 @@ export function validateCertificate(
     validateKeyUsage(c.extensions.get('2.5.29.15'), p.ku);
     if (profileID === 'CERTCONCORD-TSA-v1')
       requireThat(c.extensions.get('2.5.29.37').critical, 'TSA_EKU_NOT_CRITICAL');
+    keyFailure = subjectKeyFailure(profileID, c);
+    requireThat(keyFailure !== 'INVALID', 'CERTIFICATE_PROFILE_KEY_ALGORITHM');
   }
-  const unsupported = compositeSignature
-    ? 'CERTIFICATE_SIGNATURE_ALGORITHM_UNSUPPORTED'
-    : c.compositeKey && 'CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED';
+  const unsupported =
+    compositeSignature || unselectedSignature
+      ? 'CERTIFICATE_SIGNATURE_ALGORITHM_UNSUPPORTED'
+      : unselectedKey || keyFailure
+        ? 'CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED'
+        : undefined;
   if (unsupported && !deferUnsupported)
     throw new VerificationError(unsupported, 'UNSUPPORTED', 'integrity');
   return { ...c, unsupported };
@@ -514,12 +572,10 @@ const unselectedSignatureOIDs = Object.freeze({
       .map((set, index) => [`slh-dsa-${set}`, `2.16.840.1.101.3.4.3.${20 + index}`]),
   ),
 });
-// The content digest of an unselected signer is checked under its declared digest.
-const unselectedSignerDigests = {
-  [OID.sha256]: sha256,
-  '2.16.840.1.101.3.4.2.2': (data) => createHash('sha384').update(data).digest(),
-  [OID.sha512]: sha512,
-};
+const unselectedSignatureOID = (key) =>
+  Object.hasOwn(unselectedSignatureOIDs, key?.asymmetricKeyType ?? '')
+    ? unselectedSignatureOIDs[key.asymmetricKeyType]
+    : undefined;
 function cmsSuite(cert) {
   if (cert.publicKey.asymmetricKeyType === 'ec') {
     requireThat(
@@ -535,10 +591,6 @@ function cmsSuite(cert) {
   );
   return { digestOID: OID.sha512, digest: sha512 };
 }
-const knownDigests = new Set([
-  '1.3.14.3.2.26',
-  ...['1', '2', '3', '4', '5', '6'].map((suffix) => `2.16.840.1.101.3.4.2.${suffix}`),
-]);
 const knownSignatures = new Set([
   ...Object.values(ALG).map((algorithm) => algorithm.oid),
   '1.2.840.113549.1.1.1',
@@ -701,9 +753,7 @@ export function verifyCMS(
     ? validateCertificate(certificate, issuerKey, { at, profileID, deferUnsupported: true })
     : parseCertificate(certificate, { deferUnsupported: true });
   const keyType = cert.publicKey?.asymmetricKeyType,
-    unselectedSignature =
-      cert.compositeKey ??
-      (Object.hasOwn(unselectedSignatureOIDs, keyType) ? unselectedSignatureOIDs[keyType] : undefined);
+    unselectedSignature = cert.compositeKey ?? unselectedSignatureOID(cert.publicKey);
   const si = signerField.children[0].children;
   requireThat(
     si && [6, 7].includes(si.length) && intValue(si[0]) === 1n && (!si[6] || si[6].tag === 0xa1),
@@ -713,23 +763,23 @@ export function verifyCMS(
     equal(si[1].raw, seq(cert.issuer, integer(cert.serial))),
     'CMS_SIGNER_ID_OR_ALGORITHM',
   );
-  const declaredDigest = cmsAlgorithmOID(sd[1].children[0]),
-    signerDigest = cmsAlgorithmOID(si[2]),
-    declaredSignature = cmsAlgorithmOID(si[4]);
-  const { digestOID, digest } = unselectedSignature
-    ? Object.hasOwn(unselectedSignerDigests, signerDigest)
-      ? { digestOID: signerDigest, digest: unselectedSignerDigests[signerDigest] }
-      : { digestOID: OID.sha512, digest: sha512 }
-    : cmsSuite(cert);
-  const unsupportedDigest = declaredDigest !== digestOID && !knownDigests.has(declaredDigest),
+  cmsAlgorithmOID(sd[1].children[0]);
+  cmsAlgorithmOID(si[2]);
+  const declaredSignature = cmsAlgorithmOID(si[4]),
+    suite = unselectedSignature ? undefined : cmsSuite(cert),
+    signerDigest = signerDigestAlgorithm(si[2]);
+  requireThat(
+    signerDigestAlgorithm(sd[1].children[0]).id === signerDigest.id,
+    'CMS_DIGEST_SET',
+  );
+  // digestAlgorithms and digestAlgorithm are not signed. The suite has one encoding of its
+  // digest, without parameters; another digest or encoding is checked and then UNSUPPORTED.
+  const unsupportedDigest =
+      suite !== undefined &&
+      [sd[1].children[0], si[2]].some((node) => !equal(node.raw, algID(suite.digestOID))),
     unsupportedSignature =
       unselectedSignature !== undefined ||
       (declaredSignature !== ALG[keyType].oid && !knownSignatures.has(declaredSignature));
-  requireThat(
-    declaredDigest === signerDigest && equal(sd[1].children[0].raw, si[2].raw),
-    'CMS_DIGEST',
-  );
-  requireThat(unsupportedDigest || equal(si[2].raw, algID(digestOID)), 'CMS_DIGEST');
   requireThat(
     unselectedSignature
       ? equal(si[4].raw, algID(unselectedSignature))
@@ -771,7 +821,8 @@ export function verifyCMS(
   );
   requireThat(
     attrs.get(OID.messageDigest)?.tag === 4 &&
-      (unsupportedDigest || equal(attrs.get(OID.messageDigest).value, digest(content))),
+      (!signerDigest.compute ||
+        equal(attrs.get(OID.messageDigest).value, signerDigest.compute(content))),
     'CMS_CONTENT_DIGEST',
   );
   requireThat(
