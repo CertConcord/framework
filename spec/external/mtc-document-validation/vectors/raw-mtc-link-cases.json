@@ -1,0 +1,119 @@
+{
+ "format": "original-mtc-link-cases-v1",
+ "cases": [
+  {
+   "id": "mtc-link-lt-ca-permitted-signer-dn",
+   "format": "lt",
+   "item": "lt-ca-permitted-signer-dn",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "mtc-link-lt-ca-excluded-signer-dn",
+   "format": "lt",
+   "item": "lt-ca-excluded-signer-dn",
+   "expected": "MTC_TARGET_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "mtc-link-lt-dns-inside",
+   "format": "lt",
+   "item": "lt-dns-inside",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "mtc-link-lt-dns-outside",
+   "format": "lt",
+   "item": "lt-dns-outside",
+   "expected": "MTC_TARGET_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "mtc-link-lt-ca-policy-mappings",
+   "format": "lt",
+   "item": "lt-ca-policy-mappings",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "mtc-link-lt-signer-critical-policies",
+   "format": "lt",
+   "item": "lt-signer-critical-policies",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "mtc-link-bt-dns-outside-not-constrained",
+   "format": "bt",
+   "signer": "signer-dns-outside",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "mtc-link-bt-signer-critical-policies",
+   "format": "bt",
+   "signer": "signer-critical-policies",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "mtc-link-lt-ca-excluded-signer-dn-lower-case",
+   "format": "lt",
+   "item": "lt-ca-excluded-signer-dn-lower-case",
+   "expected": "MTC_TARGET_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "mtc-link-lt-signer-own-require-explicit",
+   "format": "lt",
+   "item": "lt-signer-own-require-explicit",
+   "expected": "SIGNER_POLICY_REQUIRED"
+  },
+  {
+   "id": "mtc-link-lt-ca-require-explicit-not-applied",
+   "format": "lt",
+   "item": "lt-ca-require-explicit-not-applied",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "mtc-link-lt-standalone-permitted",
+   "format": "standalone-lt",
+   "issuer": "ca-nc-permitted-standalone-dn",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "mtc-link-lt-standalone-excluded",
+   "format": "standalone-lt",
+   "issuer": "ca-nc-excluded-standalone-dn",
+   "expected": "MTC_TARGET_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "mtc-link-status-standalone-permitted",
+   "format": "standalone-status",
+   "issuer": "ca-nc-permitted-standalone-dn",
+   "expected": "GOOD"
+  },
+  {
+   "id": "mtc-link-status-standalone-excluded",
+   "format": "standalone-status",
+   "issuer": "ca-nc-excluded-standalone-dn",
+   "expected": "MTC_TARGET_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "mtc-link-history-ca-excluded-signer-dn",
+   "format": "history",
+   "issuer": "ca-nc-excluded-signer-dn",
+   "expected": "MTC_TARGET_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "mtc-link-history-ca-permitted-signer-dn",
+   "format": "history",
+   "issuer": "ca-nc-permitted-signer-dn",
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "mtc-link-status-ca-excluded-signer-dn",
+   "format": "status",
+   "issuer": "ca-nc-excluded-signer-dn",
+   "expected": "MTC_TARGET_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "mtc-link-status-ca-permitted-signer-dn",
+   "format": "status",
+   "issuer": "ca-nc-permitted-signer-dn",
+   "expected": "GOOD"
+  }
+ ]
+}

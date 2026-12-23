@@ -1,0 +1,135 @@
+{
+  "format": "original-relative-signer-cases-v1",
+  "cases": [
+    {
+      "id": "relative-signer-cades",
+      "format": "cades",
+      "item": "cades",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "relative-signer-cades-timestamp",
+      "format": "cades",
+      "item": "cades-timestamp",
+      "timestamp": true,
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "relative-signer-pades",
+      "format": "pades",
+      "item": "pades",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "relative-signer-jades",
+      "format": "jades",
+      "item": "jades",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "relative-signer-jades-timestamp",
+      "format": "jades",
+      "item": "jades-timestamp",
+      "timestamp": true,
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "relative-signer-cades-mldsa87",
+      "format": "cades",
+      "item": "cades-mldsa87",
+      "signer": "mldsa87",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "relative-signer-cades-relative-and-policy",
+      "format": "cades",
+      "item": "cades",
+      "expected": "CADES_INPUT",
+      "mutation": "also-mtc-policy"
+    },
+    {
+      "id": "relative-signer-pades-relative-and-policy",
+      "format": "pades",
+      "item": "pades",
+      "expected": "PADES_INPUT",
+      "mutation": "also-mtc-policy"
+    },
+    {
+      "id": "relative-signer-jades-relative-and-policy",
+      "format": "jades",
+      "item": "jades",
+      "expected": "JADES_INPUT",
+      "mutation": "also-mtc-policy"
+    },
+    {
+      "id": "relative-signer-cades-relative-with-lt",
+      "format": "cades",
+      "item": "cades-timestamp",
+      "timestamp": true,
+      "expected": "CADES_INPUT",
+      "mutation": "lt-with-mtc-policy"
+    },
+    {
+      "id": "relative-signer-pades-relative-with-lt",
+      "format": "pades",
+      "item": "pades",
+      "timestamp": true,
+      "expected": "PADES_INPUT",
+      "mutation": "lt-with-mtc-policy"
+    },
+    {
+      "id": "relative-signer-jades-relative-with-lt",
+      "format": "jades",
+      "item": "jades-timestamp",
+      "timestamp": true,
+      "expected": "JADES_INPUT",
+      "mutation": "lt-with-mtc-policy"
+    },
+    {
+      "id": "relative-signer-cades-standalone-policy",
+      "format": "cades",
+      "item": "cades",
+      "expected": "MTC_COSIGNER_QUORUM",
+      "mutation": "standalone-policy"
+    },
+    {
+      "id": "relative-signer-cades-publication-digest",
+      "format": "cades",
+      "item": "cades",
+      "expected": "MTC_LANDMARK_SOURCE",
+      "mutation": "publication-digest"
+    },
+    {
+      "id": "relative-signer-cades-mirror-missing",
+      "format": "cades",
+      "item": "cades",
+      "expected": "MTC_CHECKPOINT_QUORUM",
+      "mutation": "mirror-missing"
+    },
+    {
+      "id": "relative-signer-jades-mirror-missing",
+      "format": "jades",
+      "item": "jades",
+      "expected": "MTC_CHECKPOINT_QUORUM",
+      "mutation": "mirror-missing"
+    },
+    {
+      "id": "relative-signer-cades-ess-other-relative",
+      "format": "cades",
+      "item": "cades-ess-other-relative",
+      "expected": "CADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "relative-signer-cades-other-key",
+      "format": "cades",
+      "item": "cades-other-key",
+      "expected": "CADES_SIGNATURE"
+    },
+    {
+      "id": "relative-signer-jades-other-key",
+      "format": "jades",
+      "item": "jades-other-key",
+      "expected": "JADES_SIGNATURE"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "format": "original-ldp-delegated-status-cases-v1",
+  "corpus": "raw-ldp-delegated-status.json",
+  "cases": [
+    {"id": "ldp-delegate-standalone-responder-good", "expected": "GOOD"},
+    {"id": "ldp-delegate-missing-receipt", "mutation": "missing-receipt", "expected": "RECEIPT_MISSING"},
+    {"id": "ldp-delegate-altered-checkpoint-signature", "mutation": "altered-signature", "expected": "MTC_CHECKPOINT_SIGNATURE"},
+    {"id": "ldp-delegate-wrong-publication-source", "mutation": "wrong-source", "expected": "MTC_LDP_SOURCE"},
+    {"id": "ldp-delegate-other-ca-policy", "mutation": "other-cosigner-key", "expected": "MTC_POLICY"},
+    {"id": "ldp-delegate-missing-responder-policy", "mutation": "missing-responder-policy", "expected": "RAW_STATUS_INPUT"},
+    {"id": "ldp-delegate-missing-responder-certificate", "mutation": "missing-responder-cert", "expected": "RAW_STATUS_INPUT"},
+    {"id": "ldp-delegate-other-responder-certificate", "mutation": "wrong-responder-cert", "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+    {"id": "ldp-delegate-other-signer-record", "mutation": "other-signer-record", "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+    {"id": "ldp-delegate-relative-form-responder-unsupported", "mutation": "relative-form-responder", "expected": "OCSP_RESPONDER_CERT_UNSUPPORTED"},
+    {"id": "ldp-delegate-alternate-ocsp-signer-input", "mutation": "alternate-ocsp-signer", "expected": "RAW_STATUS_INPUT"},
+    {"id": "ldp-delegate-crl-mode-with-responder", "mutation": "crl-mode", "expected": "RAW_STATUS_INPUT"},
+    {"id": "ldp-delegate-uncopyable-ldp-policy", "mutation": "uncopyable-policy", "expected": "MTC_LDP_POLICY"},
+    {"id": "ldp-delegate-uncopyable-responder-policy", "mutation": "uncopyable-responder-policy", "expected": "MTC_POLICY"},
+    {"id": "ldp-delegate-ca-without-ocsp-use-bit", "mutation": "direct-ca", "expected": "OCSP_SIGNING_KEY_USAGE"},
+    {"id": "ldp-delegate-source-policy-captured-before-responder", "mutation": "policy-mutated-after-capture", "expected": "MTC_LDP_SOURCE"},
+    {"id": "ldp-delegate-responder-policy-captured-before-record", "mutation": "responder-policy-mutated-after-capture", "expected": "GOOD"},
+    {"id": "ldp-delegate-input-read-once", "mutation": "single-read", "expected": "GOOD"}
+  ]
+}

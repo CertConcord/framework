@@ -1,0 +1,102 @@
+{
+ "format": "original-declared-accuracy-cases-v1",
+ "cases": [
+  {
+   "id": "declared-accuracy-response-declared",
+   "format": "response",
+   "response": "response-no-accuracy",
+   "declared": 500000,
+   "upper": "1795732844500000",
+   "source": "policy",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "declared-accuracy-response-declared-equal-to-max",
+   "format": "response",
+   "response": "response-no-accuracy",
+   "declared": 2000000,
+   "upper": "1795732846000000",
+   "source": "policy",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "declared-accuracy-response-no-declaration",
+   "format": "response",
+   "response": "response-no-accuracy",
+   "expected": "TIMESTAMP_ACCURACY_MISSING"
+  },
+  {
+   "id": "declared-accuracy-response-declared-above-max",
+   "format": "response",
+   "response": "response-no-accuracy",
+   "declared": 2000001,
+   "expected": "TIMESTAMP_INPUT"
+  },
+  {
+   "id": "declared-accuracy-response-declared-not-integer",
+   "format": "response",
+   "response": "response-no-accuracy",
+   "declared": 0.5,
+   "expected": "TIMESTAMP_INPUT"
+  },
+  {
+   "id": "declared-accuracy-token-accuracy-wins",
+   "format": "response",
+   "response": "response",
+   "declared": 100000,
+   "accuracy": 1500000,
+   "source": "token",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "declared-accuracy-retirement-declared-before-revocation",
+   "format": "retirement",
+   "declared": 500000,
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "declared-accuracy-retirement-declared-reaches-revocation",
+   "format": "retirement",
+   "declared": 1000000,
+   "expected": "TSA_TOKEN_INTERVAL_OVERLAPS_REVOCATION"
+  },
+  {
+   "id": "declared-accuracy-retirement-no-declaration",
+   "format": "retirement",
+   "expected": "TIMESTAMP_ACCURACY_MISSING"
+  },
+  {
+   "id": "declared-accuracy-cades-bt-declared",
+   "format": "cades",
+   "item": "cades-bt-no-accuracy",
+   "declared": 1000000,
+   "source": "policy",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "declared-accuracy-cades-bt-no-declaration",
+   "format": "cades",
+   "item": "cades-bt-no-accuracy",
+   "expected": "TIMESTAMP_ACCURACY_MISSING"
+  },
+  {
+   "id": "declared-accuracy-cades-bt-token-accuracy",
+   "format": "cades",
+   "item": "cades-bt-with-accuracy",
+   "declared": 500000,
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "declared-accuracy-lta-cover-declared-before-compromise",
+   "format": "lta",
+   "declared": 500000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "declared-accuracy-lta-cover-declared-reaches-compromise",
+   "format": "lta",
+   "declared": 2000000,
+   "expected": "ARCHIVE_TSA_KEY_COMPROMISE"
+  }
+ ]
+}

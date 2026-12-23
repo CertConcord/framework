@@ -1,0 +1,137 @@
+{
+ "format": "original-hold-crl-cases-v1",
+ "cadesCorpus": "raw-cades-hold.json",
+ "laterCorpus": "raw-later-hold.json",
+ "cadesDefaults": {
+  "evaluatedAt": 1796049255,
+  "sourceId": "cades-hold-embedded",
+  "compromiseMode": "revocation-time-only"
+ },
+ "cases": [
+  {
+   "id": "hold-crl-held",
+   "leaf": "H",
+   "base": "crl-base-hold",
+   "expected": "CRL_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "hold-crl-released-by-delta",
+   "leaf": "H",
+   "base": "crl-base-hold",
+   "delta": "crl-delta-release",
+   "expected": "GOOD"
+  },
+  {
+   "id": "hold-crl-release-keeps-other-revocation",
+   "leaf": "K",
+   "base": "crl-base-hold",
+   "delta": "crl-delta-release",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "hold-crl-release-in-complete-crl",
+   "leaf": "H",
+   "base": "crl-complete-release",
+   "expected": "CRL_REMOVE_FROM_COMPLETE_UNSUPPORTED"
+  },
+  {
+   "id": "hold-crl-delta-releases-revoked-serial",
+   "leaf": "H",
+   "base": "crl-base-hold",
+   "delta": "crl-delta-release-revoked",
+   "expected": "CRL_REMOVE_FROM_COMPLETE_UNSUPPORTED"
+  },
+  {
+   "id": "hold-crl-delta-releases-unlisted-serial",
+   "leaf": "H",
+   "base": "crl-base-hold",
+   "delta": "crl-delta-release-unheld",
+   "expected": "CRL_REMOVE_FROM_COMPLETE_UNSUPPORTED"
+  },
+  {
+   "id": "hold-crl-delta-releases-held-and-unlisted-serial",
+   "leaf": "H",
+   "base": "crl-base-hold",
+   "delta": "crl-delta-release-mixed",
+   "expected": "CRL_REMOVE_FROM_COMPLETE_UNSUPPORTED"
+  },
+  {
+   "id": "hold-cades-crl-hold-at-upper-bound",
+   "format": "cades",
+   "signedData": "crl-hold-at-upper-bound",
+   "expected": "CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "hold-cades-crl-hold-at-upper-bound-released",
+   "format": "cades",
+   "signedData": "crl-hold-at-upper-bound-released",
+   "expected": "CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "hold-cades-crl-hold-after-upper-bound",
+   "format": "cades",
+   "signedData": "crl-hold-after-upper-bound",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "hold-cades-crl-hold-after-upper-bound-released",
+   "format": "cades",
+   "signedData": "crl-hold-after-upper-bound-released",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "hold-cades-ocsp-hold-at-upper-bound",
+   "format": "cades",
+   "signedData": "ocsp-hold-at-upper-bound",
+   "expected": "CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "hold-cades-ocsp-hold-after-upper-bound",
+   "format": "cades",
+   "signedData": "ocsp-hold-after-upper-bound",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "hold-cades-ocsp-good",
+   "format": "cades",
+   "signedData": "ocsp-good-later",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "hold-later-crl-hold-at-upper-bound",
+   "format": "later",
+   "item": "later-crl-hold-at-upper-bound",
+   "expected": "CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "hold-later-ocsp-hold-at-upper-bound",
+   "format": "later",
+   "item": "later-ocsp-hold-at-upper-bound",
+   "expected": "CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "hold-later-crl-hold-after-upper-bound",
+   "format": "later",
+   "item": "later-crl-hold-after-upper-bound",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "hold-later-ocsp-nonce-hold-at-upper-bound",
+   "format": "later",
+   "item": "later-ocsp-nonce-hold-at-upper-bound",
+   "expected": "CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "hold-later-crl-without-next-update-hold-at-upper-bound",
+   "format": "later",
+   "item": "later-crl-without-next-update-hold-at-upper-bound",
+   "expected": "CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "hold-later-crl-other-distribution-point-hold-at-upper-bound",
+   "format": "later",
+   "item": "later-crl-other-distribution-point-hold-at-upper-bound",
+   "expected": "CADES_LT_CERTIFICATE_ON_HOLD"
+  }
+ ]
+}

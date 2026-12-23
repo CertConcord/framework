@@ -1,0 +1,54 @@
+{
+  "format": "original-custody-log-keys-cases-v1",
+  "defaults": {
+    "head": "full",
+    "evaluatedAt": 1795910600,
+    "profileId": "documents:v1",
+    "premises": {
+      "sourceRoster": [
+        "mtc-issuer",
+        "archive-A",
+        "archive-B",
+        "archive-C"
+      ],
+      "rosterComplete": true,
+      "noBypass": true,
+      "publicationDeadlineSeconds": 2,
+      "headObservedAt": 1795910473
+    }
+  },
+  "cases": [
+    {
+      "id": "custody-log-keys-transition-then-new-key",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid-L1>L2",
+        "pending-mid-switch-chained-L2"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    },
+    {
+      "id": "custody-log-keys-old-key-after-transition",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid-L1>L2",
+        "pending-mid-switch-chained"
+      ],
+      "expected": "HISTORY_LOG_KEY_ORDER"
+    },
+    {
+      "id": "custody-log-keys-new-key-without-transition",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid",
+        "pending-mid-switch-chained-L2"
+      ],
+      "expected": "HISTORY_LOG_KEY_ORDER"
+    }
+  ]
+}

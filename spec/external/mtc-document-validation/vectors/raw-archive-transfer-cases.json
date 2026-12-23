@@ -1,0 +1,138 @@
+{
+ "format": "original-archive-transfer-cases-v1",
+ "cases": [
+  {
+   "id": "archive-transfer-no-succession",
+   "receipts": "A",
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "archive-transfer-one-transfer",
+   "succession": "A-B",
+   "transfers": "A-B",
+   "receipts": "B",
+   "archiveId": "archive:successor-B",
+   "transferCount": 1,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "archive-transfer-two-transfers",
+   "succession": "A-B-C",
+   "transfers": "A-B-C",
+   "receipts": "C",
+   "archiveId": "archive:successor-C",
+   "transferCount": 2,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "archive-transfer-receipts-of-earlier-archive",
+   "succession": "A-B-C",
+   "transfers": "A-B-C",
+   "receipts": "A",
+   "expected": "RETIREMENT_RECEIPT_SCOPE"
+  },
+  {
+   "id": "archive-transfer-transfer-missing",
+   "succession": "A-B-C",
+   "transfers": "A-B-only",
+   "receipts": "C",
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "archive-transfer-at-same-time-as-previous",
+   "succession": "A-B-C",
+   "transfers": "B-C-at-same-time",
+   "receipts": "C",
+   "archiveId": "archive:successor-C",
+   "transferCount": 2,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "archive-transfer-names-later-inventory",
+   "succession": "A-B",
+   "transfers": "A-B-names-later-inventory",
+   "receipts": "B",
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "archive-transfer-skips-an-archive",
+   "succession": "A-B-C",
+   "transfers": "A-C-skips-B",
+   "receipts": "C",
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "archive-transfer-with-inventory-rotation",
+   "succession": "A-B",
+   "transfers": "A-B-rotating",
+   "receipts": "B",
+   "rotating": true,
+   "archiveId": "archive:successor-B",
+   "transferCount": 1,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "archive-transfer-transfers-without-succession",
+   "transfers": "A-B",
+   "receipts": "A",
+   "expected": "RETIREMENT_INPUT"
+  },
+  {
+   "id": "archive-transfer-signed-by-one-archive",
+   "succession": "A-B-C",
+   "transfers": "B-C-signed-by-B-only",
+   "receipts": "C",
+   "expected": "TRANSFER_HANDOFF_SIGNATURE"
+  },
+  {
+   "id": "archive-transfer-names-earlier-inventory",
+   "succession": "A-B-C",
+   "transfers": "B-C-names-earlier-inventory",
+   "receipts": "C",
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "archive-transfer-wrong-inventory-digest",
+   "succession": "A-B-C",
+   "transfers": "B-C-wrong-digest",
+   "receipts": "C",
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "archive-transfer-missing-item",
+   "succession": "A-B-C",
+   "transfers": "B-C-missing-item",
+   "receipts": "C",
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "archive-transfer-not-later",
+   "succession": "A-B-C",
+   "transfers": "B-C-not-later",
+   "receipts": "C",
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "archive-transfer-previous-digest-wrong",
+   "succession": "A-B-C",
+   "transfers": "B-C-previous-wrong",
+   "receipts": "C",
+   "expected": "TRANSFER_HANDOFF"
+  },
+  {
+   "id": "archive-transfer-before-any-inventory",
+   "succession": "A-B",
+   "transfers": "A-B-before-any-inventory",
+   "receipts": "B",
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "archive-transfer-archive-key-repeated",
+   "succession": "A-B",
+   "transfers": "A-B",
+   "receipts": "B",
+   "repeatKey": true,
+   "expected": "RETIREMENT_KEY"
+  }
+ ]
+}

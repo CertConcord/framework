@@ -1,0 +1,103 @@
+{
+  "format": "original-archive-tsa-hold-cases-v1",
+  "cases": [
+    {
+      "id": "archive-tsa-hold-rsa-hold-after-every-timestamp",
+      "item": "lta-rsa-hold-after-every-timestamp",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "HELD_AFTER",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-hold-rsa-hold-before-first-archive",
+      "item": "lta-rsa-hold-before-first-archive",
+      "expected": "ARCHIVE_TSA_ON_HOLD",
+      "tsaStatus": [
+        "HELD",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-hold-rsa-hold-spanning-first-archive",
+      "item": "lta-rsa-hold-spanning-first-archive",
+      "expected": "ARCHIVE_TSA_HOLD_OVERLAP",
+      "tsaStatus": [
+        "HOLD_OVERLAP",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-hold-rsa-hold-then-superseded",
+      "item": "lta-rsa-hold-then-superseded",
+      "expected": "ARCHIVE_TSA_ON_HOLD",
+      "tsaStatus": [
+        "HELD",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-hold-ocsp-rsa-hold-before-first-archive",
+      "item": "lta-ocsp-rsa-hold-before-first-archive",
+      "expected": "ARCHIVE_TSA_ON_HOLD",
+      "tsaStatus": [
+        "HELD",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-hold-signature-tsa-hold",
+      "item": "lta-signature-tsa-hold",
+      "expected": "SIGNATURE_TSA_ON_HOLD"
+    },
+    {
+      "id": "archive-tsa-hold-signature-tsa-hold-after",
+      "item": "lta-signature-tsa-hold-after",
+      "expected": "CADES_LTA_BOUND_CLAIMS"
+    },
+    {
+      "id": "archive-tsa-hold-signature-tsa-hold-spanning",
+      "item": "lta-signature-tsa-hold-spanning",
+      "expected": "SIGNATURE_TSA_HOLD_OVERLAP"
+    },
+    {
+      "id": "archive-tsa-hold-rsa-reason-privilege-withdrawn",
+      "item": "lta-rsa-reason-privilege-withdrawn",
+      "expected": "ARCHIVE_TSA_REASON_UNSUPPORTED"
+    },
+    {
+      "id": "archive-tsa-hold-ers-rsa-hold-before-initial-timestamp",
+      "format": "ers",
+      "item": "ers-rsa-hold-before-initial-timestamp",
+      "expected": "INDETERMINATE",
+      "reason": "ARCHIVE_TSA_ON_HOLD",
+      "tsaStatus": [
+        "HELD",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-hold-ers-rsa-hold-before-renewal",
+      "format": "ers",
+      "item": "ers-rsa-hold-before-renewal",
+      "expected": "BOUND_CLAIMS",
+      "tsaStatus": [
+        "HELD_AFTER",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-hold-retirement-crl",
+      "format": "retirement",
+      "item": "crl",
+      "expected": "TSA_CRL_CERTIFICATE_ON_HOLD"
+    },
+    {
+      "id": "archive-tsa-hold-retirement-ocsp",
+      "format": "retirement",
+      "item": "ocsp",
+      "expected": "TSA_CRL_CERTIFICATE_ON_HOLD"
+    }
+  ]
+}

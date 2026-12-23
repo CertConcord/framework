@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "trust": {
+    "raCertificate": {
+      "$file": "files/86cb095a73e283f9a76a958477ec47837e16776574cf6a043103f4301b96f93d.b64",
+      "type": "bytes"
+    },
+    "issuanceScope": {
+      "trustDomainID": {
+        "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+        "type": "bytes"
+      },
+      "issuerID": "http://127.0.0.1:58411",
+      "issuerKeyID": {
+        "$file": "files/6c524b0f7c55a6775116068308fa0f9aa7170a9a8a133b7a85bb44db5dba1169.b64",
+        "type": "bytes"
+      },
+      "representation": "MDOC"
+    },
+    "issuerCertificate": {
+      "$file": "files/fa1108ad62b77802e58751c57fd3c940172c058fc6850f49c47994489994b432.b64",
+      "type": "bytes"
+    },
+    "issuerPublicKey": {
+      "$file": "files/431ff005f23bc87d378b889acc250b1d38ef46966f7cd8caa20e211a490af2b0.b64",
+      "type": "spki"
+    },
+    "issuerRoots": [
+      {
+        "$file": "files/4fa72da9873a19083c5386f0b1ed9e367cbbebc2c245280058d7e868874e8a06.b64",
+        "type": "x509"
+      }
+    ],
+    "sealCertificate": {
+      "$file": "files/7b02e150d499832c5c8ba500ca96a718a9f048167fb02ab87f6bfa8c83bc0788.b64",
+      "type": "bytes"
+    },
+    "trustDomainID": {
+      "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+      "type": "bytes"
+    },
+    "policyHash": {
+      "$file": "files/19c6141d508798749eb3ce225804c8cbdd76ac2df180c40dabb232e12db5ae10.b64",
+      "type": "bytes"
+    },
+    "statusURI": "https://issuer.example/status/1",
+    "docType": "org.certconcord.signer.1",
+    "certificateProfile": "MDOC_SIGNING_PQ_V3",
+    "expectedPolicy": {
+      "schemaVersion": 1,
+      "activationMode": "HUMAN_WEBAUTHN",
+      "holderKeyAdmission": "UNATTESTED",
+      "requirePostQuantumDocument": true,
+      "maxSAL": 2,
+      "allowedOrigins": [
+        "https://website.example"
+      ],
+      "allowedProfiles": [
+        "CERTCONCORD-PERSON-SIGN-v1"
+      ],
+      "acceptedQualifications": [
+        "IDENTITY_EVIDENCE_VERIFIED"
+      ],
+      "rpID": "website.example",
+      "audience": "certconcord-personal-mdoc-signer",
+      "maxActivationLifetime": 120,
+      "requireTrustedTime": true,
+      "documentEvidence": {
+        "profile": "certconcord-document-evidence-draft-03",
+        "organizationAuthorization": false
+      }
+    },
+    "permitCertificate": {
+      "$file": "files/e84913cb99c51b3d6adec987c7447b63795658bf478522aff733852e38b269f1.b64",
+      "type": "bytes"
+    },
+    "receiptCertificate": {
+      "$file": "files/e84913cb99c51b3d6adec987c7447b63795658bf478522aff733852e38b269f1.b64",
+      "type": "bytes"
+    },
+    "timestamp": {
+      "certificate": {
+        "$file": "files/560a9274cb9f27f70c031af00d39392fd50dcb018dad73e08a3976a14cc97184.b64",
+        "type": "bytes"
+      },
+      "issuerKey": {
+        "$file": "files/6f3654180d6a6a759a16155b7f11b5d1e0197688889d324a1b20f7f31d61a1fa.b64",
+        "type": "spki"
+      },
+      "policy": "1.3.6.1.4.1.32473.90.1"
+    },
+    "credentialLogTrust": {
+      "log": {
+        "name": "synthetic.example/personal-mdoc",
+        "scheme": "mldsa87-log",
+        "publicKey": {
+          "$file": "files/96eae7e800cd62caadd845a322aa2151a41db700511b6032e76f1c719fb32eb7.b64",
+          "type": "spki"
+        }
+      },
+      "members": [
+        {
+          "name": "synthetic-mirror-0",
+          "scheme": "CERTCONCORD-MLDSA87-SUBTREE-v1",
+          "publicKey": {
+            "$file": "files/6ee240e5573f6aeeeadcbb99ef7273e5dd664e44cbb3de8409eee0c3b335a3fa.b64",
+            "type": "spki"
+          },
+          "operatorID": "synthetic-operator-0"
+        },
+        {
+          "name": "synthetic-mirror-1",
+          "scheme": "CERTCONCORD-MLDSA87-SUBTREE-v1",
+          "publicKey": {
+            "$file": "files/a3314bb1b8306ca322f056fe13645b56a0fa01aa1127d4b8004eff4067de8ca7.b64",
+            "type": "spki"
+          },
+          "operatorID": "synthetic-operator-1"
+        },
+        {
+          "name": "synthetic-mirror-2",
+          "scheme": "CERTCONCORD-MLDSA87-SUBTREE-v1",
+          "publicKey": {
+            "$file": "files/41bfd233e344aedc41c65e526e117e7057c851693bc704158ae1138a8d080d13.b64",
+            "type": "spki"
+          },
+          "operatorID": "synthetic-operator-2"
+        }
+      ],
+      "threshold": 2
+    },
+    "knowledgeTime": 1797167831
+  },
+  "authorities": [
+    {
+      "mode": "CERTIFICATE",
+      "certificate": {
+        "$file": "files/86cb095a73e283f9a76a958477ec47837e16776574cf6a043103f4301b96f93d.b64",
+        "type": "bytes"
+      },
+      "roles": [
+        "REGISTRATION_AUTHORITY"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "knownAt": 1797167799,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "status": {
+        "authorityID": {
+          "$file": "files/c80d6e423ea68c7d4d7f7bed2325896d4173db2f34ac51575d111c5e0c14e6a3.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    },
+    {
+      "mode": "CERTIFICATE",
+      "certificate": {
+        "$file": "files/fa1108ad62b77802e58751c57fd3c940172c058fc6850f49c47994489994b432.b64",
+        "type": "bytes"
+      },
+      "roles": [
+        "ISSUER",
+        "STATUS_AUTHORITY"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "knownAt": 1797167799,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "status": {
+        "authorityID": {
+          "$file": "files/6c524b0f7c55a6775116068308fa0f9aa7170a9a8a133b7a85bb44db5dba1169.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    },
+    {
+      "mode": "CERTIFICATE",
+      "certificate": {
+        "$file": "files/7b02e150d499832c5c8ba500ca96a718a9f048167fb02ab87f6bfa8c83bc0788.b64",
+        "type": "bytes"
+      },
+      "roles": [
+        "DOCUMENT_SEAL"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "knownAt": 1797167799,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "status": {
+        "authorityID": {
+          "$file": "files/2ca80d23ba945cb72e6ca6e035223290b5e4dc56863f695ff5875ee94a1077f2.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    },
+    {
+      "mode": "CERTIFICATE",
+      "certificate": {
+        "$file": "files/e84913cb99c51b3d6adec987c7447b63795658bf478522aff733852e38b269f1.b64",
+        "type": "bytes"
+      },
+      "roles": [
+        "PERMIT_AUTHORITY",
+        "RECEIPT_AUTHORITY",
+        "EXECUTION_BINDING_AUTHORITY"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "knownAt": 1797167799,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "status": {
+        "authorityID": {
+          "$file": "files/354352e6cee23cd661c0bb670052ea1e69ee85e4f717ccf648572206d59adc1e.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    },
+    {
+      "mode": "RAW_KEY",
+      "publicKeyDER": {
+        "$file": "files/96eae7e800cd62caadd845a322aa2151a41db700511b6032e76f1c719fb32eb7.b64",
+        "type": "bytes"
+      },
+      "knownAt": 1797167768,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "roles": [
+        "TRANSPARENCY_LOG"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "status": {
+        "authorityID": {
+          "$file": "files/07eaf09f5ddde51a5ac375d61057e2f506d98783cb7e4ce459ef7c772daea815.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    },
+    {
+      "mode": "RAW_KEY",
+      "publicKeyDER": {
+        "$file": "files/6ee240e5573f6aeeeadcbb99ef7273e5dd664e44cbb3de8409eee0c3b335a3fa.b64",
+        "type": "bytes"
+      },
+      "knownAt": 1797167768,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "roles": [
+        "MIRROR"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "status": {
+        "authorityID": {
+          "$file": "files/4eae4ddb63dc31ad4c056a4fac942a57ffb4fadd432d13a207e7f2054636c603.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    },
+    {
+      "mode": "RAW_KEY",
+      "publicKeyDER": {
+        "$file": "files/a3314bb1b8306ca322f056fe13645b56a0fa01aa1127d4b8004eff4067de8ca7.b64",
+        "type": "bytes"
+      },
+      "knownAt": 1797167768,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "roles": [
+        "MIRROR"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "status": {
+        "authorityID": {
+          "$file": "files/c5b5104c209e54cca7ce731315d1feeb9df5e6c681a6c48a920735538e0c98ae.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    },
+    {
+      "mode": "RAW_KEY",
+      "publicKeyDER": {
+        "$file": "files/41bfd233e344aedc41c65e526e117e7057c851693bc704158ae1138a8d080d13.b64",
+        "type": "bytes"
+      },
+      "knownAt": 1797167768,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "roles": [
+        "MIRROR"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "status": {
+        "authorityID": {
+          "$file": "files/07418cb2f88ef60e74f5abdb7594f9d7fe460b96ef49331fc72a404e7fdeae9c.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    },
+    {
+      "mode": "CERTIFICATE",
+      "certificate": {
+        "$file": "files/560a9274cb9f27f70c031af00d39392fd50dcb018dad73e08a3976a14cc97184.b64",
+        "type": "bytes"
+      },
+      "roles": [
+        "TIMESTAMP_AUTHORITY"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "knownAt": 1797167799,
+      "validFrom": 1797167768,
+      "validUntil": 1797254228,
+      "status": {
+        "authorityID": {
+          "$file": "files/df722bc5bd681afb745f9e8e8a16f5e68992ead4d0700f54f2a330ee36f74a27.b64",
+          "type": "bytes"
+        },
+        "trustDomainID": {
+          "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+          "type": "bytes"
+        },
+        "scope": "AUTHORITY",
+        "status": "GOOD",
+        "publishedAt": 1797167799,
+        "nextUpdate": 1797171431
+      }
+    }
+  ],
+  "timestampStatus": {
+    "status": "GOOD",
+    "publishedAt": 1797167799,
+    "nextUpdate": 1797171431
+  }
+}

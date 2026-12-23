@@ -1,0 +1,151 @@
+{
+ "format": "original-tsa-critical-cases-v1",
+ "cases": [
+  {
+   "id": "tsa-critical-tsa-certificate-policies",
+   "format": "response",
+   "tsa": "tsa-critical-policies",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-critical-tsa-private",
+   "format": "response",
+   "tsa": "tsa-critical-private",
+   "expected": "TIMESTAMP_TSA_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-critical-tsa-noncritical-private",
+   "format": "response",
+   "tsa": "tsa-noncritical-private",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-critical-tsa-critical-crl-distribution-points",
+   "format": "response",
+   "tsa": "tsa-critical-cdp",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-critical-issuer-name-constraints",
+   "format": "response",
+   "issuer": "tsa-ca-critical-name-constraints",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-critical-issuer-private",
+   "format": "response",
+   "issuer": "tsa-ca-critical-private",
+   "expected": "TIMESTAMP_ISSUER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-critical-issuer-noncritical-private",
+   "format": "response",
+   "issuer": "tsa-ca-noncritical-private",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "tsa-critical-retirement-tsa-private",
+   "format": "retirement",
+   "tsa": "tsa-critical-private",
+   "expected": "TIMESTAMP_TSA_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-critical-retirement-issuer-name-constraints",
+   "format": "retirement",
+   "issuer": "tsa-ca-critical-name-constraints",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-critical-retirement-ocsp-responder-private",
+   "format": "retirement-ocsp",
+   "ocsp": "rsa-critical-private",
+   "expected": "RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-critical-retirement-ocsp-responder-noncritical-private",
+   "format": "retirement-ocsp",
+   "ocsp": "rsa-noncritical-private",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "tsa-critical-cades-bt-issuer-private",
+   "format": "cades",
+   "issuer": "tsa-ca-critical-private",
+   "expected": "TIMESTAMP_ISSUER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-critical-cades-bt-issuer-noncritical-private",
+   "format": "cades",
+   "issuer": "tsa-ca-noncritical-private",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "tsa-critical-lta-delegated-responder-private-ignored",
+   "format": "lta",
+   "item": "lta-delegated-critical-private",
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "tsaStatus": [
+    "NOT_REVOKED_IN_EVIDENCE",
+    "NOT_REVOKED_IN_EVIDENCE"
+   ]
+  },
+  {
+   "id": "tsa-critical-lta-delegated-responder-noncritical-private",
+   "format": "lta",
+   "item": "lta-delegated-noncritical-private",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "tsa-critical-mtc-ca-private",
+   "format": "mtc-status",
+   "issuer": "ca-critical-private",
+   "expected": "MTC_CA_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-critical-mtc-ca-noncritical-private",
+   "format": "mtc-status",
+   "issuer": "ca-noncritical-private",
+   "expected": "GOOD"
+  },
+  {
+   "id": "tsa-critical-classic-issuer-private",
+   "format": "classic",
+   "issuer": "ca-critical-private",
+   "record": "crl-good",
+   "kind": "CRL",
+   "expected": "ISSUER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-critical-classic-issuer-noncritical-private",
+   "format": "classic",
+   "issuer": "ca-noncritical-private",
+   "record": "crl-good",
+   "kind": "CRL",
+   "expected": "GOOD"
+  },
+  {
+   "id": "tsa-critical-classic-responder-private",
+   "format": "classic",
+   "responder": "responder-critical-private",
+   "record": "good-delegated",
+   "kind": "OCSP",
+   "expected": "RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "tsa-critical-classic-responder-noncritical-private",
+   "format": "classic",
+   "responder": "responder-noncritical-private",
+   "record": "good-delegated",
+   "kind": "OCSP",
+   "expected": "GOOD"
+  },
+  {
+   "id": "tsa-critical-classic-responder-critical-extended-key-usage",
+   "format": "classic",
+   "responder": "responder-critical-eku",
+   "record": "good-delegated",
+   "kind": "OCSP",
+   "expected": "GOOD"
+  }
+ ]
+}

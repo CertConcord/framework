@@ -1,0 +1,127 @@
+{
+  "knowledgeTime": 1800000200,
+  "statusMaterial": [
+    {
+      "cms": {
+        "$file": "files/516d29dbfdc0862ce54003b8dd7441ab5c0bdc0763a0617854cd1b1d9e24ea67.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/181c317f78698120741135cddf7f490bb5e613d880a50bb68f29ddab94818c73.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "cms": {
+        "$file": "files/1f236b0109dec9cdf8a632068d8aa8eafe9a6b8f959ab030993fa7e426e80221.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/181c317f78698120741135cddf7f490bb5e613d880a50bb68f29ddab94818c73.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "cms": {
+        "$file": "files/05a4c297e3ce9d4de952458d15f2e375ba641bcaf2f0d210151e081eb211b4eb.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/181c317f78698120741135cddf7f490bb5e613d880a50bb68f29ddab94818c73.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "cms": {
+        "$file": "files/57b2ce46dbd3360225b801fe33f24244caadc1fe55791d2c8ea8666b90e928af.bin.b64",
+        "type": "bytes"
+      },
+      "evidenceRecord": {
+        "$file": "files/ef2a46504637f45adc91f20e7f11e5c50a8e88466fec2191aa00b3f04644eb4d.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/4679c89c219bd246fa41ee84fe662062222eb6fb2506cc9e3b64bea1e34b7db7.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "cms": {
+        "$file": "files/4470d41cf210466714b3c5457f8c45ca950fc2505aeb0f2c51545ee2bd1db390.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/181c317f78698120741135cddf7f490bb5e613d880a50bb68f29ddab94818c73.bin.b64",
+        "type": "bytes"
+      }
+    }
+  ],
+  "authorityHistory": [
+    {
+      "manifest": {
+        "$file": "files/de11d0ded169970282d65be77ba07d13f951283605fafed858816e10321f368a.bin.b64",
+        "type": "bytes"
+      },
+      "signatures": [
+        {
+          "keyID": {
+            "$file": "files/bbf53bca91a36b235aed9fbbe5216e7736b5096484895ccab2837294a550eec4.bin.b64",
+            "type": "bytes"
+          },
+          "signature": {
+            "$file": "files/067d25fe8ce90da6a7fe463d7756080f4b45a2b2d5518b3a3f04e91333d1d5c4.bin.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "publicationProof": {
+        "$file": "files/dae7d5baef275e0d53ed208766800fbe98fdaa3a53d8e13a9d17dfe6bffbe9ce.bin.b64",
+        "type": "bytes"
+      }
+    },
+    {
+      "manifest": {
+        "$file": "files/bfc368d27c6af128f76409a47d489a37e59adf9eb06d93e191cc59a3f4d8a942.bin.b64",
+        "type": "bytes"
+      },
+      "signatures": [
+        {
+          "keyID": {
+            "$file": "files/bbf53bca91a36b235aed9fbbe5216e7736b5096484895ccab2837294a550eec4.bin.b64",
+            "type": "bytes"
+          },
+          "signature": {
+            "$file": "files/bb4c2b844d2a4558e489f3722af00d9f448c2f5c879de362ab924bf33256e259.bin.b64",
+            "type": "bytes"
+          }
+        },
+        {
+          "keyID": {
+            "$file": "files/7b97f544af61758f1db0bbfac90263e8180ddbdec6b33b1800eda9c4f792f5a7.bin.b64",
+            "type": "bytes"
+          },
+          "signature": {
+            "$file": "files/92dea3908e8b7b90b4fc505ad55a9248ba27ea78b4b7a5450f809778eed80871.bin.b64",
+            "type": "bytes"
+          }
+        }
+      ],
+      "publicationProof": {
+        "$file": "files/df4078def46f2356fb2c51a42cd83dc29a2a397d3ae0d342f8e944315c3ebabe.bin.b64",
+        "type": "bytes"
+      }
+    }
+  ],
+  "certificateStatusMaterial": [
+    {
+      "cms": {
+        "$file": "files/d882357d184ef7fd676ab6298d6576f916c1ee70d1d68ca44edd903e2890a6a0.bin.b64",
+        "type": "bytes"
+      },
+      "issuerCertificate": {
+        "$file": "files/3c2f95397ab0f49dd6f469fb987f2031b8d15a0a7b9f1f6b7ae7a94e6de34880.bin.b64",
+        "type": "bytes"
+      }
+    }
+  ]
+}

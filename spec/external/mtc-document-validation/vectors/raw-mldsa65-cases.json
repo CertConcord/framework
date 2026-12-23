@@ -1,0 +1,69 @@
+{
+ "format": "original-mldsa65-cases-v1",
+ "cases": [
+  {
+   "id": "mldsa65-relative-signer-b-lt",
+   "format": "relative-cades",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "mldsa65-relative-signer-pades-b-t",
+   "format": "relative-pades",
+   "item": "pades-relative-mldsa65-b-t",
+   "expected": "PADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "mldsa65-relative-signer-pades-b-lt",
+   "format": "relative-pades",
+   "item": "pades-relative-mldsa65-b-lt",
+   "lt": true,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "mldsa65-relative-signer-jades-b-t",
+   "format": "relative-jades",
+   "item": "jades-relative-mldsa65-b-t",
+   "expected": "JADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "mldsa65-relative-signer-jades-alg-mldsa44",
+   "format": "relative-jades",
+   "item": "jades-relative-mldsa65-alg-mldsa44",
+   "expected": "JADES_ALGORITHM"
+  },
+  {
+   "id": "mldsa65-archive-tsa-lta",
+   "format": "archive",
+   "item": "lta-mldsa65-archive-tsa",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "mldsa65-direct-ca-crl",
+   "format": "direct-status",
+   "kind": "CRL",
+   "record": "crl-good",
+   "expected": "GOOD"
+  },
+  {
+   "id": "mldsa65-direct-ca-ocsp",
+   "format": "direct-status",
+   "kind": "OCSP",
+   "record": "ocsp-good",
+   "expected": "GOOD"
+  },
+  {
+   "id": "mldsa65-direct-ca-crl-revoked",
+   "format": "direct-status",
+   "kind": "CRL",
+   "record": "crl-revoked",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "mldsa65-direct-ca-crl-mldsa44-identifier",
+   "format": "direct-status",
+   "kind": "CRL",
+   "record": "crl-mldsa44-identifier",
+   "expected": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  }
+ ]
+}

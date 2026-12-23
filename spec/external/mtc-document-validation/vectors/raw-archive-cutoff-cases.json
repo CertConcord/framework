@@ -1,0 +1,112 @@
+{
+  "format": "original-archive-cutoff-cases-v1",
+  "cases": [
+    {
+      "id": "archive-cutoff-without-cutoff",
+      "record": "ocsp-after-expiry-plain",
+      "expected": "INDETERMINATE",
+      "reason": "OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+    },
+    {
+      "id": "archive-cutoff-cutoff-early",
+      "record": "ocsp-after-expiry-cutoff-early",
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "archive-cutoff-cutoff-equal-not-after",
+      "record": "ocsp-after-expiry-cutoff-equal",
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "archive-cutoff-cutoff-one-second-late",
+      "record": "ocsp-after-expiry-cutoff-one-second-late",
+      "expected": "INDETERMINATE",
+      "reason": "OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+    },
+    {
+      "id": "archive-cutoff-revoked-without-cutoff",
+      "record": "ocsp-after-expiry-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "archive-cutoff-cutoff-utc-time",
+      "record": "ocsp-after-expiry-cutoff-utc-time",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "archive-cutoff-cutoff-critical",
+      "record": "ocsp-after-expiry-cutoff-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "archive-cutoff-during-validity",
+      "record": "ocsp-during-validity",
+      "expected": "GOOD"
+    },
+    {
+      "id": "archive-cutoff-cutoff-in-response-extensions",
+      "record": "ocsp-after-expiry-cutoff-in-response-extensions",
+      "expected": "INDETERMINATE",
+      "reason": "OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+    },
+    {
+      "id": "archive-cutoff-unknown-cutoff-early",
+      "record": "ocsp-after-expiry-unknown-cutoff-early",
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "archive-cutoff-history-complete",
+      "head": "complete",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1796083200,
+      "stateUntil": 1796688000,
+      "knowledgeThrough": 1796868000
+    },
+    {
+      "id": "archive-cutoff-history-complete-then-revoked",
+      "head": "complete-then-revoked",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "archive-cutoff-history-unknown",
+      "head": "unknown",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "UNKNOWN"
+    },
+    {
+      "id": "archive-cutoff-history-without-cutoff",
+      "head": "plain",
+      "expected": "BOUNDED",
+      "reason": "OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+    },
+    {
+      "id": "archive-cutoff-history-cutoff-one-second-late",
+      "head": "late",
+      "expected": "BOUNDED",
+      "reason": "OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+    },
+    {
+      "id": "archive-cutoff-history-revoked",
+      "head": "revoked",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "archive-cutoff-history-earlier-record-kept",
+      "head": "valid-then-plain",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1796342400,
+      "stateUntil": 1796947200
+    }
+  ]
+}

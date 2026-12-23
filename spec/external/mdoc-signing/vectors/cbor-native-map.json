@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "source": "Node.js native Map representation boundary; RFC 8949 section 4.2.1 determines encoded-key order",
+  "cases": [
+    {
+      "id": "cbor-native-map-foreign-text-order",
+      "kind": "text-order",
+      "wire": "a2616101616202",
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "cbor-native-map-foreign-nested",
+      "kind": "nested",
+      "wire": "a1616ba1016161",
+      "expected": { "overall": "VALID" }
+    },
+    {
+      "id": "cbor-native-map-prototype-spoof",
+      "kind": "prototype-spoof",
+      "expected": { "overall": "INVALID", "reason": "CBOR_TYPE" }
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "format": "original-cross-format-retirement-key-continuity-cases-v1",
+  "sourceCorpus": "vectors/coherent-relative-cross-format-retirement-key-continuity.json",
+  "cases": [
+    {
+      "id": "retirement-key-continuity-pades-good",
+      "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+    },
+    {
+      "id": "retirement-key-continuity-pades-wrong-first-link",
+      "expected": "RETIREMENT_CHAIN_BROKEN"
+    },
+    {
+      "id": "retirement-key-continuity-pades-wrong-first-sequence",
+      "expected": "RETIREMENT_CHAIN_BROKEN"
+    },
+    {
+      "id": "retirement-key-continuity-pades-old-key-after-rotation",
+      "expected": "RETIREMENT_CHAIN_BROKEN"
+    },
+    {
+      "id": "retirement-key-continuity-pades-unknown-rotation-key",
+      "expected": "RETIREMENT_ROTATION_KEY_UNKNOWN"
+    },
+    {
+      "id": "retirement-key-continuity-pades-rotation-key-is-successor-archive",
+      "expected": "RETIREMENT_KEY"
+    },
+    {
+      "id": "retirement-key-continuity-pades-rotation-key-is-observer",
+      "expected": "RETIREMENT_KEY"
+    },
+    {
+      "id": "retirement-key-continuity-pades-v2-original-missing",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-pades-v3-original-missing",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-pades-v2-original-substituted",
+      "expected": "REJECTED"
+    },
+    {
+      "id": "retirement-key-continuity-pades-v3-original-substituted",
+      "expected": "REJECTED"
+    },
+    {
+      "id": "retirement-key-continuity-pades-v2-original-receipt-missing",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-pades-v3-original-receipt-missing",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-pades-wrong-prior-original-digest",
+      "expected": "RETIREMENT_CHAIN_SCOPE_CHANGED"
+    },
+    {
+      "id": "retirement-key-continuity-pades-selected-set-transfer-digest",
+      "expected": "RETIREMENT_TRANSFER_SCOPE"
+    },
+    {
+      "id": "retirement-key-continuity-pades-old-archive-receipt",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-jades-good",
+      "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+    },
+    {
+      "id": "retirement-key-continuity-jades-wrong-first-link",
+      "expected": "RETIREMENT_CHAIN_BROKEN"
+    },
+    {
+      "id": "retirement-key-continuity-jades-wrong-first-sequence",
+      "expected": "RETIREMENT_CHAIN_BROKEN"
+    },
+    {
+      "id": "retirement-key-continuity-jades-old-key-after-rotation",
+      "expected": "RETIREMENT_CHAIN_BROKEN"
+    },
+    {
+      "id": "retirement-key-continuity-jades-unknown-rotation-key",
+      "expected": "RETIREMENT_ROTATION_KEY_UNKNOWN"
+    },
+    {
+      "id": "retirement-key-continuity-jades-rotation-key-is-successor-archive",
+      "expected": "RETIREMENT_KEY"
+    },
+    {
+      "id": "retirement-key-continuity-jades-rotation-key-is-observer",
+      "expected": "RETIREMENT_KEY"
+    },
+    {
+      "id": "retirement-key-continuity-jades-v2-original-missing",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-jades-v3-original-missing",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-jades-v2-original-substituted",
+      "expected": "REJECTED"
+    },
+    {
+      "id": "retirement-key-continuity-jades-v3-original-substituted",
+      "expected": "REJECTED"
+    },
+    {
+      "id": "retirement-key-continuity-jades-v2-original-receipt-missing",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-jades-v3-original-receipt-missing",
+      "expected": "INDETERMINATE"
+    },
+    {
+      "id": "retirement-key-continuity-jades-wrong-prior-original-digest",
+      "expected": "RETIREMENT_CHAIN_SCOPE_CHANGED"
+    },
+    {
+      "id": "retirement-key-continuity-jades-selected-set-transfer-digest",
+      "expected": "RETIREMENT_TRANSFER_SCOPE"
+    },
+    {
+      "id": "retirement-key-continuity-jades-old-archive-receipt",
+      "expected": "INDETERMINATE"
+    }
+  ]
+}

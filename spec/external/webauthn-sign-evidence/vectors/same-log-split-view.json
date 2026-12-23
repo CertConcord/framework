@@ -1,0 +1,38 @@
+{
+  "scope": "Two individually valid synthetic same-key seven-leaf continuations from one signed five-leaf history.",
+  "sourceMain": "a6bba9092a68a7bb8ca715e927c345f6def99284",
+  "sourceVersions": {
+    "tiles": "https://c2sp.org/tlog-tiles@v1.0.0",
+    "checkpoint": "https://c2sp.org/tlog-checkpoint@v1.1.0",
+    "signedNote": "https://c2sp.org/signed-note@v1.1.0",
+    "merkle": "https://www.rfc-editor.org/rfc/rfc6962.html#section-2.1"
+  },
+  "logOrigin": "example.invalid/certconcord-synthetic-log",
+  "logKeyName": "example.invalid/certconcord-synthetic-log",
+  "logKeyIdHex": "5993b7d1",
+  "logPublicKeyRawHex": "29aa19b0109c5b6eed0945e6b6d4c66ecb9e5bea1b803e654ceddc81fe1b81d9",
+  "priorCheckpointSha256": "c6c473c395c0694112f406a6ec19dc4e40dc6f6703a9661273731df78747f204",
+  "firstSevenLeafCheckpointSha256": "6c3105ba727adf1356734b84355fd7470511e994d9209afc998cb6eef01dfff3",
+  "forkSevenLeafCheckpointSha256": "5ad96ede6a5c02977d6b5339908d5ae46b2cde60cce6cff1e9379cc866da6478",
+  "firstSevenLeafRootSha256": "bd723ed4cd955613c004cd0c1d410b6a2b5e11bbabda1c27778eb00fcc14b2c2",
+  "forkSevenLeafRootSha256": "90aa282930c74d24d4aa65bc614af133cb3b54244c67031b01cea6999bfb2dc4",
+  "originalJwsSha256": "8fcf9a9ea5f191b5463d43c2c223f86cf96341c62b5c14545045a6d52aec2bf7",
+  "commonJwsLeafSha256": "fa2325797d20dcd412f946791c0e97bfb4c46fa17ab0109fd67151bb20ac1479",
+  "sharedPrefixEntryCount": 6,
+  "sharedCurrentSize": 7,
+  "jwsEntryIndex": 2,
+  "firstProofArtifactSha256": "f301c845d3cd64b21c0740924e9aa5e708838999e320ef8c1ca75efa74ecb63c",
+  "forkProofArtifactBase64": "eyJmb3JtYXQiOiJzeW50aGV0aWMtb25lLXBhcnRpYWwtdGlsZS1wcm9vZi12MSIsImVudHJ5SW5kZXgiOjIsImNoZWNrcG9pbnROb3RlQmFzZTY0IjoiWlhoaGJYQnNaUzVwYm5aaGJHbGtMMk5sY25SamIyNWpiM0prTFhONWJuUm9aWFJwWXkxc2IyY0tOd3ByUzI5dlMxUkVTRlJUVkZWeGJWYzRXVlZ5ZUUwNGN6ZFdRMUpOV25kTllrRmpObTF0V25ZM1RHTlJQUW9LNG9DVUlHVjRZVzF3YkdVdWFXNTJZV3hwWkM5alpYSjBZMjl1WTI5eVpDMXplVzUwYUdWMGFXTXRiRzluSUZkYVR6TXdXRk4zYzNwRlYwcHZOa2xhVkdWbGEwMXFTblEwVkRCUFluRkNVR3B2VUZKSFZHSndVV05XZVRWTWFXRjZObGsyT0cxcVNVWXJSR0pNYTBGdmIxQlFNVVpKTUhKeldHbHFWaTk2ZVUxdVRrTkxiRFl6VVVrOUNnPT0iLCJlbnRyeUJ1bmRsZUJhc2U2NCI6IkFBQUFFWFZ1Y21Wc1lYUmxaQzFsYm5SeWVTMHhBQ2REUTFkVFRERUFqOCthbnFYeGtiVkdQVVBDd2lQNGJQbGpRY1lyWEJSVVVFV20xU3JzSy9jQUVYVnVjbVZzWVhSbFpDMWxiblJ5ZVMwekFCRjFibkpsYkdGMFpXUXRaVzUwY25rdE5BQVJkVzV5Wld4aGRHVmtMV1Z1ZEhKNUxUVUFGSFZ1Y21Wc1lYUmxaQzFsYm5SeWVTMW1iM0pyIiwibGV2ZWxaZXJvVGlsZUJhc2U2NCI6ImJqUUxuUCt6ZXBpY3BVVG11M2dLTEhpUUhUK3pOemgyaFJHakJoZXZvQjFaWDM4ajJpWXlJTzVHZXprRmk0dlJUZXJsZlRCVS9IM0hGejFuWll5T2V2b2pKWGw5SU56VUV2bEdlUndPbDcrMHhHK2hlckFRbjlaeFVic2dyQlI1NkxQbVhVMEVJVG9TbDdxSU1sYnZoeEgrZHlhcW5XbEppeFJZUENJTHVuT09mZTBMV0V4MWRSU1BYSGdBaWw0TkNDVlBwTFJxNndyWnNpZUdwZ3NLZk4yakVlTmhhZTRwa0NXUE9saW1wdHpJUUE4b1VxUU5mWW5jOE5MemViTTRkZ0hybUp3STVjQ3cwekEzUC9TRlFOMjJQbTl0L1JrdzhJK3JrQVVyYTlZPSIsImluY2x1c2lvblBhdGhIZXgiOlsiZThiM2U2NWQ0ZDA0MjEzYTEyOTdiYTg4MzI1NmVmODcxMWZlNzcyNmFhOWQ2OTQ5OGIxNDU4M2MyMjBiYmE3MyIsIjYxZWNmN2E2NzY1MDEwZGVlMGVkM2NmODUzY2ZkZjljYjJhMzU3M2Y0NmNkNTNjOWFkOWY5YmM3YjRjNDlmNjEiLCJkNTFlYmY0MmU3MTRhZmY4ZmEwYzJhN2VjNjBjOGRmNzk1ZWM4MTAxOWRlOGY4Zjg0MThhOWI3MzAzMGU0MGMwIl0sImNvbnNpc3RlbmN5UGF0aEhleCI6WyI4ZTdkZWQwYjU4NGM3NTc1MTQ4ZjVjNzgwMDhhNWUwZDA4MjU0ZmE0YjQ2YWViMGFkOWIyMjc4NmE2MGIwYTdjIiwiZGRhMzExZTM2MTY5ZWUyOTkwMjU4ZjNhNThhNmE2ZGNjODQwMGYyODUyYTQwZDdkODlkY2YwZDJmMzc5YjMzOCIsIjc2MDFlYjk4OWMwOGU1YzBiMGQzMzAzNzNmZjQ4NTQwZGRiNjNlNmY2ZGZkMTkzMGYwOGZhYjkwMDUyYjZiZDYiLCJiNzAyN2FlN2JjM2FkYWYyMjg3ZjA5NTE3YWYxMjRiNTM5M2NiMWFjMzQwMmUyOTAwOGY5OTUxYTIwODM2M2VmIl19",
+  "forkProofArtifactSha256": "7a29c6603926e250ca5ac481b46921211f10ee6cf10c0cdc09f21632b3676de1",
+  "crossedProofRejections": [
+    "firstEntriesWithForkNote",
+    "forkEntriesWithFirstNote",
+    "firstEntriesWithForkInclusion",
+    "forkEntriesWithFirstConsistency"
+  ],
+  "claims": {
+    "deployedLogEstablished": false,
+    "witnessedCommonViewEstablished": false,
+    "realLogEquivocationDemonstrated": false
+  }
+}

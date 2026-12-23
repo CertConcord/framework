@@ -1,0 +1,77 @@
+{
+  "format": "original-custody-monitors-cases-v1",
+  "defaults": {
+    "head": "full",
+    "evaluatedAt": 1795910600,
+    "profileId": "documents:v1",
+    "premises": {
+      "sourceRoster": [
+        "mtc-issuer",
+        "archive-A",
+        "archive-B",
+        "archive-C"
+      ],
+      "rosterComplete": true,
+      "noBypass": true,
+      "publicationDeadlineSeconds": 2,
+      "headObservedAt": 1795910473
+    }
+  },
+  "cases": [
+    {
+      "id": "custody-monitors-switch-in-second-later-head",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid",
+        "pending-mid-switch-chained-B"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    },
+    {
+      "id": "custody-monitors-switch-in-first-later-head",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid-B",
+        "pending-mid-switch-chained-B"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    },
+    {
+      "id": "custody-monitors-back-to-earlier",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid-B",
+        "pending-mid-switch-chained"
+      ],
+      "expected": "HISTORY_MONITOR_ORDER"
+    },
+    {
+      "id": "custody-monitors-resolution-head-by-second",
+      "head": "pending-B",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid-B",
+        "pending-mid-switch-chained-B"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    },
+    {
+      "id": "custody-monitors-resolution-head-by-second-then-first",
+      "head": "pending-B",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid"
+      ],
+      "expected": "HISTORY_MONITOR_ORDER"
+    }
+  ]
+}

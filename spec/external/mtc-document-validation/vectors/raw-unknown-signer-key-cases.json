@@ -1,0 +1,20 @@
+{
+  "format": "original-unknown-signer-key-cases-v1",
+  "cases": [
+    {
+      "id": "cades-signer-key-unparsable",
+      "format": "cades",
+      "expected": "CADES_ALGORITHM"
+    },
+    {
+      "id": "pades-signer-key-unparsable",
+      "format": "pades",
+      "expected": "CADES_ALGORITHM"
+    },
+    {
+      "id": "jades-signer-key-unparsable",
+      "format": "jades",
+      "expected": "JADES_ALGORITHM"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+# Credential status lists
+
+A credential names its status by a list URI and an index in `status.status_list`. The list is a signed token whose `iss` and `sub` are that URI. An issuer can have more than one list, so a relying party decides which URIs belong to the issuer before it requests or accepts one.
+
+## Which URIs are accepted
+
+`statusURIAllowed` in [status-uri.mjs](../reference/status-uri.mjs) holds the rule. The wallet, the OpenID4VP verifier and the Annex C verifier apply it to the URI in the authenticated credential, and refuse the credential before any request when the URI is not accepted.
+
+| Configuration | Accepted URIs |
+| --- | --- |
+| `statusURI` is `<issuer>/status/1` (the default) | `<issuer>/status/<n>`, n a canonical decimal from 1 to 2^53 - 1 |
+| Any other `statusURI` | That URI only |
+| `acceptStatusURI(uri)` supplied | `statusURI`, and every URI for which the function returns `true` |
+
+A refused URI gives `CREDENTIAL_STATUS_URI` in the wallet, `CREDENTIAL_STATUS` in OpenID4VP and `ANNEX_C_ISSUER_STATUS` in Annex C. An `acceptStatusURI` function should compare complete URIs or a fixed prefix with a strict suffix; a loose rule lets a credential choose where the relying party connects.
+
+## Where a list is retrieved
+
+Verifiers call `fetchStatus(uri)` from the issuer registry entry with the accepted URI. A callback that ignores its argument keeps working for the first list. For a further list its token names the wrong list and verification fails with `STATUS_LIST_CONTEXT`.
+
+The wallet retrieves the first list at `statusEndpoint`, which defaults to `statusURI`. It retrieves a further list at `statusEndpointFor(uri)` when that function is supplied, and otherwise at the list's own URI if the first list is also retrieved at its own URI. A wallet with a separate `statusEndpoint` and no `statusEndpointFor` refuses a further list with `STATUS_LIST_ENDPOINT`.
+
+## Selecting `statusURI` for a personal mdoc
+
+`verifyPersonalMdoc`, `evaluateMdocSigningDocument`, `createMdocStatusResolver` and the SDK `trust.statusURI` take one URI and require the credential to name it. They fetch nothing and apply no rule of their own. For an issuer with further lists the relying party:
+
+1. reads the candidate URI from the credential, or from `sub` of the `CredentialStatusList` token in the signature package;
+2. applies its rule for that issuer, for example `statusURIAllowed(uri, { issuer, statusURI: issuer + '/status/1' })`;
+3. passes the accepted URI as `statusURI`, with the token of that list.
+
+The candidate is unauthenticated at step 1. Verification then checks it against the authenticated credential claim and the signed token, so a wrong candidate fails.
+
+## Rotation
+
+A list has a fixed number of indexes, 131072 by default, and an index is never reused. When no index is free, the next allocation opens list n + 1 in the same journal transaction and continues there. Only the last list allocates. Earlier lists stay in place for the credentials that name them, so a full list does not stop issuance and no list is retired.
+
+| Issuer configuration | Further lists |
+| --- | --- |
+| Default `statusURI` | `<issuer>/status/<n>` |
+| `statusURIFor(n)` supplied | The URI it returns for n; `undefined` means there is no further list. `statusURIFor(1)` is the first list |
+| Custom `statusURI` without `statusURIFor` | None; a full list gives `STATUS_LIST_FULL` |
+
+A `statusURIFor` function must keep returning the same URI for the same n. It may not return a URI that already has a list (`STATUS_LIST_URI`). Relying parties of an issuer that uses it need a matching `acceptStatusURI`. The HTTP handler delivers list n at `<issuer path>/status/<n>`, whatever URI the list has, and answers 404 for a list that does not exist.
+
+The row of the first list keeps its place and format. The list of URIs is a separate row, written when list 2 opens. A release without rotation reads only the first list: after a rollback to it, issuance stops with `STATUS_LIST_FULL` and it does not deliver the further lists.
+
+### Indexes held by log reservations
+
+`PersonalMdocCA` records a credential in the credential log before its own transaction commits. If that transaction then rolls back, for example because too few mirrors answered, the status index becomes free in the issuer journal while the reserved credential still names it. Allocation therefore excludes every index that a stored reservation names. The exclusion ends when retention deletes the reservation, not when the offer expires. The retry of the reserved request takes its exact list and index back, on an earlier list or on a list whose opening was rolled back.
+
+Allocation reads the references of all stored reservations, so run `PersonalMdocCA.purge` regularly. Every issuer instance must run a release with this rule: an earlier release does not check reservations. A caller that uses `StatusList.allocate` directly on such an issuer passes `held` itself.
+
+## Caching and revocation delay
+
+A status token is valid for 300 seconds. The issuer's HTTP status route, HTTP caches, the wallet and both presentation verifiers can use one token for that time.
+
+**This changes when a revocation is visible.** Earlier releases requested a new token for every use, so a revocation was visible at the next use. It is now visible at most 300 seconds later, unless the caller requests a new token. The limit holds across all caches together, because no cache keeps a token past its `exp`. It assumes that the clocks of issuer and relying party agree.
+
+| Holder | Reuse | Ends |
+| --- | --- | --- |
+| HTTP status route, `StatusList.published(uri)` | While the journal holds the same status bits and at least 150 seconds of validity remain | At the next request after a revocation, by any instance on the same journal |
+| HTTP caches | `Cache-Control: public, max-age=<seconds until exp>`; other answers of the route are `no-store` | At `max-age` |
+| Wallet, `PresentationVerifier`, `AnnexCVerifier` | Per issuer and list URI, in memory, at most 256 tokens | When `ttl` has passed since retrieval or at `exp`, whichever is first |
+
+`StatusList.token(uri)` signs a new token on every call and uses no cache.
+
+A relying party holds a token only after it authenticated, and verifies the held token again on each use. A held token that no longer verifies is dropped and that use fails. When a token has expired and no new one can be retrieved, the result is `STATUS_LIST_MISSING`, which is indeterminate; the last known status is never used.
+
+### Requesting a new token
+
+`refreshStatus: true` in `response()` of either verifier, or in `receive()`, `preAuthorized()` and `finishAuthorization()` of the wallet, skips the held token. It does not fall back to it when retrieval fails.
+
+- An activation uses `refreshStatus: true` by default, because its result becomes signing evidence. A caller can pass `false` and accept the delay.
+- Other presentations and the wallet use a held token by default.
+
+Verifiers call `fetchStatus(uri, { refresh })`. **A callback that retrieves the list over HTTP must send `Cache-Control: no-cache` when `refresh` is true**; otherwise an HTTP cache can answer with an earlier token. The wallet sends that header itself, and the status route answers it with a newly signed token. An intermediary that ignores the header can still delay a revocation, within the same 300 seconds.
+
+## What observers learn
+
+A credential carries its list URI and index in every presentation. A list therefore hides which credential is checked only from a party that sees the list request and nothing else, and only among the credentials on that list.
+
+| Observer | What it can learn |
+| --- | --- |
+| Issuer that serves its own lists | It knows every allocation. A request narrows the credential to the unexpired ones on that list: about the issuance rate multiplied by the credential lifetime, up to the list size. Expired credentials and unused indexes do not add to that number |
+| Third-party host without allocation records | It sees which list is requested, among up to all indexes of the list |
+| Verifier | It sees the list URI and index, and can link presentations of the same credential |
+| Verifier together with the issuer | List URI and index identify the credential |
+
+- A larger list does not help against the issuer when few credentials are valid at the same time. At low volume the number can be one.
+- A new list starts with one credential, so the first credentials after a rotation are the least hidden.
+- Caching removes some requests. It does not change which credentials share a list, and the request that does occur still shows when a relying party checks that list.
+
+Rotation keeps issuance running and caching reduces requests and signatures. Neither one makes credentials unlinkable or hides a holder from the issuer.
+
+## Issuer operations by list
+
+`StatusList.revoke(idx, uri)` and `StatusList.token(uri)` take the list URI and default to the first list; `reassign` takes `{ uri, idx }` references. A URI that is not one of the issuer's lists gives `STATUS_LIST_UNKNOWN`. `PersonalMdocCA.publishPasskeyStatus` revokes each affected credential on the list it names and returns the token of the first list only. That return value does not carry revocations on other lists; publish `status.token(uri)` for each of them.

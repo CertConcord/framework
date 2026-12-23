@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "authorities": [
+    {
+      "mode": "CERTIFICATE",
+      "certificate": {
+        "$file": "files/0b7e6cc11dd251d15aecd4fb8cc3e255b50b6f773ae6fc54bda1ed2fb67cf827.der.b64",
+        "type": "bytes"
+      },
+      "roles": [
+        "TIMESTAMP_AUTHORITY"
+      ],
+      "scopes": [
+        {
+          "trustDomainID": {
+            "$hex": "5bf22b30faee384a486520ef9ea958ba409bca839574b0ea1eeb13ad6a3a6eba"
+          }
+        }
+      ],
+      "knownAt": 1792454310,
+      "validFrom": 1792454310,
+      "validUntil": 1793491202,
+      "status": {
+        "authorityID": {
+          "$hex": "2092434b23d67df8386dfba6a743b11d73ae202d566739b6bc6cbd111967ff9b19785538bc72d82feaf6f8e60c049c77641dc22a11f9b1a8b58fe85e3d2d557f"
+        },
+        "trustDomainID": {
+          "$hex": "5bf22b30faee384a486520ef9ea958ba409bca839574b0ea1eeb13ad6a3a6eba"
+        },
+        "scope": "AUTHORITY",
+        "status": "REVOKED",
+        "publishedAt": 1792454310,
+        "nextUpdate": 1793059110,
+        "effectiveTime": 1792454310,
+        "compromiseStart": 1792454310
+      }
+    }
+  ]
+}

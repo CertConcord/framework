@@ -1,0 +1,141 @@
+{
+ "format": "original-delta-crl-cases-v1",
+ "cases": [
+  {
+   "id": "delta-crl-base-good-delta-good",
+   "leaf": "B",
+   "base": "crl-base",
+   "delta": "crl-delta",
+   "expected": "GOOD"
+  },
+  {
+   "id": "delta-crl-base-good-delta-revoked",
+   "leaf": "A",
+   "base": "crl-base",
+   "delta": "crl-delta",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "delta-crl-base-revoked-delta-revoked",
+   "leaf": "C",
+   "base": "crl-base",
+   "delta": "crl-delta",
+   "expected": "REVOKED"
+  },
+  {
+   "id": "delta-crl-base-alone-misses-later-revocation",
+   "leaf": "A",
+   "base": "crl-base",
+   "expected": "GOOD"
+  },
+  {
+   "id": "delta-crl-delta-base-number-above-base",
+   "leaf": "B",
+   "base": "crl-base",
+   "delta": "crl-delta-base-number-high",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "delta-crl-delta-not-newer-than-base",
+   "leaf": "B",
+   "base": "crl-base-later",
+   "delta": "crl-delta",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "delta-crl-delta-this-update-before-base",
+   "leaf": "B",
+   "base": "crl-base",
+   "delta": "crl-delta-before-base",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "delta-crl-delta-scope-differs",
+   "leaf": "B",
+   "base": "crl-base",
+   "delta": "crl-delta-idp",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "delta-crl-base-without-crl-number",
+   "leaf": "B",
+   "base": "crl-base-without-number",
+   "delta": "crl-delta",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "delta-crl-delta-remove-from-crl",
+   "leaf": "B",
+   "base": "crl-base",
+   "delta": "crl-delta-remove-from-crl",
+   "expected": "CRL_REMOVE_FROM_COMPLETE_UNSUPPORTED"
+  },
+  {
+   "id": "delta-crl-delta-point-not-listed",
+   "leaf": "B",
+   "base": "crl-base",
+   "delta": "crl-delta",
+   "deltaPoint": "http://status.example.test/other-delta.crl",
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  },
+  {
+   "id": "delta-crl-delta-without-policy-point",
+   "leaf": "B",
+   "base": "crl-base",
+   "delta": "crl-delta",
+   "deltaPoint": null,
+   "expected": "CRL_DISTRIBUTION_NOT_ADMITTED"
+  },
+  {
+   "id": "delta-crl-delta-for-target-without-freshest-crl",
+   "leaf": "frozen",
+   "base": "crl-base",
+   "delta": "crl-delta",
+   "expected": "CRL_TARGET_SCOPE_UNPROVEN"
+  },
+  {
+   "id": "delta-crl-delta-from-other-issuer",
+   "leaf": "B",
+   "base": "crl-base",
+   "delta": "frozen:crl-unrelated",
+   "expected": "CRL_ISSUER_MISMATCH"
+  },
+  {
+   "id": "delta-crl-tsa-delta-cessation",
+   "format": "retirement",
+   "delta": "delta-cessation",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "delta-crl-tsa-delta-silent",
+   "format": "retirement",
+   "delta": "delta-silent",
+   "expected": "TSA_CRL_NO_TARGET_REVOCATION"
+  },
+  {
+   "id": "delta-crl-tsa-base-alone",
+   "format": "retirement",
+   "expected": "TSA_CRL_NO_TARGET_REVOCATION"
+  },
+  {
+   "id": "delta-crl-tsa-delta-names-later-base",
+   "format": "retirement",
+   "delta": "delta-names-later-base",
+   "expected": "CRL_DELTA_UNSUPPORTED"
+  },
+  {
+   "id": "delta-crl-tsa-delta-without-policy-point",
+   "format": "retirement",
+   "delta": "delta-cessation",
+   "deltaPoint": null,
+   "expected": "TSA_CRL_DISTRIBUTION_POINT_MISMATCH"
+  },
+  {
+   "id": "delta-crl-tsa-delta-point-not-listed",
+   "format": "retirement",
+   "delta": "delta-cessation",
+   "deltaPoint": "http://crl.tsa.example/other-delta.crl",
+   "expected": "TSA_CRL_DISTRIBUTION_POINT_MISMATCH"
+  }
+ ]
+}

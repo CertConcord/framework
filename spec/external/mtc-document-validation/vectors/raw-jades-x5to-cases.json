@@ -1,0 +1,152 @@
+{
+  "format": "original-jades-x5to-cases-v1",
+  "cases": [
+    {
+      "id": "jades-x5to-s256-only",
+      "jws": "s256-only",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "jades-x5to-o-sha512",
+      "jws": "o-sha512",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "jades-x5to-o-sha384",
+      "jws": "o-sha384",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "jades-x5to-both",
+      "jws": "both",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "jades-x5to-both-s256-wrong",
+      "jws": "both-s256-wrong",
+      "expected": "JADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "jades-x5to-both-o-wrong",
+      "jws": "both-o-wrong",
+      "expected": "JADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "jades-x5to-none",
+      "jws": "none",
+      "expected": "JADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "jades-x5to-none-with-x5c",
+      "jws": "none-with-x5c",
+      "expected": "JADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "jades-x5to-o-other-certificate",
+      "jws": "o-other-certificate",
+      "expected": "JADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "jades-x5to-o-sha512-label-sha256-value",
+      "jws": "o-sha512-label-sha256-value",
+      "expected": "JADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "jades-x5to-o-sha256",
+      "jws": "o-sha256",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-x5to-o-upper-case",
+      "jws": "o-upper-case",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-x5to-o-s512",
+      "jws": "o-s512",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-x5to-o-sha3-512",
+      "jws": "o-sha3-512",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-x5to-o-sha3-512-wrong-value",
+      "jws": "o-sha3-512-wrong-value",
+      "expected": "JADES_ALGORITHM"
+    },
+    {
+      "id": "jades-x5to-o-string",
+      "jws": "o-string",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-o-array",
+      "jws": "o-array",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-o-null",
+      "jws": "o-null",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-o-missing-digval",
+      "jws": "o-missing-digval",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-o-extra-member",
+      "jws": "o-extra-member",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-o-digalg-number",
+      "jws": "o-digalg-number",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-o-digval-padded",
+      "jws": "o-digval-padded",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-o-digval-base64",
+      "jws": "o-digval-base64",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-o-sha256-padded",
+      "jws": "o-sha256-padded",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-sigx5ts",
+      "jws": "sigx5ts",
+      "expected": "JADES_HEADER_UNSUPPORTED"
+    },
+    {
+      "id": "jades-x5to-crit-x5to",
+      "jws": "crit-x5to",
+      "expected": "JADES_CRIT"
+    },
+    {
+      "id": "jades-x5to-o-duplicate",
+      "jws": "o-duplicate",
+      "expected": "JADES_DUPLICATE_MEMBER"
+    },
+    {
+      "id": "jades-x5to-relative-o-sha512",
+      "jws": "relative-o-sha512",
+      "signer": "relative",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "jades-x5to-relative-o-wrong",
+      "jws": "relative-o-wrong",
+      "signer": "relative",
+      "expected": "JADES_SIGNING_CERTIFICATE"
+    }
+  ]
+}

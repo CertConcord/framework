@@ -1,0 +1,335 @@
+{
+ "format": "original-log-key-succession-cases-v1",
+ "defaults": {
+  "stateAt": 120,
+  "knownAt": 205,
+  "evaluatedAt": 400,
+  "premises": {
+   "sourceRoster": [
+    "issuer-registry-rotating",
+    "action-registry"
+   ],
+   "rosterComplete": true,
+   "noBypass": true,
+   "publicationDeadlineSeconds": 4,
+   "headObservedAt": 209
+  },
+  "keys": [
+   "L1",
+   "L2",
+   "L3"
+  ],
+  "statusKeys": [
+   "S1",
+   "S2",
+   "S3"
+  ]
+ },
+ "cases": [
+  {
+   "id": "log-key-succession-transition-in-first-later-head",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2",
+    "r2-L2"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "log-key-succession-transition-in-second-later-head",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1",
+    "r2-L1>L2"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "log-key-succession-two-transitions",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2",
+    "r2-L2>L3",
+    "r3-L3"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "log-key-succession-resolution-head-by-second",
+   "head": "r0-L2",
+   "laterHeads": [
+    "r1-L2",
+    "r2-L2>L3"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "log-key-succession-resolution-head-is-transition",
+   "head": "r0-L1>L2",
+   "laterHeads": [
+    "r1-L2"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "log-key-succession-resolution-head-is-transition-then-old-key",
+   "head": "r0-L1>L2",
+   "laterHeads": [
+    "r1-L1"
+   ],
+   "expected": "HISTORY_LOG_KEY_ORDER"
+  },
+  {
+   "id": "log-key-succession-new-key-without-transition",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L2"
+   ],
+   "expected": "HISTORY_LOG_KEY_ORDER"
+  },
+  {
+   "id": "log-key-succession-old-key-after-transition",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2",
+    "r2-L1"
+   ],
+   "expected": "HISTORY_LOG_KEY_ORDER"
+  },
+  {
+   "id": "log-key-succession-skip-without-transition",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L3"
+   ],
+   "expected": "HISTORY_LOG_KEY_ORDER"
+  },
+  {
+   "id": "log-key-succession-skip-in-transition",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L3"
+   ],
+   "expected": "PUBLICATION_LOG_TRANSITION"
+  },
+  {
+   "id": "log-key-succession-transition-by-unlisted-key",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>X"
+   ],
+   "expected": "PUBLICATION_LOG_TRANSITION"
+  },
+  {
+   "id": "log-key-succession-transition-over-other-bytes",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2-other-bytes"
+   ],
+   "expected": "PUBLICATION_LOG_TRANSITION"
+  },
+  {
+   "id": "log-key-succession-transition-from-last-key",
+   "keys": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2",
+    "r2-L2>L3",
+    "r3-L3>X"
+   ],
+   "expected": "PUBLICATION_LOG_TRANSITION"
+  },
+  {
+   "id": "log-key-succession-transition-past-a-two-key-list",
+   "keys": [
+    "L1",
+    "L2"
+   ],
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2",
+    "r2-L2>L3"
+   ],
+   "expected": "PUBLICATION_LOG_TRANSITION"
+  },
+  {
+   "id": "log-key-succession-unlisted-key",
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-X"
+   ],
+   "expected": "PUBLICATION_HEAD"
+  },
+  {
+   "id": "log-key-succession-transition-without-list",
+   "keys": null,
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2"
+   ],
+   "expected": "PUBLICATION_LOG_TRANSITION"
+  },
+  {
+   "id": "log-key-succession-second-key-without-list",
+   "keys": null,
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L2"
+   ],
+   "expected": "PUBLICATION_HEAD"
+  },
+  {
+   "id": "log-key-succession-transition-one-second-before-old-until",
+   "until": {
+    "L1": 226
+   },
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2",
+    "r2-L2"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "log-key-succession-transition-at-old-until",
+   "until": {
+    "L1": 225
+   },
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2",
+    "r2-L2"
+   ],
+   "expected": "PUBLICATION_LOG_KEY_RETIRED"
+  },
+  {
+   "id": "log-key-succession-resolution-head-at-until",
+   "until": {
+    "L1": 206
+   },
+   "head": "r0-L1",
+   "laterHeads": [],
+   "expected": "PUBLICATION_LOG_KEY_RETIRED"
+  },
+  {
+   "id": "log-key-succession-new-key-head-at-its-until",
+   "until": {
+    "L2": 245
+   },
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2",
+    "r2-L2"
+   ],
+   "expected": "PUBLICATION_LOG_KEY_RETIRED"
+  },
+  {
+   "id": "log-key-succession-transition-at-new-key-until",
+   "until": {
+    "L2": 225
+   },
+   "head": "r0-L1",
+   "laterHeads": [
+    "r1-L1>L2"
+   ],
+   "expected": "PUBLICATION_LOG_KEY_RETIRED"
+  },
+  {
+   "id": "log-key-succession-single-entry",
+   "keys": [
+    "L1"
+   ],
+   "head": "r0-L1",
+   "laterHeads": [],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "log-key-succession-first-not-policy-key",
+   "keys": [
+    "L2",
+    "L3"
+   ],
+   "head": "r0-L2",
+   "laterHeads": [],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "log-key-succession-repeated-key",
+   "keys": [
+    "L1",
+    "L2",
+    "L2"
+   ],
+   "head": "r0-L1",
+   "laterHeads": [],
+   "expected": "PUBLICATION_KEY"
+  },
+  {
+   "id": "log-key-succession-log-key-is-policy-monitor-key",
+   "keys": [
+    "L1",
+    "L2",
+    "A"
+   ],
+   "head": "r0-L1",
+   "laterHeads": [],
+   "expected": "PUBLICATION_KEY"
+  },
+  {
+   "id": "log-key-succession-log-key-is-listed-monitor-key",
+   "keys": [
+    "L1",
+    "L2",
+    "B"
+   ],
+   "monitors": [
+    "A",
+    "B"
+   ],
+   "head": "r0-L1",
+   "laterHeads": [],
+   "expected": "PUBLICATION_KEY"
+  },
+  {
+   "id": "log-key-succession-until-on-last-entry",
+   "until": {
+    "L3": 1000
+   },
+   "head": "r0-L1",
+   "laterHeads": [],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "log-key-succession-until-not-an-instant",
+   "until": {
+    "L1": -1
+   },
+   "head": "r0-L1",
+   "laterHeads": [],
+   "expected": "PUBLICATION_INPUT"
+  },
+  {
+   "id": "log-key-succession-status-transition",
+   "format": "status",
+   "head": "status-s0-S1",
+   "laterHeads": [
+    "status-s1-S1>S2",
+    "status-s2-S2"
+   ],
+   "expected": "HISTORY_FACTS_RESOLVED"
+  },
+  {
+   "id": "log-key-succession-status-new-key-without-transition",
+   "format": "status",
+   "head": "status-s0-S1",
+   "laterHeads": [
+    "status-s1-S2"
+   ],
+   "expected": "HISTORY_LOG_KEY_ORDER"
+  }
+ ]
+}

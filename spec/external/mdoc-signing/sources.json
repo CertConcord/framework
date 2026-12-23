@@ -1,0 +1,181 @@
+{
+  "reviewDate": "2026-12-17",
+  "sources": [
+    {
+      "id": "rfc1950",
+      "url": "https://www.rfc-editor.org/rfc/rfc1950.txt",
+      "sha256": "8f0475a5c984657bf26277f73df9456c9b97f175084f0c1748f1eb1f0b9b10b9",
+      "bytes": 20502,
+      "retrievedAt": "2026-12-02",
+      "license": "RFC 1950 copyright notice"
+    },
+    {
+      "id": "rfc7515",
+      "url": "https://www.rfc-editor.org/rfc/rfc7515.txt",
+      "sha256": "ecbf84674118e62526511c1237e1deaa86aada86d25b247623a2a7e04ae62e40",
+      "bytes": 131110,
+      "retrievedAt": "2026-12-02T11:36:53Z",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "rfc7519",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+      "sha256": "fecd930e9ccf2276b95c0017c6c4ff5d09352e4bc3c7629946447894e0f97248",
+      "bytes": 63039,
+      "retrievedAt": "2026-12-02T11:36:54Z",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "rfc7797",
+      "url": "https://www.rfc-editor.org/rfc/rfc7797.txt",
+      "sha256": "5bbed0e2df28126e147f79dde99058fd1ca18977b7f9f0e5e75626d8efa31138",
+      "bytes": 23108,
+      "retrievedAt": "2026-12-02",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "rfc8949",
+      "url": "https://www.rfc-editor.org/rfc/rfc8949.txt",
+      "sha256": "f1164a5b31a39350ad46abe29b83575eb933ca6c45366989c118b6b1058a214a",
+      "bytes": 185226,
+      "retrievedAt": "2026-11-27T16:51:49.940132Z",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "rfc9052",
+      "url": "https://www.rfc-editor.org/rfc/rfc9052.txt",
+      "sha256": "01eecd7f646537600e7aad665b1fa581ce6ec33dae4ef4add0997aaf38cd0a45",
+      "bytes": 149835,
+      "retrievedAt": "2026-10-06T01:56:07.402Z"
+    },
+    {
+      "id": "rfc9053",
+      "url": "https://www.rfc-editor.org/rfc/rfc9053.txt",
+      "sha256": "3d470615875620375f8453ba25b8dce7e4d0271e76b0b79a46df34ccb2d56ab0",
+      "bytes": 120315,
+      "retrievedAt": "2026-11-27",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "multipazMdoc",
+      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.103.0/multipaz/src/commonMain/kotlin/org/multipaz/mdoc/util/MdocUtil.kt",
+      "sha256": "eb6627eaa5466ac6edf92c4e3a151185fe72488435605f0960077254ea11991d",
+      "bytes": 33738,
+      "retrievedAt": "2026-12-17T02:37:06Z"
+    },
+    {
+      "id": "multipazAnnexC",
+      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.103.0/multipaz/src/commonMain/kotlin/org/multipaz/verification/VerificationUtil.kt",
+      "sha256": "c371976db3ad8c07d8baac75c8d030d9171f5c15bbe35f6bab19f0664c1ca6c0",
+      "bytes": 111714,
+      "retrievedAt": "2026-12-17T02:37:06Z"
+    },
+    {
+      "id": "multipazAlgorithm",
+      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.103.0/multipaz/src/commonMain/kotlin/org/multipaz/crypto/Algorithm.kt",
+      "sha256": "47db583c35aa4eac018fb9a3a0dbbe19d4b03947dcba8e52aea9e97b2fc26807",
+      "bytes": 26547,
+      "retrievedAt": "2026-12-17T02:37:06Z"
+    },
+    {
+      "id": "multipazMlDsaKey",
+      "url": "https://raw.githubusercontent.com/openwallet-foundation/multipaz/0.103.0/multipaz/src/commonMain/kotlin/org/multipaz/crypto/MlDsaPublicKey.kt",
+      "sha256": "795914388e6f370ffc39d92bdeed3dbd5e895d8649be9fb114d5d5553f6f70dd",
+      "bytes": 7543,
+      "retrievedAt": "2026-12-17T02:37:06Z"
+    },
+    {
+      "id": "rfc5280",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280.txt",
+      "sha256": "a2f2628c0a83b873fc4786abd921f9b2c02395954b655d190bf16b831633345d",
+      "bytes": 352580,
+      "retrievedAt": "2026-12-02",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "rfc9881",
+      "url": "https://www.rfc-editor.org/rfc/rfc9881.txt",
+      "sha256": "20ae3b519bc69e32989fa6e625ab8746453eddf457e20ddbfd79d841a44237a2",
+      "bytes": 229857
+    },
+    {
+      "id": "rfc10073",
+      "url": "https://www.rfc-editor.org/rfc/rfc10073.txt",
+      "sha256": "f3c1a1e2499eec60c54a6334281b3341307214c41938230a65dbb711dafb43c0",
+      "bytes": 661708,
+      "retrievedAt": "2026-11-27",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "rfc9964",
+      "url": "https://www.rfc-editor.org/rfc/rfc9964.txt",
+      "sha256": "8c42035b948301b197d431de8b3f40019bdaa3bb40150dc523306923948f34cf",
+      "bytes": 180564
+    },
+    {
+      "id": "rfc9360",
+      "url": "https://www.rfc-editor.org/rfc/rfc9360.txt",
+      "sha256": "3dbe546adf08e309b429c8e71b2ee8384292fb8767338d3eb17d1c4e5adefc23",
+      "bytes": 29077,
+      "license": "IETF Trust"
+    },
+    {
+      "id": "statusList",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-oauth-status-list-22.txt",
+      "sha256": "655219ce5c7fc2edff060f423c4800d04db769290a236efb1b38bf19c5396fda",
+      "bytes": 160031,
+      "retrievedAt": "2026-12-17T02:37:06Z",
+      "license": "IETF Trust"
+    },
+    {
+      "id": "wg10WorkingDraft",
+      "url": "https://raw.githubusercontent.com/ISOWG10/ISO-18013/b250e7a64f99e22ceed10d2a5799bed38ee89f85/Working%20Documents/Working%20Draft%20ISO_IEC_18013-5_second-edition_CD_ballot_resolution_v4.pdf",
+      "sha256": "86a1e8356096923bb9293b1582e69193eff724d8fabf7cfe94ef97bf104b3426",
+      "bytes": 2697049,
+      "license": "ISO copyright; reference only"
+    },
+    {
+      "id": "ianaCoseAlgorithms",
+      "url": "https://www.iana.org/assignments/cose/cose.txt",
+      "sha256": "faab79aa11b3cf4ece8f136b37fa50e678fe0a7c2a73e18799f3da04deb93179",
+      "bytes": 59140,
+      "retrievedAt": "2026-11-27T14:57:41.320Z",
+      "registryLastUpdated": "2026-11-13"
+    },
+    {
+      "id": "ianaStatusSigningEku",
+      "url": "https://www.iana.org/assignments/smi-numbers/smi-numbers.txt",
+      "sha256": "99e3ad6d26e8bd7240233d509e8004721bb226dc5cb1daa4785a543f4cb83ecc",
+      "bytes": 233875,
+      "retrievedAt": "2026-12-02",
+      "registryLastUpdated": "2026-11-23"
+    }
+  ],
+  "reviewScope": [
+    "RFC 1950 zlib stream boundary for the selected status-list input",
+    "RFC 7515 section 4 and RFC 7519 section 4 duplicate member rejection option",
+    "RFC 7797 sections 3 and 7 encoded-payload JWT selection",
+    "RFC 8949 section 4.2.1 core deterministic encoded-key byte ordering",
+    "RFC 9053 section 7.1.1 EC2 P-256 coordinate CBOR types",
+    "ISO catalog metadata",
+    "public WG10 certificate binding, revocation, DeviceSigned and device authentication sections",
+    "RFC 9360 x5t",
+    "status-list-22 selected JWT binding and StatusListInfo minimum fields",
+    "RFC 9964 ML-DSA COSE AKP and JWS algorithms",
+    "RFC 9881 ML-DSA X.509 signatures and public keys",
+    "RFC 10073 composite ML-DSA PKIX identifiers and separation from pure ML-DSA",
+    "NIST FIPS 204 pure ML-DSA",
+    "IANA COSE Algorithms registry snapshot retrieved 2026-11-27",
+    "IANA PKIX Extended Key Purpose registry status-signing OID snapshot retrieved 2026-12-02",
+    "public WG10 algorithm-suite boundary for issuerAuth and DeviceAuth"
+  ],
+  "publishedBaseline": {
+    "status": "published; DIS successor under development",
+    "id": "ISO/IEC 18013-5:2021",
+    "catalogVerifiedOn": "2026-10-07",
+    "fullNormativeTextReviewed": false,
+    "url": "https://www.iso.org/standard/69084.html",
+    "edition": 1,
+    "publicationDate": "2021-09"
+  }
+}

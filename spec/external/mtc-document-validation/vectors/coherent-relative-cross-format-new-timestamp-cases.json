@@ -1,0 +1,276 @@
+{
+  "format": "original-cross-format-new-timestamp-cases-v1",
+  "sourceCorpus": "vectors/coherent-relative-cross-format-new-timestamp.json",
+  "cases": [
+    {
+      "id": "new-timestamp-pades-format-good",
+      "expected": "FORMAT_BOUND_CLAIMS"
+    },
+    {
+      "id": "new-timestamp-pades-format-bad-signature",
+      "expected": "TIMESTAMP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "new-timestamp-pades-request-good",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "new-timestamp-pades-request-bad-imprint",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_REQUEST_IMPRINT_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-pades-response-cross-format",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_IMPRINT_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-pades-retirement-good",
+      "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+    },
+    {
+      "id": "new-timestamp-pades-retirement-bad-signature",
+      "expected": "RETIREMENT_MANIFEST"
+    },
+    {
+      "id": "new-timestamp-pades-retirement-missing-receipt",
+      "expected": "INDETERMINATE",
+      "reason": "RETIREMENT_RECEIPT_MISSING"
+    },
+    {
+      "id": "new-timestamp-pades-custody-good",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "BOUND_CLAIMS"
+    },
+    {
+      "id": "new-timestamp-pades-old-second",
+      "expectedResponsibility": "INDETERMINATE",
+      "expectedObservation": "INDETERMINATE",
+      "responsibilityReason": "TRANSFER_SET_GAP",
+      "observationReason": "TRANSFER_SET_GAP"
+    },
+    {
+      "id": "new-timestamp-pades-scope-missing",
+      "expectedResponsibility": "INDETERMINATE",
+      "expectedObservation": "BOUND_CLAIMS",
+      "responsibilityReason": "TRANSFER_SCOPE_MISSING"
+    },
+    {
+      "id": "new-timestamp-pades-renewed-document-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-pades-new-archive-token-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-pades-new-timestamp-request-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-pades-new-timestamp-response-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-pades-retirement-manifest-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-pades-cross-renewed-document",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-pades-cross-new-archive-token",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-pades-cross-new-timestamp-request",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-pades-cross-new-timestamp-response",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-pades-cross-retirement-manifest",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-pades-signed-wrong-digest",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-pades-future-at-first",
+      "expectedError": "TRANSFER_INPUT"
+    },
+    {
+      "id": "new-timestamp-pades-bad-handoff-signature",
+      "expectedError": "TRANSFER_HANDOFF_SIGNATURE"
+    },
+    {
+      "id": "new-timestamp-pades-anchor-mismatch",
+      "expectedError": "TRANSFER_SET_ANCHOR"
+    },
+    {
+      "id": "new-timestamp-pades-admission-too-early",
+      "expectedError": "TRANSFER_SET_TIME"
+    },
+    {
+      "id": "new-timestamp-jades-format-good",
+      "expected": "FORMAT_BOUND_CLAIMS"
+    },
+    {
+      "id": "new-timestamp-jades-format-bad-signature",
+      "expected": "TIMESTAMP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "new-timestamp-jades-request-good",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "new-timestamp-jades-request-bad-imprint",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_REQUEST_IMPRINT_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-jades-response-cross-format",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_IMPRINT_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-jades-retirement-good",
+      "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+    },
+    {
+      "id": "new-timestamp-jades-retirement-bad-signature",
+      "expected": "RETIREMENT_MANIFEST"
+    },
+    {
+      "id": "new-timestamp-jades-retirement-missing-receipt",
+      "expected": "INDETERMINATE",
+      "reason": "RETIREMENT_RECEIPT_MISSING"
+    },
+    {
+      "id": "new-timestamp-jades-custody-good",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "BOUND_CLAIMS"
+    },
+    {
+      "id": "new-timestamp-jades-old-second",
+      "expectedResponsibility": "INDETERMINATE",
+      "expectedObservation": "INDETERMINATE",
+      "responsibilityReason": "TRANSFER_SET_GAP",
+      "observationReason": "TRANSFER_SET_GAP"
+    },
+    {
+      "id": "new-timestamp-jades-scope-missing",
+      "expectedResponsibility": "INDETERMINATE",
+      "expectedObservation": "BOUND_CLAIMS",
+      "responsibilityReason": "TRANSFER_SCOPE_MISSING"
+    },
+    {
+      "id": "new-timestamp-jades-renewed-document-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-jades-new-archive-token-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-jades-new-timestamp-request-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-jades-new-timestamp-response-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-jades-retirement-manifest-missing",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "INDETERMINATE",
+      "observationReason": "TRANSFER_ITEM_MISSING"
+    },
+    {
+      "id": "new-timestamp-jades-cross-renewed-document",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-jades-cross-new-archive-token",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-jades-cross-new-timestamp-request",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-jades-cross-new-timestamp-response",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-jades-cross-retirement-manifest",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-jades-signed-wrong-digest",
+      "expectedResponsibility": "BOUND_CLAIMS",
+      "expectedObservation": "REJECTED",
+      "observationReason": "TRANSFER_BYTES_MISMATCH"
+    },
+    {
+      "id": "new-timestamp-jades-future-at-first",
+      "expectedError": "TRANSFER_INPUT"
+    },
+    {
+      "id": "new-timestamp-jades-bad-handoff-signature",
+      "expectedError": "TRANSFER_HANDOFF_SIGNATURE"
+    },
+    {
+      "id": "new-timestamp-jades-anchor-mismatch",
+      "expectedError": "TRANSFER_SET_ANCHOR"
+    },
+    {
+      "id": "new-timestamp-jades-admission-too-early",
+      "expectedError": "TRANSFER_SET_TIME"
+    }
+  ]
+}

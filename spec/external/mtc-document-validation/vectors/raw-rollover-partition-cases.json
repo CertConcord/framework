@@ -1,0 +1,102 @@
+{
+  "format": "original-rollover-partition-cases-v1",
+  "cases": [
+    {
+      "id": "rollover-partition-new-key",
+      "signer": "signer-new-key",
+      "record": "base-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-partition-new-key-revoked",
+      "signer": "signer-new-key",
+      "record": "base-new-key-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "rollover-partition-new-key-user-only",
+      "signer": "signer-new-key",
+      "record": "base-new-key-user-only",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-partition-old-key-with-signer",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-partition-old-base-new-delta",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-partition-old-base-new-delta-revoked",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "rollover-partition-new-base-new-delta",
+      "signer": "signer-new-key",
+      "record": "base-new-key",
+      "delta": "delta-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-partition-new-key-without-signer",
+      "signer": null,
+      "record": "base-new-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "rollover-partition-new-key-other-point",
+      "signer": "signer-new-key",
+      "record": "base-new-key-other-point",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_DISTRIBUTION_NOT_ADMITTED"
+    },
+    {
+      "id": "rollover-partition-new-key-second-point",
+      "signer": "signer-new-key",
+      "record": "base-new-key-second-point",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_DISTRIBUTION_NOT_ADMITTED"
+    },
+    {
+      "id": "rollover-partition-new-key-aki-old",
+      "signer": "signer-new-key",
+      "record": "base-new-key-aki-old",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_AKI"
+    },
+    {
+      "id": "rollover-partition-delta-other-scope",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key-user-only",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "rollover-partition-old-base-complete-new-delta",
+      "signer": "signer-new-key",
+      "record": "base-old-key",
+      "delta": "delta-new-key-complete",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "rollover-partition-new-base-old-delta",
+      "signer": "signer-new-key",
+      "record": "base-new-key",
+      "delta": "delta-old-key",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNER_UNSUPPORTED"
+    }
+  ]
+}

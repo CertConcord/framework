@@ -1,0 +1,132 @@
+{
+  "format": "original-expired-certs-cases-v1",
+  "cases": [
+    {
+      "id": "expired-certs-responder-t-equal-not-after",
+      "form": "responder",
+      "crl": "responder-crl-t-equal",
+      "expected": "GOOD"
+    },
+    {
+      "id": "expired-certs-responder-t-one-second-late",
+      "form": "responder",
+      "crl": "responder-crl-t-one-second-late",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "expired-certs-responder-listed",
+      "form": "responder",
+      "crl": "responder-crl-listed",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "expired-certs-responder-utc-time",
+      "form": "responder",
+      "crl": "responder-crl-utc-time",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "expired-certs-record-without-extension",
+      "form": "record",
+      "target": "target",
+      "record": "crl-after-expiry-plain",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_TARGET_EXPIRED_BEFORE_CRL"
+    },
+    {
+      "id": "expired-certs-record-t-early",
+      "form": "record",
+      "target": "target",
+      "record": "crl-after-expiry-t-early",
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "expired-certs-record-t-equal-not-after",
+      "form": "record",
+      "target": "target",
+      "record": "crl-after-expiry-t-equal",
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "expired-certs-record-t-one-second-late",
+      "form": "record",
+      "target": "target",
+      "record": "crl-after-expiry-t-one-second-late",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_TARGET_EXPIRED_BEFORE_CRL"
+    },
+    {
+      "id": "expired-certs-record-listed-without-extension",
+      "form": "record",
+      "target": "target",
+      "record": "crl-after-expiry-listed",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "expired-certs-record-critical-extension",
+      "form": "record",
+      "target": "target",
+      "record": "crl-after-expiry-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "expired-certs-record-indirect",
+      "form": "record",
+      "target": "target-indirect",
+      "record": "crl-indirect-expired-certs",
+      "crlIssuer": "indirect-issuer",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_INDIRECT_UNSUPPORTED"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "expired-certs-history-complete",
+      "head": "complete",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1796083200,
+      "stateUntil": 1796688000
+    },
+    {
+      "id": "expired-certs-history-t-equal",
+      "head": "t-equal",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1796083200,
+      "stateUntil": 1796688000
+    },
+    {
+      "id": "expired-certs-history-without-extension",
+      "head": "plain",
+      "expected": "BOUNDED",
+      "reason": "CRL_TARGET_EXPIRED_BEFORE_CRL"
+    },
+    {
+      "id": "expired-certs-history-t-one-second-late",
+      "head": "t-late",
+      "expected": "BOUNDED",
+      "reason": "CRL_TARGET_EXPIRED_BEFORE_CRL"
+    },
+    {
+      "id": "expired-certs-history-listed",
+      "head": "listed",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "expired-certs-history-earlier-record-kept",
+      "head": "valid-then-plain",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW",
+      "stateFrom": 1796342400,
+      "stateUntil": 1796947200
+    }
+  ]
+}

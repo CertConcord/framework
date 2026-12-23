@@ -1,0 +1,969 @@
+import { assertPreservationLifetimesMicros } from './vendor/mtc-document-validation/lifetimes.mjs';
+// Unix seconds to decimal microseconds for an exclusive deadline. A fractional cutoff, such as
+// a revocation time, rounds down to the microsecond, so it never moves later and never extends
+// protection; anything else is left for the lifetime rules to reject.
+const untilMicros = (seconds) =>
+  Number.isSafeInteger(seconds)
+    ? (BigInt(seconds) * 1000000n).toString()
+    : Number.isFinite(seconds) && seconds > 0
+      ? BigInt(Math.floor(seconds * 1e6)).toString()
+      : null;
+import { DOMParser } from '@xmldom/xmldom';
+import { C14nCanonicalization } from 'xml-crypto';
+import {
+  ProtocolError,
+  seq,
+  oid,
+  octet,
+  integer,
+  der,
+  parseDER,
+  intValue,
+  oidText,
+  requireThat,
+  sha256,
+  sha512,
+  equal,
+} from './core.mjs';
+import { algID, OID, parseCertificate, verifyCMS } from './pki.mjs';
+import { POST_QUANTUM_SUBSET, postQuantumSubsetKey } from './post-quantum-subset.mjs';
+import { requireStatusDecision } from './status-result.mjs';
+import { VerificationError, verificationOutcome } from './verification-result.mjs';
+import {
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+  classicalAlgorithmFailure,
+  classicalSignatureCounts,
+  cmsSignatureValue,
+  timestampUpperMicros,
+} from './classical-deadline.mjs';
+
+const hashes = { [OID.sha256]: sha256, [OID.sha512]: sha512 };
+export {
+  timestampRequest,
+  parseTimestampRequest,
+  TimestampAuthority,
+  tokenFromResponse,
+  parseTSTInfo,
+  verifyTimestampToken,
+  requestTimestamp,
+  cmsTimestampAttribute,
+  verifyExternalTimestampToken,
+} from './timestamp.mjs';
+import {
+  evaluateTimestampToken,
+  parseTSTInfo,
+  readTimestampOutsideProfile,
+  timestampTokenInfo,
+} from './timestamp.mjs';
+
+// A classical token under the post-quantum subset, an intact token outside the selected
+// CERTCONCORD-PQ profile, and an EXTERNAL-RFC3161 token whose only failure is an unselected
+// signature algorithm, are collected here in layer order and reported only after every later
+// layer and the record's other checks, in INVALID, UNSUPPORTED, INDETERMINATE order.
+function timestampLayer(token, options, subsetFailures) {
+  const { info, subsetFailure, profileFailure } = evaluateTimestampToken(token, options, {
+    collectProfileFailure: true,
+  });
+  if (profileFailure) subsetFailures.push(profileFailure);
+  if (subsetFailure) subsetFailures.push(subsetFailure);
+  return info;
+}
+// A walk that stops at a later layer still reports an INVALID result first; a collected
+// layer result outranks an INDETERMINATE one.
+function collectedWalk(walk, subsetFailures) {
+  try {
+    return walk();
+  } catch (error) {
+    throw subsetFailures.length && verificationOutcome(error).overall === 'INDETERMINATE'
+      ? subsetFailures[0]
+      : error;
+  }
+}
+
+// RFC 4998 optional fields outside the selected profile. A grammatically valid record that
+// uses one is UNSUPPORTED after every checkable token and hash chain has been verified.
+const unsupportedRecordFields = {
+  0xa0: 'ERS_CRYPTO_INFOS_UNSUPPORTED',
+  0xa1: 'ERS_ENCRYPTION_INFO_UNSUPPORTED',
+};
+function validOID(node) {
+  if (node?.tag !== 6) return false;
+  try {
+    oidText(node);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function parseERS(raw) {
+  const root = parseDER(raw),
+    a = root.children;
+  requireThat(
+    root.tag === 48 &&
+      a?.length >= 3 &&
+      a.length <= 5 &&
+      intValue(a[0]) === 1n &&
+      a[1].tag === 48 &&
+      a.at(-1).tag === 48,
+    'ERS_STRUCTURE',
+  );
+  // version, digestAlgorithms, cryptoInfos [0] OPTIONAL, encryptionInfo [1] OPTIONAL,
+  // archiveTimeStampSequence: optional fields appear once each, in tag order.
+  const unsupported = [];
+  let previousTag = -1;
+  for (const field of a.slice(2, -1)) {
+    requireThat(
+      Object.hasOwn(unsupportedRecordFields, field.tag) &&
+        field.tag > previousTag &&
+        Array.isArray(field.children),
+      'ERS_STRUCTURE',
+    );
+    previousTag = field.tag;
+    if (field.tag === 0xa0)
+      // CryptoInfos ::= SEQUENCE SIZE (1..MAX) OF Attribute, IMPLICIT [0];
+      // Attribute ::= SEQUENCE { attrType OBJECT IDENTIFIER, attrValues SET OF ANY }.
+      requireThat(
+        field.children.length > 0 &&
+          field.children.every(
+            (attribute) =>
+              attribute.tag === 48 &&
+              attribute.children?.length === 2 &&
+              validOID(attribute.children[0]) &&
+              attribute.children[1].tag === 0x31 &&
+              Array.isArray(attribute.children[1].children),
+          ),
+        'ERS_CRYPTO_INFOS_STRUCTURE',
+      );
+    else
+      // EncryptionInfo ::= SEQUENCE { encryptionInfoType OBJECT IDENTIFIER,
+      //   encryptionInfoValue ANY DEFINED BY encryptionInfoType }, IMPLICIT [1].
+      requireThat(
+        field.children.length === 2 && validOID(field.children[0]),
+        'ERS_ENCRYPTION_INFO_STRUCTURE',
+      );
+    unsupported.push(unsupportedRecordFields[field.tag]);
+  }
+  const algorithms = a[1].children.map((n) => {
+    requireThat(
+      n.tag === 48 && n.children?.length === 1 && n.children[0].tag === 6,
+      'ERS_ALGORITHM_ENCODING',
+    );
+    return oidText(n.children[0]);
+  });
+  requireThat(
+    algorithms.length > 0 &&
+      new Set(algorithms).size === algorithms.length &&
+      algorithms.every((a) => hashes[a]),
+    'ERS_ALGORITHMS',
+  );
+  const chains = a.at(-1).children;
+  requireThat(chains.length > 0 && chains.length <= 64, 'ERS_CHAIN_LIMIT');
+  requireThat(
+    chains.every((c) => c.tag === 48 && c.children.length > 0 && c.children.length <= 64),
+    'ERS_STAMP_LIMIT',
+  );
+  return { algorithms, chains, unsupported };
+}
+const ersEncode = (algorithms, chains) =>
+  seq(integer(1), seq(...algorithms.map(algID)), seq(...chains));
+function atsParts(n) {
+  const a = n.children;
+  requireThat(n.tag === 48 && a?.length >= 1 && a.length <= 4, 'ERS_ATS_STRUCTURE');
+  let hashOID,
+    reduced,
+    attributes = false,
+    previousTag = -1;
+  for (const x of a.slice(0, -1)) {
+    requireThat(x.tag > previousTag, 'ERS_ATS_ORDER');
+    previousTag = x.tag;
+    if (x.tag === 0xa0) {
+      requireThat(!hashOID, 'ERS_DUPLICATE_ALGORITHM');
+      requireThat(x.children.length === 1 && x.children[0].tag === 6, 'ERS_ALGORITHM_ENCODING');
+      hashOID = oidText(x.children[0]);
+    } else if (x.tag === 0xa2) {
+      requireThat(!reduced, 'ERS_DUPLICATE_TREE');
+      requireThat(x.children.length > 0, 'ERS_TREE_STRUCTURE');
+      reduced = x.children.map((s) => {
+        requireThat(s.tag === 48 && s.children.length > 0, 'ERS_TREE_STRUCTURE');
+        return s.children.map((o) => {
+          requireThat(o.tag === 4, 'ERS_HASH_TYPE');
+          return o.value;
+        });
+      });
+    } else if (x.tag === 0xa1) {
+      // attributes [1] Attributes OPTIONAL: grammatically checked, then reported UNSUPPORTED.
+      requireThat(x.children?.length > 0 && x.children.every((v) => v.tag === 48),
+        'ERS_ATTRIBUTES_STRUCTURE');
+      attributes = true;
+    } else requireThat(false, 'ERS_ATS_STRUCTURE');
+  }
+  const token = a.at(-1).raw;
+  // Reading the hash algorithm defers an unselected signature algorithm, and a token outside
+  // the closed CMS profile, to verifyTimestampToken.
+  if (hashOID == null) hashOID = readTokenInfo(token).hashOID;
+  return { hashOID, reduced, token, attributes };
+}
+// The TSTInfo of a token without a certificates field, read without signature or certificate
+// checks, or undefined. A single-object ArchiveTimeStamp may omit digestAlgorithm, and a
+// certReq=false token then names no signer certificate. Its signature and the relying party's
+// TSA certificate are verified once, later, by verifyTimestampToken.
+function certlessTSTInfo(token) {
+  try {
+    const root = parseDER(token),
+      sd = root.children?.[1]?.children?.[0]?.children,
+      enc = sd?.[2]?.children;
+    if (
+      root.tag === 0x30 &&
+      root.children.length === 2 &&
+      oidText(root.children[0]) === OID.signed &&
+      root.children[1].tag === 0xa0 &&
+      sd?.length === 4 &&
+      sd[3].tag === 0x31 &&
+      sd[2].tag === 0x30 &&
+      enc?.length === 2 &&
+      enc[0].tag === 6 &&
+      oidText(enc[0]) === OID.tstInfo &&
+      enc[1].tag === 0xa0 &&
+      enc[1].children?.length === 1 &&
+      enc[1].children[0].tag === 4
+    )
+      return enc[1].children[0].value;
+  } catch {
+    // Not a certificate-free SignedData; the original error stands.
+  }
+  return undefined;
+}
+// TSTInfo of an ArchiveTimeStamp token, read only to select its hash algorithm or renewal reading.
+function readTokenInfo(token) {
+  let read;
+  try {
+    read = verifyCMS(token, { expectedContentType: OID.tstInfo, deferUnsupported: true });
+  } catch (error) {
+    try {
+      read = readTimestampOutsideProfile(error, token);
+    } catch (outside) {
+      const content = certlessTSTInfo(token);
+      if (content === undefined) throw outside;
+      read = { content };
+    }
+  }
+  return parseTSTInfo(read.content);
+}
+// Hash renewal input. RFC 4998 section 5.2 step 4 concatenates H(data) then H(S), and DER
+// renewal generates that order. RFC 6283 section 4.2.2 item 6 sorts the two digests, and XMLERS
+// renewal generates that order. Verification accepts either order in both encodings; both bind
+// the same two digests. The sorted reading is tried first, and equal values report it.
+const RENEWAL_ORDERS = ['sorted', 'data-then-chain'];
+function renewalPairs(dataHash, sequenceHash) {
+  return [[dataHash, sequenceHash].sort(Buffer.compare), [dataHash, sequenceHash]];
+}
+function renewedImprint(h, data, chains) {
+  return h(Buffer.concat(renewalPairs(h(data), h(seq(...chains)))[1]));
+}
+// The message imprint of a token, read only to select the renewal reading. A token that cannot
+// be read here selects the sorted reading, and its own verification decides the result.
+function tokenImprint(token) {
+  try {
+    return readTokenInfo(token).imprint;
+  } catch {
+    return undefined;
+  }
+}
+// Hash-renewal readings, reported only when one renewal matched the data-then-chain reading.
+const renewalOrderField = (orders) =>
+  orders.includes(RENEWAL_ORDERS[1]) ? { renewalOrders: orders } : {};
+export async function createERS(data, { tsa, hashOID = OID.sha512 }) {
+  requireThat(hashes[hashOID], 'ERS_HASH');
+  const token = await tsa(hashes[hashOID](data), hashOID);
+  return ersEncode([hashOID], [seq(seq(der(0xa0, parseDER(algID(hashOID)).value), token))]);
+}
+export async function renewERS(raw, data, { tsa, hashRenewal = false, hashOID = OID.sha512 }) {
+  const e = parseERS(raw),
+    chains = e.chains.map((n) => n.raw),
+    last = e.chains.at(-1).children.at(-1),
+    lastParts = atsParts(last);
+  const unsupported = [
+    ...e.unsupported,
+    ...(e.chains.some((chain) => chain.children.some((n) => atsParts(n).attributes))
+      ? ['ERS_ATS_ATTRIBUTES_UNSUPPORTED'] : []),
+  ];
+  if (unsupported.length) throw new VerificationError(unsupported[0], 'UNSUPPORTED');
+  let imprint;
+  if (hashRenewal) {
+    requireThat(hashes[hashOID], 'ERS_HASH');
+    const h = hashes[hashOID];
+    imprint = renewedImprint(h, data, chains);
+    const token = await tsa(imprint, hashOID);
+    chains.push(seq(seq(der(0xa0, parseDER(algID(hashOID)).value), token)));
+  } else {
+    hashOID = lastParts.hashOID;
+    requireThat(hashes[hashOID], 'ERS_HASH');
+    imprint = hashes[hashOID](lastParts.token);
+    const token = await tsa(imprint, hashOID);
+    chains[chains.length - 1] = seq(
+      ...e.chains.at(-1).children.map((n) => n.raw),
+      seq(der(0xa0, parseDER(algID(hashOID)).value), token),
+    );
+  }
+  return ersEncode([...new Set([...e.algorithms, hashOID])], chains);
+}
+// Each archive timestamp covers the previous one's hash (RFC 4998 sections 5.1 and 5.3), so
+// the structure orders them and overlapping accuracy intervals are consistent (RFC 3161
+// section 2.4.2). Only a timestamp whose interval ends before the previous one begins
+// contradicts that order. A token without accuracy is its exact genTime.
+function orderInterval(record) {
+  const at = BigInt(record.genTimeMicros),
+    accuracy = BigInt(record.accuracyMicros ?? 0);
+  return { lower: at - accuracy, upper: at + accuracy };
+}
+const contradictsOrder = (previous, next) =>
+  previous !== undefined && orderInterval(next).upper < orderInterval(previous).lower;
+function walkERS(raw, data, verifyToken) {
+  const e = parseERS(raw);
+  let previous, latest;
+  const records = [],
+    renewalOrders = [],
+    unsupported = [...e.unsupported];
+  const reduce = (reduced, h, start) => {
+    let expected = start;
+    for (const [index, level] of (reduced ?? []).entries()) {
+      requireThat(
+        level.every((x) => x.length === expected.length) &&
+          (index > 0 || level.some((x) => equal(x, expected))),
+        'ERS_TREE_MEMBERSHIP',
+      );
+      const sorted = [...level, ...(index > 0 ? [expected] : [])].sort(Buffer.compare);
+      expected = sorted.length === 1 ? sorted[0] : h(Buffer.concat(sorted));
+    }
+    return expected;
+  };
+  for (let i = 0; i < e.chains.length; i++) {
+    const chain = e.chains[i];
+    let chainHash;
+    for (let k = 0; k < chain.children.length; k++) {
+      const a = atsParts(chain.children[k]),
+        hashOID = a.hashOID,
+        h = hashes[hashOID];
+      requireThat(
+        h && e.algorithms.includes(hashOID) && (!chainHash || chainHash === hashOID),
+        'ERS_HASH_CHANGE',
+      );
+      chainHash = hashOID;
+      if (a.attributes && !unsupported.includes('ERS_ATS_ATTRIBUTES_UNSUPPORTED'))
+        unsupported.push('ERS_ATS_ATTRIBUTES_UNSUPPORTED');
+      let expected;
+      if (k > 0) expected = reduce(a.reduced, h, h(atsParts(chain.children[k - 1]).token));
+      else if (i === 0) expected = reduce(a.reduced, h, h(data));
+      else {
+        const sequenceHash = h(seq(...e.chains.slice(0, i).map((n) => n.raw))),
+          imprint = tokenImprint(a.token);
+        const readings = renewalPairs(h(data), sequenceHash).map((pair, index) => {
+          try {
+            return [RENEWAL_ORDERS[index], reduce(a.reduced, h, h(Buffer.concat(pair)))];
+          } catch {
+            return [RENEWAL_ORDERS[index]];
+          }
+        });
+        const [order, value] = readings.find(([, v]) => v && imprint && equal(v, imprint)) ?? [
+          RENEWAL_ORDERS[0],
+          reduce(a.reduced, h, h(Buffer.concat(renewalPairs(h(data), sequenceHash)[0]))),
+        ];
+        renewalOrders.push(order);
+        expected = value;
+      }
+      latest = verifyToken(a.token, { imprint: expected, hashOID });
+      requireThat(!contradictsOrder(previous, latest), 'ERS_TIME_ORDER');
+      previous = latest;
+      records.push({ ...latest, chain: i, hashOID });
+    }
+  }
+  return { chains: e.chains.length, records, unsupported, renewalOrders };
+}
+const unsupportedFailures = (codes = []) =>
+  codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
+export function verifyERS(raw, data, trust) {
+  const subsetFailures = [];
+  const { chains, records, unsupported, renewalOrders } = collectedWalk(
+    () =>
+      walkERS(raw, data, (token, binding) =>
+        timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+      ),
+    subsetFailures,
+  );
+  if (unsupported.length) throw unsupportedFailures(unsupported)[0];
+  if (subsetFailures.length) throw subsetFailures[0];
+  return {
+    chains,
+    poeUpperBound: records.at(-1).poeUpperBound,
+    integrity: 'VALID',
+    preservation: 'NOT_EVALUATED',
+    ...renewalOrderField(renewalOrders),
+  };
+}
+
+/** Authenticate only the original complete-data proof at its exact upper bound. */
+export function verifyERSOriginalProof(
+  raw,
+  data,
+  { dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
+) {
+  const deadline = (value) => Number.isSafeInteger(value) && value > 0;
+  requireThat(
+    deadline(dataValidUntil) && hashValidUntil && typeof resolveTimestamp === 'function',
+    'ERS_PRESERVATION_POLICY',
+  );
+  const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
+  const parsed = parseERS(raw),
+    first = parsed.chains[0].children[0],
+    parts = atsParts(first);
+  const resolve = (token) => {
+    try {
+      return resolveTimestamp(Buffer.from(token));
+    } catch {
+      throw new VerificationError('ERS_TSA_TRUST_UNAVAILABLE', 'INDETERMINATE', 'time');
+    }
+  };
+  // This candidate only selects the evaluation instant. It is never exposed until
+  // the selected TSA, original imprint, complete interval and status all pass.
+  // Read it under the selected TSA so certReq=false and external profiles work.
+  const selected = resolve(parts.token);
+  if (!Buffer.isBuffer(selected?.certificate))
+    throw new VerificationError('ERS_TSA_TRUST_REQUIRED', 'INDETERMINATE', 'time');
+  const candidate = timestampTokenInfo(parts.token, selected);
+  if (!Number.isFinite(candidate.poeUpperBound) || !Number.isFinite(candidate.accuracy))
+    throw new VerificationError('ERS_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
+  const P = candidate.poeUpperBound,
+    failures = [],
+    subsetFailures = [];
+  failures.push(...unsupportedFailures(parsed.unsupported));
+  const { records, unsupported: firstUnsupported } = walkERS(
+    ersEncode(parsed.algorithms, [seq(first.raw)]),
+    data,
+    (token, binding) => {
+      const trust = resolve(token);
+      if (!(
+        trust?.certificate &&
+        trust.issuerKey &&
+        typeof trust.policy === 'string' &&
+        trust.policy.length > 0 &&
+        deadline(trust.validUntil) &&
+        typeof trust.status === 'function'
+      ))
+        throw new VerificationError('ERS_TSA_TRUST_REQUIRED', 'INDETERMINATE', 'time');
+      const info = timestampLayer(
+        token,
+        { ...trust, ...binding, at: P, maxFutureSkew: 0 },
+        subsetFailures,
+      );
+      const cert = parseCertificate(trust.certificate);
+      requireThat(
+        info.poeUpperBound === P &&
+          info.accuracy >= 0 &&
+          info.poeLowerBound >= cert.notBefore &&
+          P < cert.notAfter,
+        'ERS_TIMESTAMP_INTERVAL',
+      );
+      try {
+        requireStatusDecision(
+          trust.status,
+          {
+            certificate: trust.certificate,
+            genTime: info.genTime,
+            stateTime: P,
+            knowledgeTime: P,
+          },
+          'ERS_TSA_STATUS',
+          'time',
+          { postQuantumSubset: trust.postQuantumSubset },
+        );
+      } catch (error) {
+        failures.push(error);
+      }
+      for (const [condition, code] of [
+        [
+          P < Math.min(cert.notAfter, trust.validUntil, trust.revokedAt ?? Infinity),
+          'ERS_TIMESTAMP_LIFETIME',
+        ],
+        [P < dataValidUntil, 'ERS_INITIAL_PROOF_LATE'],
+      ])
+        if (!condition) failures.push(new ProtocolError(code));
+      if (!deadline(hashValidUntil[binding.hashOID]))
+        failures.push(new VerificationError('ERS_HASH_LIFETIME_REQUIRED', 'INDETERMINATE', 'time'));
+      else if (!(P < hashValidUntil[binding.hashOID]))
+        failures.push(new ProtocolError('ERS_HASH_EXPIRED'));
+      // S2 at the evaluation instant P. Only the original layer is evaluated here, so a
+      // classical TSA has no covering layer and only the relying party's coverage source
+      // can show that the token existed before its algorithm deadline.
+      const original = {
+        algorithm: classicalKeyAlgorithm(cert.publicKey),
+        role: 'ERS_TIMESTAMP',
+        signature: () => cmsSignatureValue(token),
+        certificate: trust.certificate,
+      };
+      const unsupportedAlgorithm = classicalAlgorithmFailure([original]);
+      if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
+      else if (!classicalSignatureCounts(original, { at: P, policy: s2 }))
+        failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
+      return info;
+    },
+  );
+  failures.push(
+    ...unsupportedFailures(firstUnsupported.filter((code) => !parsed.unsupported.includes(code))),
+    ...subsetFailures,
+  );
+  for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
+    const failure = failures.find((error) => verificationOutcome(error).overall === overall);
+    if (failure) throw failure;
+  }
+  return {
+    integrity: 'VALID',
+    proofOfExistenceUpperBound: records[0].poeUpperBound,
+    verifiedAt: P,
+    preservation: 'ORIGINAL_PROOF_ONLY',
+  };
+}
+
+/** Evaluate preservation under externally supplied authority and security lifetimes. */
+export function verifyERSPreservation(raw, data, policy) {
+  return verifyPreservation(walkERS, raw, data, policy).result;
+}
+
+/**
+ * verifyERSPreservation, also returning `postQuantumCoverMicros`: the earliest exact upper
+ * bound, in integer microseconds, among the layers whose TSA key is ML-DSA-65 or ML-DSA-87 and
+ * that are inside the selected profile. Every layer covers the data, so that bound is
+ * post-quantum proof of existence of the data and of every signature value inside it. It is
+ * undefined when no such layer exists.
+ */
+export function evaluateERSPreservation(raw, data, policy) {
+  return verifyPreservation(walkERS, raw, data, policy);
+}
+
+function verifyPreservation(
+  walk,
+  raw,
+  data,
+  { at, dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
+) {
+  const deadline = (v) => Number.isSafeInteger(v) && v > 0;
+  requireThat(
+    Number.isSafeInteger(at) &&
+      at >= 0 &&
+      deadline(dataValidUntil) &&
+      hashValidUntil &&
+      typeof resolveTimestamp === 'function',
+    'ERS_PRESERVATION_POLICY',
+  );
+  const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
+  const failures = [],
+    layers = [];
+  let verified,
+    walked = false;
+  try {
+    verified = walk(raw, data, (token, binding) => {
+      const layer = {};
+      layers.push(layer);
+      const trust = resolveTimestamp(Buffer.from(token));
+      requireThat(
+        trust?.certificate &&
+          trust.issuerKey &&
+          typeof trust.policy === 'string' &&
+          trust.policy.length > 0 &&
+          deadline(trust.validUntil) &&
+          typeof trust.status === 'function',
+        'ERS_TSA_TRUST_REQUIRED',
+      );
+      const { info, subsetFailure, profileFailure } = evaluateTimestampToken(
+          token,
+          { ...trust, ...binding, at, maxFutureSkew: 0 },
+          { collectProfileFailure: true },
+        ),
+        cert = parseCertificate(trust.certificate);
+      layer.profileFailure = profileFailure;
+      layer.classical = subsetFailure;
+      requireThat(
+        Number.isFinite(info.accuracy) && info.accuracy >= 0 && Number.isFinite(info.poeUpperBound),
+        'ERS_ACCURACY_REQUIRED',
+      );
+      requireThat(
+        info.poeLowerBound >= cert.notBefore &&
+          info.poeUpperBound < cert.notAfter &&
+          info.poeUpperBound <= at,
+        'ERS_TIMESTAMP_INTERVAL',
+      );
+      try {
+        requireStatusDecision(
+          trust.status,
+          {
+            certificate: trust.certificate,
+            genTime: info.genTime,
+            stateTime: info.poeUpperBound,
+            knowledgeTime: at,
+          },
+          'ERS_TSA_STATUS',
+          'time',
+          { postQuantumSubset: trust.postQuantumSubset },
+        );
+      } catch (error) {
+        // Continue checking the remaining signed tokens and protection intervals.
+        // Missing status cannot conceal an independently provable invalid record.
+        failures.push(error);
+      }
+      const validUntil = Math.min(cert.notAfter, trust.validUntil, trust.revokedAt ?? Infinity);
+      requireThat(info.poeUpperBound < validUntil, 'ERS_TIMESTAMP_LIFETIME');
+      // A layer under the subset whose TSA key is ML-DSA-65 or ML-DSA-87 and that is inside
+      // the selected profile covers every earlier layer at its own upper bound.
+      layer.postQuantum =
+        !subsetFailure &&
+        !profileFailure &&
+        trust.postQuantumSubset === POST_QUANTUM_SUBSET &&
+        postQuantumSubsetKey(cert.publicKey);
+      layer.poeUpperBound = info.poeUpperBound;
+      // S2 inputs. Coverage needs only a post-quantum TSA key inside the selected profile;
+      // the subset selection is a separate relying-party choice.
+      layer.algorithm = classicalKeyAlgorithm(cert.publicKey);
+      layer.signature = () => cmsSignatureValue(token);
+      layer.certificate = trust.certificate;
+      layer.postQuantumCover =
+        !profileFailure && postQuantumSubsetKey(cert.publicKey)
+          ? timestampUpperMicros(info)
+          : undefined;
+      return { ...info, validUntil };
+    });
+    walked = true;
+    // The selected component's rules take exact signed microseconds, not rounded bounds.
+    assertPreservationLifetimesMicros(
+      verified.records.map((r) => ({
+        chain: r.chain,
+        hashOID: r.hashOID,
+        genTimeMicros: r.genTimeMicros,
+        accuracyMicros: r.accuracyMicros,
+        poeUpperBoundMicros: (BigInt(r.genTimeMicros) + BigInt(r.accuracyMicros)).toString(),
+        validUntilMicros: untilMicros(r.validUntil),
+      })),
+      {
+        atMicros: untilMicros(at),
+        dataValidUntilMicros: untilMicros(dataValidUntil),
+        // Only own deadlines are policy; a non-record value reaches the component unchanged.
+        hashValidUntilMicros:
+          typeof hashValidUntil === 'object' && !Array.isArray(hashValidUntil)
+            ? Object.fromEntries(
+                Object.entries(hashValidUntil).map(([oid, until]) => [oid, untilMicros(until)]),
+              )
+            : hashValidUntil,
+      },
+      (code) => requireThat(false, code),
+    );
+    failures.push(...unsupportedFailures(verified.unsupported));
+  } catch (error) {
+    const missing =
+      error instanceof ProtocolError &&
+      ['ERS_TSA_TRUST_REQUIRED', 'ERS_ACCURACY_REQUIRED', 'ERS_HASH_LIFETIME_REQUIRED'].includes(
+        error.code,
+      );
+    failures.unshift(missing ? new VerificationError(error.code, 'INDETERMINATE', 'time') : error);
+  }
+  // The earliest bound that `bound` gives among the layers after `index`. Under RFC 4998
+  // section 5.3 each layer covers every earlier layer and the data, and accuracy intervals may
+  // overlap, so a later layer can carry an earlier upper bound than the layer before it. Every
+  // later layer that qualifies is therefore a cover, and the earliest bound is the one proven.
+  const earliestAfter = (index, bound) => {
+    let earliest;
+    for (const layer of layers.slice(index + 1)) {
+      const value = bound(layer);
+      if (value !== undefined && (earliest === undefined || value < earliest)) earliest = value;
+    }
+    return earliest;
+  };
+  // A classical layer that a later post-quantum layer covers does not fail the preservation
+  // result. The record's existence is then proven at the earliest upper bound T_r among the
+  // covering layers after the last classical layer: every later layer is post-quantum, and the
+  // lifetime rule chains them. Any other classical layer is refused. A walk that stops at a
+  // later layer, before that layer is verified, leaves the earlier layer's coverage
+  // undetermined; the stop decides.
+  const coveredAt = (index) =>
+    earliestAfter(index, (layer) => (layer.postQuantum ? layer.poeUpperBound : undefined));
+  for (const [index, layer] of layers.entries()) {
+    if (layer.profileFailure) failures.push(layer.profileFailure);
+    const undetermined = !walked && index < layers.length - 1;
+    if (layer.classical && !undetermined && coveredAt(index) === undefined)
+      failures.push(layer.classical);
+  }
+  // S2 at the validation time `at`: a classical layer counts only if a later post-quantum
+  // layer, which covers its signature value, has an exact upper bound before the deadline, or
+  // the relying party's coverage source shows one. The cover is the earliest exact bound among
+  // all later post-quantum layers. Evaluated once the walk has completed.
+  const postQuantumCover = (index) => earliestAfter(index, (layer) => layer.postQuantumCover);
+  const unsupportedAlgorithm = walked ? classicalAlgorithmFailure(layers) : undefined;
+  if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
+  else if (
+    walked &&
+    !layers.every((layer, index) =>
+      classicalSignatureCounts(
+        {
+          algorithm: layer.algorithm,
+          role: 'ERS_TIMESTAMP',
+          signature: layer.signature,
+          certificate: layer.certificate,
+          cover: postQuantumCover(index),
+        },
+        { at, policy: s2 },
+      ),
+    )
+  )
+    failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
+  for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
+    const failure = failures.find((error) => verificationOutcome(error).overall === overall);
+    if (failure) throw failure;
+  }
+  const { chains, records } = verified,
+    lastClassical = layers.findLastIndex((layer) => layer.classical);
+  // With no classical layer every verified layer counts, and each covers the data under RFC
+  // 4998 section 5.3. Accuracy intervals may overlap, so a renewal can carry an earlier upper
+  // bound than the first layer; the earliest bound is the one proven.
+  const result = {
+    chains,
+    timestamps: records.length,
+    integrity: 'VALID',
+    preservation: 'VALID',
+    proofOfExistenceUpperBound:
+      lastClassical < 0
+        ? Math.min(...records.map((record) => record.poeUpperBound))
+        : coveredAt(lastClassical),
+    latestRenewalUpperBound: records.at(-1).poeUpperBound,
+    verifiedAt: at,
+    ...renewalOrderField(verified.renewalOrders),
+  };
+  return { result, postQuantumCoverMicros: postQuantumCover(-1) };
+}
+
+const XMLNS = 'urn:ietf:params:xml:ns:ers',
+  C14N = 'http://www.w3.org/TR/2001/REC-xml-c14n-20010315',
+  XMLHASH = {
+    [OID.sha256]: 'http://www.w3.org/2001/04/xmlenc#sha256',
+    [OID.sha512]: 'http://www.w3.org/2001/04/xmlenc#sha512',
+  };
+function xmlDocument(xml) {
+  requireThat(
+    typeof xml === 'string' && xml.length <= 16 * 1024 * 1024 && !/<!DOCTYPE|<!ENTITY/i.test(xml),
+    'XML_EXTERNAL_ENTITY_OR_SIZE',
+  );
+  const errors = [];
+  const d = new DOMParser({ onError: (_level, message) => errors.push(message) }).parseFromString(
+    xml,
+    'application/xml',
+  );
+  requireThat(!errors.length && d.documentElement.namespaceURI === XMLNS, 'XML_PARSE_OR_NAMESPACE');
+  // Canonical XML 1.0 section 2.1 also forbids unused relative namespace declarations.
+  for (const node of Array.from(d.getElementsByTagName('*')))
+    for (const attribute of Array.from(node.attributes))
+      if (attribute.namespaceURI === 'http://www.w3.org/2000/xmlns/' && attribute.value)
+        requireThat(/^[A-Za-z][A-Za-z0-9+.-]*:/.test(attribute.value), 'XMLERS_RELATIVE_NAMESPACE');
+  return d;
+}
+const children = (node) => Array.from(node.childNodes).filter((n) => n.nodeType === 1);
+function child(node, name) {
+  const matches = children(node).filter((n) => n.namespaceURI === XMLNS && n.localName === name);
+  requireThat(matches.length === 1, 'XML_CARDINALITY_' + name);
+  return matches[0];
+}
+function canonical(node) {
+  const copy = node.cloneNode(true);
+  copy.setAttribute('xmlns', XMLNS);
+  return Buffer.from(new C14nCanonicalization().process(copy, {}));
+}
+function tokenXML(token) {
+  const encoded = token.toString('base64');
+  return `<TimeStamp><TimeStampToken Type="RFC3161">${encoded}</TimeStampToken></TimeStamp>`;
+}
+function atsXML(token, order, tree = '') {
+  return `<ArchiveTimeStamp Order="${order}">${tree}${tokenXML(token)}</ArchiveTimeStamp>`;
+}
+function chainXML(content, order, hashOID) {
+  return (
+    `<ArchiveTimeStampChain Order="${order}"><DigestMethod Algorithm="${XMLHASH[hashOID]}"/>` +
+    `<CanonicalizationMethod Algorithm="${C14N}"/>${content}</ArchiveTimeStampChain>`
+  );
+}
+export async function createXMLERS(data, { tsa, hashOID = OID.sha512 }) {
+  requireThat(hashes[hashOID], 'XMLERS_HASH');
+  const token = await tsa(hashes[hashOID](data), hashOID);
+  const chain = chainXML(atsXML(token, 1), 1, hashOID);
+  return (
+    `<EvidenceRecord xmlns="${XMLNS}" Version="1.0">` +
+    `<ArchiveTimeStampSequence>${chain}</ArchiveTimeStampSequence></EvidenceRecord>`
+  );
+}
+export async function renewXMLERS(xml, data, { tsa, hashRenewal = false, hashOID = OID.sha512 }) {
+  const doc = xmlDocument(xml),
+    sequence = child(doc.documentElement, 'ArchiveTimeStampSequence'),
+    chains = children(sequence),
+    last = chains.at(-1),
+    stamps = children(last).filter((n) => n.localName === 'ArchiveTimeStamp');
+  let addition;
+  if (hashRenewal) {
+    const h = hashes[hashOID];
+    requireThat(h, 'XMLERS_HASH');
+    const values = renewalPairs(h(data), h(canonical(sequence)))[0],
+      imprint = h(Buffer.concat(values)),
+      token = await tsa(imprint, hashOID),
+      digests = values.map((v) => `<DigestValue>${v.toString('base64')}</DigestValue>`).join(''),
+      tree = `<HashTree><Sequence Order="1">${digests}</Sequence></HashTree>`;
+    addition = chainXML(atsXML(token, 1, tree), chains.length + 1, hashOID);
+    const fragment = xmlDocument(`<EvidenceRecord xmlns="${XMLNS}">${addition}</EvidenceRecord>`);
+    sequence.appendChild(doc.importNode(fragment.documentElement.firstChild, true));
+  } else {
+    const uri = child(last, 'DigestMethod').getAttribute('Algorithm');
+    hashOID = Object.keys(XMLHASH).find((k) => XMLHASH[k] === uri);
+    requireThat(hashOID, 'XMLERS_HASH');
+    const token = await tsa(hashes[hashOID](canonical(child(stamps.at(-1), 'TimeStamp'))), hashOID),
+      fragment = xmlDocument(
+        `<EvidenceRecord xmlns="${XMLNS}">${atsXML(token, stamps.length + 1)}</EvidenceRecord>`,
+      );
+    last.appendChild(doc.importNode(fragment.documentElement.firstChild, true));
+  }
+  return doc.toString();
+}
+function walkXMLERS(xml, data, verifyToken) {
+  const doc = xmlDocument(xml),
+    root = doc.documentElement;
+  requireThat(
+    Array.from(root.getElementsByTagName('*')).every((node) => node.namespaceURI === XMLNS),
+    'XMLERS_NAMESPACE',
+  );
+  requireThat(
+    root.localName === 'EvidenceRecord' &&
+      root.getAttribute('Version') === '1.0' &&
+      children(root).length === 1,
+    'XMLERS_STRUCTURE',
+  );
+  const sequence = child(root, 'ArchiveTimeStampSequence'),
+    chains = children(sequence);
+  requireThat(chains.length > 0 && chains.length <= 64, 'XMLERS_LIMIT');
+  let latest, previous;
+  const records = [],
+    renewalOrders = [];
+  for (let i = 0; i < chains.length; i++) {
+    const chain = chains[i];
+    requireThat(
+      chain.localName === 'ArchiveTimeStampChain' && chain.getAttribute('Order') === String(i + 1),
+      'XMLERS_ORDER',
+    );
+    const hashOID = Object.keys(XMLHASH).find(
+      (k) => XMLHASH[k] === child(chain, 'DigestMethod').getAttribute('Algorithm'),
+    );
+    requireThat(
+      hashOID && child(chain, 'CanonicalizationMethod').getAttribute('Algorithm') === C14N,
+      'XMLERS_ALGORITHM',
+    );
+    const h = hashes[hashOID],
+      stamps = children(chain).filter((n) => n.localName === 'ArchiveTimeStamp');
+    requireThat(stamps.length <= 64, 'XMLERS_STAMP_LIMIT');
+    requireThat(
+      stamps.length > 0 && children(chain).length === stamps.length + 2,
+      'XMLERS_CHILDREN',
+    );
+    for (let j = 0; j < stamps.length; j++) {
+      const ats = stamps[j];
+      requireThat(ats.getAttribute('Order') === String(j + 1), 'XMLERS_ORDER');
+      let expected,
+        required = [];
+      if (j > 0) expected = h(canonical(child(stamps[j - 1], 'TimeStamp')));
+      else if (i === 0) expected = h(data);
+      else {
+        // Profile rule: the renewal input is the sequence holding every child node,
+        // character data included, that precedes this chain in document order. The
+        // renewer appends after the last existing node, so this is the sequence it hashed.
+        const preceding = sequence.cloneNode(false);
+        for (const node of Array.from(sequence.childNodes)) {
+          if (node === chain) break;
+          preceding.appendChild(node.cloneNode(true));
+        }
+        // The first HashTree level lists the pair in the order that was hashed: sorted, or
+        // H(data) then H(sequence). Equal listings select the sorted reading.
+        required = renewalPairs(h(data), h(canonical(preceding)));
+        expected = h(Buffer.concat(required[0]));
+      }
+      const trees = children(ats).filter((n) => n.localName === 'HashTree');
+      requireThat(
+        trees.length <= 1 && children(ats).length === 1 + trees.length,
+        'XMLERS_ATS_CHILDREN',
+      );
+      if (trees.length) {
+        const levels = children(trees[0]);
+        requireThat(levels.length > 0, 'XMLERS_TREE_STRUCTURE');
+        for (let n = 0; n < levels.length; n++) {
+          const level = levels[n];
+          requireThat(
+            level.localName === 'Sequence' && level.getAttribute('Order') === String(n + 1),
+            'XMLERS_TREE_ORDER',
+          );
+          const values = children(level).map((v) => {
+            requireThat(v.localName === 'DigestValue', 'XMLERS_DIGEST');
+            return Buffer.from(v.textContent, 'base64');
+          });
+          requireThat(
+            values.length > 0 && values.every((v) => v.length === h(Buffer.alloc(0)).length),
+            'XMLERS_DIGEST_LENGTH',
+          );
+          if (i > 0 && j === 0 && n === 0) {
+            const index = required.findIndex(
+              (pair) => values.length === 2 && values.every((v, k) => equal(v, pair[k])),
+            );
+            requireThat(index >= 0, 'XMLERS_RENEWAL_DATA');
+            renewalOrders.push(RENEWAL_ORDERS[index]);
+            expected = h(Buffer.concat(required[index]));
+            continue;
+          }
+          requireThat(
+            values.some((v) => equal(v, expected)),
+            'XMLERS_TREE_MEMBERSHIP',
+          );
+          expected =
+            values.length === 1 ? values[0] : h(Buffer.concat([...values].sort(Buffer.compare)));
+        }
+      } else requireThat(!required.length, 'XMLERS_RENEWAL_TREE');
+      const timeStamp = child(ats, 'TimeStamp'),
+        token = child(timeStamp, 'TimeStampToken');
+      requireThat(
+        token.getAttribute('Type') === 'RFC3161' &&
+          children(timeStamp).length === 1 &&
+          children(token).length === 0,
+        'XMLERS_TIMESTAMP',
+      );
+      latest = verifyToken(Buffer.from(token.textContent, 'base64'), {
+        imprint: expected,
+        hashOID,
+      });
+      requireThat(!contradictsOrder(previous, latest), 'XMLERS_TIME_ORDER');
+      previous = latest;
+      records.push({ ...latest, chain: i, hashOID });
+    }
+  }
+  return { chains: chains.length, records, renewalOrders };
+}
+
+export function verifyXMLERS(xml, data, trust) {
+  const subsetFailures = [];
+  const { chains, records, renewalOrders } = collectedWalk(
+    () =>
+      walkXMLERS(xml, data, (token, binding) =>
+        timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+      ),
+    subsetFailures,
+  );
+  if (subsetFailures.length) throw subsetFailures[0];
+  return {
+    chains,
+    poeUpperBound: records.at(-1).poeUpperBound,
+    integrity: 'VALID',
+    preservation: 'NOT_EVALUATED',
+    ...renewalOrderField(renewalOrders),
+  };
+}
+
+/** Apply the same external preservation policy to the selected XMLERS encoding. */
+export function verifyXMLERSPreservation(xml, data, policy) {
+  return verifyPreservation(walkXMLERS, xml, data, policy).result;
+}

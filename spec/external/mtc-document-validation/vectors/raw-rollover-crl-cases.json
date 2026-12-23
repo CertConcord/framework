@@ -1,0 +1,114 @@
+{
+  "format": "original-rollover-crl-cases-v1",
+  "cases": [
+    {
+      "id": "rollover-crl-good",
+      "signer": "signer-new-key",
+      "record": "crl-new-key-good",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-crl-revoked",
+      "signer": "signer-new-key",
+      "record": "crl-new-key-revoked",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "rollover-crl-signer-name-case",
+      "signer": "signer-name-variant",
+      "record": "crl-new-key-name-variant",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-crl-without-signer-new-key-crl",
+      "signer": null,
+      "record": "crl-new-key-good",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "rollover-crl-signer-other-name",
+      "signer": "signer-other-name",
+      "record": "crl-new-key-other-name",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_NAME"
+    },
+    {
+      "id": "rollover-crl-signer-same-key",
+      "signer": "signer-same-key",
+      "record": "crl-old-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_SAME_KEY"
+    },
+    {
+      "id": "rollover-crl-signer-without-crl-sign",
+      "signer": "signer-without-crl-sign",
+      "record": "crl-new-key-good",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "rollover-crl-signer-valid-after-crl",
+      "signer": "signer-valid-after-crl",
+      "record": "crl-new-key-good",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_CERT_TIME"
+    },
+    {
+      "id": "rollover-crl-signer-not-admitted",
+      "signer": "signer-new-key",
+      "record": "crl-new-key-good",
+      "admitted": "signer-name-variant",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_NOT_ADMITTED"
+    },
+    {
+      "id": "rollover-crl-delta",
+      "signer": "signer-new-key",
+      "record": "crl-new-key-good",
+      "delta": "crl-new-key-delta",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "rollover-crl-partition",
+      "signer": "signer-new-key",
+      "record": "crl-new-key-partition",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-crl-aki-of-new-key",
+      "signer": "signer-new-key",
+      "record": "crl-new-key-aki-new",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-crl-aki-of-old-key",
+      "signer": "signer-new-key",
+      "record": "crl-new-key-aki-old",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_AKI"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "rollover-crl-history-two-keys",
+      "head": "two-keys",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY"
+    },
+    {
+      "id": "rollover-crl-history-new-key",
+      "head": "new-key",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "ALLOW"
+    },
+    {
+      "id": "rollover-crl-history-without-signer",
+      "head": "new-key",
+      "expected": "CRL_SIGNATURE_INVALID"
+    }
+  ]
+}

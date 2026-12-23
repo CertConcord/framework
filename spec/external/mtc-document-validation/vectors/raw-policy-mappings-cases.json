@@ -1,0 +1,60 @@
+{
+ "format": "original-policy-mappings-cases-v1",
+ "cases": [
+  {
+   "id": "policy-mappings-tsa-anchor-maps-to-any-policy",
+   "format": "response",
+   "issuer": "ca-map-to-any",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "policy-mappings-tsa-anchor-maps-from-any-policy",
+   "format": "response",
+   "issuer": "ca-map-from-any",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "policy-mappings-tsa-certificate-mapping",
+   "format": "response",
+   "tsa": true,
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "policy-mappings-classic-anchor-mapping",
+   "format": "classic",
+   "issuer": "classic-ca-map",
+   "record": "crl-good",
+   "kind": "CRL",
+   "expected": "GOOD"
+  },
+  {
+   "id": "policy-mappings-responder-certificate-mapping",
+   "format": "classic",
+   "responder": "classic-responder-map",
+   "record": "good-delegated",
+   "kind": "OCSP",
+   "expected": "GOOD"
+  },
+  {
+   "id": "policy-mappings-mtc-anchor-empty-mapping",
+   "format": "mtc-status",
+   "issuer": "ca-empty-mapping",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "policy-mappings-mtc-signer-mapping-b-lt",
+   "format": "mtc-lt",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "policy-mappings-signer-own-require-explicit-b-b",
+   "format": "bb",
+   "expected": "SIGNER_POLICY_REQUIRED"
+  },
+  {
+   "id": "policy-mappings-signer-own-require-explicit-b-t",
+   "format": "bt",
+   "expected": "SIGNER_POLICY_REQUIRED"
+  }
+ ]
+}

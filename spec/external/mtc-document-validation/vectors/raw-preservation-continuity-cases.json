@@ -1,0 +1,62 @@
+{
+ "format": "original-preservation-continuity-cases-v1",
+ "cases": [
+  {
+   "id": "preservation-continuity-growing",
+   "layout": "growing",
+   "continuity": true,
+   "growth": 2,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "preservation-continuity-timestamp-renewal-only",
+   "layout": "timestamp-renewal-only",
+   "continuity": true,
+   "growth": 1,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "preservation-continuity-growing-without-continuity",
+   "layout": "growing",
+   "continuity": false,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "preservation-continuity-fresh-record",
+   "layout": "fresh-record",
+   "continuity": true,
+   "expected": "RETIREMENT_PRESERVATION_CONTINUITY"
+  },
+  {
+   "id": "preservation-continuity-fresh-record-without-continuity",
+   "layout": "fresh-record",
+   "continuity": false,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "preservation-continuity-algorithms-reordered",
+   "layout": "algorithms-reordered",
+   "continuity": true,
+   "expected": "RETIREMENT_PRESERVATION_CONTINUITY"
+  },
+  {
+   "id": "preservation-continuity-same-record-again",
+   "layout": "same-record-again",
+   "continuity": true,
+   "expected": "RETIREMENT_PRESERVATION_CONTINUITY"
+  },
+  {
+   "id": "preservation-continuity-middle-record-missing",
+   "layout": "growing",
+   "continuity": true,
+   "omit": "preservation-evidence:1",
+   "expected": "RETIREMENT_BYTES_MISSING"
+  },
+  {
+   "id": "preservation-continuity-two-new-in-one-link",
+   "layout": "two-new-in-one-link",
+   "continuity": true,
+   "expected": "RETIREMENT_PRESERVATION_CONTINUITY"
+  }
+ ]
+}

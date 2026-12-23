@@ -1,0 +1,97 @@
+{
+  "format": "original-private-key-usage-cases-v1",
+  "cases": [
+    {
+      "id": "private-key-usage-tsa-in-period",
+      "form": "tsa",
+      "tsa": "tsa-in-period",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "private-key-usage-tsa-gen-time-after-not-after",
+      "form": "tsa",
+      "tsa": "tsa-after-not-after",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_TSA_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "private-key-usage-tsa-gen-time-before-not-before",
+      "form": "tsa",
+      "tsa": "tsa-before-not-before",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_TSA_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "private-key-usage-tsa-gen-time-at-not-after",
+      "form": "tsa",
+      "tsa": "tsa-not-after-at-gen-time",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "private-key-usage-tsa-critical",
+      "form": "tsa",
+      "tsa": "tsa-critical",
+      "expected": "UNSUPPORTED",
+      "reason": "TIMESTAMP_TSA_CRITICAL_EXTENSION_UNSUPPORTED"
+    },
+    {
+      "id": "private-key-usage-tsa-malformed",
+      "form": "tsa",
+      "tsa": "tsa-malformed",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "private-key-usage-tsa-inverted-period",
+      "form": "tsa",
+      "tsa": "tsa-inverted",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_TSA_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "private-key-usage-tsa-extra-element",
+      "form": "tsa",
+      "tsa": "tsa-extra-element",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "private-key-usage-mtc-responder-in-period",
+      "form": "mtc-responder",
+      "responder": "mtc-responder-in-period",
+      "expected": "GOOD"
+    },
+    {
+      "id": "private-key-usage-mtc-responder-produced-after-not-after",
+      "form": "mtc-responder",
+      "responder": "mtc-responder-after-not-after",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "private-key-usage-responder-in-period",
+      "form": "responder",
+      "responder": "responder-in-period",
+      "expected": "GOOD"
+    },
+    {
+      "id": "private-key-usage-responder-produced-after-not-after",
+      "form": "responder",
+      "responder": "responder-after-not-after",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "private-key-usage-responder-produced-before-not-before",
+      "form": "responder",
+      "responder": "responder-before-not-before",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_PRIVATE_KEY_USAGE"
+    },
+    {
+      "id": "private-key-usage-critical-freshest-ocsp-unknown",
+      "form": "unknown",
+      "expected": "UNKNOWN"
+    }
+  ]
+}

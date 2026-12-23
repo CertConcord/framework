@@ -1,0 +1,336 @@
+{
+  "reviewDate": "2026-12-03",
+  "sources": [
+    {
+      "id": "c2spMtcTlogV010",
+      "url": "https://c2sp.org/mtc-tlog@v0.1.0",
+      "sha256": "0bce5961b9a01fcdae99cec05f13baf253836ca3e28bcf3eb715d731f1a84fcd",
+      "bytes": 11218,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "c2spSignedNoteV110",
+      "url": "https://c2sp.org/signed-note@v1.1.0",
+      "sha256": "353c15cb3463149e56e32f2f6b8505179421f99b206d1ea6a6094b4bbbed2976",
+      "bytes": 11228,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "c2spTlogCheckpointV110",
+      "url": "https://c2sp.org/tlog-checkpoint@v1.1.0",
+      "sha256": "94056be00db3394157836a4275b1511e81ee5f5092505ba238eeb630738a8355",
+      "bytes": 9484,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "c2spTlogCosignatureV110",
+      "url": "https://c2sp.org/tlog-cosignature@v1.1.0",
+      "sha256": "1550af3bad33d6edfc3542d5ca173f7d6f09cf8ea089a730289ee01ce7282695",
+      "bytes": 14741,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "mtcRevision09",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-09.txt",
+      "sha256": "45235b15b62b4a8a163183e8bf66782b4f96f15eca6614cffddc6c7b1197659c",
+      "bytes": 234091,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "trustAnchorIdsForMtc09",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-08.txt",
+      "sha256": "4c2ab3ecbbec0efc3f538a9f049669f6602f8fcce3676ebc842863be75190140",
+      "bytes": 101445,
+      "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "mtc",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-08.txt",
+      "sha256": "fe50c3576e3f6f6891e43324a0dc16aa6ca56869ae5a6b9c94051ebd0895b9d1",
+      "bytes": 232748,
+      "retrievedAt": "2026-11-29T16:59:43Z"
+    },
+    {
+      "id": "mtcLdp00",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-ldp-00.txt",
+      "sha256": "672428026af35a880d526c85b642c9ff3198e5db590c08bbc1ec18c6fab25d87",
+      "bytes": 27730,
+      "retrievedAt": "2026-12-02"
+    },
+    {
+      "id": "mtcRevision07",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-merkle-tree-certs-07.txt",
+      "sha256": "adb411d371dc3474d7cd8c6fc3555bba3e4d6f7b1333cbaa7b0bf86c8925ca74",
+      "bytes": 234288,
+      "retrievedAt": "2026-10-20T21:12:29.223Z"
+    },
+    {
+      "id": "trustAnchorIds",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-07.txt",
+      "sha256": "624df5bf7afc1c950fc0c5489c5bc5ffdef8c30488efb108c6c9d10b434caaaf",
+      "bytes": 98587,
+      "retrievedAt": "2026-11-29T16:59:43Z"
+    },
+    {
+      "id": "trustAnchorIdsForMtc07",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-tls-trust-anchor-ids-06.txt",
+      "sha256": "3de3b75e7154fdde7000c367ab65f072cc3077cbcc0987527d168c02cbe0e502",
+      "bytes": 93580
+    },
+    {
+      "id": "mtcEditor",
+      "url": "https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/44b1c0b8c54669a35e8d9e96f0e55bb3cab67757/draft-ietf-plants-merkle-tree-certs.md",
+      "sha256": "b778cb1f9c325b64bba9f177c78f5edc6b790b1695dd5cce27941fe26a5569cb",
+      "bytes": 192184,
+      "retrievedAt": "2026-10-06T02:05:12.059Z"
+    },
+    {
+      "id": "mtcDeploymentUseCases",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-00.txt",
+      "sha256": "031f5603786593ab12a3ba1e1c039ce00c20e105751f76e4e4b5bcd4b219e177",
+      "bytes": 60331,
+      "retrievedAt": "2026-10-25T05:24:08.9594438Z"
+    },
+    {
+      "id": "mtcDeploymentUseCases01",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-plants-mtc-deploy-use-cases-01.txt",
+      "sha256": "cd81178e04afeb4e64d26c4523d840c9d29f5ec2564b7c99fc72d859fd858bd3",
+      "bytes": 37977,
+      "retrievedAt": "2026-11-26T21:10:13.040111Z"
+    },
+    {
+      "id": "tlogCosignature",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/b2dd9892338af7009733a4575a6da05811ffae6c/tlog-cosignature.md",
+      "sha256": "9cf3f0ef2690319697fcbb4d1e823b593d90a1769912fdcb859ab89a3f924fbe",
+      "bytes": 10715,
+      "retrievedAt": "2026-11-30T00:27:31Z"
+    },
+    {
+      "id": "rfc9881",
+      "url": "https://www.rfc-editor.org/rfc/rfc9881.txt",
+      "sha256": "20ae3b519bc69e32989fa6e625ab8746453eddf457e20ddbfd79d841a44237a2",
+      "bytes": 229857,
+      "retrievedAt": "2026-11-30T01:21:35Z"
+    },
+    {
+      "id": "rfc9882",
+      "url": "https://www.rfc-editor.org/rfc/rfc9882.txt",
+      "sha256": "0f37a65c11978081e6b648e8e13e6b95b8d1d6f45cdcdf3623312d65628c4ea3",
+      "bytes": 71043,
+      "retrievedAt": "2026-11-30T01:40:00Z"
+    },
+    {
+      "id": "rfc9964",
+      "url": "https://www.rfc-editor.org/rfc/rfc9964.txt",
+      "sha256": "8c42035b948301b197d431de8b3f40019bdaa3bb40150dc523306923948f34cf",
+      "bytes": 180564,
+      "retrievedAt": "2026-11-30T02:00:00Z"
+    },
+    {
+      "id": "rfc3161",
+      "url": "https://www.rfc-editor.org/rfc/rfc3161.txt",
+      "sha256": "39fd17644ff2d654bc83814a78b1c5b5e7517f496741f34ead5064943eb98240",
+      "bytes": 54585
+    },
+    {
+      "id": "rfc9162",
+      "url": "https://www.rfc-editor.org/rfc/rfc9162.txt",
+      "sha256": "a0e432ce7580c99fcc8faf0cf3f6191f9ce6b4864f949158e020d4ecb295081f",
+      "bytes": 128266
+    },
+    {
+      "id": "rfc9943",
+      "url": "https://www.rfc-editor.org/rfc/rfc9943.txt",
+      "sha256": "204aea020731e1306e8ffe0aaae5c9559a7a8edf24bd089ae79d6a6d6c7676f1",
+      "bytes": 76117,
+      "retrievedAt": "2026-11-27"
+    },
+    {
+      "id": "rfc4810",
+      "url": "https://www.rfc-editor.org/rfc/rfc4810.txt",
+      "sha256": "f9a4f78cb35d2fb6ac849303cf76992b46db252d79ee195423f327bbd27d2dfa",
+      "bytes": 35690,
+      "retrievedAt": "2026-11-26T20:45:40.628754Z"
+    },
+    {
+      "id": "rfc5280",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280.txt",
+      "sha256": "a2f2628c0a83b873fc4786abd921f9b2c02395954b655d190bf16b831633345d",
+      "bytes": 352580,
+      "retrievedAt": "2026-11-26T21:59:40Z"
+    },
+    {
+      "id": "rfc9336",
+      "url": "https://www.rfc-editor.org/rfc/rfc9336.txt",
+      "sha256": "7084b2b1654e121bc948f112d269fdfcba8bbb2de9e5dc4a782576006a464509",
+      "bytes": 15868,
+      "retrievedAt": "2026-12-01T00:00:00Z"
+    },
+    {
+      "id": "rfc6960",
+      "url": "https://www.rfc-editor.org/rfc/rfc6960.txt",
+      "sha256": "7e63ffa1ea2ce2737d9aaf895a63776e9105ddbdfc97b8ae4029e3e825b4cdea",
+      "bytes": 82037,
+      "retrievedAt": "2026-11-26T21:59:40Z"
+    },
+    {
+      "id": "rfc9608",
+      "url": "https://www.rfc-editor.org/rfc/rfc9608.txt",
+      "sha256": "4952984e5b76585753daf6bf7fc83ad891e6fc40488a2df19752fa90c9abb0c5",
+      "bytes": 20344,
+      "retrievedAt": "2026-11-30T22:59:06Z"
+    },
+    {
+      "id": "rfc8410",
+      "url": "https://www.rfc-editor.org/rfc/rfc8410.txt",
+      "sha256": "90a0ff0b3dd661d3e26e1873f40f2ca8b41709a7bbd755a1ed3599c4746313d2",
+      "bytes": 34896,
+      "retrievedAt": "2026-11-27T17:37:40Z"
+    },
+    {
+      "id": "rfc4998",
+      "url": "https://www.rfc-editor.org/rfc/rfc4998.txt",
+      "sha256": "c194b696364f6b5ed1e2fac6da676fc8d29219b84e48a2e2d30d20fde5b14b43",
+      "bytes": 66888
+    },
+    {
+      "id": "rfc6283",
+      "url": "https://www.rfc-editor.org/rfc/rfc6283.txt",
+      "sha256": "898cdca15baac3471239ae3b26c875b4ef02a3e1aa86c9c61e3c41ad68b1ff24",
+      "bytes": 99031
+    },
+    {
+      "id": "cadesErs",
+      "url": "https://www.etsi.org/deliver/etsi_ts/119100_119199/11912203/01.02.01_60/ts_11912203v010201p.pdf",
+      "sha256": "2eefb237051e3f6c330da0cb4090ab2ff65023294b2a8f691c957b2494fa4644",
+      "bytes": 315280,
+      "retrievedAt": "2026-11-29T17:12:00.000Z"
+    },
+    {
+      "id": "cadesLegacy",
+      "url": "https://www.etsi.org/deliver/etsi_ts/101700_101799/101733/02.02.01_60/ts_101733v020201p.pdf",
+      "sha256": "df45ae66ab533f61755424a1b5b11ebf58ec4e4ffc3520afc481d2c27eee5fb5",
+      "bytes": 873196,
+      "retrievedAt": "2026-11-29T17:40:00.000Z"
+    },
+    {
+      "id": "cades",
+      "url": "https://www.etsi.org/deliver/etsi_EN/319100_319199/31912201/01.03.01_60/en_31912201v010301p.pdf",
+      "sha256": "e99e76e519d9bd8e1410775bccedb1a588021e5e7c705c9fcc1f91c6a6227c21",
+      "bytes": 557208,
+      "retrievedAt": "2026-10-05T22:08:27.915Z"
+    },
+    {
+      "id": "pades",
+      "url": "https://www.etsi.org/deliver/etsi_en/319100_319199/31914201/01.03.01_60/en_31914201v010301p.pdf",
+      "sha256": "10c8ee4bd975013fa7d9a1434f56e48e7f2fe847472f0557704e633ff74d4b4c",
+      "bytes": 255009,
+      "retrievedAt": "2026-11-29T18:00:00.000Z"
+    },
+    {
+      "id": "jades",
+      "url": "https://www.etsi.org/deliver/etsi_TS/119100_119199/11918201/01.02.01_60/ts_11918201v010201p.pdf",
+      "sha256": "6af9bc5621c878b1ee7dfb64e2ba617368b351ddb91ece755879597c42368f9f",
+      "bytes": 394938,
+      "retrievedAt": "2026-10-05T22:08:27.915Z"
+    },
+    {
+      "id": "adesValidation",
+      "url": "https://www.etsi.org/deliver/etsi_EN/319100_319199/31910201/01.04.01_60/en_31910201v010401p.pdf",
+      "sha256": "11168f0059997cb58915c83ec1347fc66fdbabcd827e5ca7c23ecaf3cf457b3d",
+      "bytes": 1695899,
+      "retrievedAt": "2026-10-05T22:08:27.915Z"
+    },
+    {
+      "id": "rfc5035",
+      "url": "https://www.rfc-editor.org/rfc/rfc5035.txt",
+      "sha256": "7c4a793911463367bd777e6d6104e52ec709f0c553da237cdf6782ee49b6d32b",
+      "bytes": 32674
+    },
+    {
+      "id": "rfc5652",
+      "url": "https://www.rfc-editor.org/rfc/rfc5652.txt",
+      "sha256": "dbd209ae7844031f51722c4d9e2d1fa3fff3081319851d581f914f5f0147f918",
+      "bytes": 126813
+    },
+    {
+      "id": "rfc5940",
+      "url": "https://www.rfc-editor.org/rfc/rfc5940.txt",
+      "sha256": "734bca6d8b6f33409c08ad8a00f9cc43ed05b96f2f34a679c14c5141db5d978b",
+      "bytes": 15127
+    },
+    {
+      "id": "rfc5816",
+      "url": "https://www.rfc-editor.org/rfc/rfc5816.txt",
+      "sha256": "9a3eba6ecf14afc7820c51034a608d54d188344a43e9189b0e023d4a6a98f649",
+      "bytes": 10216
+    },
+    {
+      "id": "rfc7515",
+      "url": "https://www.rfc-editor.org/rfc/rfc7515.txt",
+      "sha256": "ecbf84674118e62526511c1237e1deaa86aada86d25b247623a2a7e04ae62e40",
+      "bytes": 131110
+    },
+    {
+      "id": "rfc7519",
+      "url": "https://www.rfc-editor.org/rfc/rfc7519.txt",
+      "sha256": "fecd930e9ccf2276b95c0017c6c4ff5d09352e4bc3c7629946447894e0f97248",
+      "bytes": 63039
+    },
+    {
+      "id": "rfc8037",
+      "url": "https://www.rfc-editor.org/rfc/rfc8037.txt",
+      "sha256": "f14347f9d8eead78ef6e7a1ea3d795d35d664033095a76a80fcd567904aaedaa",
+      "bytes": 24333
+    },
+    {
+      "id": "rfc9864",
+      "url": "https://www.rfc-editor.org/rfc/rfc9864.txt",
+      "sha256": "0f9b6dd26b3285fd9fe7f7e0a82e684d06512dee642703d51c6f88a7b0edaa2b",
+      "bytes": 34530
+    },
+    {
+      "id": "rfc8032",
+      "url": "https://www.rfc-editor.org/rfc/rfc8032.txt",
+      "sha256": "ed63657ff389301282b169b0abde9b5dd2c7e4d524fdfa5da6ff3094fc93c4c3",
+      "bytes": 103210
+    },
+    {
+      "id": "itutX509v2019",
+      "url": "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-X.509-201910-I!!PDF-E&type=items",
+      "sha256": "1f4ea2939ecc31a3433c499084d485e770f9b8dcee55a0ba9fe4c27128822e8c",
+      "bytes": 3581573,
+      "retrievedAt": "2026-11-30T21:10:00Z"
+    },
+    {
+      "id": "itutX509v2016",
+      "url": "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-X.509-201610-S!!PDF-E&type=items",
+      "sha256": "383f4eb9003f4da47502ea2526ba63b499387588d281f55c79c0a59655cc800c",
+      "bytes": 3253289,
+      "retrievedAt": "2026-11-30T21:11:00Z"
+    },
+    {
+      "id": "itutX509v2012",
+      "url": "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-X.509-201210-S!!PDF-E&type=items",
+      "sha256": "00a595325447ff6a45e51cbb1667bb45f93ede0b669c59762ec22b92496edf5a",
+      "bytes": 1438040,
+      "retrievedAt": "2026-11-30T21:11:00Z"
+    },
+    {
+      "id": "pqwsTrustAsia",
+      "url": "https://www.ietf.org/slides/slides-pqws-s26-00.pdf",
+      "sha256": "9969df4b62615bb9d00349d9a40211ca66b4d502ff24ffb5a422a145d0638205",
+      "bytes": 14020,
+      "retrievedAt": "2026-12-07T00:00:00Z"
+    }
+  ],
+  "reviewNotes": [
+    "C2SP mtc-tlog v0.1.0 defines the retained signed checkpoint-note profile with ML-DSA-44 MTC cosignatures. Signed-note v1.1.0, tlog-checkpoint v1.1.0 and tlog-cosignature v1.1.0 supply the explicitly selected note, checkpoint and binary-signature grammar. The released mtc-tlog active-landmark publication clause links to MTC 07 section 6.4.3 and names a landmark resource; independent application policy selects the MTC 08 section 6.4.3 LF bytes for MTC 09 relative verification. The fixed note corpus contains locally signed offline original bytes and their verified CA and mirror signatures.",
+    "MTC revision 09 and Trust Anchor IDs revision 08 are WG Internet-Drafts published on 2 December 2026, admitted here only when an independent application policy selects revision 09. The selected baseline remains MTC 08 with Trust Anchor IDs 07. MTC 09 section 6.4.3 no longer defines active-landmark publication bytes; the application format selector mtc-08-section-6.4.3-lf explicitly selects the MTC 08 section 6.4.3 LF grammar for relative and LDP verification. LDP 00 sections 5.3 and 6 refer to MTC 08 through the section 11 normative bibliography; application of its retained publication grammar to a selected MTC 09 verifier is an explicit adaptation. Trust Anchor IDs 08 uses TLS extension 51764; its offline CA name OID and 32-byte RELATIVE-OID limit remain as in revision 07. The original 07/08 signed vectors replay under the compared 09 wire definitions; they are not certificates newly issued under revision 09.",
+    "MTC revision 07 section 5.1 defines id-rdna-trustAnchorID for its CA issuer name; Trust Anchor IDs revision 06 section 4 bounds trust anchor IDs to 32 RELATIVE-OID contents octets. Selected MTC revision 08, published on 2 November 2026 as an Internet-Draft, moves the CA-name attribute OID to Trust Anchor IDs revision 07 section 4.1, which also retains the 32-byte bound; the MTC 08 change log says 07 and 08 wire formats are compatible. Optional MTC revision 09 uses Trust Anchor IDs revision 08 section 4.1 for the same CA-name attribute and 32-byte bound. Original evidence selected under MTC 07 remains admissible with Trust Anchor IDs 06.",
+    "Revision 07 assigned PKIX OIDs after revision 06 placeholders. Existing signed bytes must not be rewritten merely because a newer draft is published.",
+    "The retained mtcEditor snapshot is a historical comparison, not the latest published baseline.",
+    "The selected deployment-use-cases source for the amendment is informational WG draft-01, published on 2 November 2026. Its section 3.5.5 gives general archival-plan guidance; draft-00's explicit all-published-heads validity floor and separate-infrastructure requirement are historical comparison only. A stricter retention floor requires independent CertConcord application-policy selection.",
+    "ITU-T X.509 (10/2019) clause 9.5.2.8 defines expiredCertsOnCRL: the CRL's scope includes revoked certificates that expired at or after its date; X.509 (10/2016) clause 9.5.2.8 has the same wording and X.509 (10/2012) clause 8.5.2.9 the same meaning. RFC 6960 section 4.4.4 places archiveCutoff in singleExtensions only."
+  ]
+}

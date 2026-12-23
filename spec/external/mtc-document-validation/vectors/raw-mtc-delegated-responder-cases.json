@@ -1,0 +1,181 @@
+{
+  "format": "original-mtc08-delegated-responder-cases-v1",
+  "defaults": {
+    "target": "target",
+    "issuer": "ca-mldsa87",
+    "stateAt": 1780360200,
+    "knownAt": 1780444800,
+    "receiptAt": 1780362000,
+    "sourceId": "independent-status-archive",
+    "compromiseMode": "use-invalidity-date"
+  },
+  "cases": [
+    {
+      "id": "mtc-delegated-ed25519-good",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-ed25519",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-delegated-mldsa44-revoked",
+      "kind": "OCSP",
+      "record": "ocsp-mldsa44-revoked",
+      "responder": "responder-mldsa44",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-delegated-extra-eku",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-eku-extra",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-delegated-no-eku",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-no-eku",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_EKU"
+    },
+    {
+      "id": "mtc-delegated-eku-without-ocsp-signing",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-eku-server-auth-only",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_EKU"
+    },
+    {
+      "id": "mtc-delegated-no-nocheck",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-no-nocheck",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_RESPONDER_NOCHECK_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-delegated-no-digital-signature",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-no-digital-signature",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_USAGE"
+    },
+    {
+      "id": "mtc-delegated-responder-is-ca",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-ca",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CA_CONSTRAINT"
+    },
+    {
+      "id": "mtc-delegated-produced-before-responder-validity",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-after-produced-at",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_CERT_TIME"
+    },
+    {
+      "id": "mtc-delegated-responder-key-is-cosigner-key",
+      "kind": "OCSP",
+      "record": "ocsp-cosigner-signed",
+      "responder": "responder-cosigner-key",
+      "expected": "REJECTED",
+      "reason": "MTC_STATUS_RESPONDER_COSIGNER_KEY"
+    },
+    {
+      "id": "mtc-delegated-responder-proof-other-cosigner",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-other-cosigner",
+      "expected": "REJECTED",
+      "reason": "MTC_COSIGNER_QUORUM"
+    },
+    {
+      "id": "mtc-delegated-responder-of-other-ca",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-other-ca",
+      "expected": "REJECTED",
+      "reason": "MTC_ISSUER"
+    },
+    {
+      "id": "mtc-delegated-responder-id-mismatch",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-responder-id-ca",
+      "responder": "responder-ed25519",
+      "expected": "REJECTED",
+      "reason": "OCSP_RESPONDER_ID_MISMATCH"
+    },
+    {
+      "id": "mtc-delegated-cosigner-signed-record-with-delegate",
+      "kind": "OCSP",
+      "record": "ocsp-cosigner-signed",
+      "responder": "responder-ed25519",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-delegated-direct-cosigner-signature",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-direct-cosigner-signature",
+      "expected": "REJECTED",
+      "reason": "MTC_STATUS_DELEGATION_DIRECT_SIGNATURE"
+    },
+    {
+      "id": "mtc-delegated-direct-other-key",
+      "kind": "OCSP",
+      "record": "ocsp-ed25519-good",
+      "responder": "responder-direct-other-key",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-delegated-ca-without-delegate",
+      "kind": "OCSP",
+      "record": "ocsp-cosigner-signed",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNING_KEY_USAGE"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "mtc-delegated-history-with-certificate",
+      "head": "with-certificate",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "mtc-delegated-history-without-certificate",
+      "head": "without-certificate",
+      "expected": "OCSP_SIGNING_KEY_USAGE"
+    },
+    {
+      "id": "mtc-delegated-history-ca-signed-with-ca-certificate",
+      "head": "ca-signed-with-ca-certificate",
+      "issuer": "ca-mldsa87-signing",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "mtc-delegated-history-ca-signed-with-unrelated-certificate",
+      "head": "ca-signed-with-unrelated-certificate",
+      "issuer": "ca-mldsa87-signing",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "mtc-delegated-history-delegate-and-ca-certificate",
+      "head": "delegate-and-ca-certificate",
+      "issuer": "ca-mldsa87-signing",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "mtc-delegated-history-two-delegates",
+      "head": "two-delegates",
+      "expected": "OCSP_RESPONDER_AMBIGUOUS"
+    }
+  ]
+}

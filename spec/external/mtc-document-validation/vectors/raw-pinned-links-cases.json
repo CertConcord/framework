@@ -1,0 +1,288 @@
+{
+ "format": "original-pinned-links-cases-v1",
+ "cases": [
+  {
+   "id": "pinned-link-dir-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-dir-match",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-dir-outside-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-dir-other",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-dir-excluded",
+   "format": "response",
+   "issuer": "ca-nc-excluded-dir-match",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-dns-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-dns",
+   "tsa": "tsa-dns-inside",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-dns-outside-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-dns",
+   "tsa": "tsa-dns-outside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-dns-excluded",
+   "format": "response",
+   "issuer": "ca-nc-excluded-dns",
+   "tsa": "tsa-dns-inside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-email-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-email",
+   "tsa": "tsa-email-inside",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-email-outside-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-email",
+   "tsa": "tsa-email-outside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-email-excluded",
+   "format": "response",
+   "issuer": "ca-nc-excluded-email",
+   "tsa": "tsa-email-inside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-subject-email-address-outside-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-email",
+   "tsa": "tsa-subject-email",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-uri-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-uri",
+   "tsa": "tsa-uri-inside",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-uri-outside-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-uri",
+   "tsa": "tsa-uri-outside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-uri-excluded",
+   "format": "response",
+   "issuer": "ca-nc-excluded-uri",
+   "tsa": "tsa-uri-inside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-ip-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-ip",
+   "tsa": "tsa-ip-inside",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-ip-outside-permitted",
+   "format": "response",
+   "issuer": "ca-nc-permitted-ip",
+   "tsa": "tsa-ip-outside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-ip-excluded",
+   "format": "response",
+   "issuer": "ca-nc-excluded-ip",
+   "tsa": "tsa-ip-inside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-unsupported-form-constraint-without-that-form",
+   "format": "response",
+   "issuer": "ca-nc-registered-id",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-unsupported-form-name-and-constraint",
+   "format": "response",
+   "issuer": "ca-nc-registered-id",
+   "tsa": "tsa-rid",
+   "expected": "TIMESTAMP_TSA_NAME_FORM_UNSUPPORTED"
+  },
+  {
+   "id": "pinned-link-unsupported-form-name-without-that-constraint",
+   "format": "response",
+   "issuer": "ca-nc-permitted-dns",
+   "tsa": "tsa-rid",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-anchor-require-explicit-not-applied",
+   "format": "response",
+   "issuer": "ca-require-explicit",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-anchor-inhibit-any-not-applied",
+   "format": "response",
+   "issuer": "ca-require-explicit-inhibit-any",
+   "tsa": "tsa-any-policy",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-own-require-explicit-without-policy",
+   "format": "response",
+   "issuer": "tsa-ca",
+   "tsa": "tsa-own-require-explicit",
+   "expected": "TIMESTAMP_TSA_POLICY_REQUIRED"
+  },
+  {
+   "id": "pinned-link-own-require-explicit-with-policy",
+   "format": "response",
+   "issuer": "tsa-ca",
+   "tsa": "tsa-own-require-explicit-with-policy",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-policy-mappings",
+   "format": "response",
+   "issuer": "ca-policy-mappings",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-dir-excluded-same-encoding",
+   "format": "response",
+   "issuer": "ca-nc-excluded-evil",
+   "tsa": "tsa-evil-utf8",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-dir-excluded-printable-string",
+   "format": "response",
+   "issuer": "ca-nc-excluded-evil",
+   "tsa": "tsa-evil-printable",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-dir-excluded-lower-case",
+   "format": "response",
+   "issuer": "ca-nc-excluded-evil",
+   "tsa": "tsa-evil-lower",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-dir-excluded-two-spaces",
+   "format": "response",
+   "issuer": "ca-nc-excluded-evil",
+   "tsa": "tsa-evil-two-spaces",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-dir-excluded-teletex-non-ascii",
+   "format": "response",
+   "issuer": "ca-nc-excluded-evil",
+   "tsa": "tsa-evil-teletex-non-ascii",
+   "expected": "TIMESTAMP_TSA_NAME_FORM_UNSUPPORTED"
+  },
+  {
+   "id": "pinned-link-dir-permitted-same-encoding",
+   "format": "response",
+   "issuer": "ca-nc-permitted-evil",
+   "tsa": "tsa-evil-utf8",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-dir-permitted-printable-string",
+   "format": "response",
+   "issuer": "ca-nc-permitted-evil",
+   "tsa": "tsa-evil-printable",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-dir-permitted-lower-case",
+   "format": "response",
+   "issuer": "ca-nc-permitted-evil",
+   "tsa": "tsa-evil-lower",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-dir-permitted-two-spaces",
+   "format": "response",
+   "issuer": "ca-nc-permitted-evil",
+   "tsa": "tsa-evil-two-spaces",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "pinned-link-dir-permitted-teletex-non-ascii",
+   "format": "response",
+   "issuer": "ca-nc-permitted-evil",
+   "tsa": "tsa-evil-teletex-non-ascii",
+   "expected": "TIMESTAMP_TSA_NAME_FORM_UNSUPPORTED"
+  },
+  {
+   "id": "pinned-link-retirement-dns-outside-permitted",
+   "format": "retirement",
+   "issuer": "ca-nc-permitted-dns",
+   "tsa": "tsa-dns-outside",
+   "expected": "TIMESTAMP_TSA_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-classic-target-outside-permitted",
+   "format": "classic",
+   "issuer": "classic-ca-nc-permitted-dir-other",
+   "record": "crl-good",
+   "kind": "CRL",
+   "expected": "ISSUER_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-classic-responder-permitted",
+   "format": "classic",
+   "issuer": "classic-ca-nc-permitted-dns",
+   "responder": "classic-responder-dns-inside",
+   "record": "good-delegated",
+   "kind": "OCSP",
+   "expected": "GOOD"
+  },
+  {
+   "id": "pinned-link-classic-responder-outside-permitted",
+   "format": "classic",
+   "issuer": "classic-ca-nc-permitted-dns",
+   "responder": "classic-responder-dns-outside",
+   "record": "good-delegated",
+   "kind": "OCSP",
+   "expected": "RESPONDER_NAME_CONSTRAINTS"
+  },
+  {
+   "id": "pinned-link-lta-delegated-responder-permitted",
+   "format": "lta",
+   "issuer": "ca-nc-permitted-dns",
+   "item": "lta-delegated-dns-inside",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "pinned-link-lta-delegated-responder-outside-permitted-ignored",
+   "format": "lta",
+   "issuer": "ca-nc-permitted-dns",
+   "item": "lta-delegated-dns-outside",
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "tsaStatus": [
+    "NOT_REVOKED_IN_EVIDENCE",
+    "NOT_REVOKED_IN_EVIDENCE"
+   ]
+  }
+ ]
+}

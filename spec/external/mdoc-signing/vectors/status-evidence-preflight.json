@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "source": "Reference input budget for external status evidence and configured protected headers; no COSE or ISO wire rule",
+  "cases": [
+    {
+      "id": "status-evidence-preflight-oversized-string",
+      "kind": "string",
+      "character": "x",
+      "count": 8388609,
+      "expected": { "overall": "INVALID", "reason": "CBOR_SIZE" }
+    },
+    {
+      "id": "status-evidence-preflight-oversized-bytes",
+      "kind": "bytes",
+      "byte": 0,
+      "count": 8388609,
+      "expected": { "overall": "INVALID", "reason": "CBOR_SIZE" }
+    },
+    {
+      "id": "status-evidence-preflight-aggregate-array",
+      "kind": "array",
+      "items": [1, 2, 3],
+      "maxBytes": 3,
+      "expected": { "overall": "INVALID", "reason": "CBOR_SIZE" }
+    },
+    {
+      "id": "status-evidence-preflight-aggregate-map",
+      "kind": "map",
+      "entries": [["a", 1], ["b", 2]],
+      "maxBytes": 6,
+      "expected": { "overall": "INVALID", "reason": "CBOR_SIZE" }
+    },
+    {
+      "id": "status-evidence-preflight-item-budget",
+      "kind": "array-items",
+      "count": 100000,
+      "expected": { "overall": "INVALID", "reason": "CBOR_ITEM_BUDGET" }
+    },
+    {
+      "id": "status-evidence-preflight-resizable-bytes",
+      "kind": "resizable-bytes",
+      "initialBytes": [1, 2, 3, 4],
+      "grownLength": 8,
+      "maxBytes": 5,
+      "expected": { "overall": "VALID", "encodedHex": "4401020304" }
+    },
+    {
+      "id": "status-evidence-preflight-growing-array",
+      "kind": "growing-array",
+      "initialItems": [1, 2],
+      "appendedItem": 3,
+      "expected": { "overall": "VALID", "encodedHex": "820102" }
+    },
+    {
+      "id": "status-evidence-preflight-record-item-budget",
+      "kind": "record-item-budget",
+      "keyCount": 50000,
+      "expected": { "overall": "INVALID", "reason": "CBOR_ITEM_BUDGET", "valueReads": 0 }
+    },
+    {
+      "id": "status-evidence-preflight-direct-header-iterator-budget",
+      "kind": "direct-header-iterator-budget",
+      "offeredEntries": 60000,
+      "expected": { "overall": "INVALID", "reason": "CBOR_ITEM_BUDGET", "yieldedEntries": 50000, "extraPairReads": 0 }
+    },
+    {
+      "id": "status-evidence-preflight-deleted-record-key",
+      "kind": "deleted-record-key",
+      "firstKey": "first",
+      "deletedKey": "second",
+      "firstValue": 1,
+      "deletedValue": 2,
+      "expected": { "overall": "VALID", "encodedHex": "a165666972737401" }
+    },
+    {
+      "id": "status-evidence-preflight-proxy-array-length",
+      "kind": "proxy-array-length",
+      "reportedLength": "2",
+      "expected": { "overall": "INVALID", "reason": "CBOR_ARRAY_LENGTH", "elementReads": 0 }
+    },
+    {
+      "id": "status-evidence-preflight-map-extra-pair",
+      "kind": "map-extra-pair",
+      "offeredEntries": 50000,
+      "expected": { "overall": "INVALID", "reason": "CBOR_ITEM_BUDGET", "extraPairReads": 0 }
+    },
+    {
+      "id": "status-evidence-preflight-promoted-record-key",
+      "kind": "promoted-record-key",
+      "firstKey": "a",
+      "hiddenKey": "b",
+      "firstValue": 1,
+      "hiddenValue": 2,
+      "expected": { "overall": "VALID", "encodedHex": "a2616101616202" }
+    },
+    {
+      "id": "status-evidence-preflight-promoted-record-over-budget",
+      "kind": "promoted-record-over-budget",
+      "initiallyEnumerable": 49999,
+      "expected": { "overall": "INVALID", "reason": "CBOR_ITEM_BUDGET", "hiddenValueReads": 0 }
+    }
+  ]
+}

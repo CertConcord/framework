@@ -1,0 +1,822 @@
+import { X509Certificate, createHash } from 'node:crypto';
+import registry from './registry.json' with { type: 'json' };
+import { VerificationError } from './verification-result.mjs';
+import {
+  ALG,
+  requireThat,
+  seq,
+  set,
+  oid,
+  octet,
+  bit,
+  der,
+  integer,
+  parseDER,
+  oidText,
+  relativeOidText,
+  intValue,
+  spki,
+  sha256,
+  sha512,
+  sign,
+  verify,
+  equal,
+  publicFromDER,
+  now,
+  D,
+  H,
+  isClassicalKey,
+  classicalExceptionOf,
+  requireClassicalOutput,
+  requireClassicalPrimitive,
+} from './core.mjs';
+import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
+
+export const OID = {
+  data: '1.2.840.113549.1.7.1',
+  signed: '1.2.840.113549.1.7.2',
+  sha512: '2.16.840.1.101.3.4.2.3',
+  sha256: '2.16.840.1.101.3.4.2.1',
+  contentType: '1.2.840.113549.1.9.3',
+  messageDigest: '1.2.840.113549.1.9.4',
+  ess: '1.2.840.113549.1.9.16.2.47',
+  timestamp: '1.2.840.113549.1.9.16.2.14',
+  tstInfo: '1.2.840.113549.1.9.16.1.4',
+  mtc: '1.3.6.1.5.5.7.6.67',
+  trustAnchorID: '1.3.6.1.5.5.7.25.3',
+  mtcCA: '1.3.6.1.5.5.7.1.38',
+};
+export const RRA = Object.fromEntries(registry.entries.map((e) => [e.name, e.oid]));
+export const algID = (name) => seq(oid(ALG[name]?.oid ?? name));
+export const name = (cn) => seq(set(seq(oid('2.5.4.3'), der(12, Buffer.from(cn)))));
+// TrustAnchorID limits apply to RELATIVE-OID content, excluding tag and length.
+export function trustAnchorID(id) {
+  requireThat(typeof id === 'string' && /^[0-9]+(?:\.[0-9]+)*$/.test(id), 'TRUST_ANCHOR_ID');
+  const encoded = parseDER(oid(id, true));
+  requireThat(
+    encoded.value.length >= 1 && encoded.value.length <= 32 && relativeOidText(encoded) === id,
+    'TRUST_ANCHOR_ID',
+  );
+  return encoded.value;
+}
+export const anchorName = (caID) =>
+  seq(set(seq(oid(OID.trustAnchorID), der(13, trustAnchorID(caID)))));
+export const generalizedTime = (seconds) =>
+  der(
+    24,
+    Buffer.from(
+      new Date(seconds * 1000)
+        .toISOString()
+        .replace(/[-:T]/g, '')
+        .replace(/\.\d{3}Z$/, 'Z'),
+    ),
+  );
+function certificateTime(seconds) {
+  const encoded = generalizedTime(seconds),
+    value = parseDER(encoded).value,
+    year = Number(value.subarray(0, 4).toString('ascii'));
+  return value.length === 15 && year >= 1950 && year <= 2049 ? der(23, value.subarray(2)) : encoded;
+}
+export function extension(id, value, critical = false) {
+  return seq(oid(id), ...(critical ? [der(1, Buffer.from([255]))] : []), octet(value));
+}
+export const profiles = Object.freeze({
+  'CERTCONCORD-PERSON-PASSKEY-SIGN-v1': {
+    ku: 128,
+    eku: RRA['id-kp-certconcordDocumentSigning'],
+    days: 90,
+    kal: 2,
+    sal: 1,
+  },
+  'CERTCONCORD-PERSON-SIGN-v1': {
+    ku: 128,
+    eku: RRA['id-kp-certconcordDocumentSigning'],
+    days: 90,
+    kal: 1,
+    sal: 1,
+  },
+  'CERTCONCORD-PERSON-COMMIT-v1': {
+    ku: 64,
+    eku: RRA['id-kp-certconcordDocumentSigning'],
+    days: 90,
+    kal: 2,
+    sal: 2,
+  },
+  'CERTCONCORD-ORG-SEAL-v1': {
+    ku: 64,
+    eku: RRA['id-kp-certconcordOrganizationSeal'],
+    days: 90,
+    kal: 2,
+    sal: 1,
+  },
+  'CERTCONCORD-SERVICE-SIGN-v1': {
+    ku: 128,
+    eku: RRA['id-kp-certconcordServiceSigning'],
+    days: 30,
+    kal: 1,
+    sal: 1,
+  },
+  'CERTCONCORD-EVIDENCE-SIGN-v1': {
+    ku: 128,
+    eku: RRA['id-kp-certconcordEvidenceSigning'],
+    days: 30,
+    kal: 1,
+    sal: 1,
+  },
+  'CERTCONCORD-DOC-ENC-v1': {
+    ku: 32,
+    eku: RRA['id-kp-certconcordDocumentEncryption'],
+    days: 90,
+    kal: 1,
+    sal: 0,
+  },
+  'CERTCONCORD-TSA-v1': { ku: 128, eku: '1.3.6.1.5.5.7.3.8', days: 30, kal: 1, sal: 0 },
+  'CERTCONCORD-MDOC-DS-v1': { ku: 128, eku: '1.0.18013.5.1.2', days: 90, kal: 1, sal: 0 },
+  'CERTCONCORD-MDOC-READER-v1': { ku: 128, eku: '1.0.18013.5.1.6', days: 90, kal: 1, sal: 0 },
+  'CERTCONCORD-MDOC-PID-DS-ARF14': { ku: 128, eku: '1.3.130.2.0.0.1.2', days: 90, kal: 1, sal: 0 },
+  'CERTCONCORD-MDOC-PID-READER-ARF14': {
+    ku: 128,
+    eku: '1.3.130.2.0.0.1.6',
+    days: 90,
+    kal: 1,
+    sal: 0,
+  },
+});
+export function tbsCertificate({
+  publicKey,
+  issuer,
+  subject,
+  serial,
+  signatureAlgorithm,
+  notBefore = now() - 60,
+  notAfter = now() + 86400,
+  profileID = 'CERTCONCORD-PERSON-SIGN-v1',
+  extraExtensions = [],
+  ca = false,
+  subjectKeyIdentifier,
+  classicalException,
+}) {
+  const p = profiles[profileID];
+  requireThat(p || ca, 'UNKNOWN_PROFILE');
+  const encodedSerial = integer(serial);
+  const serialNode = parseDER(encodedSerial);
+  requireThat(intValue(serialNode) > 0n, 'CERTIFICATE_SERIAL_POSITIVE');
+  requireThat(serialNode.value.length <= 20, 'CERTIFICATE_SERIAL_LENGTH');
+  requireThat(
+    notAfter > notBefore && (ca || notAfter - notBefore <= p.days * 86400),
+    'CERTIFICATE_LIFETIME',
+  );
+  if (!ca)
+    requireThat(
+      profileID === 'CERTCONCORD-DOC-ENC-v1'
+        ? publicKey.asymmetricKeyType.startsWith('ml-kem-')
+        : ['ml-dsa-65', 'ml-dsa-87', 'ec', 'ed25519'].includes(publicKey.asymmetricKeyType),
+      'KEY_PURPOSE',
+    );
+  if (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1')
+    requireThat(
+      publicKey.asymmetricKeyType === 'ec' &&
+        publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1',
+      'PASSKEY_CERTIFICATE_ALGORITHM',
+    );
+  // A classical subject key is certified only under a named exception: the passkey profile
+  // binds a key held by an external WebAuthn authenticator; any other caller names one.
+  if (isClassicalKey(publicKey))
+    requireClassicalOutput(
+      publicKey,
+      'pki.classicalSubject',
+      classicalException ??
+        (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1' && !classicalExceptionOf(publicKey)
+          ? WEBAUTHN_EXTERNAL_AUTHENTICATOR
+          : undefined),
+    );
+  const extensions = [
+    extension('2.5.29.19', ca ? seq(der(1, Buffer.from([255])), integer(0)) : seq(), true),
+    extension(
+      '2.5.29.15',
+      der(3, Buffer.from(ca ? [1, 6] : p.ku === 128 ? [7, 128] : p.ku === 64 ? [6, 64] : [5, 32])),
+      true,
+    ),
+    extension('2.5.29.14', octet(subjectKeyIdentifier ?? sha256(spki(publicKey)))),
+  ];
+  if (!ca)
+    extensions.push(
+      extension(
+        '2.5.29.37',
+        seq(oid(p.eku)),
+        profileID === 'CERTCONCORD-TSA-v1' || profileID.startsWith('CERTCONCORD-MDOC-'),
+      ),
+    );
+  extensions.push(...extraExtensions);
+  return seq(
+    der(0xa0, integer(2)),
+    encodedSerial,
+    algID(signatureAlgorithm),
+    issuer,
+    seq(certificateTime(notBefore), certificateTime(notAfter)),
+    subject,
+    spki(publicKey),
+    der(0xa3, seq(...extensions)),
+  );
+}
+export function certificateFromTBS(tbs, signatureAlgorithm, signature) {
+  return seq(tbs, algID(signatureAlgorithm), bit(signature));
+}
+export function issueCertificate(options, issuerKey) {
+  const algorithm = issuerKey.asymmetricKeyType;
+  requireClassicalOutput(issuerKey, 'pki.issueCertificate');
+  const tbs = tbsCertificate({ ...options, signatureAlgorithm: algorithm });
+  return certificateFromTBS(tbs, algorithm, sign(tbs, issuerKey, { primitive: 'pki.issueCertificate' }));
+}
+/** An X.509 Time (UTCTime or GeneralizedTime, whole seconds, Z) as Unix seconds. */
+export function parseCertificateTime(n) {
+  let s = n.value.toString('ascii');
+  if (n.tag === 23) {
+    requireThat(/^\d{12}Z$/.test(s), 'CERTIFICATE_TIME');
+    s = (Number(s.slice(0, 2)) >= 50 ? '19' : '20') + s;
+  } else requireThat(n.tag === 24 && /^\d{14}Z$/.test(s), 'CERTIFICATE_TIME');
+  const seconds =
+    Date.parse(
+      `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}T${s.slice(8, 10)}:${s.slice(10, 12)}:${s.slice(12, 14)}Z`,
+    ) / 1000;
+  requireThat(
+    Number.isSafeInteger(seconds) && generalizedTime(seconds).equals(der(24, Buffer.from(s))),
+    'CERTIFICATE_TIME',
+  );
+  return seconds;
+}
+/**
+ * The composite ML-DSA algorithms of RFC 10073, id-MLDSA44-RSA2048-PSS-SHA256 (.37) to
+ * id-MLDSA87-ECDSA-P521-SHA512 (.54). One identifier names both the key and the signature.
+ * They are standardized and no profile here selects them.
+ */
+export const compositeSignatureAlgorithms = new Set(
+  Array.from({ length: 18 }, (_, index) => `1.3.6.1.5.5.7.6.${37 + index}`),
+);
+
+/**
+ * Parse one certificate. A composite subject key is UNSUPPORTED after every structural check.
+ * With `deferUnsupported` the certificate is returned instead, with `compositeKey` as the
+ * algorithm identifier and without `publicKey`, so that a caller can run its other checks.
+ */
+export function parseCertificate(raw, { deferUnsupported = false } = {}) {
+  const root = parseDER(raw);
+  requireThat(root.tag === 48 && root.children?.length === 3, 'CERTIFICATE_STRUCTURE');
+  const [tbs, alg, sig] = root.children,
+    t = tbs.children;
+  requireThat(
+    t?.length >= 7 && t[0].tag === 0xa0 && intValue(t[0].children[0]) === 2n,
+    'CERTIFICATE_VERSION',
+  );
+  requireThat(
+    equal(alg.raw, t[2].raw) && sig.tag === 3 && sig.value[0] === 0,
+    'CERTIFICATE_ALGORITHM',
+  );
+  const extensions = new Map(),
+    containers = t.filter((n) => n.tag === 0xa3);
+  requireThat(containers.length <= 1, 'CERTIFICATE_EXTENSIONS');
+  if (containers.length)
+    requireThat(
+      containers[0] === t.at(-1) &&
+        containers[0].children?.length === 1 &&
+        containers[0].children[0].tag === 0x30 &&
+        containers[0].children[0].children?.length > 0,
+      'CERTIFICATE_EXTENSIONS',
+    );
+  for (const e of containers[0]?.children[0].children ?? []) {
+    requireThat(
+      e.tag === 0x30 &&
+        [2, 3].includes(e.children?.length) &&
+        e.children[0].tag === 6 &&
+        e.children.at(-1).tag === 4,
+      'CERTIFICATE_EXTENSION',
+    );
+    const id = oidText(e.children[0]);
+    requireThat(!extensions.has(id), 'DUPLICATE_EXTENSION');
+    const critical = e.children.length === 3;
+    requireThat(
+      !critical || equal(e.children[1].raw, Buffer.from('0101ff', 'hex')),
+      'BAD_CRITICAL',
+    );
+    extensions.set(id, { critical, value: e.children.at(-1).value });
+  }
+  // Keep extension error precedence when optional fields or SPKI are also invalid.
+  let previousOptionalTag = 0;
+  for (const field of t.slice(7)) {
+    requireThat(
+      [0x81, 0x82, 0xa3].includes(field.tag) && field.tag > previousOptionalTag,
+      'CERTIFICATE_OPTIONAL_FIELDS',
+    );
+    previousOptionalTag = field.tag;
+    if (field.tag !== 0xa3) {
+      // UniqueIdentifier is an ordinary implicit BIT STRING, not a named bit list.
+      const unused = field.value[0];
+      requireThat(
+        field.value.length > 0 &&
+          unused <= 7 &&
+          (field.value.length > 1 || unused === 0) &&
+          (field.value.at(-1) & ((1 << unused) - 1)) === 0,
+        'CERTIFICATE_OPTIONAL_FIELDS',
+      );
+    }
+  }
+  const keyFields = t[6].children;
+  requireThat(
+    t[6].tag === 0x30 &&
+      keyFields?.length === 2 &&
+      keyFields[0].tag === 0x30 &&
+      [1, 2].includes(keyFields[0].children?.length) &&
+      keyFields[0].children[0].tag === 6 &&
+      keyFields[1].tag === 3,
+    'CERTIFICATE_SPKI',
+  );
+  const keyAlgorithm = oidText(keyFields[0].children[0]),
+    compositeKey = compositeSignatureAlgorithms.has(keyAlgorithm) ? keyAlgorithm : undefined;
+  if (compositeKey)
+    // RFC 10073: the identifier has no parameters and the key is a whole number of octets.
+    requireThat(
+      keyFields[0].children.length === 1 &&
+        keyFields[1].value.length > 1 &&
+        keyFields[1].value[0] === 0,
+      'CERTIFICATE_SPKI',
+    );
+  if (keyAlgorithm === ALG.ed25519.oid)
+    // Check the signed encoding before native import can normalize its bits.
+    requireThat(
+      keyFields[0].children.length === 1 &&
+        keyFields[1].value.length === 33 &&
+        keyFields[1].value[0] === 0,
+      'CERTIFICATE_SPKI',
+    );
+  if (keyAlgorithm === '1.2.840.10045.2.1')
+    // RFC 5480 ECPoint is the signed BIT STRING payload, before native key import.
+    requireThat(
+      keyFields[0].children.length === 2 &&
+        keyFields[0].children[1].tag === 6 &&
+        keyFields[1].value.length > 1 &&
+        keyFields[1].value[0] === 0 &&
+        [0x02, 0x03, 0x04].includes(keyFields[1].value[1]),
+      'CERTIFICATE_SPKI',
+    );
+  requireThat(t[3].tag === 0x30 && t[3].children?.length > 0, 'CERTIFICATE_ISSUER_NAME');
+  const subjectName = t[5];
+  requireThat(subjectName.tag === 0x30 && subjectName.children, 'CERTIFICATE_SUBJECT_NAME');
+  requireThat(
+    subjectName.children.length > 0 || extensions.get('2.5.29.17')?.critical,
+    'CERTIFICATE_EMPTY_SUBJECT',
+  );
+  for (const rdn of subjectName.children) {
+    requireThat(rdn.tag === 0x31 && rdn.children?.length > 0, 'CERTIFICATE_SUBJECT_NAME');
+    for (const attribute of rdn.children) {
+      requireThat(
+        attribute.tag === 0x30 && attribute.children?.length === 2 &&
+          attribute.children[0].tag === 6,
+        'CERTIFICATE_SUBJECT_NAME',
+      );
+      if (oidText(attribute.children[0]) === '2.5.4.3')
+        requireThat(
+          [0x0c, 0x13, 0x14, 0x1c, 0x1e].includes(attribute.children[1].tag),
+          'CERTIFICATE_COMMON_NAME_TYPE',
+        );
+    }
+  }
+  requireThat(
+    t[4].tag === 0x30 && t[4].children?.length === 2,
+    'CERTIFICATE_VALIDITY',
+  );
+  const time = parseCertificateTime;
+  const parsed = {
+    raw: Buffer.from(raw),
+    tbs: tbs.raw,
+    serial: intValue(t[1]),
+    issuer: t[3].raw,
+    subject: t[5].raw,
+    spki: t[6].raw,
+    publicKey: compositeKey ? undefined : publicFromDER(t[6].raw),
+    compositeKey,
+    algorithm: oidText(alg.children[0]),
+    algorithmRaw: alg.raw,
+    signature: sig.value.subarray(1),
+    notBefore: time(t[4].children[0]),
+    notAfter: time(t[4].children[1]),
+    extensions,
+    certificateID: H('CertificateTBS', tbs.raw),
+    representationHash: sha512(raw),
+  };
+  if (compositeKey && !deferUnsupported)
+    throw new VerificationError('CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED', 'integrity');
+  return parsed;
+}
+
+/** RFC 5280 KeyUsage is a DER named BIT STRING with only bits zero through eight. */
+export function validateKeyUsage(extension, expected, code = 'CERTIFICATE_KEY_USAGE') {
+  requireThat(extension, code);
+  const node = parseDER(extension.value),
+    unused = node.value[0],
+    last = node.value.at(-1);
+  requireThat(
+    node.tag === 3 &&
+      (node.value.length === 2 || node.value.length === 3) &&
+      unused <= 7 &&
+      (last & ((1 << unused) - 1)) === 0 &&
+      (last & (1 << unused)) !== 0 &&
+      (node.value.length === 2 || (unused === 7 && last === 128)),
+    code,
+  );
+  // DER omits trailing zero bits of a named BIT STRING. Checking the final set
+  // bit also rejects empty, padded and overlong encodings before profile matching.
+  requireThat(
+    expected === undefined || (node.value.length === 2 && node.value[1] === expected),
+    code,
+  );
+  return node.value.subarray(1);
+}
+
+/**
+ * Validate one certificate under its issuer key. A composite signature or subject key is
+ * UNSUPPORTED after every check that does not need it; with `deferUnsupported` the result
+ * carries that code as `unsupported` instead.
+ */
+export function validateCertificate(
+  raw,
+  issuerKey,
+  { at = now(), profileID, allowCA = false, deferUnsupported = false } = {},
+) {
+  const c = parseCertificate(raw, { deferUnsupported: true }),
+    compositeSignature = compositeSignatureAlgorithms.has(c.algorithm);
+  requireThat(
+    compositeSignature
+      ? equal(c.algorithmRaw, algID(c.algorithm))
+      : c.algorithm === ALG[issuerKey.asymmetricKeyType]?.oid &&
+          equal(c.algorithmRaw, algID(issuerKey.asymmetricKeyType)),
+    'CERTIFICATE_ALGORITHM',
+  );
+  requireThat(compositeSignature || verify(c.tbs, c.signature, issuerKey), 'CERTIFICATE_SIGNATURE');
+  requireThat(at >= c.notBefore && at <= c.notAfter, 'CERTIFICATE_TIME');
+  const known = new Set([
+    '2.5.29.19',
+    '2.5.29.15',
+    '2.5.29.14',
+    '2.5.29.35',
+    '2.5.29.37',
+    ...Object.values(RRA),
+  ]);
+  for (const [id, e] of c.extensions)
+    requireThat(!e.critical || known.has(id), 'UNKNOWN_CRITICAL_EXTENSION');
+  requireThat(
+    allowCA || equal(c.extensions.get('2.5.29.19')?.value ?? Buffer.alloc(0), seq()),
+    'CA_NOT_ALLOWED',
+  );
+  if (c.extensions.has('2.5.29.15')) validateKeyUsage(c.extensions.get('2.5.29.15'));
+  if (profileID) {
+    const p = profiles[profileID];
+    requireThat(p, 'UNKNOWN_PROFILE');
+    if (profileID === 'CERTCONCORD-PERSON-SIGN-v1')
+      requireThat(
+        c.compositeKey || ['ml-dsa-65', 'ml-dsa-87'].includes(c.publicKey.asymmetricKeyType),
+        'CERTIFICATE_DOCUMENT_KEY_ALGORITHM',
+      );
+    if (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1')
+      requireThat(
+        (c.compositeKey ||
+          (c.publicKey.asymmetricKeyType === 'ec' &&
+            c.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1')) &&
+          c.extensions.get(RRA['id-pe-certconcordPasskeyBinding'])?.critical,
+        'PASSKEY_CERTIFICATE_BINDING',
+      );
+    requireThat(
+      equal(c.extensions.get('2.5.29.37')?.value ?? Buffer.alloc(0), seq(oid(p.eku))),
+      'CERTIFICATE_EKU',
+    );
+    validateKeyUsage(c.extensions.get('2.5.29.15'), p.ku);
+    if (profileID === 'CERTCONCORD-TSA-v1')
+      requireThat(c.extensions.get('2.5.29.37').critical, 'TSA_EKU_NOT_CRITICAL');
+  }
+  const unsupported = compositeSignature
+    ? 'CERTIFICATE_SIGNATURE_ALGORITHM_UNSUPPORTED'
+    : c.compositeKey && 'CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED';
+  if (unsupported && !deferUnsupported)
+    throw new VerificationError(unsupported, 'UNSUPPORTED', 'integrity');
+  return { ...c, unsupported };
+}
+export function attribute(id, value) {
+  return seq(oid(id), set(value));
+}
+// Standardized signature algorithms that no CertConcord CMS profile selects (FIPS 205
+// SLH-DSA, FIPS 204 ML-DSA-44), keyed by key type with their CMS signature OIDs. A
+// well-formed signer using one is an unsupported capability, not invalid evidence, and
+// only after every check that does not need the signature algorithm has passed.
+const unselectedSignatureOIDs = Object.freeze({
+  'ml-dsa-44': '2.16.840.1.101.3.4.3.17',
+  ...Object.fromEntries(
+    ['sha2-128s', 'sha2-128f', 'sha2-192s', 'sha2-192f', 'sha2-256s', 'sha2-256f',
+      'shake-128s', 'shake-128f', 'shake-192s', 'shake-192f', 'shake-256s', 'shake-256f']
+      .map((set, index) => [`slh-dsa-${set}`, `2.16.840.1.101.3.4.3.${20 + index}`]),
+  ),
+});
+// The content digest of an unselected signer is checked under its declared digest.
+const unselectedSignerDigests = {
+  [OID.sha256]: sha256,
+  '2.16.840.1.101.3.4.2.2': (data) => createHash('sha384').update(data).digest(),
+  [OID.sha512]: sha512,
+};
+function cmsSuite(cert) {
+  if (cert.publicKey.asymmetricKeyType === 'ec') {
+    requireThat(
+      cert.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
+        cert.extensions.get(RRA['id-pe-certconcordPasskeyBinding'])?.critical,
+      'CMS_ALGORITHM',
+    );
+    return { digestOID: OID.sha256, digest: sha256 };
+  }
+  requireThat(
+    ['ml-dsa-65', 'ml-dsa-87'].includes(cert.publicKey.asymmetricKeyType),
+    'CMS_ALGORITHM',
+  );
+  return { digestOID: OID.sha512, digest: sha512 };
+}
+const knownDigests = new Set([
+  '1.3.14.3.2.26',
+  ...['1', '2', '3', '4', '5', '6'].map((suffix) => `2.16.840.1.101.3.4.2.${suffix}`),
+]);
+const knownSignatures = new Set([
+  ...Object.values(ALG).map((algorithm) => algorithm.oid),
+  '1.2.840.113549.1.1.1',
+  '1.2.840.113549.1.1.10',
+  '1.2.840.113549.1.1.11',
+  '1.2.840.113549.1.1.12',
+  '1.2.840.113549.1.1.13',
+  '1.2.840.10045.4.3.3',
+  '1.2.840.10045.4.3.4',
+  '1.3.101.113',
+]);
+function cmsAlgorithmOID(node) {
+  requireThat(
+    node?.tag === 0x30 && [1, 2].includes(node.children?.length) && node.children[0].tag === 6,
+    'CMS_ALGORITHM_STRUCTURE',
+  );
+  return oidText(node.children[0]);
+}
+export function prepareCMS({
+  content,
+  certificate,
+  contentType = OID.data,
+  detached = false,
+  includeCertificate = true,
+  context,
+  simHash,
+  policyHash,
+  additionalAttributes = [],
+  classicalException,
+}) {
+  requireThat(typeof includeCertificate === 'boolean', 'CMS_CERTIFICATE_SELECTION');
+  const cert = parseCertificate(certificate);
+  const { digestOID, digest } = cmsSuite(cert);
+  // The only classical CMS suite is the passkey container: the value comes from an external
+  // WebAuthn authenticator and is admitted under that named exception.
+  if (isClassicalKey(cert.publicKey)) requireClassicalPrimitive('pki.prepareCMS', classicalException);
+  const attrs = [
+    attribute(OID.contentType, oid(contentType)),
+    attribute(OID.messageDigest, octet(digest(content))),
+    attribute(OID.ess, seq(seq(seq(algID(OID.sha512), octet(sha512(certificate)))))),
+  ];
+  if (context)
+    attrs.push(
+      attribute(RRA['id-aa-certconcordSignatureContext'], octet(D('SignatureContext', context))),
+    );
+  if (simHash) attrs.push(attribute(RRA['id-aa-certconcordSigningIntent'], octet(simHash)));
+  if (policyHash) attrs.push(attribute(RRA['id-aa-certconcordSignaturePolicy'], octet(policyHash)));
+  attrs.push(...additionalAttributes);
+  const tbs = set(...attrs),
+    a = cert.publicKey.asymmetricKeyType;
+  return {
+    tbs,
+    certificateID: cert.certificateID,
+    representationHash: cert.representationHash,
+    finish(signature, unsignedAttributes = []) {
+      requireThat(verify(tbs, signature, cert.publicKey), 'PROVIDER_SIGNATURE');
+      const si = seq(
+        integer(1),
+        seq(cert.issuer, integer(cert.serial)),
+        algID(digestOID),
+        der(0xa0, parseDER(tbs).value),
+        algID(a),
+        octet(signature),
+        ...(unsignedAttributes.length
+          ? [der(0xa1, parseDER(set(...unsignedAttributes)).value)]
+          : []),
+      );
+      return seq(
+        oid(OID.signed),
+        der(
+          0xa0,
+          seq(
+            integer(contentType === OID.data ? 1 : 3),
+            set(algID(digestOID)),
+            seq(oid(contentType), ...(detached ? [] : [der(0xa0, octet(content))])),
+            ...(includeCertificate ? [der(0xa0, certificate)] : []),
+            set(si),
+          ),
+        ),
+      );
+    },
+  };
+}
+export function signCMS(options, privateKey) {
+  // The project never signs CMS with a classical key it holds (inventory P06).
+  requireClassicalOutput(privateKey, 'pki.signCMS');
+  const p = prepareCMS({ classicalException: classicalExceptionOf(privateKey), ...options });
+  return p.finish(sign(p.tbs, privateKey, { primitive: 'pki.signCMS' }));
+}
+export function verifyCMS(
+  raw,
+  {
+    content: detachedContent,
+    expectedCertificate,
+    allowExternalCertificate = false,
+    expectedContentType = OID.data,
+    context,
+    simHash,
+    policyHash,
+    issuerKey,
+    at,
+    profileID,
+    deferUnsupported = false,
+  } = {},
+) {
+  const root = parseDER(raw);
+  requireThat(
+    root.tag === 0x30 &&
+      root.children?.length === 2 &&
+      root.children[0].tag === 6 &&
+      oidText(root.children[0]) === OID.signed &&
+      root.children[1].tag === 0xa0 &&
+      root.children[1].children?.length === 1 &&
+      root.children[1].children[0].tag === 0x30,
+    'CMS_CONTENT_TYPE',
+  );
+  const sd = root.children[1].children[0].children;
+  requireThat(
+    [4, 5].includes(sd?.length) &&
+      sd[1].tag === 0x31 &&
+      sd[1].children?.length === 1 &&
+      sd[1].children[0].tag === 0x30,
+    'CMS_DIGEST',
+  );
+  const enc = sd[2].children;
+  requireThat(sd[2].tag === 0x30 && enc && [1, 2].includes(enc.length), 'CMS_ENCAP_STRUCTURE');
+  requireThat(enc[0].tag === 6 && oidText(enc[0]) === expectedContentType, 'CMS_CONTENT_TYPE');
+  // The supported profile uses X.509 certificates and issuer-and-serial SignerInfo.
+  requireThat(intValue(sd[0]) === (expectedContentType === OID.data ? 1n : 3n), 'CMS_VERSION');
+  if (enc[1])
+    requireThat(
+      enc[1].tag === 0xa0 && enc[1].children?.length === 1 && enc[1].children[0].tag === 4,
+      'CMS_ENCAP_STRUCTURE',
+    );
+  const embedded = enc[1]?.children?.[0]?.value;
+  requireThat(embedded !== undefined || detachedContent !== undefined, 'DETACHED_CONTENT_MISSING');
+  if (embedded !== undefined && detachedContent !== undefined)
+    requireThat(equal(embedded, detachedContent), 'CONTENT_CONFLICT');
+  const content = embedded ?? detachedContent;
+  const certificateField = sd[3]?.tag === 0xa0 ? sd[3] : undefined;
+  const signerField = sd[certificateField ? 4 : 3];
+  requireThat(
+    ((certificateField &&
+      sd.length === 5 &&
+      certificateField.children?.length === 1 &&
+      certificateField.children[0].tag === 0x30) ||
+      (!certificateField &&
+        sd.length === 4 &&
+        allowExternalCertificate === true &&
+        expectedCertificate)) &&
+      signerField?.tag === 0x31 &&
+      signerField.children?.length === 1 &&
+      signerField.children[0].tag === 0x30,
+    'CMS_SIGNERS',
+  );
+  const certificate = certificateField?.children[0].raw ?? expectedCertificate;
+  if (certificateField && expectedCertificate)
+    requireThat(equal(certificate, expectedCertificate), 'CERTIFICATE_REPRESENTATION');
+  const cert = issuerKey
+    ? validateCertificate(certificate, issuerKey, { at, profileID, deferUnsupported: true })
+    : parseCertificate(certificate, { deferUnsupported: true });
+  const keyType = cert.publicKey?.asymmetricKeyType,
+    unselectedSignature =
+      cert.compositeKey ??
+      (Object.hasOwn(unselectedSignatureOIDs, keyType) ? unselectedSignatureOIDs[keyType] : undefined);
+  const si = signerField.children[0].children;
+  requireThat(
+    si && [6, 7].includes(si.length) && intValue(si[0]) === 1n && (!si[6] || si[6].tag === 0xa1),
+    'CMS_SIGNER_STRUCTURE',
+  );
+  requireThat(
+    equal(si[1].raw, seq(cert.issuer, integer(cert.serial))),
+    'CMS_SIGNER_ID_OR_ALGORITHM',
+  );
+  const declaredDigest = cmsAlgorithmOID(sd[1].children[0]),
+    signerDigest = cmsAlgorithmOID(si[2]),
+    declaredSignature = cmsAlgorithmOID(si[4]);
+  const { digestOID, digest } = unselectedSignature
+    ? Object.hasOwn(unselectedSignerDigests, signerDigest)
+      ? { digestOID: signerDigest, digest: unselectedSignerDigests[signerDigest] }
+      : { digestOID: OID.sha512, digest: sha512 }
+    : cmsSuite(cert);
+  const unsupportedDigest = declaredDigest !== digestOID && !knownDigests.has(declaredDigest),
+    unsupportedSignature =
+      unselectedSignature !== undefined ||
+      (declaredSignature !== ALG[keyType].oid && !knownSignatures.has(declaredSignature));
+  requireThat(
+    declaredDigest === signerDigest && equal(sd[1].children[0].raw, si[2].raw),
+    'CMS_DIGEST',
+  );
+  requireThat(unsupportedDigest || equal(si[2].raw, algID(digestOID)), 'CMS_DIGEST');
+  requireThat(
+    unselectedSignature
+      ? equal(si[4].raw, algID(unselectedSignature))
+      : unsupportedSignature || equal(si[4].raw, algID(keyType)),
+    'CMS_SIGNER_ID_OR_ALGORITHM',
+  );
+  requireThat(si[3].tag === 0xa0 && si[5].tag === 4, 'CMS_ATTRS_OR_SIGNATURE');
+  const tbs = der(0x31, si[3].value);
+  parseDER(tbs);
+  const attrs = new Map();
+  for (const a of si[3].children) {
+    requireThat(
+      a.tag === 0x30 &&
+        a.children?.length === 2 &&
+        a.children[0].tag === 6 &&
+        a.children[1].tag === 0x31 &&
+        a.children[1].children?.length === 1,
+      'CMS_ATTRIBUTE_STRUCTURE',
+    );
+    const id = oidText(a.children[0]);
+    requireThat(!attrs.has(id) && a.children[1].children.length === 1, 'CMS_DUPLICATE_ATTRIBUTE');
+    attrs.set(id, a.children[1].children[0]);
+  }
+  for (const a of si[6]?.children ?? []) {
+    requireThat(
+      a.tag === 0x30 &&
+        a.children?.length === 2 &&
+        a.children[0].tag === 6 &&
+        a.children[1].tag === 0x31 &&
+        a.children[1].children?.length > 0,
+      'CMS_UNSIGNED_ATTRIBUTE_STRUCTURE',
+    );
+    oidText(a.children[0]);
+  }
+  requireThat(
+    attrs.get(OID.contentType)?.tag === 6 &&
+      oidText(attrs.get(OID.contentType)) === expectedContentType,
+    'CMS_CONTENT_TYPE_ATTRIBUTE',
+  );
+  requireThat(
+    attrs.get(OID.messageDigest)?.tag === 4 &&
+      (unsupportedDigest || equal(attrs.get(OID.messageDigest).value, digest(content))),
+    'CMS_CONTENT_DIGEST',
+  );
+  requireThat(
+    equal(
+      attrs.get(OID.ess)?.raw ?? Buffer.alloc(0),
+      seq(seq(seq(algID(OID.sha512), octet(sha512(certificate))))),
+    ),
+    'ESS_CERTIFICATE_BINDING',
+  );
+  for (const [id, expected] of [
+    [RRA['id-aa-certconcordSignatureContext'], context && D('SignatureContext', context)],
+    [RRA['id-aa-certconcordSigningIntent'], simHash],
+    [RRA['id-aa-certconcordSignaturePolicy'], policyHash],
+  ])
+    if (expected)
+      requireThat(
+        attrs.get(id)?.tag === 4 && equal(attrs.get(id).value, expected),
+        'CERTCONCORD_SIGNED_BINDING',
+      );
+  // A known signature suite can establish bad mathematics even when the content
+  // digest capability is unavailable. No alternate suite or rewritten TBS is used.
+  if (!unsupportedSignature) requireThat(verify(tbs, si[5].value, cert.publicKey), 'CMS_SIGNATURE');
+  const unsupported = unsupportedSignature
+    ? 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED'
+    : unsupportedDigest
+      ? 'CMS_DIGEST_UNSUPPORTED'
+      : cert.unsupported;
+  // A caller with its own algorithm-independent checks (a timestamp imprint, policy or
+  // time) defers the UNSUPPORTED result until those checks have run.
+  if (unsupported && !deferUnsupported) throw new VerificationError(unsupported, 'UNSUPPORTED');
+  return {
+    unsupported,
+    content,
+    certificate,
+    certificateEmbedded: Boolean(certificateField),
+    cert,
+    tbs,
+    signature: si[5].value,
+    attributes: attrs,
+    unsignedAttributes: si[6]?.children ?? [],
+    cryptographicValidity: unsupported ? 'UNSUPPORTED' : 'VALID',
+    trust: issuerKey ? 'ISSUER_SIGNATURE_CHECKED' : 'NOT_EVALUATED',
+  };
+}
+
+export function nativeCertificate(raw) {
+  return new X509Certificate(raw);
+}

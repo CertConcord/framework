@@ -1,0 +1,152 @@
+{
+  "format": "original-ers-sha512-renewal-cases-v1",
+  "cases": [
+    {
+      "id": "ers-renewal-to-sha512-with-mldsa-tsa",
+      "record": "ers-sha512-renewal",
+      "expected": "BOUND_CLAIMS",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-sha512-renewal-first-level-sha256",
+      "record": "ers-sha512-renewal-first-level-sha256",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_IMPRINT_MISMATCH",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-sha512-renewal-history-hash-sha256",
+      "record": "ers-sha512-renewal-history-sha256",
+      "expected": "REJECTED",
+      "reason": "TIMESTAMP_IMPRINT_MISMATCH",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-sha512-renewal-imprint-sha256",
+      "record": "ers-sha512-renewal-imprint-sha256",
+      "expected": "REJECTED",
+      "reason": "ERS_TIMESTAMP_IMPRINT_ALGORITHM",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-initial-chain-sha512",
+      "record": "ers-initial-sha512",
+      "expected": "REJECTED",
+      "reason": "ERS_INITIAL_ALGORITHM",
+      "tsas": [
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-sha512-renewal-tree-omits-history-hash",
+      "record": "ers-sha512-renewal-tree-without-history",
+      "expected": "REJECTED",
+      "reason": "ERS_TREE_BINDING",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-sha512-chain-mixed-algorithms",
+      "record": "ers-sha512-chain-mixed",
+      "expected": "REJECTED",
+      "reason": "ERS_CHAIN_ALGORITHM_MIXED",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml",
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-sha512-then-sha256-downgrade",
+      "record": "ers-sha512-then-sha256",
+      "expected": "REJECTED",
+      "reason": "ERS_ALGORITHM_DOWNGRADE",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ],
+        [
+          "rsa"
+        ]
+      ]
+    },
+    {
+      "id": "ers-sha384-renewal-unsupported",
+      "record": "ers-sha384-renewal",
+      "expected": "UNSUPPORTED",
+      "reason": "ERS_ALGORITHM_UNSUPPORTED",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    },
+    {
+      "id": "ers-sha512-algorithm-list-incomplete",
+      "record": "ers-sha512-list-missing",
+      "expected": "UNSUPPORTED",
+      "reason": "ERS_ALGORITHM_UNSUPPORTED",
+      "tsas": [
+        [
+          "rsa"
+        ],
+        [
+          "ml"
+        ]
+      ]
+    }
+  ],
+  "timestampCases": [
+    {
+      "id": "timestamp-sha512-imprint-outside-ers",
+      "expected": "UNSUPPORTED",
+      "reason": "TIMESTAMP_IMPRINT_ALGORITHM_UNSUPPORTED"
+    }
+  ]
+}

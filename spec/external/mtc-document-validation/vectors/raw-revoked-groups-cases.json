@@ -1,0 +1,349 @@
+{
+  "format": "original-revoked-groups-cases-v1",
+  "cases": [
+    {
+      "id": "revoked-groups-only-revocation-information",
+      "record": "crl-only-groups",
+      "revocationTime": 1796774400,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-invalidity-date-compromise",
+      "record": "crl-invalidity-compromise",
+      "revocationTime": 1796688000,
+      "revocationReason": 1,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-non-critical",
+      "record": "crl-non-critical",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-other-serials",
+      "record": "crl-other-serials",
+      "expected": "GOOD"
+    },
+    {
+      "id": "revoked-groups-start-equals-serial",
+      "record": "crl-start-equals-serial",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-end-equals-serial",
+      "record": "crl-end-equals-serial",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-no-start",
+      "record": "crl-no-start",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-no-end",
+      "record": "crl-no-end",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-modulus",
+      "record": "crl-modulus",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-name-subtree",
+      "record": "crl-subtree",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-uri-issuer",
+      "record": "crl-uri-issuer",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-other-issuer",
+      "record": "crl-other-issuer",
+      "expected": "GOOD"
+    },
+    {
+      "id": "revoked-groups-same-issuer-named",
+      "record": "crl-same-issuer-named",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-invalidity-at-this-update",
+      "record": "crl-invalidity-at-this-update",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "revoked-groups-start-after-end",
+      "record": "crl-start-after-end",
+      "expected": "REJECTED",
+      "reason": "DER_MALFORMED"
+    },
+    {
+      "id": "revoked-groups-state-time-before-this-update",
+      "record": "crl-only-groups",
+      "stateAt": 1796731200,
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "revoked-groups-hold",
+      "record": "crl-hold",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_CERTIFICATE_ON_HOLD"
+    },
+    {
+      "id": "revoked-groups-listed-and-grouped",
+      "record": "crl-listed-and-grouped",
+      "expected": "REJECTED",
+      "reason": "CRL_DUPLICATE_TARGET"
+    },
+    {
+      "id": "revoked-groups-two-groups-earliest",
+      "record": "crl-two-groups",
+      "revocationTime": 1796688000,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-delta-carrying",
+      "record": "crl-plain-base",
+      "delta": "crl-delta-with-groups",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-base-carrying-with-delta",
+      "record": "crl-only-groups",
+      "delta": "crl-delta-plain",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-reason-partitions",
+      "record": "crl-reasons-compromise-groups",
+      "parts": [
+        "crl-reasons-rest"
+      ],
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-responder-crl",
+      "record": "responder-crl",
+      "form": "responder",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-mtc-direct",
+      "record": "mtc-crl-groups",
+      "form": "mtc",
+      "revocationTime": 1780444800,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-mtc-negative-evidence",
+      "record": "mtc-crl-groups",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "revocationTime": 1780444800,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "revoked-groups-mtc-negative-evidence-subtree",
+      "record": "mtc-crl-subtree",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-mtc-negative-evidence-to-be-revoked-subtree",
+      "record": "mtc-crl-to-be-revoked-subtree",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-mtc-negative-evidence-to-be-revoked-after-next-update",
+      "record": "mtc-crl-to-be-revoked-after-next-update",
+      "form": "mtc",
+      "negativeEvidence": true,
+      "expected": "GOOD"
+    },
+    {
+      "id": "revoked-groups-tsa-retirement-to-be-revoked",
+      "record": "tsa-crl-to-be-revoked",
+      "form": "tsa",
+      "revocationTime": 1796000900,
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "revoked-groups-tsa-retirement-groups",
+      "record": "tsa-crl-groups",
+      "form": "tsa",
+      "revocationTime": 1796000300,
+      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+    },
+    {
+      "id": "revoked-groups-tsa-retirement-groups-no-invalidity",
+      "record": "tsa-crl-groups-no-invalidity",
+      "form": "tsa",
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "revoked-groups-tsa-retirement-groups-subtree",
+      "record": "tsa-crl-groups-subtree",
+      "form": "tsa",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-tsa-retirement-to-be-revoked-subtree",
+      "record": "tsa-crl-to-be-revoked-subtree",
+      "form": "tsa",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-archive-tsa-to-be-revoked",
+      "record": "tsa-crl-to-be-revoked",
+      "form": "archive",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "revoked-groups-archive-tsa-groups",
+      "record": "tsa-crl-groups",
+      "form": "archive",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "revoked-groups-archive-tsa-to-be-revoked-before-revocation",
+      "record": "tsa-crl-to-be-revoked",
+      "form": "archive",
+      "stampAt": 100,
+      "expected": "REVOKED_AFTER"
+    },
+    {
+      "id": "revoked-groups-archive-tsa-groups-invalidity-date",
+      "record": "tsa-crl-groups",
+      "form": "archive",
+      "stampAt": 100,
+      "expected": "INDETERMINATE",
+      "reason": "ARCHIVE_TSA_COMPROMISED"
+    },
+    {
+      "id": "revoked-groups-archive-tsa-groups-no-invalidity-before-this-update",
+      "record": "tsa-crl-groups-no-invalidity",
+      "form": "archive",
+      "stampAt": 100,
+      "expected": "INDETERMINATE",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "revoked-groups-archive-tsa-groups-no-invalidity-after-this-update",
+      "record": "tsa-crl-groups-no-invalidity",
+      "form": "archive",
+      "expected": "REJECTED",
+      "reason": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "revoked-groups-archive-tsa-groups-subtree",
+      "record": "tsa-crl-groups-subtree",
+      "form": "archive",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-archive-tsa-to-be-revoked-subtree",
+      "record": "tsa-crl-to-be-revoked-subtree",
+      "form": "archive",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-long-term-invalidity-before-upper-bound",
+      "record": "mtc-crl-groups",
+      "form": "long-term",
+      "expected": "FAILED",
+      "reason": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "revoked-groups-long-term-no-invalidity",
+      "record": "mtc-crl-groups-no-invalidity",
+      "form": "long-term",
+      "expected": "FAILED",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "revoked-groups-long-term-hold-no-invalidity",
+      "record": "mtc-crl-hold-no-invalidity",
+      "form": "long-term",
+      "expected": "FAILED",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "revoked-groups-long-term-later-record-no-invalidity",
+      "record": "mtc-crl-plain",
+      "form": "long-term",
+      "later": "mtc-crl-groups-no-invalidity",
+      "expected": "FAILED",
+      "reason": "CRL_REVOKED_GROUP_TIME_UNKNOWN"
+    },
+    {
+      "id": "revoked-groups-long-term-subtree",
+      "record": "mtc-crl-subtree",
+      "form": "long-term",
+      "expected": "FAILED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-long-term-later-record-subtree",
+      "record": "mtc-crl-plain",
+      "form": "long-term",
+      "later": "mtc-crl-subtree",
+      "expected": "FAILED",
+      "reason": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-long-term-later-record-to-be-revoked-subtree",
+      "record": "mtc-crl-plain",
+      "form": "long-term",
+      "later": "mtc-crl-to-be-revoked-subtree",
+      "expected": "FAILED",
+      "reason": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+    },
+    {
+      "id": "revoked-groups-long-term-plain",
+      "record": "mtc-crl-plain",
+      "form": "long-term",
+      "expected": "CADES_LT_BOUND_CLAIMS"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "revoked-groups-history-invalidity-date",
+      "head": "invalidity",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY",
+      "stateFrom": 1796688000
+    },
+    {
+      "id": "revoked-groups-history-this-update",
+      "head": "this-update",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "decision": "DENY",
+      "stateFrom": 1796774400
+    }
+  ]
+}

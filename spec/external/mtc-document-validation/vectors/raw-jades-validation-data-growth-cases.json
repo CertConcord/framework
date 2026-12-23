@@ -1,0 +1,18 @@
+{
+  "format": "original-jades-validation-data-growth-cases-v1",
+  "cases": [
+    {"id":"growth-jades-validation-data-between-arctst","item":"jades-validation-data-between-arctst","expected":"JADES_LTA_BOUND_CLAIMS","unprotected":0},
+    {"id":"growth-jades-trailing-anyvaldata","item":"jades-trailing-anyvaldata","expected":"JADES_LTA_BOUND_CLAIMS","unprotected":1},
+    {"id":"growth-jades-tstvd-not-after-arctst","item":"jades-tstvd-not-after-arctst","expected":"JADES_ETSIU_ORDER"},
+    {"id":"growth-jades-two-tstvd-after-arctst","item":"jades-two-tstvd-after-arctst","expected":"JADES_ETSIU_ORDER"},
+    {"id":"growth-jades-anyvaldata-revoked-signer","item":"jades-anyvaldata-revoked-signer","expected":"CADES_LT_STATUS_CONFLICT"},
+    {"id":"growth-jades-anyvaldata-ca-good-record","item":"jades-anyvaldata-ca-good-record","expected":"JADES_LTA_BOUND_CLAIMS","unprotected":0},
+    {"id":"growth-jades-axvals-after-arctst","item":"jades-axvals-after-arctst","expected":"JADES_ETSIU"},
+    {"id":"growth-jades-arvals-after-arctst","item":"jades-arvals-after-arctst","expected":"JADES_ETSIU"},
+    {"id":"growth-jades-anyvaldata-clear-json","item":"jades-anyvaldata-clear-json","expected":"JADES_ETSIU"},
+    {"id":"growth-jades-anyvaldata-duplicate-member","item":"jades-anyvaldata-duplicate-member","expected":"JADES_DUPLICATE_MEMBER"},
+    {"id":"growth-jades-arctst-omits-added-element","item":"jades-arctst-omits-added-element","expected":"TIMESTAMP_IMPRINT_MISMATCH"},
+    {"id":"growth-jades-anyvaldata-certificates-not-a-list","item":"jades-anyvaldata-certificates-not-a-list","expected":"JADES_VALIDATION_DATA"},
+    {"id":"growth-jades-anyvaldata-malformed","item":"jades-anyvaldata-malformed","expected":"JADES_VALIDATION_DATA"}
+  ]
+}

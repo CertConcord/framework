@@ -1,0 +1,93 @@
+{
+  "format": "original-history-relative-corpus-v1",
+  "description": "The original status records of raw-relative-status.json, signed directly by the ML-DSA-44 representation of the landmark-relative CA, as log entries under signed application-log heads with monitor records. The Ed25519 log and monitor test keys are retained outside the repository.",
+  "statusCorpus": "raw-relative-status.json",
+  "publicationPolicy": {
+    "logId": "status-log-R",
+    "monitorId": "independent-monitor-R",
+    "logPublicKeySpkiBase64": "MCowBQYDK2VwAyEAdaDHQ3UAl91m5FolDwOGLuv3zx/PWIf1jFk0TzSs7Y8=",
+    "monitorPublicKeySpkiBase64": "MCowBQYDK2VwAyEA1pZW2PcH8YM/1xl692kReM2TBaS1M99nwSpn0N2xUGE="
+  },
+  "heads": {
+    "relative-ocsp": {
+      "entryIds": [
+        "ocsp-good"
+      ],
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6InN0YXR1cy1sb2ctUiIsInRyZWVTaXplIjoxLCJyb290U2hhMjU2IjoiODY5OWM4ZDFlNmRkMDVhZGEyNGQ3YzA1NjY1MWM1NWYzYjMyYjNjY2U2YjNlNmFlN2Q1ZTk4ZmJmOWQzNzIyNCIsImlzc3VlZEF0IjoxNzk2MDAwMjAwfQ==",
+        "rawSha256": "423fe354c2220df958ac453bdaf33fd2ac5b9ae73ca9c10b8f9cee93e2c2f3a4",
+        "signatureBase64": "16Nz4KevdH91dHKl2hw7tjhdJDKf9wG006f9KdtR3ppTtqqOc2z+LOLzMCrzU3ioVaWHpWzNEWA0DpKZ3VLdAw=="
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRlcGVuZGVudC1tb25pdG9yLVIiLCJsb2dJZCI6InN0YXR1cy1sb2ctUiIsImhlYWRTaGEyNTYiOiI0MjNmZTM1NGMyMjIwZGY5NThhYzQ1M2JkYWYzM2ZkMmFjNWI5YWU3M2NhOWMxMGI4ZjljZWU5M2UyYzJmM2E0Iiwib2JzZXJ2ZWRBdCI6MTc5NjAwMDIxMH0=",
+        "rawSha256": "8649a479d7a3c610eb672c71de50d9c8acbbfcb2bdf135e43d2ec277f1ccd578",
+        "signatureBase64": "O3kDcPXxYVeP5A9TMGkFI+5xIbUE5U8TAzg1a3G9mHsVrZ4kt5GZQFlicqVCEqCnrDGpeB/UWwnY7bmZRw6jDA=="
+      },
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "proofHex": ""
+    },
+    "relative-crl": {
+      "entryIds": [
+        "crl-good"
+      ],
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6InN0YXR1cy1sb2ctUiIsInRyZWVTaXplIjoxLCJyb290U2hhMjU2IjoiMzNhNzE4MmNkOGQyNjZkZDM3NmJmZGJlNmQ3YWUyZWI3NTNmMGE4NDRjN2RhYzc2YzNhNDFiNTRhZWY3MzE5MSIsImlzc3VlZEF0IjoxNzk2MDAwMjAwfQ==",
+        "rawSha256": "7a7b11af4e165dc500344ef59285a557dd9ab6ce863e3062e8dca6639466921c",
+        "signatureBase64": "hbwtMkoU/xRY4+Z+eXfgN/jJY45LcyWC5mx1lnXkJ+GlQWECQHLu2yuxaL7sgQqlhL0C1JjdQ6o87d+tjiqyAQ=="
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRlcGVuZGVudC1tb25pdG9yLVIiLCJsb2dJZCI6InN0YXR1cy1sb2ctUiIsImhlYWRTaGEyNTYiOiI3YTdiMTFhZjRlMTY1ZGM1MDAzNDRlZjU5Mjg1YTU1N2RkOWFiNmNlODYzZTMwNjJlOGRjYTY2Mzk0NjY5MjFjIiwib2JzZXJ2ZWRBdCI6MTc5NjAwMDIxMH0=",
+        "rawSha256": "efe03dfd6a7674959bea15f470cc02f559a594f8927b5c464277278ca3bfe187",
+        "signatureBase64": "cR9o15hBuRXWR8/9Uf/1qoUeJ07hfa3cy0HzmLN5aGCLshvsYFtXTu3JTGwuH/6zm/taTbn8Klp33gjGNfJgDA=="
+      },
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "proofHex": ""
+    },
+    "relative-crl-revoked": {
+      "entryIds": [
+        "crl-revoked"
+      ],
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6InN0YXR1cy1sb2ctUiIsInRyZWVTaXplIjoxLCJyb290U2hhMjU2IjoiOGM2NGIxZmM2ZGNlNWUyMDgyODcxNzA3MjY2MjNmY2E1NjI2ZTk4ZDkwNzY1MjkxOTA1NzljZmRmNjFhYjc3NSIsImlzc3VlZEF0IjoxNzk2MDAwMjAwfQ==",
+        "rawSha256": "56d548e7ce2039d88f69eb5f1d22ba25ed993c773a2d5d9f7d8a075ec10737bb",
+        "signatureBase64": "EBXw5gCNysDLbWuLk6WA7aqFiPGzjvM1RI0noH4E5C8hUhPR5i67WBTe+jLMJxiOCnkjJUSWFiEhvl81YhFLCg=="
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRlcGVuZGVudC1tb25pdG9yLVIiLCJsb2dJZCI6InN0YXR1cy1sb2ctUiIsImhlYWRTaGEyNTYiOiI1NmQ1NDhlN2NlMjAzOWQ4OGY2OWViNWYxZDIyYmEyNWVkOTkzYzc3M2EyZDVkOWY3ZDhhMDc1ZWMxMDczN2JiIiwib2JzZXJ2ZWRBdCI6MTc5NjAwMDIxMH0=",
+        "rawSha256": "27d03215a7679382ffe6b2a214752cc0aa3a2dce6a08c97730acb2bcc7c1b370",
+        "signatureBase64": "GHcnWOAJJcq9Se3tXJtVB3bIwONcWF8+vsLSRZFaUQdh/lu5mEldNMFZmff3nRT7w0+6kpSNwjVAMxVR5xRTAg=="
+      },
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "proofHex": ""
+    },
+    "relative-other-key": {
+      "entryIds": [
+        "ocsp-other-key"
+      ],
+      "head": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJsb2dJZCI6InN0YXR1cy1sb2ctUiIsInRyZWVTaXplIjoxLCJyb290U2hhMjU2IjoiMGQ4YjE4Yzg1NjQxZTJhMjgzMTExNmY0MzVkZTMxMmViYjA4M2Q4YzRmOGVkZjEyZmRjYmJkNGNlOGM3YmEzMiIsImlzc3VlZEF0IjoxNzk2MDAwMjAwfQ==",
+        "rawSha256": "dd78e76b7419860ca5a387dd02ef007802b2dbc9badce7a655f2294d9e189744",
+        "signatureBase64": "FkMw36vsyZ2tYy8GojjJYAZFqg06ScJGKIT/irVetfF2Bxb4ghma9p+6gv9cfXLq75tj1JRAFlKtiL+Mml3QCA=="
+      },
+      "monitor": {
+        "rawBase64": "eyJ2ZXJzaW9uIjoxLCJtb25pdG9ySWQiOiJpbmRlcGVuZGVudC1tb25pdG9yLVIiLCJsb2dJZCI6InN0YXR1cy1sb2ctUiIsImhlYWRTaGEyNTYiOiJkZDc4ZTc2Yjc0MTk4NjBjYTVhMzg3ZGQwMmVmMDA3ODAyYjJkYmM5YmFkY2U3YTY1NWYyMjk0ZDllMTg5NzQ0Iiwib2JzZXJ2ZWRBdCI6MTc5NjAwMDIxMH0=",
+        "rawSha256": "798845d405f658c7aca7f0bec8ac1c01ae77ea13a3384f51291b35c476b7eec9",
+        "signatureBase64": "kdPTGB4Xor6s5nyfVVTrXRiCiwmsc6wd6a12N9tHtpOPMGYuHM9x0TB3fx3f8MP73+LgYHOHVE6VG1fB9dbWCA=="
+      },
+      "anchor": {
+        "treeSize": 0,
+        "rootSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "proofHex": ""
+    }
+  }
+}

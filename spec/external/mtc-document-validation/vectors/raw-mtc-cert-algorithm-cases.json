@@ -1,0 +1,382 @@
+{
+ "format": "original-mtc-cert-algorithm-cases-v1",
+ "corpus": "raw-mtc-cert-algorithm.json",
+ "cases": [
+  {
+   "id": "cert-algorithm-certificate-control",
+   "entry": "certificate",
+   "variant": "control",
+   "expected": "PARSED"
+  },
+  {
+   "id": "cert-algorithm-status-target-control",
+   "entry": "status-target",
+   "variant": "control",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-issuer-control",
+   "entry": "status-issuer",
+   "variant": "control",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-crl-signer-control",
+   "entry": "status-crl-signer",
+   "variant": "control",
+   "expected": "CRL_SIGNER_NAME"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-responder-control",
+   "entry": "status-ocsp-responder",
+   "variant": "control",
+   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-signer-control",
+   "entry": "status-ocsp-signer",
+   "variant": "control",
+   "expected": "OCSP_SIGNER_NAME"
+  },
+  {
+   "id": "cert-algorithm-timestamp-tsa-control",
+   "entry": "timestamp-tsa",
+   "variant": "control",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-issuer-control",
+   "entry": "timestamp-issuer",
+   "variant": "control",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-certificate-both-null",
+   "entry": "certificate",
+   "variant": "both-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-target-both-null",
+   "entry": "status-target",
+   "variant": "both-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-issuer-both-null",
+   "entry": "status-issuer",
+   "variant": "both-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-crl-signer-both-null",
+   "entry": "status-crl-signer",
+   "variant": "both-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-responder-both-null",
+   "entry": "status-ocsp-responder",
+   "variant": "both-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-signer-both-null",
+   "entry": "status-ocsp-signer",
+   "variant": "both-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-tsa-both-null",
+   "entry": "timestamp-tsa",
+   "variant": "both-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-issuer-both-null",
+   "entry": "timestamp-issuer",
+   "variant": "both-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-certificate-outer-null",
+   "entry": "certificate",
+   "variant": "outer-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-target-outer-null",
+   "entry": "status-target",
+   "variant": "outer-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-issuer-outer-null",
+   "entry": "status-issuer",
+   "variant": "outer-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-crl-signer-outer-null",
+   "entry": "status-crl-signer",
+   "variant": "outer-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-responder-outer-null",
+   "entry": "status-ocsp-responder",
+   "variant": "outer-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-signer-outer-null",
+   "entry": "status-ocsp-signer",
+   "variant": "outer-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-tsa-outer-null",
+   "entry": "timestamp-tsa",
+   "variant": "outer-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-issuer-outer-null",
+   "entry": "timestamp-issuer",
+   "variant": "outer-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-certificate-inner-null",
+   "entry": "certificate",
+   "variant": "inner-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-target-inner-null",
+   "entry": "status-target",
+   "variant": "inner-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-issuer-inner-null",
+   "entry": "status-issuer",
+   "variant": "inner-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-crl-signer-inner-null",
+   "entry": "status-crl-signer",
+   "variant": "inner-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-responder-inner-null",
+   "entry": "status-ocsp-responder",
+   "variant": "inner-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-signer-inner-null",
+   "entry": "status-ocsp-signer",
+   "variant": "inner-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-tsa-inner-null",
+   "entry": "timestamp-tsa",
+   "variant": "inner-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-issuer-inner-null",
+   "entry": "timestamp-issuer",
+   "variant": "inner-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-certificate-both-other-parameters",
+   "entry": "certificate",
+   "variant": "both-other-parameters",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-target-both-other-parameters",
+   "entry": "status-target",
+   "variant": "both-other-parameters",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-issuer-both-other-parameters",
+   "entry": "status-issuer",
+   "variant": "both-other-parameters",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-crl-signer-both-other-parameters",
+   "entry": "status-crl-signer",
+   "variant": "both-other-parameters",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-responder-both-other-parameters",
+   "entry": "status-ocsp-responder",
+   "variant": "both-other-parameters",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-signer-both-other-parameters",
+   "entry": "status-ocsp-signer",
+   "variant": "both-other-parameters",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-tsa-both-other-parameters",
+   "entry": "timestamp-tsa",
+   "variant": "both-other-parameters",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-issuer-both-other-parameters",
+   "entry": "timestamp-issuer",
+   "variant": "both-other-parameters",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-certificate-outer-87-inner-65",
+   "entry": "certificate",
+   "variant": "outer-87-inner-65",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-target-outer-87-inner-65",
+   "entry": "status-target",
+   "variant": "outer-87-inner-65",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-issuer-outer-87-inner-65",
+   "entry": "status-issuer",
+   "variant": "outer-87-inner-65",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-crl-signer-outer-87-inner-65",
+   "entry": "status-crl-signer",
+   "variant": "outer-87-inner-65",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-responder-outer-87-inner-65",
+   "entry": "status-ocsp-responder",
+   "variant": "outer-87-inner-65",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-signer-outer-87-inner-65",
+   "entry": "status-ocsp-signer",
+   "variant": "outer-87-inner-65",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-tsa-outer-87-inner-65",
+   "entry": "timestamp-tsa",
+   "variant": "outer-87-inner-65",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-issuer-outer-87-inner-65",
+   "entry": "timestamp-issuer",
+   "variant": "outer-87-inner-65",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-certificate-spki-null",
+   "entry": "certificate",
+   "variant": "spki-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-target-spki-null",
+   "entry": "status-target",
+   "variant": "spki-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-issuer-spki-null",
+   "entry": "status-issuer",
+   "variant": "spki-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-crl-signer-spki-null",
+   "entry": "status-crl-signer",
+   "variant": "spki-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-responder-spki-null",
+   "entry": "status-ocsp-responder",
+   "variant": "spki-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-status-ocsp-signer-spki-null",
+   "entry": "status-ocsp-signer",
+   "variant": "spki-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-tsa-spki-null",
+   "entry": "timestamp-tsa",
+   "variant": "spki-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-timestamp-issuer-spki-null",
+   "entry": "timestamp-issuer",
+   "variant": "spki-null",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "cert-algorithm-ocsp-signed-by-carries-both-control",
+   "entry": "ocsp-signed-by",
+   "record": "carries-both",
+   "delegate": "control",
+   "expected": "SIGNED_BY"
+  },
+  {
+   "id": "cert-algorithm-ocsp-signed-by-carries-both-both-null",
+   "entry": "ocsp-signed-by",
+   "record": "carries-both",
+   "delegate": "both-null",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "cert-algorithm-carried-delegates-carries-both",
+   "entry": "carried-delegates",
+   "record": "carries-both",
+   "expected": "SELECTED_CONTROL"
+  },
+  {
+   "id": "cert-algorithm-ocsp-signed-by-carries-null-only-control",
+   "entry": "ocsp-signed-by",
+   "record": "carries-null-only",
+   "delegate": "control",
+   "expected": "SIGNED_BY"
+  },
+  {
+   "id": "cert-algorithm-ocsp-signed-by-carries-null-only-both-null",
+   "entry": "ocsp-signed-by",
+   "record": "carries-null-only",
+   "delegate": "both-null",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "cert-algorithm-carried-delegates-carries-null-only",
+   "entry": "carried-delegates",
+   "record": "carries-null-only",
+   "expected": "NONE_SELECTED"
+  }
+ ]
+}

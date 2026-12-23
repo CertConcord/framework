@@ -1,0 +1,22 @@
+{
+  "scope": "Synthetic later timestamp record byte snapshots; source contents stay stable during each copy.",
+  "growthByteHex": "41",
+  "cases": {
+    "outerSnapshot": {
+      "length": 2538,
+      "sha256": "69d2f5f385855eae4d46437315ce31a49c4b6db6c236d74a2c3a8bb1155fe27c"
+    },
+    "laterRequest": {
+      "length": 70,
+      "sha256": "cd10929ad1473d0b08f989fe59c85d0bd9dff6e57f0b501f146d2c76d77185df"
+    },
+    "laterResponse": {
+      "length": 1570,
+      "sha256": "0918da25b4c601888fb9afc2a3219a0c3e0084ec8335ac56611049afcf7f300c"
+    }
+  },
+  "expected": {
+    "growAfterAdmission": "retain exactly the original bytes and digest",
+    "shrinkAfterAdmission": "reject before retaining a partial field"
+  }
+}

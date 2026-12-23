@@ -1,0 +1,85 @@
+{
+  "format": "original-cades-mldsa-signer-cases-v1",
+  "cases": [
+    {
+      "id": "cades-mldsa87-signer",
+      "signedData": "cades-mldsa87",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "cades-mldsa44-signer",
+      "signedData": "cades-mldsa44",
+      "certificate": "ml-dsa-44",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "cades-mldsa87-signer-algorithm-ed25519",
+      "signedData": "cades-mldsa87-algorithm-ed25519",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_ALGORITHM"
+    },
+    {
+      "id": "cades-mldsa87-signer-algorithm-mldsa44",
+      "signedData": "cades-mldsa87-algorithm-mldsa44",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_ALGORITHM"
+    },
+    {
+      "id": "cades-mldsa87-signer-null-parameters",
+      "signedData": "cades-mldsa87-null-parameters",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_ALGORITHM"
+    },
+    {
+      "id": "cades-mldsa87-signature-one-byte-short",
+      "signedData": "cades-mldsa87-signature-short",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_SIGNATURE"
+    },
+    {
+      "id": "cades-mldsa87-signature-by-other-key",
+      "signedData": "cades-mldsa87-other-key",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_SIGNATURE"
+    },
+    {
+      "id": "cades-mldsa87-signature-with-context",
+      "signedData": "cades-mldsa87-context",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_SIGNATURE"
+    },
+    {
+      "id": "cades-mldsa65-signer",
+      "signedData": "cades-mldsa65-signer",
+      "certificate": "ml-dsa-65",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "cades-mldsa87-signer-hash-mldsa-algorithm",
+      "signedData": "cades-mldsa87-algorithm-hash-mldsa87",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_ALGORITHM"
+    },
+    {
+      "id": "cades-ed25519-certificate-mldsa87-signer-algorithm",
+      "signedData": "cades-ed25519-certificate-mldsa87-algorithm",
+      "certificate": "ed25519",
+      "expected": "CADES_ALGORITHM"
+    }
+  ],
+  "padesCases": [
+    {
+      "id": "pades-mldsa87-signer",
+      "pdf": "pades-mldsa87",
+      "certificate": "ml-dsa-87",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "pades-mldsa87-signer-algorithm-mldsa44",
+      "pdf": "pades-mldsa87-algorithm-mldsa44",
+      "certificate": "ml-dsa-87",
+      "expected": "CADES_ALGORITHM"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "profile": "certconcord-organization-history-missing-record-vectors-v1",
+  "description": "Organization history inputs without an evidence record or without its renewal. All other inputs are those of the base case. The renewal-removed record was cut from the evidence record of the base case.",
+  "base": {
+    "corpus": "organization-history-rar2",
+    "case": "expired-issuer-scoped-successor",
+    "originalSHA256": "6d439ef1f3fc66cba7daf685fb8da1190c404e5619693f770e5fe72c5c6659db",
+    "evidenceRecordSHA256": "ccb8bcb4372a248870d0a274c49eafa2f77cdf753294b8d628e6f123edd3858e"
+  },
+  "cases": [
+    {
+      "id": "record-absent",
+      "description": "The input has no evidenceRecord member.",
+      "record": "absent",
+      "expectedFile": "record-absent.expected.json",
+      "expectedSHA256": "fa6adf7117cafc4c5d459a48ad1d275586229928870cf4a7feab0ef675fe6a70"
+    },
+    {
+      "id": "record-null",
+      "description": "The input has a null evidenceRecord member.",
+      "record": "null",
+      "expectedFile": "record-null.expected.json",
+      "expectedSHA256": "fa6adf7117cafc4c5d459a48ad1d275586229928870cf4a7feab0ef675fe6a70"
+    },
+    {
+      "id": "renewal-removed",
+      "description": "The evidence record keeps only its first archive timestamp, whose protection ends before the knowledge time.",
+      "record": "bytes",
+      "recordFile": "renewal-removed.bin.b64",
+      "recordSHA256": "e7e4aae9473d665000a979d5ee024de2b4a501d90950b1523cfec26f5fdf9f7c",
+      "expectedFile": "renewal-removed.expected.json",
+      "expectedSHA256": "80eb61ff55afdc0533e3a2da1f2074c150d76840f9164eaae09d7ffe2d778be8"
+    }
+  ]
+}

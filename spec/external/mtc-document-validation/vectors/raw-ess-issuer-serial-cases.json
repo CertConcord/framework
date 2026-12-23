@@ -1,0 +1,144 @@
+{
+ "format": "original-ess-issuer-serial-cases-v1",
+ "cases": [
+  {
+   "id": "ess-issuer-serial-v2-admitted",
+   "format": "token",
+   "item": "v2-issuer-serial",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "ess-issuer-serial-v2-hash-algorithm-admitted",
+   "format": "token",
+   "item": "v2-hash-algorithm-issuer-serial",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "ess-issuer-serial-dual-admitted",
+   "format": "token",
+   "item": "dual-issuer-serial",
+   "legacy": true,
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "ess-issuer-serial-dual-default-policy",
+   "format": "token",
+   "item": "dual-issuer-serial",
+   "expected": "TIMESTAMP_ESS_DUAL_UNSUPPORTED"
+  },
+  {
+   "id": "ess-issuer-serial-v2-other-serial",
+   "format": "token",
+   "item": "v2-other-serial",
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "ess-issuer-serial-v2-other-issuer",
+   "format": "token",
+   "item": "v2-other-issuer",
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "ess-issuer-serial-dual-v1-other-serial",
+   "format": "token",
+   "item": "dual-v1-other-serial",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "ess-issuer-serial-v1-other-serial",
+   "format": "token",
+   "item": "v1-other-serial",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "ess-issuer-serial-v1-other-issuer",
+   "format": "token",
+   "item": "v1-other-issuer",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "ess-issuer-serial-v1-other-serial-default-policy",
+   "format": "token",
+   "item": "v1-other-serial",
+   "expected": "TIMESTAMP_ESS_LEGACY_UNSUPPORTED"
+  },
+  {
+   "id": "ess-issuer-serial-dual-v2-only-admitted",
+   "format": "token",
+   "item": "dual-v2-only-issuer-serial",
+   "legacy": true,
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "ess-issuer-serial-dual-v1-only-admitted",
+   "format": "token",
+   "item": "dual-v1-only-issuer-serial",
+   "legacy": true,
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "ess-issuer-serial-dual-v2-only-other-serial",
+   "format": "token",
+   "item": "dual-v2-only-other-serial",
+   "legacy": true,
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "ess-issuer-serial-v2-two-names",
+   "format": "token",
+   "item": "v2-two-names",
+   "expected": "TIMESTAMP_ESS_UNSUPPORTED"
+  },
+  {
+   "id": "ess-issuer-serial-v2-uri-name",
+   "format": "token",
+   "item": "v2-uri-name",
+   "expected": "TIMESTAMP_ESS_UNSUPPORTED"
+  },
+  {
+   "id": "ess-issuer-serial-v2-no-serial",
+   "format": "token",
+   "item": "v2-no-serial",
+   "expected": "TIMESTAMP_ESS_UNSUPPORTED"
+  },
+  {
+   "id": "ess-issuer-serial-v2-extra-field",
+   "format": "token",
+   "item": "v2-issuer-serial-extra-field",
+   "expected": "TIMESTAMP_ESS_UNSUPPORTED"
+  },
+  {
+   "id": "ess-issuer-serial-response-admitted",
+   "format": "response",
+   "response": "issuer-serial",
+   "expected": "SIGNED_CLAIM"
+  },
+  {
+   "id": "ess-issuer-serial-retirement-admitted",
+   "format": "retirement",
+   "response": "issuer-serial",
+   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+  },
+  {
+   "id": "ess-issuer-serial-retirement-other-serial",
+   "format": "retirement",
+   "response": "other-serial",
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  },
+  {
+   "id": "ess-issuer-serial-cades-bt-admitted",
+   "format": "cades",
+   "item": "cades-bt-issuer-serial",
+   "expected": "CADES_BOUND_CLAIMS"
+  },
+  {
+   "id": "ess-issuer-serial-cades-bt-other-serial",
+   "format": "cades",
+   "item": "cades-bt-other-serial",
+   "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+  }
+ ]
+}

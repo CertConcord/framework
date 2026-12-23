@@ -1,0 +1,240 @@
+{
+  "format": "original-ldp-relative-signer-cases-v1",
+  "corpus": "raw-ldp-relative-signer.json",
+  "cases": [
+    {
+      "id": "ldp-signer-cades",
+      "format": "cades",
+      "item": "cades",
+      "response": "two-link",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-signer-cades-timestamp",
+      "format": "cades",
+      "item": "cades-timestamp",
+      "response": "two-link",
+      "expected": "CADES_BOUND_CLAIMS",
+      "mutation": "timestamp"
+    },
+    {
+      "id": "ldp-signer-pades",
+      "format": "pades",
+      "item": "pades",
+      "response": "two-link",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-signer-jades",
+      "format": "jades",
+      "item": "jades",
+      "response": "two-link",
+      "expected": "JADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "ldp-signer-jades-timestamp",
+      "format": "jades",
+      "item": "jades-timestamp",
+      "response": "two-link",
+      "expected": "JADES_BOUND_CLAIMS",
+      "mutation": "timestamp"
+    },
+    {
+      "id": "ldp-signer-cades-bad-checkpoint",
+      "format": "cades",
+      "item": "cades",
+      "response": "checkpoint-signature-mutant",
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "ldp-signer-jades-bad-checkpoint",
+      "format": "jades",
+      "item": "jades",
+      "response": "checkpoint-signature-mutant",
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "ldp-signer-pades-source-digest",
+      "format": "pades",
+      "item": "pades",
+      "response": "two-link",
+      "expected": "MTC_LDP_SOURCE",
+      "mutation": "source-digest"
+    },
+    {
+      "id": "ldp-signer-cades-truncated",
+      "format": "cades",
+      "item": "cades",
+      "response": "truncated",
+      "expected": "MTC_LDP_FORMAT"
+    },
+    {
+      "id": "ldp-signer-cades-mixed-proof",
+      "format": "cades",
+      "item": "cades",
+      "response": "two-link",
+      "expected": "CADES_INPUT",
+      "mutation": "mixed-proof"
+    },
+    {
+      "id": "ldp-signer-pades-mixed-proof",
+      "format": "pades",
+      "item": "pades",
+      "response": "two-link",
+      "expected": "PADES_INPUT",
+      "mutation": "mixed-proof"
+    },
+    {
+      "id": "ldp-signer-jades-mixed-proof",
+      "format": "jades",
+      "item": "jades",
+      "response": "two-link",
+      "expected": "JADES_INPUT",
+      "mutation": "mixed-proof"
+    },
+    {
+      "id": "ldp-signer-cades-lt-unsupported",
+      "format": "cades",
+      "item": "cades-timestamp",
+      "response": "two-link",
+      "expected": "CADES_INPUT",
+      "mutation": "lt"
+    },
+    {
+      "id": "ldp-signer-pades-lt-unsupported",
+      "format": "pades",
+      "item": "pades",
+      "response": "two-link",
+      "expected": "PADES_INPUT",
+      "mutation": "lt"
+    },
+    {
+      "id": "ldp-signer-jades-lt-unsupported",
+      "format": "jades",
+      "item": "jades-timestamp",
+      "response": "two-link",
+      "expected": "JADES_INPUT",
+      "mutation": "lt"
+    },
+    {
+      "id": "ldp-signer-cades-other-key",
+      "format": "cades",
+      "item": "cades-other-key",
+      "response": "two-link",
+      "expected": "CADES_SIGNATURE"
+    },
+    {
+      "id": "ldp-signer-jades-other-key",
+      "format": "jades",
+      "item": "jades-other-key",
+      "response": "two-link",
+      "expected": "JADES_SIGNATURE"
+    },
+    {
+      "id": "ldp-signer-cades-other-relative-certificate",
+      "format": "cades",
+      "item": "cades-mldsa87",
+      "response": "two-link",
+      "certificate": "mldsa87",
+      "expected": "MTC_LDP_CHAIN"
+    },
+    {
+      "id": "ldp-signer-pades-b-t",
+      "format": "pades",
+      "item": "pades-relative-b-t",
+      "source": "status",
+      "response": "pades-b-t",
+      "expected": "PADES_BOUND_CLAIMS",
+      "timestamp": true
+    },
+    {
+      "id": "ldp-signer-pades-b-t-wrong-response",
+      "format": "pades",
+      "item": "pades-relative-b-t",
+      "source": "status",
+      "response": "two-link",
+      "expected": "MTC_LDP_CHAIN",
+      "timestamp": true
+    },
+    {
+      "id": "ldp-signer-cades-single-read",
+      "format": "cades",
+      "item": "cades",
+      "response": "two-link",
+      "expected": "CADES_BOUND_CLAIMS",
+      "mutation": "single-read"
+    },
+    {
+      "id": "ldp-signer-pades-single-read",
+      "format": "pades",
+      "item": "pades",
+      "response": "two-link",
+      "expected": "PADES_BOUND_CLAIMS",
+      "mutation": "single-read"
+    },
+    {
+      "id": "ldp-signer-jades-single-read",
+      "format": "jades",
+      "item": "jades",
+      "response": "two-link",
+      "expected": "JADES_BOUND_CLAIMS",
+      "mutation": "single-read"
+    },
+    {
+      "id": "ldp-signer-cades-exported-reuse-conflict",
+      "format": "cades",
+      "item": "cades",
+      "response": "two-link",
+      "expected": "CADES_INPUT",
+      "mutation": "exported-reuse"
+    },
+    {
+      "id": "ldp-signer-pades-exported-reuse-conflict",
+      "format": "pades",
+      "item": "pades",
+      "response": "two-link",
+      "expected": "PADES_INPUT",
+      "mutation": "exported-reuse"
+    },
+    {
+      "id": "ldp-signer-jades-exported-reuse-conflict",
+      "format": "jades",
+      "item": "jades",
+      "response": "two-link",
+      "expected": "JADES_INPUT",
+      "mutation": "exported-reuse"
+    },
+    {
+      "id": "ldp-signer-issuance-uncloneable-policy",
+      "format": "issuance",
+      "item": "cades",
+      "response": "two-link",
+      "expected": "MTC_LDP_POLICY",
+      "mutation": "uncloneable-policy"
+    },
+    {
+      "id": "ldp-signer-cades-uncloneable-policy",
+      "format": "cades",
+      "item": "cades",
+      "response": "two-link",
+      "expected": "MTC_LDP_POLICY",
+      "mutation": "uncloneable-policy"
+    },
+    {
+      "id": "ldp-signer-pades-uncloneable-policy",
+      "format": "pades",
+      "item": "pades",
+      "response": "two-link",
+      "expected": "MTC_LDP_POLICY",
+      "mutation": "uncloneable-policy"
+    },
+    {
+      "id": "ldp-signer-jades-uncloneable-policy",
+      "format": "jades",
+      "item": "jades",
+      "response": "two-link",
+      "expected": "MTC_LDP_POLICY",
+      "mutation": "uncloneable-policy"
+    }
+  ]
+}

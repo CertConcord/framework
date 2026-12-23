@@ -1,0 +1,72 @@
+[
+  {
+    "id": "01",
+    "original": "01.cbor",
+    "current": "02.cbor",
+    "record": "03.der",
+    "history": [
+      "04.cbor",
+      "05.cbor"
+    ]
+  },
+  {
+    "id": "02",
+    "original": "01.cbor",
+    "current": "01.cbor",
+    "record": "03.der",
+    "history": [
+      "04.cbor",
+      "05.cbor"
+    ]
+  },
+  {
+    "id": "03",
+    "original": "01.cbor",
+    "current": "02.cbor",
+    "record": "03.der",
+    "history": [
+      "04.cbor"
+    ]
+  },
+  {
+    "id": "04",
+    "original": "01.cbor",
+    "current": "02.cbor",
+    "record": "03.der",
+    "history": [
+      "04.cbor",
+      "05.cbor",
+      "06.cbor"
+    ]
+  },
+  {
+    "id": "05",
+    "original": "01.cbor",
+    "current": "02.cbor",
+    "record": "03.der",
+    "history": [
+      "04.cbor",
+      "05.cbor"
+    ],
+    "override": {
+      "hashValidUntil": {
+        "2.16.840.1.101.3.4.2.1": 1796171601
+      }
+    }
+  },
+  {
+    "id": "06",
+    "original": "01.cbor",
+    "current": "02.cbor",
+    "record": "03.der",
+    "history": [
+      "04.cbor",
+      "05.cbor"
+    ],
+    "override": {
+      "classicalDeadlines": {
+        "ecdsa-p256": 1796169599
+      }
+    }
+  }
+]

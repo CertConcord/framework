@@ -1,0 +1,145 @@
+{
+  "format": "original-rollover-delegate-cases-v1",
+  "cases": [
+    {
+      "id": "rollover-delegate-new-key-delegate",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delegate-new-key-delegate-revoked",
+      "record": "ocsp-revoked",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "rollover-delegate-old-key-delegate-with-new-key-given",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-old-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delegate-new-key-delegate-without-signer",
+      "record": "ocsp-good",
+      "signer": null,
+      "responder": "delegate-new-key",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_NOT_DELEGATED"
+    },
+    {
+      "id": "rollover-delegate-delegate-of-other-key",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-other-key",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_NOT_DELEGATED"
+    },
+    {
+      "id": "rollover-delegate-delegate-other-issuer-name",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key-other-issuer-name",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_NOT_DELEGATED"
+    },
+    {
+      "id": "rollover-delegate-new-key-without-key-cert-sign",
+      "record": "ocsp-good",
+      "signer": "signer-without-key-cert-sign",
+      "responder": "delegate-new-key",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_KEY_USAGE"
+    },
+    {
+      "id": "rollover-delegate-new-key-not-admitted",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key",
+      "admitted": "signer-without-key-cert-sign",
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNER_NOT_ADMITTED"
+    },
+    {
+      "id": "rollover-delegate-new-key-delegate-without-eku",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key-without-eku",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_EKU"
+    },
+    {
+      "id": "rollover-delegate-new-key-delegate-without-nocheck",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key-without-nocheck",
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOCATION_UNRESOLVED"
+    },
+    {
+      "id": "rollover-delegate-new-key-delegate-with-new-key-crl",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key-without-nocheck",
+      "crl": "responder-crl-new-key",
+      "expected": "GOOD"
+    },
+    {
+      "id": "rollover-delegate-new-key-delegate-revoked-by-new-key-crl",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key-without-nocheck",
+      "crl": "responder-crl-new-key-revoked",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "rollover-delegate-new-key-crl-naming-old-key",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key-without-nocheck",
+      "crl": "responder-crl-new-key-aki-old",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNER_AKI"
+    },
+    {
+      "id": "rollover-delegate-new-key-delegate-with-old-key-crl",
+      "record": "ocsp-good",
+      "signer": "signer-new-key",
+      "responder": "delegate-new-key-without-nocheck",
+      "crl": "responder-crl-old-key",
+      "expected": "REJECTED",
+      "reason": "CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "rollover-delegate-new-key-without-digital-signature-signing-directly",
+      "record": "ocsp-new-key-direct",
+      "signer": "signer-new-key",
+      "responder": null,
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNING_KEY_USAGE"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "rollover-delegate-history-new-key-delegate",
+      "head": "new-key-delegate",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    },
+    {
+      "id": "rollover-delegate-history-without-signer",
+      "head": "new-key-delegate",
+      "expected": "RESPONDER_NOT_DELEGATED"
+    },
+    {
+      "id": "rollover-delegate-history-old-then-new-key-delegate",
+      "head": "old-then-new-delegate",
+      "signer": "signer-new-key",
+      "expected": "HISTORY_FACTS_RESOLVED"
+    }
+  ]
+}

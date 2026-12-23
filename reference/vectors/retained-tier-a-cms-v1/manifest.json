@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "profile": "retained-tier-a-cms-v1",
+  "synthetic": true,
+  "times": {
+    "A": 1796169600,
+    "T": 1796169599,
+    "H": 1796169601,
+    "K": 1796342401
+  },
+  "files": [
+    {
+      "name": "01.cbor",
+      "path": "01.cbor.b64",
+      "encoding": "base64",
+      "length": 115164,
+      "sha256": "47c146b28208623b63ed9625aaa66452ff481b5b4e3a2c79cedffff052f7eb08",
+      "storedSha256": "183b976a3c74b70470ad6cf452842089e1ebe85b067d735db26008275d404b3b"
+    },
+    {
+      "name": "02.cbor",
+      "path": "02.cbor.b64",
+      "encoding": "base64",
+      "length": 115164,
+      "sha256": "feae5ddcf5a67b01f7adbb0a17bd867ac473334bf1282ced45e2098aa2452371",
+      "storedSha256": "3e0ae80a8811fc0b25a75697628e2ede7aa0c5392f4f3ef7995391d6f623806b"
+    },
+    {
+      "name": "03.der",
+      "path": "03.der.b64",
+      "encoding": "base64",
+      "length": 37972,
+      "sha256": "5e312e4b6253608b354de448ed85d0b7522bcbab12be5f56b9fa037b39f1e924",
+      "storedSha256": "19900d1a734b9ecdfe9c2545b67226e6cbb4730a86e87447e7898e050b9de2f5"
+    },
+    {
+      "name": "04.cbor",
+      "path": "04.cbor.b64",
+      "encoding": "base64",
+      "length": 47218,
+      "sha256": "fe67d35710f6f7a7f773e5bf63d96123bba797c502472a2bd5ab27d16f73249b",
+      "storedSha256": "2fe3fe3d5f0f4b612720e8f4c82cfb1304985758c4bdb0ebc33eb7c21825445e"
+    },
+    {
+      "name": "05.cbor",
+      "path": "05.cbor.b64",
+      "encoding": "base64",
+      "length": 54688,
+      "sha256": "a0fd1ca699dfd1503d7a470d61ad3cf6301622c858047e97b580a1cc1934778a",
+      "storedSha256": "a12424a53fa57c18c59b95cfb9f86d7fcdd099a4dfc4d5fbd1cdd6fbeb36642a"
+    },
+    {
+      "name": "06.cbor",
+      "path": "06.cbor.b64",
+      "encoding": "base64",
+      "length": 47325,
+      "sha256": "dcd36930ce6dc2e893d26b2845432c1ca5e517dc7b38b1935faeb39116b6fd4f",
+      "storedSha256": "4cbf39c653123c39db391968c57e245ecfaf07eb4244f9b65de6e5d4e4e5ee5d"
+    },
+    {
+      "name": "inputs.json",
+      "path": "inputs.json",
+      "encoding": "json",
+      "length": 182778,
+      "sha256": "ba00df0e6e5782234010b91d84b4546a39265b149d315b0f4380e1abe3e9d2d8",
+      "storedSha256": "ba00df0e6e5782234010b91d84b4546a39265b149d315b0f4380e1abe3e9d2d8"
+    },
+    {
+      "name": "cases.json",
+      "path": "cases.json",
+      "encoding": "json",
+      "length": 1151,
+      "sha256": "8ab3b8345704886db1beae29804cb1da621439567b9ee3fd0e3145bab6d0f6fd",
+      "storedSha256": "8ab3b8345704886db1beae29804cb1da621439567b9ee3fd0e3145bab6d0f6fd"
+    }
+  ],
+  "expected": {
+    "01": {
+      "overall": "VALID",
+      "preservation": {
+        "overall": "VALID"
+      },
+      "originalProof": {
+        "overall": "VALID"
+      },
+      "historicalBytesVisibility": {
+        "overall": "VALID"
+      },
+      "historicalAuthorization": {
+        "overall": "VALID"
+      },
+      "currentAdmissibility": {
+        "overall": "VALID"
+      },
+      "description": "timely document proof and refreshed status"
+    },
+    "02": {
+      "overall": "INDETERMINATE",
+      "preservation": {
+        "overall": "VALID"
+      },
+      "originalProof": {
+        "overall": "VALID"
+      },
+      "historicalBytesVisibility": {
+        "overall": "VALID"
+      },
+      "historicalAuthorization": {
+        "overall": "VALID"
+      },
+      "currentAdmissibility": {
+        "overall": "INDETERMINATE",
+        "reason": "ECP_STATUS_STALE"
+      },
+      "description": "stale current status"
+    },
+    "03": {
+      "overall": "INDETERMINATE",
+      "preservation": {
+        "overall": "INDETERMINATE",
+        "reason": "HISTORY_KNOWLEDGE_COVERAGE"
+      },
+      "originalProof": {
+        "overall": "VALID"
+      },
+      "historicalBytesVisibility": {
+        "overall": "VALID"
+      },
+      "historicalAuthorization": {
+        "overall": "VALID"
+      },
+      "currentAdmissibility": {
+        "overall": "INDETERMINATE",
+        "reason": "HISTORY_KNOWLEDGE_COVERAGE"
+      },
+      "description": "missing coverage at K"
+    },
+    "04": {
+      "overall": "INVALID",
+      "preservation": {
+        "overall": "VALID"
+      },
+      "originalProof": {
+        "overall": "VALID"
+      },
+      "historicalBytesVisibility": {
+        "overall": "VALID"
+      },
+      "historicalAuthorization": {
+        "overall": "VALID"
+      },
+      "currentAdmissibility": {
+        "overall": "INVALID",
+        "reason": "AUTHORITY_REVOKED"
+      },
+      "description": "compromise known at K"
+    },
+    "05": {
+      "overall": "INVALID",
+      "preservation": {
+        "overall": "INVALID",
+        "reason": "ERS_HASH_RENEWAL_LATE"
+      },
+      "originalProof": {
+        "overall": "VALID"
+      },
+      "historicalBytesVisibility": {
+        "overall": "VALID"
+      },
+      "historicalAuthorization": {
+        "overall": "VALID"
+      },
+      "currentAdmissibility": {
+        "overall": "VALID"
+      },
+      "description": "hash renewal at cutoff"
+    },
+    "06": {
+      "overall": "INDETERMINATE",
+      "preservation": {
+        "overall": "VALID"
+      },
+      "originalProof": {
+        "overall": "VALID"
+      },
+      "historicalBytesVisibility": {
+        "overall": "VALID"
+      },
+      "historicalAuthorization": {
+        "overall": "INDETERMINATE",
+        "reason": "CLASSICAL_DEADLINE_NO_POE"
+      },
+      "currentAdmissibility": {
+        "overall": "INDETERMINATE",
+        "reason": "CLASSICAL_DEADLINE_NO_POE"
+      },
+      "description": "document proof at both P-256 cutoffs"
+    }
+  }
+}

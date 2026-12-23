@@ -1,0 +1,76 @@
+{
+  "format": "original-custody-chained-cases-v1",
+  "defaults": {
+    "head": "full",
+    "evaluatedAt": 1795910600,
+    "profileId": "documents:v1",
+    "premises": {
+      "sourceRoster": [
+        "mtc-issuer",
+        "archive-A",
+        "archive-B",
+        "archive-C"
+      ],
+      "rosterComplete": true,
+      "noBypass": true,
+      "publicationDeadlineSeconds": 2,
+      "headObservedAt": 1795910473
+    }
+  },
+  "cases": [
+    {
+      "id": "custody-chained-switch-across-later-heads",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-mid",
+        "pending-mid-switch-chained"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    },
+    {
+      "id": "custody-chained-return-in-next-later-head",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch",
+        "pending-switch-then-return-chained"
+      ],
+      "expected": "TRANSFER_SET_GAP"
+    },
+    {
+      "id": "custody-chained-second-issued-same-time",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch",
+        "pending-switch-same-time"
+      ],
+      "expected": "HISTORY_LATER_HEAD_ORDER"
+    },
+    {
+      "id": "custody-chained-handoff-at-not-after",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch",
+        "window-at-not-after"
+      ],
+      "expected": "HISTORY_BACKDATED_RECORD"
+    },
+    {
+      "id": "custody-chained-handoff-after-not-after",
+      "head": "pending",
+      "headObservedAt": 1795910413,
+      "laterHeads": [
+        "pending-switch",
+        "window-after-not-after"
+      ],
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "knowledgeThrough": 1795910411,
+      "lastCustodianId": "archive-A"
+    }
+  ]
+}

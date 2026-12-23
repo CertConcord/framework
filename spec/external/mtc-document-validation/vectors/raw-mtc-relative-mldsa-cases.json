@@ -1,0 +1,131 @@
+{
+  "format": "original-mtc08-relative-mldsa44-cases-v1",
+  "cases": [
+    {
+      "id": "mtc-relative-mldsa44-ca-ed25519-mirror",
+      "policy": "caMlMirrorEd",
+      "checkpointKeys": [
+        "ca",
+        "mirrorEd"
+      ],
+      "expected": "RELATIVE_ISSUANCE_BOUND",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "0102",
+          "role": "ca",
+          "algorithm": "ml-dsa-44"
+        },
+        {
+          "cosignerIdHex": "0103",
+          "role": "mirror",
+          "algorithm": "ed25519"
+        }
+      ]
+    },
+    {
+      "id": "mtc-relative-mldsa44-ca-and-mirror",
+      "policy": "bothMl",
+      "checkpointKeys": [
+        "ca",
+        "mirrorMl"
+      ],
+      "expected": "RELATIVE_ISSUANCE_BOUND",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "0102",
+          "role": "ca",
+          "algorithm": "ml-dsa-44"
+        },
+        {
+          "cosignerIdHex": "0103",
+          "role": "mirror",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "mtc-relative-mldsa44-key-shared-by-ca-and-mirror",
+      "policy": "sharedKey",
+      "checkpointKeys": [
+        "ca",
+        "mirrorShared"
+      ],
+      "expected": "RELATIVE_ISSUANCE_BOUND",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "0102",
+          "role": "ca",
+          "algorithm": "ml-dsa-44"
+        },
+        {
+          "cosignerIdHex": "0103",
+          "role": "mirror",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "mtc-relative-mldsa44-checkpoint-one-byte-short",
+      "policy": "caMlMirrorEd",
+      "checkpointKeys": [
+        "caShort",
+        "mirrorEd"
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "mtc-relative-mldsa44-checkpoint-one-byte-long",
+      "policy": "caMlMirrorEd",
+      "checkpointKeys": [
+        "caLong",
+        "mirrorEd"
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "mtc-relative-mldsa44-checkpoint-ed25519-length",
+      "policy": "caMlMirrorEd",
+      "checkpointKeys": [
+        "caEd25519Length",
+        "mirrorEd"
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "mtc-relative-ed25519-checkpoint-mldsa44-length",
+      "policy": "caMlMirrorEd",
+      "checkpointKeys": [
+        "ca",
+        "mirrorEdMlLength"
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "mtc-relative-mldsa44-checkpoint-with-context",
+      "policy": "caMlMirrorEd",
+      "checkpointKeys": [
+        "caContext",
+        "mirrorEd"
+      ],
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "mtc-relative-mldsa44-checkpoint-over-text-format",
+      "policy": "caMlMirrorEd",
+      "checkpointKeys": [
+        "caCheckpointText",
+        "mirrorEd"
+      ],
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "mtc-relative-mldsa44-ca-checkpoint-replayed-as-mirror",
+      "policy": "sharedKey",
+      "checkpointKeys": [
+        "ca",
+        "caReplayedAsMirror"
+      ],
+      "expected": "MTC_CHECKPOINT_ORIGIN"
+    }
+  ]
+}

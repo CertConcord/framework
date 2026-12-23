@@ -1,0 +1,94 @@
+{
+  "format": "original-ess-sha512-cases-v1",
+  "cases": [
+    {
+      "id": "cades-ess-sha512-matches",
+      "signedData": "ess-sha512",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "cades-ess-sha512-null-parameters",
+      "signedData": "ess-sha512-null",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "cades-ess-sha512-other-parameters",
+      "signedData": "ess-sha512-integer-parameters",
+      "expected": "CADES_ALGORITHM"
+    },
+    {
+      "id": "cades-ess-sha512-names-other-certificate",
+      "signedData": "ess-sha512-other-certificate",
+      "expected": "CADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "cades-ess-sha512-label-holds-sha256-value",
+      "signedData": "ess-sha512-label-sha256-value",
+      "expected": "CADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "cades-ess-sha512-issuer-serial-matches",
+      "signedData": "ess-sha512-issuer-serial",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "cades-ess-sha512-issuer-serial-wrong-issuer",
+      "signedData": "ess-sha512-issuer-serial-wrong-issuer",
+      "expected": "CADES_SIGNING_CERTIFICATE"
+    },
+    {
+      "id": "cades-ess-sha384-accepted",
+      "signedData": "ess-sha384",
+      "expected": "CADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "cades-ess-sha256-explicit-without-parameters",
+      "signedData": "ess-sha256-explicit",
+      "expected": "CADES_ALGORITHM"
+    },
+    {
+      "id": "cades-ess-sha256-explicit-null-parameters",
+      "signedData": "ess-sha256-null",
+      "expected": "CADES_BOUND_CLAIMS"
+    }
+  ],
+  "padesCases": [
+    {
+      "id": "pades-ess-sha512-matches",
+      "pdf": "pades-ess-sha512",
+      "expected": "PADES_BOUND_CLAIMS"
+    },
+    {
+      "id": "pades-ess-sha512-names-other-certificate",
+      "pdf": "pades-ess-sha512-other-certificate",
+      "expected": "CADES_SIGNING_CERTIFICATE"
+    }
+  ],
+  "timestampCases": [
+    {
+      "id": "timestamp-ess-sha512-matches",
+      "token": "tsa-ess-sha512",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "timestamp-ess-sha512-null-parameters",
+      "token": "tsa-ess-sha512-null",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "timestamp-ess-sha512-names-other-certificate",
+      "token": "tsa-ess-sha512-other-certificate",
+      "expected": "TIMESTAMP_ESS_CERT_MISMATCH"
+    },
+    {
+      "id": "timestamp-ess-sha384-accepted",
+      "token": "tsa-ess-sha384",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "timestamp-ess-sha256-explicit-accepted",
+      "token": "tsa-ess-sha256-explicit",
+      "expected": "SIGNED_CLAIM"
+    }
+  ]
+}

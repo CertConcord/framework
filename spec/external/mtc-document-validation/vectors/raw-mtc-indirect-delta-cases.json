@@ -1,0 +1,68 @@
+{
+  "format": "original-mtc-indirect-delta-cases-v1",
+  "cases": [
+    {
+      "id": "mtc-indirect-delta-revokes-target",
+      "kind": "CRL",
+      "record": "base-old-key",
+      "delta": "delta-old-key-revokes-target",
+      "crlIssuer": "crl-issuer-old",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-delta-quiet-delta",
+      "kind": "CRL",
+      "record": "base-old-key",
+      "delta": "delta-old-key-quiet",
+      "crlIssuer": "crl-issuer-old",
+      "expected": "GOOD"
+    },
+    {
+      "id": "mtc-indirect-delta-old-base-new-delta",
+      "kind": "CRL",
+      "record": "base-old-key",
+      "delta": "delta-new-key-revokes-target",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "expected": "REVOKED"
+    },
+    {
+      "id": "mtc-indirect-delta-new-base-old-delta",
+      "kind": "CRL",
+      "record": "base-new-key",
+      "delta": "delta-old-key-quiet",
+      "crlIssuer": "crl-issuer-old",
+      "signer": "crl-issuer-new",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_SIGNER_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-indirect-delta-same-number",
+      "kind": "CRL",
+      "record": "base-old-key",
+      "delta": "delta-old-key-same-number",
+      "crlIssuer": "crl-issuer-old",
+      "expected": "UNSUPPORTED",
+      "reason": "CRL_DELTA_UNSUPPORTED"
+    },
+    {
+      "id": "mtc-indirect-delta-delta-without-indirect-flag",
+      "kind": "CRL",
+      "record": "base-old-key",
+      "delta": "delta-old-key-without-indirect-flag",
+      "crlIssuer": "crl-issuer-old",
+      "expected": "REJECTED",
+      "reason": "CRL_INDIRECT_FLAG_MISSING"
+    },
+    {
+      "id": "mtc-indirect-delta-ocsp-signer-on-mtc",
+      "kind": "OCSP",
+      "record": "ocsp-ca",
+      "delta": null,
+      "crlIssuer": null,
+      "ocspSigner": "crl-issuer-new",
+      "expected": "UNSUPPORTED",
+      "reason": "OCSP_SIGNER_UNSUPPORTED"
+    }
+  ]
+}

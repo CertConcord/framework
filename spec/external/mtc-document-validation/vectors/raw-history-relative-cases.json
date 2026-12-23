@@ -1,0 +1,93 @@
+{
+  "format": "original-history-relative-cases-v1",
+  "defaults": {
+    "evaluatedAt": 1796086400,
+    "premises": {
+      "sourceRoster": [
+        "relative-status"
+      ],
+      "rosterComplete": true,
+      "noBypass": true,
+      "publicationDeadlineSeconds": 100,
+      "headObservedAt": 1796000400
+    }
+  },
+  "cases": [
+    {
+      "id": "history-relative-ocsp-resolves",
+      "head": "relative-ocsp",
+      "kind": "OCSP",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "facts": 1,
+      "history": {
+        "stateAt": 1796000120,
+        "knownAt": 1796000300,
+        "expected": "SATISFIED"
+      }
+    },
+    {
+      "id": "history-relative-mldsa87-target-ocsp-resolves",
+      "head": "relative-ocsp",
+      "kind": "OCSP",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "certificate": "ml-dsa-87",
+      "facts": 1,
+      "history": {
+        "stateAt": 1796000120,
+        "knownAt": 1796000300,
+        "expected": "SATISFIED"
+      }
+    },
+    {
+      "id": "history-relative-crl-resolves",
+      "head": "relative-crl",
+      "kind": "CRL",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "facts": 1,
+      "history": {
+        "stateAt": 1796000120,
+        "knownAt": 1796000300,
+        "expected": "SATISFIED"
+      }
+    },
+    {
+      "id": "history-relative-crl-revoked",
+      "head": "relative-crl-revoked",
+      "kind": "CRL",
+      "expected": "HISTORY_FACTS_RESOLVED",
+      "facts": 1,
+      "history": {
+        "stateAt": 1796000120,
+        "knownAt": 1796000300,
+        "expected": "REJECTED"
+      }
+    },
+    {
+      "id": "history-relative-record-other-key",
+      "head": "relative-other-key",
+      "kind": "OCSP",
+      "expected": "OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "history-relative-both-policies",
+      "head": "relative-ocsp",
+      "kind": "OCSP",
+      "expected": "HISTORY_INPUT",
+      "mutation": "also-mtc-policy"
+    },
+    {
+      "id": "history-relative-other-certificate-checkpoints",
+      "head": "relative-ocsp",
+      "kind": "OCSP",
+      "expected": "MTC_CONSISTENCY",
+      "mutation": "other-checkpoints"
+    },
+    {
+      "id": "history-relative-standalone-policy",
+      "head": "relative-ocsp",
+      "kind": "OCSP",
+      "expected": "MTC_COSIGNER_QUORUM",
+      "mutation": "standalone-policy"
+    }
+  ]
+}

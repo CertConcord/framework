@@ -1,0 +1,55 @@
+{
+  "format": "original-archive-tsa-cdp-cases-v1",
+  "cases": [
+    {
+      "id": "archive-tsa-cdp-two-points-revoked",
+      "item": "lta-cdp-two-points-revoked",
+      "tsa": "twouri",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-cdp-ldap-compromise-covered",
+      "item": "lta-cdp-ldap-compromise-covered",
+      "tsa": "ldap",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "COMPROMISED_COVERED>1",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-cdp-crl-issuer-revoked",
+      "item": "lta-cdp-crl-issuer-revoked",
+      "tsa": "crlissuer",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-cdp-reasons-compromise-uncovered",
+      "item": "lta-cdp-reasons-compromise-uncovered",
+      "tsa": "reasons",
+      "expected": "ARCHIVE_TSA_KEY_COMPROMISE"
+    },
+    {
+      "id": "archive-tsa-cdp-two-points-not-listed",
+      "item": "lta-cdp-two-points-not-listed",
+      "tsa": "twouri",
+      "expected": "CADES_LTA_BOUND_CLAIMS",
+      "tsaStatus": [
+        "NOT_REVOKED_IN_EVIDENCE",
+        "NOT_REVOKED_IN_EVIDENCE"
+      ]
+    },
+    {
+      "id": "archive-tsa-cdp-idp-crl-ignored",
+      "item": "lta-cdp-idp-crl-ignored",
+      "tsa": "twouri",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    },
+    {
+      "id": "archive-tsa-cdp-delta-crl-ignored",
+      "item": "lta-cdp-delta-crl-ignored",
+      "tsa": "twouri",
+      "expected": "ARCHIVE_TSA_REVOKED"
+    }
+  ]
+}

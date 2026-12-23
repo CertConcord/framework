@@ -1,0 +1,1278 @@
+{
+  "draft": "draft-03",
+  "claim": "coverage-index-not-certification",
+  "requirements": [
+    {
+      "id": "CC-CORE-01",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/sdk-results.test.mjs",
+          "name": "SDK distinguishes invalid, incomplete and unsupported evidence for CMS and mdoc"
+        },
+        {
+          "file": "reference/state-security.test.mjs",
+          "name": "trust bootstrap rejects duplicate roots and threshold overrides; restart preserves fork detection"
+        },
+        {
+          "file": "reference/authority-history.test.mjs",
+          "name": "control authority pins require role, scope, certificate validity and knowledge coverage"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "root succession needs both quorums, retained links and explicit algorithm lifetimes"
+        },
+        {
+          "file": "reference/quorum-authorities.test.mjs",
+          "name": "accepts only a quorum of independently authorized signing members"
+        }
+      ],
+      "gap": "Fixed pins, durable watermarks and a separate retained-history resolver with dual-quorum root succession are exercised. Emergency replacement, distributed operation and independent deployment assessment remain open."
+    },
+    {
+      "id": "CC-CORE-02",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/authority.test.mjs",
+          "name": "RA decision and signed RAR bind issuer policy, profile, subject request and one issuance"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "document evidence binds trusted time and subject admission for CMS and native mdoc"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "certified encryption closes admission, delivery and recovery with purpose and replay controls"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "RAR rejects ${boundary} replay at an independent issuer"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "issuer authority certificate must identify the actual signing key"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "MDOC offer enforces signed scope and authorization lifetime before durable allocation"
+        },
+        {
+          "file": "reference/enrollment-security.test.mjs",
+          "name": "RA isolates the possession-certificate policy callback from verified CSR bytes"
+        },
+        {
+          "file": "reference/certificate-key-usage.test.mjs",
+          "name": "rejects signed malformed KeyUsage extension schemas"
+        }
+      ],
+      "gap": "Selected CMS and native mdoc admission paths are covered; external identity and custody assessment remains separate."
+    },
+    {
+      "id": "CC-CORE-03",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/foundation-security.test.mjs",
+          "name": "identity admission cannot authorize a wrong session, denied identity or replayed approval"
+        },
+        {
+          "file": "reference/foundation.test.mjs",
+          "name": "a retained direct mDL and signer package verifies without new v2 issuance"
+        },
+        {
+          "file": "reference/mdoc.test.mjs",
+          "name": "framework issuance binds the exact DS certificate through the component protected thumbprint"
+        }
+      ],
+      "gap": "Synthetic admission, scoped ISO identity issuance and retained v2 verification do not establish third-party issuer interoperability."
+    },
+    {
+      "id": "CC-CORE-04",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/foundation-security.test.mjs",
+          "name": "native credential log: growth, unavailable mirror, quorum and durable failed allocation"
+        },
+        {
+          "file": "reference/quorum-authorities.test.mjs",
+          "name": "accepts only a quorum of independently authorized signing members"
+        },
+        {
+          "file": "reference/mtc-version.test.mjs",
+          "name": "MTC wire profiles: ${row.name}"
+        }
+      ],
+      "gap": "Operator independence, privacy and deployment failure assumptions require assessed evidence."
+    },
+    {
+      "id": "CC-CORE-05",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/execution-binding.test.mjs",
+          "name": "lost results survive restart, block concurrent key use and reconcile without another invocation"
+        },
+        {
+          "file": "reference/sdk-results.test.mjs",
+          "name": "execution plans are declared in CDDL and SDK enforces the selected policy"
+        },
+        {
+          "file": "reference/evidence-plan.test.mjs",
+          "name": "nested verification plans and independent activation leaves are forbidden even with valid commitments"
+        }
+      ],
+      "gap": "Durable execution evidence covers selected providers; all operation/provider combinations are not assessed."
+    },
+    {
+      "id": "CC-CORE-06",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/authority.test.mjs",
+          "name": "CRL and OCSP bind issuer, serial, nonce, publication interval and revocation"
+        },
+        {
+          "file": "reference/lifecycle.test.mjs",
+          "name": "encryption recovery needs distinct approvals, encrypts only to bound recipient, excludes signing paths"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "certified encryption closes admission, delivery and recovery with purpose and replay controls"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "timestamp accuracy and historical status cannot manufacture an earlier proof bound"
+        },
+        {
+          "file": "reference/state-security.test.mjs",
+          "name": "recovery separation rejects omitted or misspelled signing targets and reaches through cycles"
+        },
+        {
+          "file": "reference/state-security.test.mjs",
+          "name": "wrapper verification and commit are atomic across write failure, restart and stale retirement"
+        },
+        {
+          "file": "reference/authority-history.test.mjs",
+          "name": "control authority pins require role, scope, certificate validity and knowledge coverage"
+        },
+        {
+          "file": "reference/status-results.test.mjs",
+          "name": "CRL, OCSP, Status List and experimental status share authenticated result semantics"
+        },
+        {
+          "file": "reference/recovery-security.test.mjs",
+          "name": "revocation learned during root loading prevents release and leaves an uncertain operation"
+        },
+        {
+          "file": "reference/component-integration.test.mjs",
+          "name": "mdoc status TTL is authenticated and cannot erase invalid or revoked evidence"
+        }
+      ],
+      "gap": "Document recovery and bounded historical status are covered; cross-application operational compromise review remains open."
+    },
+    {
+      "id": "CC-CORE-07",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/sdk-results.test.mjs",
+          "name": "SDK distinguishes invalid, incomplete and unsupported evidence for CMS and mdoc"
+        },
+        {
+          "file": "reference/status-results.test.mjs",
+          "name": "CRL, OCSP, Status List and experimental status share authenticated result semantics"
+        },
+        {
+          "file": "reference/evidence-plan.test.mjs",
+          "name": "a known invalid leaf takes precedence over a missing plan or unsupported schema"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "${format} SDK returns stable identity and immutable evaluated dimensions"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "${format} supported leaf commitments precede unsupported semantics and missing evidence"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "${format} missing timestamp cannot hide an available invalid permit signature"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "native mdoc signed digest and version capability outcomes survive the SDK boundary"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "native mdoc malformed capability discriminators remain invalid"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "native mdoc unknown text algorithms are capabilities rather than malformed labels"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "native mdoc unsupported critical semantics cannot hide supported signature mathematics"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "CMS unknown algorithm capability differs from implemented algorithm mismatch"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "different evaluated dimensions retain independent failures with the same code"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "authority dimensions follow the evaluated role rather than shared reason text"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "transparency dimensions reflect the admitted operator quorum rather than every vote"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "${format} missing registration cannot hide an independently invalid timestamp signature"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "missing registration preserves only authenticated subject-bound certificate revocation"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "unused MTC configuration does not claim transparency for an X509 signature"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "${format} incomplete evidence binds every receipt field before using operation time"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "certificate status fallback never borrows another operation receipt time"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "organization status fallback requires the authorization bound to this operation"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "native credential fallback never borrows an unbound receipt time"
+        },
+        {
+          "file": "reference/mdoc-document-boundary.test.mjs",
+          "name": "${label} framework document is consumed by the pinned component"
+        },
+        {
+          "file": "reference/mdoc-document-boundary.test.mjs",
+          "name": "${label} component document is consumed by the framework without rewriting bytes"
+        },
+        {
+          "file": "reference/mdoc-document-boundary.test.mjs",
+          "name": "${label} a mathematically valid legacy critical order has no compatibility fallback"
+        },
+        {
+          "file": "reference/mdoc-document-boundary.test.mjs",
+          "name": "${label} framework retains component bad mathematics before a protected binding mismatch"
+        },
+        {
+          "file": "reference/mdoc-document-boundary.test.mjs",
+          "name": "a complete SDK native document uses the same component wire contract"
+        },
+        {
+          "file": "reference/mdoc-document-boundary.test.mjs",
+          "name": "native document verification uses declared knowledge time independently of wall clock"
+        },
+        {
+          "file": "reference/mdoc-document-boundary.test.mjs",
+          "name": "timestamped notes retain their future limit at explicit knowledge time"
+        },
+        {
+          "file": "reference/mdoc-document-boundary.test.mjs",
+          "name": "credential log checkpoint and mirror checks share explicit knowledge time"
+        },
+        {
+          "file": "reference/timestamp-status-independent.test.mjs",
+          "name": "timestamp status boundary preserves explicit typed decisions and legacy booleans"
+        },
+        {
+          "file": "reference/timestamp-status-independent.test.mjs",
+          "name": "real ERS later corrupted mathematics remains INVALID when an earlier TSA status is unavailable"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "public timestamp status bridge preserves staleness and known revocation for CMS and mdoc"
+        },
+        {
+          "file": "reference/verification-envelope.test.mjs",
+          "name": "shared verification envelope fixes revision and preserves only evaluated dimensions"
+        },
+        {
+          "file": "reference/verification-envelope.test.mjs",
+          "name": "shared verification envelope accepts four outcomes without fabricating positive checks"
+        },
+        {
+          "file": "reference/mtc-extra-invalid-cosignature.test.mjs",
+          "name": "an unreachable independent cosigner policy is INDETERMINATE missing trust input"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "an unreachable MTC cosigner policy is INDETERMINATE through the SDK"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 reports UNSUPPORTED before the deadline result, and an earlier INVALID still wins"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 INVALID outranks the deadline result at either time"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 configuration errors are INVALID CLASSICAL_DEADLINE_CONFIG before any evidence"
+        }
+      ],
+      "gap": "Selected CMS/MTC and native mdoc SDK paths provide stable identity/reason fields, bounded evaluated dimensions and explicit malformed, missing, unsupported and invalid precedence. This record covers the named selected boundaries, not all algorithms, containers or future extensions. Independent implementation, complete external parser assessment and stability review remain separate evidence."
+    },
+    {
+      "id": "CC-CORE-08",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/foundation.test.mjs",
+          "name": "DeviceKey and independent ML-DSA profiles preserve distinct key and algorithm semantics"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "document evidence binds trusted time and subject admission for CMS and native mdoc"
+        },
+        {
+          "file": "reference/openssl.test.mjs",
+          "name": "independent OpenSSL and reference exchange ML-KEM AuthEnvelopedData in both directions"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "every evidence-record layer reports a classical token under the subset after its checks"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "an evidence-record layer outside the selected profile yields to a later INVALID layer"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "a classical evidence-record layer covered by a later post-quantum layer is preserved at T_r"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "a classical layer after a post-quantum layer moves the preserved bound past the last classical layer"
+        },
+        {
+          "file": "reference/timestamp-pq-subset.test.mjs",
+          "name": "an external evidence-record layer with an unselected signature algorithm yields to a later INVALID layer"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "a covered classical evidence-record layer leaves the document and its signing window strict"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "the post-quantum subset reports a valid classical document timestamp as UNSUPPORTED"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "a classical document timestamp under the subset outranks later INDETERMINATE and yields to INVALID"
+        },
+        {
+          "file": "reference/organization-history-source.test.mjs",
+          "name": "a classical publication timestamp under the subset is UNSUPPORTED after its checks"
+        },
+        {
+          "file": "reference/sdk-conformance.test.mjs",
+          "name": "the post-quantum subset reports an X.509 document certificate under a classical issuer"
+        },
+        {
+          "file": "reference/post-quantum-subset.test.mjs",
+          "name": "status decisions under the subset follow the declared evidence-algorithm table"
+        },
+        {
+          "file": "reference/post-quantum-subset.test.mjs",
+          "name": "credential-log mirrors count toward a subset threshold only under ML-DSA-87"
+        },
+        {
+          "file": "reference/post-quantum-subset.test.mjs",
+          "name": "native mdoc verification refuses a credential log carried by classical mirrors"
+        },
+        {
+          "file": "reference/post-quantum-subset.test.mjs",
+          "name": "the post-quantum subset code table is closed and specified"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 code table: a P-256 CMS signature before and after its deadline"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 compares the exact cover upper bound with the deadline"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 deadlines are per algorithm and configurable earlier or later"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 RSA signatures of every length share the rsa deadline"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 external coverage source: strict bound, exact query and malformed answers"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 applies to a verify-only Ed25519 credential-log checkpoint and classical mirrors"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 needs no coverage for an ML-DSA-87 credential-log checkpoint"
+        },
+        {
+          "file": "reference/credential-log-ml-dsa-87.test.mjs",
+          "name": "the credential log refuses to sign new checkpoints with an Ed25519 key"
+        },
+        {
+          "file": "reference/passkey-preserved-classical-deadline.test.mjs",
+          "name": "an evidence-record ML-DSA layer covers a passkey ESP256 signature judged after the deadline"
+        }
+      ],
+      "gap": "A per-assertion security-claim matrix is documented, and the post-quantum subset refuses classical timestamp signatures, classical X.509 document certificate issuers and classical credential-log mirrors. An evidence-record preservation result admits a classical layer that a later ML-DSA layer covers, at the upper bound of the first covering layer after the last classical layer. Its TSA status rule rests on the status evaluator's declaration of its evidence algorithms, which Framework cannot verify. Independent composition and cryptanalytic review remain open."
+    },
+    {
+      "id": "CC-CORE-09",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/containers.test.mjs",
+          "name": "RFC4998 creation, timestamp renewal and original-data hash renewal"
+        },
+        {
+          "file": "reference/archive-security.test.mjs",
+          "name": "ERS preservation enforces initial, TSA and hash lifetimes across renewal"
+        },
+        {
+          "file": "reference/archive-security.test.mjs",
+          "name": "ERS preservation uses whole accuracy intervals and the timestamp hash when omitted"
+        },
+        {
+          "file": "reference/archive-security.test.mjs",
+          "name": "standalone MTC document evidence survives certificate expiry with a distinct historical result"
+        },
+        {
+          "file": "reference/archive-security.test.mjs",
+          "name": "preserved GOOD evidence cannot override subsequently known certificate compromise"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "root succession needs both quorums, retained links and explicit algorithm lifetimes"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "publication time and authority admission cannot be supplied by backdated content"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "lost renewal responses reconcile the exact retained timestamp without another TSA execution"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "process termination between archive write and SQLite commit cannot publish half a renewal"
+        },
+        {
+          "file": "reference/retained-document.test.mjs",
+          "name": "retains offline authorization, renewed preservation and later admissibility separately"
+        },
+        {
+          "file": "reference/archive-original-proof.test.mjs",
+          "name": "original ERS proof authenticates the first whole-data bound independently of later renewal"
+        },
+        {
+          "file": "reference/archive-original-proof.test.mjs",
+          "name": "original ERS proof preserves fractional accuracy and exclusive protection boundaries"
+        },
+        {
+          "file": "reference/organization-history-independent.test.mjs",
+          "name": "missing latest retained authority coverage preserves an authenticated initial proof and historical view"
+        },
+        {
+          "file": "reference/organization-history-independent.test.mjs",
+          "name": "late archive renewal cannot restore an expired original protection interval"
+        },
+        {
+          "file": "reference/xmlers-contract.test.mjs",
+          "name": "XMLERS preservation retains the original proof across TSA and hash renewal"
+        },
+        {
+          "file": "reference/xmlers-contract.test.mjs",
+          "name": "XMLERS preservation rejects a genuinely signed late hash renewal"
+        },
+        {
+          "file": "reference/xmlers-contract.test.mjs",
+          "name": "XMLERS preservation distinguishes missing lifetimes and unknown TSA from invalid bytes"
+        },
+        {
+          "file": "reference/xmlers-contract.test.mjs",
+          "name": "XMLERS preservation cannot hide invalid mathematics or late renewal behind missing status"
+        }
+      ],
+      "gap": "Selected CMS/native mdoc offline preservation covers retained scoped authority/status history, root and custodian succession, atomic archive publication, renewal/reconciliation and separate historical/current results. Separate CAdES and PAdES adapters add bounded P-256/direct-root/full-CRL ATSv3 and PDF DSS/document-timestamp preservation respectively. The separate XMLERS lifetime API covers the selected canonical single-object encoding and per-token TSA rotation; retained-document composition remains DER ERS. JAdES augmentation, additional PKI and algorithm profiles, operational clock/custody/replication assurance, an independent complete implementation and external assessment remain open."
+    },
+    {
+      "id": "CC-CORE-10",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/timestamp-verifier.test.mjs",
+          "name": "nonce-free standalone proof is valid without claiming a nonce binding"
+        },
+        {
+          "file": "reference/timestamp-verifier.test.mjs",
+          "name": "unsupported response status retains bad-signature INVALID precedence"
+        },
+        {
+          "file": "reference/timestamp-service.test.mjs",
+          "name": "unknown signer outcome never repeats signing and reconciles the original signature"
+        },
+        {
+          "file": "reference/timestamp-service.test.mjs",
+          "name": "a known appointment gap inside the timestamp interval prevents signing"
+        },
+        {
+          "file": "reference/timestamp-client.test.mjs",
+          "name": "lost transport result is not replayed and only an exact bound response reconciles"
+        },
+        {
+          "file": "reference/timestamp-client.test.mjs",
+          "name": "a timely received response keeps its first trusted receipt time across a failed completion and late reconciliation"
+        }
+      ],
+      "gap": "The standalone RFC 3161 application selects P-256, direct-root/full-CRL trust, current scoped authority and explicit clock admission, with durable issuance/client recovery. Operational time assurance, assessed key custody and complete independent application implementations remain open."
+    },
+    {
+      "id": "CC-DOC-01",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/sdk-results.test.mjs",
+          "name": "execution plans are declared in CDDL and SDK enforces the selected policy"
+        },
+        {
+          "file": "reference/passkey.test.mjs",
+          "name": "raw proof rejects an ordinary assertion, substituted raw output, and double-hashed input"
+        },
+        {
+          "file": "reference/foundation.test.mjs",
+          "name": "a retained direct mDL and signer package verifies without new v2 issuance"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "document evidence binds trusted time and subject admission for CMS and native mdoc"
+        },
+        {
+          "file": "reference/sdk-results.test.mjs",
+          "name": "ordinary WebAuthn completes CMS and mdoc document verification without raw signing or execution proposals"
+        },
+        {
+          "file": "reference/retained-document.test.mjs",
+          "name": "retains offline authorization, renewed preservation and later admissibility separately"
+        },
+        {
+          "file": "reference/evidence-plan.test.mjs",
+          "name": "nested verification plans and independent activation leaves are forbidden even with valid commitments"
+        },
+        {
+          "file": "reference/registration-authorization.test.mjs",
+          "name": "personal mdoc offer retains separate CMS-byte and signed-body registration commitments"
+        },
+        {
+          "file": "reference/mdoc-certified-contract.test.mjs",
+          "name": "DOCUMENT requires distinct authenticated CMS-byte and RA-body commitments"
+        },
+        {
+          "file": "reference/timestamp-name.test.mjs",
+          "name": "RFC3161 timestamp admission corpus binds exact signed bytes and independent certificate controls"
+        },
+        {
+          "file": "reference/timestamp-name.test.mjs",
+          "name": "RFC3161 timestamp admission ${profile} raw vector: ${row.id}"
+        }
+      ],
+      "gap": "Ordinary WebAuthn completes selected CMS and mdoc document plans without raw-signing or execution proposals. Independent full-profile interoperability remains unrecorded."
+    },
+    {
+      "id": "CC-DOC-02",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "organization evidence rejects authority substitution, wrong grants and revocation at the proof bound"
+        },
+        {
+          "file": "reference/organization-delegation-application.test.mjs",
+          "name": "organization application produces one real signature and independently verifies original flat evidence"
+        },
+        {
+          "file": "reference/organization-delegation-evidence.test.mjs",
+          "name": "organization path cannot reduce the inherited minimum number of people"
+        },
+        {
+          "file": "reference/organization-delegation-evidence.test.mjs",
+          "name": "organization known off-path registration compromise follows its key into a new registration"
+        },
+        {
+          "file": "reference/organization-delegation-durability.test.mjs",
+          "name": "organization actual process death after signing reconciles exact bytes without another private action"
+        },
+        {
+          "file": "reference/organization-delegation-durability.test.mjs",
+          "name": "organization retains the earliest effective revocation through later heads and an actual restart"
+        },
+        {
+          "file": "reference/organization-delegation-durability.test.mjs",
+          "name": "organization final application admission withholds an already committed gateway result"
+        },
+        {
+          "file": "reference/organization-history-independent.test.mjs",
+          "name": "historical organization acceptance preserves original bytes after issuer expiry and scoped succession"
+        },
+        {
+          "file": "reference/organization-history-independent.test.mjs",
+          "name": "retrospective permission never releases a completed signature after current workload exit"
+        },
+        {
+          "file": "reference/organization-history-independent.test.mjs",
+          "name": "one verifier retains authenticated credential compromise after a later GOOD-only refresh"
+        },
+        {
+          "file": "reference/organization-history-independent.test.mjs",
+          "name": "an available bad original approval remains INVALID when another required original is missing"
+        },
+        {
+          "file": "reference/organization-history-independent.test.mjs",
+          "name": "a loose caller data deadline cannot override the earliest raw approver key cutoff"
+        },
+        {
+          "file": "reference/organization-history-source.test.mjs",
+          "name": "declarative memory results preserve the legacy complete result and have no receipt"
+        },
+        {
+          "file": "reference/organization-history-source.test.mjs",
+          "name": "one memory source shares admitted incidents across verifier instances"
+        },
+        {
+          "file": "reference/organization-history-vectors.test.mjs",
+          "name": "saved organization history cases satisfy independently frozen semantics and complete results"
+        },
+        {
+          "file": "reference/organization-history-knowledge.test.mjs",
+          "name": "durable source commits exact originals and preserves the complete fresh assessment"
+        },
+        {
+          "file": "reference/organization-history-knowledge.test.mjs",
+          "name": "a different original target sharing the subject key inherits a committed compromise"
+        },
+        {
+          "file": "reference/organization-history-knowledge.test.mjs",
+          "name": "failed commit acknowledgement poisons the source and a new source reauthenticates the commit"
+        },
+        {
+          "file": "reference/organization-history-knowledge.test.mjs",
+          "name": "genuinely separate processes retain a committed incident and recover exact public originals"
+        },
+        {
+          "file": "reference/organization-history-knowledge.test.mjs",
+          "name": "overlapping writer processes reload the committed incident before returning a verdict"
+        },
+        {
+          "file": "reference/organization-history-knowledge.test.mjs",
+          "name": "a changed artifact map cannot return another retained pair under the original evidence ID"
+        },
+        {
+          "file": "reference/organization-history-knowledge.test.mjs",
+          "name": "sticky capacity replays a genuine retained compromise and advances only selected K"
+        },
+        {
+          "file": "reference/organization-history-knowledge.test.mjs",
+          "name": "complete database rollback demonstrates the documented local-storage limitation"
+        },
+        {
+          "file": "reference/organization-history-durable-independent.test.mjs",
+          "name": "independent durable invalid target bindings cannot poison a different original"
+        },
+        {
+          "file": "reference/organization-history-durable-independent.test.mjs",
+          "name": "independent durable crashes respect transaction boundaries"
+        },
+        {
+          "file": "reference/organization-history-durable-independent.test.mjs",
+          "name": "independent durable concurrent writers retain both negative classes in either order"
+        },
+        {
+          "file": "reference/organization-history-durable-independent.test.mjs",
+          "name": "independent durable stale positive reloads a concurrent negative commit"
+        },
+        {
+          "file": "reference/organization-history-durable-independent.test.mjs",
+          "name": "independent durable malformed knowledge never advances the selected time"
+        },
+        {
+          "file": "reference/preserved-certificate-status.test.mjs",
+          "name": "saved CMS and ERS distinguish status proof time from document proof and incident time"
+        },
+        {
+          "file": "reference/preserved-certificate-status.test.mjs",
+          "name": "independently preserved compromise admits without an original and remains sticky after restart"
+        },
+        {
+          "file": "reference/preserved-certificate-status.test.mjs",
+          "name": "a certificate-status ERS cannot substitute for a delegation-status CMS proof"
+        },
+        {
+          "file": "reference/preserved-delegation-status.test.mjs",
+          "name": "saved preserved delegation status vectors satisfy the frozen full-result matrix"
+        },
+        {
+          "file": "reference/preserved-delegation-status.test.mjs",
+          "name": "original-matching CMS needs both the attached proof and package-P authority"
+        },
+        {
+          "file": "reference/preserved-delegation-status.test.mjs",
+          "name": "preserved compromise retains its original and exact proof across fresh processes"
+        },
+        {
+          "file": "reference/organization-history-source.test.mjs",
+          "name": "only the external resolver admits the TSA that publishes the retained history"
+        },
+        {
+          "file": "reference/preserved-delegation-status.test.mjs",
+          "name": "hash-consistent altered ERS bytes are reauthenticated during durable replay"
+        }
+      ],
+      "gap": "Direct organization seals and the separately selected current X509/CMS delegation application exercise scoped authority, an attenuating path, raw independent approvals and durable execution/recovery. The retained-evidence verifier adds complete-package ERS preservation, explicit proof-time and current-knowledge views, scoped successor status and cumulative authenticated negative knowledge. Its dedicated SQLite source reauthenticates retained raw material across process restarts and returns a receipt only for the documented storage outcome; retained bytes and historical results grant no current execution permission. Whole-database rollback cannot be detected without an external anchor. Selected credential CertificateStatus and external OrganizationDelegationStatus may each carry an RFC 4998 proof over the exact complete CMS. Their exact status authority is admitted at publication S and first status proof P_status under knowledge K, with S <= P_status <= K and continuous protection through K. Organization status retains exact typed-target admission, original-package P obligations and original-dependent raw replay; duplicate CMS bytes do not waive an attached proof or P admission. These proofs do not replace current positive coverage or retained negative knowledge. Organizational mdoc, arbitrary graphs, per-object proofs for original-package roles retired before the first complete-package proof, independently assessed identity/custody and a second complete implementation remain open."
+    },
+    {
+      "id": "CC-DOC-03",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/lifecycle.test.mjs",
+          "name": "encryption recovery needs distinct approvals, encrypts only to bound recipient, excludes signing paths"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "certified encryption closes admission, delivery and recovery with purpose and replay controls"
+        },
+        {
+          "file": "reference/openssl.test.mjs",
+          "name": "independent OpenSSL and reference exchange ML-KEM AuthEnvelopedData in both directions"
+        },
+        {
+          "file": "reference/recovery-security.test.mjs",
+          "name": "revocation learned during root loading prevents release and leaves an uncertain operation"
+        },
+        {
+          "file": "reference/recovery-security.test.mjs",
+          "name": "recovery completion failure stays uncertain after restart and never reloads the root"
+        },
+        {
+          "file": "reference/recovery-security.test.mjs",
+          "name": "recovery requests and saved results stay isolated across trust domains sharing a journal"
+        },
+        {
+          "file": "reference/recovery-security.test.mjs",
+          "name": "recovery rejects ML-KEM-512 before reserving a request or loading a root"
+        },
+        {
+          "file": "reference/recovery-security.test.mjs",
+          "name": "recovery reconciles committed ml-kem-768 result after acknowledgement loss"
+        },
+        {
+          "file": "reference/recovery-security.test.mjs",
+          "name": "recovery reconciles committed ml-kem-1024 result after acknowledgement loss"
+        },
+        {
+          "file": "reference/recovery-security.test.mjs",
+          "name": "live completed recovery rechecks authority before replay and preserves read-only retrieval"
+        }
+      ],
+      "gap": "Certified recipient delivery and two-operator encryption-key recovery are exercised; external recovery services and hardware key import remain unassessed."
+    },
+    {
+      "id": "CC-DOC-04",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/cades.test.mjs",
+          "name": "signature timestamp request hashes raw signature octets and excludes the OCTET STRING tag and length"
+        },
+        {
+          "file": "reference/cades-interop.test.mjs",
+          "name": "OpenSSL CMS verification proves original signature remains valid after independently encoded unsigned ATS augmentation"
+        },
+        {
+          "file": "reference/cades-security.test.mjs",
+          "name": "originalCMS guard rejects a different otherwise valid original signature"
+        },
+        {
+          "file": "reference/containers.test.mjs",
+          "name": "PAdES actual PDF ByteRange, detached CMS and incremental second signature"
+        },
+        {
+          "file": "reference/security-engineering.test.mjs",
+          "name": "CMS rejects relative OIDs and wrong signed-attribute value types even with a valid signature"
+        },
+        {
+          "file": "reference/certificate-key-usage.test.mjs",
+          "name": "rejects signed malformed KeyUsage extension schemas"
+        },
+        {
+          "file": "reference/pades.test.mjs",
+          "name": "selected PAdES B/T/LT/LTA lifecycle preserves every previous revision and approval CMS byte"
+        },
+        {
+          "file": "reference/pades.test.mjs",
+          "name": "independent PDF and CMS fixture has a real page and OpenSSL-verified detached signature"
+        },
+        {
+          "file": "reference/pades-structure.test.mjs",
+          "name": "a timestamp cannot legitimize an earlier unauthorized page modification"
+        }
+      ],
+      "gap": "Selected container behavior is tested. The custom reference parsers and SDK are not recommended production security boundaries; evaluated production parser integration, semantic equivalence and complete rendering coverage need independent review."
+    },
+    {
+      "id": "CC-DOC-05",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/cades-boundaries.test.mjs",
+          "name": "historical validation cannot authenticate an uncovered timestamp after current TSA key protection ends"
+        },
+        {
+          "file": "reference/cades-boundaries.test.mjs",
+          "name": "historical B validation cannot authenticate an unprotected document signature after current signer key cutoff"
+        },
+        {
+          "file": "reference/cades-material.test.mjs",
+          "name": "negative CRL protected before root cutoff remains authenticated and INVALID"
+        },
+        {
+          "file": "reference/cades-material.test.mjs",
+          "name": "unprotected GOOD after root cutoff cannot be accepted on its claimed publication time"
+        },
+        {
+          "file": "reference/cades.test.mjs",
+          "name": "timely TSA succession preserves expired document and prior TSA certificates"
+        },
+        {
+          "file": "reference/cades.test.mjs",
+          "name": "historical material remains offline and authority queries retain actual knowledge time"
+        },
+        {
+          "file": "reference/cades-security.test.mjs",
+          "name": "accuracy upper bound equal to a protection deadline is too late"
+        },
+        {
+          "file": "reference/cades-security.test.mjs",
+          "name": "old CRL bytes cannot be reused historically without ATS protection"
+        },
+        {
+          "file": "reference/containers.test.mjs",
+          "name": "RFC3161 TSA request/response validates imprint, nonce, policy, EKU and POE interval"
+        },
+        {
+          "file": "reference/containers.test.mjs",
+          "name": "RFC4998 creation, timestamp renewal and original-data hash renewal"
+        },
+        {
+          "file": "reference/authority.test.mjs",
+          "name": "CRL and OCSP bind issuer, serial, nonce, publication interval and revocation"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "document evidence binds trusted time and subject admission for CMS and native mdoc"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "organization evidence rejects authority substitution, wrong grants and revocation at the proof bound"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "timestamp accuracy and historical status cannot manufacture an earlier proof bound"
+        },
+        {
+          "file": "reference/document-evidence.test.mjs",
+          "name": "offline document verification retains standalone MTC trust, time and status requirements"
+        },
+        {
+          "file": "reference/archive-security.test.mjs",
+          "name": "ERS preservation enforces initial, TSA and hash lifetimes across renewal"
+        },
+        {
+          "file": "reference/archive-security.test.mjs",
+          "name": "ERS preservation uses whole accuracy intervals and the timestamp hash when omitted"
+        },
+        {
+          "file": "reference/archive-security.test.mjs",
+          "name": "standalone MTC document evidence survives certificate expiry with a distinct historical result"
+        },
+        {
+          "file": "reference/archive-security.test.mjs",
+          "name": "preserved GOOD evidence cannot override subsequently known certificate compromise"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "root succession needs both quorums, retained links and explicit algorithm lifetimes"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "publication time and authority admission cannot be supplied by backdated content"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "lost renewal responses reconcile the exact retained timestamp without another TSA execution"
+        },
+        {
+          "file": "reference/retained-authorities.test.mjs",
+          "name": "process termination between archive write and SQLite commit cannot publish half a renewal"
+        },
+        {
+          "file": "reference/retained-document.test.mjs",
+          "name": "retains offline authorization, renewed preservation and later admissibility separately"
+        },
+        {
+          "file": "reference/status-results.test.mjs",
+          "name": "CRL, OCSP, Status List and experimental status share authenticated result semantics"
+        },
+        {
+          "file": "reference/pades.test.mjs",
+          "name": "timely document timestamp succession preserves expired signer and first TSA certificates"
+        },
+        {
+          "file": "reference/pades-security.test.mjs",
+          "name": "actual knowledgeTime cannot hide later known compromise applying to the first timestamp"
+        },
+        {
+          "file": "reference/pades-security.test.mjs",
+          "name": "current DSS appended after the last timestamp has no retroactive coverage"
+        },
+        {
+          "file": "reference/organization-history-source.test.mjs",
+          "name": "declarative source retains exact fractional P for scoped authority queries"
+        },
+        {
+          "file": "reference/organization-history-vectors.test.mjs",
+          "name": "saved organization replay is offline and independent of wall clock and working directory"
+        },
+        {
+          "file": "reference/mtc-version.test.mjs",
+          "name": "MTC wire profiles: ${row.name}"
+        },
+        {
+          "file": "reference/xmlers-contract.test.mjs",
+          "name": "XMLERS preservation retains the original proof across TSA and hash renewal"
+        },
+        {
+          "file": "reference/xmlers-contract.test.mjs",
+          "name": "XMLERS preservation rejects a genuinely signed late hash renewal"
+        },
+        {
+          "file": "reference/xmlers-contract.test.mjs",
+          "name": "XMLERS preservation distinguishes missing lifetimes and unknown TSA from invalid bytes"
+        },
+        {
+          "file": "reference/xmlers-contract.test.mjs",
+          "name": "XMLERS preservation cannot hide invalid mathematics or late renewal behind missing status"
+        },
+        {
+          "file": "reference/mdoc-certified-contract.test.mjs",
+          "name": "signed native mdoc status references reject malformed contracts before authority resolution"
+        },
+        {
+          "file": "reference/timestamp-name.test.mjs",
+          "name": "RFC3161 timestamp admission corpus binds exact signed bytes and independent certificate controls"
+        },
+        {
+          "file": "reference/timestamp-name.test.mjs",
+          "name": "RFC3161 timestamp admission ${profile} raw vector: ${row.id}"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 evidence-record layers and an evidence record over a classical CMS"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 applies to a classical signature timestamp as well as the signature it covers"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "a timestamp whose content-type attribute is id-data is INVALID CMS_CONTENT_TYPE_ATTRIBUTE"
+        }
+      ],
+      "gap": "Selected CMS/native mdoc offline preservation covers retained scoped authority/status history, root and custodian succession, atomic archive publication, renewal/reconciliation and separate historical/current results. Separate CAdES and PAdES adapters add bounded P-256/direct-root/full-CRL ATSv3 and PDF DSS/document-timestamp preservation respectively. The separate XMLERS lifetime API covers the selected canonical single-object encoding and per-token TSA rotation; retained-document composition remains DER ERS. JAdES augmentation, additional PKI and algorithm profiles, operational clock/custody/replication assurance, an independent complete implementation and external assessment remain open."
+    },
+    {
+      "id": "CC-DOC-06",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "published CMS and native mdoc originals lack only their retained activation body"
+        },
+        {
+          "file": "reference/human-mdoc-vectors.test.mjs",
+          "name": "published HUMAN_MDOC activation vectors replay to their exact expectations"
+        },
+        {
+          "file": "reference/mtc08-cms-vectors.test.mjs",
+          "name": "published MTC -08 CMS vectors replay to their manifest expectations"
+        },
+        {
+          "file": "reference/mtc08-cms-vectors.test.mjs",
+          "name": "published MTC -08 CMS vectors give the same decision through verifySignaturePackage"
+        },
+        {
+          "file": "reference/mtc08-cms-vectors.test.mjs",
+          "name": "published MTC -08 CMS retained cases separate preservation, H and current K"
+        },
+        {
+          "file": "reference/mtc08-cms-vectors.test.mjs",
+          "name": "MTC -08 CMS vector time choices are explicit and replay ignores the clock"
+        },
+        {
+          "file": "reference/native-mdoc-v3-vectors.test.mjs",
+          "name": "native mdoc v3 checks direct WebAuthn activation and trusted time separately"
+        },
+        {
+          "file": "reference/native-mdoc-v3-vectors.test.mjs",
+          "name": "source-only mdoc v3 retained decisions keep status, authorization and ERS renewal separate"
+        },
+        {
+          "file": "reference/native-mdoc-v3-vectors.test.mjs",
+          "name": "native mdoc v3 reader checks the pinned inventory and every listed file before verification"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "published negative documents preserve exact typed outcomes"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "published replay is offline and uses its declared knowledge time"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "published ERS records distinguish timely missing and late renewal"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "published retained lifecycle separates preservation from current admissibility"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "published corpus inventory contains only public material and exact hashes"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "vector loader rejects corrupt inventories and unsafe file references"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "vector runner rejects an incorrect expected verdict"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "document replay uses the supplied public verifier factory"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "vector loader detects replacement of a checked manifest or material"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "vector loader bounds descriptor reads when a file grows"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "vector loader rejects truncation during a descriptor read"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "vector loader closes its descriptor after a read failure"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "vector loader retains directory and escaping link rejection"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "vector loader closes descriptors after successful loading"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "retained ERS bridge reports missing latest governance coverage without changing original bytes"
+        },
+        {
+          "file": "reference/document-vectors.test.mjs",
+          "name": "pre-contract RAR2 corpus keeps its original profile and bytes"
+        }
+      ],
+      "gap": "The earlier CMS and mdoc originals lack retained activation bodies. The separate MTC -08 CMS and native mdoc v3 corpora include signed WebAuthn activation bodies. The installed SDK replays ten CMS and seven mdoc document cases. Source readers also replay four CMS and ten mdoc retained cases. Under the default tier A deadline, the complete examples lack timely post-quantum proof of their ES256 assertions. The CMS document cms-webauthn-valid returns INDETERMINATE/CLASSICAL_DEADLINE_NO_POE through both the SDK and verifySignaturePackage. In cms-webauthn-retained-renewed and native mdoc full, preservation is VALID while historical authorization and current admissibility are INDETERMINATE/CLASSICAL_DEADLINE_NO_POE. Use the current manifest expectations for replay. The earlier positive verdicts are historical controls. These synthetic cases do not establish independent implementation or operational archive assurance."
+    },
+    {
+      "id": "CC-MDOC-01",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/foundation-security.test.mjs",
+          "name": "identity admission cannot authorize a wrong session, denied identity or replayed approval"
+        },
+        {
+          "file": "reference/authority.test.mjs",
+          "name": "RA decision and signed RAR bind issuer policy, profile, subject request and one issuance"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "RAR rejects ${boundary} replay at an independent issuer"
+        },
+        {
+          "file": "reference/audit-regressions.test.mjs",
+          "name": "MDOC offer enforces signed scope and authorization lifetime before durable allocation"
+        }
+      ],
+      "gap": "Scoped native issuance and cross-domain/issuer replay rejection are exercised. Interoperability with every selected external identity source still needs independent evidence."
+    },
+    {
+      "id": "CC-MDOC-02",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/foundation.test.mjs",
+          "name": "a retained direct mDL and signer package verifies without new v2 issuance"
+        },
+        {
+          "file": "reference/mdoc.test.mjs",
+          "name": "framework issuance binds the exact DS certificate through the component protected thumbprint"
+        }
+      ],
+      "gap": "Government-style ISO identity issuance and retained combined v2 verification are synthetic; external government or independent CA interoperability is not recorded."
+    },
+    {
+      "id": "CC-MDOC-03",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/foundation.test.mjs",
+          "name": "a retained direct mDL and signer package verifies without new v2 issuance"
+        },
+        {
+          "file": "reference/foundation.test.mjs",
+          "name": "DeviceKey and independent ML-DSA profiles preserve distinct key and algorithm semantics"
+        },
+        {
+          "file": "reference/component-integration.test.mjs",
+          "name": "locked component snapshots retain the exact reviewed bytes"
+        },
+        {
+          "file": "reference/component-integration.test.mjs",
+          "name": "mdoc status TTL is authenticated and cannot erase invalid or revoked evidence"
+        }
+      ],
+      "gap": "Native certificate semantics need full external parser/issuer interoperability vectors."
+    },
+    {
+      "id": "CC-MDOC-04",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/foundation.test.mjs",
+          "name": "DeviceKey and independent ML-DSA profiles preserve distinct key and algorithm semantics"
+        },
+        {
+          "file": "reference/sdk-results.test.mjs",
+          "name": "execution plans are declared in CDDL and SDK enforces the selected policy"
+        },
+        {
+          "file": "reference/mdoc-activation-evidence.test.mjs",
+          "name": "mdoc HUMAN_MDOC package retains the PERSONAL_MDOC form and verifies"
+        },
+        {
+          "file": "reference/mdoc-activation-evidence.test.mjs",
+          "name": "${transport}: the disclosed form verifies and reports NOT_EVALUATED"
+        }
+      ],
+      "gap": "Candidate same/separate key modes are tested; additional original designs need their own contracts."
+    },
+    {
+      "id": "CC-MDOC-05",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/foundation.test.mjs",
+          "name": "DeviceKey and independent ML-DSA profiles preserve distinct key and algorithm semantics"
+        },
+        {
+          "file": "reference/mdoc-deferred-s2.test.mjs",
+          "name": "selected historical mdoc H/K presentation"
+        }
+      ],
+      "gap": "Classical/PQ assertion separation still needs reviewed threat-model and long-term assurance analysis."
+    },
+    {
+      "id": "CC-PASSKEY-01",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/passkey.test.mjs",
+          "name": "raw proof rejects an ordinary assertion, substituted raw output, and double-hashed input"
+        },
+        {
+          "file": "reference/passkey.test.mjs",
+          "name": "raw browser driver rejects unavailable capability and excessive messages before prompting"
+        },
+        {
+          "file": "reference/sdk-results.test.mjs",
+          "name": "ordinary WebAuthn completes CMS and mdoc document verification without raw signing or execution proposals"
+        },
+        {
+          "file": "reference/classical-deadline.test.mjs",
+          "name": "S2 applies to passkey raw signatures, an ecdsa-p256 external-authenticator exception"
+        }
+      ],
+      "gap": "Software authenticator examples do not prove support in deployed authenticators."
+    },
+    {
+      "id": "CC-PASSKEY-02",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/passkey.test.mjs",
+          "name": "registry consumes enrollment once and rejects issuance with a different subject or identity"
+        }
+      ],
+      "gap": "Real-device custody, recovery and device-change assurance need external evaluation."
+    },
+    {
+      "id": "CC-PASSKEY-03",
+      "coverage": "partial",
+      "tests": [
+        {
+          "file": "reference/passkey.test.mjs",
+          "name": "raw browser driver rejects unavailable capability and excessive messages before prompting"
+        },
+        {
+          "file": "reference/sdk-results.test.mjs",
+          "name": "execution plans are declared in CDDL and SDK enforces the selected policy"
+        }
+      ],
+      "gap": "Negative capability and plan checks cover selected candidates, not all future extensions."
+    }
+  ]
+}

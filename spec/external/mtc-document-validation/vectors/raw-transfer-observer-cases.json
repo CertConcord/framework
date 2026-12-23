@@ -1,0 +1,121 @@
+{
+ "format": "original-transfer-observer-cases-v1",
+ "cases": [
+  {
+   "id": "transfer-observer-one-observer",
+   "transfers": "one-observer",
+   "required": 1,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "transfer-observer-two-observers",
+   "transfers": "two-observers",
+   "required": 2,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "transfer-observer-two-observers-one-required",
+   "transfers": "two-observers",
+   "required": 1,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "transfer-observer-without-observer-policy",
+   "transfers": "second-unobserved",
+   "noObservers": true,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "transfer-observer-second-unobserved",
+   "transfers": "second-unobserved",
+   "required": 1,
+   "expected": "RETIREMENT_TRANSFER_UNOBSERVED"
+  },
+  {
+   "id": "transfer-observer-one-of-two-required",
+   "transfers": "one-of-two-observers",
+   "required": 2,
+   "expected": "RETIREMENT_TRANSFER_UNOBSERVED"
+  },
+  {
+   "id": "transfer-observer-observer-repeated",
+   "transfers": "observer-repeated",
+   "required": 2,
+   "expected": "RETIREMENT_TRANSFER_UNOBSERVED"
+  },
+  {
+   "id": "transfer-observer-shared-key-two-ids",
+   "transfers": "shared-key-two-ids",
+   "required": 2,
+   "alias": true,
+   "expected": "RETIREMENT_TRANSFER_UNOBSERVED"
+  },
+  {
+   "id": "transfer-observer-unlisted-beside-listed",
+   "transfers": "unlisted-beside-listed",
+   "required": 1,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "transfer-observer-other-handoff",
+   "transfers": "other-handoff",
+   "required": 1,
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "transfer-observer-other-set",
+   "transfers": "other-set",
+   "required": 1,
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "transfer-observer-other-time",
+   "transfers": "other-time",
+   "required": 1,
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "transfer-observer-item-missing",
+   "transfers": "item-missing",
+   "required": 1,
+   "expected": "RETIREMENT_TRANSFER_SCOPE"
+  },
+  {
+   "id": "transfer-observer-unadmitted-observer",
+   "transfers": "unadmitted-observer",
+   "required": 1,
+   "expected": "RETIREMENT_TRANSFER_UNOBSERVED"
+  },
+  {
+   "id": "transfer-observer-signed-by-other-key",
+   "transfers": "signed-by-other-key",
+   "required": 1,
+   "expected": "TRANSFER_OBSERVATION_SIGNATURE"
+  },
+  {
+   "id": "transfer-observer-observer-key-is-archive-key",
+   "transfers": "one-observer",
+   "required": 1,
+   "observerKeyFromArchive": true,
+   "expected": "RETIREMENT_KEY"
+  },
+  {
+   "id": "transfer-observer-required-above-list",
+   "transfers": "two-observers",
+   "required": 3,
+   "expected": "RETIREMENT_INPUT"
+  },
+  {
+   "id": "transfer-observer-archive-key-is-rotation-key",
+   "transfers": "one-observer",
+   "required": 1,
+   "rotationKeyFromArchive": true,
+   "expected": "RETIREMENT_KEY"
+  },
+  {
+   "id": "transfer-observer-rotation-back-to-retired-key",
+   "format": "rotation",
+   "expected": "RETIREMENT_ROTATION_KEY_UNKNOWN"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "certconcord-checkpoint-extension-line-v1",
+  "synthetic": true,
+  "source": "Labs V1 X1_one_extension.note (vc-limit-verdicts-20261130)",
+  "noteSHA256": "258aac502f5ab3b5a6db450ee65f3c79abb83042a108885b85ac14871db10cf8",
+  "note": "log.example/labs\n6\nCHg6Uj0mBIDeLM8JdtdBHtitrwb3XVpd4iVMWPlo7Kk=\next.example/one 1\n\n— log.example/labs I+mL4+6uT8GRB6SgTPpRiyksBr0KRCmfc1VM9c67JRV98fyhcRhonK5ScAj7GwJ6QIxCkXkKc/dLXOxQZ+9tfHgGdAY=\n",
+  "log": {
+    "name": "log.example/labs",
+    "origin": "log.example/labs",
+    "publicKeyHex": "302a300506032b6570032100fd22b97eabbb9ace0d51deac20489f9dfb9b749ef51a6cd4d9afd0802614cf60"
+  },
+  "expected": {
+    "overall": "UNSUPPORTED",
+    "reason": "CHECKPOINT_EXTENSIONS_UNSUPPORTED"
+  },
+  "forged": {
+    "description": "The same note with bit 0 of signature byte 6 (byte 10 after the 4-byte key ID) flipped. The log signature covers the extension line, so it is checked first.",
+    "noteSHA256": "e1d098e1207896ae36ba1abb69866ee9bff0c6ca33bdc4920545511014f7439a",
+    "note": "log.example/labs\n6\nCHg6Uj0mBIDeLM8JdtdBHtitrwb3XVpd4iVMWPlo7Kk=\next.example/one 1\n\n— log.example/labs I+mL4+6uT8GRB6WgTPpRiyksBr0KRCmfc1VM9c67JRV98fyhcRhonK5ScAj7GwJ6QIxCkXkKc/dLXOxQZ+9tfHgGdAY=\n",
+    "expected": {
+      "overall": "INVALID",
+      "reason": "NOTE_UNTRUSTED_SIGNATURE"
+    }
+  }
+}

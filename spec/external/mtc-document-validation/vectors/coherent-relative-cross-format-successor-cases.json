@@ -1,0 +1,26 @@
+{
+  "format": "original-cross-format-successor-cases-v1",
+  "sourceCorpus": "vectors/coherent-relative-cross-format-successor.json",
+  "cases": [
+    {"id":"successor-pades-31-items","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"BOUND_CLAIMS"},
+    {"id":"successor-pades-old-second","expectedResponsibility":"INDETERMINATE","expectedObservation":"INDETERMINATE","expectedResponsibilityReason":"TRANSFER_SET_GAP","expectedObservationReason":"TRANSFER_SET_GAP"},
+    {"id":"successor-pades-scope-missing","expectedResponsibility":"INDETERMINATE","expectedObservation":"BOUND_CLAIMS","expectedResponsibilityReason":"TRANSFER_SCOPE_MISSING"},
+    {"id":"successor-pades-manifest-missing","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"INDETERMINATE","expectedObservationReason":"TRANSFER_ITEM_MISSING"},
+    {"id":"successor-pades-cross-manifest","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedObservationReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"successor-pades-signed-wrong-digest","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedObservationReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"successor-pades-future-at-first","expectedError":"TRANSFER_INPUT"},
+    {"id":"successor-pades-bad-signature","expectedError":"TRANSFER_HANDOFF_SIGNATURE"},
+    {"id":"successor-pades-anchor-mismatch","expectedError":"TRANSFER_SET_ANCHOR"},
+    {"id":"successor-pades-admission-too-early","expectedError":"TRANSFER_SET_TIME"},
+    {"id":"successor-jades-31-items","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"BOUND_CLAIMS"},
+    {"id":"successor-jades-old-second","expectedResponsibility":"INDETERMINATE","expectedObservation":"INDETERMINATE","expectedResponsibilityReason":"TRANSFER_SET_GAP","expectedObservationReason":"TRANSFER_SET_GAP"},
+    {"id":"successor-jades-scope-missing","expectedResponsibility":"INDETERMINATE","expectedObservation":"BOUND_CLAIMS","expectedResponsibilityReason":"TRANSFER_SCOPE_MISSING"},
+    {"id":"successor-jades-manifest-missing","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"INDETERMINATE","expectedObservationReason":"TRANSFER_ITEM_MISSING"},
+    {"id":"successor-jades-cross-manifest","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedObservationReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"successor-jades-signed-wrong-digest","expectedResponsibility":"BOUND_CLAIMS","expectedObservation":"REJECTED","expectedObservationReason":"TRANSFER_BYTES_MISMATCH"},
+    {"id":"successor-jades-future-at-first","expectedError":"TRANSFER_INPUT"},
+    {"id":"successor-jades-bad-signature","expectedError":"TRANSFER_HANDOFF_SIGNATURE"},
+    {"id":"successor-jades-anchor-mismatch","expectedError":"TRANSFER_SET_ANCHOR"},
+    {"id":"successor-jades-admission-too-early","expectedError":"TRANSFER_SET_TIME"}
+  ]
+}

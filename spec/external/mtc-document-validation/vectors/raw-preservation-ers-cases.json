@@ -1,0 +1,274 @@
+{
+ "format": "original-preservation-ers-cases-v1",
+ "cases": [
+  {
+   "id": "preservation-ers-renewed",
+   "manifest": "renewed",
+   "evidence": {
+    "primary": [
+     "renewed",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ]
+   },
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "preservation-ers-two-records",
+   "manifest": "renewed-and-initial-only",
+   "evidence": {
+    "primary": [
+     "renewed",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ],
+    "second": [
+     "initial-only",
+     [
+      [
+       "rsa"
+      ]
+     ]
+    ]
+   },
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "preservation-ers-without-policy",
+   "manifest": "renewed",
+   "evidence": {
+    "primary": [
+     "renewed",
+     null
+    ]
+   },
+   "noPolicy": true,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "preservation-ers-broken-without-policy",
+   "manifest": "broken",
+   "evidence": {
+    "primary": [
+     "broken",
+     null
+    ]
+   },
+   "noPolicy": true,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "preservation-ers-tsa-revoked-before-initial",
+   "manifest": "tsa-revoked-before-initial",
+   "evidence": {
+    "primary": [
+     "tsa-revoked-before-initial",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ]
+   },
+   "expected": "RETIREMENT_PRESERVATION_INVALID"
+  },
+  {
+   "id": "preservation-ers-last-chain-compromised",
+   "manifest": "last-chain-compromised",
+   "evidence": {
+    "primary": [
+     "last-chain-compromised",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ]
+   },
+   "expected": "RETIREMENT_PRESERVATION_INDETERMINATE"
+  },
+  {
+   "id": "preservation-ers-other-object",
+   "manifest": "other-object",
+   "evidence": {
+    "primary": [
+     "other-object",
+     [
+      [
+       "rsa"
+      ]
+     ]
+    ]
+   },
+   "expected": "RETIREMENT_PRESERVATION_INVALID"
+  },
+  {
+   "id": "preservation-ers-broken",
+   "manifest": "broken",
+   "evidence": {
+    "primary": [
+     "broken",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ]
+   },
+   "expected": "RETIREMENT_PRESERVATION_INVALID"
+  },
+  {
+   "id": "preservation-ers-not-an-evidence-record",
+   "manifest": "not-an-evidence-record",
+   "evidence": {
+    "primary": [
+     "not-an-evidence-record",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ]
+   },
+   "expected": "RETIREMENT_PRESERVATION_UNSUPPORTED"
+  },
+  {
+   "id": "preservation-ers-evidence-record-unsupported",
+   "manifest": "ats-attributes",
+   "evidence": {
+    "primary": [
+     "ats-attributes",
+     [
+      [
+       "rsa"
+      ]
+     ]
+    ]
+   },
+   "expected": "RETIREMENT_PRESERVATION_UNSUPPORTED"
+  },
+  {
+   "id": "preservation-ers-valid-and-indeterminate",
+   "manifest": "renewed-and-compromised",
+   "evidence": {
+    "primary": [
+     "renewed",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ],
+    "second": [
+     "last-chain-compromised",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ]
+   },
+   "expected": "RETIREMENT_PRESERVATION_INDETERMINATE"
+  },
+  {
+   "id": "preservation-ers-unsupported-and-rejected",
+   "manifest": "not-an-evidence-record-and-broken",
+   "evidence": {
+    "primary": [
+     "not-an-evidence-record",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ],
+    "second": [
+     "broken",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ]
+   },
+   "expected": "RETIREMENT_PRESERVATION_UNSUPPORTED"
+  },
+  {
+   "id": "preservation-ers-object-not-original-document",
+   "manifest": "renewed",
+   "evidence": {
+    "primary": [
+     "renewed",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ]
+   },
+   "objectId": "document-signature",
+   "expected": "RETIREMENT_INPUT"
+  },
+  {
+   "id": "preservation-ers-timestamp-evidence-missing",
+   "manifest": "renewed-and-initial-only",
+   "evidence": {
+    "primary": [
+     "renewed",
+     [
+      [
+       "rsa"
+      ],
+      [
+       "ml"
+      ]
+     ]
+    ],
+    "second": [
+     "initial-only",
+     null
+    ]
+   },
+   "expected": "RETIREMENT_INPUT"
+  }
+ ]
+}

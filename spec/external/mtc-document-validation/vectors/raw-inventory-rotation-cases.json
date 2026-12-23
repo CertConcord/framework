@@ -1,0 +1,130 @@
+{
+ "format": "original-inventory-rotation-cases-v1",
+ "cases": [
+  {
+   "id": "inventory-rotation-rotating",
+   "chain": "rotating",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "preservation-evidence:renewal-2"
+   ],
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "inventory-rotation-rotating-pinned",
+   "chain": "rotating",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "preservation-evidence:renewal-2"
+   ],
+   "pin": [
+    "mldsa65",
+    "mldsa87"
+   ],
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "inventory-rotation-rotating-algorithms-allowed",
+   "chain": "rotating",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "preservation-evidence:renewal-2"
+   ],
+   "algorithms": [
+    "ml-dsa-65",
+    "ml-dsa-87"
+   ],
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "inventory-rotation-one-link-without-rotation",
+   "chain": "one-link-without-rotation",
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "inventory-rotation-rotation-not-allowed",
+   "chain": "rotating",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "preservation-evidence:renewal-2"
+   ],
+   "rotationAllowed": false,
+   "expected": "RETIREMENT_ROTATION_UNSUPPORTED"
+  },
+  {
+   "id": "inventory-rotation-next-key-outside-pin",
+   "chain": "rotating",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "preservation-evidence:renewal-2"
+   ],
+   "pin": [
+    "mldsa65"
+   ],
+   "expected": "RETIREMENT_ROTATION_KEY_UNKNOWN"
+  },
+  {
+   "id": "inventory-rotation-next-key-unlisted",
+   "chain": "next-key-unlisted",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_ROTATION_KEY_UNKNOWN"
+  },
+  {
+   "id": "inventory-rotation-algorithm-not-allowed",
+   "chain": "rotating",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "preservation-evidence:renewal-2"
+   ],
+   "algorithms": [
+    "ml-dsa-65"
+   ],
+   "expected": "RETIREMENT_ROTATION_ALGORITHM"
+  },
+  {
+   "id": "inventory-rotation-next-key-is-current",
+   "chain": "next-key-is-current",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_MANIFEST"
+  },
+  {
+   "id": "inventory-rotation-retired-key-signs-next-link",
+   "chain": "retired-key-signs-next-link",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_BROKEN"
+  },
+  {
+   "id": "inventory-rotation-last-link-announces-rotation",
+   "chain": "last-link-rotates",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "pending": "mldsa87",
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "inventory-rotation-v2-link-in-v3-chain",
+   "chain": "v2-link-in-v3-chain",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_MANIFEST"
+  },
+  {
+   "id": "inventory-rotation-rotation-key-is-archive-key",
+   "chain": "rotating",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "preservation-evidence:renewal-2"
+   ],
+   "archiveAsRotationKey": true,
+   "expected": "RETIREMENT_KEY"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+  "format": "original-ldp-relative-document-ers-cases-v1",
+  "cases": [
+    {
+      "id": "ldp-relative-ers-initial-record",
+      "item": "good",
+      "expected": "CADES_ERS_BOUND_CLAIMS",
+      "stamps": 1
+    },
+    {
+      "id": "ldp-relative-ers-renewed-record",
+      "item": "renewed",
+      "expected": "CADES_ERS_BOUND_CLAIMS",
+      "stamps": 2
+    },
+    {
+      "id": "ldp-relative-ers-broken-renewal",
+      "item": "brokenRenewal",
+      "expected": "TIMESTAMP_IMPRINT_MISMATCH"
+    },
+    {
+      "id": "ldp-relative-ers-omitted-responder",
+      "item": "omittedResponder",
+      "expected": "CADES_LT_CERTIFICATES"
+    },
+    {
+      "id": "ldp-relative-ers-later-ca-revoked",
+      "item": "laterCaRevoked",
+      "expected": "CADES_LT_REVOKED"
+    },
+    {
+      "id": "ldp-relative-ers-wrong-document",
+      "item": "wrongDocument",
+      "expected": "ERS_GROUP_BINDING"
+    },
+    {
+      "id": "ldp-relative-ers-before-archive",
+      "item": "beforeArchive",
+      "expected": "CADES_ERS_BOUND_CLAIMS",
+      "stamps": 1
+    }
+  ]
+}

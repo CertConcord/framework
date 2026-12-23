@@ -1,0 +1,207 @@
+{
+  "format": "original-mtc-ldp00-response-cases-v1",
+  "corpus": "raw-mtc-ldp.json",
+  "cases": [
+    {
+      "id": "mtc-ldp-direct",
+      "response": "direct",
+      "expected": "LDP_RELATIVE_ISSUANCE_BOUND"
+    },
+    {
+      "id": "mtc-ldp-chained",
+      "response": "chained",
+      "expected": "LDP_RELATIVE_ISSUANCE_BOUND"
+    },
+    {
+      "id": "mtc09-ldp-format-not-selected",
+      "response": "direct",
+      "policyOverride": {"mtcRevision": "09"},
+      "expected": "REJECTED",
+      "reason": "MTC_POLICY"
+    },
+    {
+      "id": "mtc09-ldp-original-direct",
+      "response": "direct",
+      "policyOverride": {"mtcRevision": "09", "landmarkPublicationFormat": "mtc-08-section-6.4.3-lf"},
+      "expected": "LDP_RELATIVE_ISSUANCE_BOUND"
+    },
+    {
+      "id": "mtc09-ldp-original-chained",
+      "response": "chained",
+      "policyOverride": {"mtcRevision": "09", "landmarkPublicationFormat": "mtc-08-section-6.4.3-lf"},
+      "expected": "LDP_RELATIVE_ISSUANCE_BOUND"
+    },
+    {
+      "id": "mtc09-ldp-wrong-format-selection",
+      "response": "direct",
+      "policyOverride": {"mtcRevision": "09", "landmarkPublicationFormat": "mtc-tlog-unspecified"},
+      "expected": "REJECTED",
+      "reason": "MTC_POLICY"
+    },
+    {
+      "id": "mtc09-ldp-wrong-list-digest",
+      "response": "direct",
+      "policyOverride": {"mtcRevision": "09", "landmarkPublicationFormat": "mtc-08-section-6.4.3-lf", "landmarkPublicationSha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_SOURCE"
+    },
+    {
+      "id": "mtc-ldp-wrong-source-range",
+      "response": "wrong-source-range",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_CHAIN"
+    },
+    {
+      "id": "mtc-ldp-wrong-source-root",
+      "response": "wrong-source-root",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_CHAIN"
+    },
+    {
+      "id": "mtc-ldp-broken-second-link",
+      "response": "broken-second-link",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_CHAIN"
+    },
+    {
+      "id": "mtc-ldp-nonincreasing-target",
+      "response": "nonincreasing-target",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_CHAIN"
+    },
+    {
+      "id": "mtc-ldp-checkpoint-mismatch",
+      "response": "checkpoint-mismatch",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_CHECKPOINT"
+    },
+    {
+      "id": "mtc-ldp-bad-checkpoint-signature",
+      "response": "bad-checkpoint-signature",
+      "expected": "REJECTED",
+      "reason": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "mtc-ldp-source-digest-mismatch",
+      "response": "source-digest-mismatch",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_SOURCE"
+    },
+    {
+      "id": "mtc-ldp-truncated",
+      "response": "truncated",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_FORMAT"
+    },
+    {
+      "id": "mtc-ldp-trailing",
+      "response": "trailing",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_FORMAT"
+    },
+    {
+      "id": "mtc-ldp-bad-second-proof",
+      "response": "bad-second-proof",
+      "expected": "REJECTED",
+      "reason": "MTC_CONSISTENCY"
+    },
+    {
+      "id": "mtc-ldp-valid-unknown-id",
+      "response": "valid-unknown-id",
+      "expected": "LDP_RELATIVE_ISSUANCE_BOUND"
+    },
+    {
+      "id": "mtc-ldp-oversized-unknown-id",
+      "response": "oversized-unknown-id",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_FORMAT"
+    },
+    {
+      "id": "mtc-ldp-nonminimal-unknown-id",
+      "response": "nonminimal-unknown-id",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_FORMAT"
+    },
+    {
+      "id": "mtc-ldp-unterminated-unknown-id",
+      "response": "unterminated-unknown-id",
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_FORMAT"
+    },
+    {
+      "id": "mtc-ldp-missing-mirror",
+      "response": "direct",
+      "policyOverride": {
+        "requiredRoles": [
+          "ca",
+          "mirror"
+        ]
+      },
+      "expected": "REJECTED",
+      "reason": "MTC_CHECKPOINT_QUORUM"
+    },
+    {
+      "id": "mtc-ldp-stale-checkpoint",
+      "response": "direct",
+      "policyOverride": {
+        "ldpEvaluatedAt": "1780000041"
+      },
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_FRESHNESS"
+    },
+    {
+      "id": "mtc-ldp-future-checkpoint",
+      "response": "direct",
+      "policyOverride": {
+        "ldpEvaluatedAt": "1780000009"
+      },
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_FRESHNESS"
+    },
+    {
+      "id": "mtc-ldp-below-independent-watermark",
+      "response": "direct",
+      "policyOverride": {
+        "minimumTrustedTreeSize": "6"
+      },
+      "expected": "REJECTED",
+      "reason": "MTC_CHECKPOINT_SIZE"
+    },
+    {
+      "id": "mtc-ldp-wrong-admitted-origin",
+      "response": "direct",
+      "policyOverride": {
+        "landmarkLogOrigin": "1.2.0.2"
+      },
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_CERTIFICATE"
+    },
+    {
+      "id": "mtc-ldp-admitted-after-evaluation",
+      "response": "direct",
+      "policyOverride": {
+        "landmarkAdmittedAt": "1780000031"
+      },
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_POLICY"
+    },
+    {
+      "id": "mtc-ldp-admitted-at-evaluation",
+      "response": "direct",
+      "policyOverride": {
+        "landmarkAdmittedAt": "1780000010",
+        "ldpEvaluatedAt": "1780000010"
+      },
+      "expected": "LDP_RELATIVE_ISSUANCE_BOUND"
+    },
+    {
+      "id": "mtc-ldp-zero-admission-time",
+      "response": "direct",
+      "policyOverride": {
+        "landmarkAdmittedAt": "0"
+      },
+      "expected": "REJECTED",
+      "reason": "MTC_LDP_POLICY"
+    }
+  ]
+}

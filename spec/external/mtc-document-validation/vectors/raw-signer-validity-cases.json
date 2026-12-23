@@ -1,0 +1,381 @@
+{
+  "format": "original-signer-validity-cases-v1",
+  "corpus": "raw-signer-validity.json",
+  "cases": [
+    {
+      "id": "signer-validity-cades-b-t-expired",
+      "format": "cades",
+      "level": "b-t",
+      "scenario": "expired",
+      "item": "cades-b-t-expired",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_CERT_OUT_OF_BOUNDS"
+    },
+    {
+      "id": "signer-validity-cades-b-t-not-after-at-gentime",
+      "format": "cades",
+      "level": "b-t",
+      "scenario": "not-after-at-gentime",
+      "item": "cades-b-t-not-after-at-gentime",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_CERT_OUT_OF_BOUNDS"
+    },
+    {
+      "id": "signer-validity-cades-b-t-not-after-at-upper",
+      "format": "cades",
+      "level": "b-t",
+      "scenario": "not-after-at-upper",
+      "item": "cades-b-t-not-after-at-upper",
+      "expected": "CADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1796000001
+      }
+    },
+    {
+      "id": "signer-validity-cades-b-t-not-yet-valid",
+      "format": "cades",
+      "level": "b-t",
+      "scenario": "not-yet-valid",
+      "item": "cades-b-t-not-yet-valid",
+      "expected": "REJECTED",
+      "reason": "SIGNER_CERT_NOT_YET_VALID"
+    },
+    {
+      "id": "signer-validity-cades-b-t-not-before-at-upper",
+      "format": "cades",
+      "level": "b-t",
+      "scenario": "not-before-at-upper",
+      "item": "cades-b-t-not-before-at-upper",
+      "expected": "CADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1796000001,
+        "notAfter": 1798592000
+      }
+    },
+    {
+      "id": "signer-validity-cades-b-t-key-usage-ended",
+      "format": "cades",
+      "level": "b-t",
+      "scenario": "key-usage-ended",
+      "item": "cades-b-t-key-usage-ended",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_UNPROVEN"
+    },
+    {
+      "id": "signer-validity-cades-b-t-key-usage-starts-at-upper",
+      "format": "cades",
+      "level": "b-t",
+      "scenario": "key-usage-starts-at-upper",
+      "item": "cades-b-t-key-usage-starts-at-upper",
+      "expected": "CADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1798592000
+      },
+      "period": {
+        "notBefore": 1796000001,
+        "notAfter": null
+      }
+    },
+    {
+      "id": "signer-validity-cades-b-b-expired",
+      "format": "cades",
+      "level": "b-b",
+      "scenario": "expired",
+      "item": "cades-b-b-expired",
+      "expected": "CADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1795999999
+      }
+    },
+    {
+      "id": "signer-validity-cades-b-b-not-yet-valid",
+      "format": "cades",
+      "level": "b-b",
+      "scenario": "not-yet-valid",
+      "item": "cades-b-b-not-yet-valid",
+      "expected": "CADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1796000002,
+        "notAfter": 1798592000
+      }
+    },
+    {
+      "id": "signer-validity-cades-b-b-key-usage-ended",
+      "format": "cades",
+      "level": "b-b",
+      "scenario": "key-usage-ended",
+      "item": "cades-b-b-key-usage-ended",
+      "expected": "CADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1798592000
+      },
+      "period": {
+        "notBefore": null,
+        "notAfter": 1796000000
+      }
+    },
+    {
+      "id": "signer-validity-cades-b-lt-expired",
+      "format": "cades",
+      "level": "b-lt",
+      "scenario": "expired",
+      "item": "cades-b-lt-expired",
+      "expected": "REJECTED",
+      "reason": "TARGET_TIME_OUTSIDE_CERTIFICATE"
+    },
+    {
+      "id": "signer-validity-jades-b-t-expired",
+      "format": "jades",
+      "level": "b-t",
+      "scenario": "expired",
+      "item": "jades-b-t-expired",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_CERT_OUT_OF_BOUNDS"
+    },
+    {
+      "id": "signer-validity-jades-b-t-not-after-at-gentime",
+      "format": "jades",
+      "level": "b-t",
+      "scenario": "not-after-at-gentime",
+      "item": "jades-b-t-not-after-at-gentime",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_CERT_OUT_OF_BOUNDS"
+    },
+    {
+      "id": "signer-validity-jades-b-t-not-after-at-upper",
+      "format": "jades",
+      "level": "b-t",
+      "scenario": "not-after-at-upper",
+      "item": "jades-b-t-not-after-at-upper",
+      "expected": "JADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1796000001
+      }
+    },
+    {
+      "id": "signer-validity-jades-b-t-not-yet-valid",
+      "format": "jades",
+      "level": "b-t",
+      "scenario": "not-yet-valid",
+      "item": "jades-b-t-not-yet-valid",
+      "expected": "REJECTED",
+      "reason": "SIGNER_CERT_NOT_YET_VALID"
+    },
+    {
+      "id": "signer-validity-jades-b-t-not-before-at-upper",
+      "format": "jades",
+      "level": "b-t",
+      "scenario": "not-before-at-upper",
+      "item": "jades-b-t-not-before-at-upper",
+      "expected": "JADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1796000001,
+        "notAfter": 1798592000
+      }
+    },
+    {
+      "id": "signer-validity-jades-b-t-key-usage-ended",
+      "format": "jades",
+      "level": "b-t",
+      "scenario": "key-usage-ended",
+      "item": "jades-b-t-key-usage-ended",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_UNPROVEN"
+    },
+    {
+      "id": "signer-validity-jades-b-t-key-usage-starts-at-upper",
+      "format": "jades",
+      "level": "b-t",
+      "scenario": "key-usage-starts-at-upper",
+      "item": "jades-b-t-key-usage-starts-at-upper",
+      "expected": "JADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1798592000
+      },
+      "period": {
+        "notBefore": 1796000001,
+        "notAfter": null
+      }
+    },
+    {
+      "id": "signer-validity-jades-b-b-expired",
+      "format": "jades",
+      "level": "b-b",
+      "scenario": "expired",
+      "item": "jades-b-b-expired",
+      "expected": "JADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1795999999
+      }
+    },
+    {
+      "id": "signer-validity-jades-b-b-not-yet-valid",
+      "format": "jades",
+      "level": "b-b",
+      "scenario": "not-yet-valid",
+      "item": "jades-b-b-not-yet-valid",
+      "expected": "JADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1796000002,
+        "notAfter": 1798592000
+      }
+    },
+    {
+      "id": "signer-validity-jades-b-b-key-usage-ended",
+      "format": "jades",
+      "level": "b-b",
+      "scenario": "key-usage-ended",
+      "item": "jades-b-b-key-usage-ended",
+      "expected": "JADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1798592000
+      },
+      "period": {
+        "notBefore": null,
+        "notAfter": 1796000000
+      }
+    },
+    {
+      "id": "signer-validity-jades-b-lt-expired",
+      "format": "jades",
+      "level": "b-lt",
+      "scenario": "expired",
+      "item": "jades-b-lt-expired",
+      "expected": "REJECTED",
+      "reason": "TARGET_TIME_OUTSIDE_CERTIFICATE"
+    },
+    {
+      "id": "signer-validity-pades-b-t-expired",
+      "format": "pades",
+      "level": "b-t",
+      "scenario": "expired",
+      "item": "pades-b-t-expired",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_CERT_OUT_OF_BOUNDS"
+    },
+    {
+      "id": "signer-validity-pades-b-t-not-after-at-gentime",
+      "format": "pades",
+      "level": "b-t",
+      "scenario": "not-after-at-gentime",
+      "item": "pades-b-t-not-after-at-gentime",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_CERT_OUT_OF_BOUNDS"
+    },
+    {
+      "id": "signer-validity-pades-b-t-not-after-at-upper",
+      "format": "pades",
+      "level": "b-t",
+      "scenario": "not-after-at-upper",
+      "item": "pades-b-t-not-after-at-upper",
+      "expected": "PADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1796000001
+      }
+    },
+    {
+      "id": "signer-validity-pades-b-t-not-yet-valid",
+      "format": "pades",
+      "level": "b-t",
+      "scenario": "not-yet-valid",
+      "item": "pades-b-t-not-yet-valid",
+      "expected": "REJECTED",
+      "reason": "SIGNER_CERT_NOT_YET_VALID"
+    },
+    {
+      "id": "signer-validity-pades-b-t-not-before-at-upper",
+      "format": "pades",
+      "level": "b-t",
+      "scenario": "not-before-at-upper",
+      "item": "pades-b-t-not-before-at-upper",
+      "expected": "PADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1796000001,
+        "notAfter": 1798592000
+      }
+    },
+    {
+      "id": "signer-validity-pades-b-t-key-usage-ended",
+      "format": "pades",
+      "level": "b-t",
+      "scenario": "key-usage-ended",
+      "item": "pades-b-t-key-usage-ended",
+      "expected": "INDETERMINATE",
+      "reason": "SIGNER_PRIVATE_KEY_USAGE_UNPROVEN"
+    },
+    {
+      "id": "signer-validity-pades-b-t-key-usage-starts-at-upper",
+      "format": "pades",
+      "level": "b-t",
+      "scenario": "key-usage-starts-at-upper",
+      "item": "pades-b-t-key-usage-starts-at-upper",
+      "expected": "PADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1798592000
+      },
+      "period": {
+        "notBefore": 1796000001,
+        "notAfter": null
+      }
+    },
+    {
+      "id": "signer-validity-pades-b-b-expired",
+      "format": "pades",
+      "level": "b-b",
+      "scenario": "expired",
+      "item": "pades-b-b-expired",
+      "expected": "PADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1795999999
+      }
+    },
+    {
+      "id": "signer-validity-pades-b-b-not-yet-valid",
+      "format": "pades",
+      "level": "b-b",
+      "scenario": "not-yet-valid",
+      "item": "pades-b-b-not-yet-valid",
+      "expected": "PADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1796000002,
+        "notAfter": 1798592000
+      }
+    },
+    {
+      "id": "signer-validity-pades-b-b-key-usage-ended",
+      "format": "pades",
+      "level": "b-b",
+      "scenario": "key-usage-ended",
+      "item": "pades-b-b-key-usage-ended",
+      "expected": "PADES_BOUND_CLAIMS",
+      "validity": {
+        "notBefore": 1793408000,
+        "notAfter": 1798592000
+      },
+      "period": {
+        "notBefore": null,
+        "notAfter": 1796000000
+      }
+    },
+    {
+      "id": "signer-validity-pades-b-lt-expired",
+      "format": "pades",
+      "level": "b-lt",
+      "scenario": "expired",
+      "item": "pades-b-lt-expired",
+      "expected": "REJECTED",
+      "reason": "TARGET_TIME_OUTSIDE_CERTIFICATE"
+    }
+  ]
+}

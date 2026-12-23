@@ -1,0 +1,186 @@
+{
+  "format": "original-mtc08-later-checkpoint-mldsa-cases-v1",
+  "cases": [
+    {
+      "id": "later-mldsa87-ca-direct-mldsa44-mirror-later",
+      "signatures": [
+        {
+          "key": "caReference5"
+        },
+        {
+          "key": "mirrorLater7",
+          "proof": "fiveToSevenHex"
+        }
+      ],
+      "expected": "RELATIVE_ISSUANCE_BOUND",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "0102",
+          "role": "ca",
+          "algorithm": "ml-dsa-87"
+        },
+        {
+          "cosignerIdHex": "0103",
+          "role": "mirror",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "later-mldsa-both-different-later",
+      "signatures": [
+        {
+          "key": "caLater6",
+          "proof": "fiveToSixHex"
+        },
+        {
+          "key": "mirrorLater7",
+          "proof": "fiveToSevenHex"
+        }
+      ],
+      "expected": "RELATIVE_ISSUANCE_BOUND",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "0102",
+          "role": "ca",
+          "algorithm": "ml-dsa-87"
+        },
+        {
+          "cosignerIdHex": "0103",
+          "role": "mirror",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "later-mldsa-both-direct",
+      "signatures": [
+        {
+          "key": "caReference5"
+        },
+        {
+          "key": "mirrorReference5"
+        }
+      ],
+      "expected": "RELATIVE_ISSUANCE_BOUND",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "0102",
+          "role": "ca",
+          "algorithm": "ml-dsa-87"
+        },
+        {
+          "cosignerIdHex": "0103",
+          "role": "mirror",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "later-mldsa44-mirror-later-wrong-root",
+      "signatures": [
+        {
+          "key": "caReference5"
+        },
+        {
+          "key": "mirrorLater7WrongRoot",
+          "proof": "fiveToSevenHex"
+        }
+      ],
+      "expected": "MTC_LOG_CONSISTENCY"
+    },
+    {
+      "id": "later-mldsa44-mirror-later-by-other-key",
+      "signatures": [
+        {
+          "key": "caReference5"
+        },
+        {
+          "key": "mirrorLater7OtherKey",
+          "proof": "fiveToSevenHex"
+        }
+      ],
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    },
+    {
+      "id": "later-mldsa44-mirror-later-one-byte-short",
+      "signatures": [
+        {
+          "key": "caReference5"
+        },
+        {
+          "key": "mirrorLater7Short",
+          "proof": "fiveToSevenHex"
+        }
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "later-mldsa87-ca-later-mldsa44-length",
+      "signatures": [
+        {
+          "key": "caLater6Mldsa44Length",
+          "proof": "fiveToSixHex"
+        },
+        {
+          "key": "mirrorReference5"
+        }
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "active-mldsa-six-three-complete",
+      "active": true,
+      "signatures": [
+        {
+          "key": "caLater6"
+        },
+        {
+          "key": "mirrorLater7",
+          "proof": "sixToSeven"
+        }
+      ],
+      "expected": "ACTIVE_SUBTREE_SET_BOUND",
+      "cosignatures": [
+        {
+          "cosignerIdHex": "0102",
+          "role": "ca",
+          "algorithm": "ml-dsa-87"
+        },
+        {
+          "cosignerIdHex": "0103",
+          "role": "mirror",
+          "algorithm": "ml-dsa-44"
+        }
+      ]
+    },
+    {
+      "id": "active-mldsa44-mirror-later-one-byte-short",
+      "active": true,
+      "signatures": [
+        {
+          "key": "caLater6"
+        },
+        {
+          "key": "mirrorLater7Short",
+          "proof": "sixToSeven"
+        }
+      ],
+      "expected": "MTC_CHECKPOINT_FORMAT"
+    },
+    {
+      "id": "active-mldsa44-mirror-later-by-other-key",
+      "active": true,
+      "signatures": [
+        {
+          "key": "caLater6"
+        },
+        {
+          "key": "mirrorLater7OtherKey",
+          "proof": "sixToSeven"
+        }
+      ],
+      "expected": "MTC_CHECKPOINT_SIGNATURE"
+    }
+  ]
+}

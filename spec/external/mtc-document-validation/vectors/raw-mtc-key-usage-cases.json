@@ -1,0 +1,306 @@
+{
+ "format": "original-mtc-key-usage-cases-v1",
+ "corpus": "raw-mtc-key-usage.json",
+ "cases": [
+  {
+   "id": "key-usage-signer-digital-signature",
+   "role": "signer",
+   "certificate": "signer-digital-signature",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-signer-key-encipherment",
+   "role": "signer",
+   "certificate": "signer-key-encipherment",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-signer-data-encipherment",
+   "role": "signer",
+   "certificate": "signer-data-encipherment",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-signer-key-agreement",
+   "role": "signer",
+   "certificate": "signer-key-agreement",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-signer-encipher-only",
+   "role": "signer",
+   "certificate": "signer-encipher-only",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-signer-decipher-only",
+   "role": "signer",
+   "certificate": "signer-decipher-only",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-signer-key-cert-sign-ca-false",
+   "role": "signer",
+   "certificate": "signer-key-cert-sign-ca-false",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-signer-key-cert-sign-no-basic-constraints",
+   "role": "signer",
+   "certificate": "signer-key-cert-sign-no-basic-constraints",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-signer-non-repudiation",
+   "role": "signer",
+   "certificate": "signer-non-repudiation",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-signer-crl-sign",
+   "role": "signer",
+   "certificate": "signer-crl-sign",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-signer-key-encipherment-and-unknown-critical",
+   "role": "signer",
+   "certificate": "signer-key-encipherment-and-unknown-critical",
+   "expected": "SIGNER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "key-usage-signer-key-encipherment-not-critical",
+   "role": "signer",
+   "certificate": "signer-key-encipherment-not-critical",
+   "expected": "SIGNER_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-signer-ca-true-key-cert-sign",
+   "role": "signer",
+   "certificate": "signer-ca-true-key-cert-sign",
+   "expected": "SIGNER_CA_CONSTRAINT"
+  },
+  {
+   "id": "key-usage-responder-digital-signature",
+   "role": "responder",
+   "certificate": "responder-digital-signature",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-responder-key-encipherment",
+   "role": "responder",
+   "certificate": "responder-key-encipherment",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-responder-data-encipherment",
+   "role": "responder",
+   "certificate": "responder-data-encipherment",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-responder-key-agreement",
+   "role": "responder",
+   "certificate": "responder-key-agreement",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-responder-encipher-only",
+   "role": "responder",
+   "certificate": "responder-encipher-only",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-responder-decipher-only",
+   "role": "responder",
+   "certificate": "responder-decipher-only",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-responder-key-cert-sign-ca-false",
+   "role": "responder",
+   "certificate": "responder-key-cert-sign-ca-false",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-responder-non-repudiation",
+   "role": "responder",
+   "certificate": "responder-non-repudiation",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-responder-crl-sign",
+   "role": "responder",
+   "certificate": "responder-crl-sign",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-responder-key-encipherment-and-unknown-critical",
+   "role": "responder",
+   "certificate": "responder-key-encipherment-and-unknown-critical",
+   "expected": "RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "key-usage-responder-key-encipherment-not-critical",
+   "role": "responder",
+   "certificate": "responder-key-encipherment-not-critical",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-mtc-responder-digital-signature",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-digital-signature",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-mtc-responder-key-encipherment",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-key-encipherment",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-mtc-responder-data-encipherment",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-data-encipherment",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-mtc-responder-key-agreement",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-key-agreement",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-mtc-responder-encipher-only",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-encipher-only",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-mtc-responder-decipher-only",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-decipher-only",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-mtc-responder-key-cert-sign-ca-false",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-key-cert-sign-ca-false",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-mtc-responder-key-cert-sign-no-basic-constraints",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-key-cert-sign-no-basic-constraints",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-mtc-responder-non-repudiation",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-non-repudiation",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-mtc-responder-crl-sign",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-crl-sign",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-mtc-responder-key-encipherment-and-unknown-critical",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-key-encipherment-and-unknown-critical",
+   "expected": "RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "key-usage-mtc-responder-key-encipherment-not-critical",
+   "role": "mtc-responder",
+   "certificate": "mtc-responder-key-encipherment-not-critical",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-tsa-digital-signature",
+   "role": "tsa",
+   "certificate": "tsa-digital-signature",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-tsa-key-encipherment",
+   "role": "tsa",
+   "certificate": "tsa-key-encipherment",
+   "expected": "TIMESTAMP_TSA_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-tsa-data-encipherment",
+   "role": "tsa",
+   "certificate": "tsa-data-encipherment",
+   "expected": "TIMESTAMP_TSA_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-tsa-key-agreement",
+   "role": "tsa",
+   "certificate": "tsa-key-agreement",
+   "expected": "TIMESTAMP_TSA_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-tsa-encipher-only",
+   "role": "tsa",
+   "certificate": "tsa-encipher-only",
+   "expected": "TIMESTAMP_TSA_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-tsa-decipher-only",
+   "role": "tsa",
+   "certificate": "tsa-decipher-only",
+   "expected": "TIMESTAMP_TSA_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-tsa-key-cert-sign-ca-false",
+   "role": "tsa",
+   "certificate": "tsa-key-cert-sign-ca-false",
+   "expected": "TIMESTAMP_TSA_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-tsa-non-repudiation",
+   "role": "tsa",
+   "certificate": "tsa-non-repudiation",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-tsa-crl-sign",
+   "role": "tsa",
+   "certificate": "tsa-crl-sign",
+   "expected": "ROLE_ADMITTED"
+  },
+  {
+   "id": "key-usage-tsa-key-encipherment-and-unknown-critical",
+   "role": "tsa",
+   "certificate": "tsa-key-encipherment-and-unknown-critical",
+   "expected": "TIMESTAMP_TSA_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "key-usage-tsa-key-encipherment-not-critical",
+   "role": "tsa",
+   "certificate": "tsa-key-encipherment-not-critical",
+   "expected": "TIMESTAMP_TSA_KEY_USAGE"
+  },
+  {
+   "id": "key-usage-tsa-ca-true-key-cert-sign",
+   "role": "tsa",
+   "certificate": "tsa-ca-true-key-cert-sign",
+   "expected": "TIMESTAMP_TSA_CA_CONSTRAINT"
+  },
+  {
+   "id": "key-usage-delegate-as-mtc-responder",
+   "role": "mtc-responder",
+   "certificate": "delegate-crl-and-responder",
+   "expected": "RESPONDER_USAGE"
+  },
+  {
+   "id": "key-usage-delegate-as-crl-issuer",
+   "role": "crl-issuer",
+   "certificate": "delegate-crl-and-responder",
+   "expected": "ROLE_ADMITTED"
+  }
+ ]
+}

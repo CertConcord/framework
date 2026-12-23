@@ -1,0 +1,545 @@
+{
+ "format": "original-mtc-spki-parameters-cases-v1",
+ "corpus": "raw-mtc-spki-parameters.json",
+ "cases": [
+  {
+   "id": "spki-mldsa87-certificate",
+   "key": "mldsa87",
+   "use": "certificate",
+   "result": "PARSED",
+   "expected": "PARSED"
+  },
+  {
+   "id": "spki-mldsa87-timestamp-tsa",
+   "key": "mldsa87",
+   "use": "timestamp-tsa",
+   "result": "REJECTED DER_MALFORMED",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "spki-mldsa87-ocsp-responder",
+   "key": "mldsa87",
+   "use": "ocsp-responder",
+   "result": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-mldsa87-ocsp-signed-by",
+   "key": "mldsa87",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-mldsa87-crl-issuer",
+   "key": "mldsa87",
+   "use": "crl-issuer",
+   "result": "THROWS CRL_ISSUER_MISMATCH",
+   "expected": "CRL_ISSUER_MISMATCH"
+  },
+  {
+   "id": "spki-mldsa87-crl-signed-by",
+   "key": "mldsa87",
+   "use": "crl-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-mldsa87-status-target-unused",
+   "key": "mldsa87",
+   "use": "status-target-unused",
+   "result": "REJECTED DER_MALFORMED",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-null-certificate",
+   "key": "ed25519-null",
+   "use": "certificate",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-null-timestamp-tsa",
+   "key": "ed25519-null",
+   "use": "timestamp-tsa",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-null-ocsp-responder",
+   "key": "ed25519-null",
+   "use": "ocsp-responder",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-null-ocsp-signed-by",
+   "key": "ed25519-null",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-ed25519-null-crl-issuer",
+   "key": "ed25519-null",
+   "use": "crl-issuer",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-null-crl-signed-by",
+   "key": "ed25519-null",
+   "use": "crl-signed-by",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-null-status-target-unused",
+   "key": "ed25519-null",
+   "use": "status-target-unused",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-absent-certificate",
+   "key": "ec-absent",
+   "use": "certificate",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-absent-timestamp-tsa",
+   "key": "ec-absent",
+   "use": "timestamp-tsa",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-absent-ocsp-responder",
+   "key": "ec-absent",
+   "use": "ocsp-responder",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-absent-ocsp-signed-by",
+   "key": "ec-absent",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-ec-absent-crl-issuer",
+   "key": "ec-absent",
+   "use": "crl-issuer",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-absent-crl-signed-by",
+   "key": "ec-absent",
+   "use": "crl-signed-by",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-absent-status-target-unused",
+   "key": "ec-absent",
+   "use": "status-target-unused",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-null-certificate",
+   "key": "ec-null",
+   "use": "certificate",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-null-timestamp-tsa",
+   "key": "ec-null",
+   "use": "timestamp-tsa",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-null-ocsp-responder",
+   "key": "ec-null",
+   "use": "ocsp-responder",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-null-ocsp-signed-by",
+   "key": "ec-null",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-ec-null-crl-issuer",
+   "key": "ec-null",
+   "use": "crl-issuer",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-null-crl-signed-by",
+   "key": "ec-null",
+   "use": "crl-signed-by",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-null-status-target-unused",
+   "key": "ec-null",
+   "use": "status-target-unused",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-explicit-certificate",
+   "key": "ec-explicit",
+   "use": "certificate",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-explicit-timestamp-tsa",
+   "key": "ec-explicit",
+   "use": "timestamp-tsa",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-explicit-ocsp-responder",
+   "key": "ec-explicit",
+   "use": "ocsp-responder",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-explicit-ocsp-signed-by",
+   "key": "ec-explicit",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-ec-explicit-crl-issuer",
+   "key": "ec-explicit",
+   "use": "crl-issuer",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-explicit-crl-signed-by",
+   "key": "ec-explicit",
+   "use": "crl-signed-by",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ec-explicit-status-target-unused",
+   "key": "ec-explicit",
+   "use": "status-target-unused",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-p256-off-curve-certificate",
+   "key": "p256-off-curve",
+   "use": "certificate",
+   "result": "PARSED",
+   "expected": "PARSED"
+  },
+  {
+   "id": "spki-p256-off-curve-timestamp-tsa",
+   "key": "p256-off-curve",
+   "use": "timestamp-tsa",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-p256-off-curve-ocsp-responder",
+   "key": "p256-off-curve",
+   "use": "ocsp-responder",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-p256-off-curve-ocsp-signed-by",
+   "key": "p256-off-curve",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-p256-off-curve-crl-issuer",
+   "key": "p256-off-curve",
+   "use": "crl-issuer",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-p256-off-curve-crl-signed-by",
+   "key": "p256-off-curve",
+   "use": "crl-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-p256-off-curve-status-target-unused",
+   "key": "p256-off-curve",
+   "use": "status-target-unused",
+   "result": "REJECTED DER_MALFORMED",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-31-bytes-certificate",
+   "key": "ed25519-31-bytes",
+   "use": "certificate",
+   "result": "PARSED",
+   "expected": "PARSED"
+  },
+  {
+   "id": "spki-ed25519-31-bytes-timestamp-tsa",
+   "key": "ed25519-31-bytes",
+   "use": "timestamp-tsa",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-31-bytes-ocsp-responder",
+   "key": "ed25519-31-bytes",
+   "use": "ocsp-responder",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-31-bytes-ocsp-signed-by",
+   "key": "ed25519-31-bytes",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-ed25519-31-bytes-crl-issuer",
+   "key": "ed25519-31-bytes",
+   "use": "crl-issuer",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-ed25519-31-bytes-crl-signed-by",
+   "key": "ed25519-31-bytes",
+   "use": "crl-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-ed25519-31-bytes-status-target-unused",
+   "key": "ed25519-31-bytes",
+   "use": "status-target-unused",
+   "result": "REJECTED DER_MALFORMED",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "spki-mldsa87-short-certificate",
+   "key": "mldsa87-short",
+   "use": "certificate",
+   "result": "PARSED",
+   "expected": "PARSED"
+  },
+  {
+   "id": "spki-mldsa87-short-timestamp-tsa",
+   "key": "mldsa87-short",
+   "use": "timestamp-tsa",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-mldsa87-short-ocsp-responder",
+   "key": "mldsa87-short",
+   "use": "ocsp-responder",
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-mldsa87-short-ocsp-signed-by",
+   "key": "mldsa87-short",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-mldsa87-short-crl-issuer",
+   "key": "mldsa87-short",
+   "use": "crl-issuer",
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
+  },
+  {
+   "id": "spki-mldsa87-short-crl-signed-by",
+   "key": "mldsa87-short",
+   "use": "crl-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-mldsa87-short-status-target-unused",
+   "key": "mldsa87-short",
+   "use": "status-target-unused",
+   "result": "REJECTED DER_MALFORMED",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "spki-composite-mldsa87-p384-certificate",
+   "key": "composite-mldsa87-p384",
+   "use": "certificate",
+   "result": "PARSED",
+   "expected": "PARSED"
+  },
+  {
+   "id": "spki-composite-mldsa87-p384-timestamp-tsa",
+   "key": "composite-mldsa87-p384",
+   "use": "timestamp-tsa",
+   "result": "UNSUPPORTED TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-composite-mldsa87-p384-ocsp-responder",
+   "key": "composite-mldsa87-p384",
+   "use": "ocsp-responder",
+   "result": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-composite-mldsa87-p384-ocsp-signed-by",
+   "key": "composite-mldsa87-p384",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-composite-mldsa87-p384-crl-issuer",
+   "key": "composite-mldsa87-p384",
+   "use": "crl-issuer",
+   "result": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-composite-mldsa87-p384-crl-signed-by",
+   "key": "composite-mldsa87-p384",
+   "use": "crl-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-composite-mldsa87-p384-status-target-unused",
+   "key": "composite-mldsa87-p384",
+   "use": "status-target-unused",
+   "result": "REJECTED DER_MALFORMED",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "spki-unknown-curve-certificate",
+   "key": "unknown-curve",
+   "use": "certificate",
+   "result": "PARSED",
+   "expected": "PARSED"
+  },
+  {
+   "id": "spki-unknown-curve-timestamp-tsa",
+   "key": "unknown-curve",
+   "use": "timestamp-tsa",
+   "result": "UNSUPPORTED TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-unknown-curve-ocsp-responder",
+   "key": "unknown-curve",
+   "use": "ocsp-responder",
+   "result": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-unknown-curve-ocsp-signed-by",
+   "key": "unknown-curve",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-unknown-curve-crl-issuer",
+   "key": "unknown-curve",
+   "use": "crl-issuer",
+   "result": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-unknown-curve-crl-signed-by",
+   "key": "unknown-curve",
+   "use": "crl-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-unknown-curve-status-target-unused",
+   "key": "unknown-curve",
+   "use": "status-target-unused",
+   "result": "REJECTED DER_MALFORMED",
+   "expected": "DER_MALFORMED"
+  },
+  {
+   "id": "spki-unknown-algorithm-certificate",
+   "key": "unknown-algorithm",
+   "use": "certificate",
+   "result": "PARSED",
+   "expected": "PARSED"
+  },
+  {
+   "id": "spki-unknown-algorithm-timestamp-tsa",
+   "key": "unknown-algorithm",
+   "use": "timestamp-tsa",
+   "result": "UNSUPPORTED TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-unknown-algorithm-ocsp-responder",
+   "key": "unknown-algorithm",
+   "use": "ocsp-responder",
+   "result": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-unknown-algorithm-ocsp-signed-by",
+   "key": "unknown-algorithm",
+   "use": "ocsp-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-unknown-algorithm-crl-issuer",
+   "key": "unknown-algorithm",
+   "use": "crl-issuer",
+   "result": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED",
+   "expected": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "spki-unknown-algorithm-crl-signed-by",
+   "key": "unknown-algorithm",
+   "use": "crl-signed-by",
+   "result": "NOT_SIGNED_BY",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "spki-unknown-algorithm-status-target-unused",
+   "key": "unknown-algorithm",
+   "use": "status-target-unused",
+   "result": "REJECTED DER_MALFORMED",
+   "expected": "DER_MALFORMED"
+  }
+ ]
+}

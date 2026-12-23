@@ -1,0 +1,24 @@
+{
+  "format": "original-archive-sha512-cases-v1",
+  "cases": [
+    {"id":"archive-sha512-cades-lta-sha512-after-sha256","format":"cades","item":"lta-sha512-after-sha256","expected":"CADES_LTA_BOUND_CLAIMS","archives":2},
+    {"id":"archive-sha512-cades-lta-sha512-after-sha256-set-order","format":"cades","item":"lta-sha512-after-sha256-set-order","expected":"CADES_LTA_BOUND_CLAIMS","archives":2},
+    {"id":"archive-sha512-cades-lta-sha512-first","format":"cades","item":"lta-sha512-first","expected":"CADES_LTA_BOUND_CLAIMS","archives":1},
+    {"id":"archive-sha512-cades-lta-sha512-then-sha512","format":"cades","item":"lta-sha512-then-sha512","expected":"CADES_LTA_BOUND_CLAIMS","archives":2},
+    {"id":"archive-sha512-cades-lta-sha512-index-sha256-imprint","format":"cades","item":"lta-sha512-index-sha256-imprint","expected":"CADES_LTA_HASH_ALGORITHM"},
+    {"id":"archive-sha512-cades-lta-sha512-document-hash-sha256","format":"cades","item":"lta-sha512-document-hash-sha256","expected":"TIMESTAMP_IMPRINT_MISMATCH"},
+    {"id":"archive-sha512-cades-lta-sha512-index-entries-sha256","format":"cades","item":"lta-sha512-index-entries-sha256","expected":"CADES_LTA_INDEX_UNKNOWN"},
+    {"id":"archive-sha512-cades-lta-sha256-after-sha512","format":"cades","item":"lta-sha256-after-sha512","expected":"CADES_LTA_ALGORITHM_DOWNGRADE"},
+    {"id":"archive-sha512-cades-lta-sha384-after-sha256","format":"cades","item":"lta-sha384-after-sha256","expected":"TIMESTAMP_IMPRINT_ALGORITHM_UNSUPPORTED"},
+    {"id":"archive-sha512-pades-dts-sha512-after-sha256","format":"pades","item":"pades-dts-sha512-after-sha256","expected":"PADES_LTA_BOUND_CLAIMS","archives":2},
+    {"id":"archive-sha512-pades-dts-sha512-first","format":"pades","item":"pades-dts-sha512-first","expected":"PADES_LTA_BOUND_CLAIMS","archives":1},
+    {"id":"archive-sha512-pades-dts-sha512-after-sha512","format":"pades","item":"pades-dts-sha512-after-sha512","expected":"PADES_LTA_BOUND_CLAIMS","archives":3},
+    {"id":"archive-sha512-pades-dts-sha256-after-sha512","format":"pades","item":"pades-dts-sha256-after-sha512","expected":"PADES_DOC_TIMESTAMP_ALGORITHM_DOWNGRADE"},
+    {"id":"archive-sha512-pades-dts-sha384-after-sha256","format":"pades","item":"pades-dts-sha384-after-sha256","expected":"TIMESTAMP_IMPRINT_ALGORITHM_UNSUPPORTED"},
+    {"id":"archive-sha512-jades-arctst-sha512-after-sha256","format":"jades","item":"jades-arctst-sha512-after-sha256","expected":"JADES_LTA_BOUND_CLAIMS","archives":2},
+    {"id":"archive-sha512-jades-arctst-sha512-first","format":"jades","item":"jades-arctst-sha512-first","expected":"JADES_LTA_BOUND_CLAIMS","archives":1},
+    {"id":"archive-sha512-jades-arctst-sha256-after-sha512","format":"jades","item":"jades-arctst-sha256-after-sha512","expected":"JADES_ARCHIVE_ALGORITHM_DOWNGRADE"},
+    {"id":"archive-sha512-jades-arctst-mixed-algorithms","format":"jades","item":"jades-arctst-mixed-algorithms","expected":"JADES_ARCHIVE_ALGORITHM_MIXED"},
+    {"id":"archive-sha512-jades-arctst-sha384-after-sha256","format":"jades","item":"jades-arctst-sha384-after-sha256","expected":"TIMESTAMP_IMPRINT_ALGORITHM_UNSUPPORTED"}
+  ]
+}

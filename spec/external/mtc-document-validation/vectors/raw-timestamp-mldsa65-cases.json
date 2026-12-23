@@ -1,0 +1,25 @@
+{
+  "format": "original-timestamp-mldsa65-cases-v1",
+  "cases": [
+    {
+      "id": "timestamp-mldsa65-tsa",
+      "token": "tsa-mldsa65",
+      "expected": "SIGNED_CLAIM"
+    },
+    {
+      "id": "timestamp-mldsa65-algorithm-mldsa44",
+      "token": "tsa-mldsa65-algorithm-mldsa44",
+      "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "timestamp-mldsa65-signature-short",
+      "token": "tsa-mldsa65-signature-short",
+      "expected": "TIMESTAMP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "timestamp-mldsa65-digest-sha256",
+      "token": "tsa-mldsa65-digest-sha256",
+      "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    }
+  ]
+}

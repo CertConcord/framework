@@ -1,0 +1,132 @@
+{
+ "format": "original-retirement-chain-cases-v1",
+ "cases": [
+  {
+   "id": "retirement-chain-v1-closure-mldsa65",
+   "v1": true,
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-chain-one-link",
+   "chain": "one-link",
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-chain-two-links",
+   "chain": "two-links",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-chain-three-links",
+   "chain": "three-links",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "preservation-evidence:renewal-2"
+   ],
+   "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+  },
+  {
+   "id": "retirement-chain-two-links-renewal-not-required",
+   "chain": "two-links",
+   "expected": "RETIREMENT_MANIFEST_SCOPE"
+  },
+  {
+   "id": "retirement-chain-v1-manifest-as-chain",
+   "v1AsChain": true,
+   "expected": "RETIREMENT_MANIFEST"
+  },
+  {
+   "id": "retirement-chain-previous-digest-wrong",
+   "chain": "previous-digest-wrong",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_BROKEN"
+  },
+  {
+   "id": "retirement-chain-first-link-names-previous",
+   "chain": "first-link-names-previous",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_BROKEN"
+  },
+  {
+   "id": "retirement-chain-sequence-gap",
+   "chain": "sequence-gap",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_BROKEN"
+  },
+  {
+   "id": "retirement-chain-declared-not-later",
+   "chain": "declared-not-later",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_BROKEN"
+  },
+  {
+   "id": "retirement-chain-item-dropped",
+   "chain": "item-dropped",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_ITEM_DROPPED"
+  },
+  {
+   "id": "retirement-chain-item-digest-changed",
+   "chain": "item-digest-changed",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_ITEM_DROPPED"
+  },
+  {
+   "id": "retirement-chain-retention-shortened",
+   "chain": "retention-shortened",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_RETENTION_SHORTENED"
+  },
+  {
+   "id": "retirement-chain-original-document-added",
+   "chain": "original-document-added",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "document-2"
+   ],
+   "expected": "RETIREMENT_CHAIN_SCOPE_CHANGED"
+  },
+  {
+   "id": "retirement-chain-historical-status-added",
+   "chain": "historical-status-added",
+   "extraRequired": [
+    "preservation-evidence:renewal-1",
+    "historical-status-2"
+   ],
+   "expected": "RETIREMENT_CHAIN_SCOPE_CHANGED"
+  },
+  {
+   "id": "retirement-chain-item-role-changed",
+   "chain": "item-role-changed",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_CHAIN_ITEM_DROPPED"
+  },
+  {
+   "id": "retirement-chain-final-head-changed",
+   "chain": "final-head-changed",
+   "extraRequired": [
+    "preservation-evidence:renewal-1"
+   ],
+   "expected": "RETIREMENT_MANIFEST"
+  }
+ ]
+}

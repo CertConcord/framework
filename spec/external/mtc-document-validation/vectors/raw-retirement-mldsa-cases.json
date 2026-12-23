@@ -1,0 +1,35 @@
+{
+  "format": "original-retirement-mldsa-cases-v1",
+  "cases": [
+    {
+      "id": "retirement-mldsa-inventory-and-archive",
+      "bundle": "valid",
+      "expected": "BOUND_RETIREMENT_RETRIEVAL_CLAIMS"
+    },
+    {
+      "id": "retirement-mldsa-manifest-other-key",
+      "bundle": "manifestOtherKey",
+      "expected": "RETIREMENT_MANIFEST"
+    },
+    {
+      "id": "retirement-mldsa-manifest-other-length",
+      "bundle": "manifestOtherLength",
+      "expected": "RETIREMENT_MANIFEST"
+    },
+    {
+      "id": "retirement-mldsa-manifest-context",
+      "bundle": "manifestContext",
+      "expected": "RETIREMENT_MANIFEST"
+    },
+    {
+      "id": "retirement-mldsa-receipt-other-key",
+      "bundle": "receiptOtherKey",
+      "expected": "RETIREMENT_RECEIPT"
+    },
+    {
+      "id": "retirement-mldsa-receipt-other-length",
+      "bundle": "receiptOtherLength",
+      "expected": "RETIREMENT_RECEIPT"
+    }
+  ]
+}

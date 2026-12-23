@@ -1,0 +1,119 @@
+{
+  "publication": {
+    "schemaVersion": 1,
+    "authorities": [
+      {
+        "mode": "CERTIFICATE",
+        "certificate": {
+          "$file": "files/1cf01a0265ce0d4631ec276fbdf709c316c0637868ba04d82ec45b40e535aaaf.b64",
+          "type": "bytes"
+        },
+        "roles": [
+          "TIMESTAMP_AUTHORITY"
+        ],
+        "scopes": [
+          {
+            "trustDomainID": {
+              "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+              "type": "bytes"
+            }
+          }
+        ],
+        "knownAt": 1797167739,
+        "validFrom": 1797167739,
+        "validUntil": 1797427031,
+        "status": {
+          "authorityID": {
+            "$file": "files/9dce18dfa1c32936e40f355c147db5879ca1333ac39968fe9352be7856f422ea.b64",
+            "type": "bytes"
+          },
+          "trustDomainID": {
+            "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+            "type": "bytes"
+          },
+          "scope": "AUTHORITY",
+          "status": "GOOD",
+          "publishedAt": 1797167739,
+          "nextUpdate": 1797427031
+        }
+      }
+    ]
+  },
+  "historyTrust": {
+    "trustDomainID": {
+      "$file": "files/8a85c7d9702fc6c9838346ed6071a00c1fce82d03409018d0692e75cf1f47cd6.b64",
+      "type": "bytes"
+    },
+    "governance": {
+      "roots": [
+        {
+          "publicKeyDER": {
+            "$file": "files/ce1aa988fdfa6cb60b19cbf77aebc1dc44076715a0cc752239e01f9c40c7fcd4.b64",
+            "type": "bytes"
+          },
+          "validFrom": 1797167739,
+          "validUntil": 1798204631
+        }
+      ],
+      "threshold": 1
+    },
+    "validationTime": 1797340631,
+    "algorithmDeadlines": {
+      "ml-dsa-87": 1798204631,
+      "ml-dsa-65": 1798204631,
+      "ec": 1798204631,
+      "ed25519": 1798204631
+    }
+  },
+  "publicationTSA": {
+    "certificate": {
+      "$file": "files/1cf01a0265ce0d4631ec276fbdf709c316c0637868ba04d82ec45b40e535aaaf.b64",
+      "type": "bytes"
+    },
+    "issuerKey": {
+      "$file": "files/ce1aa988fdfa6cb60b19cbf77aebc1dc44076715a0cc752239e01f9c40c7fcd4.b64",
+      "type": "spki"
+    },
+    "policy": "1.3.6.1.4.1.32473.99.2",
+    "validUntil": 1798204631
+  },
+  "preservationPolicy": {
+    "at": 1797340631,
+    "dataValidUntil": 1797254231,
+    "hashValidUntil": {
+      "2.16.840.1.101.3.4.2.1": 1797170331,
+      "2.16.840.1.101.3.4.2.3": 1798204631
+    },
+    "timestampAuthorities": [
+      {
+        "certificate": {
+          "$file": "files/ae8531624fcfaa9afd91108a9a579c117d6a4060aa5c06bf36b81144e7f3fdc5.b64",
+          "type": "bytes"
+        },
+        "issuerKey": {
+          "$file": "files/ce1aa988fdfa6cb60b19cbf77aebc1dc44076715a0cc752239e01f9c40c7fcd4.b64",
+          "type": "spki"
+        },
+        "policy": "1.3.6.1.4.1.32473.99.2",
+        "validUntil": 1797170831
+      },
+      {
+        "certificate": {
+          "$file": "files/82fd36dbab97e822c1d1c25ad2493175040a7c79786cf876a48c63bb86fc319e.b64",
+          "type": "bytes"
+        },
+        "issuerKey": {
+          "$file": "files/ce1aa988fdfa6cb60b19cbf77aebc1dc44076715a0cc752239e01f9c40c7fcd4.b64",
+          "type": "spki"
+        },
+        "policy": "1.3.6.1.4.1.32473.99.2",
+        "validUntil": 1798204631
+      }
+    ]
+  },
+  "currentTimestampStatus": {
+    "status": "GOOD",
+    "publishedAt": 1797340630,
+    "nextUpdate": 1797341231
+  }
+}
