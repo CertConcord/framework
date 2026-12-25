@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, createPublicKey } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { generate, parseDER, der, seq, octet } from './core.mjs';
-import { name } from './pki.mjs';
-import { issueOCSP, ocspRequest, verifyOCSP } from './revocation.mjs';
+import { generate, parseDER, der, seq, octet, oid, sign, spki } from './core.mjs';
+import { certificateFromTBS, extension, issueCertificate, name } from './pki.mjs';
+import { issueCRL, issueOCSP, ocspRequest, verifyCRL, verifyOCSP } from './revocation.mjs';
 import { classicalFixtureKey } from './classical-fixtures.mjs';
 
 function fixture() {
@@ -67,6 +67,81 @@ test('OCSP admits only a BIT STRING Basic signature', () => {
     overall: 'INVALID',
     reason: 'OCSP_SIGNATURE',
   });
+});
+
+test('OCSP admits the signature of the issuer only, not of a delegated responder', () => {
+  const issuer = name('Synthetic OCSP Issuer'),
+    [key, delegate] = [generate('ml-dsa-87'), generate('ml-dsa-87')],
+    at = 1_800_000_000,
+    request = ocspRequest({ issuer, issuerPublicKey: key.publicKey, serial: 41n }).raw,
+    response = issueOCSP(request, {
+      issuer,
+      issuerPublicKey: key.publicKey,
+      privateKey: key.privateKey,
+      records: new Map([['41', { status: 'GOOD' }]]),
+      thisUpdate: at - 30,
+      nextUpdate: at + 300,
+    }),
+    options = { request, issuerPublicKey: key.publicKey, at, knowledgeTime: at };
+  // A delegate certificate from the issuer with the id-kp-OCSPSigning extended key usage.
+  const fields = parseDER(
+    issueCertificate(
+      {
+        publicKey: delegate.publicKey,
+        serial: 42,
+        issuer,
+        subject: name('Delegated responder'),
+        profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+        notBefore: at - 100,
+        notAfter: at + 1000,
+      },
+      key.privateKey,
+    ),
+  ).children[0].children.map((node) => node.raw);
+  fields[7] = der(0xa3, seq(extension('2.5.29.37', seq(oid('1.3.6.1.5.5.7.3.9')))));
+  const tbsCertificate = seq(...fields),
+    certificate = certificateFromTBS(
+      tbsCertificate,
+      'ml-dsa-87',
+      sign(tbsCertificate, key.privateKey),
+    ),
+    [status, wrapper] = parseDER(response).children,
+    [responseType, payload] = wrapper.children[0].children,
+    [responseData, algorithm] = parseDER(payload.value).children,
+    signedBy = (signer) => {
+      const keyBits = parseDER(spki(signer.publicKey)).children[1].value.subarray(1),
+        responderID = der(0xa2, octet(createHash('sha1').update(keyBits).digest())),
+        tbs = seq(responderID, ...responseData.children.slice(1).map((node) => node.raw)),
+        signature = der(3, Buffer.concat([Buffer.alloc(1), sign(tbs, signer.privateKey)])),
+        basic = seq(tbs, algorithm.raw, signature, der(0xa0, seq(certificate)));
+      return seq(status.raw, der(0xa0, seq(responseType.raw, octet(basic))));
+    };
+  assert.equal(verifyOCSP(signedBy(key), options).status, 'GOOD');
+  assert.deepEqual(verifyOCSP(signedBy(delegate), options), {
+    status: 'INVALID',
+    overall: 'INVALID',
+    reason: 'OCSP_SIGNATURE',
+  });
+});
+
+test('the classical signature deadline does not apply to a CRL or an OCSP response', () => {
+  // One second after the default tier A deadline, 2026-12-02.
+  const at = 1_796_169_601,
+    { privateKey, publicKey } = classicalFixtureKey('ec'),
+    issuer = name('Synthetic status issuer'),
+    interval = { thisUpdate: at - 30, nextUpdate: at + 300 },
+    request = ocspRequest({ issuer, issuerPublicKey: publicKey, serial: 41n }).raw,
+    records = new Map([['41', { status: 'GOOD' }]]),
+    ocsp = issueOCSP(request, {
+      issuer,
+      issuerPublicKey: publicKey,
+      privateKey,
+      records,
+      ...interval,
+    }),
+    crl = issueCRL({ issuer, privateKey, number: 1n, ...interval });
+  assert.equal(verifyOCSP(ocsp, { request, issuerPublicKey: publicKey, at }).status, 'GOOD');
+  assert.equal(verifyCRL(crl, { issuer, publicKey, serial: 41n, at }).status, 'GOOD');
 });
 
 const vectors = JSON.parse(

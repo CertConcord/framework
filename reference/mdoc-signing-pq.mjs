@@ -16,6 +16,7 @@ import { verifyMdocStatusList } from './mdoc.mjs';
 import { decodeJWS } from './jose.mjs';
 import { parseJSON } from './json.mjs';
 import { decode, get, sign1SignatureValue } from './cose.mjs';
+import { parseDER } from './core.mjs';
 import {
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
@@ -206,6 +207,20 @@ export function createMdocStatusResolver({ issuerKey, statusURI, statusAudience,
 // A thrown object's fields, including `overall`, never select the result.
 const failure = (error) => validationFailure(error) ?? { overall: 'INVALID', reason: 'MDOC_MALFORMED' };
 
+// The certificates of the issuer path: the signer's and those that the credential carries. A
+// credential or certificate that cannot be read here is left to the component.
+function pathCertificates({ certificate, credential }) {
+  const path = [certificate];
+  try {
+    const issuerAuth = get(decode(credential), 'issuerAuth'),
+      chain = decode(issuerAuth[0]).get(33) ?? issuerAuth[1].get(33);
+    path.push(...(Array.isArray(chain) ? chain : [chain]));
+  } catch { /* The component reports the credential. */ }
+  return path.flatMap((bytes) => {
+    try { return [new X509Certificate(bytes).raw]; }
+    catch { return []; }
+  });
+}
 const ownedBytes = (value, code) => {
   requireThat(types.isUint8Array(value), code);
   return nativeUint8Copy(value);
@@ -217,6 +232,11 @@ const ownedBytes = (value, code) => {
 // first and reports UNSUPPORTED/MDOC_PROFILE_UNSUPPORTED only after them (base.mjs).
 const selectedLegacy = (profileID, allowLegacyClassical) =>
   allowLegacyClassical === true && isLegacyClassicalProfile(profileID);
+// The component also knows post-quantum profiles that Framework does not select, such as
+// MDOC-SIGNING-PERSON-PQ87-v1. Framework does not evaluate their status token, so the component
+// receives this answer to finish its other checks, and the result is never VALID.
+const unselectedProfileStatus = ({ statusAlgorithm }) =>
+  statusResult('GOOD', undefined, statusAlgorithm);
 
 /**
  * Complete native mdoc document verification through the mdoc-signing component:
@@ -292,6 +312,13 @@ export function evaluateMdocSigningDocument(input) {
       issuerPurposes = leaf.keyUsage ?? [];
     } catch {
       requireThat(false, 'MDOC_CERTIFICATE');
+    }
+    // OpenSSL also reads certificates that are not DER, such as one with a long-form tag, and
+    // the component then misses their extensions.
+    try {
+      for (const bytes of pathCertificates(retained)) parseDER(bytes);
+    } catch (error) {
+      return { overall: 'INVALID', reason: error.code };
     }
     if (legacy) {
       // The component verifies every signature, including the holder proof, at H and
@@ -376,6 +403,8 @@ export function evaluateMdocSigningDocument(input) {
         holderProof: signed.holderProof,
       };
     }
+    const unselected =
+      profileID !== MDOC_SIGNING_V3_PROFILE && !isLegacyClassicalProfile(profileID);
     const run = (historical) => {
       const signed = evaluatePresentedSignedDocument(
         retained.document, retained.signature, retained.credential,
@@ -390,18 +419,22 @@ export function evaluateMdocSigningDocument(input) {
         knowledgeTime,
         statusEvidence,
         authorizeIssuer,
-        resolveStatus: createMdocStatusResolver({
-          issuerKey,
-          statusURI,
-          statusAudience,
-          legacy: historical,
-        }),
+        resolveStatus: unselected
+          ? unselectedProfileStatus
+          : createMdocStatusResolver({
+              issuerKey,
+              statusURI,
+              statusAudience,
+              legacy: historical,
+            }),
       });
       return signed.overall === 'VALID'
         ? { signed, holder: { holderProof: signed.holderProof } }
         : { signed };
     };
     const outcome = run(legacy);
+    if (unselected && !['INVALID', 'UNSUPPORTED'].includes(outcome.signed.overall))
+      return { overall: 'UNSUPPORTED', reason: 'MDOC_PROFILE_UNSUPPORTED' };
     if (!outcome.holder) {
       const refused = outcome.signed;
       // An unselected v2 credential is UNSUPPORTED only when nothing else fails. Its

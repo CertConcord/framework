@@ -176,6 +176,39 @@ export function classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage 
   });
 }
 
+/**
+ * The relying party's `proofOfExistence` of a document timestamp trust entry: undefined, or
+ * exactly { token, upperBound }, its own assertion that these token bytes existed no later than
+ * `upperBound` in Unix seconds, which may carry a fraction. Like the deadline configuration it
+ * is read once, before any evidence, and refused when malformed even if it is not needed:
+ * INVALID/DOCUMENT_TIMESTAMP_PROOF_CONFIG.
+ */
+export function documentTimestampProof(timestamp) {
+  const proof = timestamp?.proofOfExistence;
+  if (proof === undefined) return undefined;
+  requireThat(
+    plainRecord(proof) && Reflect.ownKeys(proof).length === 2,
+    'DOCUMENT_TIMESTAMP_PROOF_CONFIG',
+  );
+  const [token, upperBound] = ['token', 'upperBound'].map((name) => {
+    const field = Object.getOwnPropertyDescriptor(proof, name);
+    requireThat(
+      field?.enumerable && Object.hasOwn(field, 'value'),
+      'DOCUMENT_TIMESTAMP_PROOF_CONFIG',
+    );
+    return field.value;
+  });
+  requireThat(
+    Buffer.isBuffer(token) &&
+      token.length > 0 &&
+      typeof upperBound === 'number' &&
+      Number.isFinite(upperBound) &&
+      upperBound >= 0,
+    'DOCUMENT_TIMESTAMP_PROOF_CONFIG',
+  );
+  return Object.freeze({ token: Buffer.from(token), upperBound });
+}
+
 /** Lowercase hex SHA-256 of the signature value bytes, never of the enclosing structure. */
 export const signatureValueHash = (signature) =>
   createHash('sha256').update(signature).digest('hex');

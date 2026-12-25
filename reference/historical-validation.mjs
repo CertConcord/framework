@@ -1,6 +1,8 @@
 import { originalStatusContext, verifyOriginalStatusProof } from './original-status-proof.mjs';
 import { decodeCBOR, equal, requireThat } from './core.mjs';
-import { evaluateERSPreservation, verifyERSOriginalProof } from './archive.mjs';
+import { parseCertificate } from './pki.mjs';
+import { documentTimestampProof } from './classical-deadline.mjs';
+import { evaluateERSOriginalProof, evaluateERSPreservation } from './archive.mjs';
 import { intervalBound } from './timestamp.mjs';
 import { createPreservedCurrentVerifier, createVerifier } from './sdk/index.mjs';
 import { documentTimestampImprint } from './document-evidence.mjs';
@@ -95,33 +97,33 @@ export function verifyPreservedDocument({
     };
   };
   const timestampStatuses = [];
+  let firstLayerCountsAt;
   const originalProof = evaluate(() => {
     if (
       evidenceRecord == null ||
       (evidenceRecord instanceof Uint8Array && evidenceRecord.length === 0)
     )
       throw new VerificationError('HISTORICAL_BYTES_UNPROVEN', 'INDETERMINATE', 'time');
-    return {
-      overall: 'VALID',
-      ...verifyERSOriginalProof(evidenceRecord, originalBytes, {
-        ...preservationPolicy,
-        resolveTimestamp(token) {
-          const selected = preservationPolicy.resolveTimestamp(token);
-          if (typeof selected?.status !== 'function') return selected;
-          return {
-            ...selected,
-            status(query) {
-              timestampStatuses.push({
-                evaluate: selected.status,
-                postQuantumSubset: selected.postQuantumSubset,
-                query: { ...query, certificate: Buffer.from(query.certificate) },
-              });
-              return selected.status(query);
-            },
-          };
-        },
-      }),
-    };
+    const { result, countsAt } = evaluateERSOriginalProof(evidenceRecord, originalBytes, {
+      ...preservationPolicy,
+      resolveTimestamp(token) {
+        const selected = preservationPolicy.resolveTimestamp(token);
+        if (typeof selected?.status !== 'function') return selected;
+        return {
+          ...selected,
+          status(query) {
+            timestampStatuses.push({
+              evaluate: selected.status,
+              postQuantumSubset: selected.postQuantumSubset,
+              query: { ...query, certificate: Buffer.from(query.certificate) },
+            });
+            return selected.status(query);
+          },
+        };
+      },
+    });
+    firstLayerCountsAt = countsAt;
+    return { overall: 'VALID', ...result };
   });
   const P = originalProof.proofOfExistenceUpperBound;
   const selectedStatusProof = originalStatusProof !== undefined;
@@ -158,6 +160,39 @@ export function verifyPreservedDocument({
       );
     return { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' };
   });
+  // The record covers the document timestamp token inside the original bytes at P. It is offered
+  // only when the evaluated package still carries that token and P is before the end of its TSA
+  // certificate. Otherwise the relying party's own proof is passed on unchanged, and so is a
+  // malformed one, which is still refused.
+  const timestampToken = (raw) =>
+    decodeCBOR(raw).objects.find((item) => item.type === 'DocumentTimestamp')?.payload;
+  const withTimestampProof = (trust, raw, accepted) => {
+    if (!accepted || !trust?.timestamp) return trust;
+    const token = evaluate(() => {
+      documentTimestampProof(trust.timestamp);
+      const original = timestampToken(originalBytes);
+      return (
+        original &&
+        equal(original, timestampToken(raw)) &&
+        P < parseCertificate(trust.timestamp.certificate).notAfter &&
+        original
+      );
+    });
+    if (!Buffer.isBuffer(token)) return trust;
+    return {
+      ...trust,
+      timestamp: { ...trust.timestamp, proofOfExistence: { token, upperBound: P } },
+    };
+  };
+  // At H the first proof stands on its own while its timestamp still counts: a renewal that
+  // fails later does not erase it. After that only a preserved record carries it. No later
+  // layer covers the first one here, because the record that contains it is not VALID. A
+  // malformed decision of the relying party's coverage source is no coverage.
+  const provenAtH =
+    historicalBytesVisibility.overall === 'VALID' &&
+    (preservation.overall === 'VALID' ||
+      evaluate(() => firstLayerCountsAt(historicalKnowledgeTime)) === true);
+  const provenAtK = originalProof.overall === 'VALID' && preservation.overall === 'VALID';
   const binding = evaluate(() => {
     const original = decodeCBOR(originalBytes),
       current = decodeCBOR(currentBytes);
@@ -178,7 +213,11 @@ export function verifyPreservedDocument({
     createVerifier({
       format,
       trust: {
-        ...withRecordCoverage(historicalTrust, historicalKnowledgeTime),
+        ...withTimestampProof(
+          withRecordCoverage(historicalTrust, historicalKnowledgeTime),
+          originalBytes,
+          provenAtH,
+        ),
         knowledgeTime: historicalKnowledgeTime,
         // The preserved original bytes, or a selected earlier status proof, bound the
         // original status statement's existence.
@@ -298,7 +337,11 @@ export function verifyPreservedDocument({
           createPreservedCurrentVerifier({
             format,
             trust: {
-              ...withRecordCoverage(currentTrust, currentKnowledgeTime),
+              ...withTimestampProof(
+                withRecordCoverage(currentTrust, currentKnowledgeTime),
+                currentBytes,
+                provenAtK,
+              ),
               authorityResolver,
               knowledgeTime: currentKnowledgeTime,
             },

@@ -1,0 +1,14 @@
+{
+ "format": "original-timestamp-slh-dsa-rollover-extra-cases-v1",
+ "corpus": "vectors/raw-timestamp-slh-dsa-rollover-extra.json",
+ "description": "A supplement to the SLH-DSA rollover cases, read as they are: slh-dsa-sha2-192s key-rollover signers whose keyUsage holds keyEncipherment, on TSA retirement with the SLH-DSA option, with a control. signer names the rollover signer the case supplies, pinned by its certificate hash. expected is the decision with its first reason. Receipts are observed at observedAt, and the state is read at knownAt.",
+ "observedAt": 1796601600,
+ "knownAt": 1797724800,
+ "sourceId": "slh-dsa-rollover-retirement",
+ "cases": [
+  {"id":"slh-dsa-rollover-extra-control","format":"retirement","tsa":"slh-dsa-sha2-192s","crl":"signer:slh-dsa-sha2-192s/slh-dsa-sha2-192s/revoked-after","signer":"slh-dsa-sha2-192s/slh-dsa-sha2-192s","admit":true,"expected":"BOUNDED_PRE_REVOCATION_CLAIM"},
+  {"id":"slh-dsa-rollover-crl-signer-key-encipherment","format":"retirement","tsa":"slh-dsa-sha2-192s","crl":"signer:slh-dsa-sha2-192s/crl-sign-key-encipherment/revoked-after","signer":"slh-dsa-sha2-192s/crl-sign-key-encipherment","admit":true,"expected":"REJECTED/ISSUER_USAGE_UNPROVEN"},
+  {"id":"slh-dsa-rollover-ocsp-signer-key-encipherment","format":"retirement","tsa":"slh-dsa-sha2-192s","ocsp":"signer:slh-dsa-sha2-192s/digital-signature-key-encipherment/revoked-after","signer":"slh-dsa-sha2-192s/digital-signature-key-encipherment","admit":true,"expected":"REJECTED/ISSUER_USAGE_UNPROVEN"},
+  {"id":"slh-dsa-rollover-ocsp-delegate-signer-key-encipherment","format":"retirement","tsa":"slh-dsa-sha2-192s","ocsp":"delegate:signer:slh-dsa-sha2-192s/key-cert-sign-key-encipherment/ml-dsa-87/revoked-after","signer":"slh-dsa-sha2-192s/key-cert-sign-key-encipherment","admit":true,"expected":"REJECTED/ISSUER_USAGE_UNPROVEN"}
+ ]
+}

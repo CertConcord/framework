@@ -66,7 +66,7 @@
       "id": "certconcord-mdoc-signing-v3",
       "name": "mdoc-signing document verification",
       "version": "1.0.0-draft.3",
-      "wireProfile": "mdoc-signing draft-00 MDOC-SIGNING-PERSON-PQ-v3 through the complete component presentation entry: ML-DSA-65 issuerAuth, holder proof and status JWS, plus INDEPENDENT_PQ ML-DSA-65/87 detached document signature; explicitly selected historical v2 uses authenticated deferred S2 facts at H and exact-signature coverage at K with a legacy result label",
+      "wireProfile": "mdoc-signing draft-01 MDOC-SIGNING-PERSON-PQ-v3 through the complete component presentation entry: ML-DSA-65 issuerAuth, holder proof and status JWS, plus INDEPENDENT_PQ ML-DSA-65/87 detached document signature; explicitly selected historical v2 uses authenticated deferred S2 facts at H and exact-signature coverage at K with a legacy result label",
       "modules": [
         "mdoc-signing-pq.mjs",
         "vendor/mdoc-signing/base.mjs",
@@ -78,7 +78,8 @@
       "tests": [
         "mdoc-signing-pq.test.mjs",
         "component-integration.test.mjs",
-        "mdoc-deferred-s2.test.mjs"
+        "mdoc-deferred-s2.test.mjs",
+        "mdoc-component-forms.test.mjs"
       ],
       "sources": [
         "rfc8949",
@@ -90,7 +91,7 @@
       ],
       "inputSemantics": "Exact credential, DeviceSigned, session transcript, detached document and COSE bytes; caller-pinned certificate, ML-DSA-65 trust anchor, status URI and synchronous issuer policy",
       "environment": "Node.js 24.15+; no hardware custody claimed for the holder key",
-      "limits": "mdoc-signing draft-00 section 3: 8 MiB CBOR, depth 32, 100,000 items; 300-second status token",
+      "limits": "mdoc-signing draft-01 section 3: 8 MiB CBOR, depth 32, 100,000 items; 300-second status token",
       "maturity": "experimental",
       "downgradeForbidden": true
     },
@@ -273,6 +274,8 @@
         "cades-format.test.mjs",
         "cades-security.test.mjs",
         "cades-material.test.mjs",
+        "cades-root-expiry.test.mjs",
+        "cades-later-crl.test.mjs",
         "cades-interop.test.mjs",
         "timestamp-revocation.test.mjs"
       ],

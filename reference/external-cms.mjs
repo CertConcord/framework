@@ -288,11 +288,11 @@ export function verifyExternalCMS(
           : key.asymmetricKeyType === (slhDsaKeys.get(algorithm) ?? 'ml-dsa-44')),
       'CMS_SIGNATURE_PARAMETERS',
     );
-    // Without signed attributes no message digest binds the content, only the signature does. A
-    // composite signature cannot be verified here.
+    // A wrong signature is INVALID. A composite signature cannot be verified here.
     requireThat(
       signatureValue.tag === 4 &&
-        (!ignoresDigest || cryptoVerify(null, tbs, key, signatureValue.value)),
+        (compositeSignatureAlgorithms.has(algorithm) ||
+          cryptoVerify(null, tbs, key, signatureValue.value)),
       'CMS_SIGNATURE',
     );
     const unsupported = 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED';

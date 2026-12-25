@@ -3,7 +3,7 @@
 //   key ID = SHA-256(key name || 0x0A || signature type || public key)[:4]
 // 0xff is reserved for types without an assigned byte and is followed by a longer
 // identifier. The public key is the raw 2,592-byte ML-DSA-87 key, not DER SPKI.
-// Checkpoint and subtree verification still use the experimental key hint.
+// This key ID is that of a log line; a witness line carries the experimental key hint.
 import {createHash} from 'node:crypto';
 import {admitMlDsa44PublicKey,admitMlDsa87PublicKey,mlDsa87KeyID} from './extension.mjs';
 import {c2spNameBytes} from './name.mjs';

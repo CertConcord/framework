@@ -6636,6 +6636,3801 @@
       "id": "tlog-proof-format-checkpoint-without-signature",
       "expected": "CHECKPOINT_ENCODING",
       "vector": "vectors/tlog-proof.json"
+    },
+    {
+      "id": "tlog-tiles-path-first",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-999",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-1000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-1234067",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-level-63",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-index-max",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-level-64",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-level-leading-zero",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-level-negative",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-extra-x000",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-short-element",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-four-digits",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-missing-x",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-last-with-x",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-upper-x",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-0",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-256",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-leading-zero",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-width-missing",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-index-above-max",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-entries",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-leading-slash",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-trailing-slash",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-trailing-newline",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-empty",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-path-too-long",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-1-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-2-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-2-index-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-255-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-255-index-254",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-511-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-511-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-511-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-511-index-510",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-index-511",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65535-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65535-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65535-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65535-index-65534",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65536-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65536-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65536-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65536-index-65535",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-65535",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-index-65536",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-65535",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-65536",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-index-69999",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-old-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-old-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-old-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-256-old-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-old-3",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-old-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-old-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-257-old-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-old-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-512-old-300",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-old-65535",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-65537-old-65536",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-65536",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-65537",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-69999",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-old-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-4-6",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-4-7",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-128-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-256-512",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-512-700",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-65536-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-69888-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-300-300",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-records-size-70000-range-70000-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-empty-tree",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-empty-tree-other-root",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-63-plus-1-first-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-63-plus-1-middle-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-63-plus-1-last-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-first-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-middle-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-last-index",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-62-plus-1-old-3",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-old-2-63-plus-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-chosen-size-2-64-minus-1-old-2-56",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-end-above-size",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-index-equals-size",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-start-above-end",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-unaligned",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-unaligned-odd-span",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-no-entry-in-empty-tree",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-range-size-above-u64",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-width-112",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-width-17",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-width-1",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-root",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-parent-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-lower-tile-only",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-lower-tile-unused-hash",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-full-tiles-swapped",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-missing-partial",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-missing-parent",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-missing-leaf",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-one-hash-short",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-one-hash-long",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-full-one-byte-short",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-full-one-byte-long",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-empty-file",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-of-other-size",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-unrequested-full",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-of-full-tile",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-partial-and-full",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-bad-full-for-partial-changed-inside",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-full-for-partial-tail-a",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-full-for-partial-tail-b",
+      "expected": "VALID",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-tiles-unrequested-for-whole-tree",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-tiles.json"
+    },
+    {
+      "id": "tlog-entries-path-first",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-partial",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-index-max",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-hash-tile",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-level",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-width-0",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-width-256",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-extra-x000",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-index-above-max",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-repeated",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-path-trailing-newline",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-1-range-0-1",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-255-range-0-255",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-256-range-0-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-256-range-255-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-257-range-0-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-257-range-256-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-257-range-255-257",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-257-range-3-4",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-250-260",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-0-256",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-256-512",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-100-550",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-300-600",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-range-599-600",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-70000-range-255-513",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-70000-range-65530-65540",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-70000-range-69800-70000",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-70000-range-5-8",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-0-empty-at-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-empty-at-0",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-empty-at-300",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-size-600-empty-at-600",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-sparse-size-2-63-plus-1-tail",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-sparse-size-2-63-plus-1-middle",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-sparse-size-2-64-minus-1-tail",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-sparse-size-2-64-minus-1-middle",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-zero-and-longest-entries",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-longest-entry-in-tail",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-range-end-above-size",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-range-start-above-end",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-range-entry-in-empty-tree",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-range-size-above-u64",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-entry-in-range",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-entry-outside-range",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-entry-in-partial-bundle",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-entries-swapped",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-bundle-from-other-place",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-length-prefix",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-one-byte-cut",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-one-byte-added",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-one-entry-added",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-one-entry-missing",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-empty-bundle",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-missing-bundle",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-missing-tile",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-level-0-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-partial-level-0-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-parent-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-root",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-tile-length",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-unrequested-bundle",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-bundle-of-other-size",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-partial-and-full-bundle",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-length-prefix-well-formed",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-full-for-partial-tail-a",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-full-for-partial-tail-b",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-full-bundle-with-partial-tile",
+      "expected": "VALID",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-full-for-partial-255-entries",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-full-for-partial-257-entries",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-full-for-partial-cut",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-bad-full-for-partial-changed-inside",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "tlog-entries-unrequested-for-empty-range",
+      "expected": "TLOG_TILES_UNREQUESTED",
+      "vector": "vectors/tlog-entries.json"
+    },
+    {
+      "id": "role-id-log-getMonitorCheckpoint-key-id",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-getMonitorCheckpoint-hint",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-verifyCheckpointPolicy-key-id",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-verifyCheckpointPolicy-hint",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-verifyTlogProof-key-id",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-verifyTlogProof-hint",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-assertCheckpointLogSignature-key-id",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-assertCheckpointLogSignature-hint",
+      "expected": "CHECKPOINT_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeCheckpoint-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeCheckpoint-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeRequest-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeRequest-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeResponse-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifySubtreeResponse-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-postSignSubtree-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-postSignSubtree-key-id",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-processSignSubtree-hint",
+      "expected": "HTTP_200",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-processSignSubtree-key-id",
+      "expected": "HTTP_403",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-processSignSubtreeBytes-hint",
+      "expected": "HTTP_200",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-processSignSubtreeBytes-key-id",
+      "expected": "HTTP_403",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-postAddCheckpoint-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-postAddCheckpoint-key-id",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-getMonitorCheckpoint-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-getMonitorCheckpoint-key-id",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifyCheckpointPolicy-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifyCheckpointPolicy-key-id",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifyTlogProof-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-verifyTlogProof-key-id",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-selectMlDsa87Key-hint",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-selectMlDsa87Key-key-id",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-log-both-identifiers-counted-once",
+      "expected": "HTTP_200",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-both-identifiers-counted-once",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-limit-log-signature-relabelled-as-witness-is-not-detected",
+      "expected": "VALID",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-limit-witness-signature-relabelled-as-log-is-not-detected",
+      "expected": "HTTP_200",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "role-id-witness-signature-relabelled-as-log-refused-by-policy-origin",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/role-identifiers.json"
+    },
+    {
+      "id": "key-rotation-log-signs-old-witness-admits-old",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-old-witness-admits-both",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-old-witness-admits-new",
+      "expected": "HTTP_403",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-both-witness-admits-old",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-both-witness-admits-both",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-both-witness-admits-new",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-new-witness-admits-old",
+      "expected": "HTTP_403",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-new-witness-admits-both",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-log-signs-new-witness-admits-new",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-policy-log-signs-old-policy-lists-both",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-policy-log-signs-old-policy-lists-new",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-policy-log-signs-both-policy-lists-old",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-policy-log-signs-both-policy-lists-new",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-proof-log-signs-old-policy-lists-both",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-proof-log-signs-old-policy-lists-new",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-flat-group-two-keys-of-one-witness",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-any-group-two-keys-of-one-witness",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-any-group-both-keys-and-other-witness",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-any-group-old-key-and-other-witness",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-any-group-new-key-and-other-witness",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-policy-lists-new-old-key-signs",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-witness-policy-lists-old-new-key-signs",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-monitor-witness-signs-old-admits-old",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-monitor-witness-signs-old-admits-new",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-monitor-witness-signs-new-admits-old",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-monitor-witness-signs-new-admits-new",
+      "expected": "VALID",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-continues",
+      "expected": "HTTP_200",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-refuses-conflicting-larger-tree",
+      "expected": "HTTP_422",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-refuses-other-root-at-same-size",
+      "expected": "HTTP_422",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-refuses-old-size-zero",
+      "expected": "HTTP_409",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "key-rotation-state-refuses-earlier-time",
+      "expected": "ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/key-rotation.json"
+    },
+    {
+      "id": "witness-overlap-mldsa44-to-mldsa87",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-mldsa87-to-mldsa87",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-without-previous-key",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-state-moves-once",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-63-log-lines",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-monitor-bytes-at-limit",
+      "expected": "HTTP_200",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-64-log-lines",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-monitor-bytes-over-limit",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-malformed-request",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-unknown-origin",
+      "expected": "HTTP_404",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-no-log-signature",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-log-key-not-admitted",
+      "expected": "HTTP_403",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-old-size-above-checkpoint",
+      "expected": "HTTP_400",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-old-size-differs",
+      "expected": "HTTP_409",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-old-size-differs-before-monitor-limit",
+      "expected": "HTTP_409",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-conflicting-tree",
+      "expected": "HTTP_422",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-clock-behind-state",
+      "expected": "ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-same-key-twice",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-key-is-mldsa87-log-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-key-is-mldsa44-log-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-same-key-hint",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-ed25519-previous-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-null-previous-key",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-key-without-signer",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-new-signature-over-other-tree",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-signature-over-other-tree",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-signature-with-other-time",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-signature-by-new-key",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-overlap-previous-signature-with-other-length",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/witness-key-overlap.json"
+    },
+    {
+      "id": "witness-collect-two-witnesses",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-mldsa44-and-mldsa87-witness",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-keys-of-one-witness",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-names-at-one-url",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-spellings-of-one-url",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-damaged-line-beside-valid-line",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-unlisted-line-in-response",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-unlisted-line-in-checkpoint",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-old-key-line-in-checkpoint",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-first-witness-answers-first",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-second-witness-answers-first",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-recorded-size-one",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-witnesses-need-one-tile",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-recorded-size-equals-checkpoint",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-recorded-size-zero",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-recorded-size-ahead",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-second-conflict",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-conflict-with-other-content-type",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-tile-read-fails",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-tile-of-another-tree",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-witness-signs-after-the-clock-advanced",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-witness-signs-in-the-future",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-zero-timestamp",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-http-error",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-redirect",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-connection-closed",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-response-over-65536-bytes",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-response-without-listed-line",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-witness-without-url",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-url-with-other-scheme",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-url-is-not-utf8",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-quorum-not-met",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-signal-with-silent-witness",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-signal-before-start",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-signal-during-tile-read",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-one-free-line",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-free-lines",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-lines-fit-in-bytes",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-two-lines-reach-byte-limit",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-second-line-over-byte-limit",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-no-log-signature",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-log-signature-over-other-tree",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-listed-witness-line-in-checkpoint",
+      "expected": "WITNESS_COLLECT_LISTED_LINE",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "witness-collect-damaged-listed-line-in-checkpoint",
+      "expected": "WITNESS_COLLECT_LISTED_LINE",
+      "vector": "vectors/witness-collect.json"
+    },
+    {
+      "id": "checkpoint-follow-newer",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-older",
+      "expected": "OLDER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-same",
+      "expected": "SAME",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-newer-than-empty",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-both-empty",
+      "expected": "SAME",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-partial-tile-becomes-full",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-second-tile-starts",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-across-65536-records",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-from-65536-records",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-older-across-65536-records",
+      "expected": "OLDER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-proof-of-64-hashes",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-ed25519-line-and-mldsa44-line",
+      "expected": "SAME",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-two-log-keys",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-newer-without-quorum",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-stored-witness-line-is-old",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-newer-with-other-witness-list",
+      "expected": "NEWER",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-at-same-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-newer",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-older",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-second-tile",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-across-65536-records",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-older-across-65536-records",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-proof-of-64-hashes",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-stored-empty-tree-has-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-empty-tree-has-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-both-empty-trees-have-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-without-quorum",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-quorum",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-damaged-witness-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-old-witness-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-future-log-timestamp",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-last-log-timestamp",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-extension-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-other-witness-list",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-two-log-keys",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-damaged-second-log-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-line-of-other-log-too",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-tile-read-fails",
+      "expected": "CHECKPOINT_FOLLOW_TILE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-tile-is-absent",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-tile-is-short",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-tile-is-damaged",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-full-tile-is-damaged",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-fork-with-tiles-of-the-stored-tree",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-log-line-is-damaged",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-log-timestamp-is-zero",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-log-key-is-not-listed",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-received-log-line-is-of-other-log",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-stored-log-key-is-not-listed",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-other-origin",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-at-same-size",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-newer",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-older",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-second-tile",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-across-65536-records",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-older-across-65536-records",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-proof-of-64-hashes",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-stored-empty-tree-has-other-root",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-received-empty-tree-has-other-root",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-both-empty-trees-have-other-root",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-without-quorum",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-quorum",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-damaged-witness-line",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-old-witness-line",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-future-log-timestamp",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-last-log-timestamp",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-extension-line",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-other-witness-list",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-two-log-keys",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-damaged-second-log-line",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-fork-with-line-of-other-log-too",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-sides-exchanged",
+      "expected": "VALID",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-computed-root-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-computed-root-is-the-signed-root",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-is-short",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-is-long",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-has-65-hashes",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-no-proof",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-at-same-size",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-proof-with-empty-tree",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-consistent-checkpoints",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-same-checkpoint",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-empty-tree-with-its-root",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-log-line-is-damaged",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-log-key-is-not-listed",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-log-line-is-of-other-log",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "checkpoint-follow-evidence-other-origin",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/checkpoint-follow.json"
+    },
+    {
+      "id": "witness-views-all-have-the-stored-checkpoint",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-newer-views",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-stored-witness-line-is-old",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-is-older",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-one-newer-and-one-older-view",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-larger-tree",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-stored-size-zero",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-all-size-zero",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-without-prefix",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-newest-without-quorum",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-at-the-age-limit",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-with-65-lines",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-over-the-policy-byte-limit",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-mldsa44-witness-line-and-ed25519-log-line",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-two-witnesses-at-one-address",
+      "expected": "CONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-one-address-with-the-line-of-one-witness",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-views-fork-from-each-other",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-forks-from-stored",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-two-views-of-one-tree-fork-from-stored",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-smaller-view-forks-from-stored",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-at-the-stored-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-three-views-of-one-size-with-two-roots",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-larger-trees-fork-at-one-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-three-roots-for-one-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-each-side-of-the-evidence-has-65-lines",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-of-size-zero-with-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-stored-size-zero-with-other-root",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-extension-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-future-log-timestamp",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-damaged-second-log-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-stale",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-stale-witness-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-damaged",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-with-damaged-witness-line",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-views-fork-and-one-witness-line-is-stale",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-missing",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-of-other-witness",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-is-in-the-future",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-witness-line-has-timestamp-zero",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-one-witness-answers-404",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-all-witnesses-answer-404",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-fork-and-one-witness-answers-404",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-status-500",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-redirect-is-not-followed",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-connection-closes",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-body-ends-early",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-body-over-the-limit",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-body-is-empty",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-body-is-not-utf-8",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-with-66-lines",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-view-of-other-origin",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-log-line-is-damaged",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-middle-tiles-fail-and-ends-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-middle-tiles-fail-and-ends-agree",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-largest-tiles-fail",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-a-failed-read-is-not-repeated",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-one-of-two-trees-has-no-tiles",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-signal-after-one-view",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-signal-after-one-view-that-forks",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-signal-before-the-start",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "witness-views-stored-log-line-is-damaged",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/witness-views.json"
+    },
+    {
+      "id": "subtree-collect-three-witnesses",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-whole-tree-has-an-empty-proof",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-range-from-zero",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-one-entry",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-partial-tile-of-a-larger-tree",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-proof-of-63-hashes",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-proof-of-64-hashes",
+      "expected": "SUBTREE_COLLECT_PROOF_LIMIT",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-range-is-not-aligned",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-range-ends-after-the-checkpoint",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-range-ends-before-it-starts",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-no-log-line",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-log-line-is-in-the-future",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-second-log-line-is-damaged",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-log-is-not-listed",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-log-line-is-of-another-listed-log",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-line-of-an-unlisted-log-is-ignored",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-checkpoint-has-an-extension-line",
+      "expected": "SUBTREE_CHECKPOINT_EXTENSIONS",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-tile-fails",
+      "expected": "SUBTREE_COLLECT_TILE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-tile-absent",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-tile-flip",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-tile-open",
+      "expected": "SUBTREE_COLLECT_ABORTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signal-before-the-start",
+      "expected": "SUBTREE_COLLECT_ABORTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-no-line-of-the-witness",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-witness-line-is-damaged",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-witness-line-has-timestamp-zero",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-witness-line-is-in-the-future",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-witness-line-is-in-time-after-the-tiles-are-read",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-policy-has-no-url",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-url-is-not-usable",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-status-404",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-status-422",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-connection-closes",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-over-the-limit",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-is-empty",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-is-damaged",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-is-short",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-of-other-range",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-of-other-origin",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-of-other-tree",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signature-of-other-witness",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-is-the-checkpoint-line",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-is-the-checkpoint-signature",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-response-is-the-checkpoint-signature-with-its-time",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-redirect-is-not-followed",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-two-of-three-meet-the-quorum",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-two-of-three-do-not-meet-the-quorum",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-quorum-none",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-two-keys-at-one-address",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-one-of-two-keys-at-one-address-gets-403",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-two-keys-of-one-witness-are-one-member",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-signal-after-one-response",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-mldsa44-witness",
+      "expected": "COLLECTED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-quorum-met",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-quorum-not-met",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-no-signature",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-quorum-none",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-repeated-key",
+      "expected": "SUBTREE_SIGNATURES_DUPLICATE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-repeated-unlisted-key",
+      "expected": "SUBTREE_SIGNATURES_DUPLICATE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-unlisted-key",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-unlisted-key-with-damaged-signature",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-two-keys-of-one-witness-are-one-member",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-unlisted-origin",
+      "expected": "SUBTREE_SIGNATURES_ORIGIN",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-damaged-signature",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-short-signature",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-signature-of-other-key",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-other-range",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-other-root",
+      "expected": "SUBTREE_SIGNATURE",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-range-is-not-aligned",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "subtree-collect-offline-mldsa44-witness",
+      "expected": "VERIFIED",
+      "vector": "vectors/subtree-collect.json"
+    },
+    {
+      "id": "quorum-intersection-none",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-none-with-witnesses",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-one-witness",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-group-of-one",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-any-of-two",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-any-of-three",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-all-of-two",
+      "expected": "KEYS_2_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-all-of-three",
+      "expected": "KEYS_3_NAMES_3",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-of-three",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-of-four",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-three-of-four",
+      "expected": "KEYS_2_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-three-of-five",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-four-of-five",
+      "expected": "KEYS_3_NAMES_3",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-of-five",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-group-lists-members-in-other-order",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-levels-of-the-specification",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-levels-with-majorities",
+      "expected": "KEYS_2_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-any-of-two-groups",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-of-three-groups",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-cheapest-group-is-last",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-all-of-three-groups",
+      "expected": "KEYS_5_NAMES_5",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-cheapest-group-is-in-the-middle",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-groups-of-one-around-a-group",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-group-and-witness",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-quorum-is-one-of-several-witnesses",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-unused-group",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-one-witness",
+      "expected": "KEYS_0_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-one-witness-in-a-majority",
+      "expected": "KEYS_0_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-each-witness",
+      "expected": "KEYS_0_NAMES_3",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-all-keys-of-one-witness",
+      "expected": "KEYS_2_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-one-witness-must-both-sign",
+      "expected": "KEYS_3_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fewest-names-need-another-pair",
+      "expected": "KEYS_2_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-nested-groups-of-one-name",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-two-keys-of-one-name-as-members",
+      "expected": "KEYS_1_NAMES_null",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-one-name-in-two-groups",
+      "expected": "KEYS_0_NAMES_null",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-one-name-in-a-group-and-beside-it",
+      "expected": "KEYS_0_NAMES_null",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-second-key-is-outside-the-quorum",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-second-key-is-in-an-unused-group",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-spread-name-is-outside-the-quorum",
+      "expected": "KEYS_1_NAMES_1",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-64-witnesses-33",
+      "expected": "KEYS_2_NAMES_2",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-64-witnesses-32",
+      "expected": "KEYS_0_NAMES_0",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-64-witnesses-in-groups",
+      "expected": "KEYS_12_NAMES_12",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-64-nested-groups",
+      "expected": "KEYS_64_NAMES_64",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fork-passes-any-of-two",
+      "expected": "MET_AND_MET",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fork-passes-a-majority-while-a-witness-changes-its-key",
+      "expected": "MET_AND_MET",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fork-passes-a-majority-if-one-witness-signs-both",
+      "expected": "MET_AND_MET",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "quorum-intersection-fork-fails-a-majority-without-a-common-witness",
+      "expected": "MET_AND_TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/quorum-intersection.json"
+    },
+    {
+      "id": "add-checkpoint-commit-growth",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-first-record",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-first-record-is-the-empty-tree",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-growth-from-the-empty-tree",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-refresh",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-time-is-read-after-the-record",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-no-old-line",
+      "expected": "400",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-unknown-log",
+      "expected": "404",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-changed-log-signature",
+      "expected": "403",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-old-size-above-the-checkpoint",
+      "expected": "400",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-other-old-size",
+      "expected": "409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-old-size-without-a-record",
+      "expected": "409_0",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-changed-proof",
+      "expected": "422",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-sizes-larger-first",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-sizes-smaller-first",
+      "expected": "200_AND_409_7",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-client-continues-after-the-conflict",
+      "expected": "200_AND_409_7_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-inconsistent-trees",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-inconsistent-trees-other-first",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-requests-one-after-the-other",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-same-growth-twice",
+      "expected": "200_AND_409_7",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-same-first-request-twice",
+      "expected": "200_AND_409_7",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-first-requests",
+      "expected": "200_AND_409_5",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-first-empty-tree-twice",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-refreshes",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-refresh-with-an-earlier-time-comes-second",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-refresh-then-growth",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-three-requests-the-middle-one-first",
+      "expected": "409_13_AND_200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-logs",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-first-record-of-another-log",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-keys",
+      "expected": "200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-keys-lose-the-comparison",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-two-keys-store-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-returns-no-value",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-writes-and-returns-one",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-writes-and-fails-then-the-client-repeats",
+      "expected": "ADD_CHECKPOINT_STORE_AND_409_13_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-replace-writes-and-fails-then-another-tree",
+      "expected": "ADD_CHECKPOINT_STORE_AND_409_13",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-second-read-fails",
+      "expected": "200_AND_ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-other-origin",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-short-root",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-number-size",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-zero-time",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-zero-size-other-root",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-read-returns-no-value",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-old-record-four-times",
+      "expected": "200_AND_ADD_CHECKPOINT_BUSY",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-one-attempt",
+      "expected": "200_AND_ADD_CHECKPOINT_BUSY",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-fourth-attempt-succeeds",
+      "expected": "200_AND_200",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-clock-behind-the-record",
+      "expected": "ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "add-checkpoint-commit-clock-moves-back-between-attempts",
+      "expected": "200_AND_ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/add-checkpoint-commit.json"
+    },
+    {
+      "id": "commit-then-sign-growth",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-first-record",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-first-record-is-the-empty-tree",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-refresh",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-time-is-chosen-before-the-write",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-changed-log-signature",
+      "expected": "403",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-no-old-line",
+      "expected": "400",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-changed-proof",
+      "expected": "422",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-other-old-size",
+      "expected": "409_5",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-clock-behind-the-record",
+      "expected": "ADD_CHECKPOINT_CLOCK",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-inconsistent-trees",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-sizes",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-same-request-twice",
+      "expected": "200_AND_409_7",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-attempts-used-up",
+      "expected": "200_AND_ADD_CHECKPOINT_BUSY",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signer-answer-lost-then-another-tree",
+      "expected": "ADD_CHECKPOINT_SIGNER_AND_409_13_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-refresh-of-a-tree-without-a-released-signature",
+      "expected": "ADD_CHECKPOINT_SIGNER_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-first-record-and-the-signer-fails",
+      "expected": "ADD_CHECKPOINT_SIGNER_AND_409_5_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signature-is-short",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signature-is-a-string",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signature-of-another-tree",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signer-does-not-answer",
+      "expected": "WAITING_sign_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signer-answers-after-a-larger-tree",
+      "expected": "409_13_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-signer-answers-after-a-refresh",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-larger-tree-without-a-released-signature",
+      "expected": "409_13_AND_ADD_CHECKPOINT_SIGNER",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-read-after-the-signature-fails",
+      "expected": "ADD_CHECKPOINT_STORE_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-earlier-note-after-the-later-signer-fails",
+      "expected": "200_AND_ADD_CHECKPOINT_SIGNER",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-notes-in-order",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-smaller-note-comes-last",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-refresh-note-comes-before-the-earlier-one",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-notes-of-two-logs",
+      "expected": "200_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-publish-fails",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-publish-returns-one",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys",
+      "expected": "200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys-and-a-larger-tree-before-the-old-one",
+      "expected": "409_13_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys-the-old-one-fails",
+      "expected": "ADD_CHECKPOINT_SIGNER_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys-the-new-one-fails",
+      "expected": "ADD_CHECKPOINT_SIGNER",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-two-keys-lose-the-comparison",
+      "expected": "200_AND_409_13",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-read-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-replace-fails",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "commit-then-sign-replace-writes-and-fails",
+      "expected": "ADD_CHECKPOINT_STORE_AND_409_13_AND_200",
+      "vector": "vectors/commit-then-sign.json"
+    },
+    {
+      "id": "witness-faults-fork-with-one-common-key",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-without-a-common-key",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-with-two-common-keys-in-policy-order",
+      "expected": "w1:INCONSISTENT_TREES w3:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-in-one-second",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-at-a-tile-boundary",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-two-roots-for-one-size",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-empty-tree-with-another-root",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-empty-tree-with-another-root-signed-twice",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-without-a-proof",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-one-second-later",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later-notes-exchanged",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-empty-tree-later",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-two-sizes-in-one-second",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-larger-size-later",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-larger-size-after-the-empty-tree",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later-from-another-key",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-only-one-key-goes-back",
+      "expected": "w1:SMALLER_LATER w2:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-fork-without-a-proof-smaller-size-later",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later-in-the-future",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-smaller-size-later-with-an-extension-line",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-both-faults",
+      "expected": "w1:INCONSISTENT_TREES+SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-both-faults-notes-exchanged",
+      "expected": "w1:INCONSISTENT_TREES+SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-both-faults-for-one-of-two-keys",
+      "expected": "w1:INCONSISTENT_TREES+SMALLER_LATER w2:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-refresh",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-refresh-notes-exchanged",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-same-bytes",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-is-of-other-checkpoints",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-is-of-another-larger-tree",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-is-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-computed-root-is-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-without-a-computed-root",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-computed-root-without-a-proof",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-shows-one-tree",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-shows-one-tree-smaller-size-later",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-for-one-size",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-proof-for-a-refresh",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-damaged-line-of-one-key",
+      "expected": "w2:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-damaged-line-of-the-only-key",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-line-with-time-zero",
+      "expected": "w2:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-line-of-another-checkpoint",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-no-log-line",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-damaged-log-line",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-key-is-not-listed",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-old-and-new-key-of-one-name",
+      "expected": "NO_COMMON_KEY",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-old-and-new-key-each-sign-both",
+      "expected": "w1:SMALLER_LATER w1-new:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-key-outside-the-quorum",
+      "expected": "w4:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-quorum-none",
+      "expected": "w1:SMALLER_LATER",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-checkpoints-of-two-logs",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-log-is-not-in-the-policy",
+      "expected": "WITNESS_FAULTS_ORIGIN",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-on-both-sides",
+      "expected": "d:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-on-one-side",
+      "expected": "w1:INCONSISTENT_TREES",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-in-the-future",
+      "expected": "d:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-line-damaged",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-line-short",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
+    },
+    {
+      "id": "witness-faults-mldsa44-line-with-time-zero",
+      "expected": "w1:NONE",
+      "vector": "vectors/witness-faults.json"
     }
   ]
 }

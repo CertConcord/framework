@@ -60,6 +60,32 @@ for (const hashAlgorithm of ['sha256', 'sha512'])
       if (certReq) f.checkOpenSSL(result.tokenDER);
     });
 
+test('a CRL later than the knowledge time excludes VALID for a timestamp on its own', async () => {
+  const requestDER = f.request(),
+    responseDER = f.response(requestDER),
+    at = (thisUpdate) => {
+      const context = f.context();
+      context.policy.currentMaterial.crls.push(f.crl({ number: 2, thisUpdate }));
+      return verify(requestDER, responseDER, context);
+    };
+  assertVerdict(await at(epoch + 40), 'VALID');
+  assertVerdict(await at(epoch + 41), 'INDETERMINATE', 'CADES_CRL_NOT_YET_KNOWN');
+});
+
+for (const [name, options, reason] of [
+  ['root', { rootValidity: { notAfter: epoch + 40 } }, 'CADES_ROOT_EXPIRED_NO_POE'],
+  ['TSA certificate', { tsaNotAfter: epoch + 40 }, 'CADES_TSA_EXPIRED_NO_POE'],
+])
+  test(`a timestamp on its own is not VALID after the end of its ${name}`, async (t) => {
+    const ended = applicationFixture(options);
+    t.after(() => ended.close());
+    const requestDER = ended.request(),
+      responseDER = ended.response(requestDER),
+      at = (knowledgeTime) => verify(requestDER, responseDER, ended.context({ knowledgeTime }));
+    assertVerdict(await at(epoch + 39), 'VALID');
+    assertVerdict(await at(epoch + 40), 'INDETERMINATE', reason);
+  });
+
 test('nonce-free standalone proof is valid without claiming a nonce binding', async () => {
   const requestDER = f.request({ nonce: null });
   const result = await verify(requestDER, f.response(requestDER));

@@ -42,6 +42,38 @@ cannot repair a lost interval. An issuer outage does not prevent offline
 verification when the retained evidence and selected knowledge coverage suffice.
 It cannot be treated as evidence that an authority or credential is still good.
 
+## End of the document timestamp's TSA certificate
+
+After the end of its TSA certificate a document timestamp counts only with a proof
+that the token existed before that end. The evidence record gives this proof,
+because the token is part of `originalBytes` and P bounds them. It is used only
+when P is before the end of that certificate and the evaluated package still
+carries the same token:
+
+- at the current knowledge time K, when preservation is VALID;
+- at the historical knowledge time H, when the original bytes were proven by H and
+  either preservation is VALID or the first archive timestamp still counts at H
+  alone. H is then before the end of its TSA certificate, its `validUntil`, its
+  `revokedAt` and the `hashValidUntil` of its hash. A classical signature of that
+  timestamp also has to count at H under the `classicalDeadlines` and the
+  `classicalCoverage` of `preservationPolicy`; the default deadlines apply. A later
+  post-quantum layer does not cover it here, because the record that contains this
+  layer is not VALID. A renewal that came too late after H does not change the
+  historical result.
+
+Without it the result is `INDETERMINATE/DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE`. When
+another reason decides the overall result, the `time` dimension can be absent, so its
+absence does not show that the timestamp still counts. A relying party with another proof states it as `proofOfExistence` in the timestamp
+entry of `historicalTrust` or `currentTrust`, with the exact token bytes and an
+upper bound. It is the relying party's own assertion, as `classicalCoverage` is,
+and it is used where the record gives no proof. A document timestamp that a refresh
+replaced is not in `originalBytes`, so the record says nothing about it.
+
+Framework compares the end of the TSA certificate only. It receives the key and the
+name of the TSA's issuer, not a certificate of that issuer, so the end of the
+issuer is for the relying party to decide, with `validUntil` of an archive
+timestamp or with the TSA status decision.
+
 ## Optional original CertificateStatus proof
 
 The selected CMS reference path accepts an optional `originalStatusProof` record
@@ -210,7 +242,9 @@ domain at `poeUpperBound`, and a revocation probe at the knowledge time must obt
 a status that does not report it revoked. The history cannot appoint, extend or replace that TSA, and a
 publication pin only selects the token's certificate. The callback receives the
 validation time as `at`; how it bounds the token's time against it is the
-caller's responsibility, and a refusal by the callback stands. A missing resolver,
+caller's responsibility, and a refusal by the callback stands. The callback also
+decides whether the token still counts after the end of its TSA certificate; the
+resolver does not check that. A missing resolver,
 certificate or decision, or any incomplete decision, produces
 `INDETERMINATE/HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED`; an established
 `INVALID` decision such as `AUTHORITY_REVOKED` is `INVALID` with that reason.

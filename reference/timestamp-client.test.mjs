@@ -288,6 +288,63 @@ test('a future accuracy upper bound reconciles the same received bytes after rea
   assert.equal(h.state.sends, 1);
 });
 
+test('a response is not final while a CRL is later than the knowledge time of the client', async (t) => {
+  const requestDER = f.request(),
+    responseDER = f.response(requestDER),
+    later = f.crl({ number: 2, thisUpdate: epoch + 21 }),
+    receive = async (byte, change = () => {}, bytes = responseDER) => {
+      const h = harness(t, { send: async () => bytes }),
+        operationID = operation(byte);
+      h.state.context.policy.currentMaterial.crls.push(later);
+      change(h.state.context);
+      return { h, operationID, first: await h.client.request({ operationID, requestDER }) };
+    };
+  const { h, operationID, first } = await receive(21);
+  assert.equal(first.state, 'PENDING');
+  assertVerdict(first.verification, 'INDETERMINATE', 'CADES_CRL_NOT_YET_KNOWN');
+  h.state.context.knowledgeTime++;
+  const result = await h.client.reconcile({ operationID, responseDER });
+  assert.equal(result.state, 'COMPLETED');
+  assertVerdict(result.verification, 'VALID');
+  assert.deepEqual(result.responseDER, responseDER);
+  assert.equal(h.state.sends, 1);
+  // Any other failure makes the response final, as before.
+  const unavailable = await receive(22, (context) => {
+    const base = context.policy.authorityResolver;
+    context.policy.authorityResolver = (query) =>
+      query.role === 'TIMESTAMP_AUTHORITY'
+        ? { overall: 'INDETERMINATE', reason: 'TEST_APPOINTMENT_GAP' }
+        : base(query);
+  });
+  assert.equal(unavailable.first.state, 'COMPLETED');
+  assert.equal(unavailable.first.verification.overall, 'INDETERMINATE');
+  // The gap lies inside the interval of the token, so the later CRL is reported before it.
+  for (const [byte, gap, state] of [
+    [24, undefined, 'PENDING'],
+    [25, epoch + 20, 'COMPLETED'],
+  ]) {
+    const widened = f.response(requestDER, { accuracyMicros: 2000000 }),
+      received = await receive(
+        byte,
+        (context) => {
+          const base = context.policy.authorityResolver;
+          context.knowledgeTime = epoch + 22;
+          context.policy.currentMaterial.crls.push(f.crl({ number: 3, thisUpdate: epoch + 23 }));
+          context.policy.authorityResolver = (query) =>
+            query.role === 'TIMESTAMP_AUTHORITY' && query.stateTime === gap
+              ? { overall: 'INDETERMINATE', reason: 'TEST_APPOINTMENT_GAP' }
+              : base(query);
+        },
+        widened,
+      );
+    assert.equal(received.first.state, state);
+    assertVerdict(received.first.verification, 'INDETERMINATE', 'CADES_CRL_NOT_YET_KNOWN');
+  }
+  const wrong = await receive(23, undefined, f.response(f.request({ nonce: 99n })));
+  assert.equal(wrong.first.state, 'COMPLETED');
+  assertVerdict(wrong.first.verification, 'INVALID');
+});
+
 test('restart retains completed bytes and persistent knowledge rollback protection', async (t) => {
   const path = f.file('application-client.sqlite'),
     requestDER = f.request(),

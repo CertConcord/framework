@@ -510,6 +510,7 @@ export function logEntryNotAfter(entry) {
   return parseCertificateTime(validity.children[1]);
 }
 // Subject keys each MTC profile admits; checked at RA approval, TBS creation and verification.
+// Verification leaves a key type that no signature profile selects to subjectKeyFailure.
 export function requireMTCSubjectKey(profileID, publicKey) {
   if (profileID === 'CERTCONCORD-PERSON-SIGN-v1')
     requireThat(
@@ -561,7 +562,9 @@ export function requireMTCTBS(
   if (c.extensions.has('2.5.29.15'))
     validateKeyUsage(c.extensions.get('2.5.29.15'), undefined, 'MTC_CERTIFICATE_PROFILE');
   if (profileID) {
-    requireMTCSubjectKey(profileID, c.publicKey);
+    const keyFailure = subjectKeyFailure(profileID, c);
+    if (!deferUnsupported || keyFailure !== 'UNSUPPORTED')
+      requireMTCSubjectKey(profileID, c.publicKey);
     if (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1')
       requireThat(
         c.extensions.get(RRA['id-pe-certconcordPasskeyBinding'])?.critical,
@@ -573,7 +576,7 @@ export function requireMTCTBS(
       'MTC_CERTIFICATE_PROFILE',
     );
     validateKeyUsage(c.extensions.get('2.5.29.15'), p.ku, 'MTC_CERTIFICATE_PROFILE');
-    requireThat(subjectKeyFailure(profileID, c) !== 'INVALID', 'CERTIFICATE_PROFILE_KEY_ALGORITHM');
+    requireThat(keyFailure !== 'INVALID', 'CERTIFICATE_PROFILE_KEY_ALGORITHM');
     if (!deferUnsupported) requireSelectedSubjectKey(profileID, c);
   }
   if (entries !== undefined)

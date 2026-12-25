@@ -403,7 +403,17 @@ export function verifyERS(raw, data, trust) {
 }
 
 /** Authenticate only the original complete-data proof at its exact upper bound. */
-export function verifyERSOriginalProof(
+export function verifyERSOriginalProof(raw, data, policy) {
+  return evaluateERSOriginalProof(raw, data, policy).result;
+}
+
+/**
+ * verifyERSOriginalProof, also returning `countsAt(time)`: whether this first timestamp still
+ * counts at a later time without any other layer. The time is before the end of its TSA
+ * certificate, its `validUntil`, its `revokedAt` and the end of its hash algorithm, and a
+ * classical signature counts under the deadlines and the coverage source of the relying party.
+ */
+export function evaluateERSOriginalProof(
   raw,
   data,
   { dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
@@ -436,6 +446,7 @@ export function verifyERSOriginalProof(
   const P = candidate.poeUpperBound,
     failures = [],
     subsetFailures = [];
+  let countsAt;
   failures.push(...unsupportedFailures(parsed.unsupported));
   const { records, unsupported: firstUnsupported } = walkERS(
     ersEncode(parsed.algorithms, [seq(first.raw)]),
@@ -480,11 +491,9 @@ export function verifyERSOriginalProof(
       } catch (error) {
         failures.push(error);
       }
+      const validUntil = Math.min(cert.notAfter, trust.validUntil, trust.revokedAt ?? Infinity);
       for (const [condition, code] of [
-        [
-          P < Math.min(cert.notAfter, trust.validUntil, trust.revokedAt ?? Infinity),
-          'ERS_TIMESTAMP_LIFETIME',
-        ],
+        [P < validUntil, 'ERS_TIMESTAMP_LIFETIME'],
         [P < dataValidUntil, 'ERS_INITIAL_PROOF_LATE'],
       ])
         if (!condition) failures.push(new ProtocolError(code));
@@ -505,6 +514,10 @@ export function verifyERSOriginalProof(
       if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
       else if (!classicalSignatureCounts(original, { at: P, policy: s2 }))
         failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
+      countsAt = (time) =>
+        time < validUntil &&
+        time < hashValidUntil[binding.hashOID] &&
+        classicalSignatureCounts(original, { at: time, policy: s2 });
       return info;
     },
   );
@@ -516,12 +529,13 @@ export function verifyERSOriginalProof(
     const failure = failures.find((error) => verificationOutcome(error).overall === overall);
     if (failure) throw failure;
   }
-  return {
+  const result = {
     integrity: 'VALID',
     proofOfExistenceUpperBound: records[0].poeUpperBound,
     verifiedAt: P,
     preservation: 'ORIGINAL_PROOF_ONLY',
   };
+  return { result, countsAt };
 }
 
 /** Evaluate preservation under externally supplied authority and security lifetimes. */

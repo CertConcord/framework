@@ -1,0 +1,12 @@
+{
+ "format": "original-mtc09-landmark-format-cases-v1",
+ "corpus": "vectors/raw-mtc-relative.json",
+ "cases": [
+  {"id": "mtc09-relative-mtc-tlog-format", "mtcRevision": "09", "landmarkPublicationFormat": "c2sp-mtc-tlog-v0.2.0-landmarks", "expected": "RELATIVE_ISSUANCE_BOUND"},
+  {"id": "mtc09-relative-mtc-tlog-format-wrong-lf", "mtcRevision": "09", "landmarkPublicationFormat": "c2sp-mtc-tlog-v0.2.0-landmarks", "publicationText": "1\r\n1 1830297601\r\n0 0\r\n", "admitPublication": true, "expected": "MTC_LANDMARK_FORMAT"},
+  {"id": "mtc09-relative-mtc-tlog-other-version", "mtcRevision": "09", "landmarkPublicationFormat": "c2sp-mtc-tlog-v0.1.0-landmarks", "expected": "MTC_POLICY"},
+  {"id": "mtc08-relative-mtc-tlog-format-refused", "mtcRevision": "08", "landmarkPublicationFormat": "c2sp-mtc-tlog-v0.2.0-landmarks", "expected": "MTC_POLICY"},
+  {"id": "mtc07-relative-mtc-tlog-format-refused", "mtcRevision": "07", "landmarkPublicationFormat": "c2sp-mtc-tlog-v0.2.0-landmarks", "expected": "MTC_POLICY"},
+  {"id": "mtc08-relative-mtc-08-format-still-ignored", "mtcRevision": "08", "landmarkPublicationFormat": "mtc-08-section-6.4.3-lf", "expected": "RELATIVE_ISSUANCE_BOUND"}
+ ]
+}

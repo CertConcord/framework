@@ -234,6 +234,84 @@ test('nonzero accuracy retains the signed candidate until actual knowledge cover
   assert.equal(h.state.signs, 1);
 });
 
+test('service does not sign while a CRL is one second later than its knowledge time', async (t) => {
+  const thisUpdate = epoch + 41,
+    issue = async (knowledgeTime) => {
+      const h = harness(t),
+        context = f.context({ knowledgeTime });
+      context.policy.currentMaterial.crls = [
+        ...context.policy.currentMaterial.crls,
+        f.crl({ number: 2, thisUpdate }),
+      ];
+      h.state.context = context;
+      const result = await h.service.issue({ operationID: operation(12), requestDER: f.request() });
+      return { result, response: parseTimestampResponse(result.responseDER), signs: h.state.signs };
+    };
+  const early = await issue(thisUpdate - 1);
+  assert.equal(early.result.state, 'COMPLETED');
+  assertVerdict(early.result.verification, 'INDETERMINATE', 'CADES_CRL_NOT_YET_KNOWN');
+  assert.equal(early.response.status, 2);
+  assert.deepEqual(early.response.failureBits, [17]);
+  assert.equal(early.response.tokenDER, undefined);
+  assert.equal(early.signs, 0);
+  const equal = await issue(thisUpdate);
+  assertVerdict(equal.result.verification, 'VALID');
+  assert.equal(equal.response.status, 0);
+  assert.equal(equal.signs, 1);
+});
+
+test('a CRL that arrives while signing holds the token back until its time is reached', async (t) => {
+  const own = applicationFixture({ tsaNotAfter: epoch + 50 }),
+    context = (knowledgeTime, ...crls) => {
+      const value = own.context({ knowledgeTime });
+      value.policy.currentMaterial.crls = [...value.policy.currentMaterial.crls, ...crls];
+      return value;
+    },
+    later = own.crl({ number: 2, thisUpdate: epoch + 41 }),
+    pending = async () => {
+      const h = harness(t, {
+        authority: own.tsa,
+        state: { context: context(epoch + 40) },
+        sign: async (_tbs, _metadata, signature, state) => {
+          state.context = context(epoch + 40, later);
+          return signature;
+        },
+      });
+      const service = new TimestampService({
+          ...h.options,
+          certificates: [Buffer.from(own.root.der)],
+        }),
+        operationID = operation(13),
+        held = [
+          await service.issue({ operationID, requestDER: own.request() }),
+          await service.issue({ operationID, requestDER: own.request() }),
+          await service.reconcile({ operationID }),
+          service.result(operationID),
+        ];
+      for (const result of held) {
+        assert.equal(result.state, 'PENDING');
+        assert.equal(result.responseDER, undefined);
+        assertVerdict(result.verification, 'INDETERMINATE', 'CADES_CRL_NOT_YET_KNOWN');
+      }
+      return { h, service, operationID, tokenDER: persisted(h.journal, operationID).tokenDER };
+    };
+  t.after(() => own.close());
+  const { h, service, operationID, tokenDER } = await pending();
+  h.state.context = context(epoch + 41, later);
+  const released = await service.reconcile({ operationID });
+  assertVerdict(released.verification, 'VALID');
+  assert.deepEqual(parseTimestampResponse(released.responseDER).tokenDER, tokenDER);
+  assert.equal(h.state.signs, 1);
+  // From the end of the TSA certificate on, the held token is refused for good.
+  const late = await pending();
+  late.h.state.context = context(epoch + 50, later);
+  const refused = await late.service.reconcile({ operationID: late.operationID });
+  assert.equal(refused.state, 'COMPLETED');
+  assertVerdict(refused.verification, 'INVALID', 'CADES_CERTIFICATE_TIME');
+  assert.equal(parseTimestampResponse(refused.responseDER).status, 2);
+  assert.equal(parseTimestampResponse(refused.responseDER).tokenDER, undefined);
+});
+
 test('clock withdrawal while signing prevents release of the already signed candidate', async (t) => {
   const h = harness(t, {
     sign: async (_tbs, _metadata, signature, state) => {

@@ -179,14 +179,17 @@ export function encodeBounded(value, maxBytes = DEFAULT_CBOR_MAX_BYTES) {
   requireThat(Number.isSafeInteger(maxBytes) && maxBytes >= 0, 'CBOR_SIZE');
   return encodeValue(value, 0, maxBytes, { items: DEFAULT_CBOR_MAX_ITEMS });
 }
+// byteStringKeysAt names the one map, by its path of map keys from the root, that may have byte
+// string keys. They stay refused in every other map.
 export function decode(
   input,
-  { maxBytes = DEFAULT_CBOR_MAX_BYTES, maxItems = 100000, allowTrailing = false } = {},
+  { maxBytes = DEFAULT_CBOR_MAX_BYTES, maxItems = 100000, allowTrailing = false, byteStringKeysAt } = {},
 ) {
   const b = nativeUint8Copy(boundedCborView(input, maxBytes));
   let p = 0,
     items = 0;
-  function read(depth) {
+  // path is the rest of byteStringKeysAt below this item, or undefined outside it.
+  function read(depth, path) {
     requireThat(depth < 32 && ++items <= maxItems && p < b.length, 'CBOR_LIMIT');
     const h = b[p++],
       m = h >> 5,
@@ -234,15 +237,16 @@ export function decode(
       seen = new Set();
     for (let i = 0; i < l; i++) {
       const k = read(depth + 1);
-      requireThat(typeof k === 'string' || Number.isSafeInteger(k) || typeof k === 'bigint', 'CBOR_MAP_KEY');
-      const id = typeof k + ':' + k;
+      const byteKey = path?.length === 0 && Buffer.isBuffer(k);
+      requireThat(byteKey || typeof k === 'string' || Number.isSafeInteger(k) || typeof k === 'bigint', 'CBOR_MAP_KEY');
+      const id = byteKey ? 'bytes:' + k.toString('hex') : typeof k + ':' + k;
       requireThat(!seen.has(id), 'CBOR_DUPLICATE');
       seen.add(id);
-      map.set(k, read(depth + 1));
+      map.set(k, read(depth + 1, path?.length && path[0] === k ? path.slice(1) : undefined));
     }
     return map;
   }
-  const result = read(0);
+  const result = read(0, byteStringKeysAt);
   requireThat(allowTrailing || p === b.length, 'CBOR_TRAILING');
   return allowTrailing ? { value: result, bytesRead: p } : result;
 }
@@ -287,7 +291,7 @@ export function coseKey(jwk) {
 export function coseJWK(key) {
   if (get(key, 1) === 7) {
     const algorithm = get(key, 3);
-    const name = { '-49': 'ML-DSA-65', '-50': 'ML-DSA-87' }[algorithm];
+    const name = algorithm === -49 ? 'ML-DSA-65' : algorithm === -50 ? 'ML-DSA-87' : undefined;
     const pub = get(key, -1);
     requireThat(name && key.size === 3 && types.isUint8Array(pub) && !key.has(-2), 'COSE_KEY');
     const jwk = { kty: 'AKP', alg: name, pub: nativeUint8Copy(pub).toString('base64url') };

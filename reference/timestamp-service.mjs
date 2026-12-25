@@ -441,6 +441,11 @@ function persistentVerification(value) {
     if (out?.[field] !== undefined) out[field] = String(out[field]);
   return out;
 }
+// Failures that end when knowledge time reaches a time already known. A material decision names a
+// later CRL as its reason only when it has no other failure.
+const NOT_YET_KNOWN = ['TSP_NOT_YET_OBSERVABLE', 'CADES_CRL_NOT_YET_KNOWN'];
+const onlyNotYetKnown = (checks) =>
+  checks.every((entry) => !KINDS.includes(entry.overall) || NOT_YET_KNOWN.includes(entry.reason));
 function restoredVerification(value) {
   const out = copy(value);
   for (const field of ['lowerMicros', 'upperMicros'])
@@ -1285,7 +1290,8 @@ export class TimestampClient {
       verification.overall === 'INDETERMINATE' &&
       (verification.protocol?.status === 3 ||
         !context ||
-        verification.reason === 'TSP_NOT_YET_OBSERVABLE');
+        verification.reason === 'TSP_NOT_YET_OBSERVABLE' ||
+        onlyNotYetKnown(verification.checks));
     if (!pending) return this.#store.complete(operationID, responseDER, verification);
     try {
       return this.#store.journal.transaction(() => {

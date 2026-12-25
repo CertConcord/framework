@@ -417,6 +417,8 @@ test('a landmark distribution whose pinned signer is a revoked ISSUER authority 
     rtmHash,
     membershipEpoch: 1,
   }).publish(entries);
+  // The distribution is issued at the publisher's own time, which can be later than T.
+  const at = c.now();
   const accept = (authority) => {
     const journal = new Journal();
     try {
@@ -432,7 +434,7 @@ test('a landmark distribution whose pinned signer is a revoked ISSUER authority 
         policyHash,
         rtmHash,
         membershipEpoch: 1,
-      }).accept(envelope, { at: T }).length;
+      }).accept(envelope, { at }).length;
     } finally {
       journal.close();
     }

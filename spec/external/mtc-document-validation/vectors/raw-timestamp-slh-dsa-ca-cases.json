@@ -1,0 +1,54 @@
+{
+ "format": "original-timestamp-slh-dsa-ca-cases-v1",
+ "description": "Results of the SLH-DSA TSA CA corpus with policy.admitSlhDsa (admit true) and without it (admit false). Without the field every object keeps the result it had before SLH-DSA TSA CAs were admitted. otherCases run the other links under the SLH-DSA CA, which no option reaches: target certificate (admittedIssuer), OCSP responder (admittedResponder), indirect CRL issuer (x509Verified as raw-status calls it) and a CRL it signs (crlSignedBy, NOT_VERIFIED when it returns false). retirementCases run TSA retirement over a token whose TSA the SLH-DSA CA certifies, with a CRL that CA signs.",
+ "tokenCases": [
+  {"id": "slh-dsa-ca-token-ml-dsa-87-ml-dsa-87", "token": "ml-dsa-87/ml-dsa-87", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-token-ml-dsa-87-ml-dsa-87-not-admitted", "token": "ml-dsa-87/ml-dsa-87", "admit": false, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-ml-dsa-87", "token": "slh-dsa-sha2-192s/ml-dsa-87", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-ml-dsa-87-not-admitted", "token": "slh-dsa-sha2-192s/ml-dsa-87", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-shake-256s-ml-dsa-87", "token": "slh-dsa-shake-256s/ml-dsa-87", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-token-slh-dsa-shake-256s-ml-dsa-87-not-admitted", "token": "slh-dsa-shake-256s/ml-dsa-87", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-slh-dsa-sha2-192s", "token": "slh-dsa-sha2-192s/slh-dsa-sha2-192s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-slh-dsa-sha2-192s-not-admitted", "token": "slh-dsa-sha2-192s/slh-dsa-sha2-192s", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-shake-256s-slh-dsa-shake-256s", "token": "slh-dsa-shake-256s/slh-dsa-shake-256s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-token-slh-dsa-shake-256s-slh-dsa-shake-256s-not-admitted", "token": "slh-dsa-shake-256s/slh-dsa-shake-256s", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-128s-ml-dsa-87", "token": "slh-dsa-sha2-128s/ml-dsa-87", "admit": true, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-128s-ml-dsa-87-not-admitted", "token": "slh-dsa-sha2-128s/ml-dsa-87", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-key-encipherment-ml-dsa-87", "token": "slh-dsa-sha2-192s-key-encipherment/ml-dsa-87", "admit": true, "expected": "ISSUER_USAGE_UNPROVEN"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-key-encipherment-ml-dsa-87-not-admitted", "token": "slh-dsa-sha2-192s-key-encipherment/ml-dsa-87", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-key-null-parameters-ml-dsa-87", "token": "slh-dsa-sha2-192s-key-null-parameters/ml-dsa-87", "admit": true, "expected": "CERT_MALFORMED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-key-null-parameters-ml-dsa-87-not-admitted", "token": "slh-dsa-sha2-192s-key-null-parameters/ml-dsa-87", "admit": false, "expected": "TARGET_SIGNATURE_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-inner-sha2-192f", "token": "slh-dsa-sha2-192s/inner-sha2-192f", "admit": true, "expected": "CERT_MALFORMED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-inner-sha2-192f-not-admitted", "token": "slh-dsa-sha2-192s/inner-sha2-192f", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-both-sha2-192f", "token": "slh-dsa-sha2-192s/both-sha2-192f", "admit": true, "expected": "TARGET_ISSUER_MISMATCH"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-both-sha2-192f-not-admitted", "token": "slh-dsa-sha2-192s/both-sha2-192f", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-null-parameters", "token": "slh-dsa-sha2-192s/null-parameters", "admit": true, "expected": "CERT_MALFORMED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-null-parameters-not-admitted", "token": "slh-dsa-sha2-192s/null-parameters", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-hash-slh-dsa", "token": "slh-dsa-sha2-192s/hash-slh-dsa", "admit": true, "expected": "TARGET_SIGNATURE_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-hash-slh-dsa-not-admitted", "token": "slh-dsa-sha2-192s/hash-slh-dsa", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-other-key", "token": "slh-dsa-sha2-192s/other-key", "admit": true, "expected": "TARGET_ISSUER_MISMATCH"},
+  {"id": "slh-dsa-ca-token-slh-dsa-sha2-192s-other-key-not-admitted", "token": "slh-dsa-sha2-192s/other-key", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"}
+ ],
+ "responseCases": [
+  {"id": "slh-dsa-ca-response-ml-dsa-87-ml-dsa-87", "response": "ml-dsa-87/ml-dsa-87", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-response-ml-dsa-87-ml-dsa-87-not-admitted", "response": "ml-dsa-87/ml-dsa-87", "admit": false, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-response-slh-dsa-sha2-192s-ml-dsa-87", "response": "slh-dsa-sha2-192s/ml-dsa-87", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-response-slh-dsa-sha2-192s-ml-dsa-87-not-admitted", "response": "slh-dsa-sha2-192s/ml-dsa-87", "admit": false, "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-response-slh-dsa-sha2-192s-slh-dsa-sha2-192s", "response": "slh-dsa-sha2-192s/slh-dsa-sha2-192s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-ca-response-slh-dsa-sha2-192s-slh-dsa-sha2-192s-not-admitted", "response": "slh-dsa-sha2-192s/slh-dsa-sha2-192s", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"}
+ ],
+ "ersCases": [
+  {"id": "slh-dsa-ca-ers-ml-dsa-then-slh-dsa", "admit": true, "expected": "BOUND_CLAIMS"},
+  {"id": "slh-dsa-ca-ers-ml-dsa-then-slh-dsa-not-admitted", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"}
+ ],
+ "otherCases": [
+  {"id": "slh-dsa-ca-other-target", "link": "target", "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-other-ocsp-responder", "link": "ocsp-responder", "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-other-crl-issuer", "link": "crl-issuer", "expected": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ca-other-crl", "link": "crl", "expected": "NOT_VERIFIED"}
+ ],
+ "retirementCases": [
+  {"id": "slh-dsa-ca-retirement", "response": "slh-dsa-sha2-192s/ml-dsa-87", "admit": true, "expected": "INDETERMINATE/TSA_CRL_RECEIPT_MISSING"},
+  {"id": "slh-dsa-ca-retirement-not-admitted", "response": "slh-dsa-sha2-192s/ml-dsa-87", "admit": false, "expected": "UNSUPPORTED/MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"}
+ ]
+}

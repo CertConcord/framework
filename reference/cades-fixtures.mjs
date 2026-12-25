@@ -156,6 +156,11 @@ export function fixture({
   // Extra OpenSSL extension lines for the document signer and the first TSA certificate.
   signerExtensions = '',
   tsaExtensions = '',
+  signerNotBefore,
+  // Validity of the document root, times of its CRL, and an own root for the second TSA.
+  rootValidity = {},
+  crlTimes = {},
+  archiveRootValidity,
 } = {}) {
   assert(opensslAvailable, 'OpenSSL is required to generate standard synthetic CAdES fixtures');
   const base = resolve(tmpdir()),
@@ -235,9 +240,11 @@ export function fixture({
       cert: p.parseCertificate(der),
     };
   };
-  const root = certificate('CAdES Root');
+  const root = certificate('CAdES Root', rootValidity);
+  const archiveRoot = archiveRootValidity && certificate('CAdES Archive Root', archiveRootValidity);
   const signer = certificate('CAdES Document', {
     issuer: root,
+    ...(signerNotBefore === undefined ? {} : { notBefore: signerNotBefore }),
     notAfter: signerNotAfter,
     extraExtensions: signerExtensions,
   });
@@ -247,18 +254,19 @@ export function fixture({
     notAfter: tsaNotAfter,
     extraExtensions: tsaExtensions,
   });
-  const successor = certificate('CAdES TSA Two', { issuer: root, tsa: true });
+  const successor = certificate('CAdES TSA Two', { issuer: archiveRoot ?? root, tsa: true });
+  const roots = [root, archiveRoot].filter(Boolean);
   const content = Buffer.from(
     'Synthetic CAdES preservation document\nExact octets: \x00\xff\r\n',
     'binary',
   );
   const domain = Buffer.alloc(32, 0x91);
   const scope = { trustDomainID: domain, issuerID: 'cades-fixture', representation: 'X509' };
-  const all = [root, signer, tsa, successor];
+  const all = [...roots, signer, tsa, successor];
   const authorities = ({ roles = {}, states = {}, scopes = {}, missing = [] } = {}) =>
     createAuthorityResolver({
       trustDomainID: domain,
-      authorities: [root, tsa, successor]
+      authorities: [...roots, tsa, successor]
         .filter((entry) => !missing.includes(entry))
         .map((entry) => ({
           mode: 'CERTIFICATE',
@@ -268,7 +276,7 @@ export function fixture({
           validUntil: epoch + 100000,
           roles:
             roles[entry === root ? 'root' : entry === tsa ? 'tsa' : 'successor'] ??
-            (entry === root ? ['ISSUER', 'STATUS_AUTHORITY'] : ['TIMESTAMP_AUTHORITY']),
+            (roots.includes(entry) ? ['ISSUER', 'STATUS_AUTHORITY'] : ['TIMESTAMP_AUTHORITY']),
           scopes: [scopes[entry === root ? 'root' : entry === tsa ? 'tsa' : 'successor'] ?? scope],
           status: states[entry === root ? 'root' : entry === tsa ? 'tsa' : 'successor'] ?? {
             authorityID: c.keyID(entry.publicKey),
@@ -387,7 +395,7 @@ export function fixture({
       '-inkey',
       authority.keyFile,
       '-certfile',
-      root.pemFile,
+      (authority === successor ? (archiveRoot ?? root) : root).pemFile,
       '-outform',
       'DER',
       '-out',
@@ -399,13 +407,14 @@ export function fixture({
     );
     return readFileSync(file(`token-${serial}.der`));
   };
-  const defaultCRL = crl();
+  const defaultCRL = crl(crlTimes),
+    archiveCRLs = archiveRoot ? [crl({ issuer: archiveRoot })] : [];
   const material = (status = defaultCRL) => ({
     certificates: all.map((entry) => Buffer.from(entry.der)),
-    crls: [Buffer.from(status)],
+    crls: [status, ...archiveCRLs].map((raw) => Buffer.from(raw)),
   });
   const policy = (changes = {}) => ({
-    trustedRoots: [root.der],
+    trustedRoots: roots.map((entry) => entry.der),
     authorityResolver: authorities(),
     scope,
     algorithmDeadlines: { [O.es256]: epoch + 100000 },
@@ -486,6 +495,7 @@ export function fixture({
     run,
     commands,
     root,
+    archiveRoot,
     signer,
     tsa,
     successor,

@@ -1,0 +1,274 @@
+{
+  "scope": "Synthetic stored log proofs checked against a later accepted checkpoint. The one new checkpoint is signed with the ML-DSA-87 key of log-signature-transition.json, whose private key is public, so it is a test fixture without signer authenticity. Every timestamp is synthetic.",
+  "transitionVector": "log-signature-transition.json",
+  "largerVector": "log-larger-tree.json",
+  "privateKeysPublic": true,
+  "proofs": {
+    "three": "The first three entries of proofArtifactBase64 in log-proof.json, with the entry at index 2.",
+    "five": "proofArtifactBase64 in log-proof.json.",
+    "seven": "appendedProofArtifactBase64 in same-log-append-renewal.json.",
+    "fork": "forkProofArtifactBase64 in same-log-split-view.json.",
+    "larger": "The accepted item of log-larger-tree.json with the ID after the colon."
+  },
+  "notePrefixes": {
+    "policy": "previousCheckpointBase64 in log-test-policy.json.",
+    "artifact": "The checkpoint inside the named proof artifact.",
+    "transition": "notes in log-signature-transition.json.",
+    "larger": "notes in log-larger-tree.json."
+  },
+  "notes": {
+    "sevenOtherTree": "ZXhhbXBsZS5pbnZhbGlkL2NlcnRjb25jb3JkLXN5bnRoZXRpYy1sb2cKNwprS29vS1RESFRTVFVxbVc4WVVyeE04czdWQ1JNWndNYkFjNm1tWnY3TGNRPQoK4oCUIGV4YW1wbGUuaW52YWxpZC9jZXJ0Y29uY29yZC1zeW50aGV0aWMtbG9nIFZON29zd0FBQUFCcksyS1lvZnFHYjZLSEpGa2hndk5hZFk2R21tRExXZmIyYjJZSEQrQUJydDJnVmpRNFlDM242eG8ram1NenB6eVhFaCtvM1BKSmdaUHowd2JiN25LbCtKV1ZSUENYS3VlWHhTZzE3cmZtN29RWlJiWFllR3RNWUM2YkFsTVErRDNmYkxFZzBTMUhpUzB2cVZaclZ5RkZod3F6SHJpc2FEVDltN2p2ZGg5UnljNEV5OUVPeGxOVlJSbE9zTTdGMFZvS2wwM2NmbElmRmxZOG5FdEJreTl3dlRnbG40TG40QUM1TDIrdGRxb0FTUUg4Q3FtTGlpMm9VTm5wVE82S3NWRkF6eDJyalkyZ1BFMVBHbURVUDFPV1N5bE1aTWxUcjJLQUtMeVQxNUVMclBidlE5TWpia0c3OFozcWJZV245L0RPOGtQRlRqY0s0azdEeGE5eElTdy9Uelp1eVppeFd2a2NTUmtTeWxkemFMcitLRkEvOURBMTVWZndOdS9PQ01keXlhOXozQzFPbytFSjZlMFFqeEdYTEVlZ3JRUHlPWCt0d2IxUmxpUUEzSGpoMGhpNGlVdHVvbGc0TTNKNE85NFM3ZXpJMUlHTkR5T3ptTUhaQXJKajZLSGJnNTRGcGQzdTQwd1g2L25PMGxEaWovZXNUeUlXOVNYbzlJVDczcHlsOUZ6Yk5PU2UybzFqeXYxNWFETDM1L2hxQmdmdmt5Ukx4dVhxcGpyaFZkSDJ5eDRFMkN6RmM1bC9kREdSOHBPc3FMVTRmU1d2S1lPakVmaStOYmRxNTkzemtoeFFCZ1pjYmJzUXNpbXBFNE9BTVlCUU0zQ2NvMEtHU0ZXYVhxcHlxMUNWTVMrUWc4dzVKN0dFT2I3WEJVSUpBaG9ma0R1QUV0ZDA3d1lHaldNdnZTbU5QTzFQMGpWcXpDZy8veWxXditLc0Z2YXRlUnk4cVpsdW43ODI0OVFVdTRPWFR5YkV0MHRwdkV3cEdTMFplRGd6N1h0UGN6emNVSWtYV004VWptK1JOdUFpMHNwSDBabGU2bTdveDg4cG92RTVNanVQeFJpaXl0bk5vNHlNYWt6KzJLVkJDell5YlFoZkNTUVBIdGdRbnZXeG4vQlcwT1htZGM3NExDakVRS0FqU1BBMDNvT2hHbDhoNkkvd1dBTWVPV3U5TEdBM1lKdjFucE1KZ2JNaUNSdS9iMS8rZ2FoT3ZRaFlRQlNwS1gzUXJhLzZtTzBHNlVRdE44WkRybWlMSDcxQ2Q2RU1RVWM5cE9WNUVTeU41Vnp1MC9yRHJ3Nzd1MUlZWFAwRW5hUGZGMWdhc1VmekJmYWJPN0I0WW4xdzUwSVE2azhyMDl1UmFwTGJMa1A0UDI3RGV4S1ZLMjlUSGlQOWV4cGNQRk5aTlpyZzgwQUxZTFhXcGVETVA5a0xKeHNMZmM0ZGFwa2FWR01XcVlDQ1Bld0JUOVJPUVM3Ukd5ZnE1WHFYYkdOU1hwWFlrdTVJZ3VjZUFFTGVUUnJEVDViR0p5TzZabU1Rd3FTZ0trVktqVnNQNVR0d2J6bmhJRm52YmtEV2tVcndDSHB5L1JmUHpmK1FsanF6RStLM2NMYnNuRGttQkhkTUxwV3cwWE9qZ2JoV0dUUkQ3S2VuWmpYL0VIeXZjMW51aEZzOU8rZHhIOXhaQkQvZ2JRbGJidmI4MGtIaHB1VDBhRFV4WUVjR3cwSUpKdUJNQ0JUYkhnZitDcnZwa1JxVk5kQ0RFWUdiUVZZR2Y4TEc2bFM1b1JCV0QraVJpRUhPSHRtZDNCZGZHd0s1TG44ODd2VTBiSFdaVkdVS01kbVBndG1zSFk2cjd6ZDdOTDVpVFNBOXdDTWNNdE5RMXdBaU1tQ21hc1lJck9FeHpvazJrRlNmU1dFOTJOM1dzSmkrNW16dDllUFRlajY5S3ZubGNPRVZFb0l3eVNWZHplYisrdFZVSmVvVStOelRldHdibEEva3hJdnJmVkordzNEOFV0RFc1SDJWYWN5UFR3MlRlYi9jSXQ1Q2VzNkpiK3FpcjlEMTdreXUycFROUEJYTmxmQVJmMGRFVUNvWDJGUGIrcC9naXJOS1VFWVozbXpLOFZWaDZ0eUdyM2lrcGsyQjJlKzdaUmxPZ1o4T3IyT3VZbUh0ZXRlT0RiYStIRXA4SjBPSHFiWHVHdytaUm8vMm4yOGk3VTR2Wi83RENYSkdiUGFUd09iTHI2c2t0RGRpclRkNElXRDR6dHRpMnBDRmxhQ0M5T2pVZWRuM1ZaandLM2JVZUNyekRZbUpnd3ZmK3dVcVowaDk1MnQ5OVB1bDRNbE1WLzdpRTZTNC9KZFdzTTdkakpZNE5CWGhhTytwSGlxR2xjNFJtajJjN1pPK1NrK3VxdWN4K3FuNW90Sm1HcTFURys4Q2djbHdEd1lkSG1xbEFBSkhINnFlVVJXMHFMUzkrRDl5U1d6NkVxeDNEbUpYK1VPVGt4S3VlU0ZtVGFYYUVySUx1WE8waHJQam1XZXQyQlJCVWo2UkpDSjZXaGt2eDhFandlVnZVbjFSWndTTG5GeWtjTDBYR1pOY1VBYVU4TEtaVWUrZ3ZPRlBIMVNoOVZQT2wyd0FUU3FwNDZ1T0w4Q2xqSWxxQ0RibHl3dUx2bTRpU25MRng3N0tvUytieEEzZ2xHcXZGY1ZYWVZNbTJ5YVpLbmF2V1FMZEt3N1dJZ2dEd05iNS9WRk53dmhiQWZvZ0w5K0FwcTRMS0pZM1NQZFJQYU1kQWM3RnFqVkxQK2JxRmRTSit0aXJGdTQ1cmFCUXQzUW1lVTZYbjdWbmlBNmgycmh3TCs1aHVMZnZpWktlcHd4V3V2TldNazBFUEJIa2RXMXd3akNnRGhXSTk4UzVUUFAzK2dnNlFiczVncnBmRzFjMEpOa2FaaHVCMjc1NWRlcmlWMzZmYnk2cUEvQyt1czhHZk93VThUTURaTFREb0x1VjhRLzBXUkRtaXQ4WkM0aHorNDluSm5GRXJ4VFc1c3grai9NT204bFNrelF0dDZwcEEvUU5CRytkWFlWcG56U3hNZ0ExRGtqRFBZVDBCWXloVGZsUlF5bnQ2djVSYkxRSTZ4TDZ0TWRycmo5cXdoL2ZRQlZnZ3R0UDYwMm5EY3IzeHREWm1oREhncGllSWxHcUM2MjlxQnJ0RVF1UHJybmwzVlJLdjFXdHZPYTlqV3NIRUZZQWtlY2ZYSkViVVZCdC9SeUpxQWsxTWd0S3BZNGxjcTJpWEVyWHpWWWNZQWRXdmpBb2t3NEhTeXVUYkI2d3FXeWJDQVpXOXZNeldJVjh4dlpvU0tOdk9PaE1tbDJmTmRsRWlERUNrQjI4VEE3YjJlcktzTnNmTDRIU0t6Y2lqaFlWVS90UEFMaFp3Nms5UmRDZTdkZ2UyZ04xL3ZSeHlSaDc4ajRwSld2UnVSaHc1b3pRaFFKQnQzQ2VNRTNBQVdEYTYwT2RMVyt5MkFBSXZnYjdwY2dqUU5xTUtqcDgyNnVJNnF4dzB0dTRNU0RBWFliMzZ0MWtmSmhRWGtuYnhtUzJaMzE4UkxsOGlyTVd0RjhaOFhaYmRaOHZWeFg4VGhGenJXUFN6N3UrcHF2TGRXQnc0TmI5eDg5R2d3WjU2bFJqRkkvNmM4YXhMK1ZZMllWaWkzM3VQNXZ6TlNKcm40cVE5Ym1UM3U3V0dWaHl6QjFCZWpMTWlLak15czZFdUYzTmhKV0NsUGFlSG1OQUZjUFQzM3U0bm9CeXhkNEFOQnRCN2h1VlV6bWxIN0RSeE5mR0w3dXBOczFodTJIdkJqZUNta2tUSWo3ZVVVaDVudWJ1L1FNQ1VZTjY0SXdSWWE0ZzE0ZnZoaTlXSXZyT1NtcC95U25qd0tOQVJSaG9LTE9oaklpbURRWEt3aU9oaXIrdUJkU1ZjZFZsUmJ0TGViTTJIVFlrV0tkbC92RWZWREoya1IzSEMyV3lUeHlnb2xUZ21iMGxTRVVGbW5FZ1pLQlhzL0NldHpGUEczenJnb0V3ei8rcmRYUFo2VFNCQytUampyNG11RmZzSHdFQjlaU3VNQXh5SlNrdEg5ODI3UXdXN2RYd3BlSS8zMGtTQ0szTWsxL1dFQlp5UzRZT2VEREhQTHVNY0VhMEVHRlNFam04SzRGamN2aUlRaFhBSEFBa0d2SlFJdEZNayt2bVNZNExEV0lqNG1lbysrS3c3QmFtRlBHK01JbEVUdlZCbEVscm1QUFhkZzRhbXBVRnh3Zy94K1RDNW5EV3pTb3NCcUZHTnFPdUg5K1IvalE2a284QVk0cW5ENkVqdjBHeG9pTmFGVzNiVTRPZ1h6SmVBeWkyMThUMHd2cml1dXVaNmd4Z1FYTzhTTzhTUy90SC9tQ1ZYVHkvTUdoQmVLcnBVM3ZjMkl5ZUVWQ3RhVjRZTmhxQzJvdE96VVJsWVFTZ3FGUVpoRG1mL3RnWmFSTjNmSE9UTDNvTUloemtpRjNmaERnRURmREx1eitiSVdYRnVSM1QyVXdLUUlZNW1MM1R6ekNrN0R6YzdKRGtZOUpxQXorb2hSTDJjbnBVSEpHTTVwcmZxSEl6aUg1cHlRMzVyVU5yRHBqM1RzamY5QnkybGFhb2E2RVluMFpXZWovalI2eXZUdnVUbnAwNVdDcUNiQjRkWnRnakhUbWxCaXZrV1FwazFicHlUWE1RcmRQL1ZzTXZCMjNsYmQ3Si9jOFdSMitndHFLTnZQQXN4eHRrLzV0NktaWGtaODZBU01XZStwRUtQdkFWdXlreXFMeVVNQmFkazA5RU51WVdseGlnQlNka2NLcUVrSTF2NkJJYlFyUEpUbVY5QldoVS82ZlAwNEkvdHgxUVNadURiV3hjY2tCanlHRG0rMFNUNElpbjNlRVpNOXc0K3FOejJrL1VRcUc3M0d5b3dzTU5Jb0pCOG90TXhtVXhQSWtzbGFGcjdlVG5RRThpekgwWm1Lc0JuajR0SUVkWnNQeTB5Wlh6SGRQd0NUNFJHM0djL21CeTZNdUZKcHhrUjU4dkdZK05qVjAwN2pLOE1mZGk1dHRJU3Q2QzROY2JHNzl4NTVkRjYzeitkTndtUXpvTmxNZDNWMlZGeEdZUitKQy9IU2ZYUFhxVzM2ZllzUVJNWmZvSmQ2bFBDWFg0OVlXNWs0bFZBamxJdGRlVjJqT25wQW93aUdYZnFVSnJtOUxyclVDdlgxazFQRktNUGt5V09QeGxTNTFlL0FKSjZLc29yMk1Ka3JscDlkWnJpUERkMC9UYkUzbU1XTkRwdXZ1bnd5ZEszMWtCTlZWdXFtUnh2Y0YzVUpMN1oxZXJ1L1hqdU53dWhWVllQWEFtL1RVb3JmZWZuWlBpRVNnclZwR2NVZE9XMGJNWDB1bk54S1JUR0tqNEc5dWhOdkV0dnlKMWdBeGQrRWFWeGdaMjhPY2JaRXIvMzNFeUxnTUM4blhFNTBPTUZkTENtRWlDRWEzb0pEWDc0b1crSTJlUERMWGV3U29JcC92Q3JjdEhTSUQ2KzB2WjBzRnhDakFUZXdXRkJEcTd6T2x0dVRzTnpnQ0tqb0hndWxQMzhzNGNGUjNaaVIvMWQ3MzRVWUtGV2JaWlo3K2dzYUhwT2swZmV4STlOempNa1d4S04rU2krWTNhaDFhaWI3eDYyR0FLcU0zcFBtSTR6WTAvcHBXdS9qbllkanpvcXowekxnUEZvdURjc2VaWFkzSlNEUmorSXkzUEtnamNXaGVNWnB2UUEvUXZtY3JkemFyajJRc3NzUlE3ekJNMEIrd1VqdG4yVmoxNEtWKzdzMDh1blZGeW4zM0dsRmZZaktEM1kzWWZSUml5NmhhNy9uWE9STTZHQzFlL1ZuS3Jzb0NobzhZVkFVcW1nbjZJR1dtdm4rOWhjdEJpYkR1OXlrNWdYY3J5OHpMeFVoV0ZrNEtCUVhnSW1yT1F6Y0lOZ3BRUnJtWG9yZkVxWHpVdDJBbUNHTE44WElCcHdVQ3NLM2xZWFdnZUFseGZ1dDFuTVdaK0NLUXJ1aCs5bXRJRDhWLzY1UHUxVmlzWVJaRkZtNFJNZXlBeWk4bHlTOGdpZW92Tm8rSjBrU2NZZjBTeHJDaEs5S3V1SW16VldPNmlPRVVIVkcxZHZrZm1Hb1FiQzMxZmFQU094R0k5ZVJxQ3NzUWFjSGE3ZmJkL0tTVFJ1Ykhpa2lBcFhDOWJpZ28yaUpIejB4TUVNakN2aWNPYkFXS2pwYklEeFpWUFhXRnA1cVN0TVEyQW1reFBFZEhIdDZCcjJ2N1BTZitKYUtpaDF5RU04YXpqeHRFcUIyVDBlVDVNWCtqeGF4UUFOb3dqb0U3R2YwTkZqN1l3a2l6UnpDRFY3RUo1VEZPWUFiR0pQbjBWa3lEZlRBUTJ1N3ViL2ZkdlMvOHNkR2VTemZJT3AxQXoydGxnMkUyZzVWWmNTZmhXcmJPeEx0OUVsMy9lUEorY0RvV3REVEExd2ZkVjBWNmp6Z3ArOWlsSm5ENU5PU1gxRjgyemVyQlNNcDNEYnMxanovUDhlYVFCWk9RRmhabExaVUxPdzljOUlaMmZPbDVnSlNPQlRJemR2aEJTUzA2RG10aDQ2MXpFWU9uRGI2NHdyeURBS3lrNmhOSDhTQUt2ZzVzMm5TcUt4OVNFOEUzcjFBNWZhSnErb0lPKzYwWW4wUXpsS0hSN2U4WWZUYWJnUXJxQURSa0Nnc255cmp5ZkU0dEQ0MytBd2dwODQwVk5sZWthZDllWlFBTVdaVU1CcjdYRHVKalhRTFBoV1pucUpyUDlZcWVsNmNwR21rNlM4eEFNNVkybSt0TDVTN3VkazhLU0FJZmVTNGdqRndscy91cUhFMTNEOE8vcytxZWdPQXRRUWdJOUh6djY3aWFLT3RFdnZMWHZVeWNzdGxyUmpoMXp0MnFGR1ZNOG1WZTRHMHhYbW92UEZYazlpTDllRWxxWllvME5WVTE3RG1vMzg4K3UyL3UxVzRUdU91dnc2YW1xZGVnWlhtUWY2LzhvUm5kd1hBdDYyc0hmUE9SK0NhZDg0SXZkc2MwNlhXSUYvaU5BRmZ6Um1mTEpRQlBIZGwrdzVjNENiUWdxUGdkcnpnRHJsUHZlSGRPYlU0MWk2UDNkejFDYVlwR1k4Rm8vVCtPODBKeTEwOGVYdXFTeWVNK29TMVUxRERpWTMrMXAyd2k2amhWZHdlYUpGS3Y5OFN1dktBNWgybUN1eUh1MUY3M2wzR2tIazhOYy84VjdCREJoMmk3V3hkOTNxbEttYTNFZEhjRDIvVjV5dkwvVloxTDBpeUxJdmJHQ0E0NjRJNi9kTG9URlNFVk5jVUZwYWt0MjZJSWxEWVAyV3JRaEZ5VWFiSjFYTlBIZlN4ZllrWXNldE9oaEVKOWw1M3dJUFd2MExkUCt4b2VDVTYzWUNNZUlEZVZxUk5oM0YycEduTmkzNldJSFlzaWt3VlQxdWV1WW9LaHhEODJIOXpJa1ZpTGRxQ1hWU0hIMmVFRStYSzBndEwwejlPb1pPS0krUUEzYklTcU9FODl0bmN0bmZrbVdhSHNFaEl6YXpMZzFTT0hENDZ2NjNOWjlvQ2F4eHdVSHFPYzY1RjZYT0xqdy9XbnZkU3hySUNwcEdTYTZ1L3k1QlVTU0ZOT0RzRElHZEpRTWJBRy9TV3g2OXBOK3g2M2k3aVhzOEZVcEZMcjRiei9MSWdwWFNYL0RIclc4c1h0c1pnY1RQMlZXSGhRMGpCWGpnb01YWnYvWERTTDlCMlNPY1h4QTFFMUkybWFDNVcvRkg4aWZSTjV6VTBBakxhRHV4RGpnQU45TTBURS9TbnVHakNWOHZNVkwrZS9Fb0dTYlRqa2tpcVpHbVB2TVppcTZsaFVNWEVhMURqR0x1bVBMOVpJVUlQMy9uMEJERGhZeHc2b1FvMlNYRG43aWdpZU1oMWVJOWxmbDBCbzNUekhGdktHK1o2WktkTlIyUjh4TnVEaGNRdnptOFYwN1hMMlA3Y1VRT3FBOVVzdWI1M3YrYmNlKzhNU2dpMktPQ291eGdRd0w4N0lXTVRPUS9qTlpZbVhiK0Vwcmx4aFFVVjk2azViSUJoTTJSM2lCdXU3eEV4eEVUbHlCbDl2aTdUSStpYW01MEIweVBNajFCZ3NmcThMTDRnQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFGQ0JBWkl5a3VOUT09Cg=="
+  },
+  "paths": {
+    "from3To5": [
+      "fa2325797d20dcd412f946791c0e97bfb4c46fa17ab0109fd67151bb20ac1479",
+      "e8b3e65d4d04213a1297ba883256ef8711fe7726aa9d69498b14583c220bba73",
+      "61ecf7a6765010dee0ed3cf853cfdf9cb2a3573f46cd53c9ad9f9bc7b4c49f61",
+      "8e7ded0b584c7575148f5c78008a5e0d08254fa4b46aeb0ad9b22786a60b0a7c"
+    ],
+    "from5To7": [
+      "8e7ded0b584c7575148f5c78008a5e0d08254fa4b46aeb0ad9b22786a60b0a7c",
+      "dda311e36169ee2990258f3a58a6a6dcc8400f2852a40d7d89dcf0d2f379b338",
+      "cf09d67c988809ae568a8f2fd64df8d6eca41735fdb4b796ea2f9813d911f90b",
+      "b7027ae7bc3adaf2287f09517af124b5393cb1ac3402e29008f9951a208363ef"
+    ],
+    "from5To300": [
+      "8e7ded0b584c7575148f5c78008a5e0d08254fa4b46aeb0ad9b22786a60b0a7c",
+      "dda311e36169ee2990258f3a58a6a6dcc8400f2852a40d7d89dcf0d2f379b338",
+      "29a782e28249d53dd6159a75aca15337a48671268491c83b03a45c40f2641446",
+      "b7027ae7bc3adaf2287f09517af124b5393cb1ac3402e29008f9951a208363ef",
+      "c49485507c9472239acde0c34fb58908434e1bf0b8e1cfa5ff6d02152976a5b6",
+      "fff91d70a9aa74b64ab5b7052f1f1848ebda188d50390a9db36b9024e9fde9a6",
+      "7f579eebd5d6c232d61c585c3b6b88312b54f5e2e729d474f4587512ff4662d8",
+      "2e8394d0f6dcc7defce552b7f835370c3cd151056256a2e6fb344468f0d26642",
+      "afedb93eb7b0a1db3b1608cafbe5d174d4eecc9c4ce6bc04d090baa46eea8817",
+      "be61e6ab045c581b5234fedf5b89ea5f0e8c8bbcaf8eb8dbd94eed36eea773ce"
+    ],
+    "from7To300": [
+      "cf09d67c988809ae568a8f2fd64df8d6eca41735fdb4b796ea2f9813d911f90b",
+      "363f16d2fbba6ff47c1009b1438c525f4d6159f58dda50083ea3ae4f2dd4dcc4",
+      "acbaedef5e03beffa20612453ef56758279315cdb7bb4eea8081a67a032fd82d",
+      "b7027ae7bc3adaf2287f09517af124b5393cb1ac3402e29008f9951a208363ef",
+      "c49485507c9472239acde0c34fb58908434e1bf0b8e1cfa5ff6d02152976a5b6",
+      "fff91d70a9aa74b64ab5b7052f1f1848ebda188d50390a9db36b9024e9fde9a6",
+      "7f579eebd5d6c232d61c585c3b6b88312b54f5e2e729d474f4587512ff4662d8",
+      "2e8394d0f6dcc7defce552b7f835370c3cd151056256a2e6fb344468f0d26642",
+      "afedb93eb7b0a1db3b1608cafbe5d174d4eecc9c4ce6bc04d090baa46eea8817",
+      "be61e6ab045c581b5234fedf5b89ea5f0e8c8bbcaf8eb8dbd94eed36eea773ce"
+    ],
+    "from256To300": [
+      "be61e6ab045c581b5234fedf5b89ea5f0e8c8bbcaf8eb8dbd94eed36eea773ce"
+    ],
+    "from300To65537": [
+      "138bd153c147a1b1447dfbe04d269a11e896fa5e49ff3d94fd45e95a0ce766ba",
+      "c8af4ef85c7fcb8383d601ab2deb4ade3a454a9f59da89f7aeb83be428f5c52f",
+      "7c2260269e0569741fb12787f6a98f9601a2aed18f3e60d0907ce5ee8bed98b8",
+      "3d6975a9c47048916c40309aea7d40ad39e84cb805b04b6ebc451ea90f066779",
+      "f5e99e01212be1bf489b1cc73dcc8ab0e300a33ccf710cc77598cd12fb161500",
+      "15263c8592040c33859b679e3fb753b578758b358ee48412f87f512b2eb04181",
+      "c093c9f8dc95d9a68f813f4ce2e30e671a6adcecd470f0ba752d334c04a3dc61",
+      "684c57c9795d4ade825516c1b759a951e72872fb229f95ffefbdeb2110160b02",
+      "6755c5b845a6dd3bb48d1d1b913209666c2245684e98e7bdda32f014c240179d",
+      "3a448dc1a5d0cf54866c3cc12c578e3a0f017a50e25b6cafd757405e095d582c",
+      "d2c847b0f673c0782335867837944c8bf2a66f71bf081043e9ae566a2ee060b0",
+      "4f1f1848ccc54e286471e2488fba870de5935d9b091c47c07028abdecf5f0630",
+      "f60c8e965b69a5257b2a598edcb86d88199baf06d1e6212d5d545266d24c18ee",
+      "7ad3268f5ecde8a77269bc94e898c43f60b154bfe2083219d51c871c1f8da86d",
+      "caa0ccba09e89b5923aac1f2b71f7cf6d2be109cce7b9aeb888f27d987129946",
+      "8a0307204c421c72cb920d62b98bfb1dfd47e6a85df0cdd90890c7d45a56e113"
+    ]
+  },
+  "accepted": [
+    {
+      "id": "older-size-is-a-power-of-two",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:one-full-tile",
+      "note": "larger:size256",
+      "accepted": "larger:size300",
+      "path": "from256To300"
+    },
+    {
+      "id": "older-size-is-not-a-power-of-two",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from300To65537"
+    },
+    {
+      "id": "path-inside-the-proof-damaged",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from300To65537",
+      "change": "own-path-damaged"
+    },
+    {
+      "id": "same-log-of-seven-entries",
+      "scheme": "ml-dsa-87",
+      "proof": "seven",
+      "note": "transition:sevenMlDsa87",
+      "accepted": "larger:size300",
+      "path": "from7To300"
+    },
+    {
+      "id": "external-ed25519-log",
+      "scheme": "ed25519-external",
+      "proof": "five",
+      "note": "artifact:five",
+      "accepted": "artifact:seven",
+      "path": "from5To7"
+    },
+    {
+      "id": "ed25519-proof-to-the-transition-checkpoint",
+      "scheme": "ed25519-external",
+      "proof": "three",
+      "note": "policy:three",
+      "accepted": "transition:fiveBoth",
+      "path": "from3To5"
+    },
+    {
+      "id": "ml-dsa-87-from-the-transition-checkpoint",
+      "scheme": "ml-dsa-87",
+      "proof": "five",
+      "note": "transition:fiveBoth",
+      "accepted": "larger:size300",
+      "path": "from5To300"
+    }
+  ],
+  "rejected": [
+    {
+      "id": "accepted-checkpoint-smaller",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size256",
+      "path": "from256To300",
+      "error": "Accepted checkpoint is not larger than the checkpoint of the proof"
+    },
+    {
+      "id": "accepted-checkpoint-of-the-same-size",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size300",
+      "path": "from256To300",
+      "error": "Accepted checkpoint is not larger than the checkpoint of the proof"
+    },
+    {
+      "id": "other-tree-of-the-same-log",
+      "scheme": "ml-dsa-87",
+      "proof": "fork",
+      "note": "sevenOtherTree",
+      "accepted": "larger:size300",
+      "path": "from7To300",
+      "error": "Checkpoint consistency proof failed"
+    },
+    {
+      "id": "path-node-changed",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from300To65537",
+      "change": "path-node-changed",
+      "error": "Checkpoint consistency proof failed"
+    },
+    {
+      "id": "path-one-node-short",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from300To65537",
+      "change": "path-one-node-short",
+      "error": "Short consistency path"
+    },
+    {
+      "id": "path-one-node-long",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from300To65537",
+      "change": "path-one-node-long",
+      "error": "Long consistency path"
+    },
+    {
+      "id": "path-inside-the-proof-supplied",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from256To300",
+      "error": "Short consistency path"
+    },
+    {
+      "id": "proof-checkpoint-later-than-accepted",
+      "scheme": "ml-dsa-87",
+      "proof": "five",
+      "note": "transition:fiveLater",
+      "accepted": "transition:sevenMlDsa87",
+      "path": "from5To7",
+      "error": "ML-DSA-87 checkpoint of the proof is later than the accepted checkpoint"
+    },
+    {
+      "id": "proof-checkpoint-of-another-key",
+      "scheme": "ml-dsa-87",
+      "proof": "five",
+      "note": "transition:fiveOtherKey",
+      "accepted": "transition:sevenMlDsa87",
+      "path": "from5To7",
+      "error": "No trusted checkpoint signature"
+    },
+    {
+      "id": "accepted-signature-changed",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from300To65537",
+      "change": "accepted-signature-changed",
+      "error": "Invalid trusted checkpoint signature"
+    },
+    {
+      "id": "ed25519-proof-with-ml-dsa-87-policy",
+      "scheme": "ml-dsa-87",
+      "proof": "five",
+      "note": "transition:fiveEd25519",
+      "accepted": "larger:size300",
+      "path": "from5To300",
+      "error": "No trusted checkpoint signature"
+    },
+    {
+      "id": "ml-dsa-87-accepted-with-ed25519-policy",
+      "scheme": "ed25519-external",
+      "proof": "five",
+      "note": "transition:fiveEd25519",
+      "accepted": "larger:size300",
+      "path": "from5To300",
+      "error": "No trusted checkpoint signature"
+    },
+    {
+      "id": "inclusion-node-changed",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from300To65537",
+      "change": "inclusion-node-changed",
+      "error": "Inclusion path does not reach signed checkpoint root"
+    },
+    {
+      "id": "another-jws",
+      "scheme": "ml-dsa-87",
+      "proof": "larger:entry-in-partial-last-tile",
+      "note": "larger:size300",
+      "accepted": "larger:size65537",
+      "path": "from300To65537",
+      "change": "another-jws",
+      "error": "Logged entry differs from the complete JWS digest entry"
+    }
+  ]
+}

@@ -224,15 +224,24 @@ function materialFor(
       ...(signatureEvidenceTime !== undefined ? { signatureEvidenceTime } : {}),
       policy: copy(policy),
     });
-    if (purpose === 'SIGNER' && noPOE && stateTime === times.validationTime) {
-      const rootTimeMissing = checked.checks.some((item) => item.reason === 'CADES_ROOT_TIME');
+    if (purpose === 'SIGNER') {
+      // Without a timestamp the time of the signature is open in both directions. With one, a
+      // time after the end of a certificate leaves it open, and a time before the start does not.
+      const noTimestamp = noPOE && stateTime === times.validationTime,
+        open = (item) =>
+          ['CADES_CERTIFICATE_TIME', 'CADES_ROOT_TIME'].includes(item.reason) &&
+          (noTimestamp || item.ended === true),
+        rootTimeOpen = checked.checks.some(
+          (item) => item.reason === 'CADES_ROOT_TIME' && open(item),
+        );
       const checks = checked.checks.map((item) =>
         item.overall === 'INVALID' &&
-        (['CADES_CERTIFICATE_TIME', 'CADES_ROOT_TIME'].includes(item.reason) ||
-          (rootTimeMissing &&
+        (open(item) ||
+          (rootTimeOpen &&
             item.authorityRole === 'ISSUER' &&
             item.authorityStateTime === stateTime &&
-            ['AUTHORITY_EXPIRED', 'AUTHORITY_NOT_YET_VALID'].includes(item.reason)))
+            (item.reason === 'AUTHORITY_EXPIRED' ||
+              (noTimestamp && item.reason === 'AUTHORITY_NOT_YET_VALID'))))
           ? result('INDETERMINATE', 'PADES_SIGNER_POE_MISSING')
           : item,
       );
@@ -259,6 +268,17 @@ function materialFor(
     const candidate = attempt(failures, () => evaluate(coverage));
     if (!candidate) continue;
     checked ??= candidate;
+    // An early revision may hold no status at all. The cause to report is then not that empty
+    // revision but the proof missing after the end of a certificate, or a CRL not yet known.
+    if (
+      checked.overall === 'INDETERMINATE' &&
+      [
+        'CADES_ROOT_EXPIRED_NO_POE',
+        'CADES_TSA_EXPIRED_NO_POE',
+        'CADES_CRL_NOT_YET_KNOWN',
+      ].includes(candidate.reason)
+    )
+      checked = candidate;
     if (candidate.overall === 'INVALID') {
       checked = candidate;
       break;
@@ -526,6 +546,8 @@ export async function verifyPAdES(
       }
       item.authenticated =
         !!item.info && item.material?.overall === 'VALID' && outcome(local).overall === 'VALID';
+      item.sound =
+        !!item.info && !!item.signature && outcome(item.failures).overall === 'VALID';
       item.failures = local;
       // All material/protection failures participate in the final aggregate.
       for (const decision of local) if (!failures.includes(decision)) failures.push(decision);
@@ -533,7 +555,12 @@ export async function verifyPAdES(
     const trusted = timestamps.find(
       (item) => item.authenticated && item.info.poeUpperBound <= validationTime,
     );
-    const stateTime = trusted?.info.poeUpperBound ?? validationTime;
+    // As in CAdES, a sound timestamp whose TSA is not trusted now is no proof, and its own failure
+    // excludes VALID. Its time only keeps the present from turning a later event into INVALID.
+    const candidate =
+      trusted ??
+      timestamps.find((item) => item.sound && item.info.poeUpperBound <= validationTime);
+    const stateTime = candidate?.info.poeUpperBound ?? validationTime;
     const signerCoverage = trusted
       ? timestamps
           .filter((proof) => covers(proof, approval))
@@ -551,7 +578,7 @@ export async function verifyPAdES(
       times,
       failures,
       signerCoverage,
-      !trusted,
+      !candidate,
     );
     materials.push(signerMaterial);
     // Without a POE the caller's validationTime is not evidence that the signature
@@ -560,7 +587,7 @@ export async function verifyPAdES(
     // revocation known at knowledgeTime is still not excluded.
     const heldReleased = signerMaterial?.reason === 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED';
     if (
-      !trusted &&
+      !candidate &&
       (signerMaterial?.overall === 'VALID' || heldReleased) &&
       validationTime < knowledgeTime
     ) {

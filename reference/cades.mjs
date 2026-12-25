@@ -352,7 +352,7 @@ function materialFor(
       certificate: Buffer.from(signature.certificate),
       certificates: copy(certificates),
       crls: copy(crls),
-      knownCRLs: copy(parsed.crls.filter((b) => b[0] === 0x30)),
+      knownCRLs: copy([...parsed.crls, ...parsed.tokenCRLs].filter((b) => b[0] === 0x30)),
       purpose,
       stateTime,
       knowledgeTime: times.knowledgeTime,
@@ -360,15 +360,24 @@ function materialFor(
       ...(purpose === 'TSA' && coverage ? { signatureEvidenceTime: coverage.time } : {}),
       policy: copy(policy),
     });
-    if (purpose === 'SIGNER' && unprovenSignerTime && stateTime === times.validationTime) {
-      const rootTimeMissing = response.checks.some((item) => item.reason === 'CADES_ROOT_TIME');
+    if (purpose === 'SIGNER') {
+      // Without a timestamp the time of the signature is open in both directions. With one, a
+      // time after the end of a certificate leaves it open, and a time before the start does not.
+      const noTimestamp = unprovenSignerTime && stateTime === times.validationTime,
+        open = (item) =>
+          ['CADES_CERTIFICATE_TIME', 'CADES_ROOT_TIME'].includes(item.reason) &&
+          (noTimestamp || item.ended === true),
+        rootTimeOpen = response.checks.some(
+          (item) => item.reason === 'CADES_ROOT_TIME' && open(item),
+        );
       const checks = response.checks.map((item) =>
         item.overall === 'INVALID' &&
-        (['CADES_CERTIFICATE_TIME', 'CADES_ROOT_TIME'].includes(item.reason) ||
-          (rootTimeMissing &&
+        (open(item) ||
+          (rootTimeOpen &&
             item.authorityRole === 'ISSUER' &&
             item.authorityStateTime === stateTime &&
-            ['AUTHORITY_EXPIRED', 'AUTHORITY_NOT_YET_VALID'].includes(item.reason)))
+            (item.reason === 'AUTHORITY_EXPIRED' ||
+              (noTimestamp && item.reason === 'AUTHORITY_NOT_YET_VALID'))))
           ? result('INDETERMINATE', 'CADES_SIGNER_POE_MISSING')
           : item,
       );
@@ -467,7 +476,13 @@ export function verifyCAdES(
       parsed.certificates,
       ...[...timestamps, ...archives].map((t) => t.cms.certificates),
     );
-    const currentParsed = { ...parsed, certificates: allTokenCertificates };
+    // The SignedData of a timestamp token can carry CRLs. The validation material of the signature
+    // is the outer CRLs, so these never show a good status; they count against it as known CRLs.
+    const currentParsed = {
+      ...parsed,
+      certificates: allTokenCertificates,
+      tokenCRLs: union(...[...timestamps, ...archives].map((t) => t.cms.crls)),
+    };
     // Work backwards: the newest timestamp needs fresh current status. An older
     // timestamp may use historical CRLs only after a later trusted index covers
     // its exact token and all positive certificate/status dependencies.

@@ -701,6 +701,10 @@ function crlExtensionProfile(id, value) {
   }
 }
 
+// Returns undefined for a CRL of another issuer. The issuer name decides, as names compare under
+// RFC 5280 section 7.1, not only as bytes. Where the bytes differ, the root's key decides too:
+// a CRL with an equivalent name that this key did not sign belongs to another issuer, and a CRL
+// that this key signed under a name that cannot be compared is refused rather than skipped.
 function parseCRL(raw, issuer) {
   const root = parseDER(raw),
     parts = root.children;
@@ -724,17 +728,24 @@ function parseCRL(raw, issuer) {
     fields[1].tag === 0x30 && equal(fields[1].raw, parts[1].raw) && fields[2].tag === 0x30,
     'CADES_CRL_ALGORITHM',
   );
-  if (!equal(fields[2].raw, issuer.subject)) return undefined;
-  requireThat(
-    parts[1].children?.length === 1 &&
+  const selected =
+      parts[1].children?.length === 1 &&
       parts[1].children[0].tag === 6 &&
       oidText(parts[1].children[0]) === ES256,
-    'CADES_CRL_ALGORITHM_UNSUPPORTED',
-  );
-  requireThat(
-    verifySignature('sha256', tbs.raw, issuer.publicKey, parts[2].value.subarray(1)),
-    'CADES_CRL_SIGNATURE',
-  );
+    signed = () =>
+      verifySignature('sha256', tbs.raw, issuer.publicKey, parts[2].value.subarray(1));
+  if (!equal(fields[2].raw, issuer.subject)) {
+    let same;
+    try {
+      same = sameDistinguishedName(fields[2].raw, issuer.subject);
+    } catch (error) {
+      if (selected && signed()) throw error;
+      return undefined;
+    }
+    if (!same || (selected && !signed())) return undefined;
+  }
+  requireThat(selected, 'CADES_CRL_ALGORITHM_UNSUPPORTED');
+  requireThat(signed(), 'CADES_CRL_SIGNATURE');
   const thisUpdate = time(fields[3]);
   requireThat([23, 24].includes(fields[4]?.tag), 'CADES_CRL_NEXTUPDATE_REQUIRED');
   const nextUpdate = time(fields[4]);
@@ -937,9 +948,14 @@ function validateMaterial({
   usedCertificates.push(leaf.raw);
   capture(() => certificateProfile(leaf, purpose));
   capture(() => certificateUsage(leaf, purpose));
-  capture(() =>
-    requireThat(stateTime >= leaf.notBefore && stateTime < leaf.notAfter, 'CADES_CERTIFICATE_TIME'),
-  );
+  // A time before the start and a time after the end are different findings for the caller: a
+  // later timestamp shows only that a signature existed by then, not that it was made then.
+  const within = (certificate, reason) => {
+    if (stateTime < certificate.notBefore) checks.push(outcome('INVALID', reason));
+    else if (stateTime >= certificate.notAfter)
+      checks.push({ ...outcome('INVALID', reason), ended: true });
+  };
+  within(leaf, 'CADES_CERTIFICATE_TIME');
   const anchors = (policy.trustedRoots ?? [])
     .map((raw) => capture(() => certificate(raw)))
     .filter(Boolean);
@@ -976,9 +992,7 @@ function validateMaterial({
   );
   capture(() => requireThat(leaf.native.verify(root.publicKey), 'CADES_CERTIFICATE_SIGNATURE'));
   capture(() => authorityKeyBinding(leaf.extensions.get('2.5.29.35'), root));
-  capture(() =>
-    requireThat(stateTime >= root.notBefore && stateTime < root.notAfter, 'CADES_ROOT_TIME'),
-  );
+  within(root, 'CADES_ROOT_TIME');
   const issuerCheck = authority(policy, root, 'ISSUER', stateTime, knowledgeTime);
   checks.push(issuerCheck);
   if (purpose === 'TSA')
@@ -1096,10 +1110,31 @@ function validateMaterial({
       purpose === 'TSA' ? 'TSA_NO_REVOCATION_AVAILABLE' : 'TARGET_NO_REVOCATION_AVAILABLE'));
   if (conflicts.size) checks.push(outcome('INDETERMINATE', 'CADES_CRL_CONFLICT'));
   if (!eligible.length)
-    checks.push(outcome('INDETERMINATE', records.length ? 'CADES_CRL_STALE' : 'CADES_CRL_MISSING'));
+    // Known CRLs do not count here: without a readable positive one the status is missing.
+    checks.push(
+      outcome(
+        'INDETERMINATE',
+        records.some((record) => positive.some((raw) => equal(raw, record.raw)))
+          ? 'CADES_CRL_STALE'
+          : 'CADES_CRL_MISSING',
+      ),
+    );
   else {
     checks.push(decisions.get(eligible[0]));
+    // After the end of the root certificate a CRL shows a good status only through proof from
+    // before that end (EN 319 102-1 clauses 5.2.6.4 and 5.6.2.4.4). This limits the positive
+    // decision alone: a revocation that is authentic under the key cutoff is still reported.
+    if (freshnessTime >= root.notAfter)
+      checks.push(outcome('INDETERMINATE', 'CADES_ROOT_EXPIRED_NO_POE'));
     usedCRLs.push(eligible[0].raw);
   }
+  // After the end of the TSA certificate its key can still sign any time. A timestamp then needs a
+  // later authenticated proof from before that end that this very token existed.
+  if (purpose === 'TSA' && (signatureEvidenceTime ?? knowledgeTime) >= leaf.notAfter)
+    checks.push(outcome('INDETERMINATE', 'CADES_TSA_EXPIRED_NO_POE'));
+  // The caller states what was known at knowledgeTime, and an authentic CRL from after that time
+  // contradicts it. The entries of that CRL are not looked at: they neither help nor revoke.
+  if (records.some((record) => record.thisUpdate > knowledgeTime))
+    checks.push(outcome('INDETERMINATE', 'CADES_CRL_NOT_YET_KNOWN'));
   return finish();
 }

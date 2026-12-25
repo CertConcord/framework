@@ -225,8 +225,9 @@ test('signature timestamp at signer expiration cannot establish timely proof', s
   verify(
     attachT(f.token(requestT(), { authority: f.successor, genTime: f.signer.cert.notAfter })),
     'T',
-    'INVALID',
+    'INDETERMINATE',
     { validationTime: epoch + 150, knowledgeTime: epoch + 150 },
+    'CADES_SIGNER_POE_MISSING',
   );
 });
 test('timestamp accuracy interval crossing TSA expiration is rejected', selected, () => {

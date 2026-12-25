@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash, generateKeyPairSync, sign, verify as nodeVerify } from 'node:crypto';
 import { setImmediate as immediate } from 'node:timers/promises';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
@@ -544,6 +545,107 @@ test('organization missing document cannot conceal available CMS signature mathe
     assert.equal(f.calls.sign, 1);
   } finally {
     independent.journal.close();
+    f.close();
+  }
+});
+
+// With its document, the CMS verifier reads the message. Without it, only the signature can be
+// checked, and that path refuses an unselected signer or digest before it checks the signature.
+test('organization missing document refuses an unselected CMS signer or digest by its algorithm', async () => {
+  const f = createOrganizationFixture();
+  try {
+    const app = new OrganizationDelegationApplication(f.applicationOptions);
+    authorize(f, app);
+    const completed = accepted(await app.execute({ operationID: f.operationID })),
+      { objects } = c.decodeCBOR(completed.bundle),
+      leaf = (type) => objects.find((value) => value.type === type).payload,
+      SIGNER = 'UNSUPPORTED/CMS_SIGNATURE_ALGORITHM_UNSUPPORTED';
+    for (const [type, signatureOID, digest, digestOID, sound, missing] of [
+      ['ml-dsa-44', '2.16.840.1.101.3.4.3.17', 'sha512', p.OID.sha512, SIGNER, 'CMS_ALGORITHM'],
+      [
+        'slh-dsa-sha2-128f',
+        '2.16.840.1.101.3.4.3.21',
+        'sha512',
+        p.OID.sha512,
+        SIGNER,
+        'CMS_ALGORITHM',
+      ],
+      [
+        'ml-dsa-87',
+        '2.16.840.1.101.3.4.3.19',
+        'sha3-512',
+        '2.16.840.1.101.3.4.2.10',
+        'UNSUPPORTED/CMS_DIGEST_UNSUPPORTED',
+        'CMS_SIGNER_ID_OR_ALGORITHM',
+      ],
+    ]) {
+      const key = generateKeyPairSync(type),
+        fields = c.parseDER(leaf('Certificate')).children[0].children.map((node) => node.raw);
+      fields[6] = c.spki(key.publicKey);
+      const tbs = c.seq(...fields),
+        certificate = p.certificateFromTBS(tbs, 'ml-dsa-87', c.sign(tbs, f.keys.issuer.privateKey)),
+        root = c.parseDER(leaf('CMS')),
+        signedData = root.children[1].children[0].children.map((node) => node.raw),
+        signer = c.parseDER(signedData.at(-1)).children[0].children.map((node) => node.raw),
+        names = c.parseDER(certificate).children[0].children,
+        values = {
+          [p.OID.ess]: c.seq(c.seq(c.seq(p.algID(p.OID.sha512), c.octet(c.sha512(certificate))))),
+          [p.OID.messageDigest]: c.octet(createHash(digest).update(leaf('Document')).digest()),
+        },
+        attributes = c.set(
+          ...c.parseDER(signer[3]).children.map((node) => {
+            const id = c.oidText(node.children[0]);
+            return values[id] ? p.attribute(id, values[id]) : node.raw;
+          }),
+        );
+      signer[1] = c.seq(names[3].raw, names[1].raw);
+      signer[2] = p.algID(digestOID);
+      signer[3] = c.der(0xa0, c.parseDER(attributes).value);
+      signer[4] = p.algID(signatureOID);
+      signedData[1] = c.set(p.algID(digestOID));
+      signedData[3] = c.der(0xa0, certificate);
+      for (const wrong of [false, true]) {
+        const signature = sign(null, attributes, key.privateKey);
+        if (wrong) signature[signature.length - 1] ^= 1;
+        assert.equal(nodeVerify(null, attributes, key.publicKey, signature), !wrong);
+        signer[5] = c.octet(signature);
+        signedData[4] = c.set(c.seq(...signer));
+        const payloads = {
+          Certificate: certificate,
+          CMS: c.seq(root.children[0].raw, c.der(0xa0, c.seq(...signedData))),
+        };
+        for (const [withheld, check, expected] of [
+          [undefined, 'document-mathematics', wrong ? 'INVALID/CMS_SIGNATURE' : sound],
+          ['Document', 'available-document-mathematics', `INVALID/${missing}`],
+        ]) {
+          const context = f.readContext();
+          context.credentialTrust.certificate = certificate;
+          const independent = verifier({ readContext: () => copy(context) });
+          try {
+            const result = independent.value.verify({
+                bundle: c.dcbor(
+                  createEvidencePackage(
+                    ORGANIZATION_PLAN,
+                    objects
+                      .filter((value) => value.type !== withheld)
+                      .map((value) =>
+                        payloads[value.type]
+                          ? evidenceLeaf(value.type, payloads[value.type])
+                          : value,
+                      ),
+                  ),
+                ),
+              }),
+              found = result.checks.find((value) => value.check === check);
+            assert.equal(`${found?.overall}/${found?.reason}`, expected, `${type} ${check}`);
+            if (withheld) assert.equal(`${result.overall}/${result.reason}`, expected, type);
+          } finally {
+            independent.journal.close();
+          }
+        }
+      }
+    }
+  } finally {
     f.close();
   }
 });

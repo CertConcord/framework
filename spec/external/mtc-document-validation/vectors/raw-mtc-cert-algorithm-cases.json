@@ -30,7 +30,7 @@
    "id": "cert-algorithm-status-ocsp-responder-control",
    "entry": "status-ocsp-responder",
    "variant": "control",
-   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+   "expected": "OCSP_RESPONDER_ID_MISMATCH"
   },
   {
    "id": "cert-algorithm-status-ocsp-signer-control",

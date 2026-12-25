@@ -6,7 +6,7 @@ import { deflateSync } from 'node:zlib';
 import { evaluateMdocSigningDocument } from './mdoc-signing-pq.mjs';
 import { b64u, der, generate, integer, octet, oid, seq, spki } from './core.mjs';
 import { publicJWK, signJWS } from './jose.mjs';
-import { extension, name, parseCertificate } from './pki.mjs';
+import { extension, name } from './pki.mjs';
 import {
   BASE_PROFILE,
   SIGNING_NAMESPACE,
@@ -35,6 +35,7 @@ const utcTime = (seconds) =>
     0x17,
     Buffer.from(new Date(seconds * 1000).toISOString().replace(/[-:T]/g, '').slice(2, 14) + 'Z'),
   );
+const subjects = new WeakMap();
 // Encoded here because issueCertificate refuses a leaf without its profile's key purpose.
 function certificate({
   label,
@@ -47,6 +48,8 @@ function certificate({
   purposes,
   critical = true,
   extra = [],
+  usage = ca ? [1, 0x06] : [7, 0x80],
+  encode: encodeField = (field) => field,
 }) {
   const algorithm = seq(oid('2.16.840.1.101.3.4.3.18'));
   const constraints = ca
@@ -56,24 +59,28 @@ function certificate({
     der(0xa0, integer(2)),
     integer(serial),
     algorithm,
-    issuer ? parseCertificate(issuer).subject : name(label),
+    subjects.get(issuer) ?? name(label),
     seq(utcTime(at - 100), utcTime(at + 10000)),
     name(label),
     spki(key.publicKey),
-    der(
-      0xa3,
-      seq(
-        extension('2.5.29.19', constraints, true),
-        extension('2.5.29.15', der(3, Buffer.from(ca ? [1, 0x06] : [7, 0x80])), true),
-        ...(purposes
-          ? [extension('2.5.29.37', seq(...purposes.map((purpose) => oid(purpose))), critical)]
-          : []),
-        ...extra,
+    encodeField(
+      der(
+        0xa3,
+        seq(
+          extension('2.5.29.19', constraints, true),
+          extension('2.5.29.15', der(3, Buffer.from(usage)), true),
+          ...(purposes
+            ? [extension('2.5.29.37', seq(...purposes.map((purpose) => oid(purpose))), critical)]
+            : []),
+          ...extra,
+        ),
       ),
     ),
   );
   const signature = sign(null, tbs, issuerKey.privateKey);
-  return seq(tbs, algorithm, der(3, Buffer.concat([Buffer.from([0]), signature])));
+  const raw = seq(tbs, algorithm, der(3, Buffer.concat([Buffer.from([0]), signature])));
+  subjects.set(raw, name(label));
+  return raw;
 }
 
 // One complete v3 document, holder proof and status token under a fresh ML-DSA-65 path.
@@ -104,7 +111,7 @@ function evaluate({ leaf = {}, intermediates = [], changes = () => ({}) } = {}) 
     path.unshift(issuer);
   });
   const signer = generate('ml-dsa-65');
-  const signerCertificate = certificate({
+  const signerFields = {
     label: 'Synthetic document signer',
     serial: 2,
     key: signer,
@@ -112,7 +119,8 @@ function evaluate({ leaf = {}, intermediates = [], changes = () => ({}) } = {}) 
     issuerKey,
     purposes: [DOCUMENT_SIGNING],
     ...leaf,
-  });
+  };
+  const signerCertificate = certificate(signerFields);
   const holder = generate('ml-dsa-65');
   const documentKey = generate('ml-dsa-65');
   const signingKey = spki(documentKey.publicKey);
@@ -131,12 +139,29 @@ function evaluate({ leaf = {}, intermediates = [], changes = () => ({}) } = {}) 
       },
     },
     holderJWK: publicJWK(holder.publicKey),
-    certificate: signerCertificate,
+    // The component does not issue under a certificate that is not DER.
+    certificate: leaf.encode
+      ? certificate({ ...signerFields, encode: undefined })
+      : signerCertificate,
     privateKey: signer.privateKey,
     signed: at - 10,
     validFrom: at - 10,
     validUntil: at + 3600,
   });
+  if (leaf.encode) {
+    const value = decode(credential);
+    const [headers, chain, payload] = value.get('issuerAuth');
+    const hash = createHash('sha256').update(signerCertificate).digest();
+    const bound = encode(decode(headers).set(34, [-16, hash]));
+    const tbs = encode(['Signature1', bound, Buffer.alloc(0), payload]);
+    value.set('issuerAuth', [
+      bound,
+      chain.set(33, signerCertificate),
+      payload,
+      sign(null, tbs, signer.privateKey),
+    ]);
+    credential = encode(value);
+  }
   if (path.length) {
     const value = decode(credential);
     value.get('issuerAuth')[1].set(33, [signerCertificate, ...path]);
@@ -231,4 +256,32 @@ test('a component result is reported before the signer key purpose', () => {
     { overall: 'INDETERMINATE', reason: 'MDOC_PQC_TRUST_ANCHOR_MISSING' },
     { overall: 'INVALID', reason: 'MDOC_ISSUER_AUTHORIZATION' },
   ]);
+});
+
+// The tag [3] of the extensions in its long form is not DER. OpenSSL reads it, but a reader that
+// looks for the short form would find a certificate without extensions.
+const notDER = { overall: 'INVALID', reason: 'DER_HIGH_TAG' };
+const longTag = (field) => Buffer.concat([Buffer.from([0xbf, 0x03]), field.subarray(1)]);
+for (const [label, leaf, expected] of [
+  ['ordinary extensions', {}, { overall: 'VALID' }],
+  [
+    'a key usage without digitalSignature',
+    { usage: [1, 0x02] },
+    { overall: 'INVALID', reason: 'MDOC_PQC_TRUST_PATH' },
+  ],
+  [
+    'an unrecognized critical extension',
+    { extra: [extension(UNKNOWN, octet(Buffer.from([5, 0])), true)] },
+    { overall: 'UNSUPPORTED', reason: 'MDOC_CERTIFICATE_CRITICAL_EXTENSION_UNSUPPORTED' },
+  ],
+])
+  test('the v3 document entry refuses a signer certificate that is not DER, with ' + label, () => {
+    assert.deepEqual(evaluate({ leaf }), expected);
+    // The code is the one of this entry, so the test needs its check whatever the component does.
+    assert.deepEqual(evaluate({ leaf: { ...leaf, encode: longTag } }), notDER);
+  });
+
+test('the v3 document entry refuses an intermediate certificate that is not DER', () => {
+  assert.deepEqual(evaluate({ intermediates: [{}] }), { overall: 'VALID' });
+  assert.deepEqual(evaluate({ intermediates: [{ encode: longTag }] }), notDER);
 });

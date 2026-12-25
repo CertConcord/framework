@@ -1,0 +1,700 @@
+{
+ "format": "original-mtc-composite-mldsa-cases-v1",
+ "corpus": "raw-mtc-composite-mldsa.json",
+ "testKeyException": [
+  {
+   "id": "composite-memory-halves-exchanged-same-message",
+   "reason": "Needs two signatures of one message under one key; Appendix E gives one signature per message and context."
+  },
+  {
+   "id": "composite-memory-wrong-label",
+   "reason": "Needs a signature made under another algorithm's label with this key."
+  },
+  {
+   "id": "composite-memory-wrong-pre-hash",
+   "reason": "Needs a signature made over another pre-hash with this key."
+  },
+  {
+   "id": "composite-memory-crl-p384",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-crl-ed25519",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-crl-rsa-pss",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-wrong-pss-salt-length",
+   "reason": "Needs an RSA-PSS component signed with another salt length under this key."
+  },
+  {
+   "id": "composite-memory-crl-altered",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-crl-signed-by",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-crl-signed-by-altered",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-crl-signed-by-identifier-parameters",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm. The signature must verify so that only the identifier fails."
+  },
+  {
+   "id": "composite-memory-crl-signed-by-direct-mtc-ca",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm. The signature must verify so that only the path fails."
+  },
+  {
+   "id": "composite-memory-crl-signed-by-ordinary-path",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm. The signature must verify so that the ordinary path's admission decides the result."
+  },
+  {
+   "id": "composite-memory-crl-signed-by-reported",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-no-state-time",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-deadline-mldsa-root-before",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-deadline-mldsa-root-after",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm."
+  },
+  {
+   "id": "composite-memory-deadline-classical-root-before",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm. The composite CA certificate is also signed by a classical ECDSA P-384 root, as no sample has one."
+  },
+  {
+   "id": "composite-memory-deadline-classical-root-after",
+   "reason": "RFC 10073 Appendix E and the third-party samples hold no CRL signed with a composite algorithm. The composite CA certificate is also signed by a classical ECDSA P-384 root, as no sample has one."
+  }
+ ],
+ "cases": [
+  {
+   "id": "composite-mldsa44-rsa2048-pss-sha256-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pss-sha256-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pss-sha256-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pss-sha256-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pss-sha256-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pss-sha256-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pss-sha256-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pkcs15-sha256-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pkcs15-sha256-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pkcs15-sha256-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pkcs15-sha256-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pkcs15-sha256-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pkcs15-sha256-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-rsa2048-pkcs15-sha256-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ed25519-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa44-ed25519-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa44-ed25519-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ed25519-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ed25519-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ed25519-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ed25519-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ecdsa-p256-sha256-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa44-ecdsa-p256-sha256-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa44-ecdsa-p256-sha256-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ecdsa-p256-sha256-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ecdsa-p256-sha256-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ecdsa-p256-sha256-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa44-ecdsa-p256-sha256-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pss-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pss-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pss-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pss-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pss-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pss-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pss-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pkcs15-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pkcs15-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pkcs15-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pkcs15-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pkcs15-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pkcs15-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa3072-pkcs15-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pss-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pss-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pss-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pss-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pss-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pss-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pss-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pkcs15-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pkcs15-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pkcs15-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pkcs15-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pkcs15-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pkcs15-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-rsa4096-pkcs15-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p256-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p256-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p256-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p256-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p256-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p256-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p256-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p384-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p384-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p384-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p384-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p384-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p384-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-p384-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-brainpoolp256r1-sha512-signature",
+   "expected": "UNSUPPORTED"
+  },
+  {
+   "id": "composite-mldsa65-ecdsa-brainpoolp256r1-sha512-certificate",
+   "expected": "UNSUPPORTED"
+  },
+  {
+   "id": "composite-mldsa65-ed25519-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-ed25519-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa65-ed25519-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ed25519-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ed25519-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ed25519-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa65-ed25519-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p384-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p384-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p384-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p384-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p384-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p384-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p384-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-brainpoolp384r1-sha512-signature",
+   "expected": "UNSUPPORTED"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-brainpoolp384r1-sha512-certificate",
+   "expected": "UNSUPPORTED"
+  },
+  {
+   "id": "composite-mldsa87-ed448-shake256-signature",
+   "expected": "UNSUPPORTED"
+  },
+  {
+   "id": "composite-mldsa87-ed448-shake256-certificate",
+   "expected": "UNSUPPORTED"
+  },
+  {
+   "id": "composite-mldsa87-rsa3072-pss-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa3072-pss-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa3072-pss-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa3072-pss-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa3072-pss-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa3072-pss-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa3072-pss-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa4096-pss-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa4096-pss-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa4096-pss-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa4096-pss-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa4096-pss-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa4096-pss-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-rsa4096-pss-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p521-sha512-signature",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p521-sha512-certificate",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p521-sha512-context-signature",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p521-sha512-altered-mldsa",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p521-sha512-altered-traditional",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p521-sha512-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-mldsa87-ecdsa-p521-sha512-extended",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-appendix-halves-exchanged",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-appendix-mldsa-half-truncated",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-appendix-mldsa-half-alone",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "composite-appendix-traditional-half-alone",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "composite-appendix-composite-key-plain-mldsa",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "composite-appendix-certificate-identifier-parameters",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-certificate-signature-fields-differ",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-certificate-key-parameters",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-certificate-key-usage-encipherment",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-certificate-key-usage-agreement-only",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-certificate-key-usage-signature",
+   "expected": "PARSED"
+  },
+  {
+   "id": "composite-appendix-certificate-malformed-issuer-key",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-key-rsa-size-mismatch",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-key-point-prefix-06",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-key-compressed-point",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-appendix-certificate-signature-reported",
+   "expected": "id-MLDSA87-ECDSA-P384-SHA512 certificate"
+  },
+  {
+   "id": "composite-unsigned-crl-plain-mldsa-algorithm",
+   "expected": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "composite-unsigned-crl-identifier-parameters",
+   "expected": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "composite-unsigned-crl-other-composite-algorithm",
+   "expected": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "composite-unsigned-crl-ed448-issuer",
+   "expected": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "composite-unsigned-crl-malformed-issuer-key",
+   "expected": "THROWS CERT_MALFORMED"
+  },
+  {
+   "id": "composite-unsigned-crl-no-crl-sign",
+   "expected": "THROWS CRL_SIGNING_KEY_USAGE"
+  },
+  {
+   "id": "composite-unsigned-crl-direct-mtc-ca",
+   "expected": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "composite-unsigned-crl-ordinary-path",
+   "expected": "THROWS CRL_SIGNATURE_INVALID"
+  },
+  {
+   "id": "composite-memory-halves-exchanged-same-message",
+   "expected": "VALID"
+  },
+  {
+   "id": "composite-memory-wrong-label",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-memory-wrong-pre-hash",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-memory-crl-p384",
+   "expected": "PARSED"
+  },
+  {
+   "id": "composite-memory-crl-ed25519",
+   "expected": "PARSED"
+  },
+  {
+   "id": "composite-memory-crl-rsa-pss",
+   "expected": "PARSED"
+  },
+  {
+   "id": "composite-memory-wrong-pss-salt-length",
+   "expected": "INVALID"
+  },
+  {
+   "id": "composite-memory-crl-altered",
+   "expected": "THROWS CRL_SIGNATURE_INVALID"
+  },
+  {
+   "id": "composite-memory-crl-signed-by",
+   "expected": "SIGNED_BY"
+  },
+  {
+   "id": "composite-memory-crl-signed-by-altered",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "composite-memory-crl-signed-by-identifier-parameters",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "composite-memory-crl-signed-by-direct-mtc-ca",
+   "expected": "NOT_SIGNED_BY"
+  },
+  {
+   "id": "composite-memory-crl-signed-by-ordinary-path",
+   "expected": "SIGNED_BY"
+  },
+  {
+   "id": "composite-memory-crl-signed-by-reported",
+   "expected": "id-MLDSA87-ECDSA-P384-SHA512 crl"
+  },
+  {
+   "id": "composite-memory-no-state-time",
+   "expected": "GOOD"
+  },
+  {
+   "id": "composite-memory-deadline-mldsa-root-before",
+   "expected": "GOOD"
+  },
+  {
+   "id": "composite-memory-deadline-mldsa-root-after",
+   "expected": "GOOD"
+  },
+  {
+   "id": "composite-memory-deadline-classical-root-before",
+   "expected": "GOOD"
+  },
+  {
+   "id": "composite-memory-deadline-classical-root-after",
+   "expected": "INDETERMINATE STATUS_CLASSICAL_DEADLINE_NO_POE"
+  }
+ ]
+}

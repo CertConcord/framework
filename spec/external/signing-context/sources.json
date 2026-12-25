@@ -84,6 +84,24 @@
       "url": "https://www.rfc-editor.org/rfc/rfc9396.txt",
       "sha256": "d6a8f032d8a585daae1c33a8c7b6e539d199f886ec8cc1c7898436f7f2eed29c",
       "bytes": 65926
+    },
+    {
+      "id": "fips204",
+      "url": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+      "sha256": "57239b9f84c03227eda3ca0991204dc7764c79af9ce2e6824eda774918d46b6b",
+      "bytes": 3291746
+    },
+    {
+      "id": "rfc5280",
+      "url": "https://www.rfc-editor.org/rfc/rfc5280.txt",
+      "sha256": "a2f2628c0a83b873fc4786abd921f9b2c02395954b655d190bf16b831633345d",
+      "bytes": 352580
+    },
+    {
+      "id": "rfc5958",
+      "url": "https://www.rfc-editor.org/rfc/rfc5958.txt",
+      "sha256": "82778b9ce7b34f02b5ae9777bfb9e42579744aebd2e1479f476513864525af67",
+      "bytes": 26671
     }
   ]
 }

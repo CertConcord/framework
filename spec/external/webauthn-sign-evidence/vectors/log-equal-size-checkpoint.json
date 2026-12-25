@@ -1,0 +1,116 @@
+{
+  "scope": "Synthetic log proofs whose accepted checkpoint has the same size as the checkpoint of the proof, with neighbouring cases. Notes named transition: come from log-signature-transition.json. The new note is signed with the ML-DSA-87 key of that vector, whose private key is public, so it is a test fixture without signer authenticity. Every timestamp is synthetic.",
+  "transitionVector": "log-signature-transition.json",
+  "privateKeysPublic": true,
+  "otherRootLabel": "CertConcord synthetic other root of size 5 v1",
+  "notes": {
+    "fiveOtherTree": "ZXhhbXBsZS5pbnZhbGlkL2NlcnRjb25jb3JkLXN5bnRoZXRpYy1sb2cKNQozYndTd21qZUYwY2UvV3R3M0Q5NVd1SjhtZnJWMUFDU0R5R3VLNWhUMGJFPQoK4oCUIGV4YW1wbGUuaW52YWxpZC9jZXJ0Y29uY29yZC1zeW50aGV0aWMtbG9nIFZON29zd0FBQUFCckswMkFFR0pVMHlCdzJHVGtONi9iVW9LV0FwbHpZb0E4TTFqOGhEVzJkenlwQTdrNVp4SW1XcXMrOWF6Y0RpbHBZQnN4ZzQ4RW13UUtjVmc4dEd2QldGZjFiZ1JIU000VUtHSFI3WWVIR1dMOFhKbENEREY5blJSR0FRbHh0d1JpTVp1MHQ0MDNHdFRZMW5mN0pLMkhKSElwTnJ1VGhwdDFDYzYzZXdKUGlPSC9uWWkyWms5UWJtY0lpekdDVC9BQk1aN1VkYit0a2t5ZG81NFZpbWJaeWVsSkthMHJqcmNzUFowVWdudE5EQy90RXdVbDF0ekRVRXJhUHRySUoxeVhFNUlMdmJOa2NhZEF2L09kWGtTcGFmczNIMC9zZHdNRVgzWkcveWV5OTBsUXhGUlZYOHZuRHlCZ0xySW1JYWsvQ2RFSUtDaFIrU1pkYitJMS9WTUc3NXAvck9mUlBqa09qVlNaZDVVdFkvWlQvTnRVd0w2ckpWUFkwUUttZk5iVC9qaFIrYzRJVU5wbzM3Y24wQkp3M1FQbUNDQVR6UkVoOTFzY0xSUytwRzNuSGdIby9zUnJyMnVqYW05eSs5MjlMWmRFK05oQURNVTk3dmJwYXJEN0hkSi9QbzhFQ3BXeDVGanFtYVRUV05BcEY1RHBhdTVSQjF5RjlFVEkyOGhyb3ozOHV4SUZsbGo0UG9hRUpSSHRYVVlqSXVXWlRSSDN0M21MaXd1c2QrbjZwbzNtTVQ3N0Mwak1UNDRzMmJMN1FOTndGcnFwc0FPdjMzaFpQWEJab01zYml6bnVjV0tzTEtzNE0zN0FoYmxpRVJOWlVpc004bzMvQ1lKTyt3bUhaM0NOcy8wdnJkU0FOYzY5S0kzdnBKRFNTVVVuUTN4Zm9VTE1OZm13VGVXd2VwN1dUZjJid3UrYVk0SjhmOERXUnBaTmc1ajhjRTUzU2pQaUNDemVkYXpndURIUmovclAwcEJSZS9CbjVkaCtqSTBsak1sWFNKUHdMMWtlNkMxeUFzUXV6dmg1dHBmT0ZwSzk4MFFZQ2RWNDVhR3pyeUUwQVZjZlI3MVEvR2pHc2pCcWc1bjFVOVhNQXUvT0ppSWhaU0FFSk1nZSs4cTBmMVpNTjQ2UUJxak1Xa3p1ZlZhZ05MbVFqSCt6aUNldElJUDJGU1prV0dlY2dLR2RKQkZkdGl4cSszcDdHYXI3VVRIYVdRZFNnN2xVZXg1S21zL3FOMGxVd0thM2libWN1cEs3c1pkd2JmekUrRHZhdThCQUVzOVNLMVZiWk5GTDJIRm1Peksvam5mMjBSd3Uxa09tMzF3MkN0N0J2MDk0dm1nMDlra3dneGR3NUh2TVRRTTlhcWR3VUxkU1VCakxnb1RRQUEyckhBa2ZDejRGME5JWU1pN3g1MnlyazQ5N0FGYzdZU3pWR2E2cmM1OFVTU2YxZDVCU0U4L1Ria1JlT3JMbDMzeFdLZFRicy9uMGhGTFZ4S2RDZ3BVSW1QT0JucmF5eDJzMmVOMlZBOHFxYmV2NWlMYThRU0J3Mm9vT09GakxZUjBjYjcyZXcrMzNzMkhrdTdValpFclV5WkhiTkxxK0UzSkttUVdkOVhRZTVsN0hjYkFoSlhqZDlUd1h4MkZTZlpoNlJoKzk2UXdZb2VtT3Z6Y1VZVEsva2EvUm5qdi9obHhzSGVlMmZtTStGbVMveDlNdTlJRlBQTVcxS0RSRUQ2RlJISnJrZTdyeFFUbWpKSXNKQnMwSGd4YWlJRGRXQlVIbFd4aXhMUUpZZ0pOM0FCYnkwbGNUYmJ4TGZPTmxOay9POHlNUjRhTDVZMlVMbXV2NlR5M3JwNk9nc1U4b0IvMjVESFk0cWV6WVlKQUI3OHBwbzAyaVl2SVoxTEtzekx4cVJLTFFVTklFUW9pR0NpdmYxamZPSTcrQjF0LzFRTGNMakphRU5oMStLWHJGMHR5S09scW1KV1NUUFdLZzJiNUlFekVqQXJoZ0Q4RGxxM1l4YWsyenlnTW10dlMxbXFXVHhlRU9NaG56eEFmMytic1Y2WHVYQ0RVQ0hlNk50L1hpdERtUTgwS2VHc0ZwSlMraURPL2JiNzh4SzhSSlFBQUFDWVlpeVdrVjJRa2NlREp1NkhGbGRIU09VcE41Sy80YThtTXFyaWlEL1ZWandGcG9nRm9jOFJ2N2xCWnVqUWJZRzAwZkd5SUpsQXprU0phclhaelRsZEg3UGY2TWRVcDBIZ09yZUFWZlhmMFJwc3N6ZzVKZDRWdGhRNTdEZUlSOTdWRjNTemVNRzdMZFZuS1lWSW81TldYUWVmTTcxb2hiWmlpY0JGb0szbVFtWVVxY0xYUEpKT3FicTNRYllXMmoxVTNhY00wMUN5UllKQy9iZkdONFIzcUFGWEIycUhYdDNyTHFVT3FvK0pDQlA1Vmo4a0RyaGFRa0dFUEJwWW1kb0hYY2hoTTU4SEYxc21GUUgrQ1piTEtiZ0hiZ0QzbjFuTDljOC96aVB1dWJOY2czUmtVZjluSEFOU2hsSmZ1NDdsRmE0T0FicmFKWXNBbTVzaythOW5wUjlSd1NzRGowbEhwU3NUbHNGQmp6TDgrVzFhTWVvbGZ0TVZTYmQxVThyOXZocHE5Tzl2RlVmdlZKa0FMU3o0bWhkdW9odXNRTk1HNU9idlV5K3hjS2IyajNaYXp6dU80N1pwb3haemtydWNJYzJCdlovYXExam1Hd0pSNWl1eXFaZDIzZ0NIS25MeHcvL0JqN1pDL0JxWUY2Z0MvN1d1aEdKNWg2MkZtbVFKbnNDaE80RUk4TTVzdENNQjNTaEx5dS9jRzhPb2RFSUdwNURFTkRBdEQvUGJiMTc4QmlTUVRtNUNDZkZMVlYyNE1oK0JSdm5PdWZDSm0xbHllWHRDUnRsbzBqT1BNZUpZWWFYYlhxRjNvalhKWG1NNW1JVGhnQW1BN0VoTWY5dHdSWk1NL0Uzb0RKM3dRMmREQndnR0x4OEdLcWdjVEZNTDB3Z2xtVzJzcFk1QUxrOG5yRmxIV2E0RlBmZ2hxRXIzRzY3Y3p4dVlsOFZIT1hrc2dQblFMNm5scTJxbEJsMmFwWnkxOXprN3BvUnZnU0JOS1NFQjFaVFArMXRhcFV4UlBpY29HTWFUeVBiUWczMVd5Rkp0VWpYcXF6d3VZNzRVV3dEQXdJWU8yLzhrY1ZobWt2eDNrcGJLVnp1RmxzdWhPaWVGQlFRNEZKOTJITis4TlRyMUl4dy84bVEyV3duNnMrZVEvWW5DU3lidGFNMVlZZkgrT0kwWkpiL1owSU1FeHcyVklGek4zN3haeFduaU40MFFHcmViZE1kc3JiNGVvU3QweFRnZGVBRkpWYko3bGladlZxYnZvYlVMTlZQUXFkVUdtODliMjhQenBOWFpIT3ZONSt5alZRZ2JTL0RhNmQ5bSswa2c5LzBiTktKcG1LcDRpTFhyNzh1Z1JPZGMzR2tBOVN5a1hjYjljSjBjYnNOc1RPUWhQdjFqblV1N2daSWt0MUVSQVRBa0J0Z1BTVEJVUnlFbEpBMDlOQjlIcUpmcUZsb25BVFZvUmVNbFRkbnZjaDZrRDVpNzdIRERWMzFGaStjVHZtMTZnOEFIb3lkRVFmOUJoSGZzeitSVGdKZzU1dlJxdUMzN2prdUt1RUVzV29aQ1VMdGU4RlUyY0phRkZtVXV1Y3psMUhWS3ZRWHZQMTZPM1F1WE9yTlg5UUFXQ0ZzVDBjNUdvWTZESnpDc0RiL3lKV1BuOUxuQytYeWJBMWJ1NzluOG1sd3Y0Q2Y5azB3Wk1WdkxBMnNSVlVoWk5OZE1jSllIU2FvNTEzUzcxOGJyRkJqTE9RbjVnRHA0cFdxTzJ0WlN4d0ZYQUc4SXVDZllQM09NQ1NEeEtlNXJWK0ZteDVKMFNpQlRXU2pmdStvU3Axc1oxZGU2ZytibGJjSWFYL1RiejhkMUhPUDRVNSt6cmZXWWhrMUJxSFZmckxweHRPd2JRbjlVMmRXUHBKWkRtNXZYK1NzVktBL0c2ZXg0RjhBNWRVVk42MWJsc1dUMTR1RTFtWGNEUUN1bXR1aGpacERibTJ0bzVjamQ5TFRXMHZkNXc4WTVjTUZyT2J2THhmZE8yMGx5cTQxbTJWUkRmczFSbkM5eFlQakpWaDRlS09obWJRcTRyTGdvWHpUUktKWjlLZzZ1aXZ0MlVBNGVaVkQrbi9IWDVnL3ZyOFQ1ZkEzR1MybjFmVDFwTEdsUEtVMFZQWk5rV1FkQk5JVEgybjVmN2RvUnZDeDBtRU5yTUVlemNrc2ZZS1puc2ZySmFHR0g2MGtyS08zMzhSci9qc1F3eVVLNWZ4MklmRlg2WVIwSHpTMCs3K0x1T2didWxpUlZMSXNDcW43bDZONXRZQ2J0N2NpOXZjVzRhclB3T2lwbzlPb3ErcTZtaWZjQWFJTXBZSXI0dVdlYjUxOEVNcDNnb2QxUXM1bUVtazhqSC9xdzErVVZDcDNUVXpyVzNvZ3VmUUdtb2hBWkZmTUNmMUVIaTB4ckU2R3l6aFdHVGRWRzhwbUlkblhrMGJEV2dSTHk1aThMeTR1SU82bFVCcndtWHRJRXQ3am9aczV1c1Rta055UjFOdFZKbjBLelRBejJrYlRvZTFlS1JrUW5KRGhoUmI4bWRlNzFLZ3NZWTNXait5TDlZS3RPRkl0Y3lHd2FZNmxUQnhGSEh5RXJhQzRmNDJsWDQzT09ONUtESEZZUlNqZW9uZTd3Z2k4STdJZy9CbEpNRm9HaEEyTDhpcTMxUi90cHVIZ3RXcWtraG1qMm9qRGxmUW1qd3FJREllYWptaDFlMjE4LytLOFprQmtJaU9oWnF1UUlYSjcxRkNKeHZuU3B0WENUYWdBNWR6NGpGREZKeTRNT3ZPOUwvN2NvaTl2QXU0dlllQUFlUVliUXVlZHBydEhPZGFTbFlIQVlJQWNNVWxQR0tSWXRhWWM1QWRNOGtVUzhPMktXNnJud1ZNbGgzY1NTRzIyRlN5U1ZqUXZlVTloUjJrWnJZOTl6L2UycGMrQTZDcWlVYkM2eE80RDJuYkkzK3NEVXFDOWd4dXdhdzkxNDI4RkU0aHpxbE9PaVNSY0VsanV6c0hYMFJlRmNzV3pOVldPV2hUSWg3MzkvZllpQzNHTTIzTVhaMUJQdEoxRTl2MHFCVDgwb2tLNGliUXhkRmV2aWoyLytYdzAvWVFZRm1Sek1ONUVjZ2N1UUtINWpmN3RiMGx2dlIwOTVFcFFxMldCYkR6eW5SNk0yTlcxWnJoVy9wQUZ1OTZHRXMxbmtPREZIWUpJUTB4M05nWU1pNzREb3N3OEZmbm5RS3J2R081a0V1RlVCZE1RWDRMSi9hbG1tRjdwVDFEVFRHZnkzSWNBZ2NhdFNUSEs4R3JIZEx4cGM4azRGQ1hRZldmY2h3dzZkdjdxK09qNWxxVHYvQ2w2MkVMMkhHMmVlMVFEM29rekFJeXJqeE8xL0dtTDJlU3RjbjFVUzY5dkJ6V0VkYWlHYkYwU0RPVk8zNlhlblNNQ3E5M3k0STN0WWk0YWxPUDhodkI5dEVRQ0wvRlBDOFZTbFQ2NE1MZmpyVS90UWN5aWswdndnVXJxMlhHbzNUa2FNWnVSbFFMOTgrTnU1d1lua09Sd3NGQVpvTm9tcEQ4NUFNZy82bEhaZG1FQWZjM1Fkc1d5OXdCeFkzTmUzUDh5KzFzRU5FRGp6WUZOS3R3UFdCcHRlR1M3cVpDYzcrc1hwanVuQTViZktHYkt1QlNrRlpZYnA4QStGNDlFd1hlSEZrTC9OcVIrZ09SM2ZuS29XWUN3TG5vMXo2dVcwb1pUZHdGbWFGM09YYlVkL3JGUFpSSXpSeFV1ZVd3V0R3M2hzZDI3ODg5aVp4aFRySWYyTlFzVEQvZ2RJWnplRmNhZEw1UHMwa0c1dVh0K0Z4bEtTLzN3Z0tyVjVnLzRjMzFwMmVySWFGT3dlZCtNQnJLeG95bm9HSDkxRmd6VUQ1bUMyNEdsdUxxWHpLQzJtUy9HMXdIR3dGTUhWQ1hoT1RoeGJBeDJHY0I5QTlETTFWdTV2T1RTY2VZYm5PdmRJUmlmckZCVUdRN3hTakF3ZXorTXl0a1NMdFV0eCtyaWgvMHhxc081ZXQ0UlpLbHp0MEpReVJyRmxaeVpRTE5wNEluZlFUdjU3S0xQRzM5NXJmQ3pmWWlIL0h0Y1ZrYllKS1FPenpNSkZEbUFlWHUvcXNGam1qTE5zTlFKU2xVVm80cng5VkFLQTl0OVYwNGlJdkgrUmsvTVd1akJzVHhiRWUxMEVyMXpKeVZFakZ5elZvTzVuZ0Y5dkhwM2Nrdng0ZnFXbzRTRngraUpqUEg2Q0xWUmhIdEVRWDh6M1JyTU1PL0pBa0xac1hueXZMRkM0N3RLbThPSUV4cS92T242YWJaMVFoT1JBeUN4cDk1YSsvbDlsVUgvTmcwaTBzdVhUTjYvN0VGN2gvUVliVy9XcElFU2daVWd5WjVEQUJVZGxhb3p0bVNqQk5kUnFxSlpNQTlnQnQyc3ZHNHArUFJadGh1akpzYmhsZitxVVA5UFltM01zVkpkZU1JNUdSRlFubVJoRG02UmQ4YnIxRVlCSDgvUG5VV29mbVJrdU9Cd3FPR0c0VTZzOHpEemw3Yk8vOHlsM0F3MVRkNU8yeGFLd3FGbTllY3RzN2EvbUFXM3FJTkRpaHpXR0pXeWxaUkxLMjB6T0xFa3hZY3lKL2MrYTdxYm83Q3BQSE1RS2N2ckdabG9vWlNlOEdVNjBGeGljM3lMZ21VSjB0UzI4V3JEclBVMjBTc21kdVp5T3FpNGN4a2RmK1g4Kzk5MkNxbkxBRE1ibkZyRHJOWk96SFZqSjBmVERzak5sazdZZjZhVFczZ3VDS3oyc1QrK1RsRVdHQllvbmJ5NnBHNWZqV3JvWU9DRGhkakFYQ09YSmNvWlR2WU9XMVlrNzByNDJ0UUZSVEVTTjhPMm9BbzlTalFmQWR3bEJMdFBCTk5tTE9wUk1LK2ZZY2JGZnJkR0xXZC84dS9EdkhNUnpPNkpRL2phUG9QQW1DcFYzSzRIOUNnUEIvVTA3MkEzbnowTDl4M2hlb3NNUTJ4U2R4d3VpaGV3WUZRblRkVytMR2xKdk54YmJZNkszcFZObFRYZ1VjTS9aV3Y1SXY3VUFNRlR0aVkwQ3VsaC9RNnYvRWVoSE1DVmMwdkt3YTc3N2FTNEt2SjdGL2ErVjMvdzV2TmlVTTVRRmIyUlNlS29WOGlqZ0wzZkFBYWJHeThZdnRxVjRrT1FQVEZxdjQ2aFNvWXpoaWVKeC9lTFJqSDdGWEhrVk03QnJYOG5KWDNtOWgwb21yVEJiYnM5bWRCNXRkenU1bnNSSEMxcVYvSnJueUtnL1ZBYy80K1I5N3VwcXQ5LzhYNVYyUEswZ2xrSlk0MlBic2ZHMlpTV2QzU3hNVCtWZkhzOThBbVE3dUVJQXJERVRScTEreEcvQlA5VkcvaXNiY1pjVHljSkJTN3dBNGFjMXhSRkpyZjI2czRYc0JYWWpFNmtucXZLRHJQa3hvaEVBTlNnY2pBYzNnTVVSZFBvc1RJSVpkbzVCekU4dzNsbkFJam9wc0M1dWV0U3BoMjlYMUpZb1RIUGc2K3pZb2tCenBhMTk5R0d3Ym9DR2tsWUhVS2Y4ZjFMWU9BT2dESzVidnlTVVNGNER6blNYNGU4WERYR21YZW9OZUFKVU1WYW12VFpiSlJIRG9uRHFNUW9UaUQ1eDUwbzg3bEgrZWpBb1pVb3JZWEZ5UEtWUkYxVitiWkdMK1FRK2g5VXAyc0wzbHJyYm1razdrdXBpRkQzaGxyVTY1NGZ6T2o0TG4yS0cwanFpN3Z1WFZBZXliQ3pIbDNqa2E2ZUdCYVNlODRLTlNXeVZYV1l3UzJlVFE1UGJGaUJwTHVQMGJ3YjhVOFRXM1F3ZlVrdlI0TFV0R3czd01CNnAvSVhhaUtSZWVwUDNWb082SmN6UkJFRlNMejJuSlkvS3hGclEyRGliQ3YvcXVTQTFScVNGdytRS09yS0doOGk3a2pMMDFPZVg1L2pKYWhxck8rMGVncE9WUmNYMjIrRXhjL2FvU0ZvK2d0WVhxMzFBZ1phSCt0eE5EbDhmTUtVVzJDaTVLWXBxMnp0K01BQUFBQUFBQUFBQUFFQ1JnZkp5dzJRZz09Cg=="
+  },
+  "cases": [
+    {
+      "id": "same-ed25519-checkpoint",
+      "scheme": "ed25519-external",
+      "accepted": "transition:fiveEd25519",
+      "proof": "transition:fiveEd25519",
+      "consistencyPath": "empty",
+      "expected": {
+        "result": "accept"
+      }
+    },
+    {
+      "id": "ed25519-checkpoint-with-added-signature",
+      "scheme": "ed25519-external",
+      "accepted": "transition:fiveBoth",
+      "proof": "transition:fiveEd25519",
+      "consistencyPath": "empty",
+      "expected": {
+        "result": "accept"
+      }
+    },
+    {
+      "id": "same-ml-dsa-87-checkpoint",
+      "scheme": "ml-dsa-87",
+      "accepted": "transition:fiveBoth",
+      "proof": "transition:fiveBoth",
+      "consistencyPath": "empty",
+      "expected": {
+        "result": "accept"
+      }
+    },
+    {
+      "id": "proof-signed-later",
+      "scheme": "ml-dsa-87",
+      "accepted": "transition:fiveBoth",
+      "proof": "transition:fiveLater",
+      "consistencyPath": "empty",
+      "expected": {
+        "result": "accept"
+      }
+    },
+    {
+      "id": "proof-signed-earlier",
+      "scheme": "ml-dsa-87",
+      "accepted": "transition:fiveLater",
+      "proof": "transition:fiveBoth",
+      "consistencyPath": "empty",
+      "expected": {
+        "result": "accept"
+      }
+    },
+    {
+      "id": "same-size-other-root",
+      "scheme": "ml-dsa-87",
+      "accepted": "fiveOtherTree",
+      "proof": "transition:fiveBoth",
+      "consistencyPath": "empty",
+      "expected": {
+        "result": "reject",
+        "error": "Checkpoint consistency proof failed"
+      }
+    },
+    {
+      "id": "stored-path-from-size-3",
+      "scheme": "ed25519-external",
+      "accepted": "transition:fiveEd25519",
+      "proof": "transition:fiveEd25519",
+      "consistencyPath": "three-to-five",
+      "expected": {
+        "result": "reject",
+        "error": "Long consistency path"
+      }
+    },
+    {
+      "id": "accepted-ed25519-size-7",
+      "scheme": "ed25519-external",
+      "accepted": "transition:sevenBoth",
+      "proof": "transition:fiveEd25519",
+      "consistencyPath": "empty",
+      "expected": {
+        "result": "reject",
+        "error": "Previous checkpoint is larger than the current checkpoint"
+      }
+    },
+    {
+      "id": "accepted-ml-dsa-87-size-7",
+      "scheme": "ml-dsa-87",
+      "accepted": "transition:sevenMlDsa87",
+      "proof": "transition:fiveBoth",
+      "consistencyPath": "empty",
+      "expected": {
+        "result": "reject",
+        "error": "Previous checkpoint is larger than the current checkpoint"
+      }
+    },
+    {
+      "id": "smaller-tree-signed-later",
+      "scheme": "ml-dsa-87",
+      "accepted": "transition:fiveLater",
+      "proof": "transition:sevenMlDsa87",
+      "consistencyPath": "five-to-seven",
+      "expected": {
+        "result": "reject",
+        "error": "Previous ML-DSA-87 checkpoint is later than the current checkpoint"
+      }
+    }
+  ]
+}

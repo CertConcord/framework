@@ -7,7 +7,7 @@ import { inspectEvidencePackage } from '../evidence-plan.mjs';
 import { documentPlans, documentEvidenceTypes } from '../document-evidence.mjs';
 import { availableChecks, protectedAuthorityResolver } from '../available-checks.mjs';
 import { postQuantumSubsetSelected } from '../post-quantum-subset.mjs';
-import { classicalDeadlinePolicy } from '../classical-deadline.mjs';
+import { classicalDeadlinePolicy, documentTimestampProof } from '../classical-deadline.mjs';
 import { nativeUint8Copy } from '../vendor/mdoc-signing/native-bytes.mjs';
 import {
   VerificationEvaluation,
@@ -115,6 +115,7 @@ function createVerifierInternal(
   );
   postQuantumSubsetSelected(trust.timestamp?.postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
   classicalDeadlinePolicy(trust);
+  documentTimestampProof(trust.timestamp);
   requireThat(
     trust.knowledgeTime === undefined ||
       (Number.isSafeInteger(trust.knowledgeTime) && trust.knowledgeTime >= 0),

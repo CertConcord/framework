@@ -1,0 +1,81 @@
+{
+ "format": "original-mtc-optional-cosigner-cases-v1",
+ "corpus": "raw-mtc-optional-cosigner.json",
+ "requiredRoles": [
+  "ca"
+ ],
+ "cases": [
+  {
+   "id": "optional-standalone-mirror-control",
+   "path": "standalone",
+   "signers": [
+    "ca",
+    "a-mirror"
+   ],
+   "expected": "ISSUANCE_PROVEN",
+   "roles": [
+    "ca",
+    "mirror"
+   ]
+  },
+  {
+   "id": "optional-standalone-mirror-altered",
+   "path": "standalone",
+   "signers": [
+    "ca",
+    "a-mirror"
+   ],
+   "altered": "a-mirror",
+   "expected": "ISSUANCE_PROVEN",
+   "roles": [
+    "ca"
+   ]
+  },
+  {
+   "id": "optional-ldp-mirror-control",
+   "path": "ldp",
+   "signers": [
+    "ca",
+    "a-mirror"
+   ],
+   "expected": "LDP_RELATIVE_ISSUANCE_BOUND",
+   "roles": [
+    "ca",
+    "mirror"
+   ]
+  },
+  {
+   "id": "optional-ldp-mirror-altered",
+   "path": "ldp",
+   "signers": [
+    "ca",
+    "a-mirror"
+   ],
+   "altered": "a-mirror",
+   "expected": "MTC_CHECKPOINT_SIGNATURE"
+  },
+  {
+   "id": "optional-ldp-later-mirror-same-second",
+   "path": "ldp",
+   "signers": [
+    "ca",
+    "d-mirror"
+   ],
+   "expected": "LDP_RELATIVE_ISSUANCE_BOUND",
+   "roles": [
+    "ca",
+    "mirror"
+   ]
+  },
+  {
+   "id": "optional-ldp-later-mirror-next-second",
+   "path": "ldp",
+   "signers": [
+    "ca",
+    "d-mirror"
+   ],
+   "nextSecond": "d-mirror",
+   "expected": "MTC_CHECKPOINT_SIGNATURE"
+  }
+ ]
+}

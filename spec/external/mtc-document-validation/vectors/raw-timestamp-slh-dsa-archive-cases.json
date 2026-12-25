@@ -1,0 +1,1459 @@
+{
+ "format": "original-timestamp-slh-dsa-archive-cases-v1",
+ "corpus": "vectors/raw-timestamp-slh-dsa-archive.json",
+ "cases": [
+  {
+   "id": "slh-dsa-archive-crl-revoked",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "statuses": [
+    "REVOKED"
+   ],
+   "failure": "ARCHIVE_TSA_REVOKED/REJECTED",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-crl-revoked-not-admitted",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-crl-revoked-after",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-after"
+   ],
+   "statuses": [
+    "REVOKED_AFTER"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-two-tsas-option-on-first",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "slh-b",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-and-slh-b-revoked-before"
+   ],
+   "statuses": [
+    "REVOKED",
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": "ARCHIVE_TSA_REVOKED/REJECTED",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-two-tsas-option-on-second",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     false
+    ],
+    [
+     "slh-b",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-and-slh-b-revoked-before"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE",
+    "REVOKED"
+   ],
+   "failure": "ARCHIVE_TSA_REVOKED/REJECTED",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-to-be-revoked-subtree",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/to-be-revoked-subtree"
+   ],
+   "thrown": "CRL_TO_BE_REVOKED_UNSUPPORTED",
+   "expected": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-to-be-revoked-subtree-not-admitted",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/to-be-revoked-subtree"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-revoked-groups-subtree",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/revoked-groups-subtree"
+   ],
+   "thrown": "CRL_REVOKED_GROUPS_UNSUPPORTED",
+   "expected": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-revoked-groups-subtree-not-admitted",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/revoked-groups-subtree"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-crl-scope",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/crl-scope"
+   ],
+   "thrown": "CRL_SCOPE_UNSUPPORTED",
+   "expected": "CRL_SCOPE_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-crl-scope-not-admitted",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/crl-scope"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-slh-a-reason-ca-compromise",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-reason-ca-compromise"
+   ],
+   "thrown": "ARCHIVE_TSA_REASON_UNSUPPORTED",
+   "expected": "ARCHIVE_TSA_REASON_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-slh-a-reason-ca-compromise-not-admitted",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-reason-ca-compromise"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-bad-crl-and-ocsp",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-bad-signature"
+   ],
+   "ocsps": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "statuses": [
+    "REVOKED"
+   ],
+   "failure": "ARCHIVE_TSA_REVOKED/REJECTED",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-bad-crl",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-bad-signature"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-ocsp-not-admitted",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "ocsps": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-ocsp-delegate",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "ocsps": [
+    "delegate:slh-dsa-sha2-192s/ml-dsa-87/slh-a-revoked-before"
+   ],
+   "statuses": [
+    "REVOKED"
+   ],
+   "failure": "ARCHIVE_TSA_REVOKED/REJECTED",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-ocsp-two-delegates",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "ocsps": [
+    "delegate:slh-dsa-sha2-192s/twins/slh-a-revoked-before"
+   ],
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-key-compromise-covered",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "statuses": [
+    "COMPROMISED_COVERED>1",
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-key-compromise-not-covered",
+   "format": "archive",
+   "entries": [
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "statuses": [
+    "COMPROMISED"
+   ],
+   "failure": "ARCHIVE_TSA_COMPROMISED/INDETERMINATE",
+   "expected": "ARCHIVE_TSA_COMPROMISED"
+  },
+  {
+   "id": "slh-dsa-archive-ml-dsa-ca-crl",
+   "format": "archive",
+   "entries": [
+    [
+     "ml",
+     false
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "ml-dsa-87/ml-revoked-before"
+   ],
+   "statuses": [
+    "REVOKED"
+   ],
+   "failure": "ARCHIVE_TSA_REVOKED/REJECTED",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-ml-dsa-ca-crl-option",
+   "format": "archive",
+   "entries": [
+    [
+     "ml",
+     true
+    ]
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "ml-dsa-87/ml-revoked-before"
+   ],
+   "statuses": [
+    "REVOKED"
+   ],
+   "failure": "ARCHIVE_TSA_REVOKED/REJECTED",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-option-in-signature-only",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     false
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    true,
+    1
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "signatureStatus": "REVOKED",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": "SIGNATURE_TSA_REVOKED/REJECTED",
+   "expected": "SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-option-in-unused-archive-entry-only",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    false,
+    1
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-same-tsa-key-compromise-not-covered",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     false
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    true,
+    1
+   ],
+   "stamps": [
+    [
+     0,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "signatureStatus": "COMPROMISED",
+   "statuses": [
+    "COMPROMISED"
+   ],
+   "failure": "SIGNATURE_TSA_KEY_COMPROMISE/REJECTED",
+   "expected": "SIGNATURE_TSA_KEY_COMPROMISE"
+  },
+  {
+   "id": "slh-dsa-archive-cades-key-compromise-covered-by-other-tsa",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     false
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    true,
+    1
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "signatureStatus": "COMPROMISED_COVERED>0",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-two-issuer-certificates",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true,
+     "reissued"
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    true,
+    0
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "signatureStatus": "REVOKED_AFTER",
+   "statuses": [
+    "REVOKED"
+   ],
+   "failure": "ARCHIVE_TSA_REVOKED/REJECTED",
+   "expected": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-issuer-without-crl-sign-only",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true,
+     "reissued"
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     0,
+     1
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-unused-entry-crl-scope",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/crl-scope"
+   ],
+   "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-used-entry-crl-scope",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     0,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/crl-scope"
+   ],
+   "thrown": "CRL_SCOPE_UNSUPPORTED",
+   "expected": "CRL_SCOPE_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-unused-entry-to-be-revoked-subtree",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/to-be-revoked-subtree"
+   ],
+   "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-used-entry-to-be-revoked-subtree",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     0,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/to-be-revoked-subtree"
+   ],
+   "thrown": "CRL_TO_BE_REVOKED_UNSUPPORTED",
+   "expected": "CRL_TO_BE_REVOKED_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-unused-entry-revoked-groups-subtree",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/revoked-groups-subtree"
+   ],
+   "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-used-entry-revoked-groups-subtree",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     0,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/revoked-groups-subtree"
+   ],
+   "thrown": "CRL_REVOKED_GROUPS_UNSUPPORTED",
+   "expected": "CRL_REVOKED_GROUPS_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-unused-entry-slh-a-reason-ca-compromise",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-reason-ca-compromise"
+   ],
+   "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-cades-used-entry-slh-a-reason-ca-compromise",
+   "format": "cades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "ml",
+    false,
+    0
+   ],
+   "stamps": [
+    [
+     0,
+     2
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-reason-ca-compromise"
+   ],
+   "thrown": "ARCHIVE_TSA_REASON_UNSUPPORTED",
+   "expected": "ARCHIVE_TSA_REASON_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-jades-option-in-signature-only",
+   "format": "jades",
+   "archive": [
+    [
+     "slh-a",
+     false
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    true,
+    1
+   ],
+   "stamps": [
+    [
+     1,
+     2,
+     0
+    ],
+    [
+     1,
+     2,
+     0
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "signatureStatus": "COMPROMISED_COVERED>0",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE",
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-jades-option-in-unused-archive-entry-only",
+   "format": "jades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    false,
+    1
+   ],
+   "stamps": [
+    [
+     1,
+     2,
+     0
+    ],
+    [
+     1,
+     2,
+     0
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE",
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-pades-option-in-signature-only",
+   "format": "pades",
+   "archive": [
+    [
+     "slh-a",
+     false
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    true,
+    1
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "ocsps": [
+    "delegate:slh-dsa-sha2-192s/ml-dsa-87/slh-a-revoked-before"
+   ],
+   "signatureStatus": "REVOKED",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": "SIGNATURE_TSA_REVOKED/REJECTED",
+   "expected": "SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-pades-option-in-unused-archive-entry-only",
+   "format": "pades",
+   "archive": [
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "signature": [
+    "slh-a",
+    false,
+    1
+   ],
+   "stamps": [
+    [
+     1,
+     2
+    ]
+   ],
+   "ocsps": [
+    "delegate:slh-dsa-sha2-192s/ml-dsa-87/slh-a-revoked-before"
+   ],
+   "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
+   "statuses": [
+    "NOT_REVOKED_IN_EVIDENCE"
+   ],
+   "failure": null,
+   "expected": "SUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-ers-revoked",
+   "format": "ers",
+   "record": "ml,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "expected": "REJECTED",
+   "reason": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-ers-revoked-after",
+   "format": "ers",
+   "record": "ml,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-after"
+   ],
+   "expected": "BOUND_CLAIMS",
+   "tsaStatus": [
+    "NOT_REVOKED_IN_EVIDENCE",
+    "REVOKED_AFTER"
+   ]
+  },
+  {
+   "id": "slh-dsa-archive-ers-not-admitted",
+   "format": "ers",
+   "record": "ml,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     false
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "expected": "UNSUPPORTED",
+   "reason": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-ers-key-compromise-covered",
+   "format": "ers",
+   "record": "ml,slh-a,ml",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "ml",
+     false
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "expected": "BOUND_CLAIMS",
+   "tsaStatus": [
+    "NOT_REVOKED_IN_EVIDENCE",
+    "COMPROMISED_COVERED>2",
+    "NOT_REVOKED_IN_EVIDENCE"
+   ]
+  },
+  {
+   "id": "slh-dsa-archive-ers-key-compromise-not-covered",
+   "format": "ers",
+   "record": "ml,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "expected": "INDETERMINATE",
+   "reason": "ARCHIVE_TSA_COMPROMISED"
+  },
+  {
+   "id": "slh-dsa-archive-ers-same-tsa-twice-key-compromise",
+   "format": "ers",
+   "record": "ml,slh-a,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "expected": "REJECTED",
+   "reason": "ARCHIVE_TSA_KEY_COMPROMISE"
+  },
+  {
+   "id": "slh-dsa-archive-ers-same-tsa-twice-option-in-later-only",
+   "format": "ers",
+   "record": "ml,slh-a,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "expected": "UNSUPPORTED",
+   "reason": "MTC_CLASSICAL_ALGORITHM_UNSUPPORTED"
+  },
+  {
+   "id": "slh-dsa-archive-ers-bad-crl-and-ocsp",
+   "format": "ers",
+   "record": "ml,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-bad-signature"
+   ],
+   "ocsps": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "expected": "REJECTED",
+   "reason": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-ers-same-tsa-two-issuer-certificates",
+   "format": "ers",
+   "record": "ml,slh-a,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true,
+     "reissued"
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "expected": "REJECTED",
+   "reason": "ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "slh-dsa-archive-ers-same-tsa-issuer-without-crl-sign-only",
+   "format": "ers",
+   "record": "ml,slh-a,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true,
+     "reissued"
+    ],
+    [
+     "slh-a",
+     true,
+     "reissued"
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-revoked-before"
+   ],
+   "expected": "BOUND_CLAIMS",
+   "tsaStatus": [
+    "NOT_REVOKED_IN_EVIDENCE",
+    "NOT_REVOKED_IN_EVIDENCE",
+    "NOT_REVOKED_IN_EVIDENCE"
+   ]
+  },
+  {
+   "id": "slh-dsa-archive-ers-same-tsa-two-issuer-certificates-key-compromise",
+   "format": "ers",
+   "record": "ml,slh-a,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true,
+     "reissued"
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "expected": "REJECTED",
+   "reason": "ARCHIVE_TSA_KEY_COMPROMISE"
+  },
+  {
+   "id": "slh-dsa-archive-ers-same-tsa-two-issuer-certificates-key-compromise-reversed",
+   "format": "ers",
+   "record": "ml,slh-a,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ],
+    [
+     "slh-a",
+     true,
+     "reissued"
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/slh-a-key-compromise"
+   ],
+   "expected": "REJECTED",
+   "reason": "ARCHIVE_TSA_KEY_COMPROMISE"
+  },
+  {
+   "id": "slh-dsa-archive-ers-crl-scope",
+   "format": "ers",
+   "record": "ml,slh-a",
+   "entries": [
+    [
+     "ml",
+     false
+    ],
+    [
+     "slh-a",
+     true
+    ]
+   ],
+   "crls": [
+    "slh-dsa-sha2-192s/crl-scope"
+   ],
+   "expected": "UNSUPPORTED",
+   "reason": "CRL_SCOPE_UNSUPPORTED"
+  }
+ ]
+}

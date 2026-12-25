@@ -94,6 +94,7 @@ export function selectedTimestampAuthority({
   policy = '1.3.6.1.4.1.32473.90.7',
   accuracySeconds = 1,
   clock = () => at,
+  notAfter = at + 3600,
 } = {}) {
   const root = c.generate('ml-dsa-87'),
     key = fixtureKey(keyType);
@@ -105,7 +106,7 @@ export function selectedTimestampAuthority({
       subject: p.name('Synthetic PQ subset TSA'),
       profileID,
       notBefore: at - 600,
-      notAfter: at + 3600,
+      notAfter,
     },
     root.privateKey,
   );

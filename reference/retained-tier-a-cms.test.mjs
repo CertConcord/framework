@@ -82,6 +82,19 @@ function evaluate(row) {
   });
 }
 
+// The manifest keeps its bytes. In case 05 the record is INVALID, so it no longer carries the
+// document timestamp past the end of its TSA certificate, which lies between H and K. Only this
+// layer of this case differs from the manifest; the overall result stays INVALID.
+const CHANGED = {
+  '05': {
+    currentAdmissibility: {
+      was: { overall: 'VALID' },
+      now: { overall: 'INDETERMINATE', reason: 'DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE' },
+    },
+  },
+};
+assert.equal(expected['05'].overall, 'INVALID');
+
 for (const row of cases) {
   test('Tier A retained CMS ' + row.id + ' - ' + expected[row.id].description, () => {
     const report = evaluate(row);
@@ -91,8 +104,11 @@ for (const row of cases) {
     for (const name of ['preservation', 'originalProof', 'historicalBytesVisibility',
       'historicalAuthorization', 'currentAdmissibility']) {
       const layer = report[name];
-      assert.equal(layer.overall, want[name].overall, name);
-      if (want[name].reason) assert.equal(layer.reason, want[name].reason, name);
+      const change = CHANGED[row.id]?.[name];
+      if (change) assert.deepEqual(want[name], change.was, name);
+      const { overall, reason } = change?.now ?? want[name];
+      assert.equal(layer.overall, overall, name);
+      if (reason) assert.equal(layer.reason, reason, name);
     }
     for (const layer of [report.historicalAuthorization, report.currentAdmissibility]) {
       if (layer.overall === 'VALID') {

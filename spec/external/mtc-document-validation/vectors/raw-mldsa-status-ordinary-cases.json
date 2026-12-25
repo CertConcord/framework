@@ -1,0 +1,204 @@
+{
+  "format": "original-mldsa-status-ordinary-cases-v1",
+  "description": "ML-DSA and composite ML-DSA CRL and OCSP signers on the ordinary status path, built in memory at test time, with ECDSA controls that only the TSA paths admit.",
+  "cases": [
+    {
+      "id": "ordinary-crl-ml-dsa-44",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-ml-dsa-44",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-crl-ml-dsa-65",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-ml-dsa-65",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-crl-ml-dsa-87",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-ml-dsa-87",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-crl-ml-dsa-65-revoked",
+      "expected": "REVOKED REVOKED"
+    },
+    {
+      "id": "ordinary-crl-ml-dsa-65-parameters",
+      "expected": "UNSUPPORTED CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "ordinary-crl-ml-dsa-65-other-parameter-set",
+      "expected": "UNSUPPORTED CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "ordinary-crl-ml-dsa-65-altered",
+      "expected": "REJECTED CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "ordinary-crl-ml-dsa-65-reason-partition",
+      "expected": "INDETERMINATE CRL_REASONS_NOT_COVERED"
+    },
+    {
+      "id": "ordinary-ocsp-ml-dsa-65-parameters",
+      "expected": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "ordinary-ocsp-ml-dsa-65-other-parameter-set",
+      "expected": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "ordinary-ocsp-ml-dsa-65-altered",
+      "expected": "REJECTED OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "ordinary-ocsp-ml-dsa-87-delegated-responder",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-ml-dsa-87-delegated-responder-altered",
+      "expected": "REJECTED OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "ordinary-crl-ml-dsa-87-new-key-signer",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-crl-composite-mldsa87-p384",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-composite-mldsa87-p384",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-composite-mldsa44-ed25519",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-composite-other-identifier",
+      "expected": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "ordinary-ocsp-composite-delegated-responder",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-composite-delegated-responder-altered",
+      "expected": "REJECTED OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "ordinary-ocsp-composite-altered",
+      "expected": "REJECTED OCSP_SIGNATURE_INVALID"
+    },
+    {
+      "id": "ordinary-crl-composite-altered",
+      "expected": "REJECTED CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "ocsp-composite-signed-by-ordinary-path",
+      "expected": "SIGNED_BY"
+    },
+    {
+      "id": "ocsp-composite-signed-by-altered",
+      "expected": "NOT_SIGNED_BY"
+    },
+    {
+      "id": "ocsp-composite-signed-by-direct-mtc-ca",
+      "expected": "NOT_SIGNED_BY"
+    },
+    {
+      "id": "ocsp-composite-direct-mtc-ca",
+      "expected": "THROWS OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "crl-composite-signed-by-ordinary-path",
+      "expected": "SIGNED_BY"
+    },
+    {
+      "id": "ordinary-crl-ecdsa-p256",
+      "expected": "UNSUPPORTED CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "ordinary-ocsp-ecdsa-p256",
+      "expected": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "crl-ecdsa-p256-signed-by-ordinary-path",
+      "expected": "NOT_SIGNED_BY"
+    },
+    {
+      "id": "crl-ecdsa-p256-signed-by-tsa-path",
+      "expected": "SIGNED_BY"
+    },
+    {
+      "id": "ocsp-ecdsa-p256-signed-by-ordinary-path",
+      "expected": "NOT_SIGNED_BY"
+    },
+    {
+      "id": "ocsp-ecdsa-p256-signed-by-tsa-path",
+      "expected": "SIGNED_BY"
+    },
+    {
+      "id": "crl-ecdsa-p256-parsed-on-tsa-path",
+      "expected": "PARSED"
+    },
+    {
+      "id": "ordinary-ocsp-responder-status-by-ml-dsa-65-crl",
+      "expected": "GOOD GOOD"
+    },
+    {
+      "id": "ordinary-ocsp-responder-status-by-ml-dsa-65-crl-altered",
+      "expected": "REJECTED CRL_SIGNATURE_INVALID"
+    },
+    {
+      "id": "ordinary-ocsp-responder-status-by-ecdsa-p256-crl",
+      "expected": "UNSUPPORTED CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    },
+    {
+      "id": "tsa-path-ocsp-responder-status-by-ml-dsa-65-crl",
+      "expected": "PARSED"
+    },
+    {
+      "id": "tsa-path-ocsp-responder-status-by-ecdsa-p256-crl",
+      "expected": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+    }
+  ],
+  "testKeyException": [
+    {
+      "id": "ordinary-crl-composite-mldsa87-p384",
+      "reason": "Composite ML-DSA signatures over a target certificate and a status record are made at test time: RFC 10073 Appendix E has no CRL or OCSP response."
+    },
+    {
+      "id": "ordinary-ocsp-composite-mldsa87-p384",
+      "reason": "Composite ML-DSA signatures over a target certificate and a status record are made at test time: RFC 10073 Appendix E has no CRL or OCSP response."
+    },
+    {
+      "id": "ordinary-ocsp-composite-mldsa44-ed25519",
+      "reason": "Composite ML-DSA signatures over a target certificate and a status record are made at test time: RFC 10073 Appendix E has no CRL or OCSP response."
+    },
+    {
+      "id": "ordinary-ocsp-composite-other-identifier",
+      "reason": "Composite ML-DSA signatures over a target certificate and a status record are made at test time: RFC 10073 Appendix E has no CRL or OCSP response."
+    },
+    {
+      "id": "ordinary-ocsp-composite-delegated-responder",
+      "reason": "The composite responder signs its OCSP response at test time: RFC 10073 Appendix E has no OCSP response."
+    },
+    {
+      "id": "ordinary-crl-ecdsa-p256",
+      "reason": "An in-memory ECDSA P-256 CA signs its target, one CRL and one OCSP response only to show that the ordinary path refuses them."
+    },
+    {
+      "id": "ordinary-ocsp-responder-status-by-ecdsa-p256-crl",
+      "reason": "The in-memory ECDSA P-256 CA signs a responder certificate and its CRL to show that no path reads that CRL."
+    }
+  ]
+}

@@ -3,6 +3,9 @@
     "reference/base.mjs",
     "reference/cbor.mjs",
     "reference/holder-auth.mjs",
+    "reference/openid4vp-session.mjs",
+    "reference/pq-identifier-list-cwt.mjs",
+    "reference/pq-status-cwt.mjs",
     "reference/pq-status-token.mjs"
   ],
   "modules": [
@@ -15,6 +18,11 @@
     "reference/key-relation.mjs",
     "reference/legacy-status-token.mjs",
     "reference/native-bytes.mjs",
-    "reference/pq-status-token.mjs"
+    "reference/openid4vp-session.mjs",
+    "reference/pq-identifier-list-cwt.mjs",
+    "reference/pq-status-cwt.mjs",
+    "reference/pq-status-list.mjs",
+    "reference/pq-status-token.mjs",
+    "reference/profiles.mjs"
   ]
 }

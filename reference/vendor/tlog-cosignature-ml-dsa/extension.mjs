@@ -48,9 +48,10 @@ export function snapshotEd25519LogKey(key) {
   requireValue(facts.algorithm==='ed25519','MONITOR_POLICY');
   return facts.canonical;
 }
-// ML-DSA-44 is admitted only to verify log signatures and external witness
-// cosignatures. This component never signs with it. The check reads native
-// key slots only, so a caller-owned object cannot run code here.
+// ML-DSA-44 is admitted to verify log signatures, external witness cosignatures
+// and the cosignature that a caller's signer returns for a previous witness key.
+// This component holds no ML-DSA-44 private key. The check reads native key slots
+// only, so a caller-owned object cannot run code here.
 export function isMlDsa44Key(key) {
   if(utilTypes.isProxy(key)||!utilTypes.isKeyObject(key))return false;
   let role,algorithm;

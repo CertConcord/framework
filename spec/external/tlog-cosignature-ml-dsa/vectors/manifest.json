@@ -86,6 +86,19 @@
     "vectors/extension-log-line.json": "1a3feb3adddecbd7a139bdf92a59bd362ed8a4dbef116276e4dc4cea97d1aafb",
     "vectors/witness-timestamp-order.json": "5f3e68b8c5bdde7b93d7834b3189eb217daeb526dfd1388ce6d241a4a16acbb4",
     "vectors/tlog-policy.json": "073d622f9d40bc72207e57450ebe7096a73af57809283c08da5da7968a0937af",
-    "vectors/tlog-proof.json": "a3a4f6426bc852572ce657243461d22146068c5e53149aacfc1dc801d86ed766"
+    "vectors/tlog-proof.json": "a3a4f6426bc852572ce657243461d22146068c5e53149aacfc1dc801d86ed766",
+    "vectors/tlog-tiles.json": "4c80a33ba8a1167c9a4d56da01da49dd5b2307c60f927ab18d5b245748e4ed88",
+    "vectors/tlog-entries.json": "05a8705442c85c760d0a9405454b95c04315b5059f2d82e05854faf3ad444327",
+    "vectors/role-identifiers.json": "b9ec9e5d482562927e382a582a038bcfd0ec4d91f96b6d8082b9e885f257ad4d",
+    "vectors/key-rotation.json": "5183089017378e8f0c3470c38ceeeeed3d3ddadff02072029311e1b362463dad",
+    "vectors/witness-key-overlap.json": "bcd076cf6df070927746fa4ff123e735d9b25897fdf08617ce447dedd4a11c3d",
+    "vectors/witness-collect.json": "30fabe88e139fa067bc350673307520547864ecc03ed171d1d8e4a92fd3353ee",
+    "vectors/checkpoint-follow.json": "5d240f244f8cea1becd864693bb785808d3514962318c19b2a50b622b474f2eb",
+    "vectors/witness-views.json": "febe1d00655548881470c143cccd8040c5e760d03bc22dc3802f88c051c58bca",
+    "vectors/subtree-collect.json": "60f414b07cab206b248559f568e1a7cc6212a1bb5f91f99088d6d4a3e4a192a6",
+    "vectors/quorum-intersection.json": "b8582421d22dd207032a35013867fbbddacdec7f4ec8cfea1048964ba0d961d1",
+    "vectors/add-checkpoint-commit.json": "38a1603a83c5124f0f3811d4c02c4fd009dff8e0e00c356841761c37c97173fc",
+    "vectors/witness-faults.json": "bf63a4f0c2f697acc0059b4fd74ff80319dc70d3ff9c037ab22dc31e5230aa80",
+    "vectors/commit-then-sign.json": "64d188d5cba5c2b5427908a743dbe6efeca7b43c49f9b29a5800177b8b88bb83"
   }
 }

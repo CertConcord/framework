@@ -69,6 +69,7 @@ import {
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
   classicalKeyAlgorithm,
+  documentTimestampProof,
 } from './classical-deadline.mjs';
 
 const types = [
@@ -222,7 +223,11 @@ function verifyCompletePackage(
   const subset = postQuantumSubsetSelected(postQuantumSubset, 'ECP_POST_QUANTUM_SUBSET');
   // Relying-party S2 configuration: per-algorithm deadlines of classical signatures.
   const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage }),
-    classical = { signatures: [], cover: undefined };
+    classical = {
+      signatures: [],
+      cover: undefined,
+      timestampProof: documentTimestampProof(documentTrust.timestamp),
+    };
   evaluationPhase(evaluation, 'integrity');
   const { plan, values: preliminaryValues } = complete();
   if (plan.profile === ORGANIZATION_PLAN)
@@ -704,6 +709,7 @@ function verifyCompletePackage(
   const failure = rankedFailure([...componentFailures, ...(packageFailure ? [packageFailure] : [])]);
   if (failure) throw failure;
   if (activationGap) throw activationGap;
+  if (classical.timestampExpired) throw classical.timestampExpired;
   const missingTime = policy.requireTrustedTime && !policy.documentEvidence;
   return {
     ...(executionResult ? { execution: executionResult } : {}),

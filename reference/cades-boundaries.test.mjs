@@ -74,7 +74,7 @@ test(
     verify(original.t, 'T', 'VALID', {
       policy,
       validationTime: epoch + 40,
-      knowledgeTime: epoch + 200,
+      knowledgeTime: epoch + 90,
     });
   },
 );

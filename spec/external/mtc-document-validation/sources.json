@@ -1,5 +1,5 @@
 {
-  "reviewDate": "2026-12-03",
+  "reviewDate": "2026-12-23",
   "sources": [
     {
       "id": "c2spMtcTlogV010",
@@ -7,6 +7,20 @@
       "sha256": "0bce5961b9a01fcdae99cec05f13baf253836ca3e28bcf3eb715d731f1a84fcd",
       "bytes": 11218,
       "retrievedAt": "2026-12-03"
+    },
+    {
+      "id": "c2spMtcTlogV020",
+      "url": "https://raw.githubusercontent.com/C2SP/C2SP/1ccf0a21f3619b210a791c7df2bb5018798cf430/mtc-tlog.md",
+      "sha256": "5d26491d1eac7cc19b01a14f8c7403b3577517d0444923af9ff6c1d80d295db2",
+      "bytes": 9799,
+      "retrievedAt": "2026-12-23"
+    },
+    {
+      "id": "mtcEditorConsistencyVectors",
+      "url": "https://raw.githubusercontent.com/ietf-plants-wg/merkle-tree-certs/ce2998c5f7c0c6577f43a417322239723c1889d6/demo/large_consistency_proofs.json",
+      "sha256": "7fcc6d9d0283ecf7d19e221049f477964dfbf048ef43601a640a8c5a62e47d9f",
+      "bytes": 26102,
+      "retrievedAt": "2026-12-23"
     },
     {
       "id": "c2spSignedNoteV110",
@@ -325,8 +339,8 @@
     }
   ],
   "reviewNotes": [
-    "C2SP mtc-tlog v0.1.0 defines the retained signed checkpoint-note profile with ML-DSA-44 MTC cosignatures. Signed-note v1.1.0, tlog-checkpoint v1.1.0 and tlog-cosignature v1.1.0 supply the explicitly selected note, checkpoint and binary-signature grammar. The released mtc-tlog active-landmark publication clause links to MTC 07 section 6.4.3 and names a landmark resource; independent application policy selects the MTC 08 section 6.4.3 LF bytes for MTC 09 relative verification. The fixed note corpus contains locally signed offline original bytes and their verified CA and mirror signatures.",
-    "MTC revision 09 and Trust Anchor IDs revision 08 are WG Internet-Drafts published on 2 December 2026, admitted here only when an independent application policy selects revision 09. The selected baseline remains MTC 08 with Trust Anchor IDs 07. MTC 09 section 6.4.3 no longer defines active-landmark publication bytes; the application format selector mtc-08-section-6.4.3-lf explicitly selects the MTC 08 section 6.4.3 LF grammar for relative and LDP verification. LDP 00 sections 5.3 and 6 refer to MTC 08 through the section 11 normative bibliography; application of its retained publication grammar to a selected MTC 09 verifier is an explicit adaptation. Trust Anchor IDs 08 uses TLS extension 51764; its offline CA name OID and 32-byte RELATIVE-OID limit remain as in revision 07. The original 07/08 signed vectors replay under the compared 09 wire definitions; they are not certificates newly issued under revision 09.",
+    "C2SP mtc-tlog v0.2.0, tagged on 4 December 2026, cites MTC 09 and defines the retained signed checkpoint-note profile with ML-DSA-44 MTC cosignatures and the active-landmark publication format. Its checkpoint-note rules are those of v0.1.0, which differs only in citations and in leaving the landmark format to MTC 07 section 6.4.3; the fixed note corpus, made under v0.1.0, meets both versions. Signed-note v1.1.0, tlog-checkpoint v1.1.0 and tlog-cosignature v1.1.0 supply the explicitly selected note, checkpoint and binary-signature grammar. The c2sp.org page is rendered HTML whose bytes change, so v0.2.0 is pinned as its markdown at the tag commit. The fixed note corpus contains locally signed offline original bytes and their verified CA and mirror signatures.",
+    "The selected baseline is MTC revision 09 with Trust Anchor IDs revision 08, WG Internet-Drafts published on 2 December 2026. A policy still selects an exact revision, 07, 08 or 09, with no default. MTC 09 section 6.4.3 no longer defines active-landmark publication bytes; a revision 09 relative or LDP policy names mtc-08-section-6.4.3-lf or c2sp-mtc-tlog-v0.2.0-landmarks, two names for the same LF grammar, and revisions 07 and 08 may not name the second. LDP 00 sections 5.3 and 6 refer to MTC 08 through the section 11 normative bibliography; its use with a selected MTC 09 verifier is an explicit adaptation. Trust Anchor IDs 08 uses TLS extension 51764; its offline CA name OID and 32-byte RELATIVE-OID limit remain as in revision 07. The original 07/08 signed vectors replay under the compared 09 wire definitions; they are not certificates newly issued under revision 09. The empty-tree root rule of subtree consistency verification comes from the editor copy after MTC 09 (commit 8eb9d6b), not from revision 09.",
     "MTC revision 07 section 5.1 defines id-rdna-trustAnchorID for its CA issuer name; Trust Anchor IDs revision 06 section 4 bounds trust anchor IDs to 32 RELATIVE-OID contents octets. Selected MTC revision 08, published on 2 November 2026 as an Internet-Draft, moves the CA-name attribute OID to Trust Anchor IDs revision 07 section 4.1, which also retains the 32-byte bound; the MTC 08 change log says 07 and 08 wire formats are compatible. Optional MTC revision 09 uses Trust Anchor IDs revision 08 section 4.1 for the same CA-name attribute and 32-byte bound. Original evidence selected under MTC 07 remains admissible with Trust Anchor IDs 06.",
     "Revision 07 assigned PKIX OIDs after revision 06 placeholders. Existing signed bytes must not be rewritten merely because a newer draft is published.",
     "The retained mtcEditor snapshot is a historical comparison, not the latest published baseline.",

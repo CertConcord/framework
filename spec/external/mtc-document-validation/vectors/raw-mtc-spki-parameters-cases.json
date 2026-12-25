@@ -20,8 +20,8 @@
    "id": "spki-mldsa87-ocsp-responder",
    "key": "mldsa87",
    "use": "ocsp-responder",
-   "result": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED",
-   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+   "result": "REJECTED OCSP_RESPONDER_ID_MISMATCH",
+   "expected": "OCSP_RESPONDER_ID_MISMATCH"
   },
   {
    "id": "spki-mldsa87-ocsp-signed-by",
@@ -412,8 +412,8 @@
    "id": "spki-composite-mldsa87-p384-ocsp-responder",
    "key": "composite-mldsa87-p384",
    "use": "ocsp-responder",
-   "result": "UNSUPPORTED OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED",
-   "expected": "OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED"
+   "result": "REJECTED CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
   },
   {
    "id": "spki-composite-mldsa87-p384-ocsp-signed-by",
@@ -426,8 +426,8 @@
    "id": "spki-composite-mldsa87-p384-crl-issuer",
    "key": "composite-mldsa87-p384",
    "use": "crl-issuer",
-   "result": "THROWS CRL_SIGNATURE_ALGORITHM_UNSUPPORTED",
-   "expected": "CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"
+   "result": "THROWS CERT_MALFORMED",
+   "expected": "CERT_MALFORMED"
   },
   {
    "id": "spki-composite-mldsa87-p384-crl-signed-by",

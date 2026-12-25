@@ -18,6 +18,7 @@ import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import {
   classicalKeyAlgorithm,
   cmsSignatureValue,
+  documentTimestampProof,
   timestampUpperMicros,
 } from './classical-deadline.mjs';
 import {
@@ -395,6 +396,31 @@ export function verifyDocumentEvidence(
         tsa.notAfter > upper,
       'DOCUMENT_TIMESTAMP_INTERVAL',
     );
+    // At or after the end of the TSA certificate the token counts only with a proof that these
+    // token bytes existed before that end. Such a bound is also before knowledgeTime. A bound
+    // before the token's own lower bound contradicts the token. The caller raises this result
+    // after every other one, where the package would otherwise be VALID.
+    if (knowledgeTime >= tsa.notAfter) {
+      const proof = classical
+        ? classical.timestampProof
+        : documentTimestampProof(trust.timestamp);
+      if (
+        !(
+          proof &&
+          equal(proof.token, values.DocumentTimestamp) &&
+          proof.upperBound >= lower &&
+          proof.upperBound < tsa.notAfter
+        )
+      ) {
+        const expired = new VerificationError(
+          'DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE',
+          'INDETERMINATE',
+          'time',
+        );
+        if (classical) classical.timestampExpired = expired;
+        else heldFailure ??= expired;
+      }
+    }
     // S2 inputs for the caller. The imprint covers every leaf except the mutable ones, so a
     // post-quantum token covers the signature values inside them at its exact upper bound;
     // a classical token is itself a classical signature with no covering layer here.

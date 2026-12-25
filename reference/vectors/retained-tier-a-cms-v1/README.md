@@ -21,7 +21,7 @@ The six binary inputs use a `.b64` suffix on disk. Decode each as a single canon
 
 ## Expected results
 
-The original proof and historical byte visibility are valid in all six cases.
+The original proof and historical byte visibility are valid in all six cases. The table and `manifest.json` record the results of the original replay. In case 05 the current admissibility is now INDETERMINATE with `DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE`: the document timestamp's TSA certificate has ended by K, and an invalid evidence record does not carry the timestamp past that end. The overall result is unchanged.
 
 | Case | Selection | Preservation | Historical authorization | Current admissibility | Overall |
 | --- | --- | --- | --- | --- | --- |

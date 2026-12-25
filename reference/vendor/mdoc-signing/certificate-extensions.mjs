@@ -11,6 +11,9 @@ const malformed = () => { throw new Error('Malformed certificate extension'); };
 
 function readElement(bytes, start) {
   if (start + 2 > bytes.length) malformed();
+  // X.690 section 8.1.2.4: a tag octet with these five bits starts the long form. No certificate
+  // field needs it, and a parser that accepts it would read a field that this reader does not see.
+  if ((bytes[start] & 0x1f) === 0x1f) malformed();
   let size = bytes[start + 1], offset = start + 2;
   if (size > 0x80) {
     const count = size - 0x80;
@@ -56,17 +59,29 @@ function basicConstraints(value) {
 }
 function keyUsage(value) {
   const bits = single(value, 0x03), unused = bits[0];
-  if (bits.length < 2 || unused > 7 || bits.at(-1) & ((1 << unused) - 1)) malformed();
+  // RFC 5280 appendix B: the encoded value ends with the last named bit that is set to one.
+  if (bits.length < 2 || unused > 7 || (bits.at(-1) & ((2 << unused) - 1)) !== 1 << unused) malformed();
   return bit => ((bits[1 + (bit >> 3)] ?? 0) & (0x80 >> (bit & 7))) !== 0;
 }
-function certificateExtensions(der) {
-  const found = new Map();
+// The fields of RFC 5280 section 4.1 in their order. The extensions come last.
+function extensionsField(der) {
   const [tbs] = elements(single(der, 0x30));
   if (tbs?.tag !== 0x30) malformed();
-  const wrappers = elements(tbs.value).filter(field => field.tag === 0xa3);
-  if (wrappers.length > 1) malformed();
-  if (!wrappers.length) return found;
-  for (const extension of elements(single(wrappers[0].value, 0x30))) {
+  const fields = elements(tbs.value);
+  const take = tag => fields[0]?.tag === tag ? fields.shift() : undefined;
+  take(0xa0); // version
+  // serialNumber, signature, issuer, validity, subject and subjectPublicKeyInfo.
+  for (const tag of [0x02, 0x30, 0x30, 0x30, 0x30, 0x30]) if (!take(tag)) malformed();
+  take(0x81); // issuerUniqueID
+  take(0x82); // subjectUniqueID
+  const extensions = take(0xa3);
+  if (fields.length) malformed();
+  return extensions;
+}
+function certificateExtensions(der) {
+  const found = new Map(), field = extensionsField(der);
+  if (!field) return found;
+  for (const extension of elements(single(field.value, 0x30))) {
     if (extension.tag !== 0x30) malformed();
     const fields = elements(extension.value);
     const id = fields.shift();
@@ -81,6 +96,18 @@ function certificateExtensions(der) {
   return found;
 }
 
+// The two extensions that the path check processes. An error means a malformed certificate.
+function roleExtensions(der) {
+  const extensions = certificateExtensions(der);
+  return {
+    constraints: extensions.has(BASIC_CONSTRAINTS) ? basicConstraints(extensions.get(BASIC_CONSTRAINTS).value) : undefined,
+    usage: extensions.has(KEY_USAGE) ? keyUsage(extensions.get(KEY_USAGE).value) : undefined };
+}
+// For issuance without a chain: the extensions can be read. What they permit is not judged.
+export function certificateExtensionsReadable(der) {
+  try { roleExtensions(der); return true; } catch { return false; }
+}
+
 const hasMlDsaKey = der =>
   new X509Certificate(der).publicKey.asymmetricKeyType?.startsWith('ml-dsa-') === true;
 
@@ -91,10 +118,7 @@ export function certificateRolesHold(path) {
   try {
     let intermediates = 0;
     path.forEach((der, index) => {
-      const extensions = certificateExtensions(der);
-      const constraints = extensions.has(BASIC_CONSTRAINTS) ?
-        basicConstraints(extensions.get(BASIC_CONSTRAINTS).value) : undefined;
-      const usage = extensions.has(KEY_USAGE) ? keyUsage(extensions.get(KEY_USAGE).value) : undefined;
+      const { constraints, usage } = roleExtensions(der);
       // RFC 5280 section 4.2.1.9 forbids keyCertSign without cA, which no leaf may assert.
       const forbidden = index === 0 ? [...ML_DSA_FORBIDDEN_USAGES, KEY_CERT_SIGN] : ML_DSA_FORBIDDEN_USAGES;
       if (usage && forbidden.some(usage) && hasMlDsaKey(der)) malformed();

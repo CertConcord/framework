@@ -1,0 +1,132 @@
+{
+ "format": "editor-mtc-consistency-cases-v1",
+ "source": {
+  "repository": "ietf-plants-wg/merkle-tree-certs",
+  "path": "demo/large_consistency_proofs.json",
+  "addedIn": "66a556cb0f2c1079283e7243d0c1b05364a7c199",
+  "checkedAt": "ce2998c5f7c0c6577f43a417322239723c1889d6",
+  "gitBlob": "79b5f0c0296afbc0af186f0f4ce18497de9a91fd",
+  "sha256": "7fcc6d9d0283ecf7d19e221049f477964dfbf048ef43601a640a8c5a62e47d9f",
+  "copyright": "Copyright (c) 2026 IETF Trust and the persons identified as authors of the code. All rights reserved.",
+  "license": "IETF Contribution under BCP 78, BCP 79 and the IETF Trust Legal Provisions; code components under the Revised BSD License of TLP 5.0 section 4.c, reproduced in full as section 4.e permits (LICENSES/BSD-3-Clause.txt). Not covered by the CC0 dedication of the original synthetic vectors."
+ },
+ "kept": {
+  "indexes": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "reason": "Start, End and TreeSize below 2^48, the profile limit; values copied unchanged"
+ },
+ "excluded": {
+  "indexes": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20
+  ],
+  "reason": "tree sizes near 2^63 and 2^64 exceed the profile 48-bit limit and are refused as input (MTC_CONSISTENCY)"
+ },
+ "vectors": [
+  {
+   "index": 0,
+   "Start": "0",
+   "End": "0",
+   "TreeSize": "281474959937536",
+   "SubtreeHash": "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=",
+   "TreeHash": "Zgr8al1Q2TrZ1rzGdYxXslIPtN2lvkk5jhvjkp18wLM=",
+   "Proof": ""
+  },
+  {
+   "index": 1,
+   "Start": "0",
+   "End": "281474959937536",
+   "TreeSize": "281474959937536",
+   "SubtreeHash": "Zgr8al1Q2TrZ1rzGdYxXslIPtN2lvkk5jhvjkp18wLM=",
+   "TreeHash": "Zgr8al1Q2TrZ1rzGdYxXslIPtN2lvkk5jhvjkp18wLM=",
+   "Proof": ""
+  },
+  {
+   "index": 2,
+   "Start": "0",
+   "End": "16777216",
+   "TreeSize": "281474959937536",
+   "SubtreeHash": "CMQUrNqi1aMxw7p3X2k0Fs2Dft/oOQgR3jqr0FWejkk=",
+   "TreeHash": "Zgr8al1Q2TrZ1rzGdYxXslIPtN2lvkk5jhvjkp18wLM=",
+   "Proof": "9ouu7NoVf3UGyyA1pR+ZLlkNnL0ehRzujgzrdmr6d+EmrDs8G3Oji+uPmwPP0dQWlPmPwF3c0flzSazCqysjwgP3pTwHYoAYApVmwhkwo5Q5iefx9ZuWod8eiPZa7MfURI5iNF+cwmfX8opWEIMFCVBottuoz94yIlSdSeYIz+OovImCwH/L9TlMCSoEZGpLys3hgV5ceMsVNkCqWhe2WVJ9/cEeagPfoSiO08MXZHVSUgjzqCwpYLQ2BClDs7MGDxEELJjkKqWU/WpK1A/p3RTIn0ciGGDjg7ifUkKWHQ18seC8uOaYa8ERHOD4SMVNUxo1Gt4muVv2pIfV/HJh+8yHe+5Wt26w8+FI8d5g/K9VHzKMpEMFaFtryYLzFsZhGhIgCOrrq7nDeyQS9KfhmC5pV086eXFZzEaN/CeMYEUR2Fs6nNIj2UR1mUrTi8xtf9MJwXMZLDXaJmqj5/seIDk2ZAqhLRQNMph8lJpv6NCw33WKxl73ICfVT8ErFmoIUiog8wCU/YlCKnQ6o3IMVqAxQUUJRX0wAjRcCYvlHvBfgE9aOcE/Fbj7Hjpt2IEZcz217DgaVnfWvY59cRAhHPY83p0YtOr8IScKUFWkofiDpNitE8PjKvNZn8bFqmxB7mwqNUTsmI9m9Tm2Wecay8xSxzyMLymCCu5dRLxBmPVF3iq6hYDG35qcSE6PQt8Mnp9TXDs4YfwtXh97O2JuyuYFnCytS+J6LGU/XgMXl4i23rzBgLi6iMAB+/Hu3nf6uHBYfQabfjf6Qf726BWsDgTORd4IQDO0BYkPG0NORKcDhmGU+F5Pq/eft5idAsWehZc3MYQHeuhXUjg28u/H0i0nmK/qyoLrBba0ICHFwDlzlOeEdx5BUaaf3MxfFmdgbKWKUAC6zqa92uUJOp3kMgT0DLxkikZXWnzIrvuII6fiPa6M0Jb78i5SFptjKX/LXgNGedMJoeXLLMhPnIx4F1MBGduOg4hlPq8FORHMzWr+oBDB4rhLdnpDgnOUF27T"
+  },
+  {
+   "index": 3,
+   "Start": "0",
+   "End": "281474959933440",
+   "TreeSize": "281474959937536",
+   "SubtreeHash": "pR3x+hWpoClqsylm6RyBxxdezIehv/FAsznDgLPZKXo=",
+   "TreeHash": "Zgr8al1Q2TrZ1rzGdYxXslIPtN2lvkk5jhvjkp18wLM=",
+   "Proof": "6VwEtvBQDGIQ6slUr6CWzOyKSX6ejcBRyjt3E8MBotmNr2NXkFtDgsDfhLQry+DVxND4PSkeOpI0U87JL2VCZn6J56qp4X77g3CRcUajp/6ybEturfV3DT3Vtlgaw5TIb6XJ56/gWR3RMakcl/QGWODekZqCjFzN8aFJ5x9T3L44vLB9jLv+mtSvBAVS0DJbDeceW2RbIxZ+BmdpqXl8K4hZB0DxxxcvOWe+aXwYq+mAfxzKaaTKvBA2rZZ56E3QXQ+iC+snJ7gRvTulErTSPnJz3ZnBsWs/YZiCmIeF7m0WD+mHD10e8EQ7wOjm8h+KknSDjd8Ib5o7HDCJxRhYGM0PfIyB1J5eTGvtHFY0PHFLqX8tdEk4G5u68W1scV+AoELLlVh8zi9pbeonZHUXIkv/CqWiyE3Kn3Tn3JueeWlMJfZMEROVm5xqIoZrnNGTYCGDhF72SpB1BUsSQmtuBWbHrsHXYkmXiXQKOME/kX/0PGS2DPNTr9J3MT2Mpne5BPKWubJQxaCsudTqgbAUAvzbCEnXZyjKqsSFI614FdPDsNe6VbZ/yq8XThyLh77a1SwBwVbxmBGiRvh4HvE24L4A1y4YY6N+F1nCvLz5yIwOHJXdDJV1SVzamMWrHklKM5LwK6AwB1G0tgMhfdUVvcWyIhcMvJXiEjp2H1Yx9dxKMW68fCKQLt5TQAnLSIdzEdeTx6iGLv2rxGEXZrkdApfVlWQoKuq0n5g4YtmIpXqeAxfV8wQFtTGOSwR5H75nDDKXqi1mrJf5qkHSK/H6C7niJbbhNhXaEUeiQe0adp8R0elRQiWyRCXsYbLAmuzv7m6joCxIw93wPtNLQWXdPly9/M5tyKZwo2HmpYiCuYu6DkRRTAhNLLNliEgFeqX1Jxym1jBYvMZoWxGoGVCACSEFgArnOmBlqyVe0E03DjcOWRoATXRJU/10xH9ME2tNXChae4PBAcBnEWFkclMjsqzvn//kduq3+6a0puIONpkIBWU4Z092wZ9sYeplRNu3sdVvgrJc7RAZNZ+vtgwduG+SOuuSDRKXfviU+Q80Y+k="
+  },
+  {
+   "index": 4,
+   "Start": "281474959933440",
+   "End": "281474959937536",
+   "TreeSize": "281474959937536",
+   "SubtreeHash": "ja9jV5BbQ4LA34S0K8vg1cTQ+D0pHjqSNFPOyS9lQmY=",
+   "TreeHash": "Zgr8al1Q2TrZ1rzGdYxXslIPtN2lvkk5jhvjkp18wLM=",
+   "Proof": "6VwEtvBQDGIQ6slUr6CWzOyKSX6ejcBRyjt3E8MBotl+ieeqqeF++4NwkXFGo6f+smxLbq31dw091bZYGsOUyG+lyeev4Fkd0TGpHJf0Bljg3pGagoxczfGhSecfU9y+OLywfYy7/prUrwQFUtAyWw3nHltkWyMWfgZnaal5fCuIWQdA8ccXLzlnvml8GKvpgH8cymmkyrwQNq2WeehN0F0PogvrJye4Eb07pRK00j5yc92ZwbFrP2GYgpiHhe5tFg/phw9dHvBEO8Do5vIfipJ0g43fCG+aOxwwicUYWBjND3yMgdSeXkxr7RxWNDxxS6l/LXRJOBubuvFtbHFfgKBCy5VYfM4vaW3qJ2R1FyJL/wqloshNyp9059ybnnlpTCX2TBETlZucaiKGa5zRk2Ahg4Re9kqQdQVLEkJrbgVmx67B12JJl4l0CjjBP5F/9DxktgzzU6/SdzE9jKZ3uQTylrmyUMWgrLnU6oGwFAL82whJ12coyqrEhSOteBXTw7DXulW2f8qvF04ci4e+2tUsAcFW8ZgRokb4eB7xNuC+ANcuGGOjfhdZwry8+ciMDhyV3QyVdUlc2pjFqx5JSjOS8CugMAdRtLYDIX3VFb3FsiIXDLyV4hI6dh9WMfXcSjFuvHwikC7eU0AJy0iHcxHXk8eohi79q8RhF2a5HQKX1ZVkKCrqtJ+YOGLZiKV6ngMX1fMEBbUxjksEeR++Zwwyl6otZqyX+apB0ivx+gu54iW24TYV2hFHokHtGnafEdHpUUIlskQl7GGywJrs7+5uo6AsSMPd8D7TS0Fl3T5cvfzObcimcKNh5qWIgrmLug5EUUwITSyzZYhIBXql9SccptYwWLzGaFsRqBlQgAkhBYAK5zpgZaslXtBNNw43DlkaAE10SVP9dMR/TBNrTVwoWnuDwQHAZxFhZHJTI7Ks75//5Hbqt/umtKbiDjaZCAVlOGdPdsGfbGHqZUTbt7HVb4KyXO0QGTWfr7YMHbhvkjrrkg0Sl374lPkPNGPp"
+  },
+  {
+   "index": 5,
+   "Start": "140737488355328",
+   "End": "281474959933440",
+   "TreeSize": "281474959937536",
+   "SubtreeHash": "/vrRzzH3QaA1bxJzb5popFUlGmQFO1lsiddqIpwMSPM=",
+   "TreeHash": "Zgr8al1Q2TrZ1rzGdYxXslIPtN2lvkk5jhvjkp18wLM=",
+   "Proof": "6VwEtvBQDGIQ6slUr6CWzOyKSX6ejcBRyjt3E8MBotmNr2NXkFtDgsDfhLQry+DVxND4PSkeOpI0U87JL2VCZn6J56qp4X77g3CRcUajp/6ybEturfV3DT3Vtlgaw5TIb6XJ56/gWR3RMakcl/QGWODekZqCjFzN8aFJ5x9T3L44vLB9jLv+mtSvBAVS0DJbDeceW2RbIxZ+BmdpqXl8K4hZB0DxxxcvOWe+aXwYq+mAfxzKaaTKvBA2rZZ56E3QXQ+iC+snJ7gRvTulErTSPnJz3ZnBsWs/YZiCmIeF7m0WD+mHD10e8EQ7wOjm8h+KknSDjd8Ib5o7HDCJxRhYGM0PfIyB1J5eTGvtHFY0PHFLqX8tdEk4G5u68W1scV+AoELLlVh8zi9pbeonZHUXIkv/CqWiyE3Kn3Tn3JueeWlMJfZMEROVm5xqIoZrnNGTYCGDhF72SpB1BUsSQmtuBWbHrsHXYkmXiXQKOME/kX/0PGS2DPNTr9J3MT2Mpne5BPKWubJQxaCsudTqgbAUAvzbCEnXZyjKqsSFI614FdPDsNe6VbZ/yq8XThyLh77a1SwBwVbxmBGiRvh4HvE24L4A1y4YY6N+F1nCvLz5yIwOHJXdDJV1SVzamMWrHklKM5LwK6AwB1G0tgMhfdUVvcWyIhcMvJXiEjp2H1Yx9dxKMW68fCKQLt5TQAnLSIdzEdeTx6iGLv2rxGEXZrkdApfVlWQoKuq0n5g4YtmIpXqeAxfV8wQFtTGOSwR5H75nDDKXqi1mrJf5qkHSK/H6C7niJbbhNhXaEUeiQe0adp8R0elRQiWyRCXsYbLAmuzv7m6joCxIw93wPtNLQWXdPly9/M5tyKZwo2HmpYiCuYu6DkRRTAhNLLNliEgFeqX1Jxym1jBYvMZoWxGoGVCACSEFgArnOmBlqyVe0E03DjcOWRoATXRJU/10xH9ME2tNXChae4PBAcBnEWFkclMjsqzvn//kduq3+6a0puIONpkIBWU4Z092wZ9sYeplRNu3sdVvgrJc7RAZNZ+vtgwduG+SOuuSDRKXfviU+Q80Y+k="
+  },
+  {
+   "index": 6,
+   "Start": "281474959937535",
+   "End": "281474959937536",
+   "TreeSize": "281474959937536",
+   "SubtreeHash": "8XUYMLnlYtQil8AI17vQcbGPb+RbvFBZaYbtlgWiX9k=",
+   "TreeHash": "Zgr8al1Q2TrZ1rzGdYxXslIPtN2lvkk5jhvjkp18wLM=",
+   "Proof": "YRAUMbHm5LhAnodK6uu0Oh38ZO59U0YrHv1AvrrKNBAusxrEeZxTrqt4DsOEJqWehOUcKxushaan2O0GCG1tDd2diWk/wI+gq5zfTXKc7HtTLNF5gHeHRtI5iAT8soqxJnV34hgrIJmE1QEfdnr3qzz/xVECvlf0tPXt0JcPON0TN9AAm5gEYoKjVeSWHcmcMusE3Gl8UfNf6GGBr25oJBRDD42yfjxPR3uid0yPgKE0ekieYI/iWnhlX0xdem/zJD98s3FSiPblLw/aVCdlDOedKNBJyLge5yz9CJ6pD99j9Nz7rYfbw1J/1oV6c5AbiJCYTSwmjoa3iSVbD8HlL+wX8YLdTkzIH540SPF+bELDPdyQ349VvkkPCfjFjLN65y9BDxSjo6hS9tpmQSh4lWEaRujeL2vVoLUg7Qc8ymHIwM+K557ZDwNTmptgnQ3Y8fVtOejfIdHfdgkQpl7guznfjlbjp+czQ2MVZcOKLwRk7iSLUZTJRWypJ0wbXeVE6VwEtvBQDGIQ6slUr6CWzOyKSX6ejcBRyjt3E8MBotl+ieeqqeF++4NwkXFGo6f+smxLbq31dw091bZYGsOUyG+lyeev4Fkd0TGpHJf0Bljg3pGagoxczfGhSecfU9y+OLywfYy7/prUrwQFUtAyWw3nHltkWyMWfgZnaal5fCuIWQdA8ccXLzlnvml8GKvpgH8cymmkyrwQNq2WeehN0F0PogvrJye4Eb07pRK00j5yc92ZwbFrP2GYgpiHhe5tFg/phw9dHvBEO8Do5vIfipJ0g43fCG+aOxwwicUYWBjND3yMgdSeXkxr7RxWNDxxS6l/LXRJOBubuvFtbHFfgKBCy5VYfM4vaW3qJ2R1FyJL/wqloshNyp9059ybnnlpTCX2TBETlZucaiKGa5zRk2Ahg4Re9kqQdQVLEkJrbgVmx67B12JJl4l0CjjBP5F/9DxktgzzU6/SdzE9jKZ3uQTylrmyUMWgrLnU6oGwFAL82whJ12coyqrEhSOteBXTw7DXulW2f8qvF04ci4e+2tUsAcFW8ZgRokb4eB7xNuC+ANcuGGOjfhdZwry8+ciMDhyV3QyVdUlc2pjFqx5JSjOS8CugMAdRtLYDIX3VFb3FsiIXDLyV4hI6dh9WMfXcSjFuvHwikC7eU0AJy0iHcxHXk8eohi79q8RhF2a5HQKX1ZVkKCrqtJ+YOGLZiKV6ngMX1fMEBbUxjksEeR++Zwwyl6otZqyX+apB0ivx+gu54iW24TYV2hFHokHtGnafEdHpUUIlskQl7GGywJrs7+5uo6AsSMPd8D7TS0Fl3T5cvfzObcimcKNh5qWIgrmLug5EUUwITSyzZYhIBXql9SccptYwWLzGaFsRqBlQgAkhBYAK5zpgZaslXtBNNw43DlkaAE10SVP9dMR/TBNrTVwoWnuDwQHAZxFhZHJTI7Ks75//5Hbqt/umtKbiDjaZCAVlOGdPdsGfbGHqZUTbt7HVb4KyXO0QGTWfr7YMHbhvkjrrkg0Sl374lPkPNGPp"
+  }
+ ],
+ "editorEmptyTree": {
+  "rule": "If n is 0, root_hash is equal to HASH() (editor copy after MTC 09, commit 8eb9d6b, merged in 9d59eaf)",
+  "cases": [
+   {
+    "id": "editor-empty-tree-root-empty",
+    "treeSize": 0,
+    "rootHash": "empty",
+    "expected": "CONSISTENT"
+   },
+   {
+    "id": "editor-empty-tree-root-other",
+    "treeSize": 0,
+    "rootHash": "empty-bit-flipped",
+    "expected": "MTC_CONSISTENCY"
+   },
+   {
+    "id": "editor-empty-subtree-nonempty-tree-any-root",
+    "treeSize": 1,
+    "rootHash": "empty-bit-flipped",
+    "expected": "CONSISTENT"
+   }
+  ]
+ }
+}

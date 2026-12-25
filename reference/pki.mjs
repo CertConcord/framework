@@ -524,14 +524,17 @@ export function validateCertificate(
   if (profileID) {
     const p = profiles[profileID];
     requireThat(p, 'UNKNOWN_PROFILE');
+    // The narrower profiles refuse another selected key; an unselected one is reported below.
+    keyFailure = subjectKeyFailure(profileID, c);
     if (profileID === 'CERTCONCORD-PERSON-SIGN-v1')
       requireThat(
-        unselectedKey || ['ml-dsa-65', 'ml-dsa-87'].includes(c.publicKey.asymmetricKeyType),
+        keyFailure === 'UNSUPPORTED' ||
+          ['ml-dsa-65', 'ml-dsa-87'].includes(c.publicKey.asymmetricKeyType),
         'CERTIFICATE_DOCUMENT_KEY_ALGORITHM',
       );
     if (profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1')
       requireThat(
-        (unselectedKey ||
+        (keyFailure === 'UNSUPPORTED' ||
           (c.publicKey.asymmetricKeyType === 'ec' &&
             c.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1')) &&
           c.extensions.get(RRA['id-pe-certconcordPasskeyBinding'])?.critical,
@@ -544,7 +547,6 @@ export function validateCertificate(
     validateKeyUsage(c.extensions.get('2.5.29.15'), p.ku);
     if (profileID === 'CERTCONCORD-TSA-v1')
       requireThat(c.extensions.get('2.5.29.37').critical, 'TSA_EKU_NOT_CRITICAL');
-    keyFailure = subjectKeyFailure(profileID, c);
     requireThat(keyFailure !== 'INVALID', 'CERTIFICATE_PROFILE_KEY_ALGORITHM');
   }
   const unsupported =
@@ -844,7 +846,12 @@ export function verifyCMS(
       );
   // A known signature suite can establish bad mathematics even when the content
   // digest capability is unavailable. No alternate suite or rewritten TBS is used.
-  if (!unsupportedSignature) requireThat(verify(tbs, si[5].value, cert.publicKey), 'CMS_SIGNATURE');
+  // ML-DSA-44 and SLH-DSA are checked too before they are reported as unselected; a composite
+  // signature and an unknown algorithm cannot be.
+  if (unselectedSignature && !cert.compositeKey)
+    requireThat(verifySignature(null, tbs, cert.publicKey, si[5].value), 'CMS_SIGNATURE');
+  else if (!unsupportedSignature)
+    requireThat(verify(tbs, si[5].value, cert.publicKey), 'CMS_SIGNATURE');
   const unsupported = unsupportedSignature
     ? 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED'
     : unsupportedDigest

@@ -1,0 +1,42 @@
+{
+  "format": "original-mtc-unsigned-ca-cases-v1",
+  "corpus": "vectors/raw-mtc-unsigned-ca.json",
+  "formCases": [
+    {"id": "unsigned-form-subject-issuer", "certificate": "ca-mldsa87-unsigned-subject-issuer", "expected": "PARSED"},
+    {"id": "unsigned-form-placeholder-issuer", "certificate": "ca-mldsa87-unsigned-placeholder-issuer", "expected": "PARSED"},
+    {"id": "unsigned-form-null-parameters", "certificate": "ca-mldsa87-unsigned-null-parameters", "expected": "CERT_MALFORMED"},
+    {"id": "unsigned-form-outer-field-only", "certificate": "ca-mldsa87-unsigned-outer-only", "expected": "CERT_MALFORMED"},
+    {"id": "unsigned-form-inner-field-only", "certificate": "ca-mldsa87-unsigned-inner-only", "expected": "CERT_MALFORMED"},
+    {"id": "unsigned-form-inner-field-only-empty-signature", "certificate": "ca-mldsa87-unsigned-inner-only-empty-signature", "expected": "CERT_MALFORMED"},
+    {"id": "unsigned-form-signature-one-byte", "certificate": "ca-mldsa87-unsigned-signature-one-byte", "expected": "CERT_MALFORMED"},
+    {"id": "unsigned-form-unused-bits", "certificate": "ca-mldsa87-unsigned-unused-bits", "expected": "CERT_MALFORMED"},
+    {"id": "unsigned-form-kept-signature", "certificate": "ca-mldsa87-unsigned-kept-signature", "expected": "CERT_MALFORMED"}
+  ],
+  "roleCases": [
+    {"id": "unsigned-mtc-ca-subject-issuer-ocsp", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-subject-issuer", "signed": ["GOOD", null], "expected": ["GOOD", null]},
+    {"id": "unsigned-mtc-ca-placeholder-issuer-ocsp", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-placeholder-issuer", "signed": ["GOOD", null], "expected": ["GOOD", null]},
+    {"id": "unsigned-mtc-ca-placeholder-issuer-crl-revoked", "row": 10, "scenario": "mtc-crl-revoked", "role": "issuer", "certificate": "ca-mldsa87-unsigned-placeholder-issuer", "signed": ["REVOKED", null], "expected": ["REVOKED", null]},
+    {"id": "unsigned-mtc-ca-mldsa44-crl", "row": 10, "scenario": "mtc-crl-mldsa44", "role": "issuer", "certificate": "ca-mldsa44-unsigned-placeholder-issuer", "signed": ["GOOD", null], "expected": ["GOOD", null]},
+    {"id": "unsigned-mtc-ca-null-parameters", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-null-parameters", "signed": ["GOOD", null], "expected": ["REJECTED", "CERT_MALFORMED"]},
+    {"id": "unsigned-mtc-ca-outer-field-only", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-outer-only", "signed": ["GOOD", null], "expected": ["REJECTED", "CERT_MALFORMED"]},
+    {"id": "unsigned-mtc-ca-inner-field-only", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-inner-only", "signed": ["GOOD", null], "expected": ["REJECTED", "CERT_MALFORMED"]},
+    {"id": "unsigned-mtc-ca-inner-field-only-empty-signature", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-inner-only-empty-signature", "signed": ["GOOD", null], "expected": ["REJECTED", "CERT_MALFORMED"]},
+    {"id": "unsigned-mtc-ca-signature-one-byte", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-signature-one-byte", "signed": ["GOOD", null], "expected": ["REJECTED", "CERT_MALFORMED"]},
+    {"id": "unsigned-mtc-ca-unused-bits", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-unused-bits", "signed": ["GOOD", null], "expected": ["REJECTED", "CERT_MALFORMED"]},
+    {"id": "unsigned-mtc-ca-kept-signature", "row": 10, "scenario": "mtc-ocsp", "role": "issuer", "certificate": "ca-mldsa87-unsigned-kept-signature", "signed": ["GOOD", null], "expected": ["REJECTED", "CERT_MALFORMED"]},
+    {"id": "unsigned-status-target", "row": 1, "scenario": "status-ocsp-ca", "role": "target", "certificate": "status-leaf-unsigned", "signed": ["GOOD", null], "expected": ["REJECTED", "TARGET_ISSUER_MISMATCH"]},
+    {"id": "unsigned-status-issuer", "row": 2, "scenario": "status-ocsp-ca", "role": "issuer", "certificate": "status-ca-unsigned", "signed": ["GOOD", null], "expected": ["GOOD", null]},
+    {"id": "unsigned-indirect-crl-issuer", "row": 3, "scenario": "indirect-crl", "role": "crlIssuer", "certificate": "crl-issuer-unsigned", "signed": ["GOOD", null], "expected": ["REJECTED", "CRL_ISSUER_NOT_AUTHORIZED"]},
+    {"id": "unsigned-mtc-indirect-crl-issuer", "row": 4, "scenario": "mtc-indirect-crl", "role": "crlIssuer", "certificate": "mtc-crl-issuer-unsigned", "signed": ["GOOD", null], "expected": ["UNSUPPORTED", "CRL_INDIRECT_UNSUPPORTED"]},
+    {"id": "unsigned-crl-signer", "row": 5, "scenario": "rollover-crl", "role": "crlSigner", "certificate": "crl-signer-unsigned", "signed": ["GOOD", null], "expected": ["GOOD", null]},
+    {"id": "unsigned-crl-issuer-signer", "row": 6, "scenario": "indirect-rollover", "role": "crlIssuerSigner", "certificate": "crl-issuer-signer-unsigned", "signed": ["GOOD", null], "expected": ["GOOD", null]},
+    {"id": "unsigned-ocsp-signer", "row": 7, "scenario": "rollover-ocsp", "role": "ocspSigner", "certificate": "ocsp-signer-unsigned", "signed": ["GOOD", null], "expected": ["GOOD", null]},
+    {"id": "unsigned-delegated-responder", "row": 8, "scenario": "status-ocsp-delegated", "role": "responder", "certificate": "status-responder-unsigned", "signed": ["GOOD", null], "expected": ["REJECTED", "RESPONDER_NOT_DELEGATED"]},
+    {"id": "unsigned-mtc-delegated-responder", "row": 9, "scenario": "mtc-responder", "role": "responder", "certificate": "mtc-responder-unsigned", "signed": ["GOOD", null], "expected": ["UNSUPPORTED", "OCSP_RESPONDER_CERT_UNSUPPORTED"]},
+    {"id": "unsigned-mtc-target", "row": 11, "scenario": "mtc-ocsp", "role": "target", "certificate": "mtc-target-unsigned", "signed": ["GOOD", null], "expected": ["REJECTED", "MTC_CERTIFICATE"]},
+    {"id": "unsigned-tsa", "row": 12, "scenario": "timestamp", "role": "tsa", "certificate": "tsa-unsigned", "signed": ["SIGNED_CLAIM", null], "expected": ["REJECTED", "TARGET_ISSUER_MISMATCH"]},
+    {"id": "unsigned-tsa-issuer", "row": 13, "scenario": "timestamp", "role": "issuer", "certificate": "tsa-ca-unsigned", "signed": ["SIGNED_CLAIM", null], "expected": ["SIGNED_CLAIM", null]},
+    {"id": "unsigned-tsa-retirement-tsa", "row": 14, "scenario": "tsa-retirement", "role": "tsa", "certificate": "tsa-unsigned", "signed": ["BOUNDED_PRE_REVOCATION_CLAIM", null], "expected": ["REJECTED", "TARGET_ISSUER_MISMATCH"]},
+    {"id": "unsigned-tsa-retirement-issuer", "row": 14, "scenario": "tsa-retirement", "role": "issuer", "certificate": "tsa-ca-unsigned", "signed": ["BOUNDED_PRE_REVOCATION_CLAIM", null], "expected": ["BOUNDED_PRE_REVOCATION_CLAIM", null]}
+  ]
+}

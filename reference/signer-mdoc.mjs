@@ -55,6 +55,7 @@ import {
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
   classicalKeyAlgorithm,
+  documentTimestampProof,
 } from './classical-deadline.mjs';import { collectPostQuantumSubsetFailure } from './post-quantum-subset.mjs';
 import { PASSKEY_SIGN_PROFILE } from './raw-signing.mjs';
 import { verifyPasskeyOperation } from './passkey-credentials.mjs';
@@ -1131,7 +1132,11 @@ export function verifyMdocSignaturePackage(
   requireOperationControlPins(trust);
   // Relying-party S2 configuration: per-algorithm deadlines of classical signatures.
   const s2 = classicalDeadlinePolicy(trust),
-    classical = { signatures: [], cover: undefined };
+    classical = {
+      signatures: [],
+      cover: undefined,
+      timestampProof: documentTimestampProof(trust.timestamp),
+    };
   evaluationPhase(evaluation, 'integrity');
   const { plan, values: preliminaryValues } = verifyEvidencePackage(bundle);
   const document = Object.hasOwn(documentPlans, plan?.profile);
@@ -1527,6 +1532,7 @@ export function verifyMdocSignaturePackage(
     classicalFailures.find((error) => error.overall === 'UNSUPPORTED') ?? classicalFailures[0];
   if (classicalFailure) throw classicalFailure;
   if (activationGap) throw activationGap;
+  if (classical.timestampExpired) throw classical.timestampExpired;
   return {
     ...(executionResult ? { execution: executionResult } : {}),
     profile: plan.profile,

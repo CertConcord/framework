@@ -1,4 +1,4 @@
-# ML-DSA-87 Transparency Cosignatures — draft 00
+# ML-DSA-87 Transparency Cosignatures — draft 01
 
 Status: experimental extension and proposed C2SP amendment. No C2SP algorithm code or IANA registration is claimed.
 
@@ -6,7 +6,7 @@ Status: experimental extension and proposed C2SP amendment. No C2SP algorithm co
 
 The pinned C2SP cosignature editor text defines the selected ML-DSA-44 subtree construction. An issuer or witness policy selecting ML-DSA-87 needs an unambiguous key identifier and explicit negotiation instead of treating another parameter set as that algorithm. ML-DSA-87 is an existing standardized algorithm; this proposal adds no new cryptographic primitive.
 
-The pinned C2SP `mtc-tlog` v0.2.0 profile requires MTC cosigners to generate ML-DSA-44 cosignatures and allows extension to future MTC-compatible, subtree-capable cosigners. This draft defines an ML-DSA-87 cosigner as an experimental extension outside the `mtc-tlog` profile. Section 5.3.1 of the pinned MTC draft-09 states that the `CosignedSubtree` signature format supports algorithms other than ML-DSA-44; that statement concerns the MTC signature format. The reference also verifies ML-DSA-44 log signatures and external ML-DSA-44 witness cosignatures under their C2SP `0x06` key ID, and never signs with ML-DSA-44 (section 4).
+The pinned C2SP `mtc-tlog` v0.2.0 profile requires MTC cosigners to generate ML-DSA-44 cosignatures and allows extension to future MTC-compatible, subtree-capable cosigners. This draft defines an ML-DSA-87 cosigner as an experimental extension outside the `mtc-tlog` profile. Section 5.3.1 of the pinned MTC draft-09 states that the `CosignedSubtree` signature format supports algorithms other than ML-DSA-44; that statement concerns the MTC signature format. The reference also verifies ML-DSA-44 log signatures and external ML-DSA-44 witness cosignatures under their C2SP `0x06` key ID (section 4). Its services sign with ML-DSA-87; during a key change, `add-checkpoint` can also return an ML-DSA-44 cosignature from the caller's signer for the previous witness key (section 5).
 
 The technical change is limited to parameter-set selection, key discovery, interoperable encoding and reference subtree consistency proof verification. Issuer admission, quorum, operator independence, retention and document authorization remain external policy.
 
@@ -14,7 +14,7 @@ The technical change is limited to parameter-set selection, key discovery, inter
 
 A verifier explicitly selects CERTCONCORD-MLDSA87-SUBTREE-v1 and an externally admitted witness name and ML-DSA-87 public key. The profile cannot be inferred from signature length or a document-supplied key.
 
-Until an upstream discriminator is allocated, the experiment computes a four-byte key hint as the first four bytes of SHA-256 over the following concatenation:
+Until an upstream discriminator is allocated, the experiment identifies an ML-DSA-87 witness key by a four-byte key hint. A log line carries the key ID of section 6 instead. The hint is the first four bytes of SHA-256 over the following concatenation:
 
     UTF8("certconcord/tlog-ml-dsa-87/v1\n")
     || UTF8(name + "\n")
@@ -67,7 +67,7 @@ The direct `subtreeInput` encoder requires a non-proxy Buffer root with intrinsi
 
 The reference encoder accepts exact `BigInt` values across the unsigned 64-bit range and safe JavaScript `number` integers. It rejects unsafe `number` values for start, end and timestamp before conversion, because JavaScript may already have rounded those values and signed different bytes. It also rejects other input types at this direct encoding boundary, including strings, booleans and arrays, rather than coercing them through `BigInt`. The frozen integer-boundary and integer-input-type vectors distinguish accepted bytes from forbidden rounded or coerced bytes. The HTTP request parser separately accepts only canonical unsigned decimal text and passes parsed `BigInt` values to this encoder.
 
-For a checkpoint signed note, the signature payload is key_hint || uint64_be(timestamp) || signature, encoded with canonical padded base64 on the existing witness-signature line. A subtree cosignature is only the raw signature: it has no key hint or timestamp prefix. Its signed input still contains the fixed zero timestamp. Base64url, omitted padding, carriage returns and trailing bytes are not interchangeable encodings.
+For a checkpoint signed note, the signature payload is key_hint || uint64_be(timestamp) || signature, encoded with canonical padded base64 on the existing witness-signature line. An ML-DSA-87 log line has the same layout with the key ID of section 6 in place of the hint. A subtree cosignature is only the raw signature: it has no key hint or timestamp prefix. Its signed input still contains the fixed zero timestamp. Base64url, omitted padding, carriage returns and trailing bytes are not interchangeable encodings.
 
 ML-DSA-87 signatures contain 4627 bytes. The key is supplied as an exact admitted SPKI; a public key with another algorithm is rejected. Reference verification uses Node's cryptographic stack, not a new ML-DSA implementation.
 
@@ -119,9 +119,9 @@ The stateless `processSignSubtree` adapter maps one synchronous request to a sta
 
 Five raw-adapter cases pin the 6,335-byte authenticated request, the 6,173-byte response, an invalid FF byte appended outside the admitted span of a nonzero-offset shared view, and a 1,048,577-byte over-limit body. Node checks single-read callback selection, fixed decoding extent, the original text entry and zero signer calls on rejected bodies. Python independently rebuilds the complete request, the grown and malformed wires and the response signing input, and verifies the stored checkpoint and response signatures.
 
-The stateless `processAddCheckpoint` adapter implements the tlog-witness `add-checkpoint` call for an experimental ML-DSA-87 witness. `parseAddCheckpointRequest` reads the `old` size line (at most 20 digits, no leading zeros), at most 63 canonical consistency proof hashes, an empty line and a checkpoint envelope. The caller supplies the admitted Ed25519 or ML-DSA-87 log keys for an origin, or `null` for an unknown origin, the size, root and time of the latest checkpoint cosignature, and the current time `at`, which is greater than zero because a zero timestamp denotes an arbitrary subtree cosignature. A line whose name and signed-note key ID match an admitted log key must verify over the note text, and other lines are ignored. A signature line of four or fewer payload bytes is malformed and the request returns 400. Nonempty opaque checkpoint extension lines are admitted when the original note is valid UTF-8 and contains no disallowed control characters. The log signature authenticates the complete note text, including those lines. The adapter returns 404 for an unknown origin, 403 without a verified log signature or with a failing one, 400 for a malformed request or an old size above the checkpoint size, 409 with the latest size and `Content-Type: text/x.tlog.size` when the old size differs from the recorded size, and 422 for an empty-tree checkpoint with another root, a proof at old size zero, or a failing RFC 6962 consistency proof. The new tree size and root come from the checkpoint whose log signature verified, and the old size and root from the recorded state. On success it returns one ML-DSA-87 checkpoint cosignature line with timestamp `at` over `CosignedSubtree` with start zero and end the checkpoint size, and a `record` of origin, the replaced `previousSize`, `previousRoot` and `previousTimestamp`, and the new size, root and timestamp. Comparing the recorded size, root and timestamp and persisting `record` form one atomic compare-and-set on the caller's state for the same origin: the caller stores `record` only if they still equal `previousSize`, `previousRoot` and `previousTimestamp`, and otherwise discards the candidate response and record. The caller releases the successful response only after the state update commits. The signer is called only for a request that passes every check. `postAddCheckpoint` validates a request locally before sending it, returns the recorded size from a 409 response with `text/x.tlog.size`, and on 200 ignores response lines from other keys, including malformed ones, and returns the one line whose name and experimental hint match the admitted witness after verifying its ML-DSA-87 cosignature over the submitted checkpoint; a cosignature timestamp beyond the allowed future skew fails.
+The stateless `processAddCheckpoint` adapter implements the tlog-witness `add-checkpoint` call for an experimental ML-DSA-87 witness. `parseAddCheckpointRequest` reads the `old` size line (at most 20 digits, no leading zeros), at most 63 canonical consistency proof hashes, an empty line and a checkpoint envelope. The caller supplies the admitted Ed25519 or ML-DSA-87 log keys for an origin, or `null` for an unknown origin, the size, root and time of the latest checkpoint cosignature, and the current time `at`, which is greater than zero because a zero timestamp denotes an arbitrary subtree cosignature. A line whose name and signed-note key ID match an admitted log key must verify over the note text, and other lines are ignored. A signature line of four or fewer payload bytes is malformed and the request returns 400. Nonempty opaque checkpoint extension lines are admitted when the original note is valid UTF-8 and contains no disallowed control characters. The log signature authenticates the complete note text, including those lines. The adapter returns 404 for an unknown origin, 403 without a verified log signature or with a failing one, 400 for a malformed request or an old size above the checkpoint size, 409 with the latest size and `Content-Type: text/x.tlog.size` when the old size differs from the recorded size, and 422 for an empty-tree checkpoint with another root, a proof at old size zero, or a failing RFC 6962 consistency proof. The new tree size and root come from the checkpoint whose log signature verified, and the old size and root from the recorded state. On success it returns one ML-DSA-87 checkpoint cosignature line with timestamp `at` over `CosignedSubtree` with start zero and end the checkpoint size, followed by the line of the previous key if `previousKey` is set (section 5), and a `record` of origin, the replaced `previousSize`, `previousRoot` and `previousTimestamp`, and the new size, root and timestamp. Comparing the recorded size, root and timestamp and persisting `record` form one atomic compare-and-set on the caller's state for the same origin: the caller stores `record` only if they still equal `previousSize`, `previousRoot` and `previousTimestamp`, and otherwise discards the candidate response and record. The caller releases the successful response only after the state update commits. The signer is called only for a request that passes every check. `postAddCheckpoint` validates a request locally before sending it, returns the recorded size from a 409 response with `text/x.tlog.size`, and on 200 ignores response lines from other keys, including malformed ones, and returns the one line whose name and experimental hint match the admitted witness after verifying its ML-DSA-87 cosignature over the submitted checkpoint; a cosignature timestamp beyond the allowed future skew fails.
 
-A successful exchange also returns `record.monitorNote`: the checkpoint text, the log signature lines that verified under admitted keys, and the returned ML-DSA-87 cosignature line, in that order. Other signature lines from the submitted checkpoint are not retained. `processMonitorCheckpoint` serves the tlog-witness monitor retrieval call `GET <monitoring prefix>/<origin hash>/checkpoint`, where the origin hash is the lowercase hex SHA-256 of the log origin (`monitorPath`): it returns the stored monitor checkpoint with status 200, and 404 for a log the witness never cosigned or a path that is not exactly 64 lowercase hex digits followed by `/checkpoint`. `getMonitorCheckpoint` fetches that path and accepts the checkpoint only when its origin matches, a line from an admitted log key verifies over the checkpoint text, and exactly one line from the admitted witness carries a nonzero timestamp within the future skew and a verifying ML-DSA-87 cosignature over the checkpoint. A caller may pass `maxAge` in seconds; the client then rejects a witness timestamp older than `at - maxAge` with `MONITOR_STALE`. The optional `maxAge` is a caller policy on the age of the witness signature; a correctly published checkpoint can be older when its log has not advanced. It returns 400 for malformed request encoding, 422 for a well-formed but invalid subtree consistency proof, 403 when the selected witness cannot authenticate the submitted checkpoint, 404 when the caller's origin predicate rejects an otherwise verified request, and 200 with one canonical raw-signature response line on success. Error bodies are empty. It captures the admitted witness fields once, does not invoke the signer for rejected requests, and verifies the signer's emitted bytes under the same admitted witness key before returning 200. An invalid signer output throws instead of emitting a success response. Callers supply the HTTP listener, origin admission policy, durable witness state and key custody. Each status vector isolates one failure; precedence among independent faults is unspecified.
+A successful exchange also returns `record.monitorNote`: the checkpoint text, the log signature lines that verified under admitted keys, and the returned cosignature line or lines, in that order. Other signature lines from the submitted checkpoint are not retained. `processMonitorCheckpoint` serves the tlog-witness monitor retrieval call `GET <monitoring prefix>/<origin hash>/checkpoint`, where the origin hash is the lowercase hex SHA-256 of the log origin (`monitorPath`): it returns the stored monitor checkpoint with status 200, and 404 for a log the witness never cosigned or a path that is not exactly 64 lowercase hex digits followed by `/checkpoint`. `getMonitorCheckpoint` fetches that path and accepts the checkpoint only when its origin matches, a line from an admitted log key verifies over the checkpoint text, and exactly one line from the admitted witness carries a nonzero timestamp within the future skew and a verifying ML-DSA-87 cosignature over the checkpoint. A caller may pass `maxAge` in seconds; the client then rejects a witness timestamp older than `at - maxAge` with `MONITOR_STALE`. The optional `maxAge` is a caller policy on the age of the witness signature; a correctly published checkpoint can be older when its log has not advanced. It returns 400 for malformed request encoding, 422 for a well-formed but invalid subtree consistency proof, 403 when the selected witness cannot authenticate the submitted checkpoint, 404 when the caller's origin predicate rejects an otherwise verified request, and 200 with one canonical raw-signature response line on success. Error bodies are empty. It captures the admitted witness fields once, does not invoke the signer for rejected requests, and verifies the signer's emitted bytes under the same admitted witness key before returning 200. An invalid signer output throws instead of emitting a success response. Callers supply the HTTP listener, origin admission policy, durable witness state and key custody. Each status vector isolates one failure; precedence among independent faults is unspecified.
 
 The client-side `postSignSubtree` helper accepts a serialized request, a submission URL prefix and the same externally admitted witness fields. It rejects prefixes with credentials, queries or fragments, including empty query and fragment delimiters, before extending the URL pathname with `/sign-subtree`. It verifies the checkpoint and subtree proof locally before sending the exact UTF-8 request bytes by one HTTP POST; invalid local requests cause no network request. It does not follow redirects, treats every received non-200 status including 302 as `SUBTREE_HTTP_STATUS`, and accepts and retains at most 8,192 response bytes before requiring ASCII and the canonical raw-signature line. A stream reader may already have received a larger chunk when the limit rejects it. An added UTF-8 byte-order mark is rejected instead of being stripped during decoding. A 200 response is returned only after `verifySubtreeResponse` authenticates those emitted bytes against the exact request and admitted witness key. The HTTP client vectors pin the 6,527-byte request and 6,173-byte success body, alternate signed and malformed response bytes, an oversized response, four non-200 statuses, and four no-send cases. The helper allows HTTP for loopback testing; callers decide endpoint and TLS policy and still own origin authorization and durable witness state.
 
@@ -141,11 +141,11 @@ The discovery-through-HTTP vector composes the experimental candidate selector w
 
 The reference response encoder admits a non-proxy Buffer only when it has intrinsic Uint8Array identity and exactly 4,627 native bytes. It copies those bytes into an owned Buffer before producing the padded base64 line. A shadowed visible `length` or `byteLength` property cannot change the line; shorter or longer native Buffers, proxies and other TypedArrays disguised with Buffer's prototype fail with `SUBTREE_SIGNATURE_LENGTH` before any response is emitted. The source bytes must remain stable during this synchronous copy. Response-buffer vectors freeze the unchanged complete positive line, two deterministic malformed lines previously emitted from short and long native Buffers with forged visible lengths, and exact native bytes and no-wire results for rejected inputs. This admission and encoding rule does not authenticate the signature.
 
-This witness-only request checkpoint is distinct from the published `/checkpoint` object of the tiled log API. A published log checkpoint MUST contain a valid signature from the admitted log and may also contain cosignatures. Applications MUST cryptographically verify that log signature. `assertCheckpointLogSignature` checks only structural presence of an externally supplied name and key hint; it does not establish authenticity, key ownership or log admission.
+This witness-only request checkpoint is distinct from the published `/checkpoint` object of the tiled log API. A published log checkpoint MUST contain a valid signature from the admitted log and may also contain cosignatures. Applications MUST cryptographically verify that log signature. `assertCheckpointLogSignature` checks only structural presence of an externally supplied name and key ID; it does not establish authenticity, key ownership or log admission.
 
-The structural log-signature presence gate accepts the external key hint only as a non-proxy Buffer with intrinsic Uint8Array identity and exactly four native bytes. It copies those bytes before comparing with the parsed checkpoint signature. An own `length` or `byteLength` property cannot change a successful structural match; native short or long Buffers, proxy values and other TypedArrays disguised with Buffer's prototype fail with `CHECKPOINT_LOG_KEY`. A different valid four-byte hint still fails with `CHECKPOINT_LOG_SIGNATURE_REQUIRED`. Source bytes must remain stable during this synchronous copy. The log-key-ID vectors freeze the complete checkpoint wire and body, its 68-byte log signature payload, admitted log SPKI and key ID bytes, and ten positive and negative structural outcomes. Applications still must verify the log signature cryptographically under their admitted log key.
+The structural log-signature presence gate accepts the external key ID only as a non-proxy Buffer with intrinsic Uint8Array identity and exactly four native bytes. It copies those bytes before comparing with the parsed checkpoint signature. An own `length` or `byteLength` property cannot change a successful structural match; native short or long Buffers, proxy values and other TypedArrays disguised with Buffer's prototype fail with `CHECKPOINT_LOG_KEY`. A different valid four-byte key ID still fails with `CHECKPOINT_LOG_SIGNATURE_REQUIRED`. Source bytes must remain stable during this synchronous copy. The log-key-ID vectors freeze the complete checkpoint wire and body, its 68-byte log signature payload, admitted log SPKI and key ID bytes, and ten positive and negative structural outcomes. Applications still must verify the log signature cryptographically under their admitted log key.
 
-The selected reference admits nonempty opaque checkpoint extension lines, and rejects duplicate name/key-hint pairs and names outside the pinned UTF-8 name grammar. It provides bounded encoding, witness-checkpoint authentication, SHA-256 subtree proof verification, response signature verification, a stateless status/body adapter and an authenticated HTTP client helper under an admitted witness key. Applications using this transport supply the log's durable consistency state, origin authorization, application trust policy and HTTP server.
+The selected reference admits nonempty opaque checkpoint extension lines, and rejects repeated pairs of name and key ID or hint and names outside the pinned UTF-8 name grammar. It provides bounded encoding, witness-checkpoint authentication, SHA-256 subtree proof verification, response signature verification, a stateless status/body adapter and an authenticated HTTP client helper under an admitted witness key. Applications using this transport supply the log's durable consistency state, origin authorization, application trust policy and HTTP server.
 
 Both `postAddCheckpoint` and `getMonitorCheckpoint` compare signed timestamps with the exact sum `BigInt(at) + BigInt(maxFutureSkew)`. Their caller-supplied inputs remain nonnegative safe JavaScript integers, while the sum can exceed the safe-integer range. The frozen future-skew vectors bind valid ML-DSA-87 signatures to complete monitor and add-checkpoint responses at `at = 9007199254740991`: timestamp `9007199254740993` equals the bound for skew 2 and is accepted; timestamp `9007199254740996` is one second beyond the bound for skew 4 and is rejected. Separate conversion avoids floating-point rounding in either direction. This caller time policy does not change C2SP signature bytes or the published ML-DSA-44 algorithm.
 
@@ -165,7 +165,7 @@ This signature does not cover checkpoint extension lines, which the pinned `tlog
 
 The extension log line vectors freeze 120 cases: an ML-DSA-44 or ML-DSA-87 log line that is valid, has one flipped bit, is one byte short, or carries a zero or a future timestamp; with and without one extension line; alone and beside a valid Ed25519 log line; at the text and byte add-checkpoint entries and monitor retrieval. Each rejection names an accepted case. The Ed25519 lines are those of the checkpoint-extension vectors. Node replays every wire; Python recomputes the key IDs, signatures, outcomes and monitor notes, and finds that 24 outcomes depend on verifying the line before applying the extension rule.
 
-A log key may also be a native ML-DSA-44 public key, or a private key reduced to its public key, admitted for verification only. Its signature line carries the `tlog-checkpoint` key ID with type `0x06` over the 1,312-byte raw public key, then the timestamp and a 2,420-byte pure ML-DSA-44 signature with empty context over the same `CosignedSubtree` input. The timestamp, future-skew and extension-line rules above apply unchanged. Key IDs and lengths follow the parameter set: an ML-DSA-87 signature under an ML-DSA-44 key ID, an ML-DSA-44 key ID derived under another type byte, and an ML-DSA-87 key admitted for an ML-DSA-44 line all fail, and the request returns 403. The subtree gates, `postSignSubtree`, `postAddCheckpoint` and `getMonitorCheckpoint` accept an external ML-DSA-44 witness key in the same way: they select its line by the `0x06` key ID and verify a 2,420-byte cosignature, and a 4,627-byte subtree response for an ML-DSA-44 witness fails with `SUBTREE_SIGNATURE_LENGTH`. The stateless `/sign-subtree` and `add-checkpoint` services produce signatures, so they admit only an ML-DSA-87 witness key and refuse an ML-DSA-44 key with `NOTE_KEY_SCHEME` before calling the signer. The reference produces no ML-DSA-44 signature.
+A log key may also be a native ML-DSA-44 public key, or a private key reduced to its public key, admitted for verification only. Its signature line carries the `tlog-checkpoint` key ID with type `0x06` over the 1,312-byte raw public key, then the timestamp and a 2,420-byte pure ML-DSA-44 signature with empty context over the same `CosignedSubtree` input. The timestamp, future-skew and extension-line rules above apply unchanged. Key IDs and lengths follow the parameter set: an ML-DSA-87 signature under an ML-DSA-44 key ID, an ML-DSA-44 key ID derived under another type byte, and an ML-DSA-87 key admitted for an ML-DSA-44 line all fail, and the request returns 403. The subtree gates, `postSignSubtree`, `postAddCheckpoint` and `getMonitorCheckpoint` accept an external ML-DSA-44 witness key in the same way: they select its line by the `0x06` key ID and verify a 2,420-byte cosignature, and a 4,627-byte subtree response for an ML-DSA-44 witness fails with `SUBTREE_SIGNATURE_LENGTH`. The stateless `/sign-subtree` and `add-checkpoint` services produce signatures, so they admit only an ML-DSA-87 key as `publicKey` and refuse an ML-DSA-44 key there with `NOTE_KEY_SCHEME` before calling the signer. The `previousKey` setting of `add-checkpoint` (section 5) may name an ML-DSA-44 key: the reference then asks the caller's signer for an ML-DSA-44 cosignature, verifies it and returns it. Without that setting ML-DSA-44 is only verified.
 
 If an admitted ML-DSA log key equals the witness's own key, one key could act as both log and witness, and the witness's own checkpoint cosignature would satisfy the log-signature check. `processAddCheckpoint` admits the witness key and compares it with every admitted ML-DSA-87 or ML-DSA-44 log key before verifying any log signature, failing with `ADD_CHECKPOINT_POLICY` without calling the signer; `getMonitorCheckpoint` fails with `MONITOR_POLICY` before network I/O. A witness cosignature line under the witness name never matches a log key admitted under the origin. The structural `assertCheckpointLogSignature` gate accepts the C2SP key ID as the four-byte log key ID.
 
@@ -179,7 +179,7 @@ The captured `latest(origin)` size must be a bigint in the unsigned 64-bit range
 
 For a nonzero captured state size, `processAddCheckpoint` reads `latest(origin).root` once, requires native 32-byte Buffer material, and copies the root into private storage before returning a conflict or checking the RFC 6962 proof. At size zero it uses the canonical empty-tree root without reading a caller root. Invalid local root material fails as `ADD_CHECKPOINT_POLICY`; a valid but nonmatching 32-byte root leaves the proof result at 422. Ten state-root vectors fix getter read counts, rejected Buffer shapes, nonzero-offset input, unchanged 200/409 bytes and an empty 422 body. Node replays 200, 409 and 422 over HTTP; Python independently rebuilds the signed request and verifies the existing Ed25519 and ML-DSA-87 signatures and response bytes.
 
-A successful `processAddCheckpoint` result is a candidate until the caller atomically compares `record.origin`, `record.previousSize`, `record.previousRoot` and `record.previousTimestamp` with its current state for that origin and persists the new record. The previous root is an independent 32-byte copy of the exact root used for consistency verification; size zero uses an independent copy of the canonical empty-tree root. If the comparison fails, the caller discards the record and does not release the candidate 200 response. The signer callback can already have run, so callers cannot treat the callback as evidence of a committed update. This adapter does not provide a durable store or a transaction. Seven root-CAS vectors freeze two 6,218-byte signed candidate responses and their 206- and 432-byte requests, including same-size root replacement, size change, origin mismatch, zero-size state and a mutated caller root. Node checks candidate, commit and release decisions; Python independently rebuilds RFC 6962 proofs and signed inputs, checks the raw bytes, verifies stored Ed25519 and ML-DSA-87 signatures, and checks the seven state comparisons.
+A successful `processAddCheckpoint` result is a candidate until the caller atomically compares `record.origin`, `record.previousSize`, `record.previousRoot` and `record.previousTimestamp` with its current state for that origin and persists the new record. The previous root is an independent 32-byte copy of the exact root used for consistency verification; size zero uses an independent copy of the canonical empty-tree root. If the comparison fails, the caller discards the record and does not release the candidate 200 response. The signer callback can already have run, so callers cannot treat the callback as evidence of a committed update. This adapter does not provide a durable store or a transaction; `commitAddCheckpoint` at the end of this section does the steps for a store of the caller. Seven root-CAS vectors freeze two 6,218-byte signed candidate responses and their 206- and 432-byte requests, including same-size root replacement, size change, origin mismatch, zero-size state and a mutated caller root. Node checks candidate, commit and release decisions; Python independently rebuilds RFC 6962 proofs and signed inputs, checks the raw bytes, verifies stored Ed25519 and ML-DSA-87 signatures, and checks the seven state comparisons.
 
 A checkpoint cosignature states that, as of its time, the signed tree is the largest consistent tree its cosigner has observed for the log ([tlog-cosignature v1.1.0](https://c2sp.org/tlog-cosignature@v1.1.0#checkpoint-cosignatures)). A witness that signs size 7 at one time and size 13 at an earlier time contradicts its first statement. `processAddCheckpoint` therefore refuses to sign with a time before the previous checkpoint cosignature for the same origin. This rule follows from the meaning of the cosignature. The MUST in tlog-cosignature covers the tree size only, and neither it nor tlog-witness states an order for timestamps or a status code for this case.
 
@@ -219,6 +219,67 @@ The exported `verifyConsistency` helper requires the RFC 6962 SHA-256 empty-tree
 
 The exported `verifyConsistency` helper returns `false` when the old root, new root, proof array or a proof node actually used by verification is an active or revoked JavaScript Proxy. A transparent active proof array is rejected as well. It reads the proof array length once, after the proxy and array checks, and that length bounds both the 63-node limit and the range of nodes it admits; a node getter that grows or shrinks the array does not change that range. Within that range, it reads each present proof node once, validates it and computes from that captured sequence; a sparse array with a missing required node returns `false`. Ordinary getters that themselves throw are outside this input rule. The rule concerns the direct boolean helper; `processAddCheckpoint` supplies already parsed proof bytes and a privately admitted state root. Sixteen fixed cases pair ordinary zero-tree and nonzero-growth roots and proofs with proxy, sparse, single-read and length-changing accessor inputs over the same bytes. Node checks the JavaScript results and retains the existing proof-size limit and ordinary proof matrix. Python independently reconstructs the RFC 6962 root and proof bytes and checks the mathematical case expectations; JavaScript input behavior is checked by Node.
 
+### Storing the new state before the answer
+
+The pinned `tlog-witness` text requires a witness to persist the new checkpoint before it responds, and to compare the old size and persist the new checkpoint atomically. Without this, two requests that arrive together can both get a cosignature. The witness then goes back to a smaller tree, or signs two trees that contradict each other. One answer alone does not show the fault. If someone has both cosigned checkpoints, `witnessFaults` (section 9) can show it.
+
+`commitAddCheckpoint(requestBytes, settings, store)` does these steps around `processAddCheckpointBytes` for a store that answers asynchronously. It returns `{ status, body }`, with `contentType` for a 409. The caller supplies two methods:
+
+| Method | Result |
+|---|---|
+| `read(origin)` | The latest record of the log, or null if the witness never cosigned it. |
+| `replace(origin, previous, record)` | True after `record` is durable, or false without a write if the stored state is not `previous`. |
+
+A record has `origin`, `size`, `root`, `timestamp` and `monitorNote`. `previous` has the first four values of the record that was read, and all four must be equal. Size and root alone do not order two refreshes of one tree. `previous` is null if there was no record; `replace` then writes only if there is still none.
+
+The steps are:
+
+1. The request and its log signature are checked. A request that fails here gets its 400, 403 or 404 without a call of the store.
+2. `read` gives the state, and `clock()` is read after it. A 400, 409 or 422 is returned, and nothing is written.
+3. For a 200, the witness signs and `replace` is called. The 200 is returned only if `replace` returns true, and no later step can turn it into an error.
+4. If `replace` returns false, the steps repeat from `read`. A request that lost to another one then usually gets a 409 with the size that is now stored, and its client can continue from there.
+
+`attempts` limits the calls of `replace`. It is 4 by default and at most 16. After the last one the call fails with `ADD_CHECKPOINT_BUSY`. A server can answer 503; a 409 needs a known size, and there is none.
+
+If a method of the store fails, or `replace` returns a value other than true or false, the call fails with `ADD_CHECKPOINT_STORE`. The same code applies if `read` returns a record of another origin or of the wrong form. The outcome of a failed write can be unknown, so a server must not send a success for it. A client that repeats its request then gets an answer that fits the stored state. The error does not include the error of the store, which can hold the new record.
+
+The store must meet these conditions:
+
+- `replace` is atomic for each log and durable before it returns true.
+- This holds for all processes that serve the same witness key. The function has no lock of its own.
+- A method that can hang ends its own call with an error. The function sets no time limit.
+- A monitor checkpoint is served from the stored record only.
+
+The witness signs before the write, as in `processAddCheckpoint`. The signature of a request that loses the comparison, or whose write fails, is in no answer and no error. The store receives it in `record` and must discard it with a refused write. A signer that keeps its own list of signatures can therefore have one that no client received, also for a tree that contradicts the stored one; `commitThenSign` below avoids this. While the witness changes its key (section 5), both lines are made before the write, and both are returned or neither.
+
+The commit vectors contain 50 cases with a fixed order of the store calls. They cover each status, two and three requests at the same time, two inconsistent trees, equal requests, two logs, a changing clock, faults of the store and the limit of attempts. Node replays each order and checks the answers, the signer calls and the writes. Python derives the same results with its own model. It also runs 5,000 random orders with faults and checks that all released signatures are of consistent trees and that the stored size and time never decrease. The new signatures are ML-DSA-87.
+
+### Storing the new state before the signature
+
+A signer in another process or in hardware can sign and lose its answer. With `commitAddCheckpoint` the state is then still the old one. If a tree that contradicts the signed one comes next, the witness signs it as well and returns a 200. The pinned `tlog-cosignature` text requires that all trees of one log that a cosigner signs are consistent with each other. It has no exception for a signature that no client received.
+
+`commitThenSign(requestBytes, settings, store)` stores the new state first and signs after it. A witness whose signer is outside the process, or keeps its own list of signatures, uses this function. `commitAddCheckpoint` is enough for a signer in the same process, and its store needs one method less. The settings, the statuses, `attempts` and the conditions for `read` and `replace` are the same, with these differences:
+
+- `sign` can return a promise. It is called once for each key after `replace` returned true, and it is never called for a write that was refused or failed.
+- The timestamp is chosen before the write, so the stored record and the signature have the same one.
+- The record that `replace` gets has no `monitorNote`, because there is no signature yet. The store must keep the note that it has.
+- `read` is called again after the signatures are verified. If the stored size is then larger than the signed one, the answer is a 409 with the stored size, and no cosignature is released.
+- `publish(origin, record, monitorNote)` is called after that read. It must give true only if it stored the note.
+
+The second `read` must give the new state or a later one. A `read` that fails, or gives no record, a smaller size, an earlier time or another root of the same size, gives `ADD_CHECKPOINT_STORE` and no cosignature. A later record of the same tree, as after a refresh, does not hold the cosignature back.
+
+The function does not check how the store orders the notes. `publish` must store the note unless the log already has a note of a larger size or a later time. It must compare with the stored note and not with the state, because a later request can move the state and get no signature. The note of the earlier request must then still be stored.
+
+A 200 also has `noteStored`. It is false if `publish` failed or did not return true. The cosignature is returned in this case too, because the stored state covers it, and `tlog-witness` lets a witness delay its monitor checkpoint. A server can report a store that never takes a note.
+
+A signer that fails gives `ADD_CHECKPOINT_SIGNER`, and a signature that does not verify gives `ADD_CHECKPOINT_SIGNER_SIGNATURE`. The stored state stays at the new checkpoint. It is then the latest checkpoint that the witness committed to sign, and a 409 gives its size, although no client has a cosignature for it yet. A client that continues from this size with the same tree gets the cosignature. A tree that contradicts it is refused. While the witness changes its key, no line is returned without the other.
+
+The `tlog-cosignature` text also requires that a cosigner which has generated a checkpoint cosignature of one size generates no smaller one for that log later. The function releases no cosignature of a smaller size than the stored state at the second `read`. It does not order the signers, so a slow signer can still make a signature that is not released, after another request got one of a larger size. A caller whose signer must not make such a signature must finish one request for a log before it starts the next, across all processes that use the key.
+
+The function sets no time limit. A signer that does not answer holds its own request only. Until the first note of a log is stored, `processMonitorCheckpoint` answers 404 if its `lookup` gives null.
+
+The commit-then-sign vectors contain 40 cases with a fixed order of the store and signer calls. They cover a lost signer answer followed by another tree, wrong signatures, a state that grows while a signer works, two keys, notes that arrive in another order and faults of the store. The requests come from the commit vectors. Node replays each order. Python derives the same results with its own model and runs 5,000 random orders with faults. It checks that all signatures made are of consistent trees, that the stored state covers each one when it is made, that no cosignature is released after a read that gives a larger size, and that the stored note never goes back. The new signatures are ML-DSA-87.
+
 ## 5. Downgrade and transition
 
 Peers advertise and authorize this experimental profile separately. A peer requiring ML-DSA-87 cannot fall back to ML-DSA-44 or a classical algorithm after an unsupported-profile response.
@@ -226,6 +287,40 @@ Peers advertise and authorize this experimental profile separately. A peer requi
 An eventual upstream-assigned type requires a new explicit adapter and test vectors. Section 4 defines the only subtree HTTP carriage. A response in signed-note form, a response with a timestamp or key-hint prefix, and a request checkpoint with more than one signature are rejected; there is no implicit fallback or second runtime. Existing archived checkpoint notes retain their original bytes and experimental key-hint rules. Replacing a key hint in an old note is not a valid migration. Independent adoption does not require any CertConcord governance or signed control object.
 
 `processAddCheckpointBytes` accepts the original HTTP request body as a native Uint8Array or Buffer. It captures the intrinsic byte length, backing store and offset, fixes that exact view before strict UTF-8 decoding, and delegates valid text to `processAddCheckpoint`; the text entry remains available for callers that already hold authenticated text. Malformed UTF-8, a leading byte order mark that breaks the `old` prefix, and bodies above 1 MiB return 400 before the signer runs. A non-byte input throws `ADD_CHECKPOINT_REQUEST_BYTES`. Missing or noncallable `logKeys`, `latest` or `sign` callbacks, or an `at` value that is not a positive safe integer, throw `ADD_CHECKPOINT_POLICY` at this entry. The 180-byte signed U+FFFD request succeeds; two FF-byte substitutions decode to the same text under replacement decoding but fail here. Thirteen vector cases also cover an overlong sequence, a nonzero-offset byte view, a growing shared backing store, a shadowed length property and a revoked proxy. Growth after admission does not extend the bytes passed to the decoder. Node tests the original bytes through a live POST. Python independently reconstructs the signed request and verifies its stored Ed25519 and ML-DSA-87 signatures. An HTTP listener must pass the original request bytes to this entry before any lossy conversion.
+
+### Changing a key
+
+A log or a witness can change from an old key to a new ML-DSA-87 key and keep its name. The order below is the one that this component tested; the pinned specifications do not define one.
+
+For a log:
+
+1. Each monitor admits both log keys.
+2. The log signs each checkpoint with both keys.
+3. Each witness replaces the old log key with the new one.
+4. When every witness that a monitor reads has done so, the monitor removes the old key.
+5. When no verifier needs the old key, the log stops signing with it.
+
+A witness's monitor checkpoint holds only the log lines that the witness verified. A witness that admits only the old key therefore drops the new line, and a monitor that admits only the new key fails with `MONITOR_LOG_SIGNATURE`. A monitor that admits only the old key fails in the same way when the first witness that it reads admits only the new one. A verifier that admits both keys accepts a checkpoint that only the old key signed, so the ML-DSA-87 signature adds no protection until that verifier removes the old key.
+
+For a witness, the cosigner name identifies the cosigner, and all hashes that it signs for one log must be consistent. The new key MUST continue the state stored for the old one: `latest` returns the same size, root and time for both keys. The new key then refuses a conflicting tree. A new key that starts with empty state could sign it.
+
+The pinned witness protocol allows cosignature lines from several keys of one witness in a response. `processAddCheckpoint` returns the line of `publicKey` alone by default, and a client or monitor that admits only the old key refuses it. The optional setting `previousKey: { publicKey, sign }` adds a line by the old key, which is an ML-DSA-44 or ML-DSA-87 key under the same witness name. For a witness:
+
+1. The witness sets `publicKey` to the new key and `previousKey` to the old one.
+2. Each client and each monitor replaces the old key with the new one.
+3. After the last of them admits the new key, the witness removes `previousKey`.
+
+With `previousKey`, both keys sign the same checkpoint with the same timestamp. The response and `record.monitorNote` have the new line first and the old line second, and there is one `record`. A missing, invalid or wrongly sized signature by either key fails the call with `ADD_CHECKPOINT_SIGNER_SIGNATURE` and returns no line. If the second signer fails, the first key has already signed; that signature is not returned and changes no state. A signer that keeps its own record MUST therefore allow the same checkpoint to be signed again.
+
+The call fails with `ADD_CHECKPOINT_POLICY` before any signer runs if the two keys are equal, if their lines would have the same key ID, if the old key is also an admitted log key, or if the old key is an Ed25519 key. A monitor checkpoint has at most 65 signature lines and 1,055,018 bytes. If the second witness line does not fit, for example after 64 verified log lines, the result is 400 without a signature or a state change. The 403, 404, 409, 422 and clock checks come first, so a client with an old size still gets 409.
+
+The setting covers `add-checkpoint` only. `/sign-subtree` uses one key, and its reference checkpoint carries exactly one signature, so the client sends the line of the key that it asks for.
+
+A tlog-policy file counts the witnesses that it defines, not key names. If it lists the old and new keys of one witness as two members of a group, that witness has two votes there. The policy is valid and `verifyCheckpointPolicy` applies it as written. To give the witness one vote, the policy author can put both keys in an `any` group and use that group as the member. Such a group still accepts the old key alone, so the author has to remove the old key at the end. While both keys are listed, two sets that meet the quorum can also contain one of them each. For a quorum of two from three witnesses, this lowers the number of keys that two such sets must share from one to zero. A log then gets two inconsistent checkpoints through the policy if the new key does not continue the state of the old one. `quorumIntersection` (section 7) gives this number.
+
+The key-rotation vectors contain 31 cases. Nine combine the keys that sign a log checkpoint with those that a witness admits, each with the results of three monitors. Six check policies and proofs while a log changes its key. Seven count the two keys of one witness, four read a monitor checkpoint after a witness changed its key, and five check the state that the new witness key continues. The old keys are Ed25519 and ML-DSA-44 keys of the tlog-policy vectors with their stored signatures; every new signature is ML-DSA-87.
+
+The witness-key-overlap vectors contain 29 cases of `previousKey`. Six succeed: an ML-DSA-44 and an ML-DSA-87 old key, a call without the setting, a state that moves from size one to two, and responses at or next to the two monitor limits. Eighteen are refused with no signer call, and five fail on a signature. Node runs each case through the text and byte entries and reads each success with a client and a monitor that admit one key each. Python rebuilds the requests, responses and monitor checkpoints and derives each outcome. The ML-DSA-44 line is the stored one of the key-rotation vectors.
 
 ## 6. Proposed upstream amendment and limitations
 
@@ -237,7 +332,11 @@ C2SP signed-note recommends `key ID = SHA-256(key name || 0x0A || signature type
     key ID = SHA-256(UTF8(name) || 0x0A || signature type || raw_public_key_2592_bytes)[:4]
     verifier key = name + "+" + hex(key ID) + "+" + base64(signature type || raw_public_key_2592_bytes)
 
-The raw public key is the FIPS 204 encoding carried in the SPKI `subjectPublicKey` BIT STRING, not the DER SPKI. `0xff` is the reserved marker, not an assigned type. If C2SP assigns an ML-DSA-87 type byte, that byte replaces the whole signature type above and nothing else in the derivation changes. `mlDsa87C2spKeyID` and `mlDsa87C2spVerifierKey` compute these values. This verifier key is the form for a log, whose own signature lines carry this key ID; section 7 gives the form for a witness. Checkpoint signature lines, subtree transport and `selectMlDsa87Key` still use the experimental key hint of section 2, so no verification result changes.
+The raw public key is the FIPS 204 encoding carried in the SPKI `subjectPublicKey` BIT STRING, not the DER SPKI. `0xff` is the reserved marker, not an assigned type. If C2SP assigns an ML-DSA-87 type byte, that byte replaces the whole signature type above and nothing else in the derivation changes. `mlDsa87C2spKeyID` and `mlDsa87C2spVerifierKey` compute these values. This verifier key is the form for a log, whose own signature lines carry this key ID; section 7 gives the form for a witness. An ML-DSA-87 witness still uses the experimental key hint of section 2, in its checkpoint signature lines, in subtree transport and in `selectMlDsa87Key`; an ML-DSA-87 log line never does.
+
+An identifier does not prove the role in which a signature was made. The signed input of section 3 contains neither the identifier nor a role. If one key signs under one cosigner name both as a log and as a witness, anyone can take a signature made in one role and put the identifier of the other role in front of it. A verifier that admits the key only for that other role then accepts the line for the same checkpoint. ML-DSA-44 has one identifier for both roles, so there the line is accepted without any change. The role comes from the caller that admits the key, and a key MUST serve one role only. `processAddCheckpoint`, `getMonitorCheckpoint` and `parseTlogPolicy` refuse a key that one call or one policy lists in both roles. They cannot see that separate calls admit it in different roles.
+
+The role-identifier vectors contain 35 cases made from seven ML-DSA-87 signatures. Four log entries and eleven witness entries each accept a line under the identifier of its role and refuse the same line under the other one. Two cases carry both lines of one key, and only the right one is retained or counted. Three cases rewrite the identifier for a verifier that admits the key in the other role: two are accepted and show the limit above, and a policy refuses the third because the witness name is not the checkpoint origin. Python derives both identifiers from the SPKI and its raw key, and checks every signature and outcome.
 
 The C2SP key-ID vectors take both public keys from the mixed parameter-set vector. They reproduce its ML-DSA-44 `0x06` key ID from the raw key and fix the ML-DSA-87 key ID and verifier key. Eight derivations fail to reproduce a key ID: DER SPKI in place of the raw key for either parameter set, marker `0xfe`, type `0x06`, `0xff` without the identifier, the identifier without `0xff`, and a name without the LF for either parameter set. Node takes the raw key from its own raw export; Python extracts it from the DER SPKI and recomputes every key ID and the verifier key.
 
@@ -247,7 +346,7 @@ The reviewed editor delta separates checkpoint and subtree cosignature carriage,
 
 ## 7. Offline verification under a tlog-policy file
 
-C2SP `tlog-policy` is a text file that lists known logs, known witnesses, groups of witnesses and one quorum. It has no release tag, so this section follows the revision pinned in `sources.json` (09f3e519). `parseTlogPolicy` reads such a file and `verifyCheckpointPolicy` applies it to one checkpoint. Both work on local bytes. A URL in a policy is returned as text and is never opened.
+C2SP `tlog-policy` is a text file that lists known logs, known witnesses, groups of witnesses and one quorum. It has no release tag, so this section follows the revision pinned in `sources.json` (09f3e519). `parseTlogPolicy` reads such a file and `verifyCheckpointPolicy` applies it to one checkpoint. Both work on local bytes and open no URL. `collectWitnessLines` sends a checkpoint to the witness URLs of a policy, as the last part of this section describes.
 
 ### Verifier keys
 
@@ -259,7 +358,7 @@ C2SP `tlog-policy` is a text file that lists known logs, known witnesses, groups
 | ML-DSA-44, `0x06` | C2SP key ID | C2SP key ID |
 | ML-DSA-87, `0xff` and the identifier of section 6 | C2SP key ID of section 6 | key hint of section 2 |
 
-signed-note requires the name and ID of a verifier key to match those in the signature lines and only recommends a formula for the ID. An ML-DSA-87 witness line carries the key hint, so its verifier key carries the hint as well; `mlDsa87WitnessVerifierKey` produces it. An ML-DSA-87 key whose ID belongs to the other role fails as `VERIFIER_KEY_ID`. Every other key type, including the Ed25519 cosignature type `0x04`, fails as `VERIFIER_KEY_UNSUPPORTED`; malformed text fails as `VERIFIER_KEY`.
+signed-note requires the name and ID of a verifier key to match those in the signature lines and only recommends a formula for the ID. An ML-DSA-87 witness line carries the key hint, so its verifier key carries the hint as well; `mlDsa87WitnessVerifierKey` produces it. A client that computes the ID with the recommended formula, and does not take it from the verifier key, does not select an ML-DSA-87 witness line or refuses its verifier key. If C2SP assigns a type to ML-DSA-87, the ID for that type replaces the key hint of the witness line as well. An ML-DSA-87 key whose ID belongs to the other role fails as `VERIFIER_KEY_ID`. Every other key type, including the Ed25519 cosignature type `0x04`, fails as `VERIFIER_KEY_UNSUPPORTED`; malformed text fails as `VERIFIER_KEY`.
 
 ### Policy file
 
@@ -284,6 +383,132 @@ A witness line with an invalid signature, a wrong length or a zero timestamp ref
 Each witness counts once. A group has witnessed the checkpoint when at least its threshold of members have, and the quorum decides the result. `TLOG_POLICY_QUORUM_NOT_MET` carries the counted and uncounted witnesses. A successful result has the origin, size, root, quorum name, verified logs, and counted and uncounted witnesses; `quorumNone` is true when the policy requires no witness. Extension lines are not part of the result, because witness cosignatures do not cover them.
 
 The tlog-policy vectors contain 24 verifier keys, 64 policy files and 56 checkpoints. Ed25519 and log signatures come from the extension-log-line vectors and colliding keys from the key-ID collision vectors. The witness cosignatures are new; the ML-DSA-44 ones stand for external witnesses. Python expands each file, parses it, verifies the signatures and counts the quorum before it reads the expected outcome.
+
+### Intersection of two quorums
+
+A quorum can be met by different sets of witnesses. If two of these sets have no witness in common, a log can show one tree to the first set and another tree to the second. Both checkpoints then pass the policy, although no witness signed two inconsistent trees. The policy text does not forbid such a quorum, and the policy reader accepts it.
+
+`quorumIntersection(policy)` shows how far a policy excludes this. It needs no checkpoint and no network. The result has these fields:
+
+| Field | Content |
+|---|---|
+| `minKeys` | The least number of listed witness keys that two sets have in common if each of them meets the quorum. |
+| `minNames` | The same for key names, or null. |
+| `first`, `second` | Two sets that meet the quorum and have only `minKeys` keys in common. |
+| `common` | The keys that are in both sets. |
+| `quorumNone` | True for `quorum none`. The numbers are then zero and the lists are empty. |
+
+A log that signs two inconsistent checkpoints needs at least `minKeys` of the listed witness keys to sign both of them before both can pass the policy. With the value zero it needs none. Examples for witnesses with one key each:
+
+| Quorum | `minKeys` |
+|---|---|
+| Any of three | 0 |
+| Two of three | 1 |
+| Two of four | 0 |
+| Three of four | 2 |
+| All of three | 3 |
+
+The function gives numbers and no verdict. For a fork that was found, `witnessFaults` (section 9) names the keys. The numbers have these limits:
+
+- They apply to readers that use the same policy. Two readers with different policies can accept checkpoints that have no witness in common.
+- They do not say that the witnesses are independent. One operator can have several keys, also under different names, and the policy file does not show it.
+
+A group with a threshold of k from n members shares at least 2k - n members between two sets, and the number is the sum for the members with the lowest numbers. This is exact, because a policy lists each name as a member at most once. Each entry of the lists has the policy name, key name, key ID and algorithm, in the order of the policy file. The two sets are the same for each call: among equal members, the one that the group line names first is taken first.
+
+Several keys of one key name belong to one witness, for example while it changes its key (section 5). `minNames` counts them once. It is exact if one member of the quorum, a witness or a group, holds all keys of that name that the quorum can reach and no other key. If a name is spread in another way, `minNames` is null. Keys that the quorum cannot reach have no effect. `first` and `second` belong to `minKeys` and can have more than `minNames` names in common. `minNames` is meaningful only if the new key continues the state of the old one, as section 5 requires. The function cannot check that.
+
+The quorum-intersection vectors contain 43 policies and four pairs of inconsistent checkpoints. The policies include the two levels of groups of the specification text, cheaper members at each place of a group, unused witnesses and groups, names with several keys, a pair that does not give `minNames`, and the limits of 64 witnesses and 64 groups. Three checkpoint pairs pass `verifyCheckpointPolicy` on both sides: two under policies with the value zero, and one with a witness that signed both. In the fourth pair no witness signed both, and one side fails the majority. Python compares all pairs of minimal sets for policies with up to 12 reachable keys and counts members in a table for the larger ones. The witness keys of the 43 policies are octets from SHAKE256 without a private key. The signatures of the checkpoint pairs are new and ML-DSA-87 only.
+
+### Collecting witness lines
+
+`collectWitnessLines(note, policy, { clock, maxFutureSkew, readTile, signal })` is for a log that needs witness cosignatures on a new checkpoint. It sends the checkpoint to the witnesses of the policy by `add-checkpoint`, adds the lines that verify, and applies the policy to the result.
+
+The checkpoint must have a valid signature of a listed log; otherwise the call fails before any request with the code that `verifyCheckpointPolicy` gives. It must not have a line of a listed witness key, which fails as `WITNESS_COLLECT_LISTED_LINE`: a checkpoint can have only one line for each name and key ID, so a second one would make it invalid. Settings of the wrong type fail as `WITNESS_COLLECT_SETTINGS` and an unusable clock value as `WITNESS_COLLECT_CLOCK`. A request holds the checkpoint text and the verified lines of listed log keys. All other lines stay in the result but are not sent.
+
+Witnesses with the same submission URL get one request, also if their key names differ. URLs are compared in the form in which the client opens them. Each URL gets at most two requests:
+
+1. The first request has old size zero.
+2. After a 409 with a size from one to the checkpoint size, a second request carries the consistency proof from that size. The proof is empty if the sizes are equal.
+
+The reported size is not trusted. It only selects the proof, which is built from hash tiles that match the signed root (section 9). `readTile(path)` supplies each tile and is called once for each path. If the log has already replaced a partial tile with the full one, the caller returns as many hashes from the start of the full tile as the path names.
+
+Each line is verified before it is added, because `verifyCheckpointPolicy` refuses a checkpoint with one bad line of a listed key, even if the other lines meet the quorum. A bad line of one key does not remove a valid line of another key in the same response. A response is limited to 65,536 bytes, which is about ten ML-DSA-87 lines for one URL. Redirects are not followed.
+
+`clock()` returns the current time in seconds. It is read when a response arrives and again for the final policy check, so a line that a witness signs long after the start is not refused as a future one. `signal` is required, because a witness might never answer. When it fires, the call returns with the lines received so far. The call does not stop at the quorum.
+
+A policy file gives no preference to the order of its lines. As a rule of this component, witness lines are added in that order, so the order of arrival does not change the result. A line that would exceed 64 signature lines or 1,048,576 bytes is left out.
+
+The result has the new checkpoint in `note`, the policy result in `verified`, the flag `quorumMet`, and one record for each witness of the policy. A quorum that is not met is a result, not an error. A record has the result `ADDED`, a code of the `add-checkpoint` client or of the tile functions, or one of these codes:
+
+| Code | Meaning |
+|---|---|
+| `WITNESS_NO_URL` | The policy gives no URL. |
+| `WITNESS_URL` | The URL is not usable. |
+| `WITNESS_NETWORK` | The exchange failed below HTTP. |
+| `WITNESS_ABORTED` | The signal fired first. |
+| `WITNESS_SIZE_ZERO` | The 409 reports size zero, which the request already had. |
+| `WITNESS_AHEAD` | The reported size is above the checkpoint size. |
+| `WITNESS_CONFLICT` | The second request also got a 409. |
+| `WITNESS_TILE` | `readTile` failed. |
+| `WITNESS_PROOF_LIMIT` | The proof has more than 63 hashes. |
+| `WITNESS_NO_SPACE` | The line does not fit in the checkpoint. |
+
+The function does not decide when the log publishes the checkpoint. It stores no state, does not repeat a failed exchange and sets no TLS policy.
+
+The witness-collect vectors contain 44 cases with scripted loopback witnesses. The quorum is met in 35 and not met in five, and four are refused before any request. Node replays the scripts and checks each request, tile read, record and checkpoint. Python derives the same results from the scripts and the stored signatures. The ML-DSA-44 and log lines come from the tlog-policy and key-rotation vectors, and the new witness signatures are ML-DSA-87.
+
+### Collecting subtree signatures
+
+A witness signs a subtree only on request, by `sign-subtree` (section 4). The reference checkpoint in the request must have exactly one signature, from a key of the witness that is asked. A checkpoint with the lines of several witnesses is therefore not a valid request to any of them, and each witness needs its own.
+
+`collectSubtreeSignatures(note, policy, { start, end, clock, maxFutureSkew, readTile, signal })` sends these requests for one subtree to the witnesses of a policy. `note` is a checkpoint that already has their lines, such as the result of `collectWitnessLines`. The caller selects the subtree. The checkpoint must have a valid signature of a listed log and no extension lines. It does not need to meet the quorum, which `verifyCheckpointPolicy` checks.
+
+These steps come before the first request, and a fault in one of them fails the call:
+
+1. The log signature is checked, with the code `SUBTREE_COLLECT_LOG_SIGNATURE`.
+2. The range must be a valid subtree that ends within the checkpoint, with the code `TLOG_TILES_RANGE`.
+3. `readTile(path)` supplies the tiles, once for each path. The subtree hash and its proof are built from tiles that match the signed root (section 9). A failed read gives `SUBTREE_COLLECT_TILE`, and a signal that fires before the reads end gives `SUBTREE_COLLECT_ABORTED`.
+4. The proof can have at most 63 hashes, the limit of a request, with the code `SUBTREE_COLLECT_PROOF_LIMIT`.
+
+Settings of the wrong type fail as `SUBTREE_COLLECT_SETTINGS`. An unusable clock value fails as `SUBTREE_COLLECT_CLOCK`, also if it occurs after a request.
+
+Each witness key then gets one request with the checkpoint text and the line of that key only. Two keys at one address get two requests. The line is verified right before its request, with the time that `clock()` returns then, because reading the tiles can take long. The response is a signature without a name, a key ID or a time. It is verified under the key that was asked, over the origin, the range and the subtree hash with timestamp zero, so the signature of another witness or a checkpoint signature is not accepted. Redirects are not followed and a failed exchange is not repeated. `signal` is required. When it fires during the requests, the signatures received so far are returned.
+
+The result has these fields:
+
+| Field | Content |
+|---|---|
+| `subtree` | The origin, the range and the subtree hash. |
+| `signatures` | The verified signatures in policy order, each with the policy name, key name, key ID and algorithm of its witness. |
+| `quorumMet`, `quorumNone` | The quorum of the policy applied to these signatures. |
+| `witnesses` | One record for each witness of the policy. |
+
+A record has the result `SIGNED`, a code of the `sign-subtree` client, or one of these codes:
+
+| Code | Meaning |
+|---|---|
+| `WITNESS_NO_URL` | The policy gives no URL. |
+| `WITNESS_URL` | The URL is not usable. |
+| `WITNESS_NO_LINE` | The checkpoint has no line of this key, so no request is possible. |
+| `WITNESS_NETWORK` | The exchange failed below HTTP. |
+| `WITNESS_ABORTED` | The signal fired first. |
+
+`SUBTREE_HTTP_STATUS` comes with the status. Support for `sign-subtree` is optional for a witness, and an unknown origin also gives 404, so a record states the status without a reason. The result has no time, because a subtree signature has none.
+
+The use of the quorum for subtree signatures is a rule of this component. The `tlog-policy` text specifies only how to validate a checkpoint. `quorumMet` does not replace the cosigner requirements of an MTC relying party.
+
+`verifySubtreeSignatures({ origin, start, end, root }, signatures, policy)` checks such signatures offline and gives the same quorum result. It checks signatures only: it does not show that the root belongs to a checkpoint or that a log signed one. Each signature names its key by `keyName` and `keyIDHex`. The rules follow those for the lines of a checkpoint:
+
+- An origin that is not the name of a listed log fails as `SUBTREE_SIGNATURES_ORIGIN`.
+- A listed key whose signature does not verify fails as `SUBTREE_SIGNATURE`, even if the other signatures meet the quorum.
+- Two signatures for one key name and key ID fail as `SUBTREE_SIGNATURES_DUPLICATE`.
+- A key that is not in the policy is not counted. It is listed in `notListed`, and its signature is not checked.
+
+A list of more than 64 signatures fails as `SUBTREE_SIGNATURES_LIMIT`, and other wrong input as `SUBTREE_SIGNATURES_INPUT`.
+
+A policy file admits only ML-DSA witness keys, and each of them can sign subtrees. An MTC standalone certificate needs more than these functions check. Its cosigner names have the form `oid/1.3.6.1.4.1.N`, and ML-DSA-87 cosigners are outside the `mtc-tlog` profile.
+
+The subtree-collect vectors contain 52 collections with scripted loopback witnesses and 17 offline checks. They include a subtree that is the whole tree, ranges that are not aligned or end after the checkpoint, proofs of 63 and 64 hashes, signatures for another range, origin, tree and witness, a witness that answers with its checkpoint signature, two keys at one address and a signal during the tile read and between two responses. Python derives each request, tile read, record and quorum. New signatures are ML-DSA-87; the ML-DSA-44 lines and signature come from the mldsa44-verify-only vectors.
 
 ## 8. Offline inclusion proofs in tlog-proof files
 
@@ -312,3 +537,150 @@ An inclusion proof for index `i` is the subtree consistency proof of `[i, i + 1)
 `formatTlogProof` writes a file from an index, hashes, a checkpoint and optional extra data. It checks the structure and that the index is below the checkpoint size. It does not verify the checkpoint signatures or the inclusion proof. Empty extra data is refused, since the format omits the line when there is none.
 
 The tlog-proof vectors contain 80 verifications, 36 parsed files and 11 formatted files. They cover every index of trees with 1 to 8 and 13 leaves, trees of 2^63, 2^63+1 and 2^64-1 leaves with chosen sibling hashes, altered leaves, indexes and proofs, and each error above. The checkpoints of size 7 and 13 come from the add-checkpoint vectors. The other log signatures are new ML-DSA-87 signatures. Python parses the files, applies the policy and checks inclusion with RFC 9162 Section 2.1.3.2.
+
+## 9. Proofs and entries from tlog-tiles files
+
+A C2SP `tlog-tiles` log publishes its Merkle tree as static files of up to 256 hashes. Entry bundles hold the log entries themselves. This section covers both kinds of file of the pinned `tlog-tiles` v1.0.0. From hash tiles and a verified checkpoint, the reference builds the inclusion proof of a `tlog-proof` file (section 8) and the proofs that `/sign-subtree` and `add-checkpoint` requests carry (section 4). It also returns log entries after it has checked them against the tree. It works on bytes that the caller has fetched, after HTTP content decoding. It opens no connection and signs nothing. Pruning is outside this section.
+
+### Tile paths
+
+`formatTilePath` and `parseTilePath` convert between a path such as `tile/0/x001/x234/067.p/112` and its level, index and width. The path is relative to the URL prefix of the log. A level is 0 to 63, and a partial width is 1 to 255. Leading zeros, a leading `x000` element and widths 0 and 256 fail as `TLOG_TILES_PATH`. An index is below 2^56, since no tree with a 64-bit size has a larger one.
+
+### Required tiles
+
+`requiredTiles` takes a tree size and a leaf range `[start, end)` and lists the tiles that the proof needs. The range must be a valid subtree within the tree; otherwise the error is `TLOG_TILES_RANGE`. An entry `i` is the range `[i, i + 1)`, and an earlier tree size `m` is the range `[0, m)`.
+
+Every listed tile belongs to the given tree size. The root of an earlier size is computed from these tiles as well, because `tlog-tiles` forbids fetching partial tiles that no verified checkpoint requires. The list is empty for an empty range and for the whole tree, whose proofs are empty.
+
+### Building a proof
+
+`subtreeProofFromTiles` takes the size and root of the tree, the range and the tiles. The size and root MUST come from a verified checkpoint; the function cannot check that. It returns the hash of the range and its subtree consistency proof. `inclusionProofFromTiles` and `consistencyProofFromTiles` are the forms for one entry and for an earlier size.
+
+Every hash of a result is authenticated against the root:
+
+1. The partial tiles of a tree hold exactly the hashes that form its root. The computed root must equal the given one.
+2. Each full tile must hash to its entry in a parent tile that has already been checked.
+
+A failure is `TLOG_TILES_ROOT`. In the second step the error has the `path` of the tile that does not match its parent. In the first step it has none, because the root does not show which tile is wrong. `TLOG_TILES_MISSING` and `TLOG_TILES_LENGTH` report a listed tile that is absent or has a wrong length, and `TLOG_TILES_UNREQUESTED` a tile that is not on the list.
+
+A log may delete a partial tile once the full tile is available. A full tile of 8,192 bytes is therefore accepted in place of a listed partial tile, under its own path. Only the hashes within the partial width are used. The others are not authenticated and do not affect the result.
+
+A proof can have more hashes than a request admits. The first entry of a tree with 2^63+1 leaves has a proof of 64 hashes, which a `tlog-proof` file can hold and a `/sign-subtree` request cannot. The functions of this section return such a proof, and the request encoder refuses it.
+
+The tlog-tiles vectors contain 28 paths and 109 proofs. Trees with up to 70,000 numbered records cover the tile boundaries at 256 and 65,536 leaves, and trees near 2^63 and 2^64 leaves use chosen tile entries. Changed, swapped, missing and unlisted tiles and wrong lengths have fixed errors. No new signature is involved. Python rebuilds each tile, computes the proofs of the record trees from the leaf hashes and verifies every proof with the steps of MTC draft-09 Section 4.4.3.
+
+### Reading entries
+
+`formatEntriesPath` and `parseEntriesPath` convert between a path such as `tile/entries/x001/x234/067.p/112` and its index and width, with the rules for tile paths above.
+
+`requiredEntryFiles` takes a tree size and a range `[start, end)` of entry indexes and lists the entry bundles that hold the range and the hash tiles that authenticate them. The range need not be a valid subtree. Every listed file belongs to the given tree size. An empty range needs no file.
+
+`entriesFromTiles` takes the size and root of a verified checkpoint, the range and the files. It returns each entry of the range with its index. It first checks the hash tiles against the root as described above. Then it compares the RFC 6962 leaf hash of every entry in the listed bundles with the level 0 tile. This includes the entries of a bundle that lie outside the range, although only the range is returned. Nothing is returned if any check fails.
+
+A bundle is a sequence of entries, each after its length as a big-endian uint16. An entry can be empty. A bundle with another number of entries than its width, a cut entry or bytes after the last entry fails as `TLOG_TILES_ENTRIES` with its `path`. An entry that does not match its leaf hash fails as `TLOG_TILES_ENTRY_HASH`, with the `path` of the bundle and the `index` of the entry.
+
+A full bundle is accepted in place of a listed partial one, as for hash tiles. It must hold exactly 256 well-formed entries. The entries after the partial width are not authenticated, are not returned and do not affect the result.
+
+A full bundle can have 16,777,472 bytes. The caller therefore has to limit the length of the range and the size of each HTTP response after decoding.
+
+A monitor that follows a log MUST also verify that each new checkpoint is consistent with the one it verified before. `compareCheckpoints`, described below, makes this check. After it, the monitor reads the entries `[m, n)`, where `m` is the old size and `n` the new one. Authentic entries under a new root alone do not show that the older entries are unchanged.
+
+The tlog-entries vectors contain 11 paths and 62 ranges in trees of 0 to 70,000 entries and of 2^63+1 and 2^64-1 leaves. They include ranges that start or end inside a bundle, entries of 0 and 65,535 bytes, a changed length after which the bundle still has 256 entries, and each error above. Python rebuilds every file and computes the roots of the smaller trees from the entries.
+
+### Comparing checkpoints
+
+`compareCheckpoints(storedNote, receivedNote, policy, { at, maxFutureSkew, maxAge, readTile })` makes that check for two checkpoints of one log. The stored checkpoint is the last one that the monitor accepted. Both can satisfy the policy although the log has changed an old entry, because each signature covers one checkpoint only. A proof from `consistencyProofFromTiles` does not show the change either: it holds for the `oldRoot` that the function computes. That root must be compared with the root in the older checkpoint.
+
+The function takes the hash tiles of the larger tree, computes the root at the smaller size and compares it with the signed root of the smaller checkpoint. The four results are defined by this component:
+
+| Result | Meaning |
+|---|---|
+| `SAME` | Both have the same size and root. |
+| `NEWER` | The received checkpoint is larger and consistent with the stored one. |
+| `OLDER` | The received checkpoint is smaller and consistent with the stored one. |
+| `INCONSISTENT` | No tree has both checkpoints. |
+
+A monitor replaces its stored checkpoint only if the result is `NEWER` and the policy result of the received checkpoint is `MET`. `OLDER` can come from a cache. `OLDER` and `INCONSISTENT` never replace the stored checkpoint.
+
+Each checkpoint needs one valid signature of a log key in the policy whose name is the origin. Without it the error is `CHECKPOINT_FOLLOW_LOG_SIGNATURE`, with `stored` or `received` in `note`. Different origins fail as `CHECKPOINT_FOLLOW_ORIGIN`. No other policy failure stops the comparison, since a checkpoint of a fork is likely to lack cosignatures. The result has `policy` for each side, which is `MET` or the code from `verifyCheckpointPolicy`, and `logs`, the log keys that signed it. For the comparison alone, a log signature also counts if its nonzero timestamp is in the future or if the checkpoint has extension lines, because it covers the size and root in both cases. `maxAge` applies to the received checkpoint only.
+
+Both functions of this part read a checkpoint within the limits of a monitor checkpoint, with up to 65 signature lines (section 7). The policy check reads up to 64. For a checkpoint with 65 lines the comparison is made and `policy` is `CHECKPOINT_SIGNATURE_LIMIT`; `CHECKPOINT_ENCODING` there means that the note is over the byte limit of the policy check. Such a checkpoint does not pass the policy check, so a caller that stores it must know this.
+
+`readTile(path)` supplies each tile, as for `collectWitnessLines` (section 7). If a read fails, the error is `CHECKPOINT_FOLLOW_TILE` with the `path` and the `cause`. A tile that is missing, has a wrong length or does not match the signed root gives the `TLOG_TILES` errors above. There is no result then, and the monitor MUST NOT accept the received checkpoint. A log can hide a fork by not serving the right tiles, so a monitor should report a failure that lasts.
+
+### Evidence of a fork
+
+An `INCONSISTENT` result has `evidence`: both notes, `computedRoot` and `proof`. `verifyInconsistency(evidence, policy)` checks it without tiles, under the log keys in the reader's own policy. It verifies a log signature on each note and that the origins are equal. Then there are three forms:
+
+1. The sizes differ and the smaller one is not zero. The proof must hold from `computedRoot` at the smaller size to the signed root of the larger checkpoint, and `computedRoot` must differ from the signed root of the smaller one. The proof can have 64 hashes.
+2. The sizes are equal and the roots differ. The two notes are the evidence, `computedRoot` is null and `proof` is empty.
+3. A checkpoint of size zero has a root other than the SHA-256 hash of the empty string. `computedRoot` is null and `proof` is empty here too.
+
+Anything else fails as `CHECKPOINT_FOLLOW_EVIDENCE`. A proof that does not hold is not evidence, because anyone can make one. The evidence shows that keys which the policy lists for the log signed two checkpoints that no log can have together. It does not show who used the keys. The policy result is not part of it.
+
+The two functions open no connection, store nothing and send no report.
+
+The checkpoint-follow vectors contain 49 comparisons and 38 evidence checks. The trees have 0 to 70,000 records, or 2^63+1 equal entries. The forks include damaged, old and missing witness lines, log timestamps in the future, a changed witness list, two log keys and a line of another listed log. Python rebuilds the trees, derives every result, tile read and proof, and checks the evidence from its own fields. New signatures are ML-DSA-87; the Ed25519 and ML-DSA-44 lines come from earlier vectors.
+
+### Witness keys that signed both checkpoints
+
+A checkpoint cosignature makes two statements in the pinned `tlog-cosignature` text: the tree is consistent with all other views of the log that the cosigner observed, and at the signed time it is the largest consistent tree that the cosigner observed. Two cosignatures of one key can therefore contradict each other. `verifyInconsistency` does not look at witness lines. A checkpoint of a smaller size with a later time gives `OLDER`, and both checkpoints can satisfy the policy.
+
+`witnessFaults(evidence, policy)` lists the witness keys of the policy that have a valid line in both notes, in the order of the policy. `evidence` has the form that `verifyInconsistency` takes. Each entry has the policy name, key name, key ID and algorithm, the size, root and signed time of each side, and `faults`:
+
+| Fault | Meaning |
+|---|---|
+| `INCONSISTENT_TREES` | The evidence shows that no tree has both checkpoints, and the key signed both. |
+| `SMALLER_LATER` | The line with the later time has the smaller size. |
+
+One key can have both. An entry with no fault means only that these two lines do not show one.
+
+- If two sizes differ and there is no proof, `computedRoot` is null and `proof` is empty. Then only the times are compared, and a fork is not reported. A proof that is given must hold as in `verifyInconsistency`. Otherwise the call fails as `CHECKPOINT_FOLLOW_EVIDENCE` and names no key.
+- Equal times with different sizes are not `SMALLER_LATER`, because the times have whole seconds. Two lines for one size and root have no fault, whatever their times are. This includes an empty tree with a wrong root that one key signed twice.
+- A line of a listed key that does not verify, or has the time zero, leaves out that key only. `verifyCheckpointPolicy` refuses a checkpoint with such a line; here a damaged line must not hide the other keys. A line with a time in the future counts, because the statement is signed.
+- The keys of one name are not joined, since the function cannot know whether a new key continued the state of the old one (section 5). A witness that changes its key and then signs a smaller tree with the new one is therefore not named.
+- A listed key counts also if the quorum cannot reach it.
+
+A log signature is not required, because the line of a witness covers the origin, size and root. Without one the result says nothing about the log. The origin must be the same in both notes, or the call fails as `CHECKPOINT_FOLLOW_ORIGIN`, and it must be the name of a log in the policy, or the error is `WITNESS_FAULTS_ORIGIN`.
+
+A fault is a property of two signed statements of a key. It does not show who used the key or why. `SMALLER_LATER` is also the result if the clock of the witness was set back between a smaller and a larger tree. If a fork passes one policy on both sides, at least `minKeys` keys (section 7) have `INCONSISTENT_TREES`.
+
+The witness-faults vectors contain 56 pairs. They cover both faults alone and together, exchanged notes, proofs of other checkpoints, damaged lines, two keys of one name, keys outside the quorum and ML-DSA-44 lines. Python verifies the lines and proofs and derives each entry from its own fields. It also compares 20,000 random policies with the bound of section 7. New signatures are ML-DSA-87; the ML-DSA-44 lines come from an earlier vector.
+
+### Comparing the checkpoints that witnesses serve
+
+A log can show one tree to some witnesses and another tree to others. Each checkpoint can then be consistent with the one that a monitor has stored, although the two are not consistent with each other. The pinned `tlog-witness` text says that some logs need monitors to coordinate directly with witnesses, and each witness SHOULD serve a recent checkpoint of every log that it cosigned.
+
+`compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew, maxAge, readTile, signal })` requests these checkpoints and compares all of them with the stored checkpoint and with each other. `prefixes` is a `Map` from a witness name in the policy to its monitoring prefix. The URL in a policy is not used, because the `tlog-policy` text recommends the submission prefix there. An empty map, or a name that is not a witness of the policy, fails as `WITNESS_VIEWS_SETTINGS`. Each address gets one GET, even if it serves several witnesses. Redirects are not followed. `clock` returns the time in seconds and is read for each response. `signal` is required and ends the open requests, and the views received so far are still compared. It does not end a tile read.
+
+The three results are defined by this component:
+
+| Result | Meaning |
+|---|---|
+| `CONSISTENT` | Every witness with a prefix gave a valid view, and one tree can have all the checkpoints. |
+| `INCONSISTENT` | At least two of the checkpoints cannot be from one tree. `evidence` is not empty. |
+| `INCOMPLETE` | No fork was found, but a view or a tile is missing or not valid. |
+
+`CONSISTENT` covers only the witnesses that gave a view. A witness without a prefix does not change the result and is listed as `WITNESS_NO_PREFIX`. `INCOMPLETE` does not mean that the log is consistent, and a monitor should report it if it lasts.
+
+The result lists every witness of the policy with one code, and with the size and root if its view was compared:
+
+| Code | Meaning |
+|---|---|
+| `VALID` | The log lines and the line of this witness verify and are within the time limits. |
+| `WITNESS_NO_PREFIX` | The caller gave no prefix for this witness. |
+| `WITNESS_NO_CHECKPOINT` | The answer is 404. The witness, or anyone between, can hide a view in this way, so the result is at most `INCOMPLETE`. A caller that knows that a witness does not serve the log leaves its prefix out. |
+| `WITNESS_NETWORK`, `WITNESS_ABORTED` | The exchange failed below HTTP, or the signal fired first. |
+| `MONITOR_HTTP_STATUS`, `MONITOR_RESPONSE`, `MONITOR_ORIGIN` | Another status, a body that is not a checkpoint within the monitor limits, or a checkpoint of another log. |
+| `MONITOR_LOG_SIGNATURE` | No listed log key signed the checkpoint, or a log line is not acceptable to `getMonitorCheckpoint`. |
+| `MONITOR_WITNESS_SIGNATURE`, `MONITOR_WITNESS_TIME`, `MONITOR_STALE` | The line of this witness is missing or does not verify, has the time zero or a time in the future, or is older than `maxAge`. |
+
+A view is compared if its origin is right and a listed log key signed it, by the rule of `compareCheckpoints`. A bad witness line does not remove it. The log signed the checkpoint in any case, so the view can prove a fork, but it does not show what the witness holds.
+
+Checkpoints of one size are compared by root, without tiles. The others are compared in the order of their sizes, each with the next larger size. If each tree is a prefix of the next one, it is also a prefix of all later ones. A log that forks often serves the tiles of one tree only. If the tiles of a checkpoint are missing or wrong, it is listed in `unverified` with its code, and the smaller checkpoint is compared with the next larger one whose tiles verify.
+
+`readTile(path, { source, size, root })` gets the checkpoint that the tile is for, since the two trees of a fork can have different tiles at one path. A reader that ignores the second argument supplies the tiles of one tree. Each path is read once for each checkpoint, and a read that fails is not repeated. `compareCheckpoints` passes the path only.
+
+Each item of `evidence` has `sources`, the two origins of the notes, and `evidence` for `verifyInconsistency`. A source is the name of a witness as octets, or null for the stored checkpoint. If several sources have the same size and root, the first one stands for them, with the stored checkpoint before the witnesses in policy order. If the result is `CONSISTENT`, `newest` is the largest checkpoint with its source and its policy result. `maxAge` is not applied to the stored checkpoint. The rule above decides whether it replaces the stored one: only if it is larger and the policy result is `MET`. The function stores nothing and sends no report.
+
+The witness-views vectors contain 61 cases with loopback witnesses. They include two views that fork from each other while both agree with the stored checkpoint, stale and damaged witness lines alone and in a fork, 404 from one witness and from all, wrong tiles for the middle one of three checkpoints, two roots among three views of one size, one address for two witnesses, 65 signature lines on each side of the evidence, a view over the byte limit of the policy check, a signal after the first response and a stored checkpoint of size zero. Python derives each request, witness code, tile read, item of evidence and result. New signatures are ML-DSA-87; the Ed25519 and ML-DSA-44 lines come from earlier vectors.

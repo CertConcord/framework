@@ -27,12 +27,13 @@ function copyNativeSpan(value, length, code) {
 }
 const same = (a, b) => Buffer.isBuffer(a) && Buffer.isBuffer(b) && a.equals(b);
 const nameOK = value => c2spNameBytes(value) !== null;
-const maxCheckpointSignatures = 64;
-const maxCheckpointBytes = 1048576;
+export const maxCheckpointSignatures = 64;
+export const maxCheckpointBytes = 1048576;
 // A successful 1 MiB add-checkpoint POST has at least seven prefix bytes.
 // The retained note can add one 6,449-byte witness line: 4-byte line prefix,
 // 255-byte name, one space, 6,188 base64 characters and one LF.
 export const maxMonitorCheckpointBytes = maxCheckpointBytes - 7 + 6449;
+export const maxMonitorSignatures = maxCheckpointSignatures + 1;
 function signatureLineCount(text, limit) {
   let count = 1;
   for (let at = text.indexOf('\n'); at >= 0 && count <= limit; at = text.indexOf('\n', at + 1)) count++;
@@ -144,7 +145,7 @@ export function parseCheckpointEnvelope(note) {
 // A monitor record can add one witness signature to an admitted 64-line log
 // checkpoint. Keep the generic checkpoint and request limit unchanged.
 export function parseMonitorCheckpointEnvelope(note) {
-  return parseCheckpoint(note, false, maxCheckpointSignatures + 1, maxMonitorCheckpointBytes);
+  return parseCheckpoint(note, false, maxMonitorSignatures, maxMonitorCheckpointBytes);
 }
 
 // This is a structural gate. Applications MUST also verify the log signature

@@ -29,8 +29,8 @@ export const assertVerdict = (result, overall, reason) => {
 // Independent wire fixtures use ordinary OpenSSL CMS production. Only the three
 // selected signed attributes are retained, then the exact SET is signed again.
 // Accuracy is encoded independently of the application codec under test.
-export function applicationFixture() {
-  const f = fixture({ signerNotAfter: epoch + 1000, tsaNotAfter: epoch + 1000 });
+export function applicationFixture(options = {}) {
+  const f = fixture({ signerNotAfter: epoch + 1000, tsaNotAfter: epoch + 1000, ...options });
   const scope = { ...f.scope, purpose: 'TIMESTAMP_APPLICATION' };
   const resolver = (options = {}) =>
     f.authorities({

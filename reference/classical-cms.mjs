@@ -35,10 +35,12 @@ const earlier = (a, b) => (a === undefined ? b : b === undefined || a < b ? a : 
  * Coverage of the signature is the earliest exact upper bound among a post-quantum signature
  * timestamp and every post-quantum layer of the record. A classical signature timestamp
  * is itself evaluated under S2 and is covered only by the relying party's source: the record
- * covers the CMS bytes, which do not contain the separately passed token. The signer
- * certificate is the caller's pin: its path and status are not evaluated here.
+ * covers the CMS bytes, which do not contain the separately passed token. For the same reason
+ * a signature timestamp no longer counts once `at` reaches notAfter of its TSA certificate.
+ * The signer certificate is the caller's pin: its path and status are not evaluated here.
  *
- * Results are ranked INVALID, UNSUPPORTED, INDETERMINATE; the S2 result comes last.
+ * Results are ranked INVALID, UNSUPPORTED, INDETERMINATE; the S2 result and then the end of
+ * the TSA certificate come last.
  */
 export function verifyClassicalCMS(
   cms,
@@ -79,7 +81,7 @@ export function verifyClassicalCMS(
       certificate,
     },
   ];
-  let cover, timestampInfo;
+  let cover, timestampInfo, timestampExpired;
   const collect = (check) => {
     try {
       return check();
@@ -130,6 +132,15 @@ export function verifyClassicalCMS(
         'time',
         { postQuantumSubset: trust.postQuantumSubset },
       );
+      // The record does not contain this token, so nothing here shows that the token existed
+      // before its TSA certificate ended. Raised last; a caller that relies on the record alone
+      // stops passing the token.
+      if (at >= tsa.notAfter)
+        timestampExpired = new VerificationError(
+          'SIGNATURE_TIMESTAMP_TSA_EXPIRED_NO_POE',
+          'INDETERMINATE',
+          'time',
+        );
       timestampInfo = info;
       const algorithm = classicalKeyAlgorithm(tsa.publicKey);
       if (algorithm)
@@ -173,6 +184,7 @@ export function verifyClassicalCMS(
     )
   )
     throw new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time');
+  if (timestampExpired) throw timestampExpired;
   const algorithm = signatures[0].algorithm;
   return Object.freeze({
     overall: 'VALID',

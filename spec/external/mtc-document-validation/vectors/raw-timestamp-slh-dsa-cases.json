@@ -1,0 +1,65 @@
+{
+ "format": "original-timestamp-slh-dsa-cases-v1",
+ "description": "Results of the SLH-DSA timestamp corpus with policy.admitSlhDsa (admit true) and without it (admit false). Without the field every object keeps the result it had before SLH-DSA was admitted. A token case with signatureDigest adds it to the policy. inputCases give admitSlhDsa a value that is not a boolean, at the token or the response entry. keyUsageCases read the token of the named supplementary corpus, whose TSA keyUsage holds decipherOnly.",
+ "tokenCases": [
+  {"id": "slh-dsa-token-sha2-192s", "token": "slh-dsa-sha2-192s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-sha2-192f", "token": "slh-dsa-sha2-192f", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-sha2-256s", "token": "slh-dsa-sha2-256s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-sha2-256f", "token": "slh-dsa-sha2-256f", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-shake-192s", "token": "slh-dsa-shake-192s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-shake-192f", "token": "slh-dsa-shake-192f", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-shake-256s", "token": "slh-dsa-shake-256s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-shake-256f", "token": "slh-dsa-shake-256f", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-sha2-128s-unsupported", "token": "slh-dsa-sha2-128s", "admit": true, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-hash-slh-dsa-identifier", "token": "slh-dsa-sha2-192s-hash-slh-dsa-identifier", "admit": true, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-sha2-192s-digest-sha384", "token": "slh-dsa-sha2-192s-digest-sha384", "admit": true, "expected": "TIMESTAMP_CMS_DIGEST_UNSUPPORTED"},
+  {"id": "slh-dsa-token-shake-256s-digest-sha512", "token": "slh-dsa-shake-256s-digest-sha512", "admit": true, "expected": "TIMESTAMP_CMS_DIGEST_UNSUPPORTED"},
+  {"id": "slh-dsa-token-sha2-192s-digest-shake256", "token": "slh-dsa-sha2-192s-digest-shake256", "admit": true, "expected": "TIMESTAMP_CMS_DIGEST_UNSUPPORTED"},
+  {"id": "slh-dsa-token-digest-null-parameters", "token": "slh-dsa-sha2-192s-digest-null-parameters", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-digest-octet-parameters", "token": "slh-dsa-sha2-192s-digest-octet-parameters", "admit": true, "expected": "DER_UNSUPPORTED"},
+  {"id": "slh-dsa-token-signature-null-parameters", "token": "slh-dsa-sha2-192s-signature-null-parameters", "admit": true, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-algorithm-other-set", "token": "slh-dsa-sha2-192s-algorithm-sha2-192f", "admit": true, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-signature-short", "token": "slh-dsa-sha2-192s-signature-short", "admit": true, "expected": "TIMESTAMP_SIGNATURE_INVALID"},
+  {"id": "slh-dsa-token-context", "token": "slh-dsa-sha2-192s-context", "admit": true, "expected": "TIMESTAMP_SIGNATURE_INVALID"},
+  {"id": "slh-dsa-token-other-key", "token": "slh-dsa-sha2-192s-other-key", "admit": true, "expected": "TIMESTAMP_SIGNATURE_INVALID"},
+  {"id": "slh-dsa-token-key-encipherment", "token": "slh-dsa-sha2-192s-key-encipherment", "admit": true, "expected": "TIMESTAMP_TSA_KEY_USAGE"},
+  {"id": "slh-dsa-token-key-null-parameters", "token": "slh-dsa-sha2-192s-key-null-parameters", "admit": true, "expected": "CERT_MALFORMED"},
+  {"id": "slh-dsa-token-sha2-192s-signature-digest-sha512", "token": "slh-dsa-sha2-192s", "admit": true, "signatureDigest": "sha512", "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-token-sha2-192s-signature-digest-sha256", "token": "slh-dsa-sha2-192s", "admit": true, "signatureDigest": "sha256", "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-shake-256s-signature-digest-sha512", "token": "slh-dsa-shake-256s", "admit": true, "signatureDigest": "sha512", "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-sha2-192s-not-admitted", "token": "slh-dsa-sha2-192s", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-shake-256s-not-admitted", "token": "slh-dsa-shake-256s", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-key-encipherment-not-admitted", "token": "slh-dsa-sha2-192s-key-encipherment", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-token-key-null-parameters-not-admitted", "token": "slh-dsa-sha2-192s-key-null-parameters", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"}
+ ],
+ "responseCases": [
+  {"id": "slh-dsa-response-sha2-192s", "response": "slh-dsa-sha2-192s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-response-shake-256s", "response": "slh-dsa-shake-256s", "admit": true, "expected": "SIGNED_CLAIM"},
+  {"id": "slh-dsa-response-sha2-192s-not-admitted", "response": "slh-dsa-sha2-192s", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-response-shake-256s-not-admitted", "response": "slh-dsa-shake-256s", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"}
+ ],
+ "ersCases": [
+  {"id": "slh-dsa-ers-ml-dsa-then-slh-dsa", "record": "ml-dsa-then-slh-dsa", "admit": true, "expected": "BOUND_CLAIMS"},
+  {"id": "slh-dsa-ers-slh-dsa-only", "record": "slh-dsa-only", "admit": true, "expected": "BOUND_CLAIMS"},
+  {"id": "slh-dsa-ers-ml-dsa-then-slh-dsa-not-admitted", "record": "ml-dsa-then-slh-dsa", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-ers-slh-dsa-only-not-admitted", "record": "slh-dsa-only", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"}
+ ],
+ "jadesCases": [
+  {"id": "slh-dsa-jades-arctst-first", "jws": "slh-dsa-arctst-first", "admit": true, "expected": "JADES_LTA_BOUND_CLAIMS", "archives": 1},
+  {"id": "slh-dsa-jades-arctst-after-ml-dsa", "jws": "slh-dsa-arctst-after-ml-dsa", "admit": true, "expected": "JADES_LTA_BOUND_CLAIMS", "archives": 2},
+  {"id": "slh-dsa-jades-arctst-first-not-admitted", "jws": "slh-dsa-arctst-first", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"},
+  {"id": "slh-dsa-jades-arctst-after-ml-dsa-not-admitted", "jws": "slh-dsa-arctst-after-ml-dsa", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"}
+ ],
+ "retirementCases": [
+  {"id": "slh-dsa-retirement-timestamp-verified", "response": "slh-dsa-sha2-192s", "admit": true, "expected": "INDETERMINATE/TSA_CRL_ISSUER_NOT_ADMITTED"},
+  {"id": "slh-dsa-retirement-not-admitted", "response": "slh-dsa-sha2-192s", "admit": false, "expected": "UNSUPPORTED/TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"}
+ ],
+ "inputCases": [
+  {"id": "slh-dsa-input-token-admit-not-boolean", "entry": "token", "token": "slh-dsa-sha2-192s", "admitSlhDsa": "true", "expected": "TIMESTAMP_INPUT"},
+  {"id": "slh-dsa-input-response-admit-not-boolean", "entry": "response", "response": "slh-dsa-sha2-192s", "admitSlhDsa": 1, "expected": "TIMESTAMP_INPUT"}
+ ],
+ "keyUsageCases": [
+  {"id": "slh-dsa-token-decipher-only", "corpus": "raw-timestamp-slh-dsa-decipher-only.json", "admit": true, "expected": "TIMESTAMP_TSA_KEY_USAGE"},
+  {"id": "slh-dsa-token-decipher-only-not-admitted", "corpus": "raw-timestamp-slh-dsa-decipher-only.json", "admit": false, "expected": "TIMESTAMP_SIGNATURE_ALGORITHM_UNSUPPORTED"}
+ ]
+}

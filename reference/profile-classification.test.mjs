@@ -173,6 +173,7 @@ const subjects = {
   ed448: [UNSELECTED, WRONG_USE],
   'rsa-pss': [UNSELECTED, WRONG_USE, { modulusLength: 2048 }],
   rsa: [UNSELECTED, UNSELECTED, { modulusLength: 2048 }],
+  dsa: [UNSELECTED, WRONG_USE, { modulusLength: 2048, divisorLength: 256 }],
   'ml-kem-768': [WRONG_USE, 'VALID'],
   'ml-kem-1024': [WRONG_USE, 'VALID'],
   x25519: [WRONG_USE, UNSELECTED],
@@ -183,6 +184,10 @@ const publicKeys = Object.fromEntries(
     generateKeyPairSync(type, options).publicKey,
   ]),
 );
+// The person and passkey profiles select fewer keys. A key type that no signature profile selects
+// is UNSUPPORTED there too, and every other key that they refuse is INVALID with their own code.
+const narrower = (type, admitted, code) =>
+  admitted.includes(type) ? 'VALID' : subjects[type][0] === UNSELECTED ? UNSELECTED : code;
 const root = c.generate('ml-dsa-87'),
   selected = c.generate('ml-dsa-65');
 /** The extensions of a profile, taken from a certificate that the issuer makes for an admitted key. */
@@ -220,22 +225,18 @@ for (const [type, [signature, encryption]] of Object.entries(subjects))
       );
   });
 
-test('the person signature profile keeps its own code for a key it can never select', () => {
+test('the person signature profile keeps its own code for another selected or unusable key', () => {
   for (const [type, publicKey] of Object.entries(publicKeys))
     assert.equal(
       outcome(() =>
         p.validateCertificate(issue(PERSON, publicKey), root.publicKey, { at, profileID: PERSON }),
       ),
-      ['ml-dsa-65', 'ml-dsa-87'].includes(type)
-        ? 'VALID'
-        : ['ml-dsa-44', 'slh-dsa-shake-192f'].includes(type)
-          ? UNSELECTED
-          : 'INVALID/CERTIFICATE_DOCUMENT_KEY_ALGORITHM',
+      narrower(type, ['ml-dsa-65', 'ml-dsa-87'], 'INVALID/CERTIFICATE_DOCUMENT_KEY_ALGORITHM'),
       type,
     );
 });
 
-test('the passkey signature profile keeps its own code for a key it can never select', () => {
+test('the passkey signature profile keeps its own code for another selected or unusable key', () => {
   const issuePasskey = (publicKey, critical) => {
     const fields = profileFields(PERSON, publicKey),
       extensions = c.parseDER(fields[7]).children[0].children.map((node) => node.raw);
@@ -259,11 +260,7 @@ test('the passkey signature profile keeps its own code for a key it can never se
   for (const [type, publicKey] of Object.entries(publicKeys)) {
     assert.equal(
       result(publicKey, true),
-      type === 'ec'
-        ? 'VALID'
-        : ['ml-dsa-44', 'slh-dsa-shake-192f'].includes(type)
-          ? UNSELECTED
-          : 'INVALID/PASSKEY_CERTIFICATE_BINDING',
+      narrower(type, ['ec'], 'INVALID/PASSKEY_CERTIFICATE_BINDING'),
       type,
     );
     assert.equal(result(publicKey, false), 'INVALID/PASSKEY_CERTIFICATE_BINDING', type);
@@ -347,7 +344,7 @@ const trust = {
   at,
 };
 /** An MTC certificate whose TBS was built elsewhere, so no issuer check has seen it. */
-function mtcCertificate(profileID, publicKey, { signers = [ca, mirror] } = {}) {
+function mtcCertificate(profileID, publicKey, { signers = [ca, mirror], binding } = {}) {
   const fields = c
     .parseDER(
       m.createMTCTBS(
@@ -363,6 +360,14 @@ function mtcCertificate(profileID, publicKey, { signers = [ca, mirror] } = {}) {
     )
     .children.map((node) => Buffer.from(node.raw));
   fields[6] = c.spki(publicKey);
+  if (binding !== undefined)
+    fields[7] = c.der(
+      0xa3,
+      c.seq(
+        ...c.parseDER(fields[7]).children[0].children.map((node) => node.raw),
+        p.extension(p.RRA['id-pe-certconcordPasskeyBinding'], c.octet(Buffer.alloc(32)), binding),
+      ),
+    );
   const tbs = c.seq(...fields),
     entries = [Buffer.alloc(4), m.logEntryFromTBS(tbs)];
   return {
@@ -440,7 +445,7 @@ test('MTC: a cached landmark subtree gives the same result for an unselected sub
   }
 });
 
-test('MTC: the person and passkey profiles keep their codes', () => {
+test('MTC: the check before issuance keeps its codes in the person and passkey profiles', () => {
   for (const [type, publicKey] of Object.entries(publicKeys)) {
     assert.equal(
       outcome(() => m.requireMTCSubjectKey(PERSON, publicKey)),
@@ -452,14 +457,39 @@ test('MTC: the person and passkey profiles keep their codes', () => {
       type === 'ec' ? 'VALID' : 'INVALID/PASSKEY_CERTIFICATE_BINDING',
       type,
     );
-    const { raw } = mtcCertificate(PERSON, publicKey);
+    const { tbs, entries } = mtcCertificate(PERSON, publicKey);
     assert.equal(
-      outcome(() => m.verifyMTC(raw, { ...trust, profileID: PERSON })),
+      outcome(() => m.requireMTCTBS(tbs, { caID, profileID: PERSON, entries, index: 1 })),
       ['ml-dsa-65', 'ml-dsa-87'].includes(type) ? 'VALID' : 'INVALID/MTC_DOCUMENT_KEY_ALGORITHM',
       type,
     );
   }
 });
+
+for (const type of Object.keys(subjects))
+  test(`MTC: a ${type} subject key in the person and passkey profiles`, () => {
+    const swapped = { signers: [mirror, ca] },
+      verify = (profileID, { inclusion = true, ...options } = {}) => {
+        const raw = Buffer.from(mtcCertificate(PERSON, publicKeys[type], options).raw);
+        if (!inclusion)
+          raw[raw.indexOf(m.decodeProof(p.parseCertificate(raw).signature).inclusion[0])] ^= 1;
+        return outcome(() => m.verifyMTC(raw, { ...trust, profileID }));
+      },
+      person = narrower(type, ['ml-dsa-65', 'ml-dsa-87'], 'INVALID/MTC_DOCUMENT_KEY_ALGORITHM'),
+      passkey = narrower(type, ['ec'], 'INVALID/PASSKEY_CERTIFICATE_BINDING');
+    assert.equal(verify(PERSON), person);
+    assert.equal(verify(PASSKEY, { binding: true }), passkey);
+    // The passkey extension comes first, whatever the key is.
+    assert.equal(verify(PASSKEY, { binding: false }), 'INVALID/PASSKEY_CERTIFICATE_BINDING');
+    assert.equal(verify(PASSKEY), 'INVALID/PASSKEY_CERTIFICATE_BINDING');
+    // UNSUPPORTED is reported only after the cosignatures hold.
+    const failed = (result) => (result.startsWith('INVALID') ? result : 'INVALID/MTC_COSIGNATURE');
+    assert.equal(verify(PERSON, swapped), failed(person));
+    assert.equal(verify(PASSKEY, { ...swapped, binding: true }), failed(passkey));
+    // A changed inclusion proof gives another subtree root, so the cosignatures do not hold.
+    assert.equal(verify(PERSON, { inclusion: false }), failed(person));
+    assert.equal(verify(PASSKEY, { inclusion: false, binding: true }), failed(passkey));
+  });
 
 test('the issuer refuses the same subject keys with the same codes', () => {
   for (const [type, publicKey] of Object.entries(publicKeys)) {

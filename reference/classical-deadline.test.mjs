@@ -70,8 +70,9 @@ const root = c.generate('ml-dsa-87'),
   rootName = p.name('Synthetic S2 root');
 let serial = 100;
 // A certificate under the synthetic root. A key type that the certificate profiles refuse
-// (RSA, secp256k1) is placed into an issued template and signed again by the root.
-function certify(publicKey, profileID = 'CERTCONCORD-SERVICE-SIGN-v1') {
+// (RSA, secp256k1), or an end that they do not issue, is placed into an issued template and
+// signed again by the root.
+function certify(publicKey, profileID = 'CERTCONCORD-SERVICE-SIGN-v1', notAfter) {
   const options = {
     serial: serial++,
     issuer: rootName,
@@ -80,14 +81,16 @@ function certify(publicKey, profileID = 'CERTCONCORD-SERVICE-SIGN-v1') {
     notBefore: D - 86400,
     notAfter: D + 20 * 86400,
   };
-  if (publicKey.asymmetricKeyType !== 'rsa' && publicKey.asymmetricKeyDetails?.namedCurve !== 'secp256k1')
-    return p.issueCertificate({ ...options, publicKey }, root.privateKey);
+  const issued = publicKey.asymmetricKeyType !== 'rsa' && publicKey.asymmetricKeyDetails?.namedCurve !== 'secp256k1';
+  if (issued && notAfter === undefined) return p.issueCertificate({ ...options, publicKey }, root.privateKey);
   const template = c
     .parseDER(
-      p.parseCertificate(p.issueCertificate({ ...options, publicKey: classicalFixtureKey('ec').publicKey }, root.privateKey)).tbs,
+      p.parseCertificate(p.issueCertificate({ ...options, publicKey: issued ? publicKey : classicalFixtureKey('ec').publicKey }, root.privateKey)).tbs,
     )
     .children.map((n) => n.raw);
   template[6] = c.spki(publicKey);
+  if (notAfter !== undefined)
+    template[4] = c.seq(c.parseDER(template[4]).children[0].raw, c.der(23, Buffer.from(generalized(notAfter).slice(2))));
   const tbs = c.seq(...template);
   return p.certificateFromTBS(tbs, 'ml-dsa-87', c.sign(tbs, root.privateKey));
 }
@@ -149,10 +152,10 @@ function signedDocument(algorithm, content, { tamper = false } = {}) {
 
 // An EXTERNAL-RFC3161 TSA signing with ML-DSA-65, whose tokens carry a chosen GeneralizedTime
 // (with milliseconds) and a chosen accuracy, so that exact upper bounds can be placed.
-function postQuantumTSA() {
+function postQuantumTSA(notAfter) {
   const key = c.generate('ml-dsa-65'),
     policy = '1.3.6.1.4.1.32473.90.9',
-    certificate = certify(key.publicKey, 'CERTCONCORD-TSA-v1'),
+    certificate = certify(key.publicKey, 'CERTCONCORD-TSA-v1', notAfter),
     parsed = p.parseCertificate(certificate);
   let next = 1n;
   const issue = (
@@ -213,12 +216,14 @@ function postQuantumTSA() {
 
 const content = Buffer.from('S2 classical document\n'),
   pqTSA = postQuantumTSA(),
+  // Its certificate is still valid after the tier B deadlines.
+  longTSA = postQuantumTSA(DB + 86400),
   doc = signedDocument('ecdsa-p256', content),
   imprintOf = (signature) => c.sha512(signature);
 // A post-quantum signature timestamp over doc's signature value at a chosen time.
-const stamp = (time, precision, document = doc) => ({
-  token: pqTSA.issue(imprintOf(document.signature), time, precision),
-  trust: pqTSA.trust,
+const stamp = (time, precision, document = doc, tsa = pqTSA) => ({
+  token: tsa.issue(imprintOf(document.signature), time, precision),
+  trust: tsa.trust,
 });
 const verify = (options = {}, document = doc) =>
   outcome(() =>
@@ -304,6 +309,58 @@ test('S2 INVALID outranks the deadline result at either time', () => {
   );
 });
 
+test('a signature timestamp counts until the end of its TSA certificate', () => {
+  const EXPIRED = 'INDETERMINATE SIGNATURE_TIMESTAMP_TSA_EXPIRED_NO_POE',
+    end = after + 100,
+    tsa = postQuantumTSA(end),
+    signatureTimestamp = stamp(generalized(D - 100), accuracy.second, doc, tsa),
+    // The relying party's own source, for example an evidence record over the document.
+    classicalCoverage = (query) =>
+      query.signatureHash === sha256hex(doc.signature) ? { coverUpperBound: D - 50 } : undefined,
+    p384 = signedDocument('ecdsa-p384', content),
+    tampered = signedDocument('ecdsa-p256', content, { tamper: true });
+  // [label, options, document, result]
+  for (const [label, options, document, expected] of [
+    ['one second before the end', { at: end - 1, signatureTimestamp }, doc, 'VALID'],
+    ['at the end', { at: end, signatureTimestamp }, doc, EXPIRED],
+    ['after the end', { at: end + 1, signatureTimestamp }, doc, EXPIRED],
+    // The record says nothing about this token. Without the token it covers the signature.
+    ['next to a valid record', { at: end, signatureTimestamp, classicalCoverage }, doc, EXPIRED],
+    ['the record alone', { at: end, classicalCoverage }, doc, 'VALID'],
+    [
+      'where the signature needs no cover',
+      { at: end, signatureTimestamp: stamp(generalized(D - 100), accuracy.second, p384, tsa) },
+      p384,
+      EXPIRED,
+    ],
+    [
+      'too late for the deadline',
+      { at: end, signatureTimestamp: stamp(generalized(D + 10), accuracy.second, doc, tsa) },
+      doc,
+      NO_POE,
+    ],
+    [
+      'a wrong signature',
+      { at: end, signatureTimestamp: stamp(generalized(D - 100), accuracy.second, tampered, tsa) },
+      tampered,
+      'INVALID CMS_SIGNATURE',
+    ],
+    [
+      'a revoked TSA',
+      {
+        at: end,
+        signatureTimestamp: {
+          token: signatureTimestamp.token,
+          trust: { ...tsa.trust, status: () => ({ overall: 'INVALID', reason: 'TSA_REVOKED' }) },
+        },
+      },
+      doc,
+      'INVALID TSA_REVOKED',
+    ],
+  ])
+    assert.equal(verify(options, document), expected, label);
+});
+
 test('S2 deadlines are per algorithm and configurable earlier or later', () => {
   const p384 = signedDocument('ecdsa-p384', content);
   // [label, document, options, result]
@@ -336,7 +393,7 @@ test('S2 RSA signatures of every length share the rsa deadline', () => {
   assert.equal(verify({ at: afterB, classicalDeadlines: { rsa: afterB + 1 } }, rsa), 'VALID');
   assert.equal(verify({ at: afterB, classicalDeadlines: { 'ecdsa-p256': afterB + 1 } }, rsa), NO_POE);
   assert.equal(
-    verify({ at: afterB, signatureTimestamp: stamp(generalized(D - 100), accuracy.second, rsa) }, rsa),
+    verify({ at: afterB, signatureTimestamp: stamp(generalized(D - 100), accuracy.second, rsa, longTSA) }, rsa),
     'VALID',
   );
 });
@@ -1045,7 +1102,7 @@ function rsaDocument(text, ess = (certificate) => certificate) {
     signature = cryptoSign('sha256', signed, { key: key.privateKey, padding: constants.RSA_PKCS1_PADDING });
   return { cms: rsaSignedData(certificate, signed, signature), certificate, signature, content };
 }
-const coveredBefore = (document) => stamp(generalized(D - 100), accuracy.second, document);
+const coveredBefore = (document, tsa) => stamp(generalized(D - 100), accuracy.second, document, tsa);
 const coverBySignature = (document) => (query) =>
   query.signatureHash === sha256hex(document.signature) ? { coverUpperBound: D - 100 } : undefined;
 
@@ -1068,7 +1125,7 @@ test('Tervoort T1, T6, T7: S2 coverage needs signing-certificate-v2 on the cover
     content: victim.content,
     certificate: victim.certificate,
     at: afterB,
-    signatureTimestamp: coveredBefore(victim),
+    signatureTimestamp: coveredBefore(victim, longTSA),
   });
   assert.equal(result.classicalDeadline, 'COVERED');
   assert.equal(verify({ at: afterB, classicalCoverage: coverBySignature(victim) }, victim), 'VALID');

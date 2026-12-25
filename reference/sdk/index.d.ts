@@ -119,6 +119,15 @@ export interface CommonTrust {
      * Absent, verification is unchanged.
      */
     postQuantumSubset?: 'CERTCONCORD-PQ-SUBSET-v1';
+    /**
+     * The relying party's own assertion that exactly these token bytes existed no later than
+     * `upperBound`, in Unix seconds, for example from an evidence record it has verified. At or
+     * after the notAfter of the TSA certificate a token counts only with such a bound, earlier
+     * than that end and no earlier than the token's own lower bound; otherwise the result is
+     * INDETERMINATE DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE. A proof for another token is ignored. Any other
+     * shape is refused when the verifier is created, also when the proof is not needed.
+     */
+    proofOfExistence?: { token: Buffer; upperBound: number };
   } & (
     | { signatureProfile?: 'CERTCONCORD-PQ'; trustedIssuerName?: never }
     | { signatureProfile: 'EXTERNAL-RFC3161'; trustedIssuerName: Buffer }

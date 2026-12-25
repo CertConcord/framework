@@ -2,3 +2,35 @@ CertConcord Protected Signing Operation Context
 Copyright 2026 VeriCommons contributors and CertConcord contributors.
 
 Original requirements and reference semantics were extracted from the CertConcord working draft. Original attribution is retained. Referenced standards and proposals remain the work of their respective authors. No endorsement or standards-body adoption is implied.
+
+mu-cases.json and pq-claim-cases.json contain upstream test data, changed as described in their derivation fields on 2026-12-23:
+- NIST ACVP-Server test vectors (usnistgov/ACVP-Server, commit c719d09ba78c58c8a2083f0967c23fafb2e088bc), provided by the National Institute of Standards and Technology as a public service, under the notice in LICENSES/NIST-Software.txt.
+- Project Wycheproof test vectors (C2SP/wycheproof, commit d5f724a21e449bbf8f142e032a6bf86884f2851c), under the Apache License 2.0 in LICENSE.
+
+general-names-cases.json contains certificates made on 2026-12-23 in the same way, signed with the RFC 9881 Appendix C.1 test keys of private-key-cases.json; they were made with public test keys and prove nothing about a real issuer.
+
+name-form-cases.json contains certificates made on 2026-12-23 in the same way, signed with the RFC 9881 Appendix C.1 test keys of private-key-cases.json; they were made with public test keys and prove nothing about a real issuer.
+
+tbs-structure-cases.json contains certificates made on 2026-12-23 in the same way, signed with the RFC 9881 Appendix C.1 test keys of private-key-cases.json; they were made with public test keys and prove nothing about a real issuer.
+
+primitive-der-cases.json contains certificates made on 2026-12-24 in the same way, signed with the RFC 9881 Appendix C.1 ML-DSA-65 test key of private-key-cases.json; they were made with a public test key and prove nothing about a real issuer.
+
+issuer-constraint-cases.json contains certificates made on 2026-12-24 in the same way, signed with the RFC 9881 Appendix C.1 ML-DSA-65 and ML-DSA-87 test keys of private-key-cases.json; they were made with public test keys and prove nothing about a real issuer.
+
+certificate-der-cases.json contains certificates made on 2026-12-23 in the same way, signed with the RFC 9881 Appendix C.1 test keys of private-key-cases.json after each change of form; they were made with public test keys and prove nothing about a real issuer.
+
+critical-extension-cases.json contains certificates made on 2026-12-23 in the same way, signed with the RFC 9881 Appendix C.1 test keys of private-key-cases.json; they were made with public test keys and prove nothing about a real issuer.
+
+eku-cases.json contains certificates made on 2026-12-23 in the same way, self-signed with the RFC 9881 Appendix C.1 ML-DSA-44 test key of private-key-cases.json; they were made with a public test key and prove nothing about a real issuer.
+
+chain-validity-cases.json contains certificates made on 2026-12-23 in the same way, signed with the RFC 9881 Appendix C.1 test keys of private-key-cases.json; they were made with public test keys and prove nothing about a real issuer.
+
+key-identifier-cases.json contains certificates made on 2026-12-23 in the same way, signed with the RFC 9881 Appendix C.1 test keys of private-key-cases.json; they were made with public test keys and prove nothing about a real issuer.
+
+chain-cases.json contains certificates made on 2026-12-23 from the serial numbers, validity periods and public keys of the RFC 9881 Appendix C.3 certificates and signed with the RFC 9881 Appendix C.1 test keys of private-key-cases.json, and two ECDSA placeholders whose signatures are not verified; they were made with public test keys and prove nothing about a real issuer.
+
+signhash-result-cases.json contains signatures made on 2026-12-23 with the RFC 9881 Appendix C.1 test keys of private-key-cases.json and one signature copied from mu-cases.json; they were made with public test keys and prove nothing about a real signer.
+
+private-key-cases.json contains the example private keys of RFC 9881 Appendix C.1 and C.4, published test keys that must never be used for real signatures, under the same license and notice; its cases whose "changed" field is not null were changed on 2026-12-23 in the part that field names.
+
+cert-key-cases.json contains the three example certificates of RFC 9881 Appendix C.3, code components under the Revised BSD License in LICENSES/BSD-3-Clause-IETF.txt. Copyright (c) 2025 IETF Trust and the persons identified as the document authors. All rights reserved. Only the encoded certificates are copied; every case whose "changed" field is not null was changed from its base certificate on 2026-12-23 in the part that field names.

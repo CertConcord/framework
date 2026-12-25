@@ -108,7 +108,7 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
       if ((directMtcCa && admission?.mtcCrlIssuerSigner !== true) || negativeEvidence) throw new DerError('CRL_SIGNER_UNSUPPORTED');
       crlIssuerSigner = admitCrlSigner(certificate(crlIssuerSignerDer), crlIssuer, policy.crlIssuerSignerSha256, 'CRL_ISSUER_SIGNER');
     }
-    const crlKey = der => crlIssuer ? crlReadKey(der, crlIssuer, crlIssuerSigner, {directMtcCa}) : crlReadKey(der, issuer, crlSigner);
+    const crlKey = der => crlIssuer ? crlReadKey(der, crlIssuer, crlIssuerSigner, {directMtcCa}) : crlReadKey(der, issuer, crlSigner, {directMtcCa});
     const baseKey = kind === 'CRL' && !negativeEvidence ? crlKey(recordDer) : issuer;
     // Reason partitions are read for ordinary direct targets only.
     const reasonsPath = kind === 'CRL' && !negativeEvidence && !directMtcCa && !crlIssuer;

@@ -6,9 +6,15 @@ import {MTC_ALGORITHMS, certificate, verifyNoted, reportClassical} from './cert-
 // wire definitions. It does not perform PKIX path, status,
 // document-signature, time, or archive validation.
 const MTC_REVISIONS = new Set(['07', '08', '09']);
-// Revision 09 does not define a landmark publication syntax. This application
-// profile preserves the exact LF grammar published in MTC 08 section 6.4.3.
+// Revision 09 does not define a landmark publication syntax. A revision 09
+// policy names one of two values for the same exact LF grammar: the grammar
+// published in MTC 08 section 6.4.3, or C2SP mtc-tlog v0.2.0, which now
+// defines it. Neither is a default, and a relative policy of revision 07 or
+// 08, which defines the grammar itself, may not name the mtc-tlog value.
+// A standalone policy never reads the field.
 export const MTC_LANDMARK_FORMAT_08 = 'mtc-08-section-6.4.3-lf';
+export const MTC_LANDMARK_FORMAT_TLOG = 'c2sp-mtc-tlog-v0.2.0-landmarks';
+const MTC_LANDMARK_FORMATS_09 = new Set([MTC_LANDMARK_FORMAT_08, MTC_LANDMARK_FORMAT_TLOG]);
 const MTC_ALGORITHM = Buffer.from('300a06082b06010505070643', 'hex');
 const CA_NAME_OID = Buffer.from('06082b06010505071903', 'hex');
 const LABEL = Buffer.from('subtree/v1\n\0', 'ascii');
@@ -178,7 +184,10 @@ export function admittedPolicy(policy, representation = 'standalone') {
     fail('MTC_UNSUPPORTED');
   const relative09 = mtcRevision === '09' && representation === 'relative';
   const landmarkPublicationFormat = relative09 ? policy.landmarkPublicationFormat : null;
-  if (relative09 && landmarkPublicationFormat !== MTC_LANDMARK_FORMAT_08)
+  if (relative09 && !MTC_LANDMARK_FORMATS_09.has(landmarkPublicationFormat))
+    fail('MTC_POLICY');
+  if (representation === 'relative' && !relative09 &&
+      policy.landmarkPublicationFormat === MTC_LANDMARK_FORMAT_TLOG)
     fail('MTC_POLICY');
   const minSerial = BigInt(policy.minSerial);
   const maxSerial = BigInt(policy.maxSerial);

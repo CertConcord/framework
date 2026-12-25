@@ -315,18 +315,23 @@ test('PostgreSQL keeps a reserved status index from another issuer instance acro
 test('PostgreSQL lock timeout fails closed without leaving an idle transaction', async () => {
   const lock = new pg.Client(connection);
   await lock.connect();
-  await lock.query('BEGIN');
-  await lock.query('SELECT pg_advisory_xact_lock(hashtextextended($1,771927))', [tenant]);
-  const blocked = new PostgresJournal({ ...config, timeoutMs: 200 });
+  // The limit also covers the connection itself. An open client or journal keeps the process alive,
+  // so both end here whatever fails.
+  let blocked;
   try {
-    assert.throws(() => blocked.put('timeout', 'key', { n: 1 }), /POSTGRES_55P03|POSTGRES_57014/);
+    try {
+      await lock.query('BEGIN');
+      await lock.query('SELECT pg_advisory_xact_lock(hashtextextended($1,771927))', [tenant]);
+      blocked = new PostgresJournal({ ...config, timeoutMs: 3000 });
+      assert.throws(() => blocked.put('timeout', 'key', { n: 1 }), /POSTGRES_55P03|POSTGRES_57014/);
+    } finally {
+      await lock.end();
+    }
+    blocked.put('timeout', 'key', { n: 2 });
+    assert.equal(blocked.get('timeout', 'key').value.n, 2);
   } finally {
-    await lock.query('ROLLBACK');
-    await lock.end();
+    blocked?.close();
   }
-  blocked.put('timeout', 'key', { n: 2 });
-  assert.equal(blocked.get('timeout', 'key').value.n, 2);
-  blocked.close();
 });
 test('PostgreSQL dispatch lease holds an in-flight call across gateway hosts', async () => {
   const pending = [],

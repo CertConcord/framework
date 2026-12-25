@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { X509Certificate } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { b64u, generate, now, sha256 } from './core.mjs';
@@ -21,6 +21,32 @@ test('locked component snapshots retain the exact reviewed bytes', () => {
   for (const component of lock.components)
     for (const file of component.files)
       assert.equal(sha256(read(file.path)).toString('hex'), file.sha256, file.path);
+});
+
+test('product modules load component code from the vendored copies only', () => {
+  const base = new URL('./', import.meta.url);
+  const product = readdirSync(base, { recursive: true })
+    .map((name) => name.replaceAll('\\', '/'))
+    .filter(
+      (name) =>
+        name.endsWith('.mjs') &&
+        !name.includes('node_modules/') &&
+        !name.endsWith('.test.mjs') &&
+        // The packaged consumer reads one mirrored vector; it is a test script.
+        name !== 'sdk/consumer-test.mjs',
+    );
+  for (const name of ['pki.mjs', 'sdk/index.mjs', 'vendor/mdoc-signing/base.mjs'])
+    assert.ok(product.includes(name), name);
+  const relative = /(?:\bfrom|\bimport)\s*\(?\s*['"](\.[^'"]*)['"]/g;
+  for (const name of product) {
+    const url = new URL(name, base),
+      source = readFileSync(url, 'utf8');
+    assert.equal(source.includes('spec/external'), false, name + ' names the mirrored components');
+    // SLH-DSA in timestamps and certificate status is a selection of the MTC component alone.
+    assert.equal(source.includes('admitSlhDsa'), false, name + ' selects SLH-DSA');
+    for (const [, specifier] of source.matchAll(relative))
+      assert.ok(new URL(specifier, url).href.startsWith(base.href), name + ' loads ' + specifier);
+  }
 });
 
 for (const id of [
