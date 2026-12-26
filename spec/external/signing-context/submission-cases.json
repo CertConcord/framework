@@ -1,0 +1,3448 @@
+{
+  "description": "A client runs its checks before the submission of a signatures/signHash request in one order over one record (CSC API 2.2.0 sections 8.2, 11.1, 11.7 to 11.9 and 11.13).",
+  "note": "Each of the records passes on its own. base names a case of signhash-result-cases.json, which gives the certificate, the document and the signing request, and service a case of service-info-cases.json. auth is the auth member of the credentials/info body. A case takes a record, replaces the members in take by those of another record, then sets and removes the members at the given paths; the mixed cases so have only parts that pass in their own record. The second document and its hash belong to this corpus. now is the time of the submission unless a case gives its own. Every secret is a placeholder: the verifiers are fixed readable text, and none of the values may be used in practice. The corpus has no key and no signature.",
+  "now": 1798027260,
+  "records": {
+    "explicit": {
+      "base": "accepted-ml-dsa-44",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "infoRequest": {
+        "credentialID": "credential-01",
+        "certificates": "single"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "SAD": "placeholder-sad-1"
+      },
+      "explicit": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+          ],
+          "authData": [
+            {
+              "id": "PIN",
+              "value": "placeholder-pin-1"
+            }
+          ]
+        },
+        "exchanges": [
+          {
+            "method": "credentials/authorize",
+            "sentAt": 1798027200,
+            "reply": {
+              "status": 200,
+              "body": {
+                "SAD": "placeholder-sad-1",
+                "expiresIn": 300
+              }
+            }
+          }
+        ]
+      }
+    },
+    "explicit-after-202": {
+      "base": "accepted-ml-dsa-44",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "infoRequest": {
+        "credentialID": "credential-01",
+        "certificates": "single"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "SAD": "placeholder-sad-1"
+      },
+      "explicit": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+          ],
+          "authData": [
+            {
+              "id": "PIN",
+              "value": "placeholder-pin-1"
+            }
+          ]
+        },
+        "exchanges": [
+          {
+            "method": "credentials/authorize",
+            "sentAt": 1798027200,
+            "reply": {
+              "status": 202,
+              "body": {
+                "handle": "placeholder-handle-1"
+              }
+            }
+          },
+          {
+            "method": "credentials/authorizeCheck",
+            "sentAt": 1798027230,
+            "reply": {
+              "status": 200,
+              "body": {
+                "SAD": "placeholder-sad-1",
+                "expiresIn": 300
+              }
+            }
+          }
+        ]
+      }
+    },
+    "explicit-second-document": {
+      "base": "accepted-ml-dsa-44",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "infoRequest": {
+        "credentialID": "credential-01",
+        "certificates": "single"
+      },
+      "document": "Q2VydENvbmNvcmQgc2lnbmluZy1jb250ZXh0IHNlY29uZCBzdWJtaXNzaW9uIHRlc3QgZG9jdW1lbnQuCg==",
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+        ],
+        "SAD": "placeholder-sad-2"
+      },
+      "explicit": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+          ],
+          "authData": [
+            {
+              "id": "PIN",
+              "value": "placeholder-pin-2"
+            }
+          ]
+        },
+        "exchanges": [
+          {
+            "method": "credentials/authorize",
+            "sentAt": 1798027200,
+            "reply": {
+              "status": 200,
+              "body": {
+                "SAD": "placeholder-sad-2",
+                "expiresIn": 300
+              }
+            }
+          }
+        ]
+      }
+    },
+    "explicit-other-credential": {
+      "base": "accepted-ml-dsa-65",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "infoRequest": {
+        "credentialID": "credential-02",
+        "certificates": "single"
+      },
+      "signRequest": {
+        "credentialID": "credential-02",
+        "SAD": "placeholder-sad-2"
+      },
+      "explicit": {
+        "request": {
+          "credentialID": "credential-02",
+          "numSignatures": 1,
+          "hashes": [
+            "EiM2Ho1L6SKAwlQL9lvSUI6bbF6pfy5Vwnue/9iPmrNAKdBqkamltXQkTeDsMmrabu8BCdnz3xvi5Ff9i5ca/w=="
+          ],
+          "authData": [
+            {
+              "id": "PIN",
+              "value": "placeholder-pin-2"
+            }
+          ]
+        },
+        "exchanges": [
+          {
+            "method": "credentials/authorize",
+            "sentAt": 1798027200,
+            "reply": {
+              "status": 200,
+              "body": {
+                "SAD": "placeholder-sad-2",
+                "expiresIn": 300
+              }
+            }
+          }
+        ]
+      }
+    },
+    "token": {
+      "base": "accepted-ml-dsa-44",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "oauth2code"
+      },
+      "infoRequest": {
+        "credentialID": "credential-01",
+        "certificates": "single"
+      },
+      "signRequest": {
+        "credentialID": "credential-01"
+      },
+      "oauth2code": {
+        "parameters": [
+          [
+            "response_type",
+            "code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code_challenge",
+            "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+          ],
+          [
+            "code_challenge_method",
+            "S256"
+          ],
+          [
+            "state",
+            "placeholder-state-1"
+          ],
+          [
+            "scope",
+            "credential"
+          ],
+          [
+            "credentialID",
+            "credential-01"
+          ],
+          [
+            "numSignatures",
+            "1"
+          ],
+          [
+            "hashes",
+            "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+          ]
+        ],
+        "answer": [
+          [
+            "code",
+            "placeholder-code-1"
+          ],
+          [
+            "state",
+            "placeholder-state-1"
+          ]
+        ],
+        "tokenRequest": [
+          [
+            "grant_type",
+            "authorization_code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code",
+            "placeholder-code-1"
+          ],
+          [
+            "code_verifier",
+            "placeholder-verifier-not-for-use-0000000000"
+          ]
+        ],
+        "sentAt": 1798027200,
+        "reply": {
+          "status": 200,
+          "body": {
+            "access_token": "placeholder-token-1",
+            "token_type": "Bearer",
+            "expires_in": 300
+          }
+        }
+      }
+    },
+    "token-second-document": {
+      "base": "accepted-ml-dsa-44",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "oauth2code"
+      },
+      "infoRequest": {
+        "credentialID": "credential-01",
+        "certificates": "single"
+      },
+      "document": "Q2VydENvbmNvcmQgc2lnbmluZy1jb250ZXh0IHNlY29uZCBzdWJtaXNzaW9uIHRlc3QgZG9jdW1lbnQuCg==",
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+        ]
+      },
+      "oauth2code": {
+        "parameters": [
+          [
+            "response_type",
+            "code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code_challenge",
+            "-msPmaSDNh7YMGa1wPeAbpAKToST0MWWck30opC5V5I"
+          ],
+          [
+            "code_challenge_method",
+            "S256"
+          ],
+          [
+            "state",
+            "placeholder-state-2"
+          ],
+          [
+            "scope",
+            "credential"
+          ],
+          [
+            "credentialID",
+            "credential-01"
+          ],
+          [
+            "numSignatures",
+            "1"
+          ],
+          [
+            "hashes",
+            "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk_q-FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S_WNpPg"
+          ]
+        ],
+        "answer": [
+          [
+            "code",
+            "placeholder-code-2"
+          ],
+          [
+            "state",
+            "placeholder-state-2"
+          ]
+        ],
+        "tokenRequest": [
+          [
+            "grant_type",
+            "authorization_code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code",
+            "placeholder-code-2"
+          ],
+          [
+            "code_verifier",
+            "placeholder-verifier-not-for-use-1111111111"
+          ]
+        ],
+        "sentAt": 1798027200,
+        "reply": {
+          "status": 200,
+          "body": {
+            "access_token": "placeholder-token-2",
+            "token_type": "Bearer",
+            "expires_in": 300
+          }
+        }
+      }
+    },
+    "token-other-credential": {
+      "base": "accepted-ml-dsa-65",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "oauth2code"
+      },
+      "infoRequest": {
+        "credentialID": "credential-02",
+        "certificates": "single"
+      },
+      "signRequest": {
+        "credentialID": "credential-02"
+      },
+      "oauth2code": {
+        "parameters": [
+          [
+            "response_type",
+            "code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code_challenge",
+            "-msPmaSDNh7YMGa1wPeAbpAKToST0MWWck30opC5V5I"
+          ],
+          [
+            "code_challenge_method",
+            "S256"
+          ],
+          [
+            "state",
+            "placeholder-state-2"
+          ],
+          [
+            "scope",
+            "credential"
+          ],
+          [
+            "credentialID",
+            "credential-02"
+          ],
+          [
+            "numSignatures",
+            "1"
+          ],
+          [
+            "hashes",
+            "EiM2Ho1L6SKAwlQL9lvSUI6bbF6pfy5Vwnue_9iPmrNAKdBqkamltXQkTeDsMmrabu8BCdnz3xvi5Ff9i5ca_w"
+          ]
+        ],
+        "answer": [
+          [
+            "code",
+            "placeholder-code-2"
+          ],
+          [
+            "state",
+            "placeholder-state-2"
+          ]
+        ],
+        "tokenRequest": [
+          [
+            "grant_type",
+            "authorization_code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code",
+            "placeholder-code-2"
+          ],
+          [
+            "code_verifier",
+            "placeholder-verifier-not-for-use-1111111111"
+          ]
+        ],
+        "sentAt": 1798027200,
+        "reply": {
+          "status": 200,
+          "body": {
+            "access_token": "placeholder-token-2",
+            "token_type": "Bearer",
+            "expires_in": 300
+          }
+        }
+      }
+    },
+    "token-details": {
+      "base": "accepted-ml-dsa-44",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "oauth2code"
+      },
+      "infoRequest": {
+        "credentialID": "credential-01",
+        "certificates": "single"
+      },
+      "signRequest": {
+        "credentialID": "credential-01"
+      },
+      "oauth2code": {
+        "parameters": [
+          [
+            "response_type",
+            "code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code_challenge",
+            "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+          ],
+          [
+            "code_challenge_method",
+            "S256"
+          ],
+          [
+            "state",
+            "placeholder-state-1"
+          ],
+          [
+            "authorization_details",
+            "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+          ]
+        ],
+        "answer": [
+          [
+            "code",
+            "placeholder-code-1"
+          ],
+          [
+            "state",
+            "placeholder-state-1"
+          ]
+        ],
+        "tokenRequest": [
+          [
+            "grant_type",
+            "authorization_code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code",
+            "placeholder-code-1"
+          ],
+          [
+            "code_verifier",
+            "placeholder-verifier-not-for-use-0000000000"
+          ],
+          [
+            "authorization_details",
+            "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+          ]
+        ],
+        "sentAt": 1798027200,
+        "reply": {
+          "status": 200,
+          "body": {
+            "access_token": "placeholder-token-1",
+            "token_type": "Bearer",
+            "expires_in": 300,
+            "authorization_details": [
+              {
+                "type": "https://cloudsignatureconsortium.org/2025/credential",
+                "credentialID": "credential-01",
+                "numSignatures": 1,
+                "documentDigests": [
+                  {
+                    "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+                    "hashType": "dtbsr"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "token-details-second-document": {
+      "base": "accepted-ml-dsa-44",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "oauth2code"
+      },
+      "infoRequest": {
+        "credentialID": "credential-01",
+        "certificates": "single"
+      },
+      "document": "Q2VydENvbmNvcmQgc2lnbmluZy1jb250ZXh0IHNlY29uZCBzdWJtaXNzaW9uIHRlc3QgZG9jdW1lbnQuCg==",
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+        ]
+      },
+      "oauth2code": {
+        "parameters": [
+          [
+            "response_type",
+            "code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code_challenge",
+            "-msPmaSDNh7YMGa1wPeAbpAKToST0MWWck30opC5V5I"
+          ],
+          [
+            "code_challenge_method",
+            "S256"
+          ],
+          [
+            "state",
+            "placeholder-state-2"
+          ],
+          [
+            "authorization_details",
+            "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg==\",\"hashType\":\"dtbsr\"}]}]"
+          ]
+        ],
+        "answer": [
+          [
+            "code",
+            "placeholder-code-2"
+          ],
+          [
+            "state",
+            "placeholder-state-2"
+          ]
+        ],
+        "tokenRequest": [
+          [
+            "grant_type",
+            "authorization_code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code",
+            "placeholder-code-2"
+          ],
+          [
+            "code_verifier",
+            "placeholder-verifier-not-for-use-1111111111"
+          ],
+          [
+            "authorization_details",
+            "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg==\",\"hashType\":\"dtbsr\"}]}]"
+          ]
+        ],
+        "sentAt": 1798027200,
+        "reply": {
+          "status": 200,
+          "body": {
+            "access_token": "placeholder-token-2",
+            "token_type": "Bearer",
+            "expires_in": 300,
+            "authorization_details": [
+              {
+                "type": "https://cloudsignatureconsortium.org/2025/credential",
+                "credentialID": "credential-01",
+                "numSignatures": 1,
+                "documentDigests": [
+                  {
+                    "hash": "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg==",
+                    "hashType": "dtbsr"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "token-details-other-credential": {
+      "base": "accepted-ml-dsa-65",
+      "service": "mode-a-ml-dsa-44",
+      "auth": {
+        "mode": "oauth2code"
+      },
+      "infoRequest": {
+        "credentialID": "credential-02",
+        "certificates": "single"
+      },
+      "signRequest": {
+        "credentialID": "credential-02"
+      },
+      "oauth2code": {
+        "parameters": [
+          [
+            "response_type",
+            "code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code_challenge",
+            "-msPmaSDNh7YMGa1wPeAbpAKToST0MWWck30opC5V5I"
+          ],
+          [
+            "code_challenge_method",
+            "S256"
+          ],
+          [
+            "state",
+            "placeholder-state-2"
+          ],
+          [
+            "authorization_details",
+            "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-02\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EiM2Ho1L6SKAwlQL9lvSUI6bbF6pfy5Vwnue/9iPmrNAKdBqkamltXQkTeDsMmrabu8BCdnz3xvi5Ff9i5ca/w==\",\"hashType\":\"dtbsr\"}]}]"
+          ]
+        ],
+        "answer": [
+          [
+            "code",
+            "placeholder-code-2"
+          ],
+          [
+            "state",
+            "placeholder-state-2"
+          ]
+        ],
+        "tokenRequest": [
+          [
+            "grant_type",
+            "authorization_code"
+          ],
+          [
+            "client_id",
+            "placeholder-client"
+          ],
+          [
+            "code",
+            "placeholder-code-2"
+          ],
+          [
+            "code_verifier",
+            "placeholder-verifier-not-for-use-1111111111"
+          ],
+          [
+            "authorization_details",
+            "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-02\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EiM2Ho1L6SKAwlQL9lvSUI6bbF6pfy5Vwnue/9iPmrNAKdBqkamltXQkTeDsMmrabu8BCdnz3xvi5Ff9i5ca/w==\",\"hashType\":\"dtbsr\"}]}]"
+          ]
+        ],
+        "sentAt": 1798027200,
+        "reply": {
+          "status": 200,
+          "body": {
+            "access_token": "placeholder-token-2",
+            "token_type": "Bearer",
+            "expires_in": 300,
+            "authorization_details": [
+              {
+                "type": "https://cloudsignatureconsortium.org/2025/credential",
+                "credentialID": "credential-02",
+                "numSignatures": 1,
+                "documentDigests": [
+                  {
+                    "hash": "EiM2Ho1L6SKAwlQL9lvSUI6bbF6pfy5Vwnue/9iPmrNAKdBqkamltXQkTeDsMmrabu8BCdnz3xvi5Ff9i5ca/w==",
+                    "hashType": "dtbsr"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "mixed-document",
+      "rule": "mixed",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "document"
+          ],
+          "explicit-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "request-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-signing-request",
+      "rule": "mixed",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "signRequest"
+          ],
+          "explicit-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "request-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-document-and-signing-request",
+      "rule": "mixed",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "document"
+          ],
+          "explicit-second-document"
+        ],
+        [
+          [
+            "signRequest"
+          ],
+          "explicit-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-authorization",
+      "rule": "mixed",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "explicit"
+          ],
+          "explicit-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-info-request",
+      "rule": "mixed",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "infoRequest"
+          ],
+          "explicit-other-credential"
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "request-credential-mismatch"
+      }
+    },
+    {
+      "id": "mixed-info-reply",
+      "rule": "mixed",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "infoReply"
+          ],
+          "explicit-other-credential"
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "request-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-info-exchange",
+      "rule": "mixed",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "infoRequest"
+          ],
+          "explicit-other-credential"
+        ],
+        [
+          [
+            "infoReply"
+          ],
+          "explicit-other-credential"
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "request-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-authorization-of-another-credential",
+      "rule": "mixed",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "explicit"
+          ],
+          "explicit-other-credential"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-document-and-signing-request",
+      "rule": "mixed",
+      "record": "token",
+      "take": [
+        [
+          [
+            "document"
+          ],
+          "token-second-document"
+        ],
+        [
+          [
+            "signRequest"
+          ],
+          "token-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-authorization",
+      "rule": "mixed",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code"
+          ],
+          "token-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-parameters",
+      "rule": "mixed",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "parameters"
+          ],
+          "token-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-authorization-of-another-credential",
+      "rule": "mixed",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code"
+          ],
+          "token-other-credential"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-answer",
+      "rule": "mixed",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "answer"
+          ],
+          "token-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-answer",
+        "result": "authorization-state-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-all-but-answer",
+      "rule": "mixed",
+      "record": "token-second-document",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "answer"
+          ],
+          "token"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-answer",
+        "result": "authorization-state-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-request",
+      "rule": "mixed",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "tokenRequest"
+          ],
+          "token-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "token-request",
+        "result": "token-code-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-verifier",
+      "rule": "mixed",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "tokenRequest",
+            3
+          ],
+          "token-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "token-request",
+        "result": "code-verifier-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-request-details",
+      "rule": "mixed",
+      "record": "token-details",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "tokenRequest",
+            4
+          ],
+          "token-details-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "token-request",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-request-details-of-another-credential",
+      "rule": "mixed",
+      "record": "token-details",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "tokenRequest",
+            4
+          ],
+          "token-details-other-credential"
+        ]
+      ],
+      "expect": {
+        "step": "token-request",
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-reply-details",
+      "rule": "mixed",
+      "record": "token-details",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "reply"
+          ],
+          "token-details-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "token-reply",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-reply-details-of-another-credential",
+      "rule": "mixed",
+      "record": "token-details",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "reply"
+          ],
+          "token-details-other-credential"
+        ]
+      ],
+      "expect": {
+        "step": "token-reply",
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "mixed-token-reply-details-beside-scope",
+      "rule": "mixed",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "reply"
+          ],
+          "token-details-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "token-reply",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "mode-explicit-with-token",
+      "rule": "mode",
+      "record": "token",
+      "take": [
+        [
+          [
+            "infoReply"
+          ],
+          "explicit"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-method-unsupported"
+      }
+    },
+    {
+      "id": "mode-oauth2code-with-sad",
+      "rule": "mode",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "infoReply"
+          ],
+          "token"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-method-unsupported"
+      }
+    },
+    {
+      "id": "mode-explicit-with-token-details",
+      "rule": "mode",
+      "record": "token-details",
+      "take": [
+        [
+          [
+            "infoReply"
+          ],
+          "explicit"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-method-unsupported"
+      }
+    },
+    {
+      "id": "mode-absent-with-sad",
+      "rule": "mode",
+      "record": "explicit",
+      "remove": [
+        [
+          "infoReply",
+          "body",
+          "auth"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "auth-mode-invalid"
+      }
+    },
+    {
+      "id": "mode-absent-with-token",
+      "rule": "mode",
+      "record": "token",
+      "remove": [
+        [
+          "infoReply",
+          "body",
+          "auth"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "auth-mode-invalid"
+      }
+    },
+    {
+      "id": "limit-sad-reply-of-another-request",
+      "rule": "limit",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "explicit",
+            "exchanges"
+          ],
+          "explicit-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "signing-authorization",
+        "result": "signing-authorization-mismatch"
+      }
+    },
+    {
+      "id": "limit-token-reply-of-another-request",
+      "rule": "limit",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "reply"
+          ],
+          "token-second-document"
+        ]
+      ],
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "limit-signing-request-with-another-sad",
+      "rule": "limit",
+      "record": "explicit",
+      "take": [
+        [
+          [
+            "signRequest",
+            "SAD"
+          ],
+          "explicit-second-document"
+        ]
+      ],
+      "expect": {
+        "step": "signing-authorization",
+        "result": "signing-authorization-mismatch"
+      }
+    },
+    {
+      "id": "limit-signing-request-without-sad",
+      "rule": "limit",
+      "record": "explicit",
+      "remove": [
+        [
+          "signRequest",
+          "SAD"
+        ]
+      ],
+      "expect": {
+        "step": "signing-authorization",
+        "result": "signing-authorization-missing"
+      }
+    },
+    {
+      "id": "record-null",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "record-array",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [],
+          []
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "record-string",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [],
+          "x"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "record-number",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [],
+          1
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "record-empty",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [],
+          {}
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "document-absent",
+      "rule": "record",
+      "record": "explicit",
+      "remove": [
+        [
+          "document"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "document-null",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "document"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "document-array",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "document"
+          ],
+          [
+            1
+          ]
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "document-base64url",
+      "rule": "record",
+      "record": "explicit-second-document",
+      "set": [
+        [
+          [
+            "document"
+          ],
+          "Q2VydENvbmNvcmQgc2lnbmluZy1jb250ZXh0IHNlY29uZCBzdWJtaXNzaW9uIHRlc3QgZG9jdW1lbnQuCg"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "document-with-line-feed",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "document"
+          ],
+          "Q2VydENvbmNvcmQgc2lnbmluZy1jb250ZXh0IHJldHVybmVkIHNpZ25hdHVyZSB0ZXN0IGRvY3VtZW50Lgo=\n"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "document-empty-is-read",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "document"
+          ],
+          ""
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "request-hash-mismatch"
+      }
+    },
+    {
+      "id": "settings-null",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "settings"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "settings-array",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "settings"
+          ],
+          []
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "settings-string",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "settings"
+          ],
+          "x"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "settings-empty",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "settings"
+          ],
+          {}
+        ]
+      ],
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "client-id-lookup-null",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "clientIdLookup"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "client-id-lookup-string-true",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "clientIdLookup"
+          ],
+          "true"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "client-id-lookup-one",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "clientIdLookup"
+          ],
+          1
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "client-id-lookup-false",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "clientIdLookup"
+          ],
+          false
+        ]
+      ],
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "authorization-both",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "oauth2code"
+          ],
+          {
+            "parameters": [
+              [
+                "response_type",
+                "code"
+              ],
+              [
+                "client_id",
+                "placeholder-client"
+              ],
+              [
+                "code_challenge",
+                "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+              ],
+              [
+                "code_challenge_method",
+                "S256"
+              ],
+              [
+                "state",
+                "placeholder-state-1"
+              ],
+              [
+                "scope",
+                "credential"
+              ],
+              [
+                "credentialID",
+                "credential-01"
+              ],
+              [
+                "numSignatures",
+                "1"
+              ],
+              [
+                "hashes",
+                "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+              ]
+            ],
+            "answer": [
+              [
+                "code",
+                "placeholder-code-1"
+              ],
+              [
+                "state",
+                "placeholder-state-1"
+              ]
+            ],
+            "tokenRequest": [
+              [
+                "grant_type",
+                "authorization_code"
+              ],
+              [
+                "client_id",
+                "placeholder-client"
+              ],
+              [
+                "code",
+                "placeholder-code-1"
+              ],
+              [
+                "code_verifier",
+                "placeholder-verifier-not-for-use-0000000000"
+              ]
+            ],
+            "sentAt": 1798027200,
+            "reply": {
+              "status": 200,
+              "body": {
+                "access_token": "placeholder-token-1",
+                "token_type": "Bearer",
+                "expires_in": 300
+              }
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "authorization-both-second-null",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "oauth2code"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "authorization-both-first-null",
+      "rule": "record",
+      "record": "token",
+      "set": [
+        [
+          [
+            "explicit"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "authorization-neither",
+      "rule": "record",
+      "record": "explicit",
+      "remove": [
+        [
+          "explicit"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "explicit-null",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "explicit-array",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit"
+          ],
+          []
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "exchanges-absent",
+      "rule": "record",
+      "record": "explicit",
+      "remove": [
+        [
+          "explicit",
+          "exchanges"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "exchanges-empty",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges"
+          ],
+          []
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "exchanges-object",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges"
+          ],
+          {}
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "exchange-null",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "exchange-first-is-check",
+      "rule": "record",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "method"
+          ],
+          "credentials/authorizeCheck"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "exchange-second-is-authorize",
+      "rule": "record",
+      "record": "explicit-after-202",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            1,
+            "method"
+          ],
+          "credentials/authorize"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "exchange-method-absent",
+      "rule": "record",
+      "record": "explicit",
+      "remove": [
+        [
+          "explicit",
+          "exchanges",
+          0,
+          "method"
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "oauth2code-null",
+      "rule": "record",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "oauth2code-array",
+      "rule": "record",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code"
+          ],
+          []
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "info-reply-refused",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "infoReply",
+            "status"
+          ],
+          500
+        ]
+      ],
+      "expect": {
+        "step": "credential-info",
+        "result": "response-refused"
+      }
+    },
+    {
+      "id": "key-disabled",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "infoReply",
+            "body",
+            "key",
+            "status"
+          ],
+          "disabled"
+        ]
+      ],
+      "expect": {
+        "step": "credential-info",
+        "result": "key-disabled"
+      }
+    },
+    {
+      "id": "certificate-revoked",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "infoReply",
+            "body",
+            "cert",
+            "status"
+          ],
+          "revoked"
+        ]
+      ],
+      "expect": {
+        "step": "credential-info",
+        "result": "cert-status-not-valid"
+      }
+    },
+    {
+      "id": "info-request-null",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "infoRequest"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "credential-info",
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "info-reply-lost",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "infoReply"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "credential-info",
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "info-reply-absent",
+      "rule": "step",
+      "record": "explicit",
+      "remove": [
+        [
+          "infoReply"
+        ]
+      ],
+      "expect": {
+        "step": "credential-info",
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "certificate-field-mismatch",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "infoReply",
+            "body",
+            "cert",
+            "validTo"
+          ],
+          "20300101000000Z"
+        ]
+      ],
+      "expect": {
+        "step": "validity",
+        "result": "validity-mismatch"
+      }
+    },
+    {
+      "id": "service-reply-lost",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "serviceReply"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "service-info",
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "service-reply-refused",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "serviceReply",
+            "status"
+          ],
+          503
+        ]
+      ],
+      "expect": {
+        "step": "service-info",
+        "result": "response-refused"
+      }
+    },
+    {
+      "id": "service-without-algorithm",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "serviceReply",
+            "body",
+            "signAlgorithms",
+            "algos"
+          ],
+          [
+            "1.2.840.10045.4.3.2"
+          ]
+        ]
+      ],
+      "expect": {
+        "step": "service-info",
+        "result": "algorithm-unsupported"
+      }
+    },
+    {
+      "id": "signing-request-null",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "signRequest"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "service-info",
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "signing-request-client-data-number",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "signRequest",
+            "clientData"
+          ],
+          1
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "client-data-invalid"
+      }
+    },
+    {
+      "id": "lookup-without-client-id",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "clientIdLookup"
+          ],
+          true
+        ],
+        [
+          [
+            "signRequest",
+            "operationMode"
+          ],
+          "A"
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "client-id-invalid"
+      }
+    },
+    {
+      "id": "lookup-not-asked",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "signRequest",
+            "operationMode"
+          ],
+          "A"
+        ]
+      ],
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "authorization-request-null",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "request"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "authorization-request-without-data",
+      "rule": "step",
+      "record": "explicit",
+      "remove": [
+        [
+          "explicit",
+          "request",
+          "authData"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-data-missing"
+      }
+    },
+    {
+      "id": "parameters-absent",
+      "rule": "step",
+      "record": "token",
+      "remove": [
+        [
+          "oauth2code",
+          "parameters"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "parameters-of-scope-service",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "parameters",
+            5,
+            1
+          ],
+          "service"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-scope-invalid"
+      }
+    },
+    {
+      "id": "authorization-reply-lost",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "reply"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "authorization-reply",
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "authorization-reply-refused",
+      "rule": "step",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "reply",
+            "status"
+          ],
+          400
+        ]
+      ],
+      "expect": {
+        "step": "authorization-reply",
+        "result": "response-refused"
+      }
+    },
+    {
+      "id": "authorization-still-pending",
+      "rule": "step",
+      "record": "explicit-after-202",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            1,
+            "reply"
+          ],
+          {
+            "status": 202,
+            "body": {
+              "handle": "placeholder-handle-3"
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "step": "authorization-reply",
+        "result": "authorization-pending"
+      }
+    },
+    {
+      "id": "authorization-check-lost-last",
+      "rule": "step",
+      "record": "explicit-after-202",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            1,
+            "reply"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "authorization-reply",
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "authorization-check-without-202",
+      "rule": "step",
+      "record": "explicit-after-202",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "reply"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "authorization-reply",
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "answer-lost",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "answer"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "authorization-answer",
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "answer-error",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "answer",
+            0
+          ],
+          [
+            "error",
+            "access_denied"
+          ]
+        ]
+      ],
+      "expect": {
+        "step": "authorization-answer",
+        "result": "authorization-refused"
+      }
+    },
+    {
+      "id": "token-request-null",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "tokenRequest"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "token-request",
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "token-request-other-grant",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "tokenRequest",
+            0,
+            1
+          ],
+          "client_credentials"
+        ]
+      ],
+      "expect": {
+        "step": "token-request",
+        "result": "token-request-invalid"
+      }
+    },
+    {
+      "id": "token-reply-lost",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "reply"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "token-reply",
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "token-reply-refused",
+      "rule": "step",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "reply",
+            "status"
+          ],
+          400
+        ]
+      ],
+      "expect": {
+        "step": "token-reply",
+        "result": "response-refused"
+      }
+    },
+    {
+      "id": "token-sent-at-absent",
+      "rule": "step",
+      "record": "token",
+      "remove": [
+        [
+          "oauth2code",
+          "sentAt"
+        ]
+      ],
+      "expect": {
+        "step": "token-reply",
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "certificate-expires-during-authorization",
+      "rule": "time",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "sentAt"
+          ],
+          2211424270
+        ]
+      ],
+      "now": 2211424331,
+      "expect": {
+        "step": "validity",
+        "result": "certificate-expired"
+      }
+    },
+    {
+      "id": "certificate-expires-during-token-authorization",
+      "rule": "time",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "sentAt"
+          ],
+          2211424270
+        ]
+      ],
+      "now": 2211424331,
+      "expect": {
+        "step": "validity",
+        "result": "certificate-expired"
+      }
+    },
+    {
+      "id": "submission-at-not-after",
+      "rule": "time",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "sentAt"
+          ],
+          2211424270
+        ]
+      ],
+      "now": 2211424330,
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "certificate-not-yet-valid",
+      "rule": "time",
+      "record": "explicit",
+      "now": 1580704329,
+      "expect": {
+        "step": "validity",
+        "result": "certificate-not-yet-valid"
+      }
+    },
+    {
+      "id": "now-null",
+      "rule": "time",
+      "record": "explicit",
+      "now": null,
+      "expect": {
+        "step": "validity",
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "now-string",
+      "rule": "time",
+      "record": "explicit",
+      "now": "1798027260",
+      "expect": {
+        "step": "validity",
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "now-fraction",
+      "rule": "time",
+      "record": "explicit",
+      "now": 1798027260.5,
+      "expect": {
+        "step": "validity",
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "now-negative",
+      "rule": "time",
+      "record": "explicit",
+      "now": -1,
+      "expect": {
+        "step": "validity",
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "sad-last-second",
+      "rule": "time",
+      "record": "explicit",
+      "now": 1798027499,
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "sad-expired",
+      "rule": "time",
+      "record": "explicit",
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "sad-after-202-last-second",
+      "rule": "time",
+      "record": "explicit-after-202",
+      "now": 1798027499,
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "sad-after-202-counts-from-202",
+      "rule": "time",
+      "record": "explicit-after-202",
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "token-last-second",
+      "rule": "time",
+      "record": "token",
+      "now": 1798027499,
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "token-expired",
+      "rule": "time",
+      "record": "token",
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "token-default-lifetime",
+      "rule": "time",
+      "record": "token",
+      "remove": [
+        [
+          "oauth2code",
+          "reply",
+          "body",
+          "expires_in"
+        ]
+      ],
+      "now": 1798030799,
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "token-default-lifetime-expired",
+      "rule": "time",
+      "record": "token",
+      "remove": [
+        [
+          "oauth2code",
+          "reply",
+          "body",
+          "expires_in"
+        ]
+      ],
+      "now": 1798030800,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "other-members-not-read",
+      "rule": "not-read",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "expiresAt"
+          ],
+          2211424330
+        ],
+        [
+          [
+            "publicKey"
+          ],
+          "placeholder"
+        ],
+        [
+          [
+            "now"
+          ],
+          1798027200
+        ]
+      ],
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "expiry-of-the-caller-not-read",
+      "rule": "not-read",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "expiresAt"
+          ],
+          2211424330
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "expiry-of-the-caller-in-token-part-not-read",
+      "rule": "not-read",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "expiresAt"
+          ],
+          2211424330
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "expiry-of-the-caller-in-explicit-part-not-read",
+      "rule": "not-read",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "expiresAt"
+          ],
+          2211424330
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "expiry-of-the-caller-in-request-not-read",
+      "rule": "not-read",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "request",
+            "expiresAt"
+          ],
+          2211424330
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "expiry-of-the-caller-in-exchange-not-read",
+      "rule": "not-read",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "expiresAt"
+          ],
+          2211424330
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "expiry-of-the-caller-in-reply-not-read",
+      "rule": "not-read",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "reply",
+            "expiresAt"
+          ],
+          2211424330
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "expiry-of-the-caller-in-token-reply-not-read",
+      "rule": "not-read",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "reply",
+            "expiresAt"
+          ],
+          2211424330
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "pending-time-of-the-caller-not-read",
+      "rule": "not-read",
+      "record": "explicit-after-202",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            1,
+            "pendingSentAt"
+          ],
+          1798027230
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-use",
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "results-of-the-caller-not-read",
+      "rule": "not-read",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "infoReply",
+            "body",
+            "key",
+            "status"
+          ],
+          "disabled"
+        ],
+        [
+          [
+            "infoReply",
+            "result"
+          ],
+          "selected"
+        ],
+        [
+          [
+            "result"
+          ],
+          "submittable"
+        ]
+      ],
+      "expect": {
+        "step": "credential-info",
+        "result": "key-disabled"
+      }
+    },
+    {
+      "id": "client-secret-not-read",
+      "rule": "not-read",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "tokenRequest",
+            4
+          ],
+          [
+            "client_secret",
+            "placeholder-secret"
+          ]
+        ]
+      ],
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "reply-member-not-read",
+      "rule": "not-read",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "reply",
+            "body",
+            "id_token"
+          ],
+          "placeholder-id-token"
+        ]
+      ],
+      "expect": {
+        "result": "submittable"
+      }
+    },
+    {
+      "id": "order-form-before-count",
+      "rule": "order",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "document"
+          ],
+          null
+        ],
+        [
+          [
+            "oauth2code"
+          ],
+          {
+            "parameters": [
+              [
+                "response_type",
+                "code"
+              ],
+              [
+                "client_id",
+                "placeholder-client"
+              ],
+              [
+                "code_challenge",
+                "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+              ],
+              [
+                "code_challenge_method",
+                "S256"
+              ],
+              [
+                "state",
+                "placeholder-state-1"
+              ],
+              [
+                "scope",
+                "credential"
+              ],
+              [
+                "credentialID",
+                "credential-01"
+              ],
+              [
+                "numSignatures",
+                "1"
+              ],
+              [
+                "hashes",
+                "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+              ]
+            ],
+            "answer": [
+              [
+                "code",
+                "placeholder-code-1"
+              ],
+              [
+                "state",
+                "placeholder-state-1"
+              ]
+            ],
+            "tokenRequest": [
+              [
+                "grant_type",
+                "authorization_code"
+              ],
+              [
+                "client_id",
+                "placeholder-client"
+              ],
+              [
+                "code",
+                "placeholder-code-1"
+              ],
+              [
+                "code_verifier",
+                "placeholder-verifier-not-for-use-0000000000"
+              ]
+            ],
+            "sentAt": 1798027200,
+            "reply": {
+              "status": 200,
+              "body": {
+                "access_token": "placeholder-token-1",
+                "token_type": "Bearer",
+                "expires_in": 300
+              }
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-malformed"
+      }
+    },
+    {
+      "id": "order-record-before-info",
+      "rule": "order",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "infoReply"
+          ],
+          null
+        ],
+        [
+          [
+            "oauth2code"
+          ],
+          {
+            "parameters": [
+              [
+                "response_type",
+                "code"
+              ],
+              [
+                "client_id",
+                "placeholder-client"
+              ],
+              [
+                "code_challenge",
+                "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+              ],
+              [
+                "code_challenge_method",
+                "S256"
+              ],
+              [
+                "state",
+                "placeholder-state-1"
+              ],
+              [
+                "scope",
+                "credential"
+              ],
+              [
+                "credentialID",
+                "credential-01"
+              ],
+              [
+                "numSignatures",
+                "1"
+              ],
+              [
+                "hashes",
+                "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+              ]
+            ],
+            "answer": [
+              [
+                "code",
+                "placeholder-code-1"
+              ],
+              [
+                "state",
+                "placeholder-state-1"
+              ]
+            ],
+            "tokenRequest": [
+              [
+                "grant_type",
+                "authorization_code"
+              ],
+              [
+                "client_id",
+                "placeholder-client"
+              ],
+              [
+                "code",
+                "placeholder-code-1"
+              ],
+              [
+                "code_verifier",
+                "placeholder-verifier-not-for-use-0000000000"
+              ]
+            ],
+            "sentAt": 1798027200,
+            "reply": {
+              "status": 200,
+              "body": {
+                "access_token": "placeholder-token-1",
+                "token_type": "Bearer",
+                "expires_in": 300
+              }
+            }
+          }
+        ]
+      ],
+      "expect": {
+        "step": "record",
+        "result": "record-authorization-invalid"
+      }
+    },
+    {
+      "id": "order-info-before-validity",
+      "rule": "order",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "infoReply",
+            "body",
+            "key",
+            "status"
+          ],
+          "disabled"
+        ]
+      ],
+      "now": 2211424331,
+      "expect": {
+        "step": "credential-info",
+        "result": "key-disabled"
+      }
+    },
+    {
+      "id": "order-validity-before-service",
+      "rule": "order",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "serviceReply"
+          ],
+          null
+        ]
+      ],
+      "now": 2211424331,
+      "expect": {
+        "step": "validity",
+        "result": "certificate-expired"
+      }
+    },
+    {
+      "id": "order-service-before-signing-request",
+      "rule": "order",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "serviceReply"
+          ],
+          null
+        ],
+        [
+          [
+            "signRequest",
+            "hashes",
+            0
+          ],
+          "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+        ]
+      ],
+      "expect": {
+        "step": "service-info",
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "order-signing-request-before-authorization-request",
+      "rule": "order",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "signRequest",
+            "hashes",
+            0
+          ],
+          "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "request-hash-mismatch"
+      }
+    },
+    {
+      "id": "order-signing-request-before-parameters",
+      "rule": "order",
+      "record": "token",
+      "set": [
+        [
+          [
+            "signRequest",
+            "hashes",
+            0
+          ],
+          "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+        ]
+      ],
+      "expect": {
+        "step": "sign-request",
+        "result": "request-hash-mismatch"
+      }
+    },
+    {
+      "id": "order-authorization-request-before-reply",
+      "rule": "order",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "reply"
+          ],
+          null
+        ]
+      ],
+      "remove": [
+        [
+          "explicit",
+          "request",
+          "authData"
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-data-missing"
+      }
+    },
+    {
+      "id": "order-authorization-reply-before-use",
+      "rule": "order",
+      "record": "explicit",
+      "set": [
+        [
+          [
+            "explicit",
+            "exchanges",
+            0,
+            "reply",
+            "status"
+          ],
+          400
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "authorization-reply",
+        "result": "response-refused"
+      }
+    },
+    {
+      "id": "order-parameters-before-answer",
+      "rule": "order",
+      "record": "token",
+      "take": [
+        [
+          [
+            "oauth2code",
+            "parameters"
+          ],
+          "token-second-document"
+        ]
+      ],
+      "set": [
+        [
+          [
+            "oauth2code",
+            "answer"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "authorization-request",
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "order-answer-before-token-request",
+      "rule": "order",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "answer",
+            1,
+            1
+          ],
+          "placeholder-state-3"
+        ],
+        [
+          [
+            "oauth2code",
+            "tokenRequest"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "authorization-answer",
+        "result": "authorization-state-mismatch"
+      }
+    },
+    {
+      "id": "order-token-request-before-reply",
+      "rule": "order",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "tokenRequest"
+          ],
+          null
+        ],
+        [
+          [
+            "oauth2code",
+            "reply"
+          ],
+          null
+        ]
+      ],
+      "expect": {
+        "step": "token-request",
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "order-token-reply-before-use",
+      "rule": "order",
+      "record": "token",
+      "set": [
+        [
+          [
+            "oauth2code",
+            "reply",
+            "status"
+          ],
+          400
+        ]
+      ],
+      "now": 1798027500,
+      "expect": {
+        "step": "token-reply",
+        "result": "response-refused"
+      }
+    }
+  ]
+}

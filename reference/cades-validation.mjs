@@ -1,4 +1,4 @@
-import { X509Certificate, verify as verifySignature } from 'node:crypto';
+import { X509Certificate } from 'node:crypto';
 import { isIP } from 'node:net';
 import { domainToASCII, domainToUnicode } from 'node:url';
 import {
@@ -11,6 +11,7 @@ import {
   ProtocolError,
 } from './core.mjs';
 import { parseCertificate, validateKeyUsage, generalizedTime } from './pki.mjs';
+import { checkSignature } from './signature-algorithms.mjs';
 import { sameDistinguishedName } from './x509-name.mjs';
 
 const ES256 = '1.2.840.10045.4.3.2';
@@ -703,8 +704,9 @@ function crlExtensionProfile(id, value) {
 
 // Returns undefined for a CRL of another issuer. The issuer name decides, as names compare under
 // RFC 5280 section 7.1, not only as bytes. Where the bytes differ, the root's key decides too:
-// a CRL with an equivalent name that this key did not sign belongs to another issuer, and a CRL
-// that this key signed under a name that cannot be compared is refused rather than skipped.
+// a CRL with an equivalent name whose signature is wrong under this key belongs to another issuer,
+// and a CRL that this key signed under a name that cannot be compared is refused rather than
+// skipped. The signature is checked under the algorithm it names before that algorithm is judged.
 function parseCRL(raw, issuer) {
   const root = parseDER(raw),
     parts = root.children;
@@ -720,6 +722,16 @@ function parseCRL(raw, issuer) {
   );
   const tbs = parts[0],
     fields = tbs.children;
+  // Without a version field, which is version 1, the issuer is the second field.
+  if (fields?.length >= 3 && fields[0].tag === 0x30 && fields[1].tag === 0x30) {
+    let another = false;
+    try {
+      another = !sameDistinguishedName(fields[1].raw, issuer.subject);
+    } catch {
+      // A name that cannot be compared does not show another issuer.
+    }
+    if (another) return undefined;
+  }
   requireThat(
     fields?.length >= 5 && fields[0].tag === 2 && intValue(fields[0]) === 1n,
     'CADES_CRL_VERSION_UNSUPPORTED',
@@ -728,24 +740,30 @@ function parseCRL(raw, issuer) {
     fields[1].tag === 0x30 && equal(fields[1].raw, parts[1].raw) && fields[2].tag === 0x30,
     'CADES_CRL_ALGORITHM',
   );
-  const selected =
-      parts[1].children?.length === 1 &&
-      parts[1].children[0].tag === 6 &&
-      oidText(parts[1].children[0]) === ES256,
-    signed = () =>
-      verifySignature('sha256', tbs.raw, issuer.publicKey, parts[2].value.subarray(1));
-  if (!equal(fields[2].raw, issuer.subject)) {
+  const check = (options) =>
+      checkSignature(parts[1], tbs.raw, parts[2].value.subarray(1), issuer.publicKey, options),
+    identical = equal(fields[2].raw, issuer.subject);
+  if (!identical) {
     let same;
     try {
       same = sameDistinguishedName(fields[2].raw, issuer.subject);
     } catch (error) {
-      if (selected && signed()) throw error;
+      // Wrong parameters in the identifier do not show another issuer: this key can still decide.
+      if (check({ anyParameters: true }) === 'SOUND') throw error;
       return undefined;
     }
-    if (!same || (selected && !signed())) return undefined;
+    if (!same) return undefined;
   }
-  requireThat(selected, 'CADES_CRL_ALGORITHM_UNSUPPORTED');
-  requireThat(signed(), 'CADES_CRL_SIGNATURE');
+  const signature = check();
+  if (!identical && signature === 'WRONG') return undefined;
+  requireThat(
+    signature !== 'WRONG' && !(identical && signature === 'MISFIT'),
+    'CADES_CRL_SIGNATURE',
+  );
+  requireThat(
+    signature === 'SOUND' && oidText(parts[1].children[0]) === ES256,
+    'CADES_CRL_ALGORITHM_UNSUPPORTED',
+  );
   const thisUpdate = time(fields[3]);
   requireThat([23, 24].includes(fields[4]?.tag), 'CADES_CRL_NEXTUPDATE_REQUIRED');
   const nextUpdate = time(fields[4]);

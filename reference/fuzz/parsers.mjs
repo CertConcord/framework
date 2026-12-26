@@ -25,6 +25,7 @@ const cborRejections = new Set([
   'CBOR_MAJOR',
   'CBOR_MAP_KEY',
   'CBOR_DUPLICATE',
+  'CBOR_TEXT',
   'CBOR_TRAILING',
 ]);
 const checkpointRejections = new Set([
@@ -63,7 +64,8 @@ export function expectedRejection(error, parser) {
       error?.constructor === Error &&
       error.message === error.code &&
       checkpointRejections.has(error.code)) ||
-    error?.code === 'ERR_ENCODING_INVALID_ENCODED_DATA' ||
+    // Client data is JSON text, and its decoder reports invalid UTF-8 with the platform error.
+    (parser === 4 && error?.code === 'ERR_ENCODING_INVALID_ENCODED_DATA') ||
     error instanceof SyntaxError ||
     /^JSON_(SIZE|DEPTH|STRING|KEY|DUPLICATE|COLON|SEPARATOR|TRUNCATED|TRAILING|NUMBER|VALUE)$/.test(
       error?.message ?? '',

@@ -56,6 +56,36 @@ const rsaWithDigest = new Map([
 
 const digest = (a, b) => createHash(a).update(b).digest();
 
+// The OCSP response format of RFC 5940 section 2.1 for OtherRevocationInfoFormat.
+const OCSP_RESPONSE_FORMAT = '1.3.6.1.5.5.7.16.2';
+function ocspResponse(node) {
+  if (node.tag !== 0xa1 || node.children?.length !== 2 || node.children[0].tag !== 0x06) return undefined;
+  try {
+    return oidText(node.children[0]) === OCSP_RESPONSE_FORMAT ? node.children[1].raw : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Copies of the revocation records in SignedData.crls of a CMS object, or undefined when it has
+ * none. They are sorted by their tag and format identifier
+ * only: `crls` and `ocsp` hold the record itself, `other` the whole element. Nothing inside
+ * them is read, and SignedData.crls is outside the signature, so the bytes prove nothing.
+ */
+export function carriedRevocationRecords(raw) {
+  // parseDER copies its input, so nothing here shares memory with the token.
+  const signedData = parseDER(raw).children?.[1]?.children?.[0]?.children,
+    records = { crls: [], ocsp: [], other: [] };
+  for (const node of signedData?.find((n) => n.tag === 0xa1)?.children ?? []) {
+    const response = ocspResponse(node);
+    if (node.tag === 0x30) records.crls.push(node.raw);
+    else if (response) records.ocsp.push(response);
+    else records.other.push(node.raw);
+  }
+  return records.crls.length + records.ocsp.length + records.other.length > 0 ? records : undefined;
+}
+
 function signedDataVersion(sd, contentType, signerVersion) {
   // RFC 5652 section 5.1 assigns the version from the actual certificate,
   // revocation and signer choices, not from the digest or signature result.
@@ -99,20 +129,22 @@ function signedAttributes(field, { certificate, content, expectedContentType, is
   const ess = attrs.get(OID.ess);
   requireThat(ess?.children?.[0]?.children?.length >= 1, 'CMS_ESS_REQUIRED');
   const id = ess.children[0].children[0].children;
+  requireThat(id?.length >= 1, 'CMS_ESS_CERTIFICATE');
   let at = 0,
     essHash = 'sha256';
   if (id[0].tag === 48) essHash = hashAlgorithm(id[at++]);
   requireThat(
-    id[at].tag === 4 && equal(id[at++].value, digest(essHash, certificate)),
+    id[at]?.tag === 4 && equal(id[at++].value, digest(essHash, certificate)),
     'CMS_ESS_CERTIFICATE',
   );
   if (id[at]) {
     const serialBinding = id[at].children;
+    // The names are read up to the issuer. An empty directoryName before it is malformed.
+    const name = serialBinding?.[0]?.children?.find(
+      (n) => n.tag === 0xa4 && (!n.children.length || equal(n.children[0].raw, issuer.raw)),
+    );
     requireThat(
-      equal(serialBinding[1].raw, serial.raw) &&
-        serialBinding[0].children.some(
-          (n) => n.tag === 0xa4 && equal(n.children[0].raw, issuer.raw),
-        ),
+      name?.children.length && serialBinding[1] && equal(serialBinding[1].raw, serial.raw),
       'CMS_ESS_ISSUER_SERIAL',
     );
   }
@@ -176,11 +208,11 @@ export function verifyExternalCMS(
   // RFC 5652 section 5.3: only id-data content can be signed without signed attributes.
   const bare = expectedContentType === OID.data && si?.length >= 5 && si[3].tag === 0x30,
     signatureAlgorithm = si?.[bare ? 3 : 4],
-    signatureValue = si?.[bare ? 4 : 5];
+    signatureValue = si?.[bare ? 4 : 5],
+    end = bare ? 5 : 6;
   requireThat(
-    (bare
-      ? si.length === 5 || (si.length === 6 && si[5].tag === 0xa1)
-      : si?.length >= 6 && si.length <= 7) &&
+    // Only the unsigned attributes, [1], can follow the signature value.
+    (si?.length === end || (si?.length === end + 1 && si[end].tag === 0xa1)) &&
       intValue(si[0]) === 1n &&
       equal(si[1].raw, seq(issuer.raw, serial.raw)),
     'CMS_SIGNER',

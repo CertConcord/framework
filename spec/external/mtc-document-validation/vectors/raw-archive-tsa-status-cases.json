@@ -11,7 +11,7 @@
     {"id":"tsa-status-lta-last-rsa-compromised-without-cover","format":"cades","item":"lta-last-rsa-compromised-without-cover","expected":"ARCHIVE_TSA_COMPROMISED","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","COMPROMISED"],"existence":0},
     {"id":"tsa-status-lta-rsa-twice-compromise-covered-by-mldsa","format":"cades","item":"lta-rsa-twice-compromise-covered-by-mldsa","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>2","COMPROMISED_COVERED>2","NOT_REVOKED_IN_EVIDENCE"],"existence":2},
     {"id":"tsa-status-lta-rsa-cover-itself-compromised","format":"cades","item":"lta-rsa-cover-itself-compromised","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
-    {"id":"tsa-status-lta-rsa-revocation-after-crl-issue","format":"cades","item":"lta-rsa-revocation-after-crl-issue","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
+    {"id":"tsa-status-lta-rsa-revocation-after-crl-issue","format":"cades","item":"lta-rsa-revocation-after-crl-issue","expected":"TSA_CRL_REVOCATION_AFTER_ISSUE"},
     {"id":"tsa-status-lta-rsa-crls-disagree-uncovered","format":"cades","item":"lta-rsa-crls-disagree-uncovered","expected":"ARCHIVE_TSA_KEY_COMPROMISE"},
     {"id":"tsa-status-lta-rsa-crls-disagree-covered","format":"cades","item":"lta-rsa-crls-disagree-covered","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>1","NOT_REVOKED_IN_EVIDENCE"],"existence":1},
     {"id":"tsa-status-lta-rsa-later-crl-reason-unsupported","format":"cades","item":"lta-rsa-later-crl-reason-unsupported","expected":"ARCHIVE_TSA_REASON_UNSUPPORTED"},

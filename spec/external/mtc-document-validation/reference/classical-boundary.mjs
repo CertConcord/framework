@@ -127,6 +127,8 @@ export const signedBitString = bytes => {
 // One digest over every expectation in the top-level case lists of cases.json and vectors/*.json: the case ID
 // with each field whose name starts with "expected", and "reason". A test compares it with the digest of the
 // base branch after undoing the expectation changes it names, so no other expectation can change unnoticed.
+// A change is {from, to}, or a list of them when the decision and its reason both change. from is the old
+// value, or an object with the old value for each file name; a file it leaves out did not have the field.
 export function expectationDigest(files, {changed = {}, added = []} = {}) {
   const rows = [];
   for (const [name, text] of files) {
@@ -135,9 +137,10 @@ export function expectationDigest(files, {changed = {}, added = []} = {}) {
     if (!Array.isArray(parsed?.cases)) continue;
     for (const item of parsed.cases) {
       if (!item || typeof item.id !== 'string' || added.includes(item.id)) continue;
-      const undo = changed[item.id];
+      const undo = [changed[item.id] ?? []].flat();
       const fields = Object.keys(item).filter(k => k.startsWith('expected') || k === 'reason').sort()
-        .map(k => [k, undo && k === 'expected' && item[k] === undo.to ? undo.from : item[k]]);
+        .map(k => [k, undo.find(u => (k === 'expected' || (k === 'reason' && undo.length > 1)) && item[k] === u.to)])
+        .map(([k, u]) => [k, !u ? item[k] : typeof u.from === 'object' ? u.from[name] : u.from]).filter(([, value]) => value !== undefined);
       rows.push(JSON.stringify([name, item.id, fields]));
     }
   }

@@ -1,13 +1,14 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError} from './der.mjs';
 import {MTC_ISSUANCE_OPEN} from './raw-mtc-issuance.mjs';
+import {RESPONDER_KEY_CERTIFICATE_UNDECIDED} from './raw-status.mjs';
 import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
   signerConstraints, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
-import {assessLongTermValues} from './cades-mtc.mjs';
+import {STATUS_AFTER_EXPIRY, assertStatusCovered, assertEvaluationTime, assessLongTermValues} from './cades-mtc.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
-import {chainTsaStatus} from './archive-tsa-status.mjs';
+import {assertTsaCertificatesCovered, chainTsaStatus} from './archive-tsa-status.mjs';
 
 const fail = code => { throw new DerError(code); };
 const digest = bytes => createHash('sha256').update(bytes).digest();
@@ -173,6 +174,8 @@ function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, 
     // document comes first. It is reported after every REJECTED check.
     let issuanceOpen = !signer.proven && MTC_ISSUANCE_OPEN.includes(issuance.reason) ? issuance.reason : null;
     if (!signer.proven && !issuanceOpen) fail(issuance.reason);
+    // The signer's form fault is refused at the signer step, before its status is read (profile section P1.2.19).
+    if (signer.formFault) fail('DER_MALFORMED');
     if (/^[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*\.[A-Za-z0-9_-]*$/.test(jwsJson.trim())) fail('JADES_SERIALIZATION_UNSUPPORTED');
     const jws = json(Buffer.from(jwsJson, 'utf8'), 'JADES_SERIALIZATION');
     if (Object.hasOwn(jws, 'signatures')) fail('JADES_SERIALIZATION_UNSUPPORTED');
@@ -273,6 +276,7 @@ function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, 
         ocspEvidence = [...list('ocspVals', 'OCSP'), ...laterRecords].filter(x => x.kind === 'OCSP').map(x => x.bytes);
       }
     }
+    const timing = [];
     if (archive !== undefined) {
       if (!archives.length) fail('JADES_ARCHIVE_TIMESTAMP_MISSING');
       // Clause 5.3.6.2.3 steps 1 b), 3 to 6 and 7a): payload, protected header and
@@ -285,7 +289,6 @@ function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, 
       // weaker than that of the arcTst before it.
       let previousLower = BigInt(stamp.genTimeMicros) - BigInt(stamp.accuracyMicros);
       let previousAlgorithm = 'sha256';
-      const timing = [];
       archiveTimestamps = archives.map(({index, value}, position) => {
         const covered = Buffer.from(`${jws.payload}.${jws.protected}.${jws.signature}.` + items.slice(0, index).join(''), 'ascii');
         const used = new Set();
@@ -318,21 +321,29 @@ function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, 
           tokens: claims.map(c => ({tsaSha256: c.tsaSha256, genTime: c.genTime, claimedUpperBoundMicros: c.claimedUpperBoundMicros,
             accuracySource: c.accuracySource}))};
       });
-      // Archive TSA revocation evidence among the carried CRLs, used only negatively;
+      // Archive TSA revocation evidence among the carried CRLs, used only negatively and for its time;
       // the parallel tokens of one arcTst share a position.
       tsaCheck = chainTsaStatus({stamps: timing, admitted, crls: crlEvidence, ocsps: ocspEvidence,
         signature: {...timestamp, lowerMicros: BigInt(stamp.genTimeMicros) - BigInt(stamp.accuracyMicros),
           upperMicros: BigInt(stamp.claimedUpperBoundMicros)}});
       if (tsaCheck.failure?.decision === 'REJECTED') fail(tsaCheck.failure.code);
+      assertEvaluationTime(lt.evaluatedAt, {uppers: timing.map(t => t.upperMicros), records: [tsaCheck.latestRecordAt]});
       archiveTimestamps.flatMap(a => a.tokens).forEach((token, k) => Object.assign(token, tsaCheck.statuses[k]));
     }
     issuanceOpen ??= longTerm?.issuanceOpen ?? null;
+    // An unsupported record about a TSA, after every REJECTED check and before an INDETERMINATE result.
+    if (tsaCheck?.failure?.decision === 'UNSUPPORTED') fail(tsaCheck.failure.code);
     if (issuanceOpen) fail(issuanceOpen);
     // After every REJECTED check; without a signature timestamp (B-B) the validity is only reported.
     if (stamp) assertSignerCovered(cert, stamp.claimedUpperBoundMicros);
+    if (longTerm) assertStatusCovered(longTerm, lt.evaluatedAt, tsaCheck?.firstSupportedUpperMicros ?? null);
     // The claimed signing time is iat.
     if (timestampDelaySeconds !== undefined) assertTimestampDelay(header.iat, timestampDelaySeconds, stamp.claimedUpperBoundMicros);
     const unsupported = tsaCheck?.failure, newest = tsaCheck?.newestSupported;
+    if (longTerm && !unsupported) assertTsaCertificatesCovered(lt.evaluatedAt, [
+      {authorities: [timestamp], upperMicros: BigInt(stamp.claimedUpperBoundMicros)},
+      ...archiveTimestamps.map((a, position) => ({authorities: timing.filter(t => t.position === position).map(t => admitted[t.tsa]),
+        upperMicros: BigInt(a.maxUpperBoundMicros)}))]);
     return {decision: unsupported ? 'INDETERMINATE' : archiveTimestamps.length ? 'JADES_LTA_BOUND_CLAIMS'
       : longTerm ? 'JADES_LT_BOUND_CLAIMS' : 'JADES_BOUND_CLAIMS', reason: unsupported ? unsupported.code : null, jwsSha256,
       certificateSha256: cert.sha256, mtcRevision: issuance.mtcRevision, ...signer.details,
@@ -348,13 +359,15 @@ function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, 
         ...(newest >= 0 ? {existenceAtMicros: archiveTimestamps[newest].claimedUpperBoundMicros} : {})} : {})};
   } catch (error) {
     if (!(error instanceof DerError)) throw error;
-    return {decision: error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED'
-      : [...MTC_ISSUANCE_OPEN, 'CADES_LT_CERTIFICATE_ON_HOLD', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', 'TARGET_NO_REVOCATION_AVAILABLE', 'SIGNER_CERT_OUT_OF_BOUNDS',
-        'SIGNER_PRIVATE_KEY_USAGE_UNPROVEN', 'TIMESTAMP_DELAY_SIGNING_TIME_MISSING', 'TIMESTAMP_DELAY_EXCEEDED'].includes(error.code)
-        ? 'INDETERMINATE' : 'REJECTED',
+    return {decision: jadesDecisionOf(error.code),
       reason: error.code, jwsSha256};
   }
 }
+
+// The decision of a code that ends the call: the codes without the suffix _UNSUPPORTED that leave the result open.
+const OPEN_CODES = [...MTC_ISSUANCE_OPEN, RESPONDER_KEY_CERTIFICATE_UNDECIDED, 'CADES_LT_CERTIFICATE_ON_HOLD', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', 'TARGET_NO_REVOCATION_AVAILABLE', 'SIGNER_CERT_OUT_OF_BOUNDS', 'REVOCATION_ISSUER_OUT_OF_BOUNDS', 'TSA_CERT_OUT_OF_BOUNDS', ...STATUS_AFTER_EXPIRY,
+  'SIGNER_PRIVATE_KEY_USAGE_UNPROVEN', 'TIMESTAMP_DELAY_SIGNING_TIME_MISSING', 'TIMESTAMP_DELAY_EXCEEDED'];
+export const jadesDecisionOf = code => code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : OPEN_CODES.includes(code) ? 'INDETERMINATE' : 'REJECTED';
 
 // PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
 export function assessJadesMtcSignature(input) {

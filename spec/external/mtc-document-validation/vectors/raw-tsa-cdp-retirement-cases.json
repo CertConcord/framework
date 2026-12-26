@@ -120,7 +120,7 @@
    "id": "tsa-cdp-ocsp-ignores-cdp",
    "tsa": "one",
    "crl": null,
-   "expected": "BOUNDED_PRE_REVOCATION_CLAIM",
+   "expected": "OCSP_SIGNING_KEY_USAGE",
    "mutation": "ocsp"
   }
  ]

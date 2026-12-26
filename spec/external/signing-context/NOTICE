@@ -31,6 +31,8 @@ chain-cases.json contains certificates made on 2026-12-23 from the serial number
 
 signhash-result-cases.json contains signatures made on 2026-12-23 with the RFC 9881 Appendix C.1 test keys of private-key-cases.json and one signature copied from mu-cases.json; they were made with public test keys and prove nothing about a real signer.
 
+private-key-attribute-cases.json contains example private keys of RFC 9881 Appendix C.1 and C.4 from private-key-cases.json, published test keys that must never be used for real signatures, under the same license and notice; on 2026-12-24 each was given the fields after privateKey that its "changed" field names.
+
 private-key-cases.json contains the example private keys of RFC 9881 Appendix C.1 and C.4, published test keys that must never be used for real signatures, under the same license and notice; its cases whose "changed" field is not null were changed on 2026-12-23 in the part that field names.
 
 cert-key-cases.json contains the three example certificates of RFC 9881 Appendix C.3, code components under the Revised BSD License in LICENSES/BSD-3-Clause-IETF.txt. Copyright (c) 2025 IETF Trust and the persons identified as the document authors. All rights reserved. Only the encoded certificates are copied; every case whose "changed" field is not null was changed from its base certificate on 2026-12-23 in the part that field names.

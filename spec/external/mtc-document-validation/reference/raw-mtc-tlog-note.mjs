@@ -3,8 +3,8 @@ import {createHash} from 'node:crypto';
 import {TextDecoder} from 'node:util';
 import {DerError} from './der.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
-import {parseRawMtcCertificateCandidate} from './raw-mtc-issuance.mjs';
-import {assessNoteRelativeIssuance} from './raw-mtc-relative.mjs';
+import {parseRawMtcCertificateCandidate, heldForm, withFormMark} from './raw-mtc-issuance.mjs';
+import {assessNoteRelativeIssuanceBeforeFormCheck} from './raw-mtc-relative.mjs';
 
 const label = Buffer.from('subtree/v1\n\0', 'ascii');
 const spkiPrefix = Buffer.from('30820532300b06096086480165030403110382052100', 'hex');
@@ -131,7 +131,7 @@ function assessRawMtcTlogNoteRelativeIssuance_unchecked({certificateDer, policy,
     if (candidate.admitted.mtcRevision !== '09') fail('MTC_NOTE_POLICY');
     const origin = `oid/1.3.6.1.4.1.${candidate.logId.origin}`;
     const parsed = parseNote(note, origin, candidate.admitted);
-    const result = assessNoteRelativeIssuance({certificateDer: certificate,
+    const result = assessNoteRelativeIssuanceBeforeFormCheck({certificateDer: certificate,
       policy: selectedPolicy, landmarkPublication,
       referenceCheckpoint: {treeSize: parsed.treeSize, rootHash: parsed.rootHash},
       checkpointSignatures: parsed.signatures, subtreeConsistencyProof},
@@ -146,5 +146,10 @@ function assessRawMtcTlogNoteRelativeIssuance_unchecked({certificateDer, policy,
 
 // PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
 export function assessRawMtcTlogNoteRelativeIssuance(input) {
-  return reportClassical(() => assessRawMtcTlogNoteRelativeIssuance_unchecked(input));
+  return withFormMark(assessRawMtcTlogNoteRelativeIssuanceBeforeFormCheck(input));
+}
+
+// Its result carries formFault, which the caller reports before it uses the result (raw-mtc-issuance.mjs heldForm).
+export function assessRawMtcTlogNoteRelativeIssuanceBeforeFormCheck(input) {
+  return heldForm(reportClassical(() => assessRawMtcTlogNoteRelativeIssuance_unchecked(input)), input?.certificateDer);
 }

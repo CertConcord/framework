@@ -12,7 +12,8 @@ function base64url(value) {
 // JSON.parse keeps the last duplicate member. A signed token must not let one
 // participant interpret a different member from the one selected here.
 function uniqueJson(bytes) {
-  const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  // Keep a byte order mark, so that the grammar below refuses it.
+  const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
   let at = 0;
   const space = () => { while (/[\t\n\r ]/.test(source[at] ?? '')) at++; };
   function string() {

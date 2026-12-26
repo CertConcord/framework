@@ -209,7 +209,8 @@ export function verifySubtreeRequest(text, witness) {
   return checkedSubtreeRequest(text, witness, false, true).request;
 }
 // HTTP captures a fixed native-key copy without delegating key selection to a caller.
-// The stateless service signs with this key, so it admits ML-DSA-87 only.
+// The stateless service signs with this key, so it admits ML-DSA-87 only. For the
+// previous key of a witness it uses verifySubtreeRequestForClient.
 export function verifySubtreeRequestForHttp(text, witness) {
   return checkedSubtreeRequest(text, witness, true, false);
 }
@@ -259,9 +260,12 @@ export function verifySubtreeCheckpoint(checkpoint, witness) {
   return checkedSubtreeCheckpoint(checkpoint, witness, false, true).checkpoint;
 }
 export function encodeSubtreeResponse(signature) {
-  requireValue(!utilTypes.isProxy(signature) && Buffer.isBuffer(signature) && utilTypes.isUint8Array(signature) && Reflect.apply(nativeByteLength, signature, []) === 4627, 'SUBTREE_SIGNATURE_LENGTH');
-  const bytes = copyNativeSpan(signature, 4627, 'SUBTREE_SIGNATURE_LENGTH');
-  return bytes.toString('base64') + '\n';
+  return copiedSignature(signature, 4627).toString('base64') + '\n';
+}
+// Copies the bytes that a signer returned. Exported for http.mjs only; not a public entry point.
+export function copiedSignature(signature, length) {
+  requireValue(!utilTypes.isProxy(signature) && Buffer.isBuffer(signature) && utilTypes.isUint8Array(signature) && Reflect.apply(nativeByteLength, signature, []) === length, 'SUBTREE_SIGNATURE_LENGTH');
+  return copyNativeSpan(signature, length, 'SUBTREE_SIGNATURE_LENGTH');
 }
 function responseSignature(text, length) {
   requireValue(typeof text === 'string' && text.length <= 8192 && /^[A-Za-z0-9+/]+={0,2}\n$/.test(text), 'SUBTREE_RESPONSE_ENCODING');

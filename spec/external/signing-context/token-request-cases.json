@@ -1,0 +1,6953 @@
+{
+  "description": "The client checks its oauth2/token request with the grant type \"authorization_code\" (CSC API 2.2.0 section 8.2.4) before it sends it, against its oauth2/authorize request and the answer at the redirect URI.",
+  "note": "The three inputs are decoded name and value pairs, in order. Every code verifier is fixed readable text, except in verifier-is-the-challenge, where it is the code challenge that belongs to that text. The SHA-256 value of the verifier is the code challenge where the case needs a matching pair. No verifier is random, and none may be used in practice. Every hash, client identifier, state, code and secret is a placeholder. The replay fails when the check reads a value that it must not read, or returns a placeholder.",
+  "cases": [
+    {
+      "id": "request",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "request-with-state-in-answer",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "request-with-redirect",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "details",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "details-with-count",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "details-same-text",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "details-short-type",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"credential\",\"credentialID\":\"credential-01\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "details-beside-another-type",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\": \"other\"}, {\"type\": \"https://cloudsignatureconsortium.org/2025/credential\", \"credentialID\": \"credential-01\", \"numSignatures\": 1, \"documentDigests\": [{\"hash\": \"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\", \"hashType\": \"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "request-other-order",
+      "rule": "accepted",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "grant_type",
+          "authorization_code"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "client-secret-not-read",
+      "rule": "not-read",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "client_secret",
+          "placeholder-secret"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "client-assertion-not-read",
+      "rule": "not-read",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "client_assertion",
+          "placeholder-assertion"
+        ],
+        [
+          "client_assertion_type",
+          "placeholder-type"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "unknown-name-not-read",
+      "rule": "not-read",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "clientData",
+          "placeholder-data"
+        ],
+        [
+          "resource",
+          "placeholder-resource"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "unread-value-number",
+      "rule": "not-read",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "client_secret",
+          5
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "redirect-not-a-uri",
+      "rule": "not-read",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "not a URI"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "not a URI"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "details-hash-algorithm-not-checked",
+      "rule": "not-read",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}],\"hashAlgorithmOID\":5}]"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "answer-lost",
+      "rule": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": null,
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "response-lost"
+    },
+    {
+      "id": "answer-error",
+      "rule": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "authorization-refused"
+    },
+    {
+      "id": "answer-other-state",
+      "rule": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-other"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "authorization-state-mismatch"
+    },
+    {
+      "id": "answer-code-empty",
+      "rule": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          ""
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          ""
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "authorization-answer-invalid"
+    },
+    {
+      "id": "first-request-plain-method",
+      "rule": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "code_challenge_method",
+          "plain"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "oauth-request-invalid"
+    },
+    {
+      "id": "first-request-object",
+      "rule": "answer",
+      "parameters": {},
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "first-request-scope-service",
+      "rule": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "service"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "authorization-scope-invalid"
+    },
+    {
+      "id": "token-request-null",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": null,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "token-request-object",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": {
+        "grant_type": "authorization_code"
+      },
+      "expect": "request-malformed"
+    },
+    {
+      "id": "token-request-text",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": "grant_type=authorization_code",
+      "expect": "request-malformed"
+    },
+    {
+      "id": "pair-of-one",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "x"
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "pair-of-three",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "x",
+          "y",
+          "z"
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "pair-null",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        null
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "name-number",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          5,
+          "x"
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "grant-type-null",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          null
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "client-id-null",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          null
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "code-null",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          null
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "code-verifier-null",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          null
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "redirect-number",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "5"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          5
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "details-parsed",
+      "rule": "form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          [
+            {
+              "type": "https://cloudsignatureconsortium.org/2025/credential",
+              "credentialID": "credential-01",
+              "numSignatures": 1,
+              "documentDigests": [
+                {
+                  "hash": "+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==",
+                  "hashType": "dtbsr"
+                }
+              ]
+            }
+          ]
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "token-request-empty",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "grant-type-absent",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "grant-type-refresh",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "refresh_token"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "grant-type-client",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "client_credentials"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "grant-type-other-case",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "Authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "client-id-absent",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "client-id-other",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-other"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "client-id-other-case",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "Placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "client-id-empty",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          ""
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "refresh-token-present",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "refresh_token",
+          "placeholder-refresh"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "scope-present",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "scope",
+          "credential"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "challenge-present",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "challenge-method-present",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "code-repeated",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "code-verifier-repeated",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "client-secret-repeated",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "client_secret",
+          "placeholder-secret"
+        ],
+        [
+          "client_secret",
+          "placeholder-secret"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "unknown-repeated",
+      "rule": "parameters",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "x",
+          "1"
+        ],
+        [
+          "x",
+          "2"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "code-absent",
+      "rule": "code",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-code-mismatch"
+    },
+    {
+      "id": "code-empty",
+      "rule": "code",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          ""
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-code-mismatch"
+    },
+    {
+      "id": "code-other",
+      "rule": "code",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-other"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-code-mismatch"
+    },
+    {
+      "id": "code-other-case",
+      "rule": "code",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "PLACEHOLDER-CODE"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-code-mismatch"
+    },
+    {
+      "id": "code-trailing-space",
+      "rule": "code",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code "
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-code-mismatch"
+    },
+    {
+      "id": "code-prefix",
+      "rule": "code",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-cod"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-code-mismatch"
+    },
+    {
+      "id": "redirect-absent",
+      "rule": "redirect",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "redirect-not-in-first-request",
+      "rule": "redirect",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "redirect-empty-not-in-first-request",
+      "rule": "redirect",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          ""
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "redirect-other",
+      "rule": "redirect",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "https://other.example/cb"
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "redirect-other-case",
+      "rule": "redirect",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "https://Client.example/cb?from=csc"
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "redirect-trailing-slash",
+      "rule": "redirect",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc/"
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "redirect-encoded",
+      "rule": "redirect",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "https%3A%2F%2Fclient.example%2Fcb%3Ffrom%3Dcsc"
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "redirect-without-query",
+      "rule": "redirect",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb"
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "verifier-43-characters",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "WXKLOt6bNSecSF6eOT2DJyhCs5PcUAEjzrpka1_hq2U"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-of-another-request-000"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "verifier-128-characters",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "KsgPWcnirtM5IChAQF7Ja5nKHjgKST6RKOT8IO1qvrQ"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "verifier-every-kind-of-character",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "4xeNnpZGhYcoxEEaL0NJE5pmcxIu43MlxIjhPfKNOhY"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "Placeholder-verifier.with_every~kind-of-character-0"
+        ]
+      ],
+      "expect": "requestable"
+    },
+    {
+      "id": "verifier-42-characters",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "GE8WmxqIvz42L-xhPQxbpTnK_Jni5PtmXyHF9uBZvTA"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-000000000"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-129-characters",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "hB3SOQcxQ6YlH3FRuK-E4ToOLzrt_M1BJFI_bAV0670"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-empty",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          ""
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-with-plus",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "2eQpqby5Mmlw3PmcnxiZEBNhj87PMXlUVs_SbLRVxsg"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000+"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-with-slash",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "_IfhPFlFz5zsWPH-FQdQeyMQ9uholFet_x8X1xU36rk"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000/"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-with-equals",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "XcQCeUzyStVxn73g_x94uyc6u7zhLgY2QGmxDp-Drj8"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000="
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-with-percent",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "QrWNf0TFua5phpS3fsJqTQgrpZXuRzXKUc6dJcegQKE"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000%"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-with-space",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "6ICCRKUNqsyOpXUqM7TLBXrZ9iPeru3RFZQT6I9JSWs"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000 "
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-with-line-feed-at-the-end",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "zT1enGtRN5SBnrRlAT8tEKigKuwsY4kQupHAKHEfYsk"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000\n"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-with-not-ascii",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "uB2pu-Pz0jEV4kKvKib4ivI69Tp70iXdRhBpVNzA6bs"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000é"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-absent",
+      "rule": "verifier-form",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "verifier-of-another-request",
+      "rule": "verifier-hash",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-of-another-request-000"
+        ]
+      ],
+      "expect": "code-verifier-mismatch"
+    },
+    {
+      "id": "verifier-one-character-longer",
+      "rule": "verifier-hash",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-00000000000"
+        ]
+      ],
+      "expect": "code-verifier-mismatch"
+    },
+    {
+      "id": "verifier-other-case",
+      "rule": "verifier-hash",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "PLACEHOLDER-VERIFIER-NOT-FOR-USE-0000000000"
+        ]
+      ],
+      "expect": "code-verifier-mismatch"
+    },
+    {
+      "id": "challenge-other-case",
+      "rule": "verifier-hash",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "A7hBwCC3m1-asdVjR0wpG0FKMFZUx9vcWnZSP1X1U94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "code-verifier-mismatch"
+    },
+    {
+      "id": "verifier-is-the-challenge",
+      "rule": "verifier-hash",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ]
+      ],
+      "expect": "code-verifier-mismatch"
+    },
+    {
+      "id": "challenge-of-the-decoded-verifier",
+      "rule": "verifier-hash",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "fDVXgl1vnpkW6XAYC7n0aIe5I-4kEAvLBO7QupKz7JQ"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "code-verifier-mismatch"
+    },
+    {
+      "id": "details-absent",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-not-in-first-request",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-empty-text",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          ""
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-not-json",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-object",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "{\"type\": \"https://cloudsignatureconsortium.org/2025/credential\", \"credentialID\": \"credential-01\", \"numSignatures\": 1, \"documentDigests\": [{\"hash\": \"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\", \"hashType\": \"dtbsr\"}]}"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-empty-list",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[]"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-only-another-type",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"other\"}]"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-entry-twice",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]},{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-member-repeated",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-02\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-hashes-member",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}],\"hashes\":[\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\"]}]"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-hash-type-sodr",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"sodr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-details-invalid"
+    },
+    {
+      "id": "details-credential-absent",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "details-credential-other",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-02\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "details-digests-absent",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\"}]"
+        ]
+      ],
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "details-digests-other",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"documentDigests\":[{\"hash\":\"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg==\"}]}]"
+        ]
+      ],
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "details-digests-two",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\"},{\"hash\":\"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg==\"}]}]"
+        ]
+      ],
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "details-count-two",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":2,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "details-count-string",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":\"1\",\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "details-count-null",
+      "rule": "details",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":null,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "order-answer-before-form",
+      "rule": "order",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ]
+      ],
+      "tokenRequest": null,
+      "expect": "authorization-refused"
+    },
+    {
+      "id": "order-form-before-parameters",
+      "rule": "order",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "refresh_token"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          null
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "order-parameters-before-code",
+      "rule": "order",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-other"
+        ],
+        [
+          "code",
+          "placeholder-other"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ]
+      ],
+      "expect": "token-request-invalid"
+    },
+    {
+      "id": "order-code-before-redirect",
+      "rule": "order",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-other"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "expect": "token-code-mismatch"
+    },
+    {
+      "id": "order-redirect-before-verifier",
+      "rule": "order",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "redirect_uri",
+          "https://client.example/cb?from=csc"
+        ]
+      ],
+      "expect": "token-redirect-mismatch"
+    },
+    {
+      "id": "order-verifier-form-before-hash",
+      "rule": "order",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000+"
+        ]
+      ],
+      "expect": "code-verifier-invalid"
+    },
+    {
+      "id": "order-verifier-before-details",
+      "rule": "order",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-of-another-request-000"
+        ]
+      ],
+      "expect": "code-verifier-mismatch"
+    },
+    {
+      "id": "order-details-credential-before-hash",
+      "rule": "order",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "tokenRequest": [
+        [
+          "grant_type",
+          "authorization_code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code_verifier",
+          "placeholder-verifier-not-for-use-0000000000"
+        ],
+        [
+          "authorization_details",
+          "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-02\",\"numSignatures\":2,\"documentDigests\":[{\"hash\":\"+//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++//++w==\",\"hashType\":\"dtbsr\"}]}]"
+        ]
+      ],
+      "expect": "authorization-credential-mismatch"
+    }
+  ]
+}

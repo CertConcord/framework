@@ -85,7 +85,8 @@
       "signer": "signer-new-key",
       "responder": "delegate-new-key-without-nocheck",
       "crl": "responder-crl-new-key",
-      "expected": "GOOD"
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
     },
     {
       "id": "rollover-delegate-new-key-delegate-revoked-by-new-key-crl",

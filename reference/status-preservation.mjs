@@ -1,6 +1,7 @@
 import { ALG, keyID } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
+import { failureMark, markingFailure } from './timestamp.mjs';
 import { VerificationError } from './verification-result.mjs';
 
 const SHA256 = '2.16.840.1.101.3.4.2.1',
@@ -11,7 +12,9 @@ const need = (ok, reason, overall = 'INVALID') => {
 };
 
 // The caller authenticates the typed CMS and its exact embedded signer first.
-// This proof protects the complete CMS independently of the original package.
+// This proof protects the complete CMS independently of the original package. Returns the upper
+// bound of the first timestamp and, when tokens of the record carry revocation records that were
+// not evaluated, the list that verifyERSPreservation reports. An error carries that list too.
 export function verifyStatusPreservation(member, publishedAt, trust, K, preservation, prefix) {
   need(
     Buffer.isBuffer(member.evidenceRecord) &&
@@ -39,7 +42,18 @@ export function verifyStatusPreservation(member, publishedAt, trust, K, preserva
   const policy = { ...preservation, dataValidUntil: Math.min(...bounds) },
     first = verifyERSOriginalProof(member.evidenceRecord, member.cms, policy),
     proofTime = first.proofOfExistenceUpperBound;
-  need(integer(publishedAt) && publishedAt <= proofTime && proofTime <= K, prefix + '_PROOF_TIME');
-  verifyERSPreservation(member.evidenceRecord, member.cms, { ...policy, at: K });
-  return proofTime;
+  return markingFailure(
+    (error) => failureMark(error) ?? first.unevaluatedRevocation,
+    () => {
+      need(
+        integer(publishedAt) && publishedAt <= proofTime && proofTime <= K,
+        prefix + '_PROOF_TIME',
+      );
+      const { unevaluatedRevocation } = verifyERSPreservation(member.evidenceRecord, member.cms, {
+        ...policy,
+        at: K,
+      });
+      return { proofTime, unevaluatedRevocation };
+    },
+  );
 }

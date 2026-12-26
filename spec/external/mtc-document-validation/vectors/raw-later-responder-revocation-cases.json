@@ -1,0 +1,1672 @@
+{
+  "format": "later-responder-revocation-cases-v1",
+  "cases": [
+    {
+      "id": "later-responder-ordinary-not-listed",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "clean",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-affiliation-changed",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-affiliation-changed",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-superseded",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-superseded",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-cessation",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-cessation",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-no-reason",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-no-reason",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-no-reason-early-receipt",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-no-reason",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 60,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-no-reason-dated-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-no-reason",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-no-reason-dated-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-no-reason",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-key-compromise",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-key-compromise-early-receipt",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 60,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-key-compromise-dated-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-key-compromise-dated-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-ca-compromise",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-ca-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-ca-compromise-early-receipt",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-ca-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 60,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-ca-compromise-dated-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-ca-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-ca-compromise-dated-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-ca-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-aa-compromise",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-aa-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-aa-compromise-early-receipt",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-aa-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 60,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-aa-compromise-dated-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-aa-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-aa-compromise-dated-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-aa-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-unspecified",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-unspecified-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1799,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-unspecified-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1800,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-hold",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-hold",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-hold-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-hold",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1799,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-hold-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-hold",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1800,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-privilege-withdrawn",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-privilege-withdrawn",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-privilege-withdrawn-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-privilege-withdrawn",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1799,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-privilege-withdrawn-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-privilege-withdrawn",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1800,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-unspecified-dated-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-unspecified-dated-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-superseded-dated",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-superseded",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-invalidity-after-revocation-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "invalidity-after-revocation",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1799,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-invalidity-after-revocation-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "invalidity-after-revocation",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1800,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-revoked-before-produced",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "compromise-before-produced",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "later-responder-ordinary-invalidity-before-produced",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "invalidity-before-produced",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "later-responder-ordinary-revocation-time-only-invalidity-before-produced",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "invalidity-before-produced",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 0,
+      "compromiseMode": "revocation-time-only",
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-revocation-time-only-superseded",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "invalidity-before-produced-superseded",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "compromiseMode": "revocation-time-only",
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-revocation-time-only-dated-receipt-before",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "compromiseMode": "revocation-time-only",
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-revocation-time-only-dated-receipt-at",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "dated-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "compromiseMode": "revocation-time-only",
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-next-update-passed",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-key-compromise",
+      "stateAt": 691200,
+      "knownAt": 777600,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-next-update-passed-superseded",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "later-superseded",
+      "stateAt": 691200,
+      "knownAt": 777600,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "later-responder-ordinary-no-next-update",
+      "path": "ordinary",
+      "record": "good-no-next-update",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-no-next-update-superseded",
+      "path": "ordinary",
+      "record": "good-no-next-update",
+      "crl": "later-superseded",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "later-responder-ordinary-target-revoked",
+      "path": "ordinary",
+      "record": "revoked",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "later-responder-ordinary-target-on-hold",
+      "path": "ordinary",
+      "record": "hold",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "OCSP_CERTIFICATE_ON_HOLD"
+    },
+    {
+      "id": "later-responder-ordinary-target-revoked-after-state",
+      "path": "ordinary",
+      "record": "revoked",
+      "crl": "later-key-compromise",
+      "stateAt": -172800,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "REVOCATION_AFTER_STATE_TIME"
+    },
+    {
+      "id": "later-responder-ordinary-target-unknown",
+      "path": "ordinary",
+      "record": "unknown",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "later-responder-ordinary-entry-last",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "other-then-responder",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-entry-first",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "responder-then-other",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-ordinary-crl-at-known",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "at-known",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-crl-after-known",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "after-known",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
+    },
+    {
+      "id": "later-responder-ordinary-crl-after-known-target-revoked",
+      "path": "ordinary",
+      "record": "revoked",
+      "crl": "after-known",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
+    },
+    {
+      "id": "later-responder-ordinary-crl-entry-at-issue",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "entry-at-issue",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-crl-future-entry-first",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "future-entry-first",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-ordinary-crl-future-entry-last",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "future-entry-last",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-ordinary-crl-future-entry-of-responder",
+      "path": "ordinary",
+      "record": "good",
+      "crl": "future-entry-of-responder",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-ordinary-crl-future-entry-target-revoked",
+      "path": "ordinary",
+      "record": "revoked",
+      "crl": "future-entry-first",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-ordinary-expired-responder-crl-kept-before-end",
+      "path": "ordinary",
+      "record": "good-short",
+      "crl": "kept-before-end",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "responder": "short-responder",
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-expired-responder-crl-kept-at-end",
+      "path": "ordinary",
+      "record": "good-short",
+      "crl": "kept-at-end",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "responder": "short-responder",
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-expired-responder-crl-kept-after-end",
+      "path": "ordinary",
+      "record": "good-short",
+      "crl": "kept-after-end",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "responder": "short-responder",
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-ordinary-new-key-not-listed",
+      "path": "ordinary",
+      "record": "good-new-key",
+      "crl": "new-key-clean",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "responder": "new-key-responder",
+      "signer": true,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-ordinary-new-key-key-compromise",
+      "path": "ordinary",
+      "record": "good-new-key",
+      "crl": "new-key-later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "responder": "new-key-responder",
+      "signer": true,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-not-listed",
+      "path": "mtc",
+      "record": "good",
+      "crl": "clean",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-affiliation-changed",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-affiliation-changed",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-superseded",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-superseded",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-cessation",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-cessation",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-no-reason",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-no-reason",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-no-reason-early-receipt",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-no-reason",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 60,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-no-reason-dated-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-no-reason",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-no-reason-dated-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-no-reason",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-key-compromise",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-key-compromise-early-receipt",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 60,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-key-compromise-dated-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-key-compromise-dated-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-ca-compromise",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-ca-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-ca-compromise-early-receipt",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-ca-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 60,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-ca-compromise-dated-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-ca-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-ca-compromise-dated-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-ca-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-aa-compromise",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-aa-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-aa-compromise-early-receipt",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-aa-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 60,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-aa-compromise-dated-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-aa-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-aa-compromise-dated-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-aa-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-unspecified",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-unspecified-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1799,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-unspecified-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1800,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-hold",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-hold",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-hold-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-hold",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1799,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-hold-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-hold",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1800,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-privilege-withdrawn",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-privilege-withdrawn",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-privilege-withdrawn-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-privilege-withdrawn",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1799,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-privilege-withdrawn-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-privilege-withdrawn",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1800,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-unspecified-dated-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-unspecified-dated-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-unspecified",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-superseded-dated",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-superseded",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-invalidity-after-revocation-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "invalidity-after-revocation",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1799,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-invalidity-after-revocation-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "invalidity-after-revocation",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 1800,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-revoked-before-produced",
+      "path": "mtc",
+      "record": "good",
+      "crl": "compromise-before-produced",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "later-responder-mtc-invalidity-before-produced",
+      "path": "mtc",
+      "record": "good",
+      "crl": "invalidity-before-produced",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_REVOKED"
+    },
+    {
+      "id": "later-responder-mtc-revocation-time-only-invalidity-before-produced",
+      "path": "mtc",
+      "record": "good",
+      "crl": "invalidity-before-produced",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 0,
+      "compromiseMode": "revocation-time-only",
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-revocation-time-only-superseded",
+      "path": "mtc",
+      "record": "good",
+      "crl": "invalidity-before-produced-superseded",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "compromiseMode": "revocation-time-only",
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-revocation-time-only-dated-receipt-before",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 599,
+      "compromiseMode": "revocation-time-only",
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-revocation-time-only-dated-receipt-at",
+      "path": "mtc",
+      "record": "good",
+      "crl": "dated-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 600,
+      "compromiseMode": "revocation-time-only",
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-next-update-passed",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-key-compromise",
+      "stateAt": 691200,
+      "knownAt": 777600,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-next-update-passed-superseded",
+      "path": "mtc",
+      "record": "good",
+      "crl": "later-superseded",
+      "stateAt": 691200,
+      "knownAt": 777600,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "later-responder-mtc-no-next-update",
+      "path": "mtc",
+      "record": "good-no-next-update",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-no-next-update-superseded",
+      "path": "mtc",
+      "record": "good-no-next-update",
+      "crl": "later-superseded",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "STATUS_INTERVAL_NOT_COVERED"
+    },
+    {
+      "id": "later-responder-mtc-target-revoked",
+      "path": "mtc",
+      "record": "revoked",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REVOKED"
+    },
+    {
+      "id": "later-responder-mtc-target-on-hold",
+      "path": "mtc",
+      "record": "hold",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "OCSP_CERTIFICATE_ON_HOLD"
+    },
+    {
+      "id": "later-responder-mtc-target-revoked-after-state",
+      "path": "mtc",
+      "record": "revoked",
+      "crl": "later-key-compromise",
+      "stateAt": -172800,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "REVOCATION_AFTER_STATE_TIME"
+    },
+    {
+      "id": "later-responder-mtc-target-unknown",
+      "path": "mtc",
+      "record": "unknown",
+      "crl": "later-key-compromise",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "UNKNOWN"
+    },
+    {
+      "id": "later-responder-mtc-entry-last",
+      "path": "mtc",
+      "record": "good",
+      "crl": "other-then-responder",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-entry-first",
+      "path": "mtc",
+      "record": "good",
+      "crl": "responder-then-other",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-mtc-crl-at-known",
+      "path": "mtc",
+      "record": "good",
+      "crl": "at-known",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-crl-after-known",
+      "path": "mtc",
+      "record": "good",
+      "crl": "after-known",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
+    },
+    {
+      "id": "later-responder-mtc-crl-after-known-target-revoked",
+      "path": "mtc",
+      "record": "revoked",
+      "crl": "after-known",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
+    },
+    {
+      "id": "later-responder-mtc-crl-entry-at-issue",
+      "path": "mtc",
+      "record": "good",
+      "crl": "entry-at-issue",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "GOOD"
+    },
+    {
+      "id": "later-responder-mtc-crl-future-entry-first",
+      "path": "mtc",
+      "record": "good",
+      "crl": "future-entry-first",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-mtc-crl-future-entry-last",
+      "path": "mtc",
+      "record": "good",
+      "crl": "future-entry-last",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-mtc-crl-future-entry-of-responder",
+      "path": "mtc",
+      "record": "good",
+      "crl": "future-entry-of-responder",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-mtc-crl-future-entry-target-revoked",
+      "path": "mtc",
+      "record": "revoked",
+      "crl": "future-entry-first",
+      "stateAt": 60,
+      "knownAt": 86400,
+      "receiptAt": 43200,
+      "expected": "REJECTED",
+      "reason": "RESPONDER_CRL_TIME"
+    }
+  ],
+  "historyCases": [
+    {
+      "id": "later-responder-history-ordinary-not-listed",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "clean",
+      "evaluatedAt": 172800,
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-ordinary-superseded",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "later-superseded",
+      "evaluatedAt": 172800,
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-ordinary-superseded-next-update-passed",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "later-superseded",
+      "evaluatedAt": 864000,
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-ordinary-key-compromise",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-no-reason",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "later-no-reason",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-unspecified",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "later-unspecified",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-key-compromise-next-update-passed",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 864000,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-key-compromise-dated",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "dated-key-compromise",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-revocation-time-only-invalidity-before-produced",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "invalidity-before-produced",
+      "evaluatedAt": 172800,
+      "compromiseMode": "revocation-time-only",
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-target-revoked",
+      "path": "ordinary",
+      "head": "revoked",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "facts": [
+        "DENY"
+      ]
+    },
+    {
+      "id": "later-responder-history-ordinary-target-unknown",
+      "path": "ordinary",
+      "head": "unknown",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "facts": [
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "later-responder-history-ordinary-good-then-revoked",
+      "path": "ordinary",
+      "head": "good-then-revoked",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-good-then-revoked-superseded",
+      "path": "ordinary",
+      "head": "good-then-revoked",
+      "crl": "later-superseded",
+      "evaluatedAt": 172800,
+      "facts": [
+        "DENY"
+      ]
+    },
+    {
+      "id": "later-responder-history-ordinary-revoked-then-good",
+      "path": "ordinary",
+      "head": "revoked-then-good",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-revoked-then-good-superseded",
+      "path": "ordinary",
+      "head": "revoked-then-good",
+      "crl": "later-superseded",
+      "evaluatedAt": 172800,
+      "facts": [
+        "DENY"
+      ]
+    },
+    {
+      "id": "later-responder-history-ordinary-crl-at-evaluated",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "at-evaluated",
+      "evaluatedAt": 172800,
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-ordinary-crl-after-evaluated",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "after-evaluated",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_CRL_NOT_YET_KNOWN"
+    },
+    {
+      "id": "later-responder-history-ordinary-crl-future-entry",
+      "path": "ordinary",
+      "head": "good",
+      "crl": "future-entry-last",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-history-ordinary-later-head-key-compromise",
+      "path": "ordinary",
+      "head": "good-by-ca",
+      "crl": "late-key-compromise",
+      "evaluatedAt": 172800,
+      "laterHead": "added-good",
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-ordinary-later-head-superseded",
+      "path": "ordinary",
+      "head": "good-by-ca",
+      "crl": "late-superseded",
+      "evaluatedAt": 172800,
+      "laterHead": "added-good",
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-not-listed",
+      "path": "mtc",
+      "head": "good",
+      "crl": "clean",
+      "evaluatedAt": 172800,
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-superseded",
+      "path": "mtc",
+      "head": "good",
+      "crl": "later-superseded",
+      "evaluatedAt": 172800,
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-superseded-next-update-passed",
+      "path": "mtc",
+      "head": "good",
+      "crl": "later-superseded",
+      "evaluatedAt": 864000,
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-key-compromise",
+      "path": "mtc",
+      "head": "good",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-no-reason",
+      "path": "mtc",
+      "head": "good",
+      "crl": "later-no-reason",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-unspecified",
+      "path": "mtc",
+      "head": "good",
+      "crl": "later-unspecified",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-key-compromise-next-update-passed",
+      "path": "mtc",
+      "head": "good",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 864000,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-key-compromise-dated",
+      "path": "mtc",
+      "head": "good",
+      "crl": "dated-key-compromise",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-revocation-time-only-invalidity-before-produced",
+      "path": "mtc",
+      "head": "good",
+      "crl": "invalidity-before-produced",
+      "evaluatedAt": 172800,
+      "compromiseMode": "revocation-time-only",
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-target-revoked",
+      "path": "mtc",
+      "head": "revoked",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "facts": [
+        "DENY"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-target-unknown",
+      "path": "mtc",
+      "head": "unknown",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "facts": [
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-good-then-revoked",
+      "path": "mtc",
+      "head": "good-then-revoked",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-good-then-revoked-superseded",
+      "path": "mtc",
+      "head": "good-then-revoked",
+      "crl": "later-superseded",
+      "evaluatedAt": 172800,
+      "facts": [
+        "DENY"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-revoked-then-good",
+      "path": "mtc",
+      "head": "revoked-then-good",
+      "crl": "later-key-compromise",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-revoked-then-good-superseded",
+      "path": "mtc",
+      "head": "revoked-then-good",
+      "crl": "later-superseded",
+      "evaluatedAt": 172800,
+      "facts": [
+        "DENY"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-crl-at-evaluated",
+      "path": "mtc",
+      "head": "good",
+      "crl": "at-evaluated",
+      "evaluatedAt": 172800,
+      "facts": [
+        "ALLOW"
+      ]
+    },
+    {
+      "id": "later-responder-history-mtc-crl-after-evaluated",
+      "path": "mtc",
+      "head": "good",
+      "crl": "after-evaluated",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_CRL_NOT_YET_KNOWN"
+    },
+    {
+      "id": "later-responder-history-mtc-crl-future-entry",
+      "path": "mtc",
+      "head": "good",
+      "crl": "future-entry-last",
+      "evaluatedAt": 172800,
+      "throws": "RESPONDER_CRL_TIME"
+    },
+    {
+      "id": "later-responder-history-mtc-later-head-key-compromise",
+      "path": "mtc",
+      "head": "good-by-ca",
+      "crl": "late-key-compromise",
+      "evaluatedAt": 172800,
+      "laterHead": "added-good",
+      "throws": "RESPONDER_REVOKED_AFTER_RESPONSE"
+    },
+    {
+      "id": "later-responder-history-mtc-later-head-superseded",
+      "path": "mtc",
+      "head": "good-by-ca",
+      "crl": "late-superseded",
+      "evaluatedAt": 172800,
+      "laterHead": "added-good",
+      "facts": [
+        "ALLOW"
+      ]
+    }
+  ]
+}

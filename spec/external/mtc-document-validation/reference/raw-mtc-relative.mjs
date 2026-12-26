@@ -1,15 +1,15 @@
 import {reportClassical} from './cert-der.mjs';
 import {createHash} from 'node:crypto';
 import {DerError} from './der.mjs';
-import {MTC_ISSUANCE_OPEN, assessRawMtcIssuance, parseRawMtcCertificateCandidate} from './raw-mtc-issuance.mjs';
+import {MTC_ISSUANCE_OPEN, assessRawMtcIssuanceBeforeFormCheck, heldForm, parseRawMtcCertificateCandidate, withFormMark} from './raw-mtc-issuance.mjs';
 import {parseMtcLandmarkPublication,
   selectMtcLandmarkSubtree} from './raw-mtc-landmark.mjs';
 import {verifyMtcReferenceCheckpoint} from './raw-mtc-checkpoint.mjs';
 import {verifyMtcSubtreeConsistencyProof} from './raw-mtc-consistency.mjs';
-import {assessRawMtcLdpResponse} from './raw-mtc-ldp.mjs';
+import {assessRawMtcLdpResponseBeforeFormCheck} from './raw-mtc-ldp.mjs';
 import {MAX_MTC_LDP_RESPONSE_BYTES} from './raw-mtc-ldp.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
-import {assessRawMtcTlogNoteRelativeIssuance, MAX_MTC_TLOG_NOTE_BYTES} from './raw-mtc-tlog-note.mjs';
+import {assessRawMtcTlogNoteRelativeIssuanceBeforeFormCheck, MAX_MTC_TLOG_NOTE_BYTES} from './raw-mtc-tlog-note.mjs';
 
 const fail = code => { throw new DerError(code); };
 const decimal = value => typeof value === 'string' && /^(?:0|[1-9][0-9]*)$/.test(value);
@@ -119,12 +119,13 @@ function assessRawMtcRelativeIssuance_unchecked({certificateDer, policy,
 // Section 6: the issuance of a document signing certificate, standalone under section 3.4
 // (mtcPolicy) or landmark-relative under section 3.5 (relative: its policy and
 // either the retained LDP response or the direct checkpoint proof inputs).
-// Exactly one is given; otherwise null, which the container reports as its input error.
+// Exactly one is given; otherwise null, which the container reports as its input error. proven judges the issuance only and
+// is not a conclusion: formFault, the certificate's version fault or null, is reported by the caller before it relies on it.
 export function assessMtcSignerIssuance({certificateDer, mtcPolicy, relative}) {
   if ((mtcPolicy === undefined) === (relative === undefined)) return null;
   if (relative === undefined) {
-    const result = assessRawMtcIssuance({certificateDer, policy: mtcPolicy});
-    return {proven: result.decision === 'ISSUANCE_PROVEN', result, details: {issuance: 'STANDALONE',
+    const result = assessRawMtcIssuanceBeforeFormCheck({certificateDer, policy: mtcPolicy});
+    return {proven: result.decision === 'ISSUANCE_PROVEN', formFault: result.formFault, result, details: {issuance: 'STANDALONE',
       ...(result.keyStateTime === undefined ? {} : {keyStateTime: result.keyStateTime})}};
   }
   if (!relative || typeof relative !== 'object') return null;
@@ -133,17 +134,17 @@ export function assessMtcSignerIssuance({certificateDer, mtcPolicy, relative}) {
   relative = captured.relative;
   const {ldp, note} = captured;
   const result = ldp
-    ? assessRawMtcLdpResponse({certificateDer, policy: relative.policy,
+    ? assessRawMtcLdpResponseBeforeFormCheck({certificateDer, policy: relative.policy,
       responseBytes: relative.ldpResponseBytes})
-    : note ? assessRawMtcTlogNoteRelativeIssuance({certificateDer, policy: relative.policy,
+    : note ? assessRawMtcTlogNoteRelativeIssuanceBeforeFormCheck({certificateDer, policy: relative.policy,
       landmarkPublication: relative.landmarkPublication, noteBytes: relative.checkpointNoteBytes,
       subtreeConsistencyProof: relative.subtreeConsistencyProof})
-    : assessRawMtcRelativeIssuance({certificateDer, policy: relative.policy,
+    : assessRawMtcRelativeIssuanceBeforeFormCheck({certificateDer, policy: relative.policy,
       landmarkPublication: relative.landmarkPublication, referenceCheckpoint: relative.referenceCheckpoint,
       checkpointSignatures: relative.checkpointSignatures,
       subtreeConsistencyProof: relative.subtreeConsistencyProof});
   const proven = result.decision === (ldp ? 'LDP_RELATIVE_ISSUANCE_BOUND' : 'RELATIVE_ISSUANCE_BOUND');
-  return {proven, result, details: proven ? {issuance: 'RELATIVE',
+  return {proven, formFault: result.formFault, result, details: proven ? {issuance: 'RELATIVE',
     ...(result.keyStateTime === undefined ? {} : {keyStateTime: result.keyStateTime}), relativeIssuance: {
     landmarkNumber: result.landmarkNumber, landmarkPublicationSha256: result.landmarkPublicationSha256,
     referenceTreeSize: ldp ? result.checkpointTreeSize : result.referenceTreeSize,
@@ -158,12 +159,18 @@ export function assessMtcSignerIssuance({certificateDer, mtcPolicy, relative}) {
 }
 
 // Internal to raw-mtc-tlog-note.mjs, whose entry reports the classical signatures. The unavailable cosigners
-// come from the parsed note, so they are a separate argument that no caller input can supply.
-export function assessNoteRelativeIssuance(input, unavailableCosigners) {
-  return assessRawMtcRelativeIssuance_unchecked(input, unavailableCosigners);
+// come from the parsed note, so they are a separate argument that no caller input can supply. Its result carries
+// formFault, which the caller reports before it uses the result (raw-mtc-issuance.mjs heldForm).
+export function assessNoteRelativeIssuanceBeforeFormCheck(input, unavailableCosigners) {
+  return heldForm(assessRawMtcRelativeIssuance_unchecked(input, unavailableCosigners), input?.certificateDer);
 }
 
 // PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
 export function assessRawMtcRelativeIssuance(input) {
-  return reportClassical(() => assessRawMtcRelativeIssuance_unchecked(input));
+  return withFormMark(assessRawMtcRelativeIssuanceBeforeFormCheck(input));
+}
+
+// Its result carries formFault, which the caller reports before it uses the result (raw-mtc-issuance.mjs heldForm).
+export function assessRawMtcRelativeIssuanceBeforeFormCheck(input) {
+  return heldForm(reportClassical(() => assessRawMtcRelativeIssuance_unchecked(input)), input?.certificateDer);
 }

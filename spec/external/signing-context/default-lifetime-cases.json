@@ -1,0 +1,175 @@
+{
+ "description": "The record before submission after a granted renewal without expiresIn: the SAD ends 3600 seconds after the renewal request was sent (CSC API 2.2.0 section 11.11), also when the lifetime before it ended earlier or later.",
+ "note": "records and cases have the form of submission-cases.json. The first SAD lives for 300 seconds in short and for 7200 in long. Every SAD and authentication value is a placeholder.",
+ "now": 1798027260,
+ "records": {
+  "short": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "long": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 7200
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3"
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "default-lifetime-short-last-second",
+   "record": "short",
+   "now": 1798030829,
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "default-lifetime-short-expired",
+   "record": "short",
+   "now": 1798030830,
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "default-lifetime-long-last-second",
+   "record": "long",
+   "now": 1798030829,
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "default-lifetime-long-expired",
+   "record": "long",
+   "now": 1798030830,
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  }
+ ]
+}

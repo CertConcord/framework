@@ -5,11 +5,16 @@ import { AuthorityError, lowerBoundQuery, statusAuthorityQueries } from './autho
 import { parseCertificate, RRA } from './pki.mjs';
 import { readControl, evaluateStatus } from './state.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
-import { evaluateTimestampToken } from './timestamp.mjs';
+import {
+  evaluateTimestampToken,
+  notingRevocation,
+  unevaluatedRevocationQuery,
+} from './timestamp.mjs';
 import {
   evaluationPhase,
   evaluated,
   evaluatedCheck,
+  evaluatedTimestampMark,
   verificationOutcome,
   VerificationError,
 } from './verification-result.mjs';
@@ -370,12 +375,17 @@ export function verifyDocumentEvidence(
       'DOCUMENT_TIMESTAMP_TRUST_REQUIRED',
     );
     const objects = Object.entries(values).map(([type, payload]) => ({ type, payload }));
-    ({ info: timeResult, subsetFailure } = evaluateTimestampToken(values.DocumentTimestamp, {
-      ...trust.timestamp,
-      imprint: documentTimestampImprint(format, objects),
-      at: knowledgeTime,
-      maxFutureSkew: 0,
-    }));
+    ({ info: timeResult, subsetFailure } = notingRevocation(
+      values.DocumentTimestamp,
+      evaluatedTimestampMark(evaluation),
+      () =>
+        evaluateTimestampToken(values.DocumentTimestamp, {
+          ...trust.timestamp,
+          imprint: documentTimestampImprint(format, objects),
+          at: knowledgeTime,
+          maxFutureSkew: 0,
+        }),
+    ));
     const tsa = parseCertificate(trust.timestamp.certificate);
     // Without accuracy the token gives no upper bound and the package cannot be VALID. The
     // bound is still at or after genTime, and an accepted one is at or after the execution
@@ -447,6 +457,7 @@ export function verifyDocumentEvidence(
             genTime: timeResult.genTime,
             stateTime: timeResult.poeUpperBound,
             knowledgeTime,
+            ...unevaluatedRevocationQuery(timeResult, values.DocumentTimestamp),
           },
           'DOCUMENT_TIMESTAMP_STATUS',
           'time',
@@ -551,6 +562,9 @@ export function verifyDocumentEvidence(
           proofOfExistenceUpperBound: stateTime,
           timestampGenerationTime: timeResult.genTime,
           timestampAccuracy: timeResult.accuracy,
+          ...(timeResult.unevaluatedRevocation
+            ? { timestampUnevaluatedRevocation: timeResult.unevaluatedRevocation }
+            : {}),
         }
       : {}),
     subjectBinding: format === 'CMS' ? 'REGISTRATION_AUTHORIZATION' : 'NATIVE_MDOC',

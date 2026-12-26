@@ -73,6 +73,27 @@ export function requireCallerStatus(callback, args, code, missingCode, dimension
 }
 
 /**
+ * A copy of a TSA status query. A callback can change the certificate and the carried revocation
+ * records in it without changing the live trust input, the token or a later query.
+ */
+export function copyStatusQuery(query) {
+  const certificate = query?.certificate,
+    records = query?.unevaluatedRevocation;
+  const copy =
+    certificate instanceof Uint8Array ? { ...query, certificate: Buffer.from(certificate) } : query;
+  if (!records) return copy;
+  const bytes = (list) => list.map((item) => Buffer.from(item));
+  return {
+    ...copy,
+    unevaluatedRevocation: {
+      crls: bytes(records.crls),
+      ocsp: bytes(records.ocsp),
+      other: bytes(records.other),
+    },
+  };
+}
+
+/**
  * Admit a synchronous, explicit decision from an external status evaluator. The callers
  * evaluate a TSA certificate. When `query.certificate` carries noRevAvail, its issuer provides
  * no revocation information, so a VALID decision is not admitted; a non-VALID one keeps its
@@ -94,11 +115,7 @@ export function requireStatusDecision(
   { postQuantumSubset } = {},
 ) {
   const subset = postQuantumSubsetSelected(postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
-  // The callback receives a copy, so it cannot change the certificate of the live trust input.
-  const certificate = query?.certificate;
-  const callbackQuery =
-    certificate instanceof Uint8Array ? { ...query, certificate: Buffer.from(certificate) } : query;
-  const decision = callerDecision(evaluate, callbackQuery, code, dimension, subset ? (value) => {
+  const decision = callerDecision(evaluate, copyStatusQuery(query), code, dimension, subset ? (value) => {
     const declared = Object.getOwnPropertyDescriptor(value, 'evidenceAlgorithms');
     if (declared && (!Object.hasOwn(declared, 'value') || isProxy(declared.value)))
       throw new Error('Invalid status decision');

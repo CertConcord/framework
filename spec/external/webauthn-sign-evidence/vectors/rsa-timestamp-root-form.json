@@ -1,0 +1,4229 @@
+{
+ "scope": "The form of the two certificates of an RSA timestamp response, and what holds between them. A case in roots reads the case stored-response of rsa-timestamp-response.json under a changed copy of its root, and a case in responses reads a changed copy of that response under the root itself. A case in pairs changes both certificates and compares only their key identifiers, because the signature of the root covers the certificate of the signer. The condition of a refused case is the one that fails. No TSA took part.",
+ "issuedByTsa": false,
+ "signaturesMadeForThisVector": false,
+ "rules": {
+  "certificate-chain": "Both certificates have the form of the draft, and the root has issued the certificate in the token."
+ },
+ "conditions": {
+  "one-certificate": "The bytes are one certificate with the outer signature algorithm of the draft and without unused signature bits.",
+  "signed-fields": "The signed fields are those of the draft, with an RSA key of two positive integers.",
+  "names-of-the-certificate": "The issuer and the subject have the form of the draft.",
+  "validity-period": "The validity period has two times in the form of RFC 5280.",
+  "extensions": "The extensions have the form of the draft, of those under 2.5.29 there are only the five that it allows, and none is critical that the readers do not process.",
+  "ca-certificate": "The root is a CA certificate.",
+  "certificate-signing": "The key usage of the root, if there is one, allows certificate signing.",
+  "same-name": "The subject of the root is the issuer of the certificate in the token, byte for byte.",
+  "key-identifiers": "If the certificate in the token has an authority key identifier and the root a subject key identifier, they are the same.",
+  "root-signature": "The key of the root verifies the signature of the certificate in the token."
+ },
+ "rootSha256": "a97ea7667c7c401d384c7287c0911f351bf144a5d99b6b80bc4d06d8331b7878",
+ "signerSha256": "94c784d1b783bf9c62d4234a06c4e04b3eeb3edc344d86849f6b1dd63ff97c3b",
+ "responseSha256": "3826957e52deb2b3675f4e8eb0d04199c60c353ed65fdfa61ac2f17118b53ae3",
+ "roots": [
+  {
+   "id": "stored",
+   "changes": [],
+   "expected": "read"
+  },
+  {
+   "id": "empty",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 821,
+     "insertHex": ""
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "byte-after-the-certificate",
+   "changes": [
+    {
+     "at": 821,
+     "remove": 0,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "element-after-the-certificate",
+   "changes": [
+    {
+     "at": 821,
+     "remove": 0,
+     "insertHex": "0500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "certificate-twice",
+   "changes": [
+    {
+     "at": 821,
+     "remove": 0,
+     "insertHex": "3082033130820219a00302010202021001300d06092a864886f70d01010b050030293127302506035504030c1e43657274436f6e636f72642053796e7468657469632054534120526f6f74301e170d3236313132373031333331375a170d3336313132343031333331375a30293127302506035504030c1e43657274436f6e636f72642053796e7468657469632054534120526f6f7430820122300d06092a864886f70d01010105000382010f003082010a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170203010001a3633061301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec301f0603551d230418301680149ed2d4b4347c529f98aff971adec870f7f3f46ec300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300d06092a864886f70d01010b050003820101007e444fc7c9301ad2a698d9b333d712e502f283171a2b6948b90bfbc0b6e35a3dbc0abdf45e3ff3e2d2a8a53ad016e1507520c176d764067238fcebba3ed8e42dc26da3d3a418775d827d69041e64d4d0fbb5cb8adfda69da601a17e7e76f26a0b91814d439883e45f3999285fbbaddb293ed6b6338baf082538bfb152341e6ee81bfadf72dbe5e2bbdcbe86f4b602957f54449749575882b2f111ade4cfab21e758ab57f37f7e02b01157c12feacc984831e1ccfcbb3dc2c15428bfa901e175fc045400da674788a0c6754b46a5f9cb97d31c6b5d6980b1a9943289ad7afbd7ae44dc7ce9beab56d7bb48289282ec18b1e2395598c02eae5023ca90ce2fde4ab"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "last-byte-missing",
+   "changes": [
+    {
+     "at": 820,
+     "remove": 1,
+     "insertHex": ""
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "certificate-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3182033130820219"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "certificate-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "2f82033130820219"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "element-after-the-signature",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033330820219"
+    },
+    {
+     "at": 821,
+     "remove": 0,
+     "insertHex": "0500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "no-signature",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082022c30820219"
+    },
+    {
+     "at": 560,
+     "remove": 261,
+     "insertHex": ""
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "signed-fields-tag-larger",
+   "changes": [
+    {
+     "at": 4,
+     "remove": 1,
+     "insertHex": "31"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "signed-fields-tag-smaller",
+   "changes": [
+    {
+     "at": 4,
+     "remove": 1,
+     "insertHex": "2f"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "another-outer-algorithm",
+   "changes": [
+    {
+     "at": 557,
+     "remove": 1,
+     "insertHex": "0c"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "another-outer-algorithm-one-smaller",
+   "changes": [
+    {
+     "at": 557,
+     "remove": 1,
+     "insertHex": "0a"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "outer-algorithm-without-null",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820219"
+    },
+    {
+     "at": 546,
+     "remove": 14,
+     "insertHex": "0b06092a864886f70d01010b"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "outer-algorithm-with-an-empty-sequence",
+   "changes": [
+    {
+     "at": 558,
+     "remove": 1,
+     "insertHex": "30"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "outer-algorithm-with-two-nulls",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033330820219"
+    },
+    {
+     "at": 546,
+     "remove": 12,
+     "insertHex": "0f06092a864886f70d01010b0500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "signature-tag-larger",
+   "changes": [
+    {
+     "at": 560,
+     "remove": 1,
+     "insertHex": "04"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "signature-tag-smaller",
+   "changes": [
+    {
+     "at": 560,
+     "remove": 1,
+     "insertHex": "02"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "one-unused-signature-bit",
+   "changes": [
+    {
+     "at": 564,
+     "remove": 1,
+     "insertHex": "01"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "signature-without-content",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082022e30820219"
+    },
+    {
+     "at": 561,
+     "remove": 260,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "another-root-signature",
+   "changes": [
+    {
+     "at": 820,
+     "remove": 1,
+     "insertHex": "aa"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "no-version",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032c30820214"
+    },
+    {
+     "at": 8,
+     "remove": 5,
+     "insertHex": ""
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "version-2",
+   "changes": [
+    {
+     "at": 12,
+     "remove": 1,
+     "insertHex": "01"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "version-4",
+   "changes": [
+    {
+     "at": 12,
+     "remove": 1,
+     "insertHex": "03"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "version-tag-larger",
+   "changes": [
+    {
+     "at": 8,
+     "remove": 1,
+     "insertHex": "a1"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "version-tag-smaller",
+   "changes": [
+    {
+     "at": 8,
+     "remove": 1,
+     "insertHex": "9f"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "another-serial-number",
+   "changes": [
+    {
+     "at": 16,
+     "remove": 1,
+     "insertHex": "03"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "serial-number-tag-larger",
+   "changes": [
+    {
+     "at": 13,
+     "remove": 1,
+     "insertHex": "03"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "serial-number-tag-smaller",
+   "changes": [
+    {
+     "at": 13,
+     "remove": 1,
+     "insertHex": "01"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "serial-number-not-minimal",
+   "changes": [
+    {
+     "at": 15,
+     "remove": 1,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "serial-number-without-content",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 14,
+     "remove": 3,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "another-inner-algorithm",
+   "changes": [
+    {
+     "at": 29,
+     "remove": 1,
+     "insertHex": "0c"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "another-inner-algorithm-one-smaller",
+   "changes": [
+    {
+     "at": 29,
+     "remove": 1,
+     "insertHex": "0a"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "inner-algorithm-without-null",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 18,
+     "remove": 14,
+     "insertHex": "0b06092a864886f70d01010b"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "inner-algorithm-with-an-empty-sequence",
+   "changes": [
+    {
+     "at": 30,
+     "remove": 1,
+     "insertHex": "30"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "inner-algorithm-with-two-nulls",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 18,
+     "remove": 12,
+     "insertHex": "0f06092a864886f70d01010b0500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "another-algorithm-in-both-places",
+   "changes": [
+    {
+     "at": 29,
+     "remove": 529,
+     "insertHex": "0c050030293127302506035504030c1e43657274436f6e636f72642053796e7468657469632054534120526f6f74301e170d3236313132373031333331375a170d3336313132343031333331375a30293127302506035504030c1e43657274436f6e636f72642053796e7468657469632054534120526f6f7430820122300d06092a864886f70d01010105000382010f003082010a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170203010001a3633061301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec301f0603551d230418301680149ed2d4b4347c529f98aff971adec870f7f3f46ec300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300d06092a864886f70d01010c"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "issuer-of-another-name",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032130820209"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "193117301506035504030c0e616e6f7468657220697373756572"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "issuer-in-a-printable-string",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203233082020b"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "1b3119301706035504031310417a3039202728292b2c2d2e2f3a3d3f"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "issuer-with-two-attributes-in-one-set",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082031e30820206"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "163114300806035504030c01613008060355040a0c0162"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "issuer-tag-larger",
+   "changes": [
+    {
+     "at": 32,
+     "remove": 1,
+     "insertHex": "31"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-tag-smaller",
+   "changes": [
+    {
+     "at": 32,
+     "remove": 1,
+     "insertHex": "2f"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-without-a-set",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820308308201f0"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-with-an-empty-set",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082030a308201f2"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "023100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-set-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c320a300806035504030c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-set-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c300a300806035504030c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a310806035504030c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a2f0806035504030c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-without-a-value",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820311308201f9"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "09310730050603550403"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-with-two-values",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820317308201ff"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0f310d300b06035504030c01610c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-type-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a300807035504030c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-type-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a300805035504030c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-type-without-content",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820311308201f9"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "093107300506000c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-type-without-an-end",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a300806035504830c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-attribute-type-not-minimal",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820315308201fd"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0d310b30090604550480030c0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-string-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a300806035504030d0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-string-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a300806035504030b0161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-printable-string-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a30080603550403140131"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-printable-string-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820314308201fc"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0c310a30080603550403120131"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-with-an-empty-string",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820313308201fb"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0b3109300706035504030c00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-not-utf-8",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820315308201fd"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0d310b300906035504030c0261ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-with-a-surrogate-in-utf-8",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820316308201fe"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0e310c300a06035504030c03eda080"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "issuer-with-another-character-in-a-printable-string",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820316308201fe"
+    },
+    {
+     "at": 33,
+     "remove": 42,
+     "insertHex": "0e310c300a06035504031303614062"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "validity-until-2050",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "20170d3236313133303030303030305a180f3230353030313031303030303030"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "validity-until-2049",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a170d343931323331323335393539"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "validity-until-9999",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "20170d3236313133303030303030305a180f3939393931323331323335393539"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "validity-from-1950",
+   "changes": [
+    {
+     "at": 79,
+     "remove": 27,
+     "insertHex": "3530303130313030303030305a170d323731323031303030303030"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "validity-until-february-29",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a170d323830323239303030303030"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "validity-tag-larger",
+   "changes": [
+    {
+     "at": 75,
+     "remove": 31,
+     "insertHex": "311e170d3236313133303030303030305a170d323731323031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-tag-smaller",
+   "changes": [
+    {
+     "at": 75,
+     "remove": 31,
+     "insertHex": "2f1e170d3236313133303030303030305a170d323731323031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-one-time",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203223082020a"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "0f170d323631313330303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-three-times",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082034030820228"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "2d170d3236313133303030303030305a170d3237313230313030303030305a170d323731323031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-of-utc-time-tag-larger",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a190d323731323031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-of-utc-time-tag-smaller",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a160d323731323031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-of-generalized-time-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "20170d3236313133303030303030305a190f3230353030313031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-of-generalized-time-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "20170d3236313133303030303030305a170f3230353030313031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-until-2049-in-generalized-time",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "20170d3236313133303030303030305a180f3230343931323331323335393539"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-without-seconds",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "1c170d3236313133303030303030305a170b32373132303130303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-an-offset",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203353082021d"
+    },
+    {
+     "at": 76,
+     "remove": 31,
+     "insertHex": "22170d3236313133303030303030305a17113237313230313030303030302b30303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-without-z",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033030820218"
+    },
+    {
+     "at": 76,
+     "remove": 31,
+     "insertHex": "1d170d3236313133303030303030305a170c323731323031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-a-fraction",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203353082021d"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "22170d3236313133303030303030305a181132303530303130313030303030302e35"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-a-fraction-in-utc-time",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 76,
+     "remove": 30,
+     "insertHex": "20170d3236313133303030303030305a170f3237313230313030303030302e35"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-month-13",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a170d323731333031303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-february-30",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a170d323830323330303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-february-29-in-a-common-year",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a170d323730323239303030303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-hour-24",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a170d323731323031323430303030"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "validity-with-second-60",
+   "changes": [
+    {
+     "at": 83,
+     "remove": 23,
+     "insertHex": "33303030303030305a170d323731323031303030303630"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "validity-period"
+  },
+  {
+   "id": "subject-of-another-name",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203323082021a"
+    },
+    {
+     "at": 108,
+     "remove": 42,
+     "insertHex": "2a3128302606035504030c1f43657274436f6e636f72642053796e7468657469632054534120526f6f7432"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "same-name"
+  },
+  {
+   "id": "subject-in-another-case",
+   "changes": [
+    {
+     "at": 120,
+     "remove": 27,
+     "insertHex": "63657274636f6e636f72642073796e746865746963207473612072"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "same-name"
+  },
+  {
+   "id": "subject-with-two-spaces",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203323082021a"
+    },
+    {
+     "at": 108,
+     "remove": 23,
+     "insertHex": "2a3128302606035504030c1f43657274436f6e636f726420"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "same-name"
+  },
+  {
+   "id": "subject-in-a-printable-string",
+   "changes": [
+    {
+     "at": 118,
+     "remove": 1,
+     "insertHex": "13"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "same-name"
+  },
+  {
+   "id": "subject-without-a-set",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820308308201f0"
+    },
+    {
+     "at": 108,
+     "remove": 42,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "subject-not-utf-8",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820315308201fd"
+    },
+    {
+     "at": 108,
+     "remove": 42,
+     "insertHex": "0d310b300906035504030c0261ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "names-of-the-certificate"
+  },
+  {
+   "id": "key-with-another-last-byte",
+   "changes": [
+    {
+     "at": 443,
+     "remove": 1,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "root-signature"
+  },
+  {
+   "id": "key-of-another-algorithm",
+   "changes": [
+    {
+     "at": 166,
+     "remove": 1,
+     "insertHex": "0c"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-with-an-unused-bit",
+   "changes": [
+    {
+     "at": 173,
+     "remove": 1,
+     "insertHex": "01"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-one-byte-shorter",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033030820218"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "21300d06092a864886f70d01010105000382010e003082010a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d571702030100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-one-byte-longer",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203323082021a"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "23300d06092a864886f70d010101050003820110003082010a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717020301000100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-without-bits",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082021c30820104"
+    },
+    {
+     "at": 151,
+     "remove": 293,
+     "insertHex": "0f300d06092a864886f70d0101010500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-bits-tag-larger",
+   "changes": [
+    {
+     "at": 169,
+     "remove": 1,
+     "insertHex": "04"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-bits-tag-smaller",
+   "changes": [
+    {
+     "at": 169,
+     "remove": 1,
+     "insertHex": "02"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "no-key",
+   "changes": [
+    {
+     "at": 2,
+     "remove": 442,
+     "insertHex": "020a3081f3a00302010202021001300d06092a864886f70d01010b050030293127302506035504030c1e43657274436f6e636f72642053796e7468657469632054534120526f6f74301e170d3236313132373031333331375a170d3336313132343031333331375a30293127302506035504030c1e43657274436f6e636f72642053796e7468657469632054534120526f6f74"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "both-unique-identifiers",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033930820221"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "810200ff820200ff"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "second-unique-identifier",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203353082021d"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "820200ff"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "unique-identifiers-in-another-order",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033930820221"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "820200ff810200ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "first-unique-identifier-twice",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033930820221"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "810200ff810200ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "unique-identifier-after-the-extensions",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203353082021d"
+    },
+    {
+     "at": 545,
+     "remove": 0,
+     "insertHex": "810200ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "unique-identifier-constructed",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203353082021d"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "a10200ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "unique-identifier-with-a-set-unused-bit",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203353082021d"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "810201ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "unique-identifier-with-unused-bits-and-no-bits",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203343082021c"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "810103"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "unique-identifier-without-content",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "8100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "null-after-the-key",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 444,
+     "remove": 0,
+     "insertHex": "0500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "extensions-tag-larger",
+   "changes": [
+    {
+     "at": 444,
+     "remove": 1,
+     "insertHex": "a4"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "extensions-tag-smaller",
+   "changes": [
+    {
+     "at": 444,
+     "remove": 1,
+     "insertHex": "a2"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "extensions-twice",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203963082027e"
+    },
+    {
+     "at": 545,
+     "remove": 0,
+     "insertHex": "a3633061301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec301f0603551d230418301680149ed2d4b4347c529f98aff971adec870f7f3f46ec300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "extensions-without-a-list",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ce308201b6"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "extensions-with-two-lists",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820303308201eb"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "353021300f0603551d130101ff040530030101ff300e0603551d0f0101ff0404030201063010"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "extension-list-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "233121"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-list-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "232f21"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "empty-extension-list",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202d0308201b8"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "023000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-unknown",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fc308201e4"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2e302c300f0603551d130101ff040530030101ff300e0603551d0f0101ff0404030201063009060388370304020500"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "extension-unknown-and-critical",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ff308201e7"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "31302f300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300c06038837030101ff04020500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-unknown-and-not-der",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fb308201e3"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2d302b300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300806038837030401ff"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "extension-without-a-value",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f8308201e0"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2a3028300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630050603883703"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-with-only-a-critical-flag",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fb308201e3"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2d302b300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300806038837030101ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-without-content",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f3308201db"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "253023300f0603551d130101ff040530030101ff300e0603551d0f0101ff0404030201063000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-critical-false",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fd308201e5"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2f302d300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300a06038837030101000400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-critical-not-der-true",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fd308201e5"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2f302d300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300a06038837030101fe0400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-critical-of-two-bytes",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fe308201e6"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "30302e300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300b06038837030102ffff0400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-critical-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fd308201e5"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2f302d300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300a06038837030201ff0400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-critical-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fd308201e5"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2f302d300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300a06038837030001ff0400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-with-two-critical-flags",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820300308201e8"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "323030300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300d06038837030101ff0101ff0400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-with-two-values",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fc308201e4"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2e302c300f0603551d130101ff040530030101ff300e0603551d0f0101ff0404030201063009060388370304000400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-with-three-values",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fe308201e6"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "30302e300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300b0603883703040004000400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-value-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fa308201e2"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2c302a300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300706038837030500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-value-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fa308201e2"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2c302a300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300706038837030300"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-identifier-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fa308201e2"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2c302a300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300707038837030400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-identifier-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fa308201e2"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2c302a300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300705038837030400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-identifier-one-byte-shorter",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fb308201e3"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2d302b300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630080602883704020500"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "extension-identifier-with-an-open-end",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fc308201e4"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2e302c300f0603551d130101ff040530030101ff300e0603551d0f0101ff0404030201063009060388378304020500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-identifier-not-minimal",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fd308201e5"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2f302d300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300a06048837800304020500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fa308201e2"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2c302a300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106310706038837030400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fa308201e2"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2c302a300f0603551d130101ff040530030101ff300e0603551d0f0101ff0404030201062f0706038837030400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "unknown-extension-twice",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820306308201ee"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "383036300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300706038837030400300a06038837030101ff0400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "basic-constraints-twice",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820302308201ea"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "343032300f0603551d130101ff040530030101ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "key-usage-twice",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820301308201e9"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "333031300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-name-constraints",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ff308201e7"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "31302f300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300c0603551d1e0101ff04023000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-certificate-policies",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820304308201ec"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "363034300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630110603551d20040a300830060604551d2000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-under-the-same-arc-with-more-bytes",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fd308201e5"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2f302d300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300a0604551d250104020500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "extension-of-the-next-arc",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fc308201e4"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2e302c300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630090603551e1304020500"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "extension-of-the-previous-arc",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fc308201e4"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2e302c300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630090603551c1304020500"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "constraints-not-critical",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ee308201d6"
+    },
+    {
+     "at": 445,
+     "remove": 77,
+     "insertHex": "20301e300c0603551d13"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "no-constraints",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202e0308201c8"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "123010"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "ca-certificate"
+  },
+  {
+   "id": "constraints-without-ca",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ee308201d6"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "20301e300c0603551d130101ff04023000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "ca-certificate"
+  },
+  {
+   "id": "constraints-with-path-length-0",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f4308201dc"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "26302430120603551d130101ff040830060101ff020100"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "constraints-with-path-length-1",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f4308201dc"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "26302430120603551d130101ff040830060101ff020101"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "constraints-with-path-length-and-no-ca",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "233021300f0603551d130101ff04053003020100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-with-a-negative-path-length",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f4308201dc"
+    },
+    {
+     "at": 445,
+     "remove": 82,
+     "insertHex": "26302430120603551d130101ff040830060101ff02"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-with-a-path-length-not-minimal",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f5308201dd"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "27302530130603551d130101ff040930070101ff02020001"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-with-two-path-lengths",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f7308201df"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "29302730150603551d130101ff040b30090101ff020100020100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-path-length-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f4308201dc"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "26302430120603551d130101ff040830060101ff030100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-path-length-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f4308201dc"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "26302430120603551d130101ff040830060101ff010100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-ca-false",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "233021300f0603551d130101ff04053003010100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-ca-not-der-true",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "233021300f0603551d130101ff040530030101fe"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-ca-of-two-bytes",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f2308201da"
+    },
+    {
+     "at": 445,
+     "remove": 83,
+     "insertHex": "24302230100603551d130101ff040630040102ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-ca-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 82,
+     "insertHex": "233021300f0603551d130101ff0405300302"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-ca-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 82,
+     "insertHex": "233021300f0603551d130101ff0405300300"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-list-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 80,
+     "insertHex": "233021300f0603551d130101ff040531"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-list-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 80,
+     "insertHex": "233021300f0603551d130101ff04052f"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-without-a-list",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ec308201d4"
+    },
+    {
+     "at": 445,
+     "remove": 84,
+     "insertHex": "1e301c300a0603551d130101ff0400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "constraints-with-two-lists",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f6308201de"
+    },
+    {
+     "at": 445,
+     "remove": 79,
+     "insertHex": "28302630140603551d130101ff040a30030101ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "no-key-usage",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202e1308201c9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "133011300f0603551d130101ff040530030101ff"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "usage-not-critical",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ee308201d6"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "20301e300f0603551d130101ff040530030101ff300b0603551d0f040403020204"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "usage-certificate-and-crl-signing",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "233021"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "usage-every-bit",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f2308201da"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "243022300f0603551d130101ff040530030101ff300f0603551d0f0101ff0405030307ff80"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "usage-certificate-signing-with-zero-bits",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020004"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "usage-crl-signing-only",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020102"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "certificate-signing"
+  },
+  {
+   "id": "usage-key-agreement-only",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020308"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "certificate-signing"
+  },
+  {
+   "id": "usage-every-bit-but-certificate-signing",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f2308201da"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "243022300f0603551d130101ff040530030101ff300f0603551d0f0101ff0405030307fb80"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "certificate-signing"
+  },
+  {
+   "id": "usage-digital-signature-only",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020780"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "certificate-signing"
+  },
+  {
+   "id": "usage-decipher-only",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f2308201da"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "243022300f0603551d130101ff040530030101ff300f0603551d0f0101ff04050303070080"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "certificate-signing"
+  },
+  {
+   "id": "usage-zero-bits",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020700"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "usage-no-bits",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f0308201d8"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "223020300f0603551d130101ff040530030101ff300d0603551d0f0101ff0403030100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "usage-no-content",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ef308201d7"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "21301f300f0603551d130101ff040530030101ff300c0603551d0f0101ff04020300"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "usage-eight-unused-bits",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f2308201da"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "243022300f0603551d130101ff040530030101ff300f0603551d0f0101ff04050303080400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "usage-set-unused-bit",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 99,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff0404030203"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "usage-certificate-signing-in-an-unused-bit",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020384"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "usage-two-bit-strings",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f5308201dd"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "273025300f0603551d130101ff040530030101ff30120603551d0f0101ff04080302020403020204"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "usage-bits-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff040404020204"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "usage-bits-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "233021300f0603551d130101ff040530030101ff300e0603551d0f0101ff040402020204"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "purposes-for-timestamping",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820306308201ee"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "383036300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630130603551d25040c300a06082b06010505070308"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "purposes-for-another-use",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820306308201ee"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "383036300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630130603551d25040c300a06082b06010505070301"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "purposes-empty",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fc308201e4"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2e302c300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630090603551d2504023000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "purposes-without-a-list",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fa308201e2"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "2c302a300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630070603551d250400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "purposes-with-two-lists",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820312308201fa"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "443042300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106301f0603551d250418300a06082b06010505070308300a06082b06010505070308"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "purposes-list-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820306308201ee"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "383036300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630130603551d25040c310a06082b06010505070308"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "purposes-list-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820306308201ee"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "383036300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630130603551d25040c2f0a06082b06010505070308"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "purposes-identifier-tag-larger",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820306308201ee"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "383036300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630130603551d25040c300a07082b06010505070308"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "purposes-identifier-tag-smaller",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820306308201ee"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "383036300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630130603551d25040c300a05082b06010505070308"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "purposes-with-an-open-identifier",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820306308201ee"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "383036300f0603551d130101ff040530030101ff300e0603551d0f0101ff04040302010630130603551d25040c300a06082b06010505070388"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "no-extensions",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202cc308201b4"
+    },
+    {
+     "at": 444,
+     "remove": 101,
+     "insertHex": ""
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "ca-certificate"
+  },
+  {
+   "id": "key-algorithm-without-null",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 16,
+     "insertHex": "20300b06092a864886f70d010101"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-algorithm-one-larger",
+   "changes": [
+    {
+     "at": 166,
+     "remove": 1,
+     "insertHex": "02"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-algorithm-one-smaller",
+   "changes": [
+    {
+     "at": 166,
+     "remove": 1,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-algorithm-with-two-nulls",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 153,
+     "remove": 14,
+     "insertHex": "24300f06092a864886f70d0101010500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-with-a-third-element",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "24300d06092a864886f70d01010105000382010f003082010a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d571702030100010500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-numbers-tag-larger",
+   "changes": [
+    {
+     "at": 174,
+     "remove": 1,
+     "insertHex": "31"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-numbers-tag-smaller",
+   "changes": [
+    {
+     "at": 174,
+     "remove": 1,
+     "insertHex": "2f"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-followed-by-an-element",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203333082021b"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "24300d06092a864886f70d010101050003820111003082010a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d571702030100010500"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-without-numbers",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082022130820109"
+    },
+    {
+     "at": 151,
+     "remove": 293,
+     "insertHex": "14300d06092a864886f70d01010105000303003000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-with-one-number",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032c30820214"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "1d300d06092a864886f70d01010105000382010a00308201050282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-with-three-numbers",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203363082021e"
+    },
+    {
+     "at": 153,
+     "remove": 286,
+     "insertHex": "27300d06092a864886f70d010101050003820114003082010f0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170203010001"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-modulus-tag-larger",
+   "changes": [
+    {
+     "at": 178,
+     "remove": 1,
+     "insertHex": "03"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-modulus-tag-smaller",
+   "changes": [
+    {
+     "at": 178,
+     "remove": 1,
+     "insertHex": "01"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-exponent-tag-larger",
+   "changes": [
+    {
+     "at": 439,
+     "remove": 1,
+     "insertHex": "03"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-exponent-tag-smaller",
+   "changes": [
+    {
+     "at": 439,
+     "remove": 1,
+     "insertHex": "01"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-modulus-not-minimal",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203323082021a"
+    },
+    {
+     "at": 153,
+     "remove": 29,
+     "insertHex": "23300d06092a864886f70d010101050003820110003082010b0282010200"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-modulus-negative",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033030820218"
+    },
+    {
+     "at": 153,
+     "remove": 28,
+     "insertHex": "21300d06092a864886f70d01010105000382010e00308201090282"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-modulus-zero",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082022930820111"
+    },
+    {
+     "at": 151,
+     "remove": 288,
+     "insertHex": "1c300d06092a864886f70d0101010500030b003008020100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-exponent-not-minimal",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203323082021a"
+    },
+    {
+     "at": 153,
+     "remove": 288,
+     "insertHex": "23300d06092a864886f70d010101050003820110003082010b0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717020400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-exponent-negative",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170201ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-exponent-zero",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717020100"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-exponent-without-content",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032e30820216"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "1f300d06092a864886f70d01010105000382010c00308201070282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170200"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "key-exponent-one",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 290,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170201"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "root-signature"
+  },
+  {
+   "id": "key-exponent-three",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717020103"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "root-signature"
+  },
+  {
+   "id": "key-modulus-one",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082022930820111"
+    },
+    {
+     "at": 151,
+     "remove": 288,
+     "insertHex": "1c300d06092a864886f70d0101010500030b003008020101"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "root-signature"
+  },
+  {
+   "id": "key-modulus-of-another-root",
+   "changes": [
+    {
+     "at": 183,
+     "remove": 256,
+     "insertHex": "aa470c42cfd2bd439246fd66415ef6e47d267b6da59baf7c3756721d5d07464d52c846d76e1da09f8b0031df677bb771c4be8f9a37038eb581d9b5b1fcd639181bed71e93934a1d403ec7c4b196ee543c380ee023f87832ecbc832e8de3707cf537e604983c3f5c9c56e30f9a60b62d2c8c7349b800497464494ab6427c58f847a4a5a9b3975a3971ceac57e326f70acca7785a0b383e7ab6b11d2f6b5ee8e78de7985fbc3a9d0c6e2db28b6df103809dd9c74ca36138d63adc28173f06a695da378e3c4a14baa15371bdf2463d0dea4c30e0c1622e728cb9fea1d4a143d2e6474b3b3ff2c5468dfec48dc7cb6c866eeb172586ec87ffeab8a1b89fd969db05b"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "root-signature"
+  },
+  {
+   "id": "extension-issuer-alternative-name",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202ff308201e7"
+    },
+    {
+     "at": 445,
+     "remove": 100,
+     "insertHex": "31302f300f0603551d130101ff040530030101ff300e0603551d0f0101ff040403020106300c0603551d1204053003820161"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "subject-key-identifier-critical",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203343082021c"
+    },
+    {
+     "at": 445,
+     "remove": 10,
+     "insertHex": "66306430200603551d0e0101ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "subject-key-identifier-with-another-first-byte",
+   "changes": [
+    {
+     "at": 459,
+     "remove": 1,
+     "insertHex": "9f"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "key-identifiers"
+  },
+  {
+   "id": "subject-key-identifier-with-another-last-byte",
+   "changes": [
+    {
+     "at": 478,
+     "remove": 1,
+     "insertHex": "ed"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "key-identifiers"
+  },
+  {
+   "id": "subject-key-identifier-one-byte-longer",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203323082021a"
+    },
+    {
+     "at": 445,
+     "remove": 34,
+     "insertHex": "643062301e0603551d0e041704159ed2d4b4347c529f98aff971adec870f7f3f46ec00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "key-identifiers"
+  },
+  {
+   "id": "subject-key-identifier-one-byte-shorter",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033030820218"
+    },
+    {
+     "at": 445,
+     "remove": 34,
+     "insertHex": "623060301c0603551d0e041504139ed2d4b4347c529f98aff971adec870f7f3f46"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "key-identifiers"
+  },
+  {
+   "id": "subject-key-identifier-of-one-byte",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082031e30820206"
+    },
+    {
+     "at": 445,
+     "remove": 34,
+     "insertHex": "50304e300a0603551d0e0403040101"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "key-identifiers"
+  },
+  {
+   "id": "subject-key-identifier-empty",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082031d30820205"
+    },
+    {
+     "at": 445,
+     "remove": 34,
+     "insertHex": "4f304d30090603551d0e04020400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "subject-key-identifier-without-a-value",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082031b30820203"
+    },
+    {
+     "at": 445,
+     "remove": 34,
+     "insertHex": "4d304b30070603551d0e0400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "subject-key-identifier-with-two-values",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203473082022f"
+    },
+    {
+     "at": 445,
+     "remove": 12,
+     "insertHex": "79307730330603551d0e042c04149ed2d4b4347c529f98aff971adec870f7f3f46ec"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "subject-key-identifier-tag-larger",
+   "changes": [
+    {
+     "at": 457,
+     "remove": 1,
+     "insertHex": "05"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "subject-key-identifier-tag-smaller",
+   "changes": [
+    {
+     "at": 457,
+     "remove": 1,
+     "insertHex": "03"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "subject-key-identifier-twice",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203523082023a"
+    },
+    {
+     "at": 445,
+     "remove": 3,
+     "insertHex": "8183308180301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "without-key-identifiers",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "233021"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "without-a-subject-key-identifier",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820312308201fa"
+    },
+    {
+     "at": 445,
+     "remove": 34,
+     "insertHex": "443042"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "without-an-authority-key-identifier",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820310308201f8"
+    },
+    {
+     "at": 445,
+     "remove": 46,
+     "insertHex": "423040301d0603551d0e041604"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "authority-key-identifier-critical",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203343082021c"
+    },
+    {
+     "at": 445,
+     "remove": 41,
+     "insertHex": "663064301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec30220603551d230101ff"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-of-another-key",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082031e30820206"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "50304e301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec300c0603551d2304053003800101"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "authority-key-identifier-empty",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082031d30820205"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "4f304d301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec300b0603551d23040430028000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-without-an-identifier",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082031b30820203"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "4d304b301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec30090603551d2304023000"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-without-a-list",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082031930820201"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "4b3049301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec30070603551d230400"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-with-two-lists",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082034930820231"
+    },
+    {
+     "at": 445,
+     "remove": 43,
+     "insertHex": "7b3079301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec30370603551d230430301680149ed2d4b4347c529f98aff971adec870f7f3f46ec"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-with-two-identifiers",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203473082022f"
+    },
+    {
+     "at": 445,
+     "remove": 45,
+     "insertHex": "793077301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec30350603551d23042e302c80149ed2d4b4347c529f98aff971adec870f7f3f46ec"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-with-an-issuer-and-a-serial-number",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203663082024e"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "8197308194301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec30520603551d23044b304980149ed2d4b4347c529f98aff971adec870f7f3f46eca12da42b30293127302506035504030c1e43657274436f6e636f72642053796e7468657469632054534120526f6f7482021001"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-constructed",
+   "changes": [
+    {
+     "at": 490,
+     "remove": 1,
+     "insertHex": "a0"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-tag-larger",
+   "changes": [
+    {
+     "at": 490,
+     "remove": 1,
+     "insertHex": "81"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-tag-smaller",
+   "changes": [
+    {
+     "at": 490,
+     "remove": 1,
+     "insertHex": "7f"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-list-tag-larger",
+   "changes": [
+    {
+     "at": 488,
+     "remove": 1,
+     "insertHex": "31"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-list-tag-smaller",
+   "changes": [
+    {
+     "at": 488,
+     "remove": 1,
+     "insertHex": "2f"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  },
+  {
+   "id": "authority-key-identifier-twice",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308203543082023c"
+    },
+    {
+     "at": 445,
+     "remove": 13,
+     "insertHex": "8185308182301d0603551d0e041604149ed2d4b4347c529f98aff971adec870f7f3f46ec301f0603551d230418301680"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "extensions"
+  }
+ ],
+ "pairs": [
+  {
+   "id": "both-have-the-same",
+   "signerChanges": [],
+   "rootChanges": [],
+   "expected": "read"
+  },
+  {
+   "id": "both-have-another-common-one",
+   "signerChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820310308201f8"
+    },
+    {
+     "at": 440,
+     "remove": 121,
+     "insertHex": "473045300c0603551d130101ff04023000300e0603551d0f0101ff04040302078030160603551d250101ff040c300a06082b06010505070308300d0603551d230406300480020102"
+    }
+   ],
+   "rootChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fe308201e6"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "30302e300b0603551d0e040404020102"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "both-have-one-and-they-differ",
+   "signerChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 440,
+     "remove": 121,
+     "insertHex": "663064300c0603551d130101ff04023000300e0603551d0f0101ff04040302078030160603551d250101ff040c300a06082b06010505070308301d0603551d0e04160414efd68bc859a2c17918477679aa43d6d7f300f453300d0603551d230406300480020102"
+    }
+   ],
+   "rootChanges": [],
+   "expected": "certificate-chain",
+   "condition": "key-identifiers"
+  },
+  {
+   "id": "one-is-the-start-of-the-other",
+   "signerChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032130820209"
+    },
+    {
+     "at": 440,
+     "remove": 121,
+     "insertHex": "583056300c0603551d130101ff04023000300e0603551d0f0101ff04040302078030160603551d250101ff040c300a06082b06010505070308301e0603551d230417301580139ed2d4b4347c529f98aff971adec870f7f3f46"
+    }
+   ],
+   "rootChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820310308201f8"
+    },
+    {
+     "at": 445,
+     "remove": 46,
+     "insertHex": "423040301d0603551d0e041604"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "key-identifiers"
+  },
+  {
+   "id": "only-the-signer-has-one",
+   "signerChanges": [],
+   "rootChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "233021"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "only-the-root-has-one",
+   "signerChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032030820208"
+    },
+    {
+     "at": 440,
+     "remove": 121,
+     "insertHex": "573055300c0603551d130101ff04023000300e0603551d0f0101ff04040302078030160603551d250101ff040c300a06082b06010505070308301d0603551d0e04160414efd68bc859a2c17918477679aa43d6d7f300f453"
+    }
+   ],
+   "rootChanges": [],
+   "expected": "read"
+  },
+  {
+   "id": "neither-has-one",
+   "signerChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "30820301308201e9"
+    },
+    {
+     "at": 440,
+     "remove": 121,
+     "insertHex": "383036300c0603551d130101ff04023000300e0603551d0f0101ff04040302078030160603551d250101ff040c300a06082b06010505070308"
+    }
+   ],
+   "rootChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202f1308201d9"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "233021"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "the-signer-has-only-its-own",
+   "signerChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032030820208"
+    },
+    {
+     "at": 440,
+     "remove": 100,
+     "insertHex": "573055300c0603551d130101ff04023000300e0603551d0f0101ff04040302078030160603551d250101ff040c300a06082b06010505070308301d0603551d0e041604"
+    }
+   ],
+   "rootChanges": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "308202fe308201e6"
+    },
+    {
+     "at": 445,
+     "remove": 67,
+     "insertHex": "30302e300b0603551d0e040404020102"
+    }
+   ],
+   "expected": "read"
+  }
+ ],
+ "responses": [
+  {
+   "id": "certificate-with-another-outer-algorithm",
+   "changes": [
+    {
+     "at": 790,
+     "remove": 1,
+     "insertHex": "0c"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "certificate-with-another-outer-algorithm-one-smaller",
+   "changes": [
+    {
+     "at": 790,
+     "remove": 1,
+     "insertHex": "0a"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  },
+  {
+   "id": "certificate-with-an-unused-signature-bit",
+   "changes": [
+    {
+     "at": 797,
+     "remove": 1,
+     "insertHex": "01"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "one-certificate"
+  }
+ ]
+}

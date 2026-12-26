@@ -1331,7 +1331,9 @@ function childRun(h, knowledge, { seam = 'none', evidenceID } = {}) {
     exit,
     prefix,
     async ready() {
-      for (let i = 0; i < 600; i++) {
+      // The child starts slowly on a busy machine, so the wait is at least 120 seconds. A child that
+      // stops early fails the test at once.
+      for (let i = 0; i < 2400; i++) {
         if (existsSync(prefix + '.json.ready')) {
           const marker = JSON.parse(readFileSync(prefix + '.json.ready', 'utf8'));
           assert.equal(marker.pid, child.pid);

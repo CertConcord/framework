@@ -1,0 +1,566 @@
+{
+ "description": "Short values, values of another type and missing members in the checks of the oauth2/authorize request, the pushed request, the answer, the replies and the authorization server (CSC API 2.2.0 sections 8.2.2 to 8.2.4, RFC 9126, RFC 9207).",
+ "note": "check names a function and arguments has its arguments in order. Every state, code and token is a placeholder; no server issued one.",
+ "cases": [
+  {
+   "id": "client-id-of-one-character",
+   "check": "checkOAuthAuthorizationRequest",
+   "arguments": [
+    {
+     "auth": {
+      "mode": "oauth2code"
+     }
+    },
+    {
+     "credentialID": "credential-01",
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ]
+    },
+    [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "c"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "code-of-one-character",
+   "check": "readAuthorizationAnswer",
+   "arguments": [
+    [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    [
+     [
+      "code",
+      "c"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "code-received"
+   }
+  },
+  {
+   "id": "answer-with-a-string-as-element",
+   "check": "readAuthorizationAnswer",
+   "arguments": [
+    [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     "xy"
+    ]
+   ],
+   "expect": {
+    "result": "authorization-answer-invalid"
+   }
+  },
+  {
+   "id": "request-uri-of-one-character",
+   "check": "readPushedReply",
+   "arguments": [
+    {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ],
+     "sentAt": 1798027180
+    },
+    {
+     "status": 201,
+     "body": {
+      "request_uri": "u",
+      "expires_in": 60
+     }
+    }
+   ],
+   "expect": {
+    "result": "request-pushed",
+    "expiresAt": 1798027240
+   }
+  },
+  {
+   "id": "held-state-a-number",
+   "check": "readPushedReply",
+   "arguments": [
+    {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       5
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ],
+     "sentAt": 1798027180
+    },
+    {
+     "status": 201,
+     "body": {
+      "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+      "expires_in": 60
+     }
+    }
+   ],
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "pushed-at-time-zero",
+   "check": "readPushedReply",
+   "arguments": [
+    {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ],
+     "sentAt": 0
+    },
+    {
+     "status": 201,
+     "body": {
+      "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+      "expires_in": 60
+     }
+    }
+   ],
+   "expect": {
+    "result": "request-pushed",
+    "expiresAt": 60
+   }
+  },
+  {
+   "id": "query-without-request-uri",
+   "check": "checkPushedAuthorizationRequest",
+   "arguments": [
+    {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ],
+     "sentAt": 1798027180
+    },
+    {
+     "status": 201,
+     "body": {
+      "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+      "expires_in": 60
+     }
+    },
+    [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    1798027190
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "issuer-an-array",
+   "check": "infoFault",
+   "arguments": [
+    {},
+    {
+     "issuer": [
+      "https://server.example"
+     ],
+     "issSupported": true
+    }
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "one-server-with-another-issuer",
+   "check": "infoFault",
+   "arguments": [
+    {
+     "oauth2Servers": [
+      {
+       "issuerIdentifier": "https://other.example"
+      }
+     ]
+    },
+    {
+     "issuer": "https://server.example",
+     "issSupported": true
+    }
+   ],
+   "expect": "authorization-issuer-mismatch"
+  },
+  {
+   "id": "pushed-code-verifier-a-number",
+   "check": "checkPushedRequest",
+   "arguments": [
+    {
+     "auth": {
+      "mode": "oauth2code"
+     }
+    },
+    {
+     "credentialID": "credential-01",
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ]
+    },
+    [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ],
+     [
+      "code_verifier",
+      5
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "held-token-request-null",
+   "check": "readTokenReply",
+   "arguments": [
+    null,
+    {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    }
+   ],
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "held-pushed-request-null",
+   "check": "readPushedReply",
+   "arguments": [
+    null,
+    {
+     "status": 201,
+     "body": {
+      "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+      "expires_in": 60
+     }
+    }
+   ],
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "held-authorization-null",
+   "check": "checkTokenUse",
+   "arguments": [
+    null,
+    {
+     "credentialID": "credential-01",
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ]
+    },
+    1798027260
+   ],
+   "expect": {
+    "result": "request-malformed"
+   }
+  }
+ ]
+}

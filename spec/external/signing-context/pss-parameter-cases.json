@@ -1,0 +1,2449 @@
+{
+  "description": "RSA-PSS parameters of a signHash request, the hash and hash identifier of an RSA request, the deadline of the RSA exception, and the comparison of the parameters with the selected key.",
+  "note": "check \"tuple\" asks whether the algorithm of the request is supported, and \"key\" whether the evidence for the selected key permits it. expect is the answer. policy is the state time and the deadline; without it the state time is one second before the deadline of cases.json, and null is no policy. evidence replaces members of baseSelectedKeyEvidence in cases.json, and withoutEvidence removes them. The hashes are placeholder octets of the right or a wrong length, not hashes of a document. There is no signature, no certificate and no key here.",
+  "cases": [
+    {
+      "id": "sha256",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": true
+    },
+    {
+      "id": "sha384",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa"
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEw"
+      },
+      "expect": true
+    },
+    {
+      "id": "sha512",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg=="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgFA"
+      },
+      "expect": true
+    },
+    {
+      "id": "hash-parameters-absent",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDKgDTALBglghkgBZQMEAgGhHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCiAwIBIA=="
+      },
+      "expect": true
+    },
+    {
+      "id": "mgf1-hash-parameters-absent",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDKgDzANBglghkgBZQMEAgEFAKEaMBgGCSqGSIb3DQEBCDALBglghkgBZQMEAgGiAwIBIA=="
+      },
+      "expect": true
+    },
+    {
+      "id": "both-hash-parameters-absent",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDCgDTALBglghkgBZQMEAgGhGjAYBgkqhkiG9w0BAQgwCwYJYIZIAWUDBAIBogMCASA="
+      },
+      "expect": true
+    },
+    {
+      "id": "mgf1-other-hash",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEg"
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-absent",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-0",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEA"
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-19",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgET"
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-21",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEV"
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-127",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgF/"
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-128",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIAgA=="
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-255",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIA/w=="
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-256",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIBAA=="
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-9007199254740991",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDqgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIJAgcf////////"
+      },
+      "expect": true
+    },
+    {
+      "id": "salt-20-explicit",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEU"
+      },
+      "expect": false
+    },
+    {
+      "id": "trailer-1-explicit",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDmgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgowMCAQE="
+      },
+      "expect": false
+    },
+    {
+      "id": "trailer-2",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDmgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgowMCAQI="
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-over-safe-integer",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDqgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIJAgcgAAAAAAAA"
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-empty",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDOgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKICAgA="
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-negative",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgGA"
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-negative-two-octets",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgL/fw=="
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-leading-zero",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIAIA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-leading-zero-odd",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIAIQ=="
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-leading-zero-zero",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIAAA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-tag-01",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAQEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-tag-03",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAwEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-field-empty",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDGgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIA"
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-trailing",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDagDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIFAgEgBQA="
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-past-the-end",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIB"
+      },
+      "expect": false
+    },
+    {
+      "id": "salt-one-octet-field",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDCgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKI="
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-only-tag",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-empty",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MAA="
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-trailing",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgAA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-truncated",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgE="
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-tag-2f",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "LzSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-tag-31",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MTSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-length-81",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MIE0oA8wDQYJYIZIAWUDBAIBBQChHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCiAwIBIA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-length-82",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MIIANKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-length-83",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MIMAADSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-length-indefinite",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MICgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgAAA="
+      },
+      "expect": false
+    },
+    {
+      "id": "sequence-longer-than-127",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MIG1oA8wDQYJYIZIAWUDBAIBBQChHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCigYMCgYABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "fields-hash-after-mask",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDShHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCgDzANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "fields-salt-first",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSiAwIBIKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUA"
+      },
+      "expect": false
+    },
+    {
+      "id": "fields-hash-twice",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MEWgDzANBglghkgBZQMEAgEFAKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "fields-mask-twice",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MFKgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "fields-salt-twice",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDmgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "field-a4",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDmgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgpAMCAQE="
+      },
+      "expect": false
+    },
+    {
+      "id": "field-9f-first",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDafAKAPMA0GCWCGSAFlAwQCAQUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "field-80",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDegDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEggAEB"
+      },
+      "expect": false
+    },
+    {
+      "id": "no-hash",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MCOhHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCiAwIBIA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "no-hash-no-digest-oid",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MCOhHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCiAwIBIA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "no-mask",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MBagDzANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-sha224",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgQFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-oid-tag-05",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBQlghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-oid-tag-07",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBwlghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-parameters-octet-string",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEEAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-parameters-tag-06",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEGAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-parameters-null-with-content",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgEDAOBglghkgBZQMEAgEFAQChHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCiAwIBIA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-parameters-twice",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDagETAPBglghkgBZQMEAgEFAAUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-parameters-one-octet",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDOgDjAMBglghkgBZQMEAgEFoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-empty",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MCegAjAAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-oid-past-the-end",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDKgDTAKBglghkgBZQMEAgGhHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCiAwIBIA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-oid-only",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDCgCwYJYIZIAWUDBAIBoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-sha224",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgQFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-oid-tag-05",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBQlghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-oid-tag-07",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBwlghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-parameters-octet-string",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEEAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-parameters-tag-06",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEGAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-parameters-null-with-content",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEdMBsGCSqGSIb3DQEBCDAOBglghkgBZQMEAgEFAQCiAwIBIA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-parameters-twice",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDagDzANBglghkgBZQMEAgEFAKEeMBwGCSqGSIb3DQEBCDAPBglghkgBZQMEAgEFAAUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-parameters-one-octet",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDOgDzANBglghkgBZQMEAgEFAKEbMBkGCSqGSIb3DQEBCDAMBglghkgBZQMEAgEFogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-empty",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MCegDzANBglghkgBZQMEAgEFAKEPMA0GCSqGSIb3DQEBCDAAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-oid-past-the-end",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDKgDzANBglghkgBZQMEAgEFAKEaMBgGCSqGSIb3DQEBCDAKBglghkgBZQMEAgGiAwIBIA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "mgf1-hash-oid-only",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDCgDzANBglghkgBZQMEAgEFAKEYMBYGCSqGSIb3DQEBCAYJYIZIAWUDBAIBogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-trailing",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDagETANBglghkgBZQMEAgEFAAUAoRwwGgYJKoZIhvcNAQEIMA0GCWCGSAFlAwQCAQUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-field-empty",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MCWgAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mask-other-oid",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCTANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mask-oid-tag-05",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoFCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mask-oid-tag-07",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoHCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mask-without-hash",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MCWgDzANBglghkgBZQMEAgEFAKENMAsGCSqGSIb3DQEBCKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "mask-parameters-null",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MCegDzANBglghkgBZQMEAgEFAKEPMA0GCSqGSIb3DQEBCAUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "mask-trailing",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDagDzANBglghkgBZQMEAgEFAKEeMBwGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAAUAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "mask-field-empty",
+      "rule": "parameters",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MBigDzANBglghkgBZQMEAgEFAKEAogMCASA="
+      },
+      "expect": false
+    },
+    {
+      "id": "text-without-padding",
+      "rule": "text",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA"
+      },
+      "expect": false
+    },
+    {
+      "id": "text-line-break",
+      "rule": "text",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg\n"
+      },
+      "expect": false
+    },
+    {
+      "id": "text-empty",
+      "rule": "text",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": ""
+      },
+      "expect": false
+    },
+    {
+      "id": "text-null",
+      "rule": "text",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": null
+      },
+      "expect": false
+    },
+    {
+      "id": "text-number",
+      "rule": "text",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": 5
+      },
+      "expect": false
+    },
+    {
+      "id": "text-array",
+      "rule": "text",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": [
+          "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+        ]
+      },
+      "expect": false
+    },
+    {
+      "id": "text-absent",
+      "rule": "text",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-sha256",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": true
+    },
+    {
+      "id": "rsa-sha256-digest-248",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg=="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-sha256-digest-264",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa"
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "pss-sha256-digest-248",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg=="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-sha384",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa"
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2"
+      },
+      "expect": true
+    },
+    {
+      "id": "rsa-sha384-digest-376",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-sha384-digest-392",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg=="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2"
+      },
+      "expect": false
+    },
+    {
+      "id": "pss-sha384-digest-376",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-sha512",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWg=="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3"
+      },
+      "expect": true
+    },
+    {
+      "id": "rsa-sha512-digest-504",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa"
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-sha512-digest-520",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3"
+      },
+      "expect": false
+    },
+    {
+      "id": "pss-sha512-digest-504",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpa"
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgMFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgMFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-params-null-member",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "signAlgoParams": null,
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": true
+    },
+    {
+      "id": "rsa-params-der-null",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "signAlgoParams": "BQA=",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-hash-oid-absent",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-hash-oid-null",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": null
+      },
+      "expect": false
+    },
+    {
+      "id": "rsa-hash-oid-sha1",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "1.3.14.3.2.26"
+      },
+      "expect": false
+    },
+    {
+      "id": "pss-hash-oid-equal",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": true
+    },
+    {
+      "id": "pss-hash-oid-other",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.2"
+      },
+      "expect": false
+    },
+    {
+      "id": "pss-hash-oid-null",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg",
+        "hashAlgorithmOID": null
+      },
+      "expect": false
+    },
+    {
+      "id": "other-algorithm",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.11",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "hashes-absent",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "hashes-empty",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "hashes-two",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo=",
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "hashes-object",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": {
+          "0": "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo=",
+          "length": 1
+        },
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-null",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          null
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-number",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          5
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-empty-text",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          ""
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "hash-without-padding",
+      "rule": "tuple",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo"
+        ],
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "deadline-one-second-before",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 1805068799,
+        "rsaExceptionDeadline": 1805068800
+      },
+      "expect": true
+    },
+    {
+      "id": "deadline-reached",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 1805068800,
+        "rsaExceptionDeadline": 1805068800
+      },
+      "expect": false
+    },
+    {
+      "id": "deadline-one-second-after",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 1805068801,
+        "rsaExceptionDeadline": 1805068800
+      },
+      "expect": false
+    },
+    {
+      "id": "deadline-1",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 0,
+        "rsaExceptionDeadline": 1
+      },
+      "expect": true
+    },
+    {
+      "id": "deadline-0",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": -1,
+        "rsaExceptionDeadline": 0
+      },
+      "expect": false
+    },
+    {
+      "id": "deadline-negative",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": -2,
+        "rsaExceptionDeadline": -1
+      },
+      "expect": false
+    },
+    {
+      "id": "deadline-text",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 1,
+        "rsaExceptionDeadline": "1805068800"
+      },
+      "expect": false
+    },
+    {
+      "id": "deadline-fraction",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 1,
+        "rsaExceptionDeadline": 1805068800.5
+      },
+      "expect": false
+    },
+    {
+      "id": "deadline-over-safe-integer",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 1,
+        "rsaExceptionDeadline": 9007199254740992
+      },
+      "expect": false
+    },
+    {
+      "id": "deadline-absent",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 1
+      },
+      "expect": false
+    },
+    {
+      "id": "time-text",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": "1",
+        "rsaExceptionDeadline": 1805068800
+      },
+      "expect": false
+    },
+    {
+      "id": "time-fraction",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": 1.5,
+        "rsaExceptionDeadline": 1805068800
+      },
+      "expect": false
+    },
+    {
+      "id": "time-null",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "stateTime": null,
+        "rsaExceptionDeadline": 1805068800
+      },
+      "expect": false
+    },
+    {
+      "id": "time-absent",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": {
+        "rsaExceptionDeadline": 1805068800
+      },
+      "expect": false
+    },
+    {
+      "id": "policy-absent",
+      "rule": "deadline",
+      "check": "tuple",
+      "request": {
+        "hashes": [
+          "WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo="
+        ],
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "policy": null,
+      "expect": false
+    },
+    {
+      "id": "key-pss-on-rsa-key",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": true
+    },
+    {
+      "id": "key-rsa-on-rsa-key",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.1"
+      },
+      "expect": true
+    },
+    {
+      "id": "key-pss-without-parameters",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": null
+      },
+      "expect": true
+    },
+    {
+      "id": "key-other-verified",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "verified": false
+      },
+      "expect": false
+    },
+    {
+      "id": "key-other-credentialID",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "credentialID": "credential-02"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-other-providerIdentity",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "providerIdentity": "provider-instance-02"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-other-keyIdentity",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyIdentity": "key-version-02"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-verified-text",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "verified": "true"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-algos-text",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyAlgos": "1.2.840.113549.1.1.1"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-algos-empty",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyAlgos": []
+      },
+      "expect": false
+    },
+    {
+      "id": "key-algos-other-rsa-request",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ]
+      },
+      "expect": false
+    },
+    {
+      "id": "key-params-member-absent",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "withoutEvidence": [
+        "certifiedSpkiParamsBase64"
+      ],
+      "expect": false
+    },
+    {
+      "id": "key-rsa-params-absent",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "certifiedSpkiParamsBase64": null
+      },
+      "expect": false
+    },
+    {
+      "id": "key-rsa-params-absent-rsa-request",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "certifiedSpkiParamsBase64": null
+      },
+      "expect": false
+    },
+    {
+      "id": "key-spki-pss-rsa-request",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.1"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-spki-ml-dsa-params-absent",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "certifiedSpkiAlgorithm": "2.16.840.1.101.3.4.3.18",
+        "certifiedSpkiParamsBase64": null
+      },
+      "expect": false
+    },
+    {
+      "id": "key-other-request-algorithm",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "2.16.840.1.101.3.4.3.33",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-request-params-malformed",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MAA="
+      },
+      "expect": false
+    },
+    {
+      "id": "key-params-malformed",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MAA="
+      },
+      "expect": false
+    },
+    {
+      "id": "key-params-trailer-1-explicit",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDmgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEgowMCAQE="
+      },
+      "expect": false
+    },
+    {
+      "id": "key-params-hash-differs",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgIFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-params-mgf1-hash-differs",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgIFAKIDAgEg"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-params-null-and-absent-hash-parameters",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDKgDTALBglghkgBZQMEAgGhHDAaBgkqhkiG9w0BAQgwDQYJYIZIAWUDBAIBBQCiAwIBIA=="
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": true
+    },
+    {
+      "id": "key-salt-32-request-31",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEf"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-salt-32-request-32",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": true
+    },
+    {
+      "id": "key-salt-32-request-33",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEh"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "expect": true
+    },
+    {
+      "id": "key-salt-absent-request-19",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgET"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "expect": false
+    },
+    {
+      "id": "key-salt-absent-request-absent",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "expect": true
+    },
+    {
+      "id": "key-salt-absent-request-21",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEV"
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "expect": true
+    },
+    {
+      "id": "key-salt-21-request-absent",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEV"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-salt-19-request-absent",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "evidence": {
+        "keyAlgos": [
+          "1.2.840.113549.1.1.10"
+        ],
+        "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.10",
+        "certifiedSpkiParamsBase64": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgET"
+      },
+      "expect": true
+    },
+    {
+      "id": "key-bits-salt-absent-426",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "evidence": {
+        "keyLenBits": 426
+      },
+      "expect": true
+    },
+    {
+      "id": "key-bits-salt-absent-425",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MC+gDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAA=="
+      },
+      "evidence": {
+        "keyLenBits": 425
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-salt-0-266",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEA"
+      },
+      "evidence": {
+        "keyLenBits": 266
+      },
+      "expect": true
+    },
+    {
+      "id": "key-bits-salt-0-265",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEA"
+      },
+      "evidence": {
+        "keyLenBits": 265
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-salt-256-2314",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIBAA=="
+      },
+      "evidence": {
+        "keyLenBits": 2314
+      },
+      "expect": true
+    },
+    {
+      "id": "key-bits-salt-256-2313",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDWgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIEAgIBAA=="
+      },
+      "evidence": {
+        "keyLenBits": 2313
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-text",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyLenBits": "2048"
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-fraction",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyLenBits": 2048.5
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-over-safe-integer",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyLenBits": 9007199254740992
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-1",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyLenBits": 1
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-2",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyLenBits": 2
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-negative",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "evidence": {
+        "keyLenBits": -2048
+      },
+      "expect": false
+    },
+    {
+      "id": "key-bits-absent",
+      "rule": "key",
+      "check": "key",
+      "request": {
+        "signAlgo": "1.2.840.113549.1.1.10",
+        "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+      },
+      "withoutEvidence": [
+        "keyLenBits"
+      ],
+      "expect": false
+    }
+  ]
+}

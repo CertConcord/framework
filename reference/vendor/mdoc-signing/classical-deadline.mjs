@@ -2,10 +2,6 @@ import { createHash } from 'node:crypto';
 import { types } from 'node:util';
 import { requireThat } from './errors.mjs';
 
-// Names shared with the Framework S2 per-algorithm deadline contract. Keep them here so
-// a later S2 rename changes one place.
-export const CLASSICAL_DEADLINES_OPTION = 'classicalDeadlines';
-export const CLASSICAL_COVERAGE_OPTION = 'classicalCoverage';
 export const CLASSICAL_ALGORITHMS = Object.freeze(['ed25519', 'ecdsa-p256', 'ecdsa-p384', 'ecdsa-p521', 'rsa']);
 // Frozen classical tiers. Tier A: ECDSA below P-384 and EdDSA. Tier B: ECDSA P-384 and
 // P-521 and RSA, including RSA-2048 as legacy. Each tier default is a Unix-seconds deadline:
@@ -25,7 +21,6 @@ export function classicalDefaultDeadline(algorithm) {
 }
 // The one named live-use exception: an ISO 18013 identity issuerAuth verified for live use is
 // evaluated without the deadline and reports its tier. Every other entry and use keeps S2.
-export const CLASSICAL_LIVE_EXCEPTION_OPTION = 'classicalException';
 export const CLASSICAL_LIVE_EXCEPTIONS = Object.freeze(['ISO-18013-IDENTITY']);
 // Verifier configuration error, raised before any evidence is evaluated: classicalDeadlines
 // is not a plain object, has an unknown, symbol, non-enumerable or accessor key, or holds a

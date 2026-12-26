@@ -33,11 +33,7 @@
     {
       "id": "archive-tsa-duplicate-ocsp-revocation-after-own-this-update",
       "item": "lta-ocsp-revocation-after-own-this-update",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "TSA_OCSP_REVOCATION_AFTER_THIS_UPDATE"
     },
     {
       "id": "archive-tsa-duplicate-crl-later-entry-compromise-covered",
@@ -73,7 +69,7 @@
       "id": "retirement-duplicate-ocsp-responses",
       "format": "retirement",
       "item": "ocsp",
-      "expected": "TSA_OCSP_DUPLICATE_TARGET"
+      "expected": "OCSP_SIGNING_KEY_USAGE"
     }
   ]
 }

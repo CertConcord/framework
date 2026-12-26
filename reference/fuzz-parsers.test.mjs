@@ -40,6 +40,18 @@ test('Parser fuzz recognizes component rejection codes only for the originating 
   assert.doesNotThrow(() => fuzz(input(2, Buffer.from('9f0102ff', 'hex'))));
 });
 
+test('Parser fuzz knows the rejection of invalid UTF-8 of each parser', () => {
+  const invalidText = Buffer.from('61ff', 'hex');
+  for (const parser of [0, 2]) assert.doesNotThrow(() => fuzz(input(parser, invalidText)));
+  const platformError = rejection(() =>
+    new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from('ff', 'hex')),
+  );
+  assert.equal(platformError.code, 'ERR_ENCODING_INVALID_ENCODED_DATA');
+  assert.doesNotThrow(() => fuzz(input(4, Buffer.from('ff', 'hex'))));
+  for (const parser of [0, 1, 2, 3, 5, 6])
+    assert.equal(expectedRejection(platformError, parser), false, String(parser));
+});
+
 test('Parser fuzz does not suppress unknown codes, assertions, or programming errors', () => {
   for (const error of [
     new Error('CHECKPOINT_SIGNATURE'),

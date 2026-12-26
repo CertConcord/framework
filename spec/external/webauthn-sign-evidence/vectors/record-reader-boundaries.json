@@ -1,0 +1,216 @@
+{
+  "scope": "Changed copies of synthetic records, proof artifacts and log policies of earlier vectors, with a value at a boundary of nesting, length or type. No signature was made for them, and no token is given for the changed records. The rules belong to this component.",
+  "documents": {
+    "operation": {
+      "vector": "operation-evidence.json"
+    },
+    "renewal": {
+      "vector": "first-token-renewal.json",
+      "member": [
+        "covered",
+        "snapshotRootAndJwsKey",
+        "bytesBase64"
+      ]
+    },
+    "checkpoint": {
+      "vector": "log-checkpoint-coverage.json",
+      "member": [
+        "covered",
+        "bothCheckpoints",
+        "bytesBase64"
+      ]
+    },
+    "logTime": {
+      "vector": "log-time-after-key-end.json",
+      "member": [
+        "recordsBase64",
+        "ed25519"
+      ]
+    },
+    "tokenRenewal": {
+      "vector": "classical-evidence-at-a-validation-time.json",
+      "member": [
+        "recordsBase64",
+        "bothRenewed"
+      ]
+    },
+    "outer": {
+      "vector": "log-proof.json",
+      "member": [
+        "newFrozenOuterSnapshotBase64"
+      ]
+    },
+    "later": {
+      "vector": "log-proof.json",
+      "member": [
+        "newFrozenOuterSnapshotBase64"
+      ]
+    },
+    "artifact": {
+      "vector": "log-proof.json",
+      "member": [
+        "proofArtifactBase64"
+      ]
+    }
+  },
+  "rules": {
+    "record-depth": "Arrays and objects in a covered record are nested at most 64 levels deep. The record is level 1.",
+    "record-json": "The record is one JSON text with nothing after it but whitespace.",
+    "record-object": "The JSON text is an object.",
+    "record-repeated-name": "No object in the record has two members of the same name after escapes.",
+    "record-hex": "A hex value that the caller uses is a string of pairs of lowercase digits.",
+    "record-base64": "A base64 value that the caller uses is a string in its only canonical form.",
+    "outer-value": "A member of an outer record is a string or null.",
+    "outer-names": "An outer record has exactly its five members.",
+    "outer-base64": "A base64 member of an outer record is in its only canonical form.",
+    "artifact-depth": "Arrays and objects in a proof artifact are nested at most 64 levels deep.",
+    "artifact-index": "The entry index is written as an integer without a fraction or an exponent.",
+    "artifact-format": "The format member has the name of the format.",
+    "artifact-base64": "A base64 member is in its only canonical form.",
+    "artifact-path": "A node of a path is 32 bytes in lowercase hex.",
+    "checkpoint-size": "A checkpoint has at least one byte.",
+    "entry-count": "The entry bundle has every entry of its tile.",
+    "tile-width": "The tile has the hash of every entry.",
+    "log-scheme": "The signature scheme of a log policy is absent, ed25519-external or ml-dsa-87.",
+    "log-key-id": "A log policy has the ID of the log key.",
+    "log-key": "A log policy has the log key."
+  },
+  "records": [
+    {"id":"operation-integer-as-signatureHex","document":"operation","at":["signingOperation","signatureHex"],"value":["12345678901234567890"],"expected":"record-hex"},
+    {"id":"operation-integer-as-tbsHex","document":"operation","at":["signingOperation","tbsHex"],"value":["12345678901234567890"],"expected":"record-hex"},
+    {"id":"operation-integer-as-cosePublicKeyHex","document":"operation","at":["keyGeneration","cosePublicKeyHex"],"value":["12345678901234567890"],"expected":"record-hex"},
+    {"id":"renewal-integer-as-outerSnapshotBase64","document":"renewal","at":["outerSnapshotBase64"],"value":["12345678901234567890"],"expected":"record-base64"},
+    {"id":"renewal-integer-as-timestampRootCertificateDerBase64","document":"renewal","at":["timestampRootCertificateDerBase64"],"value":["12345678901234567890"],"expected":"record-base64"},
+    {"id":"renewal-integer-as-jwsPublicKeySpkiDerBase64","document":"renewal","at":["jwsPublicKeySpkiDerBase64"],"value":["12345678901234567890"],"expected":"record-base64"},
+    {"id":"checkpoint-integer-as-publicKeyRawHex","document":"checkpoint","at":["publicKeyRawHex"],"value":["12345678901234567890"],"expected":"record-hex"},
+    {"id":"checkpoint-integer-as-checkpointNotesBase64","document":"checkpoint","at":["checkpointNotesBase64",0],"value":["12345678901234567890"],"expected":"record-base64"},
+    {"id":"logTime-integer-as-publicKeyRawHex","document":"logTime","at":["publicKeyRawHex"],"value":["12345678901234567890"],"expected":"record-hex"},
+    {"id":"logTime-integer-as-checkpointNotesBase64","document":"logTime","at":["checkpointNotesBase64",0],"value":["12345678901234567890"],"expected":"record-base64"},
+    {"id":"tokenRenewal-integer-as-tokenDerBase64","document":"tokenRenewal","at":["tokenDerBase64"],"value":["12345678901234567890"],"expected":"record-base64"},
+    {"id":"tokenRenewal-integer-as-rootCertificateDerBase64","document":"tokenRenewal","at":["rootCertificateDerBase64"],"value":["12345678901234567890"],"expected":"record-base64"},
+    {"id":"signingOperation-null","document":"operation","at":["signingOperation"],"value":["null"],"expected":"record-hex"},
+    {"id":"signingOperation-text","document":"operation","at":["signingOperation"],"value":["\"signatureHex\""],"expected":"record-hex"},
+    {"id":"signingOperation-number","document":"operation","at":["signingOperation"],"value":["1"],"expected":"record-hex"},
+    {"id":"signingOperation-true","document":"operation","at":["signingOperation"],"value":["true"],"expected":"record-hex"},
+    {"id":"signingOperation-array","document":"operation","at":["signingOperation"],"value":["[]"],"expected":"record-hex"},
+    {"id":"keyGeneration-null","document":"operation","at":["keyGeneration"],"value":["null"],"expected":"record-hex"},
+    {"id":"keyGeneration-text","document":"operation","at":["keyGeneration"],"value":["\"signatureHex\""],"expected":"record-hex"},
+    {"id":"keyGeneration-number","document":"operation","at":["keyGeneration"],"value":["1"],"expected":"record-hex"},
+    {"id":"keyGeneration-true","document":"operation","at":["keyGeneration"],"value":["true"],"expected":"record-hex"},
+    {"id":"keyGeneration-array","document":"operation","at":["keyGeneration"],"value":["[]"],"expected":"record-hex"},
+    {"id":"operation-depth-64","document":"operation","at":["unused"],"value":[["[",63],["]",63]],"expected":"read"},
+    {"id":"operation-depth-65","document":"operation","at":["unused"],"value":[["[",64],["]",64]],"expected":"record-depth"},
+    {"id":"renewal-depth-64","document":"renewal","at":["unused"],"value":[["[",63],["]",63]],"expected":"read"},
+    {"id":"renewal-depth-65","document":"renewal","at":["unused"],"value":[["[",64],["]",64]],"expected":"record-depth"},
+    {"id":"checkpoint-depth-64","document":"checkpoint","at":["unused"],"value":[["[",63],["]",63]],"expected":"read"},
+    {"id":"checkpoint-depth-65","document":"checkpoint","at":["unused"],"value":[["[",64],["]",64]],"expected":"record-depth"},
+    {"id":"logTime-depth-64","document":"logTime","at":["unused"],"value":[["[",63],["]",63]],"expected":"read"},
+    {"id":"logTime-depth-65","document":"logTime","at":["unused"],"value":[["[",64],["]",64]],"expected":"record-depth"},
+    {"id":"tokenRenewal-depth-64","document":"tokenRenewal","at":["unused"],"value":[["[",63],["]",63]],"expected":"read"},
+    {"id":"tokenRenewal-depth-65","document":"tokenRenewal","at":["unused"],"value":[["[",64],["]",64]],"expected":"record-depth"},
+    {"id":"objects-depth-64","document":"operation","at":["unused"],"value":[["{\"a\":",63],"1",["}",63]],"expected":"read"},
+    {"id":"objects-depth-65","document":"operation","at":["unused"],"value":[["{\"a\":",64],"1",["}",64]],"expected":"record-depth"},
+    {"id":"siblings-of-depth-64","document":"operation","at":["unused"],"value":["[",["[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]],",100],"0]"],"expected":"read"},
+    {"id":"siblings-and-one-of-depth-65","document":"operation","at":["unused"],"value":["[",["[],",100],["[",63],["]",63],"]"],"expected":"record-depth"},
+    {"id":"many-siblings","document":"operation","at":["unused"],"value":["[",["[],",1000],"0]"],"expected":"read"},
+    {"id":"brackets-inside-a-string","document":"operation","at":["unused"],"value":["\"",["[",1000],"\""],"expected":"read"},
+    {"id":"brackets-after-an-escaped-quote","document":"operation","at":["unused"],"value":["\"\\\"",["[",1000],"\""],"expected":"read"},
+    {"id":"escaped-backslash-before-the-end-of-a-string","document":"operation","at":["unused"],"value":["[\"\\\\\",",["[",63],["]",63],"]"],"expected":"record-depth"},
+    {"id":"escaped-backslash-and-depth-64","document":"operation","at":["unused"],"value":["[\"\\\\\",",["[",62],["]",62],"]"],"expected":"read"},
+    {"id":"unclosed-depth-64","document":"operation","at":["unused"],"value":[["[",63]],"expected":"record-json"},
+    {"id":"unclosed-depth-65","document":"operation","at":["unused"],"value":[["[",64]],"expected":"record-depth"},
+    {"id":"depth-65-and-a-repeated-name","document":"operation","at":["unused"],"value":[["[",64],["]",64],",\"unused\":1"],"expected":"record-depth"},
+    {"id":"depth-20000","document":"operation","at":["unused"],"value":[["[",20000],["]",20000]],"expected":"record-depth"},
+    {"id":"depth-1000000","document":"operation","at":["unused"],"value":[["[",1000000],["]",1000000]],"expected":"record-depth"},
+    {"id":"objects-depth-1000000","document":"operation","at":["unused"],"value":[["{\"a\":",1000000],"1",["}",1000000]],"expected":"record-depth"},
+    {"id":"root-array-depth-64","document":"operation","at":[],"value":[["[",64],["]",64]],"expected":"record-object"},
+    {"id":"root-array-depth-65","document":"operation","at":[],"value":[["[",65],["]",65]],"expected":"record-depth"},
+    {"id":"notes-depth-64","document":"checkpoint","at":["checkpointNotesBase64"],"value":[["[",63],["]",63]],"expected":"record-base64"},
+    {"id":"notes-depth-65","document":"checkpoint","at":["checkpointNotesBase64"],"value":[["[",64],["]",64]],"expected":"record-depth"},
+    {"id":"another-format-and-depth-65","document":"checkpoint","at":["format"],"value":[["[",64],["]",64]],"expected":"record-depth"},
+    {"id":"long-string","document":"operation","at":["unused"],"value":["\"",["a",16000000],"\""],"expected":"read"},
+    {"id":"long-string-of-escapes","document":"operation","at":["unused"],"value":["\"",["\\n",16000000],"\""],"expected":"read"},
+    {"id":"long-string-of-escaped-quotes","document":"operation","at":["unused"],"value":["\"",["\\\"",16000000],"\""],"expected":"read"},
+    {"id":"long-name","document":"operation","at":["unused"],"value":["{\"",["a",16000000],"\":1}"],"expected":"read"},
+    {"id":"long-name-repeated","document":"operation","at":["unused"],"value":["{\"",["a",16000000],"\":1,\"",["a",16000000],"\":2}"],"expected":"record-repeated-name"},
+    {"id":"integer-of-5000-digits","document":"operation","at":["unused"],"value":[["9",5000]],"expected":"read"}
+  ],
+  "outer": [
+    {"id":"outer-format-depth-100000","document":"outer","at":["format"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"outer-compactJwsBase64-depth-100000","document":"outer","at":["compactJwsBase64"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"outer-timestampRequestDerBase64-depth-100000","document":"outer","at":["timestampRequestDerBase64"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"outer-timestampResponseDerBase64-depth-100000","document":"outer","at":["timestampResponseDerBase64"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"outer-unverifiedLogArtifactBase64-depth-100000","document":"outer","at":["unverifiedLogArtifactBase64"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"outer-objects-depth-100000","document":"outer","at":["unverifiedLogArtifactBase64"],"value":[["{\"a\":",100000],"1",["}",100000]],"expected":"outer-value"},
+    {"id":"outer-long-log-base64","document":"outer","at":["unverifiedLogArtifactBase64"],"value":["\"",["A",8000000],"\""],"expected":"read"},
+    {"id":"outer-long-log-string","document":"outer","at":["unverifiedLogArtifactBase64"],"value":["\"",["A",16000000],"\""],"expected":"read"},
+    {"id":"outer-long-log-not-canonical","document":"outer","at":["unverifiedLogArtifactBase64"],"value":["\"",["A",8000000],"A\""],"expected":"outer-base64"},
+    {"id":"outer-long-name","document":"outer","at":["unused"],"value":["null,\"",["a",16000000],"\":null"],"expected":"outer-names"},
+    {"id":"later-format-depth-100000","document":"later","at":["format"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"later-compactJwsBase64-depth-100000","document":"later","at":["compactJwsBase64"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"later-timestampRequestDerBase64-depth-100000","document":"later","at":["timestampRequestDerBase64"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"later-timestampResponseDerBase64-depth-100000","document":"later","at":["timestampResponseDerBase64"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"later-unverifiedLogArtifactBase64-depth-100000","document":"later","at":["unverifiedLogArtifactBase64"],"value":[["[",100000],["]",100000]],"expected":"outer-value"},
+    {"id":"later-objects-depth-100000","document":"later","at":["unverifiedLogArtifactBase64"],"value":[["{\"a\":",100000],"1",["}",100000]],"expected":"outer-value"},
+    {"id":"later-long-log-base64","document":"later","at":["unverifiedLogArtifactBase64"],"value":["\"",["A",8000000],"\""],"expected":"read"},
+    {"id":"later-long-log-string","document":"later","at":["unverifiedLogArtifactBase64"],"value":["\"",["A",16000000],"\""],"expected":"read"},
+    {"id":"later-long-log-not-canonical","document":"later","at":["unverifiedLogArtifactBase64"],"value":["\"",["A",8000000],"A\""],"expected":"outer-base64"},
+    {"id":"later-long-name","document":"later","at":["unused"],"value":["null,\"",["a",16000000],"\":null"],"expected":"outer-names"}
+  ],
+  "artifacts": [
+    {"id":"entryIndex-depth-65","document":"artifact","at":["entryIndex"],"value":[["[",64],["]",64]],"expected":"artifact-depth"},
+    {"id":"format-depth-65","document":"artifact","at":["format"],"value":[["[",64],["]",64]],"expected":"artifact-depth"},
+    {"id":"entryBundleBase64-depth-65","document":"artifact","at":["entryBundleBase64"],"value":[["[",64],["]",64]],"expected":"artifact-depth"},
+    {"id":"inclusionPathHex-depth-65","document":"artifact","at":["inclusionPathHex"],"value":[["[",64],["]",64]],"expected":"artifact-depth"},
+    {"id":"consistencyPathHex-depth-65","document":"artifact","at":["consistencyPathHex"],"value":[["[",64],["]",64]],"expected":"artifact-depth"},
+    {"id":"inclusionPathHex-depth-64","document":"artifact","at":["inclusionPathHex"],"value":[["[",63],["]",63]],"expected":"artifact-path"},
+    {"id":"consistencyPathHex-depth-64","document":"artifact","at":["consistencyPathHex"],"value":[["[",63],["]",63]],"expected":"artifact-path"},
+    {"id":"inclusionPathHex-depth-9000","document":"artifact","at":["inclusionPathHex"],"value":[["[",9000],["]",9000]],"expected":"artifact-depth"},
+    {"id":"inclusionPathHex-depth-60000","document":"artifact","at":["inclusionPathHex"],"value":[["[",60000],["]",60000]],"expected":"artifact-depth"},
+    {"id":"objects-depth-20000","document":"artifact","at":["entryIndex"],"value":[["{\"a\":",20000],"1",["}",20000]],"expected":"artifact-depth"},
+    {"id":"index-2.0","document":"artifact","at":["entryIndex"],"value":["2.0"],"expected":"artifact-index"},
+    {"id":"index-1.0","document":"artifact","at":["entryIndex"],"value":["1.0"],"expected":"artifact-index"},
+    {"id":"index-2e0","document":"artifact","at":["entryIndex"],"value":["2e0"],"expected":"artifact-index"},
+    {"id":"format-lone-surrogate","document":"artifact","at":["format"],"value":["\"\\ud800\""],"expected":"artifact-format"},
+    {"id":"checkpointNoteBase64-lone-surrogate","document":"artifact","at":["checkpointNoteBase64"],"value":["\"\\ud800\""],"expected":"artifact-base64"},
+    {"id":"entryBundleBase64-lone-surrogate","document":"artifact","at":["entryBundleBase64"],"value":["\"\\ud800\""],"expected":"artifact-base64"},
+    {"id":"levelZeroTileBase64-lone-surrogate","document":"artifact","at":["levelZeroTileBase64"],"value":["\"\\ud800\""],"expected":"artifact-base64"},
+    {"id":"inclusionPathHex-lone-surrogate","document":"artifact","at":["inclusionPathHex",0],"value":["\"\\ud800\""],"expected":"artifact-path"},
+    {"id":"consistencyPathHex-lone-surrogate","document":"artifact","at":["consistencyPathHex",0],"value":["\"\\ud800\""],"expected":"artifact-path"}
+  ],
+  "empty": [
+    {"id":"checkpointNoteBase64-empty","document":"artifact","at":["checkpointNoteBase64"],"value":["\"\""],"expected":"checkpoint-size","restored":true},
+    {"id":"entryBundleBase64-empty","document":"artifact","at":["entryBundleBase64"],"value":["\"\""],"expected":"entry-count","restored":true},
+    {"id":"levelZeroTileBase64-empty","document":"artifact","at":["levelZeroTileBase64"],"value":["\"\""],"expected":"tile-width","restored":true}
+  ],
+  "policies": [
+    {"id":"tiled-scheme-null","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":null,"expected":"log-scheme"},
+    {"id":"tiled-scheme-true","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":true,"expected":"log-scheme"},
+    {"id":"tiled-scheme-zero","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":0,"expected":"log-scheme"},
+    {"id":"tiled-scheme-empty","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":"","expected":"log-scheme"},
+    {"id":"tiled-scheme-ed25519","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":"ed25519","expected":"log-scheme"},
+    {"id":"tiled-scheme-ml-dsa-65","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":"ml-dsa-65","expected":"log-scheme"},
+    {"id":"tiled-scheme-uppercase","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":"ML-DSA-87","expected":"log-scheme"},
+    {"id":"tiled-scheme-array","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":["ml-dsa-87"],"expected":"log-scheme"},
+    {"id":"tiled-scheme-absent","call":"tiled","log":"ed25519-external","member":"signatureScheme","expected":"read"},
+    {"id":"tiled-scheme-stated","call":"tiled","log":"ed25519-external","member":"signatureScheme","value":"ed25519-external","expected":"read"},
+    {"id":"tiled-ed25519-external-without-keyIdHex","call":"tiled","log":"ed25519-external","member":"keyIdHex","expected":"log-key-id"},
+    {"id":"tiled-ed25519-external-without-publicKeyRawHex","call":"tiled","log":"ed25519-external","member":"publicKeyRawHex","expected":"log-key"},
+    {"id":"tiled-ml-dsa-87-without-keyIdHex","call":"tiled","log":"ml-dsa-87","member":"keyIdHex","expected":"log-key-id"},
+    {"id":"tiled-ml-dsa-87-without-publicKeyRawHex","call":"tiled","log":"ml-dsa-87","member":"publicKeyRawHex","expected":"log-key"},
+    {"id":"older-scheme-null","call":"older","log":"ed25519-external","member":"signatureScheme","value":null,"expected":"log-scheme"},
+    {"id":"older-scheme-true","call":"older","log":"ed25519-external","member":"signatureScheme","value":true,"expected":"log-scheme"},
+    {"id":"older-scheme-zero","call":"older","log":"ed25519-external","member":"signatureScheme","value":0,"expected":"log-scheme"},
+    {"id":"older-scheme-empty","call":"older","log":"ed25519-external","member":"signatureScheme","value":"","expected":"log-scheme"},
+    {"id":"older-scheme-ed25519","call":"older","log":"ed25519-external","member":"signatureScheme","value":"ed25519","expected":"log-scheme"},
+    {"id":"older-scheme-ml-dsa-65","call":"older","log":"ed25519-external","member":"signatureScheme","value":"ml-dsa-65","expected":"log-scheme"},
+    {"id":"older-scheme-uppercase","call":"older","log":"ed25519-external","member":"signatureScheme","value":"ML-DSA-87","expected":"log-scheme"},
+    {"id":"older-scheme-array","call":"older","log":"ed25519-external","member":"signatureScheme","value":["ml-dsa-87"],"expected":"log-scheme"},
+    {"id":"older-scheme-absent","call":"older","log":"ed25519-external","member":"signatureScheme","expected":"read"},
+    {"id":"older-scheme-stated","call":"older","log":"ed25519-external","member":"signatureScheme","value":"ed25519-external","expected":"read"},
+    {"id":"older-ed25519-external-without-keyIdHex","call":"older","log":"ed25519-external","member":"keyIdHex","expected":"log-key-id"},
+    {"id":"older-ed25519-external-without-publicKeyRawHex","call":"older","log":"ed25519-external","member":"publicKeyRawHex","expected":"log-key"},
+    {"id":"older-ml-dsa-87-without-keyIdHex","call":"older","log":"ml-dsa-87","member":"keyIdHex","expected":"log-key-id"},
+    {"id":"older-ml-dsa-87-without-publicKeyRawHex","call":"older","log":"ml-dsa-87","member":"publicKeyRawHex","expected":"log-key"}
+  ]
+}

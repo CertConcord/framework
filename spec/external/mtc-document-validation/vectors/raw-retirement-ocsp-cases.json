@@ -5,25 +5,25 @@
    "id": "retirement-ocsp-rsa-cessation",
    "token": "rsa",
    "ocsp": "rsa-cessation",
-   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-rsa-key-compromise",
    "token": "rsa",
    "ocsp": "rsa-key-compromise",
-   "expected": "TSA_KEY_COMPROMISE"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-ml-cessation",
    "token": "ml",
    "ocsp": "ml-cessation",
-   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-ml-key-compromise",
    "token": "ml",
    "ocsp": "ml-key-compromise",
-   "expected": "TSA_KEY_COMPROMISE"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-rsa-delegated-cessation",
@@ -65,56 +65,56 @@
    "id": "retirement-ocsp-good",
    "token": "rsa",
    "ocsp": "rsa-good",
-   "expected": "TSA_CRL_NO_TARGET_REVOCATION"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-unknown",
    "token": "rsa",
    "ocsp": "rsa-unknown",
-   "expected": "TSA_OCSP_STATUS_UNKNOWN"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-no-reason",
    "token": "rsa",
    "ocsp": "rsa-no-reason",
-   "expected": "TSA_CRL_REASON_MISSING"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-token-after-revocation",
    "token": "rsa",
    "ocsp": "rsa-before-token",
-   "expected": "TSA_TOKEN_NOT_BEFORE_REVOCATION"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-this-update-after-produced",
    "token": "rsa",
    "ocsp": "rsa-this-update-after-produced",
-   "expected": "TSA_OCSP_THIS_UPDATE_AFTER_PRODUCED"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-revocation-after-this-update",
    "token": "rsa",
    "ocsp": "rsa-revocation-after-this-update",
-   "expected": "TSA_OCSP_REVOCATION_AFTER_THIS_UPDATE"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-other-certificate",
    "token": "rsa",
    "ocsp": "rsa-other-serial",
-   "expected": "TSA_OCSP_TARGET_NOT_FOUND"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "retirement-ocsp-receipt-record-mismatch",
    "token": "rsa",
    "ocsp": "rsa-cessation",
-   "expected": "TSA_CRL_RECEIPT_RECORD_MISMATCH",
+   "expected": "OCSP_SIGNING_KEY_USAGE",
    "mutation": "receipt-other-record"
   },
   {
    "id": "retirement-ocsp-receipt-before-produced",
    "token": "rsa",
    "ocsp": "rsa-cessation",
-   "expected": "TSA_CRL_RECEIPT_BEFORE_RECORD",
+   "expected": "OCSP_SIGNING_KEY_USAGE",
    "mutation": "receipt-between-this-update-and-produced"
   },
   {

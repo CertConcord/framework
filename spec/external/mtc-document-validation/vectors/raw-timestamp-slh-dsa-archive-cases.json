@@ -158,7 +158,10 @@
    "crls": [
     "slh-dsa-sha2-192s/to-be-revoked-subtree"
    ],
-   "thrown": "CRL_TO_BE_REVOKED_UNSUPPORTED",
+   "statuses": [
+    "UNSUPPORTED_RECORD"
+   ],
+   "failure": "CRL_TO_BE_REVOKED_UNSUPPORTED/UNSUPPORTED",
    "expected": "CRL_TO_BE_REVOKED_UNSUPPORTED"
   },
   {
@@ -203,7 +206,10 @@
    "crls": [
     "slh-dsa-sha2-192s/revoked-groups-subtree"
    ],
-   "thrown": "CRL_REVOKED_GROUPS_UNSUPPORTED",
+   "statuses": [
+    "UNSUPPORTED_RECORD"
+   ],
+   "failure": "CRL_REVOKED_GROUPS_UNSUPPORTED/UNSUPPORTED",
    "expected": "CRL_REVOKED_GROUPS_UNSUPPORTED"
   },
   {
@@ -248,7 +254,10 @@
    "crls": [
     "slh-dsa-sha2-192s/crl-scope"
    ],
-   "thrown": "CRL_SCOPE_UNSUPPORTED",
+   "statuses": [
+    "UNSUPPORTED_RECORD"
+   ],
+   "failure": "CRL_SCOPE_UNSUPPORTED/UNSUPPORTED",
    "expected": "CRL_SCOPE_UNSUPPORTED"
   },
   {
@@ -293,7 +302,10 @@
    "crls": [
     "slh-dsa-sha2-192s/slh-a-reason-ca-compromise"
    ],
-   "thrown": "ARCHIVE_TSA_REASON_UNSUPPORTED",
+   "statuses": [
+    "UNSUPPORTED_RECORD"
+   ],
+   "failure": "ARCHIVE_TSA_REASON_UNSUPPORTED/UNSUPPORTED",
    "expected": "ARCHIVE_TSA_REASON_UNSUPPORTED"
   },
   {
@@ -438,10 +450,10 @@
     "delegate:slh-dsa-sha2-192s/twins/slh-a-revoked-before"
    ],
    "statuses": [
-    "NOT_REVOKED_IN_EVIDENCE"
+    "UNREAD_RECORD"
    ],
-   "failure": null,
-   "expected": "SUPPORTED"
+   "failure": "TSA_OCSP_RESPONDER/INDETERMINATE",
+   "expected": "TSA_OCSP_RESPONDER"
   },
   {
    "id": "slh-dsa-archive-key-compromise-covered",
@@ -737,10 +749,10 @@
    ],
    "signatureStatus": "NOT_REVOKED_IN_EVIDENCE",
    "statuses": [
-    "NOT_REVOKED_IN_EVIDENCE"
+    "UNREAD_RECORD"
    ],
-   "failure": null,
-   "expected": "SUPPORTED"
+   "failure": "CRL_SIGNING_KEY_USAGE/INDETERMINATE",
+   "expected": "CRL_SIGNING_KEY_USAGE"
   },
   {
    "id": "slh-dsa-archive-cades-unused-entry-crl-scope",
@@ -803,7 +815,10 @@
    "crls": [
     "slh-dsa-sha2-192s/crl-scope"
    ],
-   "thrown": "CRL_SCOPE_UNSUPPORTED",
+   "statuses": [
+    "UNSUPPORTED_RECORD"
+   ],
+   "failure": "CRL_SCOPE_UNSUPPORTED/UNSUPPORTED",
    "expected": "CRL_SCOPE_UNSUPPORTED"
   },
   {
@@ -867,7 +882,10 @@
    "crls": [
     "slh-dsa-sha2-192s/to-be-revoked-subtree"
    ],
-   "thrown": "CRL_TO_BE_REVOKED_UNSUPPORTED",
+   "statuses": [
+    "UNSUPPORTED_RECORD"
+   ],
+   "failure": "CRL_TO_BE_REVOKED_UNSUPPORTED/UNSUPPORTED",
    "expected": "CRL_TO_BE_REVOKED_UNSUPPORTED"
   },
   {
@@ -931,7 +949,10 @@
    "crls": [
     "slh-dsa-sha2-192s/revoked-groups-subtree"
    ],
-   "thrown": "CRL_REVOKED_GROUPS_UNSUPPORTED",
+   "statuses": [
+    "UNSUPPORTED_RECORD"
+   ],
+   "failure": "CRL_REVOKED_GROUPS_UNSUPPORTED/UNSUPPORTED",
    "expected": "CRL_REVOKED_GROUPS_UNSUPPORTED"
   },
   {
@@ -995,7 +1016,10 @@
    "crls": [
     "slh-dsa-sha2-192s/slh-a-reason-ca-compromise"
    ],
-   "thrown": "ARCHIVE_TSA_REASON_UNSUPPORTED",
+   "statuses": [
+    "UNSUPPORTED_RECORD"
+   ],
+   "failure": "ARCHIVE_TSA_REASON_UNSUPPORTED/UNSUPPORTED",
    "expected": "ARCHIVE_TSA_REASON_UNSUPPORTED"
   },
   {
@@ -1378,12 +1402,8 @@
    "crls": [
     "slh-dsa-sha2-192s/slh-a-revoked-before"
    ],
-   "expected": "BOUND_CLAIMS",
-   "tsaStatus": [
-    "NOT_REVOKED_IN_EVIDENCE",
-    "NOT_REVOKED_IN_EVIDENCE",
-    "NOT_REVOKED_IN_EVIDENCE"
-   ]
+   "expected": "INDETERMINATE",
+   "reason": "CRL_SIGNING_KEY_USAGE"
   },
   {
    "id": "slh-dsa-archive-ers-same-tsa-two-issuer-certificates-key-compromise",

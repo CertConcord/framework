@@ -109,6 +109,14 @@
       "license": "IETF Trust"
     },
     {
+      "id": "x690",
+      "url": "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-X.690-202102-I!!PDF-E&type=items",
+      "sha256": "6ac799a2d1ebed36abe39c9eac3586185bfb7db679f801e737189d6fdb1bbd6c",
+      "bytes": 840764,
+      "retrievedAt": "2026-12-25",
+      "scope": "Sections 11.1 and 11.5"
+    },
+    {
       "id": "rfc9881",
       "url": "https://www.rfc-editor.org/rfc/rfc9881.txt",
       "sha256": "20ae3b519bc69e32989fa6e625ab8746453eddf457e20ddbfd79d841a44237a2",
@@ -211,7 +219,9 @@
     "IANA COSE Algorithms registry snapshot retrieved 2026-11-27",
     "IANA PKIX Extended Key Purpose registry status-signing OID snapshot retrieved 2026-12-02",
     "public WG10 algorithm-suite boundary for issuerAuth and DeviceAuth",
-    "OpenID4VP 1.0 appendix B.2.1 mdoc transaction data",
+    "OpenID4VP 1.0 appendix B.2.1 mdoc transaction data, section 5.1 transaction_data, section 6.1 credential query id and section 8.4",
+    "OpenID4VP 1.0 appendix B.2.5 mdoc presentation response",
+    "public WG10 clauses 10.3.2, 10.3.3 and 10.3.6 device response, document and status",
     "OpenID4VP 1.0 appendix B.2.6 handover and SessionTranscript, section 5.2 nonce, section 5.9.3 and appendix A.2 origin prefix"
   ],
   "publishedBaseline": {

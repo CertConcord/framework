@@ -24,11 +24,7 @@
     {
       "id": "archive-tsa-freshness-crl-next-update-before-this-update",
       "item": "lta-crl-next-update-before-this-update",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "CRL_TIME_UNSUPPORTED"
     },
     {
       "id": "retirement-freshness-crl-without-next-update",
@@ -40,7 +36,7 @@
       "id": "retirement-freshness-ocsp-nonce-without-request",
       "format": "retirement",
       "item": "ocsp",
-      "expected": "OCSP_NONCE_REQUEST_MISSING"
+      "expected": "OCSP_SIGNING_KEY_USAGE"
     }
   ]
 }

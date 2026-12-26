@@ -1,4 +1,5 @@
 import { X509Certificate } from 'node:crypto';
+import { createServer } from 'node:http';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { Journal } from './state.mjs';
@@ -24,6 +25,9 @@ import {
 import { AnnexCVerifier } from './annex-verifier.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { PersonalMdocCA } from './signer-mdoc.mjs';
+import { OpenIDWallet } from './wallet.mjs';
+import { createProtocolHandler } from './http.mjs';
+import { listenLoopback } from './example-network.mjs';
 
 const PRE_AUTH = 'urn:ietf:params:oauth:grant-type:pre-authorized_code',
   clientID = 'https://wallet.example',
@@ -460,4 +464,42 @@ export function presentationFixture({ issuer, identity, journal }, entry) {
     },
     configuration: { 'dc+sd-jwt': CONFIG_ID, mso_mdoc: MDOC_CONFIG, 'annex-c': MDOC_CONFIG },
   };
+}
+
+/**
+ * One credential received by the reference wallet from a loopback issuer. `prepare` gets the
+ * issuer fixture before the offer is made.
+ */
+export async function receiveWithWallet(configurationID, prepare = () => {}) {
+  let handler;
+  const server = createServer((req, res) => handler(req, res));
+  await listenLoopback(server);
+  const f = openIDIssuerFixture({ issuer: 'http://127.0.0.1:' + server.address().port });
+  try {
+    prepare(f);
+    handler = createProtocolHandler({ issuer: f.issuer });
+    const wallet = new OpenIDWallet({
+      issuer: f.issuer.issuer,
+      clientID,
+      clientKey: f.wallet.client.privateKey,
+      dpopKey: f.wallet.dpop.privateKey,
+      holderKey: c.generate('ml-dsa-65').privateKey,
+      issuerCertificate: f.identity.certificate,
+      issuerRoots: f.identity.roots,
+      mdocCertificateProfile: MDOC_SIGNING_PQ_CERTIFICATE_PROFILE,
+      allowLoopback: true,
+    });
+    return await wallet.preAuthorized(
+      f.issuer.offer({
+        configurationID,
+        claims: { qualification: 'SYNTHETIC' },
+        subjectID: 'synthetic-subject',
+        preAuthorized: true,
+      }),
+      { configurationID },
+    );
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    f.journal.close();
+  }
 }

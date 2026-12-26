@@ -1,9 +1,10 @@
-import {certificate, classicalEntry, digest, noRevocationAvailable, OID, slhDsaForbiddenUsage, slhDsaKeySet, x509Verified}
+import {certificate, classicalEntry, digest, formFault, noRevocationAvailable, OID, slhDsaForbiddenUsage, slhDsaKeySet, x509Verified}
   from './cert-der.mjs';
-import {parseCrl, combineBaseAndDelta, freshestUris, admitCrlSigner, crlReadKey, assertRolloverOrder, assertSameCrlIssuer} from './crl-der.mjs';
-import {carriedDelegates, parseOcsp, ocspSignedBy, admitOcspSigner, assertOcspSigningUsage} from './ocsp-der.mjs';
+import {parseCrl, combineBaseAndDelta, freshestUris, admitCrlSigner, assertCrlSignerAki, crlReadKey, assertRolloverOrder, assertSameCrlIssuer} from './crl-der.mjs';
+import {carriedDelegates, parseOcsp, ocspSignedBy, admitOcspSigner, assertOcspSigningUsage, responderStatusByCrl, laterRevocation, mayBeBackdated,
+  ocspCertificates, RESPONDER_KEY_CERTIFICATES} from './ocsp-der.mjs';
 import {DerError, bitString, one} from './der.mjs';
-import {assessRawTimestamp} from './raw-timestamp.mjs';
+import {assessRawTimestampHeld} from './raw-timestamp.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 
 const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -31,7 +32,18 @@ export function assessRawTsaRetirement(input) {
   return classicalEntry('TSA_RETIREMENT', input?.knownAt, input, () => assessRawTsaRetirement_unchecked(input));
 }
 
+// A form fault of the TSA certificate (its versionFault, a cA that cannot be read at the token
+// step, a noRevAvail beside such a cA, or a CRL whose scope form is DER_MALFORMED) is held through the token and revocation
+// steps. A result that refuses for the revocation stands; every other result is then REJECTED DER_MALFORMED.
+const HELD_FORM_STANDS = ['TSA_KEY_COMPROMISE', 'TSA_TOKEN_NOT_BEFORE_REVOCATION', 'TSA_CRL_REASON_MISSING'];
 function assessRawTsaRetirement_unchecked(input) {
+  const hold = {form: null};
+  const outcome = retirement(input, hold);
+  if (hold.form === null || HELD_FORM_STANDS.includes(outcome.reasons[0])) return outcome;
+  return {...outcome, decision: 'REJECTED', reasons: [hold.form]};
+}
+
+function retirement(input, hold) {
   if (!input || typeof input !== 'object') fail('TSA_RETIREMENT_INPUT');
   const responseDer = snapshotMtcBuffer(input.responseDer, 'TSA_RETIREMENT_INPUT');
   const coveredDer = snapshotMtcBuffer(input.coveredDer, 'TSA_RETIREMENT_INPUT');
@@ -57,7 +69,8 @@ function assessRawTsaRetirement_unchecked(input) {
     ...(tp.declaredAccuracyMicros === undefined ? {} : {declaredAccuracyMicros: tp.declaredAccuracyMicros})};
   const sourcePolicy = sp && {issuerSha256: sp.issuerSha256,
     sourceId: sp.sourceId, scope: sp.scope, crlDistributionPoint: sp.crlDistributionPoint,
-    deltaDistributionPoint: sp.deltaDistributionPoint, crlSignerSha256: sp.crlSignerSha256, ocspSignerSha256: sp.ocspSignerSha256};
+    deltaDistributionPoint: sp.deltaDistributionPoint, crlSignerSha256: sp.crlSignerSha256, ocspSignerSha256: sp.ocspSignerSha256,
+    responderCrlSha256: sp.responderCrlSha256, responderCrlDistributionPoint: sp.responderCrlDistributionPoint};
   // crlSignerDer: the certificate of the issuer's new key after a rollover, admitted by
   // sourcePolicy.crlSignerSha256 under the new-key signer rules.
   const crlSignerDer = input.crlSignerDer === undefined ? undefined
@@ -66,6 +79,15 @@ function assessRawTsaRetirement_unchecked(input) {
   // new-key signer rules for OCSP.
   const ocspSignerDer = input.ocspSignerDer === undefined ? undefined
     : snapshotMtcBuffer(input.ocspSignerDer, 'TSA_RETIREMENT_INPUT');
+  // responderCrlDer: the CA's complete CRL that shows the status of the delegate that signed the OCSP source, admitted by
+  // sourcePolicy.responderCrlSha256 and responderCrlDistributionPoint (section P1.2.7).
+  const responderCrlDer = input.responderCrlDer === undefined ? undefined
+    : snapshotMtcBuffer(input.responderCrlDer, 'TSA_RETIREMENT_INPUT');
+  // responderKeyCertificates: certificates that may show the delegate's key under other certificates, read beside
+  // responderCrlDer before those the response carries (section P1.2.7), at most RESPONDER_KEY_CERTIFICATES.
+  const keyInput = input.responderKeyCertificates;
+  if (keyInput !== undefined && (!Array.isArray(keyInput) || keyInput.length > RESPONDER_KEY_CERTIFICATES)) fail('TSA_RETIREMENT_INPUT');
+  const responderKeyCertificates = keyInput?.map(der => snapshotMtcBuffer(der, 'TSA_RETIREMENT_INPUT'));
   // deltaCrlDer: a delta CRL for crlDer from the TSA certificate's freshestCRL URI that
   // sourcePolicy.deltaDistributionPoint admits, with its own admittedDeltaReceipt.
   const deltaCrlDer = input.deltaCrlDer === undefined ? undefined
@@ -92,6 +114,9 @@ function assessRawTsaRetirement_unchecked(input) {
         typeof sourcePolicy.deltaDistributionPoint !== 'string'))) ||
       (crlSignerDer !== undefined && (input.crlDer === undefined || !hash(sourcePolicy.crlSignerSha256))) ||
       (ocspSignerDer !== undefined && (input.ocspDer === undefined || !hash(sourcePolicy.ocspSignerSha256))) ||
+      (responderCrlDer !== undefined && (input.ocspDer === undefined || !hash(sourcePolicy.responderCrlSha256) ||
+        typeof sourcePolicy.responderCrlDistributionPoint !== 'string' || !sourcePolicy.responderCrlDistributionPoint)) ||
+      (responderKeyCertificates !== undefined && responderCrlDer === undefined) ||
       (deltaReceipt && (!hash(deltaReceipt.recordSha256) || typeof deltaReceipt.sourceId !== 'string' ||
         !deltaReceipt.sourceId || !time(deltaReceipt.observedAt))) ||
       (admittedReceipt && (!hash(admittedReceipt.recordSha256) ||
@@ -99,10 +124,10 @@ function assessRawTsaRetirement_unchecked(input) {
         !admittedReceipt.sourceId || !time(admittedReceipt.observedAt))))
     fail('TSA_RETIREMENT_INPUT');
   if (ocspDer) return ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer, ocspDer,
-    timestampPolicy, sourcePolicy, admittedReceipt, knownAt, ocspSignerDer});
+    timestampPolicy, sourcePolicy, admittedReceipt, knownAt, ocspSignerDer, responderCrlDer, responderKeyCertificates}, hold);
   const crlSha256 = digest(crlDer);
-  const timestamp = assessRawTimestamp({responseDer, requestDer, coveredDer,
-    tsaDer, issuerDer, policy: timestampPolicy});
+  const timestamp = assessRawTimestampHeld({responseDer, requestDer, coveredDer,
+    tsaDer, issuerDer, policy: timestampPolicy}, hold);
   const base = {timestampSha256: timestamp.recordSha256, crlSha256, knownAt};
   if (timestamp.decision !== 'SIGNED_CLAIM')
     return result(timestamp.decision, timestamp.reasons[0], base);
@@ -111,10 +136,11 @@ function assessRawTsaRetirement_unchecked(input) {
     claimedUpperBoundMicros: timestamp.claimedUpperBoundMicros, accuracySource: timestamp.accuracySource};
   if (sourcePolicy.issuerSha256 !== timestamp.issuerSha256)
     return result('INDETERMINATE', 'TSA_CRL_ISSUER_NOT_ADMITTED', {...base, ...token});
-  let crl, freshest = null, baseThisUpdate = null, noRevocation = false;
+  let crl, freshest = null, baseThisUpdate = null, noRevocation = false, baseEntries = [];
   try {
     const target = certificate(tsaDer);
     noRevocation = noRevocationAvailable(target, 'TSA');
+    if (noRevocation?.form) hold.form ??= noRevocation.form;
     const issuer = certificate(issuerDer);
     // A TSA certificate with one cRLDistributionPoints URI is in scope only when the
     // source policy admits that URI; a complete CRL without an issuing distribution
@@ -139,6 +165,7 @@ function assessRawTsaRetirement_unchecked(input) {
     const baseKey = crlReadKey(crlDer, issuer, signer, path);
     crl = parseCrl({recordDer: crlDer, target, issuer: baseKey,
       allowNoDistributionPoint: true, mlDsaIssuer: true, slhDsaCa: slhDsaFor(baseKey)});
+    if (crl.scopeForm) hold.form ??= crl.scopeForm;
     if (deltaCrlDer !== undefined) {
       freshest = freshestUris(target);
       baseThisUpdate = crl.thisUpdate;
@@ -147,7 +174,9 @@ function assessRawTsaRetirement_unchecked(input) {
       const delta = parseCrl({recordDer: deltaCrlDer, target, issuer: deltaKey,
         allowNoDistributionPoint: true, mlDsaIssuer: true, allowDelta: true,
         slhDsaCa: slhDsaFor(deltaKey)});
+      if (delta.scopeForm) hold.form ??= delta.scopeForm;
       assertSameCrlIssuer(baseKey, deltaKey);
+      baseEntries = crl.targetEntries;
       crl = combineBaseAndDelta(crl, delta, signer ? [issuer.sha256, signer.sha256] : []);
     }
   } catch (caught) {
@@ -193,26 +222,41 @@ function assessRawTsaRetirement_unchecked(input) {
   }
   if (crl.status !== 'REVOKED')
     return result('INDETERMINATE', noRevocation ? 'TSA_NO_REVOCATION_AVAILABLE' : 'TSA_CRL_NO_TARGET_REVOCATION', observed);
-  if (crl.reason === null)
-    return result('REJECTED', 'TSA_CRL_REASON_MISSING', observed);
-  if (crl.reason === 1)
-    return result('REJECTED', 'TSA_KEY_COMPROMISE', observed);
+  // A CRL can state the revocation of the TSA more than once: an entry, revokedGroups and toBeRevoked groups. When a
+  // delta lists the TSA too, the entry of the base counts beside the delta's, whose date may be later than that of a hold or a
+  // revocation in the base. Each statement is judged alone and the least favourable result stands; of equal results, that of the earliest statement.
+  return [...crl.targetEntries, ...baseEntries].map(entry => statementResult(entry, timestamp, observed))
+    .sort((a, b) => severity(a) - severity(b) || a.revocationTime - b.revocationTime || (a.reasonCode ?? -1) - (b.reasonCode ?? -1))[0];
+}
+
+const faultyForm = der => { try { return formFault(certificate(der)) !== null; } catch (error) { if (error instanceof DerError) return false; throw error; } };
+
+const SEVERITY = ['REJECTED', 'UNSUPPORTED', 'INDETERMINATE', 'BOUNDED_PRE_REVOCATION_CLAIM'];
+const severity = ({decision, reasons}) => reasons[0] === 'TSA_KEY_COMPROMISE' ? -1 : SEVERITY.indexOf(decision);
+
+// What one statement that the TSA is revoked allows for the token (section P4.3).
+function statementResult({revocationTime, reason, invalidityDate, timeBound}, timestamp, observed) {
+  const shown = {...observed, revocationTime, reasonCode: reason, invalidityDate};
+  if (reason === null)
+    return result('REJECTED', 'TSA_CRL_REASON_MISSING', shown);
+  if (reason === 1)
+    return result('REJECTED', 'TSA_KEY_COMPROMISE', shown);
   // A hold is a suspension with no terminal meaning, not a revocation (RFC 3161 section 4).
-  if (crl.reason === 6)
-    return result('INDETERMINATE', 'TSA_CRL_CERTIFICATE_ON_HOLD', {...observed, holdTime: crl.revocationTime});
-  if (![0, 3, 4, 5].includes(crl.reason))
-    return result('UNSUPPORTED', 'TSA_CRL_REASON_UNSUPPORTED', observed);
-  const revocationMicros = BigInt(crl.revocationTime) * 1_000_000n;
+  if (reason === 6)
+    return result('INDETERMINATE', 'TSA_CRL_CERTIFICATE_ON_HOLD', {...shown, holdTime: revocationTime});
+  if (![0, 3, 4, 5].includes(reason))
+    return result('UNSUPPORTED', 'TSA_CRL_REASON_UNSUPPORTED', shown);
+  const revocationMicros = BigInt(revocationTime) * 1_000_000n;
   if (BigInt(timestamp.genTimeMicros) >= revocationMicros)
-    return result('REJECTED', 'TSA_TOKEN_NOT_BEFORE_REVOCATION', observed);
+    return result('REJECTED', 'TSA_TOKEN_NOT_BEFORE_REVOCATION', shown);
   if (BigInt(timestamp.claimedUpperBoundMicros) >= revocationMicros)
-    return result('INDETERMINATE', 'TSA_TOKEN_INTERVAL_OVERLAPS_REVOCATION', observed);
-  if (crl.invalidityDate !== null &&
-      BigInt(timestamp.claimedUpperBoundMicros) >= BigInt(crl.invalidityDate) * 1_000_000n)
-    return result('INDETERMINATE', 'TSA_TOKEN_AFTER_SIGNED_INVALIDITY', observed);
+    return result('INDETERMINATE', 'TSA_TOKEN_INTERVAL_OVERLAPS_REVOCATION', shown);
+  if (invalidityDate !== null &&
+      BigInt(timestamp.claimedUpperBoundMicros) >= BigInt(invalidityDate) * 1_000_000n)
+    return result('INDETERMINATE', 'TSA_TOKEN_AFTER_SIGNED_INVALIDITY', shown);
   // An upper-bound revokedGroups time cannot show the token preceded the revocation.
-  if (crl.revocationTimeBound) return result('INDETERMINATE', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', observed);
-  return result('BOUNDED_PRE_REVOCATION_CLAIM', null, observed);
+  if (timeBound) return result('INDETERMINATE', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', shown);
+  return result('BOUNDED_PRE_REVOCATION_CLAIM', null, shown);
 }
 
 // Errors that only say this signer did not sign the response, or is not an authorized
@@ -230,17 +274,56 @@ const OCSP_CODES = {OCSP_TARGET_NOT_FOUND: 'TSA_OCSP_TARGET_NOT_FOUND',
 // After a rollover the issuer's admitted new key is tried after the old key and before any carried
 // delegate, selected with the TSA path's profile; when it signed the response its own result stands. A delegate may
 // have been issued by either key, and neither CA key is a delegate.
+// A response that the issuer or its new key signs itself needs digitalSignature in the keyUsage of that certificate
+// (OCSP_SIGNING_KEY_USAGE), checked when the signature verified and before the content is read. RFC 5280 section 4.2.1.3 gives
+// the bit its meaning; that a response is refused without it is a rule of this component.
+// responderCrl {der, distributionPoint, knownAt}: the admitted CRL that shows the delegate's own status, checked once the
+// delegate's signature verified, with or without id-pkix-ocsp-nocheck; its fault is then the result, and a second carried
+// certificate for the same key does not get around it. The positive result rests on the response, so a CRL issued after
+// knownAt does not count yet. later of the returned response is what laterRevocation reads from that CRL.
 // slhDsaCa: the issuer object when the policy admits an SLH-DSA TSA CA key; parseOcsp applies it to that object only.
 // slhDsaSigner: the admitted rollover signer when slhDsaRollover admits its SLH-DSA key, else null.
 function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = undefined, slhDsaCa = null,
-  slhDsaSigner = null) {
+  slhDsaSigner = null, responderCrl = null) {
+  const statusOfDelegate = (responder, delegateIssuer, producedAt, admitted) => {
+    if (delegateIssuer === ocspSigner) assertCrlSignerAki(responderCrl.der, ocspSigner);
+    const crl = responderStatusByCrl({crl: {der: responderCrl.der, distributionPoint: responderCrl.distributionPoint,
+      compromiseMode: 'use-invalidity-date'}, responder, issuer: delegateIssuer, producedAt, tsaPath: {slhDsaCa: admitted},
+      keyCertificates: [...responderCrl.keyCertificates, ...ocspCertificates(ocspDer)]});
+    if (crl.thisUpdate > responderCrl.knownAt) throw new DerError('TSA_CRL_NOT_YET_KNOWN');
+    return laterRevocation(crl);
+  };
   const attempt = (responderDer, direct = false) => {
+    let delegate = null, verified = false, later = null;
     try {
-      return {response: parseOcsp({recordDer: ocspDer, target, issuer, responderDer, mlDsaIssuer: true, slhDsaCa, slhDsaSigner,
-        ...(ocspSigner && (direct || responderDer !== undefined) ? {ocspSigner} : {})})};
+      const response = parseOcsp({recordDer: ocspDer, target, issuer, responderDer, mlDsaIssuer: true, slhDsaCa, slhDsaSigner,
+        onVerified: () => {
+          if (responderDer === undefined && !direct) assertOcspSigningUsage(issuer);
+          if (delegate) { verified = true; later = statusOfDelegate(...delegate); }
+        },
+        ...(responderCrl ? {responderStatus: (...parts) => { delegate = parts; }} : {}),
+        ...(ocspSigner && (direct || responderDer !== undefined) ? {ocspSigner} : {})});
+      return {response: {...response, later}};
     } catch (error) {
-      if (error instanceof DerError) return {error: error.code};
-      throw error;
+      if (!(error instanceof DerError)) throw error;
+      // A carried certificate refused for its form (DER_MALFORMED at its role check, before the signature is read) is a
+      // signer of the response only when its key verifies it.
+      if (error.code === 'DER_MALFORMED' && responderDer !== undefined) {
+        if (!ocspSignedBy(ocspDer, responderDer, {mlDsaIssuer: true, slhDsaSigner: slhDsaSigner?.sha256}))
+          return {error: 'OCSP_SIGNATURE_INVALID', verified};
+        // Its proven revocation still decides (profile section P1.2.19): the responder CRL is read for it as for a delegate
+        // whose signature verified, and only RESPONDER_REVOKED takes the place of DER_MALFORMED. Such a certificate gives no
+        // response and is never selected; verified: true only puts this refusal in the list of verified results of the
+        // choice below, which throws it.
+        if (delegate) {
+          try { statusOfDelegate(...delegate); }
+          catch (status) {
+            if (!(status instanceof DerError)) throw status;
+            if (status.code === 'RESPONDER_REVOKED') return {error: 'RESPONDER_REVOKED', verified: true};
+          }
+        }
+      }
+      return {error: error.code, verified};
     }
   };
   const direct = attempt(undefined);
@@ -254,12 +337,23 @@ function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = 
   }
   const caKeys = [issuer.spkiDer, ...(ocspSigner ? [ocspSigner.spkiDer] : [])];
   const caKey = der => { try { return caKeys.some(k => certificate(der).spkiDer.equals(k)); } catch { return false; } };
-  const {outcomes: delegated, signers: selected} = carriedDelegates(ocspDer,
-    der => caKey(der) ? {error: 'RESPONDER_CA_KEY'} : attempt(der), x => x.response);
-  if (selected.length === 1) return selected[0].response;
-  const verified = delegated.filter(x => x.error && !signerError(x.error));
-  if (!selected.length && verified.length === 1)
+  const carried = carriedDelegates(ocspDer, der => caKey(der) ? {error: 'RESPONDER_CA_KEY'} : {...attempt(der), form: faultyForm(der)},
+    x => x.response);
+  // A carried certificate with a version or cA form fault takes no part in the choice when
+  // another carried certificate that signs the response is there; its listing still counts through the others' responder CRL.
+  const counts = x => x.response || x.verified || !signerError(x.error);
+  const right = carried.outcomes.filter(x => !x.form && counts(x));
+  const delegated = right.length ? carried.outcomes.filter(x => !x.form) : carried.outcomes;
+  const selected = delegated.filter(x => x.response);
+  if (selected.length === 1 && !delegated.some(x => x.verified)) return selected[0].response;
+  const verified = delegated.filter(x => x.error && (x.verified || !signerError(x.error)));
+  if (selected.length <= (responderCrl ? 1 : 0) && verified.length === 1)
     throw new DerError(OCSP_CODES[verified[0].error] ?? verified[0].error);
+  // Certificates of one delegate key that the responder CRL shows revoked or held for the key fail alike (section P1.2.7). Only a
+  // responder CRL gives these codes, and only after the response verifies under the certificate, so they are of one key.
+  if (!selected.length && verified.length > 1 && verified.every(x => x.error === verified[0].error &&
+      ['RESPONDER_REVOKED', 'RESPONDER_HELD'].includes(x.error)))
+    throw new DerError(verified[0].error);
   // A delegate the reference cannot interpret (RFC 5280 section 4.2) makes the response
   // unsupported rather than unauthorized.
   const critical = delegated.filter(x => x.error === 'RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED');
@@ -271,10 +365,10 @@ function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = 
 // known correct and takes the place of the CRL thisUpdate; it may not follow producedAt. The
 // response exists only from producedAt, so the receipt and knownAt steps use producedAt.
 function ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer, ocspDer,
-  timestampPolicy, sourcePolicy, admittedReceipt, knownAt, ocspSignerDer}) {
+  timestampPolicy, sourcePolicy, admittedReceipt, knownAt, ocspSignerDer, responderCrlDer, responderKeyCertificates = []}, hold) {
   const ocspSha256 = digest(ocspDer);
-  const timestamp = assessRawTimestamp({responseDer, requestDer, coveredDer,
-    tsaDer, issuerDer, policy: timestampPolicy});
+  const timestamp = assessRawTimestampHeld({responseDer, requestDer, coveredDer,
+    tsaDer, issuerDer, policy: timestampPolicy}, hold);
   const base = {timestampSha256: timestamp.recordSha256, ocspSha256, knownAt};
   if (timestamp.decision !== 'SIGNED_CLAIM')
     return result(timestamp.decision, timestamp.reasons[0], base);
@@ -287,18 +381,24 @@ function ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer
   try {
     const target = certificate(tsaDer);
     noRevocation = noRevocationAvailable(target, 'TSA');
+    if (noRevocation?.form) hold.form ??= noRevocation.form;
     const issuer = certificate(issuerDer);
     const slhDsaCa = timestampPolicy.admitSlhDsa === true ? issuer : null;
     if (!target.issuer.equals(issuer.subject) ||
         !x509Verified('tsa-certificate', target, issuer, {admitSlhDsa: slhDsaCa !== null}))
       throw new DerError('TSA_CRL_ISSUER_MISMATCH');
+    if (responderCrlDer !== undefined && digest(responderCrlDer) !== sourcePolicy.responderCrlSha256)
+      throw new DerError('RESPONDER_CRL_NOT_ADMITTED');
     const ocspSigner = ocspSignerDer === undefined ? null
       : admitOcspSigner(certificate(ocspSignerDer), issuer, sourcePolicy.ocspSignerSha256);
     response = selectOcsp(ocspDer, target, issuer, ocspSigner, ocspSignerDer, slhDsaCa,
-      slhDsaRollover(slhDsaCa, issuer, ocspSigner));
+      slhDsaRollover(slhDsaCa, issuer, ocspSigner), responderCrlDer === undefined ? null
+        : {der: responderCrlDer, distributionPoint: sourcePolicy.responderCrlDistributionPoint, knownAt,
+          keyCertificates: responderKeyCertificates});
   } catch (error) {
     if (!(error instanceof DerError)) throw error;
-    const decision = error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED';
+    const decision = ['RESPONDER_HELD', 'RESPONDER_NO_REVOCATION_AVAILABLE', 'TSA_CRL_NOT_YET_KNOWN'].includes(error.code) ? 'INDETERMINATE'
+      : error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : 'REJECTED';
     return result(decision, error.code, {...base, ...token});
   }
   const observed = {...base, ...token, sourceId: sourcePolicy.sourceId,
@@ -341,5 +441,9 @@ function ocspObservation({responseDer, requestDer, coveredDer, tsaDer, issuerDer
   if (response.invalidityDate !== null &&
       BigInt(timestamp.claimedUpperBoundMicros) >= BigInt(response.invalidityDate) * 1_000_000n)
     return result('INDETERMINATE', 'TSA_TOKEN_AFTER_SIGNED_INVALIDITY', observed);
+  // The responder writes producedAt itself. Only the receipt shows that the response existed before its key was revoked
+  // or lost.
+  if (mayBeBackdated(response.later, admittedReceipt))
+    return result('INDETERMINATE', 'RESPONDER_REVOKED_AFTER_RESPONSE', {...observed, responderRevokedAt: response.later.revokedAt});
   return result('BOUNDED_PRE_REVOCATION_CLAIM', null, observed);
 }

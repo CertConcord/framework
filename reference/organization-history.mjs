@@ -18,6 +18,7 @@ import { readControl, evaluateStatus } from './state.mjs';
 import { inspectEvidencePackage } from './evidence-plan.mjs';
 import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
 import { verifyStatusPreservation } from './status-preservation.mjs';
+import { failureMark } from './timestamp.mjs';
 import { verifyRegistrationBinding } from './document-evidence.mjs';
 import { verifyOrganizationExecutionEvidence } from './execution-binding.mjs';
 import {
@@ -107,6 +108,7 @@ class Checks {
       return value;
     } catch (error) {
       const decision = verificationOutcome(error);
+      this.unevaluatedRevocation = failureMark(error) ?? this.unevaluatedRevocation;
       this.checks.push({ check, ...decision });
       this.evaluation.observe(dimension, decision.overall, decision.reason);
     }
@@ -592,6 +594,8 @@ function credentialView(
       : []),
     ...knowledge.certificateStatusMaterial.map((m) => ({ ...m, original: false })),
   ];
+  // The position in certificateStatusMaterial, which follows the original statement if any.
+  const position = (i) => i - (values.CertificateStatus ? 1 : 0);
   const statements = [],
     currentStatements = [];
   for (const [i, member] of members.entries())
@@ -657,13 +661,15 @@ function credentialView(
         member.original
           ? P
           : separatelyPreserved
-            ? verifyStatusPreservation(
-                member,
-                body.publishedAt,
-                trust,
-                K,
-                preservation,
-                'ORG_CERTIFICATE_STATUS',
+            ? preservation.carried('CERTIFICATE_STATUS', position(i), () =>
+                verifyStatusPreservation(
+                  member,
+                  body.publishedAt,
+                  trust,
+                  K,
+                  preservation,
+                  'ORG_CERTIFICATE_STATUS',
+                ),
               )
             : K,
       );
@@ -732,8 +738,10 @@ export function createOrganizationHistoryVerifier(options) {
 }
 
 // The admission observer is supplied only by the opaque source implementation.
-// It reports authenticated raw material; it cannot supply an authorization.
-function createHistoryVerifier(options, onAdmission) {
+// It reports authenticated raw material; it cannot supply an authorization. `publications` is the
+// source's map with the serial and the revocation record counts of each publication token that
+// carries any. The source empties and fills it.
+function createHistoryVerifier(options, onAdmission, publications) {
   const { trust: inputTrust, authorityResolver, readKnowledge, preservationPolicy } = options;
   need(
     typeof authorityResolver === 'function' &&
@@ -761,16 +769,32 @@ function createHistoryVerifier(options, onAdmission) {
     sync(() => resolveTimestamp(Buffer.from(token)), 'ORG_TIMESTAMP_TRUST_UNAVAILABLE');
   const preservation = snapshot(preservationData);
   fields(preservation, ['hashValidUntil'], ['dataValidUntil']);
-  const statusPreservation = {
-    hashValidUntil: preservation.hashValidUntil,
-    resolveTimestamp: timestampResolver,
-  };
   let lastKnowledge;
   const retainedKnowledge = new HistoricalKnowledge(Boolean(onAdmission));
   return Object.freeze({
     verify(input) {
       const checks = new Checks();
       let original, knowledge, protection, proof, initialProof;
+      // A preserved statement can be verified more than once; its place is reported once.
+      const carriedStatus = new Map();
+      const statusPreservation = {
+        hashValidUntil: preservation.hashValidUntil,
+        resolveTimestamp: timestampResolver,
+        // Runs verifyStatusPreservation and keeps its list, also when it fails.
+        carried(evidence, index, verify) {
+          const keep = (list) => {
+            if (list) carriedStatus.set(evidence + ':' + index, { evidence, index, list });
+          };
+          try {
+            const { proofTime, unevaluatedRevocation } = verify();
+            keep(unevaluatedRevocation);
+            return proofTime;
+          } catch (error) {
+            keep(failureMark(error));
+            throw error;
+          }
+        },
+      };
       checks.add('input', 'integrity', () => {
         input = omitMissingRecord(input);
         fields(input, ['originalBytes'], ['evidenceRecord']);
@@ -846,7 +870,11 @@ function createHistoryVerifier(options, onAdmission) {
             : { overall: 'INDETERMINATE', reason: 'ORG_HISTORY_PROOF_UNAVAILABLE' },
         );
       }
-      const preserved = archiveChecks.result('ORG_HISTORY_PRESERVED', proof ?? {});
+      const recordMark = proof ? proof.unevaluatedRevocation : archiveChecks.unevaluatedRevocation;
+      const preserved = archiveChecks.result('ORG_HISTORY_PRESERVED', {
+        ...proof,
+        ...(recordMark ? { unevaluatedRevocation: recordMark } : {}),
+      });
       const P = initialProof?.proofOfExistenceUpperBound,
         A = original?.A,
         K = knowledge?.knowledgeTime;
@@ -1066,6 +1094,24 @@ function createHistoryVerifier(options, onAdmission) {
       checks.absorb('preservation', 'time', preserved);
       checks.absorb('historical-authorization', 'authorization', historicalAuthorization);
       checks.absorb('current-admissibility', 'authorization', currentAdmissibility);
+      const unevaluatedRevocation = [
+        ...(
+          recordMark ??
+          initialProof?.unevaluatedRevocation ??
+          checks.unevaluatedRevocation ??
+          []
+        ).map((entry) => ({ evidence: 'EVIDENCE_RECORD', ...entry })),
+        ...[...carriedStatus.values()]
+          .sort((a, b) =>
+            a.evidence === b.evidence ? a.index - b.index : a.evidence < b.evidence ? -1 : 1,
+          )
+          .flatMap(({ evidence, index, list }) =>
+            list.map((entry) => ({ evidence, index, ...entry })),
+          ),
+        ...[...(publications?.values() ?? [])]
+          .sort((a, b) => a.serial - b.serial)
+          .map((entry) => ({ evidence: 'AUTHORITY_HISTORY', ...entry })),
+      ];
       return checks.result('ORG_HISTORY_VALID', {
         purpose: 'RETAINED_EVIDENCE_VERIFICATION',
         operationTime: A ?? null,
@@ -1080,6 +1126,7 @@ function createHistoryVerifier(options, onAdmission) {
               protectionLedger: protection.ledger,
             }
           : {}),
+        ...(unevaluatedRevocation.length ? { unevaluatedRevocation } : {}),
         limitations: [
           'AUTHORITY_ATTESTED_WORKLOAD_PERMISSION',
           'SIGNED_REGISTRATION_COUNTER_BASELINE_ONLY',

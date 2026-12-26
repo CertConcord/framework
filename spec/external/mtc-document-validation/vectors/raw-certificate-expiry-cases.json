@@ -1,0 +1,1644 @@
+{
+ "format": "original-certificate-expiry-cases-v1",
+ "corpus": "vectors/raw-certificate-expiry.json",
+ "sourceId": "certificate-expiry-source",
+ "compromiseMode": "use-invalidity-date",
+ "cases": [
+  {
+   "id": "certificate-expiry-cades-ca-no-archive-before-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-lt",
+   "at": -1,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-no-archive-at-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-lt",
+   "at": 0,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-no-archive-after-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-lt",
+   "at": 1,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-no-archive-later",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-no-archive-before-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-lt",
+   "at": -1,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-no-archive-at-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-lt",
+   "at": 0,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-no-archive-after-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-lt",
+   "at": 1,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-no-archive-later",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-no-archive-before-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-lt",
+   "at": -1,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-no-archive-at-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-lt",
+   "at": 0,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-no-archive-after-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-lt",
+   "at": 1,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-no-archive-later",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-archive-in-time-before-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": -1,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-archive-in-time-at-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": 0,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-archive-in-time-after-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": 1,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-archive-in-time-later",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-archive-at-end-after-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-at-end",
+   "at": 1,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-archive-after-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-after",
+   "at": 1,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-archive-after-end-evaluated-at-end",
+   "group": "ca",
+   "format": "cades",
+   "document": "ca-first-after",
+   "at": 0,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "certificate-expiry-cades-renewed-after-end",
+   "group": "archive-bound",
+   "format": "cades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-archive-in-time-before-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": -1,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-archive-in-time-at-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": 0,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-archive-in-time-after-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": 1,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-archive-in-time-later",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-archive-at-end-after-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-at-end",
+   "at": 1,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-archive-after-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-after",
+   "at": 1,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-archive-after-end-evaluated-at-end",
+   "group": "ca",
+   "format": "pades",
+   "document": "ca-first-after",
+   "at": 0,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "certificate-expiry-pades-renewed-after-end",
+   "group": "archive-bound",
+   "format": "pades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-archive-in-time-before-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": -1,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-archive-in-time-at-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": 0,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-archive-in-time-after-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": 1,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-archive-in-time-later",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-archive-at-end-after-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-at-end",
+   "at": 1,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-archive-after-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-after",
+   "at": 1,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-archive-after-end-evaluated-at-end",
+   "group": "ca",
+   "format": "jades",
+   "document": "ca-first-after",
+   "at": 0,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "certificate-expiry-jades-renewed-after-end",
+   "group": "archive-bound",
+   "format": "jades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-archive-in-time-before-end",
+   "group": "ca",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "in-time",
+   "at": -1,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-archive-in-time-at-end",
+   "group": "ca",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "in-time",
+   "at": 0,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-archive-in-time-after-end",
+   "group": "ca",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "in-time",
+   "at": 1,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-archive-in-time-later",
+   "group": "ca",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "in-time",
+   "at": 3000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-archive-at-end-after-end",
+   "group": "ca",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "at-end",
+   "at": 1,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-archive-after-end",
+   "group": "ca",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "after",
+   "at": 1,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-archive-after-end-evaluated-at-end",
+   "group": "ca",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "after",
+   "at": 0,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-renewed-after-end",
+   "group": "archive-bound",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "renewed-late",
+   "at": 3000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-renewed-first-tsa-held-second-late",
+   "group": "archive-bound",
+   "format": "cades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "later": [
+    "tsa-held"
+   ],
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-renewed-first-tsa-held-second-in-time",
+   "group": "archive-bound",
+   "format": "cades",
+   "document": "ca-first-renewed-in-time",
+   "at": 3000,
+   "later": [
+    "tsa-held"
+   ],
+   "expected": "INDETERMINATE/ARCHIVE_TSA_ON_HOLD"
+  },
+  {
+   "id": "certificate-expiry-cades-renewed-first-tsa-compromised-covered",
+   "group": "archive-bound",
+   "format": "cades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "later": [
+    "tsa-compromised"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-renewed-first-tsa-held-second-late",
+   "group": "archive-bound",
+   "format": "pades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "later": [
+    "tsa-held"
+   ],
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-pades-renewed-first-tsa-held-second-in-time",
+   "group": "archive-bound",
+   "format": "pades",
+   "document": "ca-first-renewed-in-time",
+   "at": 3000,
+   "later": [
+    "tsa-held"
+   ],
+   "expected": "INDETERMINATE/ARCHIVE_TSA_ON_HOLD"
+  },
+  {
+   "id": "certificate-expiry-pades-renewed-first-tsa-compromised-covered",
+   "group": "archive-bound",
+   "format": "pades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "later": [
+    "tsa-compromised"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-renewed-first-tsa-held-second-late",
+   "group": "archive-bound",
+   "format": "jades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "later": [
+    "tsa-held"
+   ],
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-jades-renewed-first-tsa-held-second-in-time",
+   "group": "archive-bound",
+   "format": "jades",
+   "document": "ca-first-renewed-in-time",
+   "at": 3000,
+   "later": [
+    "tsa-held"
+   ],
+   "expected": "INDETERMINATE/ARCHIVE_TSA_ON_HOLD"
+  },
+  {
+   "id": "certificate-expiry-jades-renewed-first-tsa-compromised-covered",
+   "group": "archive-bound",
+   "format": "jades",
+   "document": "ca-first-renewed-late",
+   "at": 3000,
+   "later": [
+    "tsa-compromised"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-parallel-tokens-in-time",
+   "group": "archive-bound",
+   "format": "jades",
+   "document": "ca-first-parallel-in-time",
+   "at": 3000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-parallel-tokens-one-late",
+   "group": "archive-bound",
+   "format": "jades",
+   "document": "ca-first-parallel-late",
+   "at": 3000,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-parallel-values-one-late",
+   "group": "archive-bound",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "parallel-late",
+   "at": 3000,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-archive-in-time-evidence-late",
+   "group": "archive-bound",
+   "format": "cades-e-ers",
+   "document": "ca-first-in-time",
+   "evidence": "after-archive",
+   "at": 3000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-target-before-end",
+   "group": "target",
+   "format": "cades",
+   "document": "target-first-lt",
+   "at": -1,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-target-at-end",
+   "group": "target",
+   "format": "cades",
+   "document": "target-first-lt",
+   "at": 0,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-target-after-end",
+   "group": "target",
+   "format": "cades",
+   "document": "target-first-lt",
+   "at": 1,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-target-later",
+   "group": "target",
+   "format": "cades",
+   "document": "target-first-lt",
+   "at": 3000,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-target-before-end",
+   "group": "target",
+   "format": "pades",
+   "document": "target-first-lt",
+   "at": -1,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-target-at-end",
+   "group": "target",
+   "format": "pades",
+   "document": "target-first-lt",
+   "at": 0,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-target-after-end",
+   "group": "target",
+   "format": "pades",
+   "document": "target-first-lt",
+   "at": 1,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-target-later",
+   "group": "target",
+   "format": "pades",
+   "document": "target-first-lt",
+   "at": 3000,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-target-before-end",
+   "group": "target",
+   "format": "jades",
+   "document": "target-first-lt",
+   "at": -1,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-target-at-end",
+   "group": "target",
+   "format": "jades",
+   "document": "target-first-lt",
+   "at": 0,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-target-after-end",
+   "group": "target",
+   "format": "jades",
+   "document": "target-first-lt",
+   "at": 1,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-target-later",
+   "group": "target",
+   "format": "jades",
+   "document": "target-first-lt",
+   "at": 3000,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-target-after-end",
+   "group": "target",
+   "format": "cades-e-ers",
+   "document": "target-first-lt",
+   "evidence": "target-first",
+   "at": 3000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-signed-after-target-end-before-ca-end",
+   "group": "target",
+   "format": "cades",
+   "document": "signed-late-lt",
+   "at": -1,
+   "expected": "INDETERMINATE/SIGNER_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-signed-after-target-end-after-ca-end",
+   "group": "target",
+   "format": "cades",
+   "document": "signed-late-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/SIGNER_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-later-revoked",
+   "group": "order",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-cades-later-receipt-missing",
+   "group": "order",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-good"
+   ],
+   "missing": [
+    "ocsp-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-late-record-then-revoked",
+   "group": "order",
+   "format": "cades",
+   "document": "ca-ocsp-after-in-time",
+   "at": 3000,
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-pades-later-revoked",
+   "group": "order",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-pades-later-receipt-missing",
+   "group": "order",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-good"
+   ],
+   "missing": [
+    "ocsp-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-late-record-then-revoked",
+   "group": "order",
+   "format": "pades",
+   "document": "ca-ocsp-after-in-time",
+   "at": 3000,
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-jades-later-revoked",
+   "group": "order",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-jades-later-receipt-missing",
+   "group": "order",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-good"
+   ],
+   "missing": [
+    "ocsp-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-late-record-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "document": "ca-ocsp-after-in-time",
+   "at": 3000,
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-cades-no-archive-revoked",
+   "group": "order",
+   "format": "cades",
+   "document": "ca-first-lt",
+   "at": 3000,
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-cades-target-late-record-with-revoked",
+   "group": "order",
+   "format": "cades",
+   "document": "target-ocsp-after-lt",
+   "at": 3000,
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-cades-target-ocsp-before",
+   "group": "late-record",
+   "format": "cades",
+   "document": "target-ocsp-before-lt",
+   "at": 3000,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-target-ocsp-after",
+   "group": "late-record",
+   "format": "cades",
+   "document": "target-ocsp-after-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+  },
+  {
+   "id": "certificate-expiry-cades-target-crl-before",
+   "group": "late-record",
+   "format": "cades",
+   "document": "target-crl-before-lt",
+   "at": 3000,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-target-crl-after",
+   "group": "late-record",
+   "format": "cades",
+   "document": "target-crl-after-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/CRL_TARGET_EXPIRED_BEFORE_CRL"
+  },
+  {
+   "id": "certificate-expiry-pades-target-ocsp-before",
+   "group": "late-record",
+   "format": "pades",
+   "document": "target-ocsp-before-lt",
+   "at": 3000,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-target-ocsp-after",
+   "group": "late-record",
+   "format": "pades",
+   "document": "target-ocsp-after-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+  },
+  {
+   "id": "certificate-expiry-pades-target-crl-before",
+   "group": "late-record",
+   "format": "pades",
+   "document": "target-crl-before-lt",
+   "at": 3000,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-target-crl-after",
+   "group": "late-record",
+   "format": "pades",
+   "document": "target-crl-after-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/CRL_TARGET_EXPIRED_BEFORE_CRL"
+  },
+  {
+   "id": "certificate-expiry-jades-target-ocsp-before",
+   "group": "late-record",
+   "format": "jades",
+   "document": "target-ocsp-before-lt",
+   "at": 3000,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-target-ocsp-after",
+   "group": "late-record",
+   "format": "jades",
+   "document": "target-ocsp-after-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+  },
+  {
+   "id": "certificate-expiry-jades-target-crl-before",
+   "group": "late-record",
+   "format": "jades",
+   "document": "target-crl-before-lt",
+   "at": 3000,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-target-crl-after",
+   "group": "late-record",
+   "format": "jades",
+   "document": "target-crl-after-lt",
+   "at": 3000,
+   "expected": "INDETERMINATE/CRL_TARGET_EXPIRED_BEFORE_CRL"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-target-ocsp-before",
+   "group": "late-record",
+   "format": "cades-e-ers",
+   "document": "target-ocsp-before-lt",
+   "at": 3000,
+   "evidence": "target-ocsp-before",
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-target-ocsp-after",
+   "group": "late-record",
+   "format": "cades-e-ers",
+   "document": "target-ocsp-after-lt",
+   "at": 3000,
+   "evidence": "target-ocsp-after",
+   "expected": "INDETERMINATE/OCSP_TARGET_EXPIRED_BEFORE_RESPONSE"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-target-crl-before",
+   "group": "late-record",
+   "format": "cades-e-ers",
+   "document": "target-crl-before-lt",
+   "at": 3000,
+   "evidence": "target-crl-before",
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-target-crl-after",
+   "group": "late-record",
+   "format": "cades-e-ers",
+   "document": "target-crl-after-lt",
+   "at": 3000,
+   "evidence": "target-crl-after",
+   "expected": "INDETERMINATE/CRL_TARGET_EXPIRED_BEFORE_CRL"
+  },
+  {
+   "id": "certificate-expiry-cades-target-ocsp-after-covers-expired",
+   "group": "late-record",
+   "format": "cades",
+   "document": "target-ocsp-covers-lt",
+   "at": 3000,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-target-crl-after-covers-expired",
+   "group": "late-record",
+   "format": "cades",
+   "document": "target-crl-covers-lt",
+   "at": 3000,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-ocsp-before",
+   "group": "late-record",
+   "format": "cades",
+   "at": 3000,
+   "document": "ca-ocsp-before-in-time",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-ocsp-after",
+   "group": "late-record",
+   "format": "cades",
+   "at": 3000,
+   "document": "ca-ocsp-after-in-time",
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-ocsp-before",
+   "group": "late-record",
+   "format": "pades",
+   "at": 3000,
+   "document": "ca-ocsp-before-in-time",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ca-ocsp-after",
+   "group": "late-record",
+   "format": "pades",
+   "at": 3000,
+   "document": "ca-ocsp-after-in-time",
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-ocsp-before",
+   "group": "late-record",
+   "format": "jades",
+   "at": 3000,
+   "document": "ca-ocsp-before-in-time",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ca-ocsp-after",
+   "group": "late-record",
+   "format": "jades",
+   "at": 3000,
+   "document": "ca-ocsp-after-in-time",
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-ocsp-before",
+   "group": "late-record",
+   "format": "cades-e-ers",
+   "at": 3000,
+   "document": "ca-ocsp-before-lt",
+   "evidence": "ca-ocsp-before",
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-ca-ocsp-after",
+   "group": "late-record",
+   "format": "cades-e-ers",
+   "at": 3000,
+   "document": "ca-ocsp-after-lt",
+   "evidence": "ca-ocsp-after",
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-ca-ocsp-at-end",
+   "group": "late-record",
+   "format": "cades",
+   "document": "ca-ocsp-at-in-time",
+   "at": 3000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-later-ca-crl-after-end",
+   "group": "late-record",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ca-crl-after"
+   ],
+   "expected": "REJECTED/CRL_SIGNER_CERT_TIME"
+  },
+  {
+   "id": "certificate-expiry-cades-later-responder-good-after-end",
+   "group": "late-record",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-good-after"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-later-responder-revoked-after-end",
+   "group": "late-record",
+   "format": "cades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-revoked-after"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-pades-later-ca-crl-after-end",
+   "group": "late-record",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ca-crl-after"
+   ],
+   "expected": "REJECTED/CRL_SIGNER_CERT_TIME"
+  },
+  {
+   "id": "certificate-expiry-pades-later-responder-good-after-end",
+   "group": "late-record",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-good-after"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-later-responder-revoked-after-end",
+   "group": "late-record",
+   "format": "pades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-revoked-after"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-jades-later-ca-crl-after-end",
+   "group": "late-record",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ca-crl-after"
+   ],
+   "expected": "REJECTED/CRL_SIGNER_CERT_TIME"
+  },
+  {
+   "id": "certificate-expiry-jades-later-responder-good-after-end",
+   "group": "late-record",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-good-after"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-later-responder-revoked-after-end",
+   "group": "late-record",
+   "format": "jades",
+   "document": "ca-first-in-time",
+   "at": 3000,
+   "later": [
+    "ocsp-revoked-after"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "certificate-expiry-cades-relative-direct-ca-at-end",
+   "group": "merged",
+   "format": "cades",
+   "source": "later-record-receipts",
+   "document": "relative-direct",
+   "at": 0,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-relative-direct-ca-after-end",
+   "group": "merged",
+   "format": "cades",
+   "source": "later-record-receipts",
+   "document": "relative-direct",
+   "at": 1,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-relative-delegated-ca-at-end",
+   "group": "merged",
+   "format": "cades",
+   "source": "later-record-receipts",
+   "document": "relative-delegated",
+   "at": 0,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-relative-delegated-ca-after-end",
+   "group": "merged",
+   "format": "cades",
+   "source": "later-record-receipts",
+   "document": "relative-delegated",
+   "at": 1,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-direct-ca-at-end",
+   "group": "merged",
+   "format": "cades",
+   "source": "later-record-receipts",
+   "document": "direct",
+   "at": 0,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-direct-ca-after-end",
+   "group": "merged",
+   "format": "cades",
+   "source": "later-record-receipts",
+   "document": "direct",
+   "at": 1,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "certificate-expiry-cades-ldp-ca-at-end",
+   "group": "merged",
+   "format": "cades",
+   "source": "ldp",
+   "document": "good",
+   "at": 0,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-ldp-ca-after-end",
+   "group": "merged",
+   "format": "cades",
+   "source": "ldp",
+   "document": "good",
+   "at": 1,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ldp-ca-at-end",
+   "group": "merged",
+   "format": "pades",
+   "source": "ldp",
+   "document": "good",
+   "at": 0,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-ldp-ca-after-end",
+   "group": "merged",
+   "format": "pades",
+   "source": "ldp",
+   "document": "good",
+   "at": 1,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ldp-ca-at-end",
+   "group": "merged",
+   "format": "jades",
+   "source": "ldp",
+   "document": "good",
+   "at": 0,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-ldp-ca-after-end",
+   "group": "merged",
+   "format": "jades",
+   "source": "ldp",
+   "document": "good",
+   "at": 1,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-none-before-deadline",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796169599,
+   "coverage": "none",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-all-before-deadline",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796169599,
+   "coverage": "all",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-none-at-deadline",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "none",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-all-at-deadline",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "all",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-none-within-record",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796588999,
+   "coverage": "none",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-all-within-record",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796588999,
+   "coverage": "all",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-none-after-record",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796700000,
+   "coverage": "none",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-all-after-record",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796700000,
+   "coverage": "all",
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-other-record",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "other-record",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-too-late",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "too-late",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-coverage-deadlines-moved",
+   "group": "coverage",
+   "format": "cades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "none",
+   "deadlines": {
+    "ed25519": 1796169601
+   },
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-none-before-deadline",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796169599,
+   "coverage": "none",
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-all-before-deadline",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796169599,
+   "coverage": "all",
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-none-at-deadline",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "none",
+   "expected": "INDETERMINATE/PADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-all-at-deadline",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "all",
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-none-within-record",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796588999,
+   "coverage": "none",
+   "expected": "INDETERMINATE/PADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-all-within-record",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796588999,
+   "coverage": "all",
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-none-after-record",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796700000,
+   "coverage": "none",
+   "expected": "INDETERMINATE/PADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-all-after-record",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796700000,
+   "coverage": "all",
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-other-record",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "other-record",
+   "expected": "INDETERMINATE/PADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-too-late",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "too-late",
+   "expected": "INDETERMINATE/PADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-pades-coverage-deadlines-moved",
+   "group": "coverage",
+   "format": "pades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "none",
+   "deadlines": {
+    "ed25519": 1796169601
+   },
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-none-before-deadline",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796169599,
+   "coverage": "none",
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-all-before-deadline",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796169599,
+   "coverage": "all",
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-none-at-deadline",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "none",
+   "expected": "INDETERMINATE/JADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-all-at-deadline",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "all",
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-none-within-record",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796588999,
+   "coverage": "none",
+   "expected": "INDETERMINATE/JADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-all-within-record",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796588999,
+   "coverage": "all",
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-none-after-record",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796700000,
+   "coverage": "none",
+   "expected": "INDETERMINATE/JADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-all-after-record",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796700000,
+   "coverage": "all",
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-other-record",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "other-record",
+   "expected": "INDETERMINATE/JADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-too-late",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "too-late",
+   "expected": "INDETERMINATE/JADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-jades-coverage-deadlines-moved",
+   "group": "coverage",
+   "format": "jades",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "none",
+   "deadlines": {
+    "ed25519": 1796169601
+   },
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-none-before-deadline",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796169599,
+   "coverage": "none",
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-all-before-deadline",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796169599,
+   "coverage": "all",
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-none-at-deadline",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "none",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-all-at-deadline",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "all",
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-none-within-record",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796588999,
+   "coverage": "none",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-all-within-record",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796588999,
+   "coverage": "all",
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-none-after-record",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796700000,
+   "coverage": "none",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-all-after-record",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796700000,
+   "coverage": "all",
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-other-record",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "other-record",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-too-late",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "too-late",
+   "expected": "INDETERMINATE/CADES_CLASSICAL_DEADLINE_NO_POE"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-coverage-deadlines-moved",
+   "group": "coverage",
+   "format": "cades-e-ers",
+   "source": "classical",
+   "at": 1796169600,
+   "coverage": "none",
+   "deadlines": {
+    "ed25519": 1796169601
+   },
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "certificate-expiry-status-ca-first-at-end",
+   "group": "standalone",
+   "format": "status",
+   "document": "ca-first",
+   "at": 0,
+   "expected": "GOOD"
+  },
+  {
+   "id": "certificate-expiry-status-ca-first-after-end",
+   "group": "standalone",
+   "format": "status",
+   "document": "ca-first",
+   "at": 1,
+   "expected": "REJECTED/ISSUER_CERT_TIME"
+  },
+  {
+   "id": "certificate-expiry-status-target-first-at-end",
+   "group": "standalone",
+   "format": "status",
+   "document": "target-first",
+   "at": 0,
+   "expected": "GOOD"
+  },
+  {
+   "id": "certificate-expiry-status-target-first-after-end",
+   "group": "standalone",
+   "format": "status",
+   "document": "target-first",
+   "at": 1,
+   "expected": "REJECTED/TARGET_TIME_OUTSIDE_CERTIFICATE"
+  },
+  {
+   "id": "certificate-expiry-cades-e-ers-status-record-outside-evidence",
+   "group": "archive-bound",
+   "format": "cades-e-ers",
+   "document": "ca-first-lt",
+   "evidence": "in-time",
+   "later": [
+    "ocsp-good"
+   ],
+   "at": 3000,
+   "expected": "REJECTED/CADES_ERS_UNPROTECTED"
+  },
+  {
+   "id": "certificate-expiry-jades-parallel-tokens-one-held",
+   "group": "archive-bound",
+   "format": "jades",
+   "document": "ca-first-parallel-in-time",
+   "at": 3000,
+   "later": [
+    "tsa-held"
+   ],
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  }
+ ]
+}

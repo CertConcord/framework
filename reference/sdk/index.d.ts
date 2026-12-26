@@ -88,6 +88,23 @@ export interface AuthorityDecision {
 export interface TimestampStatusDecision extends AuthorityDecision {
   evidenceAlgorithms?: string[];
 }
+/**
+ * Copies of the revocation records in SignedData.crls of an EXTERNAL-RFC3161 token. This verifier
+ * has not read them and no signature covers them: a good record here proves nothing.
+ */
+export interface CarriedRevocationRecords {
+  crls: Buffer[];
+  /** RFC 5940 OCSP responses, without the element around them. */
+  ocsp: Buffer[];
+  /** Whole elements of any other format. */
+  other: Buffer[];
+}
+/** How many such records a token carries. The mark changes no result. */
+export interface UnevaluatedRevocationCounts {
+  readonly crls: number;
+  readonly ocsp: number;
+  readonly other: number;
+}
 export interface CommonTrust {
   trustDomainID: Buffer;
   issuanceScope: IssuanceScope;
@@ -111,6 +128,7 @@ export interface CommonTrust {
       genTime: number;
       stateTime: number;
       knowledgeTime: number;
+      unevaluatedRevocation?: CarriedRevocationRecords;
     }) => boolean | TimestampStatusDecision;
     /**
      * Relying-party selection of the post-quantum subset. A token outside it that passes
@@ -252,6 +270,8 @@ export interface VerificationResult {
   readonly dimensions: Readonly<
     Partial<Record<VerificationDimension, VerificationDimensionResult>>
   >;
+  /** Present when the document timestamp carries revocation records that were not evaluated. */
+  readonly timestampUnevaluatedRevocation?: UnevaluatedRevocationCounts;
   [detail: string]: unknown;
 }
 export function createVerifier(
@@ -386,6 +406,7 @@ export type OrganizationHistoryTimestampTrust = {
     genTime: number;
     stateTime: number;
     knowledgeTime: number;
+    unevaluatedRevocation?: CarriedRevocationRecords;
   }) => boolean | TimestampStatusDecision;
   /**
    * Relying-party selection of the post-quantum subset for this timestamp authority; the
@@ -411,6 +432,22 @@ export interface OrganizationHistoryResult extends VerificationResult {
   readonly currentAdmissibility: OrganizationHistoryView;
   readonly preservation: VerificationResult;
   readonly originalProtectionDeadline?: number;
+  /**
+   * Timestamps that carry revocation records that were not evaluated. `chain` and `timestamp`
+   * count from zero within an evidence record; `index` is the position in `statusMaterial` or
+   * `certificateStatusMaterial`; `serial` is that of the manifest that the token publishes.
+   */
+  readonly unevaluatedRevocation?: readonly (UnevaluatedRevocationCounts &
+    (
+      | { readonly evidence: 'EVIDENCE_RECORD'; readonly chain: number; readonly timestamp: number }
+      | {
+          readonly evidence: 'ORGANIZATION_STATUS' | 'CERTIFICATE_STATUS';
+          readonly index: number;
+          readonly chain: number;
+          readonly timestamp: number;
+        }
+      | { readonly evidence: 'AUTHORITY_HISTORY'; readonly serial: number }
+    ))[];
   readonly limitations: readonly string[];
   readonly knowledgeReceipt?: Readonly<{
     mode: 'SQLITE';

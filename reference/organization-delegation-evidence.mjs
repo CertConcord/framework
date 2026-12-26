@@ -1124,13 +1124,16 @@ function statuses(e, retained) {
       const original = retained?.statements.some((value) => equal(value.cms, member.cms));
       let proofTime;
       if (external && own(member, 'evidenceRecord')) {
-        proofTime = verifyStatusPreservation(
-          member,
-          body.publishedAt,
-          e.context,
-          e.K,
-          e.history.statusPreservation,
-          'ORG_STATUS',
+        // External members come first, so `i` is the position in statusMaterial.
+        proofTime = e.history.statusPreservation.carried('ORGANIZATION_STATUS', i, () =>
+          verifyStatusPreservation(
+            member,
+            body.publishedAt,
+            e.context,
+            e.K,
+            e.history.statusPreservation,
+            'ORG_STATUS',
+          ),
         );
         e.authority(member.issuerCertificate, 'STATUS', proofTime, body.objectType);
       }

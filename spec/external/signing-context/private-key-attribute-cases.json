@@ -1,0 +1,512 @@
+{
+  "description": "The attributes field of an imported ML-DSA private key (RFC 5958 section 2), checked by the service before the key is imported. PUBLIC TEST KEYS: every key is a published RFC 9881 Appendix C.1 or C.4 example with the fields after privateKey changed, and must never be used for real signatures.",
+  "note": "base names a key of private-key-cases.json and certificate a certificate of cert-key-cases.json. Each key keeps the algorithm and the privateKey of its base. without is the result of the base key with the same certificate.",
+  "cases": [
+    {
+      "id": "attributes-empty",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "attributes present and empty",
+      "key": "MDYCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAA=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound",
+      "note": "RFC 5958 gives the SET OF no lower bound."
+    },
+    {
+      "id": "one-attribute",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "one friendlyName",
+      "key": "ME8CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBkwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound"
+    },
+    {
+      "id": "values-empty",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute with an empty attrValues",
+      "key": "MD8CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAkwBwYDKgMEMQA=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound",
+      "note": "RFC 5911 gives the SET OF no lower bound."
+    },
+    {
+      "id": "two-attributes",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "friendlyName and localKeyId in DER order",
+      "key": "MGICAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foCwwEQYJKoZIhvcNAQkVMQQEAgECMBcGCSqGSIb3DQEJFDEKHggAdABlAHMAdA==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound"
+    },
+    {
+      "id": "two-values",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "one attribute with two values in DER order",
+      "key": "MEUCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foA8wDQYDKgMEMQYMAWEMAWI=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound"
+    },
+    {
+      "id": "type-twice",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "two attributes of one type",
+      "key": "ME4CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBgwCgYDKgMEMQMMAWEwCgYDKgMEMQMMAWI=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound",
+      "note": "Not checked: RFC 5958 does not forbid it."
+    },
+    {
+      "id": "same-attribute-twice",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "the same attribute twice",
+      "key": "MGgCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foDIwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0MBcGCSqGSIb3DQEJFDEKHggAdABlAHMAdA==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound",
+      "note": "Not checked: RFC 5958 does not forbid it."
+    },
+    {
+      "id": "key-usage-attribute",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a keyUsage attribute of keyEncipherment alone",
+      "key": "MEMCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foA0wCwYDVR0PMQQDAgUg",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound",
+      "note": "What an attribute says is not read; a service that relies on one checks it itself."
+    },
+    {
+      "id": "value-inner-set-out-of-order",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a value that is a SET out of DER order",
+      "key": "MEcCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBEwDwYDKgMEMQgxBgwBYgwBYQ==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound",
+      "note": "Not checked: the walk does not know whether the inner SET is a SET OF."
+    },
+    {
+      "id": "value-nested",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a value of nested SEQUENCEs with well-formed content",
+      "key": "MEsCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBUwEwYDKgMEMQwwCjAIAQH/BQACAYA=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound"
+    },
+    {
+      "id": "v2-attributes-and-public-key",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "version v2 with attributes and publicKey",
+      "key": "MIIFdAIBATALBglghkgBZQMEAxEEIoAgAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh+gGTAXBgkqhkiG9w0BCRQxCh4IAHQAZQBzAHSBggUhANeytHJUquDbReeTDUqY0sl9jxOX0Xidr6FwJLMW6b7JT8mUbULxm3mnQTu6oz5xSctC7VEVaTrAQfrLmIretf4OHYYxGEmVtZLDl9IpTi4U+QqkFLo4JomaxD9MzKy8JumoMrlRGNXLQzy++WYLABOOCBf2HnYsonTDatVU6yKqwRYuSrAay6HjjE79j4C2WzM9D3LlXf5xzpweu5iJ58VhBsD9c4A6Kuz+r97XqjyyztpU0SvYzTanjPl1lDtHq9JeiArEUuV0LtHo0agq+oblkMdYwVrk0oQNkryhpQkPQElll/yn2LlRPxob2m6VCqqY3kZ1B9Sk9aTwWZIWWCw1cvYu2okFqzWBZwxKAnd6M+DKcpX9j0/20aCjp2g9ZfX19/xg2gI+gmxfkhRMAvfRuhB1mHVT6pNn/NdtmQt/qZzUWv24g21D5Fn1GH3wWEeXCaAepoNZNfpwRgmQzT3BukAbqUurHd5BrGerMxncrKBgSNTE7vJ+4TqcF9BTj0MPLWQtwkFWYN54h32NirxyUjl4wELkKF9DGYRsRBJiQpdoRMEOVWuiFbWnGeWdDGsqltOYWQcf3MLN51JKe+2uVOhbMY6FTo/isvPt+slxkSgnCq/R5QRMOk/a/Z/zH5B4S46ORZYUSg2vWGUR09mWK56pWvGXtOX8YPKx7RXeOlvvX4m9x52RBR2bKBbnT6VFMe/cHL501EiFf0drzVjyHAtlOzt2pOB2plWaMCcYVVzGP3SFmqurkl8COGHKjND3utsocfZ9VTJtdFETWtRfShumkRj7ssijDuyTku8/l3Bmya3VxxDMZHsVFNIX2VjHAXw+kP0gwE5nS5BIbpNwoxoAHTL0c5eeSQZ0nn5Hf6C3RQj4pfI3gxK4PCW9OIygsP/3R4uvQrcWZ+2qyXxGsSlkPlhuWwVaDCEZRtTzbmdb7Vhg+gQqMV2YJhZNapI3w1pfv0lUkKW9TfJIuVxKrneEtgVnMWasQkW1tLCCoJ6TI+YvIHjFt2eDRG3v1zatOjcC1JsImESQCmGDM5e8RBmzDXqXoLOHwZEUdMTUG1PjKpd6y28Op122W7OeWecB52lX3vby1EVZwxp3EitSBOO1whnxaIsU7QvAuAGz5ugtzUPpwOn0F0TNmBW9G8iCDYuxI/BPrNGxtoXdWisbjbvz7ZM2cPCVoYC08ZLQixC4+rvfzCskUY4y7qCl4MkEyoRHgAg/OwzS0Li2r2e8NVuUlAJdx7Cnj6gOOi2/61EyiFHWB4GY6Uk2Ua54fsAlH5Irow6fUd9iptcnhM890gU5MXbfoySlEr2Ulwo23TSlFKhnkfDrNvAUWwmrZGUbSgMTsplhGiocSIkWJ1mHaKMRQGC6RENIbfUVIqHOiLMJhcIW+ObtF43VZ7MEoNTK+6iCooNC8XqaomrljbYwCD0sNY/fVmw/XWKkKFZ7yeqM6VyqDzVHSwv6jzOaJQq0388gg76O77wQVeGP4VNw7ssmBWbYP/BrIRquxDyim1TM0A+IFaJGXvC0ZRXMfkHzEk8J7/9zkwmrWLKaFFmgC85QOOk4yWePcusOTuX9quZtn4Vz/Jf8QrSVn0v4th14Qz6GsDNdbpGRxNi/SHs5BcEIz9asJLDOt9y3z1H4TQ7Wh7lerrHFM8BvDZcCPZKnCCWDe1m6bLfU5WsKh8IDhiro8xW6WSXo7e+meTaaIgJ2YVHxapZfn4Hs52zAcLVYaeTbl4TPBcgwsyQsgxI=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "bound"
+    },
+    {
+      "id": "not-an-element",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "attributes hold the octet ff",
+      "key": "MDcCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAH/",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "half-element",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "attributes hold the octet 30",
+      "key": "MDcCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAEw",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attribute-overruns",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute longer than the field",
+      "key": "MDgCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAIwBQ==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attribute-non-minimal-length",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute with a non-minimal length",
+      "key": "MFACAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBowgRcGCSqGSIb3DQEJFDEKHggAdABlAHMAdA==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attributes-non-minimal-length",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "the attributes field with a non-minimal length",
+      "key": "MFACAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foIEZMBcGCSqGSIb3DQEJFDEKHggAdABlAHMAdA==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attribute-integer",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an INTEGER for the attribute",
+      "key": "MDkCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAMCAQE=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attribute-set",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a SET for the attribute",
+      "key": "ME8CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBkxFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attributes-explicit-set",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "the SET OF inside the field with its own tag",
+      "key": "MFECAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBsxGTAXBgkqhkiG9w0BCRQxCh4IAHQAZQBzAHQ=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attribute-empty",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute with no member",
+      "key": "MDgCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAIwAA==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "type-missing",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute without a type",
+      "key": "MD0CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAcwBTEDDAFh",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "values-missing",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute without attrValues",
+      "key": "MD0CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAcwBQYDKgME",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "type-not-an-identifier",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute type that is a UTF8String",
+      "key": "MEACAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAowCAwBYTEDDAFh",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "values-sequence",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "attribute values in a SEQUENCE",
+      "key": "MEICAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAwwCgYDKgMEMAMMAWE=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attribute-third-member",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute with a third member",
+      "key": "MEQCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foA4wDAYDKgMEMQMMAWEFAA==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "type-0x80-subidentifier",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute type with a subidentifier that starts with 0x80",
+      "key": "MEICAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAwwCgYDKoADMQMMAWE=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "type-empty",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute type with no content",
+      "key": "MD8CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAkwBwYAMQMMAWE=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "type-unfinished",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute type whose last subidentifier does not end",
+      "key": "MEECAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAswCQYCKoMxAwwBYQ==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "value-overruns",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a value longer than the values field",
+      "key": "MEICAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAwwCgYDKgMEMQMMBWE=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "value-high-tag-number",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a value with a high tag number",
+      "key": "MEICAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAwwCgYDKgMEMQMfHwA=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "value-boolean",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a BOOLEAN value 01",
+      "key": "MEICAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAwwCgYDKgMEMQMBAQE=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "value-null",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a NULL value with content",
+      "key": "MEICAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAwwCgYDKgMEMQMFAQA=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "value-integer",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a non-minimal INTEGER value",
+      "key": "MEMCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foA0wCwYDKgMEMQQCAgAB",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "value-constructed-string",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a constructed OCTET STRING value",
+      "key": "MEQCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foA4wDAYDKgMEMQUkAwQBAQ==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "value-inner-boolean",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a BOOLEAN 01 inside a SEQUENCE value",
+      "key": "MEQCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foA4wDAYDKgMEMQUwAwEBAQ==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attributes-out-of-order",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "two attributes out of DER order",
+      "key": "MGICAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foCwwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0MBEGCSqGSIb3DQEJFTEEBAIBAg==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "values-out-of-order",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "the two values of an attribute out of DER order",
+      "key": "MEUCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foA8wDQYDKgMEMQYMAWIMAWE=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "second-attribute-malformed",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a second attribute, in DER order, without attrValues",
+      "key": "ME8CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBkwCgYDKgMEMQMMAWEwCwYJKoZIhvcNAQkU",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attributes-primitive",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "the attributes field with the primitive tag 80",
+      "key": "ME8CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4fgBkwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attributes-tag-of-public-key",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "the attributes under the constructed tag a1",
+      "key": "ME8CAQEwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foRkwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "public-key-before-attributes",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "publicKey before attributes",
+      "key": "MIIFdAIBATALBglghkgBZQMEAxEEIoAgAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh+BggUhANeytHJUquDbReeTDUqY0sl9jxOX0Xidr6FwJLMW6b7JT8mUbULxm3mnQTu6oz5xSctC7VEVaTrAQfrLmIretf4OHYYxGEmVtZLDl9IpTi4U+QqkFLo4JomaxD9MzKy8JumoMrlRGNXLQzy++WYLABOOCBf2HnYsonTDatVU6yKqwRYuSrAay6HjjE79j4C2WzM9D3LlXf5xzpweu5iJ58VhBsD9c4A6Kuz+r97XqjyyztpU0SvYzTanjPl1lDtHq9JeiArEUuV0LtHo0agq+oblkMdYwVrk0oQNkryhpQkPQElll/yn2LlRPxob2m6VCqqY3kZ1B9Sk9aTwWZIWWCw1cvYu2okFqzWBZwxKAnd6M+DKcpX9j0/20aCjp2g9ZfX19/xg2gI+gmxfkhRMAvfRuhB1mHVT6pNn/NdtmQt/qZzUWv24g21D5Fn1GH3wWEeXCaAepoNZNfpwRgmQzT3BukAbqUurHd5BrGerMxncrKBgSNTE7vJ+4TqcF9BTj0MPLWQtwkFWYN54h32NirxyUjl4wELkKF9DGYRsRBJiQpdoRMEOVWuiFbWnGeWdDGsqltOYWQcf3MLN51JKe+2uVOhbMY6FTo/isvPt+slxkSgnCq/R5QRMOk/a/Z/zH5B4S46ORZYUSg2vWGUR09mWK56pWvGXtOX8YPKx7RXeOlvvX4m9x52RBR2bKBbnT6VFMe/cHL501EiFf0drzVjyHAtlOzt2pOB2plWaMCcYVVzGP3SFmqurkl8COGHKjND3utsocfZ9VTJtdFETWtRfShumkRj7ssijDuyTku8/l3Bmya3VxxDMZHsVFNIX2VjHAXw+kP0gwE5nS5BIbpNwoxoAHTL0c5eeSQZ0nn5Hf6C3RQj4pfI3gxK4PCW9OIygsP/3R4uvQrcWZ+2qyXxGsSlkPlhuWwVaDCEZRtTzbmdb7Vhg+gQqMV2YJhZNapI3w1pfv0lUkKW9TfJIuVxKrneEtgVnMWasQkW1tLCCoJ6TI+YvIHjFt2eDRG3v1zatOjcC1JsImESQCmGDM5e8RBmzDXqXoLOHwZEUdMTUG1PjKpd6y28Op122W7OeWecB52lX3vby1EVZwxp3EitSBOO1whnxaIsU7QvAuAGz5ugtzUPpwOn0F0TNmBW9G8iCDYuxI/BPrNGxtoXdWisbjbvz7ZM2cPCVoYC08ZLQixC4+rvfzCskUY4y7qCl4MkEyoRHgAg/OwzS0Li2r2e8NVuUlAJdx7Cnj6gOOi2/61EyiFHWB4GY6Uk2Ua54fsAlH5Irow6fUd9iptcnhM890gU5MXbfoySlEr2Ulwo23TSlFKhnkfDrNvAUWwmrZGUbSgMTsplhGiocSIkWJ1mHaKMRQGC6RENIbfUVIqHOiLMJhcIW+ObtF43VZ7MEoNTK+6iCooNC8XqaomrljbYwCD0sNY/fVmw/XWKkKFZ7yeqM6VyqDzVHSwv6jzOaJQq0388gg76O77wQVeGP4VNw7ssmBWbYP/BrIRquxDyim1TM0A+IFaJGXvC0ZRXMfkHzEk8J7/9zkwmrWLKaFFmgC85QOOk4yWePcusOTuX9quZtn4Vz/Jf8QrSVn0v4th14Qz6GsDNdbpGRxNi/SHs5BcEIz9asJLDOt9y3z1H4TQ7Wh7lerrHFM8BvDZcCPZKnCCWDe1m6bLfU5WsKh8IDhiro8xW6WSXo7e+meTaaIgJ2YVHxapZfn4Hs52zAcLVYaeTbl4TPBcgwsyQsgxKgGTAXBgkqhkiG9w0BCRQxCh4IAHQAZQBzAHQ=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "attributes-twice",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "the attributes field twice",
+      "key": "MGoCAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBkwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0oBkwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "null-after-attributes",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "a NULL after attributes",
+      "key": "MFECAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBkwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0BQA=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "octet-after-attributes",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "the octet 00 after attributes",
+      "key": "MFACAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foBkwFwYJKoZIhvcNAQkUMQoeCAB0AGUAcwB0AA==",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "v2-attributes-malformed",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "version v2 with an attribute without attrValues, and publicKey",
+      "key": "MIIFYgIBATALBglghkgBZQMEAxEEIoAgAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh+gBzAFBgMqAwSBggUhANeytHJUquDbReeTDUqY0sl9jxOX0Xidr6FwJLMW6b7JT8mUbULxm3mnQTu6oz5xSctC7VEVaTrAQfrLmIretf4OHYYxGEmVtZLDl9IpTi4U+QqkFLo4JomaxD9MzKy8JumoMrlRGNXLQzy++WYLABOOCBf2HnYsonTDatVU6yKqwRYuSrAay6HjjE79j4C2WzM9D3LlXf5xzpweu5iJ58VhBsD9c4A6Kuz+r97XqjyyztpU0SvYzTanjPl1lDtHq9JeiArEUuV0LtHo0agq+oblkMdYwVrk0oQNkryhpQkPQElll/yn2LlRPxob2m6VCqqY3kZ1B9Sk9aTwWZIWWCw1cvYu2okFqzWBZwxKAnd6M+DKcpX9j0/20aCjp2g9ZfX19/xg2gI+gmxfkhRMAvfRuhB1mHVT6pNn/NdtmQt/qZzUWv24g21D5Fn1GH3wWEeXCaAepoNZNfpwRgmQzT3BukAbqUurHd5BrGerMxncrKBgSNTE7vJ+4TqcF9BTj0MPLWQtwkFWYN54h32NirxyUjl4wELkKF9DGYRsRBJiQpdoRMEOVWuiFbWnGeWdDGsqltOYWQcf3MLN51JKe+2uVOhbMY6FTo/isvPt+slxkSgnCq/R5QRMOk/a/Z/zH5B4S46ORZYUSg2vWGUR09mWK56pWvGXtOX8YPKx7RXeOlvvX4m9x52RBR2bKBbnT6VFMe/cHL501EiFf0drzVjyHAtlOzt2pOB2plWaMCcYVVzGP3SFmqurkl8COGHKjND3utsocfZ9VTJtdFETWtRfShumkRj7ssijDuyTku8/l3Bmya3VxxDMZHsVFNIX2VjHAXw+kP0gwE5nS5BIbpNwoxoAHTL0c5eeSQZ0nn5Hf6C3RQj4pfI3gxK4PCW9OIygsP/3R4uvQrcWZ+2qyXxGsSlkPlhuWwVaDCEZRtTzbmdb7Vhg+gQqMV2YJhZNapI3w1pfv0lUkKW9TfJIuVxKrneEtgVnMWasQkW1tLCCoJ6TI+YvIHjFt2eDRG3v1zatOjcC1JsImESQCmGDM5e8RBmzDXqXoLOHwZEUdMTUG1PjKpd6y28Op122W7OeWecB52lX3vby1EVZwxp3EitSBOO1whnxaIsU7QvAuAGz5ugtzUPpwOn0F0TNmBW9G8iCDYuxI/BPrNGxtoXdWisbjbvz7ZM2cPCVoYC08ZLQixC4+rvfzCskUY4y7qCl4MkEyoRHgAg/OwzS0Li2r2e8NVuUlAJdx7Cnj6gOOi2/61EyiFHWB4GY6Uk2Ua54fsAlH5Irow6fUd9iptcnhM890gU5MXbfoySlEr2Ulwo23TSlFKhnkfDrNvAUWwmrZGUbSgMTsplhGiocSIkWJ1mHaKMRQGC6RENIbfUVIqHOiLMJhcIW+ObtF43VZ7MEoNTK+6iCooNC8XqaomrljbYwCD0sNY/fVmw/XWKkKFZ7yeqM6VyqDzVHSwv6jzOaJQq0388gg76O77wQVeGP4VNw7ssmBWbYP/BrIRquxDyim1TM0A+IFaJGXvC0ZRXMfkHzEk8J7/9zkwmrWLKaFFmgC85QOOk4yWePcusOTuX9quZtn4Vz/Jf8QrSVn0v4th14Qz6GsDNdbpGRxNi/SHs5BcEIz9asJLDOt9y3z1H4TQ7Wh7lerrHFM8BvDZcCPZKnCCWDe1m6bLfU5WsKh8IDhiro8xW6WSXo7e+meTaaIgJ2YVHxapZfn4Hs52zAcLVYaeTbl4TPBcgwsyQsgxI=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "ml-dsa-65-values-missing",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-65-seed",
+      "changed": "an attribute without attrValues",
+      "key": "MD0CAQAwCwYJYIZIAWUDBAMSBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAcwBQYDKgME",
+      "certificate": "rfc9881-c3-ml-dsa-65",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "ml-dsa-87-values-missing",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-87-seed",
+      "changed": "an attribute without attrValues",
+      "key": "MD0CAQAwCwYJYIZIAWUDBAMTBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAcwBQYDKgME",
+      "certificate": "rfc9881-c3-ml-dsa-87",
+      "without": "bound",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "order-attributes-before-import",
+      "actor": "service",
+      "base": "rfc9881-c4-ml-dsa-44-inconsistent-1",
+      "changed": "an attribute without attrValues in a key whose two parts do not match",
+      "key": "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",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "inconsistent-key",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "order-attributes-before-identity",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute without attrValues and the certificate of another key",
+      "key": "MD0CAQAwCwYJYIZIAWUDBAMRBCKAIAABAgMEBQYHCAkKCwwNDg8QERITFBUWFxgZGhscHR4foAcwBQYDKgME",
+      "certificate": "rfc9881-c3-ml-dsa-65",
+      "without": "key-identity-mismatch",
+      "expect": "malformed-key"
+    },
+    {
+      "id": "order-attributes-before-public-key",
+      "actor": "service",
+      "base": "rfc9881-c1-ml-dsa-44-seed",
+      "changed": "an attribute without attrValues and a publicKey with one bit changed",
+      "key": "MIIFYgIBATALBglghkgBZQMEAxEEIoAgAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh+gBzAFBgMqAwSBggUhANaytHJUquDbReeTDUqY0sl9jxOX0Xidr6FwJLMW6b7JT8mUbULxm3mnQTu6oz5xSctC7VEVaTrAQfrLmIretf4OHYYxGEmVtZLDl9IpTi4U+QqkFLo4JomaxD9MzKy8JumoMrlRGNXLQzy++WYLABOOCBf2HnYsonTDatVU6yKqwRYuSrAay6HjjE79j4C2WzM9D3LlXf5xzpweu5iJ58VhBsD9c4A6Kuz+r97XqjyyztpU0SvYzTanjPl1lDtHq9JeiArEUuV0LtHo0agq+oblkMdYwVrk0oQNkryhpQkPQElll/yn2LlRPxob2m6VCqqY3kZ1B9Sk9aTwWZIWWCw1cvYu2okFqzWBZwxKAnd6M+DKcpX9j0/20aCjp2g9ZfX19/xg2gI+gmxfkhRMAvfRuhB1mHVT6pNn/NdtmQt/qZzUWv24g21D5Fn1GH3wWEeXCaAepoNZNfpwRgmQzT3BukAbqUurHd5BrGerMxncrKBgSNTE7vJ+4TqcF9BTj0MPLWQtwkFWYN54h32NirxyUjl4wELkKF9DGYRsRBJiQpdoRMEOVWuiFbWnGeWdDGsqltOYWQcf3MLN51JKe+2uVOhbMY6FTo/isvPt+slxkSgnCq/R5QRMOk/a/Z/zH5B4S46ORZYUSg2vWGUR09mWK56pWvGXtOX8YPKx7RXeOlvvX4m9x52RBR2bKBbnT6VFMe/cHL501EiFf0drzVjyHAtlOzt2pOB2plWaMCcYVVzGP3SFmqurkl8COGHKjND3utsocfZ9VTJtdFETWtRfShumkRj7ssijDuyTku8/l3Bmya3VxxDMZHsVFNIX2VjHAXw+kP0gwE5nS5BIbpNwoxoAHTL0c5eeSQZ0nn5Hf6C3RQj4pfI3gxK4PCW9OIygsP/3R4uvQrcWZ+2qyXxGsSlkPlhuWwVaDCEZRtTzbmdb7Vhg+gQqMV2YJhZNapI3w1pfv0lUkKW9TfJIuVxKrneEtgVnMWasQkW1tLCCoJ6TI+YvIHjFt2eDRG3v1zatOjcC1JsImESQCmGDM5e8RBmzDXqXoLOHwZEUdMTUG1PjKpd6y28Op122W7OeWecB52lX3vby1EVZwxp3EitSBOO1whnxaIsU7QvAuAGz5ugtzUPpwOn0F0TNmBW9G8iCDYuxI/BPrNGxtoXdWisbjbvz7ZM2cPCVoYC08ZLQixC4+rvfzCskUY4y7qCl4MkEyoRHgAg/OwzS0Li2r2e8NVuUlAJdx7Cnj6gOOi2/61EyiFHWB4GY6Uk2Ua54fsAlH5Irow6fUd9iptcnhM890gU5MXbfoySlEr2Ulwo23TSlFKhnkfDrNvAUWwmrZGUbSgMTsplhGiocSIkWJ1mHaKMRQGC6RENIbfUVIqHOiLMJhcIW+ObtF43VZ7MEoNTK+6iCooNC8XqaomrljbYwCD0sNY/fVmw/XWKkKFZ7yeqM6VyqDzVHSwv6jzOaJQq0388gg76O77wQVeGP4VNw7ssmBWbYP/BrIRquxDyim1TM0A+IFaJGXvC0ZRXMfkHzEk8J7/9zkwmrWLKaFFmgC85QOOk4yWePcusOTuX9quZtn4Vz/Jf8QrSVn0v4th14Qz6GsDNdbpGRxNi/SHs5BcEIz9asJLDOt9y3z1H4TQ7Wh7lerrHFM8BvDZcCPZKnCCWDe1m6bLfU5WsKh8IDhiro8xW6WSXo7e+meTaaIgJ2YVHxapZfn4Hs52zAcLVYaeTbl4TPBcgwsyQsgxI=",
+      "certificate": "rfc9881-c3-ml-dsa-44",
+      "without": "bound",
+      "expect": "malformed-key"
+    }
+  ]
+}

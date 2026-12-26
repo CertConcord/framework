@@ -11,7 +11,7 @@ import {
   sha256,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
-import { POST_QUANTUM_SUBSET, evaluateTimestampToken } from './timestamp.mjs';
+import { POST_QUANTUM_SUBSET, evaluateTimestampToken, notingRevocation } from './timestamp.mjs';
 import {
   createRetainedAuthorityResolver,
   createPublicationAuthorityResolver,
@@ -301,13 +301,15 @@ function selectTimestamp(token, pins) {
 }
 // The token is verified without a time limit. Whether its entry is later than the knowledge time
 // is decided once, by the retained resolver, from the upper bound returned here.
-function publicationProof(proof, imprint, knowledgeTime, selected) {
+// `publications` gets the serial and the counts of a token with unevaluated revocation records.
+function publicationProof(proof, imprint, knowledgeTime, selected, serial, publications) {
   const pin = selectTimestamp(proof, selected.publication);
-  const { info, subsetFailure } = evaluateTimestampToken(proof, {
-    ...pin,
-    imprint,
-    at: Infinity,
-  });
+  const note = (mark) => {
+    if (mark) publications.set(sha256(proof).toString('hex'), { serial, ...mark });
+  };
+  const { info, subsetFailure } = notingRevocation(proof, note, () =>
+    evaluateTimestampToken(proof, { ...pin, imprint, at: Infinity }),
+  );
   // A classical token under the post-quantum subset is reported after the publication checks:
   // an INVALID result still wins, and the subset outranks missing information.
   let result;
@@ -415,6 +417,7 @@ export function createOrganizationHistorySource(options) {
     verifier: null,
     ledger: null,
     poisoned: false,
+    publications: new Map(),
   };
   const source = Object.freeze({
     close() {
@@ -445,11 +448,14 @@ export function connectOrganizationHistorySource(source, createVerifier) {
   state.verifier = createVerifier(
     verifierOptions(state, () => {
       state.active = null;
+      state.publications.clear();
       need(!state.closed, 'ORG_HISTORY_SOURCE_CLOSED', 'INDETERMINATE');
       state.active = readSnapshot(state);
       const { authorityHistory: ignored, ...current } = state.active.value;
       return current;
     }),
+    undefined,
+    state.publications,
   );
   return state.verifier;
 }
@@ -483,7 +489,14 @@ function verifierOptions(state, readKnowledge) {
         validationTime: value.knowledgeTime,
         verifyPublication: ({ imprint, proof }) => {
           try {
-            return publicationProof(proof, imprint, query.knowledgeTime, selected);
+            return publicationProof(
+              proof,
+              imprint,
+              query.knowledgeTime,
+              selected,
+              history.find((entry) => equal(entry.publicationProof, proof)).manifest.serial,
+              state.publications,
+            );
           } catch (error) {
             return verificationOutcome(error);
           }
@@ -521,8 +534,9 @@ function verifierOptions(state, readKnowledge) {
 
 const rawID = (value) => sha256(dcbor(value)).toString('hex');
 class RetainedHistory {
-  constructor(selected) {
+  constructor(selected, publications) {
     this.selected = selected;
+    this.publications = publications;
     this.nodes = new Map();
     this.later = new Map();
   }
@@ -559,7 +573,14 @@ class RetainedHistory {
           knowledgeTime: K,
           strictRecords: true,
           verifyPublication: ({ proof, imprint }) =>
-            publicationProof(proof, imprint, K, this.selected),
+            publicationProof(
+              proof,
+              imprint,
+              K,
+              this.selected,
+              manifest.serial,
+              this.publications,
+            ),
           publicationAuthorityResolver: this.selected.publicationAuthorityResolver,
           includeLater: true,
         });
@@ -719,6 +740,8 @@ function durableVerifier(state, createVerifier) {
         verifierOptions(state, () => {
           throw error;
         }),
+        undefined,
+        state.publications,
       ).verify(input);
     return verificationResult({
       ...addFailure(result, decision),
@@ -741,6 +764,7 @@ function durableVerifier(state, createVerifier) {
       };
       state.active = null;
       state.ledger = null;
+      state.publications.clear();
       try {
         need(!state.closed && !state.poisoned, 'ORG_HISTORY_SOURCE_UNAVAILABLE', 'INDETERMINATE');
         input = omitMissingRecord(input);
@@ -761,7 +785,7 @@ function durableVerifier(state, createVerifier) {
             head.selectedKnowledge === null || K >= head.selectedKnowledge,
             'ORG_KNOWLEDGE_ROLLBACK',
           );
-          const ledger = new RetainedHistory(state.selected);
+          const ledger = new RetainedHistory(state.selected, state.publications);
           state.ledger = ledger;
           const replayedObservations = new Set();
           let observed = collector();
@@ -771,6 +795,7 @@ function durableVerifier(state, createVerifier) {
               return current;
             }),
             (event) => observed.observe(event),
+            state.publications,
           );
           let previousK = 0;
           for (const id of head.frames) {

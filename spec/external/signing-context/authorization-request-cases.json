@@ -1,0 +1,3140 @@
+{
+  "description": "The client checks its credentials/authorize request (CSC API 2.2.0 section 11.8) before it sends it, against the credentials/info reply and the signatures/signHash request that the authorization is for.",
+  "note": "The response is the credentials/info body of the named case of signhash-result-cases.json, with the auth member given here. The hash and every authentication value are placeholders; no service issued one and none is a real PIN or OTP. The replay fails when the check reads a value.",
+  "base": "accepted-ml-dsa-44",
+  "cases": [
+    {
+      "id": "two-objects",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          },
+          {
+            "id": "OTP",
+            "value": "placeholder-2"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "two-objects-other-order",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "OTP",
+            "value": "placeholder-2"
+          },
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "one-object",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "no-objects-no-data",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "empty-objects-no-data",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit",
+        "objects": []
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "no-objects-empty-data",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": []
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "empty-objects-empty-data",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit",
+        "objects": []
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": []
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "out-of-band-object-with-id-only",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "PasswordOOB",
+            "id": "SMS"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "SMS"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "ids-that-differ-only-in-case",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "pin"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          },
+          {
+            "id": "pin",
+            "value": "placeholder-3"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "expression-empty",
+      "rule": "accepted",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ],
+        "expression": ""
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          },
+          {
+            "id": "OTP",
+            "value": "placeholder-2"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "data-object-with-other-members",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1",
+            "label": "x",
+            "extra": 1
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "data-object-without-value",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "object-type-unknown",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Other",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "object-type-absent",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "hash-algorithm-oid-present",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3"
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "hash-algorithm-oid-number",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "hashAlgorithmOID": 5
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "description-and-client-data",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "clientData": 5
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "expression-or-one-object-sent",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ],
+        "expression": "PIN OR OTP"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "expression-and-one-object-sent",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ],
+        "expression": "PIN AND OTP"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "expression-unknown-text-one-object-sent",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ],
+        "expression": "PIN ,"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "expression-space-one-object-sent",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ],
+        "expression": " "
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "expression-and-no-data",
+      "rule": "not-checked",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ],
+        "expression": "PIN AND OTP"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "requestable"
+    },
+    {
+      "id": "auth-absent",
+      "rule": "mode",
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "auth-null",
+      "rule": "mode",
+      "auth": null,
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "auth-string",
+      "rule": "mode",
+      "auth": "explicit",
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "auth-array",
+      "rule": "mode",
+      "auth": [
+        {
+          "mode": "explicit"
+        }
+      ],
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "auth-empty",
+      "rule": "mode",
+      "auth": {},
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-null",
+      "rule": "mode",
+      "auth": {
+        "mode": null
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-empty",
+      "rule": "mode",
+      "auth": {
+        "mode": ""
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-other-case",
+      "rule": "mode",
+      "auth": {
+        "mode": "Explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-trailing-space",
+      "rule": "mode",
+      "auth": {
+        "mode": "explicit "
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-unknown",
+      "rule": "mode",
+      "auth": {
+        "mode": "implicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-oauth2",
+      "rule": "mode",
+      "auth": {
+        "mode": "oauth2"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-array",
+      "rule": "mode",
+      "auth": {
+        "mode": [
+          "explicit"
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-number",
+      "rule": "mode",
+      "auth": {
+        "mode": 1
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "mode-oauth2code",
+      "rule": "mode",
+      "auth": {
+        "mode": "oauth2code"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-method-unsupported"
+    },
+    {
+      "id": "mode-oauth2code-with-objects",
+      "rule": "mode",
+      "auth": {
+        "mode": "oauth2code",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-method-unsupported"
+    },
+    {
+      "id": "credential-of-another-credential",
+      "rule": "credential",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-02",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "credential-other-case",
+      "rule": "credential",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "Credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "credential-absent",
+      "rule": "credential",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "credential-null",
+      "rule": "credential",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": null,
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "credential-absent-in-both",
+      "rule": "credential",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "credential-empty-in-both",
+      "rule": "credential",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "credential-number-in-both",
+      "rule": "credential",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": 1,
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "signatures-two",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 2,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "signatures-zero",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 0,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "signatures-string",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": "1",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "signatures-absent",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "signatures-null",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": null,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-of-another-document",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-absent",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-null",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": null
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-empty",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": []
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-two",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==",
+          "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-twice",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==",
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-string",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-absent-in-both",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01"
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "hash-two-in-both",
+      "rule": "hash",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==",
+          "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==",
+          "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "objects-null",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": null
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-object",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": {
+          "0": {
+            "type": "Password",
+            "id": "PIN"
+          }
+        }
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-string",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": "PIN"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-member-null",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          null
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-member-string",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          "PIN"
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-member-array",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          [
+            {
+              "type": "Password",
+              "id": "PIN"
+            }
+          ]
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-second-member-null",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          null
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-id-absent",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-id-null",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": null
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-id-empty",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": ""
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-id-number",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": 1
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "objects-id-twice",
+      "rule": "objects",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "PasswordOOB",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "expression-null",
+      "rule": "expression",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ],
+        "expression": null
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-expression-invalid"
+    },
+    {
+      "id": "expression-number",
+      "rule": "expression",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ],
+        "expression": 1
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-expression-invalid"
+    },
+    {
+      "id": "expression-array",
+      "rule": "expression",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ],
+        "expression": []
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-expression-invalid"
+    },
+    {
+      "id": "expression-object",
+      "rule": "expression",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ],
+        "expression": {}
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-expression-invalid"
+    },
+    {
+      "id": "expression-false",
+      "rule": "expression",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ],
+        "expression": false
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "auth-expression-invalid"
+    },
+    {
+      "id": "data-null",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": null
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-string",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": "PIN"
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-object",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": {
+          "id": "PIN",
+          "value": "placeholder-1"
+        }
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-member-null",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          null
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-member-string",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          "PIN"
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-member-array",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          [
+            {
+              "id": "PIN",
+              "value": "placeholder-1"
+            }
+          ]
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-second-member-null",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          },
+          null
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-absent",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-null",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": null,
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-empty",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-number",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": 1,
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-twice",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          },
+          {
+            "id": "PIN",
+            "value": "placeholder-3"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-not-listed",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          },
+          {
+            "id": "OTP",
+            "value": "placeholder-2"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-other-case",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "pin",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-trailing-space",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN ",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-without-objects",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-with-empty-objects",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": []
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-id-not-listed-with-expression",
+      "rule": "data",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ],
+        "expression": "PIN"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "OTP",
+            "value": "placeholder-2"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    },
+    {
+      "id": "data-absent",
+      "rule": "missing",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-data-missing"
+    },
+    {
+      "id": "data-empty",
+      "rule": "missing",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": []
+      },
+      "expect": "authorization-data-missing"
+    },
+    {
+      "id": "data-first-object-missing",
+      "rule": "missing",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "OTP",
+            "value": "placeholder-2"
+          }
+        ]
+      },
+      "expect": "authorization-data-missing"
+    },
+    {
+      "id": "data-second-object-missing",
+      "rule": "missing",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-missing"
+    },
+    {
+      "id": "data-missing-with-empty-expression",
+      "rule": "missing",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ],
+        "expression": ""
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-missing"
+    },
+    {
+      "id": "data-missing-for-out-of-band-object",
+      "rule": "missing",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "PasswordOOB",
+            "id": "SMS"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "PIN",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-missing"
+    },
+    {
+      "id": "response-null",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "response": null,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "response-string",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "response": "x",
+      "expect": "request-malformed"
+    },
+    {
+      "id": "response-array",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "response": [],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "signrequest-null",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": null,
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "request-malformed"
+    },
+    {
+      "id": "signrequest-string",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": "x",
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "request-malformed"
+    },
+    {
+      "id": "signrequest-array",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": [],
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "request-malformed"
+    },
+    {
+      "id": "authorizationrequest-null",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": null,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "authorizationrequest-string",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": "x",
+      "expect": "request-malformed"
+    },
+    {
+      "id": "authorizationrequest-array",
+      "rule": "form",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": [],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "order-form-before-mode",
+      "rule": "order",
+      "auth": {
+        "mode": "x"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": null,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "order-mode-before-credential",
+      "rule": "order",
+      "auth": {
+        "mode": "x"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-02",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-mode-invalid"
+    },
+    {
+      "id": "order-method-before-credential",
+      "rule": "order",
+      "auth": {
+        "mode": "oauth2code"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-02",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-method-unsupported"
+    },
+    {
+      "id": "order-credential-before-hash",
+      "rule": "order",
+      "auth": {
+        "mode": "explicit"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-02",
+        "numSignatures": 2,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-credential-mismatch"
+    },
+    {
+      "id": "order-hash-before-objects",
+      "rule": "order",
+      "auth": {
+        "mode": "explicit",
+        "objects": null
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 2,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "authorization-hash-mismatch"
+    },
+    {
+      "id": "order-objects-before-expression",
+      "rule": "order",
+      "auth": {
+        "mode": "explicit",
+        "objects": null,
+        "expression": 1
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": "auth-objects-malformed"
+    },
+    {
+      "id": "order-expression-before-data",
+      "rule": "order",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          }
+        ],
+        "expression": 1
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": "x"
+      },
+      "expect": "auth-expression-invalid"
+    },
+    {
+      "id": "order-data-before-missing",
+      "rule": "order",
+      "auth": {
+        "mode": "explicit",
+        "objects": [
+          {
+            "type": "Password",
+            "id": "PIN"
+          },
+          {
+            "type": "Password",
+            "id": "OTP"
+          }
+        ]
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "authorizationRequest": {
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "authData": [
+          {
+            "id": "pin",
+            "value": "placeholder-1"
+          }
+        ]
+      },
+      "expect": "authorization-data-invalid"
+    }
+  ]
+}

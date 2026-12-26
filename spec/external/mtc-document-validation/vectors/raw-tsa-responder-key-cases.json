@@ -1,0 +1,1050 @@
+{
+ "format": "tsa-responder-key-cases-v1",
+ "corpus": "vectors/raw-tsa-responder-key.json",
+ "sourceId": "synthetic-tsa-responder-key-source",
+ "cases": [
+  {
+   "id": "tsa-responder-key-b-early-no-reason-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-no-reason",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-no-reason-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-no-reason",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-no-reason-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-no-reason",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-no-reason-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-no-reason",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-no-reason-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-no-reason",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-no-reason-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-no-reason",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-no-reason-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-no-reason",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-key-compromise-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-key-compromise",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-key-compromise-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-key-compromise",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-key-compromise-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-key-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-key-compromise-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-key-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-key-compromise-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-key-compromise",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-key-compromise-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-key-compromise",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-key-compromise-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-key-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-ca-compromise-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-ca-compromise",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-ca-compromise-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-ca-compromise",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-ca-compromise-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-ca-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-ca-compromise-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-ca-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-ca-compromise-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-ca-compromise",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-ca-compromise-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-ca-compromise",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-ca-compromise-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-ca-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-aa-compromise-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-aa-compromise",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-aa-compromise-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-aa-compromise",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-aa-compromise-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-aa-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-aa-compromise-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-aa-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-aa-compromise-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-aa-compromise",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-aa-compromise-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-aa-compromise",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-aa-compromise-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-aa-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-hold-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-hold",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-hold-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-hold",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_HELD"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-hold-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-hold",
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_HELD"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-hold-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-hold",
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_HELD"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-hold-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-hold",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-hold-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-hold",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-hold-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-hold",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-unspecified-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-unspecified",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-unspecified-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-unspecified",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-unspecified-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-unspecified",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-unspecified-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-unspecified",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-unspecified-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-unspecified",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-unspecified-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-unspecified",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-unspecified-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-unspecified",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-affiliation-changed-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-affiliation-changed",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-affiliation-changed-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-affiliation-changed",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-affiliation-changed-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-affiliation-changed",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-affiliation-changed-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-affiliation-changed",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-affiliation-changed-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-affiliation-changed",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-affiliation-changed-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-affiliation-changed",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-affiliation-changed-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-affiliation-changed",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-superseded-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-superseded",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-superseded-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-superseded",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-superseded-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-superseded",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-superseded-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-superseded",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-superseded-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-superseded",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-superseded-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-superseded",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-superseded-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-superseded",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-cessation-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-cessation",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-cessation-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-cessation",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-cessation-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-cessation",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-cessation-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-cessation",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-cessation-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-cessation",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-cessation-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-cessation",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-cessation-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-cessation",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-privilege-withdrawn-limit",
+   "ocsp": "a",
+   "responderCrl": "b-early-privilege-withdrawn",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-privilege-withdrawn-input",
+   "ocsp": "a",
+   "responderCrl": "b-early-privilege-withdrawn",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-privilege-withdrawn-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-privilege-withdrawn",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-early-privilege-withdrawn-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "b-early-privilege-withdrawn",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-privilege-withdrawn-limit",
+   "ocsp": "a",
+   "responderCrl": "b-late-privilege-withdrawn",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-privilege-withdrawn-input",
+   "ocsp": "a",
+   "responderCrl": "b-late-privilege-withdrawn",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-late-privilege-withdrawn-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "b-late-privilege-withdrawn",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-other-key-no-effect",
+   "ocsp": "a",
+   "responderCrl": "other-key-early-key-compromise",
+   "responderKeyCertificates": [
+    "other-key"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-other-ca-no-effect",
+   "ocsp": "a",
+   "responderCrl": "b-early-key-compromise",
+   "responderKeyCertificates": [
+    "other-ca"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-input-sixteen-accepted",
+   "ocsp": "a",
+   "responderCrl": "clean",
+   "responderKeyCertificates": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "j16"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-candidate-sixteenth-counts",
+   "ocsp": "a",
+   "responderCrl": "b-early-key-compromise",
+   "responderKeyCertificates": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-candidate-seventeenth-not-read",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-key-compromise",
+   "responderKeyCertificates": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "j16"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-input-seventeen-refused",
+   "ocsp": "a",
+   "responderCrl": "clean",
+   "responderKeyCertificates": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "j16",
+    "b"
+   ],
+   "throws": "TSA_RETIREMENT_INPUT"
+  },
+  {
+   "id": "tsa-responder-key-input-without-responder-crl",
+   "ocsp": "a",
+   "responderCrl": null,
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "throws": "TSA_RETIREMENT_INPUT"
+  },
+  {
+   "id": "tsa-responder-key-b-expired-carried-a-b-key-compromise",
+   "ocsp": "a-b-expired",
+   "responderCrl": "b-early-key-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-expired-carried-b-a-key-compromise",
+   "ocsp": "b-expired-a",
+   "responderCrl": "b-early-key-compromise",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-b-expired-carried-superseded",
+   "ocsp": "a-b-expired",
+   "responderCrl": "b-early-superseded",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-three-two-listed-superseded",
+   "ocsp": "a-b-c",
+   "responderCrl": "b-c-early-superseded",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-a-superseded-b-hold-carried-a-b",
+   "ocsp": "a-b",
+   "responderCrl": "a-superseded-b-hold",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-a-superseded-b-hold-carried-b-a",
+   "ocsp": "b-a",
+   "responderCrl": "a-superseded-b-hold",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-two-other-uri",
+   "ocsp": "a-b",
+   "responderCrl": "clean",
+   "uri": "other",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "TSA_OCSP_RESPONDER"
+   }
+  },
+  {
+   "id": "tsa-responder-key-slh-b-input-key-compromise",
+   "ocsp": "slh-a",
+   "responderCrl": "slh-b-early-key-compromise",
+   "slh": true,
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-slh-control-clean",
+   "ocsp": "slh-a",
+   "responderCrl": "slh-clean",
+   "slh": true,
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-input-not-an-array",
+   "ocsp": "a",
+   "responderCrl": "clean",
+   "keysValue": "not-an-array",
+   "throws": "TSA_RETIREMENT_INPUT"
+  },
+  {
+   "id": "tsa-responder-key-control-clean",
+   "ocsp": "a",
+   "responderCrl": "clean",
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-control-clean-input",
+   "ocsp": "a",
+   "responderCrl": "clean",
+   "responderKeyCertificates": [
+    "b"
+   ],
+   "expected": {
+    "decision": "BOUNDED_PRE_REVOCATION_CLAIM",
+    "reason": null
+   }
+  }
+ ],
+ "archiveCases": [
+  {
+   "id": "tsa-responder-key-archive-a-clean",
+   "ocsps": [
+    "a-before-token"
+   ],
+   "crls": [
+    "clean"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "ARCHIVE_TSA_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-archive-a-b-listed-key-compromise",
+   "ocsps": [
+    "a-before-token"
+   ],
+   "crls": [
+    "b-early-key-compromise"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "ARCHIVE_TSA_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-archive-a-and-b-b-listed-key-compromise",
+   "ocsps": [
+    "a-before-token",
+    "b-before-token"
+   ],
+   "crls": [
+    "b-early-key-compromise"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "ARCHIVE_TSA_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-archive-b-and-a-b-listed-key-compromise",
+   "ocsps": [
+    "b-before-token",
+    "a-before-token"
+   ],
+   "crls": [
+    "b-early-key-compromise"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "ARCHIVE_TSA_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-archive-a-b-listed-hold",
+   "ocsps": [
+    "a-before-token",
+    "b-before-token"
+   ],
+   "crls": [
+    "b-early-hold"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "ARCHIVE_TSA_REVOKED"
+   }
+  },
+  {
+   "id": "tsa-responder-key-archive-b-b-listed-key-compromise",
+   "ocsps": [
+    "b-before-token"
+   ],
+   "crls": [
+    "b-early-key-compromise"
+   ],
+   "expected": {
+    "decision": "BOUND_CLAIMS",
+    "reason": null
+   }
+  },
+  {
+   "id": "tsa-responder-key-archive-b-clean",
+   "ocsps": [
+    "b-before-token"
+   ],
+   "crls": [
+    "clean"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "ARCHIVE_TSA_REVOKED"
+   }
+  }
+ ]
+}

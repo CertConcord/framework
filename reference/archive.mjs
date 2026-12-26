@@ -25,7 +25,7 @@ import {
   sha512,
   equal,
 } from './core.mjs';
-import { algID, OID, parseCertificate, verifyCMS } from './pki.mjs';
+import { algID, OID, parseCertificate } from './pki.mjs';
 import { POST_QUANTUM_SUBSET, postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import { requireStatusDecision } from './status-result.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
@@ -52,9 +52,10 @@ export {
 } from './timestamp.mjs';
 import {
   evaluateTimestampToken,
-  parseTSTInfo,
-  readTimestampOutsideProfile,
+  markingFailure,
+  notingRevocation,
   timestampTokenInfo,
+  unevaluatedRevocationQuery,
 } from './timestamp.mjs';
 
 // A classical token under the post-quantum subset, an intact token outside the selected
@@ -199,56 +200,47 @@ function atsParts(n) {
     } else requireThat(false, 'ERS_ATS_STRUCTURE');
   }
   const token = a.at(-1).raw;
-  // Reading the hash algorithm defers an unselected signature algorithm, and a token outside
-  // the closed CMS profile, to verifyTimestampToken.
-  if (hashOID == null) hashOID = readTokenInfo(token).hashOID;
+  // RFC 4998 section 4.1: an omitted digestAlgorithm is the one of the timestamp token.
+  hashOID ??= statedImprint(token)?.hashOID;
   return { hashOID, reduced, token, attributes };
 }
-// The TSTInfo of a token without a certificates field, read without signature or certificate
-// checks, or undefined. A single-object ArchiveTimeStamp may omit digestAlgorithm, and a
-// certReq=false token then names no signer certificate. Its signature and the relying party's
-// TSA certificate are verified once, later, by verifyTimestampToken.
-function certlessTSTInfo(token) {
+// The message imprint that a token states, or undefined when its structure does not show one. No
+// signature, certificate or profile is checked here: the value only selects the hash algorithm of
+// an ArchiveTimeStamp that omits it, and the reading of a hash renewal. The verification of the
+// token that follows compares both with the token again and decides the result.
+function statedImprint(token) {
   try {
     const root = parseDER(token),
-      sd = root.children?.[1]?.children?.[0]?.children,
-      enc = sd?.[2]?.children;
+      [type, wrapped] = root.children;
     if (
-      root.tag === 0x30 &&
-      root.children.length === 2 &&
-      oidText(root.children[0]) === OID.signed &&
-      root.children[1].tag === 0xa0 &&
-      sd?.length === 4 &&
-      sd[3].tag === 0x31 &&
-      sd[2].tag === 0x30 &&
-      enc?.length === 2 &&
-      enc[0].tag === 6 &&
-      oidText(enc[0]) === OID.tstInfo &&
-      enc[1].tag === 0xa0 &&
-      enc[1].children?.length === 1 &&
-      enc[1].children[0].tag === 4
+      root.tag !== 0x30 ||
+      root.children.length !== 2 ||
+      oidText(type) !== OID.signed ||
+      wrapped.tag !== 0xa0 ||
+      wrapped.children.length !== 1 ||
+      wrapped.children[0].tag !== 0x30
     )
-      return enc[1].children[0].value;
+      return undefined;
+    const encapsulated = wrapped.children[0].children[2],
+      [contentType, content] = encapsulated.children;
+    if (
+      encapsulated.tag !== 0x30 ||
+      encapsulated.children.length !== 2 ||
+      oidText(contentType) !== OID.tstInfo ||
+      content.tag !== 0xa0 ||
+      content.children.length !== 1 ||
+      content.children[0].tag !== 4
+    )
+      return undefined;
+    // Only the messageImprint of the TSTInfo is read; its other fields decide nothing here.
+    const stated = parseDER(content.children[0].value).children[2],
+      hashOID = oidText(stated.children[0].children[0]),
+      imprint = stated.children[1];
+    if (!hashes[hashOID] || imprint.tag !== 4) return undefined;
+    return { hashOID, imprint: imprint.value };
   } catch {
-    // Not a certificate-free SignedData; the original error stands.
+    return undefined;
   }
-  return undefined;
-}
-// TSTInfo of an ArchiveTimeStamp token, read only to select its hash algorithm or renewal reading.
-function readTokenInfo(token) {
-  let read;
-  try {
-    read = verifyCMS(token, { expectedContentType: OID.tstInfo, deferUnsupported: true });
-  } catch (error) {
-    try {
-      read = readTimestampOutsideProfile(error, token);
-    } catch (outside) {
-      const content = certlessTSTInfo(token);
-      if (content === undefined) throw outside;
-      read = { content };
-    }
-  }
-  return parseTSTInfo(read.content);
 }
 // Hash renewal input. RFC 4998 section 5.2 step 4 concatenates H(data) then H(S), and DER
 // renewal generates that order. RFC 6283 section 4.2.2 item 6 sorts the two digests, and XMLERS
@@ -260,15 +252,6 @@ function renewalPairs(dataHash, sequenceHash) {
 }
 function renewedImprint(h, data, chains) {
   return h(Buffer.concat(renewalPairs(h(data), h(seq(...chains)))[1]));
-}
-// The message imprint of a token, read only to select the renewal reading. A token that cannot
-// be read here selects the sorted reading, and its own verification decides the result.
-function tokenImprint(token) {
-  try {
-    return readTokenInfo(token).imprint;
-  } catch {
-    return undefined;
-  }
 }
 // Hash-renewal readings, reported only when one renewal matched the data-then-chain reading.
 const renewalOrderField = (orders) =>
@@ -343,7 +326,9 @@ function walkERS(raw, data, verifyToken) {
     let chainHash;
     for (let k = 0; k < chain.children.length; k++) {
       const a = atsParts(chain.children[k]),
-        hashOID = a.hashOID,
+        // A token that does not show its imprint fails its own verification below, which gives
+        // the reason. Any listed algorithm leads there.
+        hashOID = a.hashOID ?? chainHash ?? e.algorithms[0],
         h = hashes[hashOID];
       requireThat(
         h && e.algorithms.includes(hashOID) && (!chainHash || chainHash === hashOID),
@@ -357,7 +342,8 @@ function walkERS(raw, data, verifyToken) {
       else if (i === 0) expected = reduce(a.reduced, h, h(data));
       else {
         const sequenceHash = h(seq(...e.chains.slice(0, i).map((n) => n.raw))),
-          imprint = tokenImprint(a.token);
+          // Without a stated imprint the sorted reading stands, and the token decides.
+          imprint = statedImprint(a.token)?.imprint;
         const readings = renewalPairs(h(data), sequenceHash).map((pair, index) => {
           try {
             return [RENEWAL_ORDERS[index], reduce(a.reduced, h, h(Buffer.concat(pair)))];
@@ -372,7 +358,7 @@ function walkERS(raw, data, verifyToken) {
         renewalOrders.push(order);
         expected = value;
       }
-      latest = verifyToken(a.token, { imprint: expected, hashOID });
+      latest = verifyToken(a.token, { imprint: expected, hashOID }, { chain: i, timestamp: k });
       requireThat(!contradictsOrder(previous, latest), 'ERS_TIME_ORDER');
       previous = latest;
       records.push({ ...latest, chain: i, hashOID });
@@ -380,14 +366,34 @@ function walkERS(raw, data, verifyToken) {
   }
   return { chains: e.chains.length, records, unsupported, renewalOrders };
 }
+// The timestamps of one record whose tokens carry revocation records that this verifier has not
+// evaluated, by chain and position in the chain, both from zero. `field` is absent when no token
+// does. `keep` lets an error that follows carry the list, for a caller that returns a result.
+function carriedRevocation() {
+  const places = new Map(),
+    list = () => (places.size ? [...places.values()] : undefined);
+  return {
+    evaluate({ chain, timestamp }, token, action) {
+      const key = chain + ':' + timestamp,
+        note = (mark) =>
+          mark ? places.set(key, { chain, timestamp, ...mark }) : places.delete(key);
+      return notingRevocation(token, note, action);
+    },
+    field: () => (places.size ? { unevaluatedRevocation: list() } : {}),
+    keep: (action) => markingFailure(list, action),
+  };
+}
 const unsupportedFailures = (codes = []) =>
   codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
 export function verifyERS(raw, data, trust) {
-  const subsetFailures = [];
+  const subsetFailures = [],
+    carried = carriedRevocation();
   const { chains, records, unsupported, renewalOrders } = collectedWalk(
     () =>
-      walkERS(raw, data, (token, binding) =>
-        timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+      walkERS(raw, data, (token, binding, place) =>
+        carried.evaluate(place, token, () =>
+          timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+        ),
       ),
     subsetFailures,
   );
@@ -399,6 +405,7 @@ export function verifyERS(raw, data, trust) {
     integrity: 'VALID',
     preservation: 'NOT_EVALUATED',
     ...renewalOrderField(renewalOrders),
+    ...carried.field(),
   };
 }
 
@@ -413,10 +420,16 @@ export function verifyERSOriginalProof(raw, data, policy) {
  * certificate, its `validUntil`, its `revokedAt` and the end of its hash algorithm, and a
  * classical signature counts under the deadlines and the coverage source of the relying party.
  */
-export function evaluateERSOriginalProof(
+export function evaluateERSOriginalProof(raw, data, policy) {
+  const carried = carriedRevocation();
+  return carried.keep(() => originalProof(raw, data, policy, carried));
+}
+
+function originalProof(
   raw,
   data,
   { dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
+  carried,
 ) {
   const deadline = (value) => Number.isSafeInteger(value) && value > 0;
   requireThat(
@@ -440,7 +453,9 @@ export function evaluateERSOriginalProof(
   const selected = resolve(parts.token);
   if (!Buffer.isBuffer(selected?.certificate))
     throw new VerificationError('ERS_TSA_TRUST_REQUIRED', 'INDETERMINATE', 'time');
-  const candidate = timestampTokenInfo(parts.token, selected);
+  const candidate = carried.evaluate({ chain: 0, timestamp: 0 }, parts.token, () =>
+    timestampTokenInfo(parts.token, selected),
+  );
   if (!Number.isFinite(candidate.poeUpperBound) || !Number.isFinite(candidate.accuracy))
     throw new VerificationError('ERS_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
   const P = candidate.poeUpperBound,
@@ -451,7 +466,7 @@ export function evaluateERSOriginalProof(
   const { records, unsupported: firstUnsupported } = walkERS(
     ersEncode(parsed.algorithms, [seq(first.raw)]),
     data,
-    (token, binding) => {
+    (token, binding, place) => {
       const trust = resolve(token);
       if (!(
         trust?.certificate &&
@@ -462,10 +477,12 @@ export function evaluateERSOriginalProof(
         typeof trust.status === 'function'
       ))
         throw new VerificationError('ERS_TSA_TRUST_REQUIRED', 'INDETERMINATE', 'time');
-      const info = timestampLayer(
-        token,
-        { ...trust, ...binding, at: P, maxFutureSkew: 0 },
-        subsetFailures,
+      const info = carried.evaluate(place, token, () =>
+        timestampLayer(
+          token,
+          { ...trust, ...binding, at: P, maxFutureSkew: 0 },
+          subsetFailures,
+        ),
       );
       const cert = parseCertificate(trust.certificate);
       requireThat(
@@ -483,6 +500,7 @@ export function evaluateERSOriginalProof(
             genTime: info.genTime,
             stateTime: P,
             knowledgeTime: P,
+            ...unevaluatedRevocationQuery(info, token),
           },
           'ERS_TSA_STATUS',
           'time',
@@ -534,6 +552,7 @@ export function evaluateERSOriginalProof(
     proofOfExistenceUpperBound: records[0].poeUpperBound,
     verifiedAt: P,
     preservation: 'ORIGINAL_PROOF_ONLY',
+    ...carried.field(),
   };
   return { result, countsAt };
 }
@@ -554,11 +573,17 @@ export function evaluateERSPreservation(raw, data, policy) {
   return verifyPreservation(walkERS, raw, data, policy);
 }
 
-function verifyPreservation(
+function verifyPreservation(walk, raw, data, policy) {
+  const carried = carriedRevocation();
+  return carried.keep(() => preservationResult(walk, raw, data, policy, carried));
+}
+
+function preservationResult(
   walk,
   raw,
   data,
   { at, dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
+  carried,
 ) {
   const deadline = (v) => Number.isSafeInteger(v) && v > 0;
   requireThat(
@@ -575,7 +600,7 @@ function verifyPreservation(
   let verified,
     walked = false;
   try {
-    verified = walk(raw, data, (token, binding) => {
+    verified = walk(raw, data, (token, binding, place) => {
       const layer = {};
       layers.push(layer);
       const trust = resolveTimestamp(Buffer.from(token));
@@ -588,10 +613,12 @@ function verifyPreservation(
           typeof trust.status === 'function',
         'ERS_TSA_TRUST_REQUIRED',
       );
-      const { info, subsetFailure, profileFailure } = evaluateTimestampToken(
-          token,
-          { ...trust, ...binding, at, maxFutureSkew: 0 },
-          { collectProfileFailure: true },
+      const { info, subsetFailure, profileFailure } = carried.evaluate(place, token, () =>
+          evaluateTimestampToken(
+            token,
+            { ...trust, ...binding, at, maxFutureSkew: 0 },
+            { collectProfileFailure: true },
+          ),
         ),
         cert = parseCertificate(trust.certificate);
       layer.profileFailure = profileFailure;
@@ -614,6 +641,7 @@ function verifyPreservation(
             genTime: info.genTime,
             stateTime: info.poeUpperBound,
             knowledgeTime: at,
+            ...unevaluatedRevocationQuery(info, token),
           },
           'ERS_TSA_STATUS',
           'time',
@@ -727,9 +755,10 @@ function verifyPreservation(
     )
   )
     failures.push(new VerificationError('CLASSICAL_DEADLINE_NO_POE', 'INDETERMINATE', 'time'));
+  // By position: resolveTimestamp can raise a value such as null.
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
-    const failure = failures.find((error) => verificationOutcome(error).overall === overall);
-    if (failure) throw failure;
+    const index = failures.findIndex((error) => verificationOutcome(error).overall === overall);
+    if (index >= 0) throw failures[index];
   }
   const { chains, records } = verified,
     lastClassical = layers.findLastIndex((layer) => layer.classical);
@@ -748,6 +777,7 @@ function verifyPreservation(
     latestRenewalUpperBound: records.at(-1).poeUpperBound,
     verifiedAt: at,
     ...renewalOrderField(verified.renewalOrders),
+    ...carried.field(),
   };
   return { result, postQuantumCoverMicros: postQuantumCover(-1) };
 }
@@ -946,10 +976,11 @@ function walkXMLERS(xml, data, verifyToken) {
           children(token).length === 0,
         'XMLERS_TIMESTAMP',
       );
-      latest = verifyToken(Buffer.from(token.textContent, 'base64'), {
-        imprint: expected,
-        hashOID,
-      });
+      latest = verifyToken(
+        Buffer.from(token.textContent, 'base64'),
+        { imprint: expected, hashOID },
+        { chain: i, timestamp: j },
+      );
       requireThat(!contradictsOrder(previous, latest), 'XMLERS_TIME_ORDER');
       previous = latest;
       records.push({ ...latest, chain: i, hashOID });
@@ -959,11 +990,14 @@ function walkXMLERS(xml, data, verifyToken) {
 }
 
 export function verifyXMLERS(xml, data, trust) {
-  const subsetFailures = [];
+  const subsetFailures = [],
+    carried = carriedRevocation();
   const { chains, records, renewalOrders } = collectedWalk(
     () =>
-      walkXMLERS(xml, data, (token, binding) =>
-        timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+      walkXMLERS(xml, data, (token, binding, place) =>
+        carried.evaluate(place, token, () =>
+          timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+        ),
       ),
     subsetFailures,
   );
@@ -974,6 +1008,7 @@ export function verifyXMLERS(xml, data, trust) {
     integrity: 'VALID',
     preservation: 'NOT_EVALUATED',
     ...renewalOrderField(renewalOrders),
+    ...carried.field(),
   };
 }
 

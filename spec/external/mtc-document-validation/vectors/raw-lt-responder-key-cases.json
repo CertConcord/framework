@@ -1,0 +1,2070 @@
+{
+ "format": "original-lt-responder-key-cases-v1",
+ "corpus": "raw-lt-responder-key.json",
+ "responderKeyCorpus": "raw-responder-key.json",
+ "cases": [
+  {
+   "id": "d-control",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-range-b",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-range-b-no-keys",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-range-entry-policy",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "keys": [
+    {
+     "der": "c",
+     "mtcPolicy": "PC"
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-range-entry-policy-not-delegate",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "responderPolicy": "PC",
+   "keys": [
+    "c"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-range-relative",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "br",
+     "relative": "br"
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-crl-b",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "crl": "crl-b",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-crl-b-no-keys",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "crl": "crl-b",
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-crl-b-superseded",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "crl": "crl-b-superseded",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-crl-e-later",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "crl": "crl-e-later",
+   "keys": [
+    "e"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
+   }
+  },
+  {
+   "id": "d-crl-a",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "crl": "crl-a",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-proof-fails",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "bf"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-other-ca-policy",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "keys": [
+    {
+     "der": "bo",
+     "mtcPolicy": "PO"
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-entry-other-cosigners",
+   "sealed": "66f2ba85",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicy": "PBm"
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "MTC_POLICY"
+   }
+  },
+  {
+   "id": "d-entry-other-ca-id",
+   "sealed": "66f2ba85",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicy": "PO"
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-relative-conflict",
+   "sealed": "66f2ba85",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "br",
+     "relative": "br",
+     "relativeMirror": true
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "MTC_POLICY"
+   }
+  },
+  {
+   "id": "d-relative-ca-id-unreadable",
+   "sealed": "9048fb2e",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "br",
+     "relative": "br",
+     "relativeCaOf": "PO"
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-relative-other-ca",
+   "sealed": "9048fb2e",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "br",
+     "relative": "br",
+     "relativePolicyOf": "PO"
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-conflict-other-key",
+   "sealed": "66f2ba85",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "x",
+     "mtcPolicy": "PBm"
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "MTC_POLICY"
+   }
+  },
+  {
+   "id": "d-other-ca-buffer",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "bo"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-other-key",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "x"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-repeat",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "j1",
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-self",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "a",
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-sixteenth",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-seventeenth",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "j16",
+    "b"
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-seventeenth-distinct",
+   "sealed": "38ab18ca",
+   "path": "D",
+   "record": "ocsp-carrying-b",
+   "policy": "PB",
+   "keys": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "j16"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-range-end",
+   "sealed": "edf0c88f",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "j1"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-range-start-minus-one",
+   "sealed": "46425a34",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicy": "PC"
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-junk16-then-carried-b",
+   "sealed": "38ab18ca",
+   "path": "D",
+   "record": "ocsp-carrying-b",
+   "policy": "PB",
+   "keys": [
+    {
+     "changed": "b",
+     "at": 0
+    },
+    {
+     "changed": "b",
+     "at": 1
+    },
+    {
+     "changed": "b",
+     "at": 2
+    },
+    {
+     "changed": "b",
+     "at": 3
+    },
+    {
+     "changed": "b",
+     "at": 4
+    },
+    {
+     "changed": "b",
+     "at": 5
+    },
+    {
+     "changed": "b",
+     "at": 6
+    },
+    {
+     "changed": "b",
+     "at": 7
+    },
+    {
+     "changed": "b",
+     "at": 8
+    },
+    {
+     "changed": "b",
+     "at": 9
+    },
+    {
+     "changed": "b",
+     "at": 10
+    },
+    {
+     "changed": "b",
+     "at": 11
+    },
+    {
+     "changed": "b",
+     "at": 12
+    },
+    {
+     "changed": "b",
+     "at": 13
+    },
+    {
+     "changed": "b",
+     "at": 14
+    },
+    {
+     "changed": "b",
+     "at": 15
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-junk-after",
+   "sealed": "38ab18ca",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "b",
+    {
+     "changed": "b",
+     "at": 0
+    },
+    {
+     "changed": "b",
+     "at": 1
+    },
+    {
+     "changed": "b",
+     "at": 2
+    },
+    {
+     "changed": "b",
+     "at": 3
+    },
+    {
+     "changed": "b",
+     "at": 4
+    },
+    {
+     "changed": "b",
+     "at": 5
+    },
+    {
+     "changed": "b",
+     "at": 6
+    },
+    {
+     "changed": "b",
+     "at": 7
+    },
+    {
+     "changed": "b",
+     "at": 8
+    },
+    {
+     "changed": "b",
+     "at": 9
+    },
+    {
+     "changed": "b",
+     "at": 10
+    },
+    {
+     "changed": "b",
+     "at": 11
+    },
+    {
+     "changed": "b",
+     "at": 12
+    },
+    {
+     "changed": "b",
+     "at": 13
+    },
+    {
+     "changed": "b",
+     "at": 14
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-same-serial-unverified",
+   "sealed": "38ab18ca",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "changed": "b",
+     "at": 0
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "l-junk16-then-carried-b",
+   "sealed": "38ab18ca",
+   "path": "L",
+   "document": "delegated-later-carrying-b",
+   "responder": "a",
+   "policy": "PB",
+   "keys": [
+    {
+     "changed": "b",
+     "at": 0
+    },
+    {
+     "changed": "b",
+     "at": 1
+    },
+    {
+     "changed": "b",
+     "at": 2
+    },
+    {
+     "changed": "b",
+     "at": 3
+    },
+    {
+     "changed": "b",
+     "at": 4
+    },
+    {
+     "changed": "b",
+     "at": 5
+    },
+    {
+     "changed": "b",
+     "at": 6
+    },
+    {
+     "changed": "b",
+     "at": 7
+    },
+    {
+     "changed": "b",
+     "at": 8
+    },
+    {
+     "changed": "b",
+     "at": 9
+    },
+    {
+     "changed": "b",
+     "at": 10
+    },
+    {
+     "changed": "b",
+     "at": 11
+    },
+    {
+     "changed": "b",
+     "at": 12
+    },
+    {
+     "changed": "b",
+     "at": 13
+    },
+    {
+     "changed": "b",
+     "at": 14
+    },
+    {
+     "changed": "b",
+     "at": 15
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "x-junk16-then-b",
+   "sealed": "38ab18ca",
+   "path": "X",
+   "responder": "a",
+   "record": "a-b",
+   "crl": "b-early-key-compromise",
+   "keys": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "j16"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "x-junk16-same-serial",
+   "sealed": "38ab18ca",
+   "path": "X",
+   "responder": "a",
+   "record": "a-b",
+   "crl": "b-early-key-compromise",
+   "keys": [
+    {
+     "changed": "b",
+     "at": 0
+    },
+    {
+     "changed": "b",
+     "at": 1
+    },
+    {
+     "changed": "b",
+     "at": 2
+    },
+    {
+     "changed": "b",
+     "at": 3
+    },
+    {
+     "changed": "b",
+     "at": 4
+    },
+    {
+     "changed": "b",
+     "at": 5
+    },
+    {
+     "changed": "b",
+     "at": 6
+    },
+    {
+     "changed": "b",
+     "at": 7
+    },
+    {
+     "changed": "b",
+     "at": 8
+    },
+    {
+     "changed": "b",
+     "at": 9
+    },
+    {
+     "changed": "b",
+     "at": 10
+    },
+    {
+     "changed": "b",
+     "at": 11
+    },
+    {
+     "changed": "b",
+     "at": 12
+    },
+    {
+     "changed": "b",
+     "at": 13
+    },
+    {
+     "changed": "b",
+     "at": 14
+    },
+    {
+     "changed": "b",
+     "at": 15
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "x-same-serial-unverified",
+   "sealed": "38ab18ca",
+   "path": "X",
+   "responder": "a",
+   "record": "a",
+   "crl": "b-early-key-compromise",
+   "keys": [
+    {
+     "changed": "b",
+     "at": 0
+    }
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
+   },
+   "note": "predicted GOOD in 38ab18ca; the CRL is not yet known at these times (04af6111)"
+  },
+  {
+   "id": "hx-junk16-then-a",
+   "sealed": "38ab18ca",
+   "path": "HX",
+   "head": "b-then-ca-carrying-j16-a",
+   "crl": "a-early-key-compromise",
+   "expected": {
+    "throws": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "t-junk16-same-serial",
+   "sealed": "38ab18ca",
+   "path": "T",
+   "ocsp": "a-b",
+   "responderCrl": "b-early-key-compromise",
+   "keys": [
+    {
+     "changed": "b",
+     "at": 0
+    },
+    {
+     "changed": "b",
+     "at": 1
+    },
+    {
+     "changed": "b",
+     "at": 2
+    },
+    {
+     "changed": "b",
+     "at": 3
+    },
+    {
+     "changed": "b",
+     "at": 4
+    },
+    {
+     "changed": "b",
+     "at": 5
+    },
+    {
+     "changed": "b",
+     "at": 6
+    },
+    {
+     "changed": "b",
+     "at": 7
+    },
+    {
+     "changed": "b",
+     "at": 8
+    },
+    {
+     "changed": "b",
+     "at": 9
+    },
+    {
+     "changed": "b",
+     "at": 10
+    },
+    {
+     "changed": "b",
+     "at": 11
+    },
+    {
+     "changed": "b",
+     "at": 12
+    },
+    {
+     "changed": "b",
+     "at": 13
+    },
+    {
+     "changed": "b",
+     "at": 14
+    },
+    {
+     "changed": "b",
+     "at": 15
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "x-same-serial-control",
+   "sealed": "04af6111",
+   "path": "X",
+   "responder": "a",
+   "record": "a",
+   "crl": "b-early-key-compromise",
+   "keys": [],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
+   }
+  },
+  {
+   "id": "x-same-serial-known",
+   "sealed": "917320f0",
+   "path": "X",
+   "times": "merged",
+   "responder": "a",
+   "record": "a",
+   "crl": "b-early-key-compromise",
+   "keys": [
+    {
+     "changed": "b",
+     "at": 0
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "x-same-serial-known-b",
+   "sealed": "917320f0",
+   "path": "X",
+   "times": "merged",
+   "responder": "a",
+   "record": "a",
+   "crl": "b-early-key-compromise",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "x-serial-bytes-elsewhere",
+   "sealed": "917320f0",
+   "path": "X",
+   "times": "merged",
+   "responder": "a",
+   "record": "a",
+   "crl": "b-early-key-compromise",
+   "keys": [
+    {
+     "reserial": "j1",
+     "serial": "01"
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "h-memo-two-policies",
+   "sealed": "46425a34",
+   "path": "H",
+   "policy": "PBm",
+   "head": "e-then-a-then-b",
+   "delegatePolicies": {
+    "e": "PBm-mirror-required",
+    "a": "PBm"
+   },
+   "noResponderCertificates": true,
+   "expected": {
+    "throws": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "h-memo-two-policies-reversed",
+   "sealed": "46425a34",
+   "path": "H",
+   "policy": "PBm",
+   "head": "a-then-e-then-b",
+   "delegatePolicies": {
+    "e": "PBm-mirror-required",
+    "a": "PBm"
+   },
+   "noResponderCertificates": true,
+   "expected": {
+    "throws": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "h-junk-then-b",
+   "sealed": "38ab18ca",
+   "path": "H",
+   "policy": "PB",
+   "head": "junk-then-b",
+   "expected": {
+    "throws": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-no-use",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "bn"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-undecodable",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "JUNK",
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-undecodable-only",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "JUNK"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-bad-object-members",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "b",
+     "other": 1
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-bad-object-both",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicy": "P",
+     "relative": "br"
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-bad-object-der",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "derString": "B",
+     "mtcPolicy": "P"
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-bad-policy",
+   "sealed": "811fdcb2",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicyValue": {}
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-bad-policy-member",
+   "sealed": "811fdcb2",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicy": "PB",
+     "revokedRanges": [
+      {
+       "start": "x",
+       "end": "1"
+      }
+     ]
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-bad-relative",
+   "sealed": "811fdcb2",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "br",
+     "relativeValue": {}
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-bad-relative-proof-bytes",
+   "sealed": "811fdcb2",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "br",
+     "relative": "br",
+     "subtreeConsistencyProof": "x"
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-relative-unproven",
+   "sealed": "811fdcb2",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "br",
+     "relative": "br",
+     "alterCheckpointSignature": true
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-policy-unproven",
+   "sealed": "811fdcb2",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "bf",
+     "mtcPolicy": "PB"
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-bad-policy-with-known",
+   "sealed": "811fdcb2",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PA",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicyValue": {}
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-string-entry",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "string": "B"
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-delegate-in-range",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PA",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "MTC_SERIAL"
+   }
+  },
+  {
+   "id": "d-target-in-range",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PT",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "MTC_SERIAL"
+   }
+  },
+  {
+   "id": "d-carried-b",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-carrying-b",
+   "policy": "PB",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-carried-cannot-help",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-carrying-bo",
+   "policy": "PB",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-known-before-unknown",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PA",
+   "keys": [
+    "bf",
+    "JUNK"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "MTC_SERIAL"
+   }
+  },
+  {
+   "id": "d-known-crl-before-unknown",
+   "sealed": "9a752e30",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "crl": "crl-a",
+   "keys": [
+    "JUNK",
+    "bf"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-issuance-open",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PBm",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicy": "PBm-mirror-required"
+    }
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_KEY_CERTIFICATE_UNDECIDED",
+    "undecided": {
+     "decision": "INDETERMINATE",
+     "reason": "MTC_COSIGNER_KEY_UNAVAILABLE"
+    }
+   }
+  },
+  {
+   "id": "d-issuance-open-control",
+   "sealed": "30d93f9e",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PBm",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicy": "PBm"
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-undecided-given-range",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "br"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_KEY_CERTIFICATE_UNDECIDED",
+    "undecided": {
+     "decision": "UNSUPPORTED",
+     "reason": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    }
+   }
+  },
+  {
+   "id": "d-undecided-carried-range",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-carrying-br",
+   "policy": "PB",
+   "expected": {
+    "decision": "GOOD",
+    "reason": null,
+    "carried": 1
+   }
+  },
+  {
+   "id": "d-undecided-given-outside",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "cr"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-undecided-both",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-carrying-br",
+   "policy": "PB",
+   "keys": [
+    "br"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_KEY_CERTIFICATE_UNDECIDED",
+    "undecided": {
+     "decision": "UNSUPPORTED",
+     "reason": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    }
+   }
+  },
+  {
+   "id": "d-undecided-and-revoked",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    "br",
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "d-undecided-revoked-target",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-revoked",
+   "policy": "PB",
+   "keys": [
+    "br"
+   ],
+   "expected": {
+    "decision": "REVOKED",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-undecided-crl",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "crl": "crl-br",
+   "keys": [
+    "br"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_KEY_CERTIFICATE_UNDECIDED",
+    "undecided": {
+     "decision": "UNSUPPORTED",
+     "reason": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    }
+   }
+  },
+  {
+   "id": "d-undecided-crl-superseded",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "P",
+   "crl": "crl-br-superseded",
+   "keys": [
+    "br"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-undecided-crl-carried",
+   "sealed": "149c0350",
+   "path": "D",
+   "record": "ocsp-carrying-br",
+   "policy": "P",
+   "crl": "crl-br",
+   "expected": {
+    "decision": "GOOD",
+    "reason": null,
+    "carried": 1
+   }
+  },
+  {
+   "id": "d-ldp-relative-limit",
+   "sealed": "149c0350",
+   "path": "LDP",
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_KEY_CERTIFICATE_UNDECIDED",
+    "undecided": {
+     "decision": "UNSUPPORTED",
+     "reason": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    }
+   }
+  },
+  {
+   "id": "x-no-crl",
+   "sealed": "9a752e30",
+   "path": "X",
+   "responder": "a",
+   "record": "a",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "x-crl",
+   "sealed": "9a752e30",
+   "path": "X",
+   "responder": "a",
+   "record": "a",
+   "crl": "b-early-no-reason",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "l-control",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "P",
+   "expected": {
+    "decision": "CADES_LTA_BOUND_CLAIMS",
+    "reason": null
+   }
+  },
+  {
+   "id": "l-range-b",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "PB",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "l-range-b-no-keys",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "PB",
+   "expected": {
+    "decision": "CADES_LTA_BOUND_CLAIMS",
+    "reason": null
+   }
+  },
+  {
+   "id": "l-crl-b",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "P",
+   "crl": "crl-b",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "l-crl-a",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "P",
+   "crl": "crl-a",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "l-crl-not-admitted",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "P",
+   "crl": "crl-a",
+   "crlNotAdmitted": true,
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "l-crl-no-responder",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "direct",
+   "responder": null,
+   "policy": "P",
+   "crl": "crl-a",
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "l-keys-no-responder",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "direct",
+   "responder": null,
+   "policy": "P",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "l-entry-conflict",
+   "sealed": "66f2ba85",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicy": "PBm"
+    }
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "MTC_POLICY"
+   }
+  },
+  {
+   "id": "l-seventeen",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "PB",
+   "keys": [
+    "j1",
+    "j2",
+    "j3",
+    "j4",
+    "j5",
+    "j6",
+    "j7",
+    "j8",
+    "j9",
+    "j10",
+    "j11",
+    "j12",
+    "j13",
+    "j14",
+    "j15",
+    "j16",
+    "b"
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "l-carried-later",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated-later-carrying-b",
+   "responder": "a",
+   "policy": "PB",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "l-carried-cannot-help",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated-later-carrying-bo",
+   "responder": "a",
+   "policy": "PB",
+   "keys": [
+    "b"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "l-delegate-b",
+   "sealed": "9a752e30",
+   "path": "L",
+   "document": "delegated-b",
+   "responder": "b",
+   "policy": "PB",
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "MTC_SERIAL"
+   }
+  },
+  {
+   "id": "l-bad-policy",
+   "sealed": "811fdcb2",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "PB",
+   "keys": [
+    {
+     "der": "b",
+     "mtcPolicyValue": {}
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "l-undecided-given",
+   "sealed": "149c0350",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "PB",
+   "keys": [
+    "br"
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_KEY_CERTIFICATE_UNDECIDED"
+   }
+  },
+  {
+   "id": "h-range-b",
+   "sealed": "9a752e30",
+   "path": "H",
+   "policy": "PB",
+   "head": "good-then-ca-carrying-b",
+   "expected": {
+    "throws": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "h-control",
+   "sealed": "9a752e30",
+   "path": "H",
+   "policy": "P",
+   "head": "good-then-ca-carrying-b",
+   "expected": {
+    "decision": "HISTORY_FACTS_RESOLVED",
+    "facts": [
+     "ALLOW"
+    ]
+   }
+  },
+  {
+   "id": "h-undecided-carried",
+   "sealed": "2e693c64",
+   "path": "H",
+   "policy": "PB",
+   "head": "good-then-ca-carrying-br",
+   "expected": {
+    "decision": "HISTORY_FACTS_RESOLVED",
+    "facts": [
+     "ALLOW"
+    ],
+    "carried": 1
+   }
+  },
+  {
+   "id": "h-undecided-two-keys",
+   "sealed": "bf719bed",
+   "path": "H",
+   "policy": "PB2",
+   "head": "two-keys",
+   "delegates": [
+    "a",
+    "d"
+   ],
+   "expected": {
+    "decision": "HISTORY_FACTS_RESOLVED",
+    "facts": [
+     "ALLOW"
+    ],
+    "carried": 2
+   }
+  },
+  {
+   "id": "h-undecided-repeat-across",
+   "sealed": "9d9eb462",
+   "path": "H",
+   "policy": "PB",
+   "head": "repeat-across",
+   "expected": {
+    "decision": "HISTORY_FACTS_RESOLVED",
+    "facts": [
+     "ALLOW"
+    ],
+    "carried": 1
+   }
+  },
+  {
+   "id": "h-undecided-repeat",
+   "sealed": "bf719bed",
+   "path": "H",
+   "policy": "PB2",
+   "head": "repeat",
+   "expected": {
+    "decision": "HISTORY_FACTS_RESOLVED",
+    "facts": [
+     "ALLOW"
+    ],
+    "carried": 1
+   }
+  },
+  {
+   "id": "d-entry-x509-policy",
+   "sealed": "b1b1b790",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "crl": "crl-bx-key",
+   "keys": [
+    {
+     "der": "bx",
+     "mtcPolicy": "PB"
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-entry-x509-relative",
+   "sealed": "b1b1b790",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "crl": "crl-bx-key",
+   "keys": [
+    {
+     "der": "bx",
+     "relative": "br"
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-x509-bytes-crl",
+   "sealed": "b1b1b790",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "crl": "crl-bx-key",
+   "keys": [
+    "bx"
+   ],
+   "expected": {
+    "decision": "REJECTED",
+    "reason": "RESPONDER_REVOKED"
+   }
+  },
+  {
+   "id": "l-entry-x509-policy",
+   "sealed": "b1b1b790",
+   "path": "L",
+   "document": "delegated",
+   "responder": "a",
+   "policy": "PB",
+   "crl": "crl-bx-key",
+   "keys": [
+    {
+     "der": "bx",
+     "mtcPolicy": "PB"
+    }
+   ],
+   "expected": {
+    "throws": "RAW_STATUS_INPUT"
+   }
+  },
+  {
+   "id": "d-given-quiet-carried-undecided",
+   "sealed": "b1b1b790",
+   "path": "D",
+   "record": "ocsp-carrying-br",
+   "policy": "PB",
+   "keys": [
+    "cr"
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null,
+    "carried": 1
+   }
+  },
+  {
+   "id": "l-given-quiet-carried-undecided",
+   "sealed": "b1b1b790",
+   "path": "L",
+   "document": "delegated-carrying-br",
+   "responder": "a",
+   "policy": "PB",
+   "keys": [
+    "cr"
+   ],
+   "expected": {
+    "decision": "CADES_LTA_BOUND_CLAIMS",
+    "reason": null
+   }
+  },
+  {
+   "id": "l-carried-undecided-alone",
+   "sealed": "b1b1b790",
+   "path": "L",
+   "document": "delegated-carrying-br",
+   "responder": "a",
+   "policy": "PB",
+   "expected": {
+    "decision": "CADES_LTA_BOUND_CLAIMS",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-entry-undecodable-policy",
+   "sealed": "8dad28af",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "keys": [
+    {
+     "junk": true,
+     "mtcPolicy": "PB"
+    }
+   ],
+   "expected": {
+    "decision": "GOOD",
+    "reason": null
+   }
+  },
+  {
+   "id": "d-entry-mtc-outer-unreadable",
+   "sealed": "8dad28af",
+   "path": "D",
+   "record": "ocsp-good",
+   "policy": "PB",
+   "crl": "crl-bxm-key",
+   "keys": [
+    {
+     "der": "bxm",
+     "mtcPolicy": "PB"
+    }
+   ],
+   "expected": {
+    "decision": "INDETERMINATE",
+    "reason": "RESPONDER_KEY_CERTIFICATE_UNDECIDED",
+    "undecided": {
+     "decision": "UNSUPPORTED",
+     "reason": "OCSP_RESPONDER_CERT_UNSUPPORTED"
+    }
+   }
+  },
+  {
+   "id": "d-carried-mtc-outer-unreadable",
+   "sealed": "d0f37cde",
+   "path": "D",
+   "record": "ocsp-carrying-bxm",
+   "policy": "PB",
+   "crl": "crl-bxm-key",
+   "expected": {
+    "decision": "GOOD",
+    "reason": null,
+    "carried": 1
+   }
+  }
+ ]
+}

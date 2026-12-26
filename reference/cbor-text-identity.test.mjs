@@ -47,9 +47,7 @@ for (const codec of [
     });
   for (const row of vectors.invalidUTF8)
     test(codec.name + ' text rejects malformed UTF-8: ' + row.id, () => {
-      assert.throws(() => codec.decode(raw(row.hex)), {
-        code: 'ERR_ENCODING_INVALID_ENCODED_DATA',
-      });
+      assert.throws(() => codec.decode(raw(row.hex)), { code: 'CBOR_TEXT' });
     });
   for (const row of vectors.invalidUTF16)
     test(codec.name + ' text rejects lone UTF-16 surrogate: ' + row.id, () => {

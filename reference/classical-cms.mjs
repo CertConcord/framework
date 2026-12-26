@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { requireThat } from './core.mjs';
 import { OID, parseCertificate } from './pki.mjs';
 import { verifyExternalCMS } from './external-cms.mjs';
-import { evaluateTimestampToken } from './timestamp.mjs';
+import { evaluateTimestampToken, unevaluatedRevocationQuery } from './timestamp.mjs';
 import { evaluateERSPreservation } from './archive.mjs';
 import { requireStatusDecision } from './status-result.mjs';
 import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
@@ -127,6 +127,7 @@ export function verifyClassicalCMS(
           genTime: info.genTime,
           stateTime: info.poeUpperBound,
           knowledgeTime: at,
+          ...unevaluatedRevocationQuery(info, token),
         },
         'SIGNATURE_TIMESTAMP_STATUS',
         'time',
@@ -199,6 +200,9 @@ export function verifyClassicalCMS(
       : {}),
     ...(cover !== undefined ? { postQuantumCoverMicros: cover.toString() } : {}),
     ...(timestampInfo ? { timestampGenerationTime: timestampInfo.genTime } : {}),
+    ...(timestampInfo?.unevaluatedRevocation
+      ? { timestampUnevaluatedRevocation: timestampInfo.unevaluatedRevocation }
+      : {}),
     ...(preservation ? { preservation } : {}),
     validatedAt: at,
   });

@@ -1,7 +1,7 @@
 import {X509Certificate, createHash, verify} from 'node:crypto';
 import {types} from 'node:util';
-import {DerError, bitString, children, content, encodedTime, expect, extensions,
-  one, oid, positiveInteger, raw} from './der.mjs';
+import {DerError, bitString, children, content, expect, extensions, heldTime,
+  one, oid, positiveInteger, raw, sevenBit, sevenBitFault} from './der.mjs';
 import {ISSUER_EXTENSIONS, SUBJECT_EXTENSIONS, pinnedLink, subjectPolicies} from './pinned-constraints.mjs';
 import {compositeAlgorithm, compositeKeyUsageAllowed, compositePublicKey, compositeVerify,
   exactCompositeIdentifier} from './composite-mldsa.mjs';
@@ -315,16 +315,20 @@ export function gateClassical({prefix, stateTime, policy, positive, deny}, fn) {
 // CRL or OCSP response can show that it is not revoked. It is read whatever its criticality, which RFC 9608 requires to be
 // FALSE. Its value is NULL. With cRLDistributionPoints, freshestCRL, an id-ad-ocsp accessMethod or cA TRUE the relying
 // party "MUST consider the certificate invalid" (RFC 9608 section 3): <role>_NO_REVOCATION_CONFLICT.
+// A basicConstraints value whose cA cannot be read (basicConstraintsValue) does not end the step here: the result is
+// {noRevocation: true, form: 'DER_MALFORMED'}, and the caller reports the form after its revocation step, so a proven
+// revocation still decides. A readable cA TRUE is the conflict at once, as before.
 export function noRevocationAvailable(cert, role) {
   const extension = cert.extensions.get('2.5.29.56');
   if (!extension) return false;
   if (!Buffer.from(extension.value).equals(Buffer.from('0500', 'hex'))) bad('DER_MALFORMED');
-  const basic = cert.extensions.get(OID.basicConstraints);
-  const ca = !!basic && children(one(basic.value, 0x30)).some(x => x.tag === 0x01 && content(x)[0] === 0xff);
+  let ca = false, form = null;
+  try { ca = basicConstraintsValue(cert).ca; }
+  catch (error) { if (!(error instanceof DerError)) throw error; form = 'DER_MALFORMED'; }
   const access = cert.extensions.get('1.3.6.1.5.5.7.1.1');
   const ocsp = !!access && children(one(access.value, 0x30)).some(d => oid(children(expect(d, 0x30))[0]) === '1.3.6.1.5.5.7.48.1');
   if (ca || ocsp || cert.extensions.has('2.5.29.31') || cert.extensions.has('2.5.29.46')) bad(`${role}_NO_REVOCATION_CONFLICT`);
-  return true;
+  return form ? {noRevocation: true, form} : true;
 }
 
 // privateKeyUsagePeriod (X.509 (10/2019) section 9.2.2.5, id-ce 16): notBefore [0] and notAfter [1], GeneralizedTime, at
@@ -337,10 +341,26 @@ export function privateKeyUsagePeriod(cert) {
   if (!extension) return null;
   const fields = children(one(extension.value, 0x30));
   let at = 0, notBefore = null, notAfter = null;
-  if (fields[at]?.tag === 0x80) notBefore = encodedTime({...fields[at++], tag: 0x18});
-  if (fields[at]?.tag === 0x81) notAfter = encodedTime({...fields[at++], tag: 0x18});
+  // A time with an octet above 0x7f is the certificate's form mark (certificate() versionFault), so it is read here as
+  // before, with bit 7 cleared (der.mjs heldTime); the role check refuses the mark.
+  if (fields[at]?.tag === 0x80) notBefore = heldTime({...fields[at++], tag: 0x18}).time;
+  if (fields[at]?.tag === 0x81) notAfter = heldTime({...fields[at++], tag: 0x18}).time;
   if (at !== fields.length || (notBefore === null && notAfter === null)) bad('DER_MALFORMED');
   return {notBefore, notAfter};
+}
+// Whether a privateKeyUsagePeriod time has a content octet above 0x7f (der.mjs sevenBit), read by structure only: a value
+// that cannot be read this far has no such fault here and is refused where the period is read.
+function keyUsagePeriodFault(ext) {
+  const extension = ext.get('2.5.29.16');
+  if (!extension) return false;
+  try {
+    for (const f of children(one(extension.value, 0x30))) if ([0x80, 0x81].includes(f.tag)) sevenBit(content(f));
+    return false;
+  } catch (error) {
+    if (sevenBitFault(error)) return true;
+    if (error instanceof DerError) return false;
+    throw error;
+  }
 }
 // Whether a signing time lies outside the certificate's private key usage period.
 export const outsideKeyUsage = (cert, at) => {
@@ -348,11 +368,55 @@ export const outsideKeyUsage = (cert, at) => {
   return !!period && ((period.notBefore !== null && at < period.notBefore) || (period.notAfter !== null && at > period.notAfter));
 };
 
-// Whether a certificate's basicConstraints asserts cA, read with the DER parse admittedIssuer uses; a malformed value is
-// DER_MALFORMED. The signer roles of section 2.2 read it at admission.
-export function basicConstraintsCa(cert) {
+// The basicConstraints value (RFC 5280 section 4.2.1.9): a SEQUENCE of an optional cA BOOLEAN and an optional
+// pathLenConstraint INTEGER, in that order. The cA DEFAULT FALSE is never written in DER (X.690 (02/2021) section 11.5) and a
+// DER TRUE is the one octet ff (section 11.1), so a written BOOLEAN other than 01 01 ff, two BOOLEANs, an INTEGER before the
+// BOOLEAN, any other field, a negative or non-minimal INTEGER, or a value that is not a SEQUENCE is DER_MALFORMED. Returns
+// {present, ca, pathLen}; a pathLenConstraint alone asserts no cA. Every role check that reads cA reads it here.
+export function basicConstraintsValue(cert) {
   const basic = cert.extensions.get(OID.basicConstraints);
-  return !!basic && children(one(basic.value, 0x30)).some(x => x.tag === 0x01 && content(x).length === 1 && content(x)[0] === 0xff);
+  if (!basic) return {present: false, ca: false, pathLen: null};
+  let ca = false, pathLen = null;
+  try {
+    const fields = children(one(basic.value, 0x30));
+    let at = 0;
+    if (fields[at]?.tag === 0x01) {
+      const value = content(fields[at++]);
+      if (value.length !== 1 || value[0] !== 0xff) bad('DER_MALFORMED');
+      ca = true;
+    }
+    if (fields[at]?.tag === 0x02) {
+      const value = content(fields[at++]);
+      if (!value.length || value[0] & 0x80 || (value.length > 1 && value[0] === 0 && !(value[1] & 0x80))) bad('DER_MALFORMED');
+      pathLen = BigInt(`0x${value.toString('hex')}`);
+    }
+    if (at !== fields.length) bad('DER_MALFORMED');
+  } catch (error) {
+    if (error instanceof DerError) bad('DER_MALFORMED');
+    throw error;
+  }
+  return {present: true, ca, pathLen};
+}
+
+// The version mark of certificate(): every versionFault is DER_MALFORMED at the role check that relies on the
+// certificate.
+export function assertVersionForm(cert) {
+  if (cert.versionFault) bad('DER_MALFORMED');
+}
+
+// Whether a certificate has a form fault this reference holds back for a carried delegate: a versionFault or a
+// basicConstraints value whose cA cannot be read. Returns 'DER_MALFORMED' or null.
+export function formFault(cert) {
+  if (cert.versionFault) return 'DER_MALFORMED';
+  try { basicConstraintsValue(cert); }
+  catch (error) { if (error instanceof DerError) return 'DER_MALFORMED'; throw error; }
+  return null;
+}
+
+// For a role that admits a form fault (the archive path): a value whose cA cannot be read is present and asserts no cA.
+function readableBasicConstraints(cert) {
+  try { return basicConstraintsValue(cert); }
+  catch (error) { if (error instanceof DerError) return {present: true, ca: false, pathLen: null}; throw error; }
 }
 
 // Section 6 (EN 319 102-1 V1.4.1 section 5.5.4 step 4): the signature exists by the signature timestamp's proven upper
@@ -417,11 +481,14 @@ export function certificate(bytes) {
   if (parts.length !== 3) bad('DER_MALFORMED');
   const tbs = children(expect(parts[0], 0x30));
   let at = 0;
+  // The version is not refused here: it is marked (versionFault) and refused with DER_MALFORMED at the role check, so that a
+  // proven revocation of a target or of a key still decides first. A [0] that does not hold one INTEGER cannot be read.
+  let written = null;
   if (tbs[at]?.tag === 0xa0) {
     const version = children(tbs[at++]);
-    if (version.length !== 1 || content(expect(version[0], 0x02)).length !== 1 ||
-        content(version[0])[0] !== 2)
-      bad('DER_UNSUPPORTED');
+    if (version.length !== 1) bad('DER_MALFORMED');
+    const value = content(expect(version[0], 0x02));
+    written = value.length === 1 ? value[0] : -1;
   }
   if (tbs.length < at + 6) bad('DER_MALFORMED');
   const serial = positiveInteger(tbs[at++]);
@@ -429,8 +496,12 @@ export function certificate(bytes) {
   const issuer = raw(expect(tbs[at++], 0x30));
   const validity = children(expect(tbs[at++], 0x30));
   if (validity.length !== 2) bad('DER_MALFORMED');
-  const validFrom = encodedTime(validity[0]);
-  const validUntil = encodedTime(validity[1]);
+  // A validity time with an octet above 0x7f is a form fault of the certificate (profile section P1.2.20), marked with the
+  // version mark below and refused at the role check, so that a proven revocation still decides; while it is held the time
+  // is read as before, with bit 7 cleared (der.mjs heldTime).
+  const from = heldTime(validity[0]), until = heldTime(validity[1]);
+  const validFrom = from.time, validUntil = until.time;
+  const timeFault = from.fault ?? until.fault;
   if (validUntil <= validFrom) bad('DER_MALFORMED');
   const subject = raw(expect(tbs[at++], 0x30));
   const spkiValue = expect(tbs[at++], 0x30);
@@ -447,6 +518,15 @@ export function certificate(bytes) {
     if (wrapper.length !== 1) bad('DER_MALFORMED');
     ext = extensions(wrapper[0]);
   }
+  // null for v3, and for a true v1: the version omitted and no extensions (RFC 5280 section 4.1.2.1). A written v1 is not
+  // DER (X.690 (02/2021) section 11.5); a certificate with extensions is v3 in this project.
+  const versionFault = written === 2 ? null : written === 0 ? 'v1-written'
+    : written === 1 ? (sawExtensions ? 'v2-extensions' : 'v2') : written !== null ? 'other'
+    : sawExtensions ? 'omitted-extensions' : null;
+  // The time form fault (validity above, or a privateKeyUsagePeriod time) rides on the same mark: every role check that
+  // refuses a versionFault refuses it, and every reading that holds a versionFault holds it.
+  const timeMark = timeFault || keyUsagePeriodFault(ext) ? 'DER_MALFORMED' : null;
+  const formMark = versionFault ?? (timeMark ? 'time-octet' : null);
   let x509;
   try { x509 = new X509Certificate(encoded); }
   catch { bad('CERT_MALFORMED'); }
@@ -487,7 +567,7 @@ export function certificate(bytes) {
   return {encoded, sha256: digest(encoded), serial, issuer, subject,
     publicKeyBits: publicKeyBits.bytes, spkiDer: raw(spkiValue),
     validFrom, validUntil,
-    extensions: ext, x509};
+    extensions: ext, x509, versionFault: formMark, timeFault: timeMark};
 }
 
 // RFC 5280 section 4.2: a certificate whose key this draft relies on is rejected when it marks
@@ -498,16 +578,13 @@ export function rejectUnprocessedCritical(cert, processed, code) {
     if (extension.critical && !processed.includes(id)) bad(code);
 }
 
-function issuerConstraints(target, issuer, stateAt) {
-  if (stateAt < issuer.validFrom || stateAt > issuer.validUntil)
+// afterExpiry (documents, section 6.2): a state time after a notAfter is not refused here; the document entry decides it.
+function issuerConstraints(target, issuer, stateAt, afterExpiry = false) {
+  if (stateAt < issuer.validFrom || (!afterExpiry && stateAt > issuer.validUntil))
     bad('ISSUER_CERT_TIME');
-  if (stateAt < target.validFrom || stateAt > target.validUntil)
+  if (stateAt < target.validFrom || (!afterExpiry && stateAt > target.validUntil))
     bad('TARGET_TIME_OUTSIDE_CERTIFICATE');
-  const basic = issuer.extensions.get(OID.basicConstraints);
-  if (!basic) bad('ISSUER_CA_UNPROVEN');
-  const values = children(one(basic.value, 0x30));
-  if (!values.some(x => x.tag === 0x01 && content(x).length === 1 && content(x)[0] === 0xff))
-    bad('ISSUER_CA_UNPROVEN');
+  if (!basicConstraintsValue(issuer).ca) bad('ISSUER_CA_UNPROVEN');
   const usage = issuer.extensions.get(OID.keyUsage);
   if (!usage) bad('ISSUER_USAGE_UNPROVEN');
   const bits = bitString(one(usage.value, 0x03)).bytes;
@@ -532,6 +609,7 @@ export function notCaKeyUsage(cert, bits) {
   return (mlDsa && ((bits[0] & 0x39) !== 0 || ((bits[1] ?? 0) & 0x80) !== 0)) || (bits[0] & 0x04) !== 0;
 }
 
+// The caller has refused the signer's version fault from its issuance (assessMtcSignerIssuance formFault).
 export function signerConstraints(cert) {
   rejectUnprocessedCritical(cert, [OID.keyUsage, OID.basicConstraints, OID.crlDistributionPoints, OID.extendedKeyUsage,
     ...SUBJECT_EXTENSIONS], 'SIGNER_CRITICAL_EXTENSION_UNSUPPORTED');
@@ -541,9 +619,7 @@ export function signerConstraints(cert) {
     const bits = bitString(one(usage.value, 0x03)).bytes;
     if (!bits.length || !(bits[0] & 0xc0)) bad('SIGNER_KEY_USAGE');
   }
-  const basic = cert.extensions.get(OID.basicConstraints);
-  if (basic && children(one(basic.value, 0x30)).some(x => x.tag === 0x01 &&
-      content(x).length === 1 && content(x)[0] === 0xff)) bad('SIGNER_CA_CONSTRAINT');
+  if (basicConstraintsValue(cert).ca) bad('SIGNER_CA_CONSTRAINT');
   if (usage && notCaKeyUsage(cert, bitString(one(usage.value, 0x03)).bytes)) bad('SIGNER_KEY_USAGE');
   // RFC 5280 section 4.2.1.12: when present, the key serves only the purposes listed; RFC 9336 section 4, permitted
   // KeyPurposeId: id-kp-documentSigning (1.3.6.1.5.5.7.3.36), critical or not. An absent extension restricts nothing.
@@ -560,6 +636,7 @@ export function signerConstraints(cert) {
 // link: the code prefix of the issued certificate for the pinned-link rules.
 export function admittedIssuer(target, issuer, expectedSha256, stateAt,
   criticalCode = 'ISSUER_CRITICAL_EXTENSION_UNSUPPORTED', link = 'ISSUER', {admitSlhDsa = false} = {}) {
+  assertVersionForm(issuer);
   if (issuer.sha256 !== expectedSha256) bad('ISSUER_NOT_ADMITTED');
   if (!target.issuer.equals(issuer.subject)) bad('TARGET_ISSUER_MISMATCH');
   try { if (!x509Verified('certificate', target, issuer, {admitSlhDsa})) bad('TARGET_ISSUER_MISMATCH'); }
@@ -578,11 +655,12 @@ export function admittedIssuer(target, issuer, expectedSha256, stateAt,
 // separately admitted CA representation; its superior certificate path remains
 // an external trust input.
 export function admittedMtcIssuer(target, issuer, expectedSha256, stateAt,
-  {caName, caSpki, minSerial, maxSerial}) {
+  {caName, caSpki, minSerial, maxSerial, afterExpiry = false}) {
+  assertVersionForm(issuer);
   if (issuer.sha256 !== expectedSha256) bad('ISSUER_NOT_ADMITTED');
   if (!target.issuer.equals(issuer.subject) || !issuer.subject.equals(caName))
     bad('MTC_CA_NAME');
-  const usage = issuerConstraints(target, issuer, stateAt);
+  const usage = issuerConstraints(target, issuer, stateAt, afterExpiry);
   rejectUnprocessedCritical(issuer, [OID.basicConstraints, OID.keyUsage, OID.mtcCaSha256, ...ISSUER_EXTENSIONS],
     'MTC_CA_CRITICAL_EXTENSION_UNSUPPORTED');
   if (issuer.extensions.has('2.5.29.56')) bad('MTC_CA_NO_REVOCATION_CONFLICT');
@@ -608,7 +686,11 @@ export function admittedMtcIssuer(target, issuer, expectedSha256, stateAt,
 // statusChecked: the responder's own status was shown by the CA's CRL (RFC 6960 section 4.2.2.2.1), so
 // id-pkix-ocsp-nocheck is not required.
 // admitSlhDsa: only the TSA retirement OCSP source passes it, when the delegate's issuer is the admitted SLH-DSA TSA CA.
-export function admittedResponder(responder, issuer, producedAt, statusChecked = false, {admitSlhDsa = false} = {}) {
+// formAdmitted: only the archive path (archive-tsa-status.mjs) passes it, where a response of a delegate with a version or
+// cA form fault counts as that of a right delegate, since it can only take a positive result away; a readable cA TRUE
+// still refuses.
+export function admittedResponder(responder, issuer, producedAt, statusChecked = false, {admitSlhDsa = false, formAdmitted = false} = {}) {
+  if (!formAdmitted) assertVersionForm(responder);
   if (!responder.issuer.equals(issuer.subject)) bad('RESPONDER_NOT_DELEGATED');
   try { if (!x509Verified('responder-certificate', responder, issuer, {admitSlhDsa})) bad('RESPONDER_NOT_DELEGATED'); }
   catch (error) {
@@ -623,9 +705,8 @@ export function admittedResponder(responder, issuer, producedAt, statusChecked =
   if (outsideKeyUsage(responder, producedAt)) bad('RESPONDER_PRIVATE_KEY_USAGE');
   // The issuer was admitted for its own role; the link rules also bind its delegate.
   pinnedLink(issuer, responder, 'RESPONDER');
-  const basic = responder.extensions.get(OID.basicConstraints);
-  if (!basic || children(one(basic.value, 0x30)).some(x => x.tag === 0x01 &&
-      content(x).length === 1 && content(x)[0] === 0xff)) bad('RESPONDER_CA_CONSTRAINT');
+  const basic = formAdmitted ? readableBasicConstraints(responder) : basicConstraintsValue(responder);
+  if (!basic.present || basic.ca) bad('RESPONDER_CA_CONSTRAINT');
   const usage = responder.extensions.get(OID.keyUsage);
   if (!usage || !(bitString(one(usage.value, 0x03)).bytes[0] & 0x80))
     bad('RESPONDER_USAGE');
@@ -636,9 +717,13 @@ export function admittedResponder(responder, issuer, producedAt, statusChecked =
   // A small local OID decoder avoids accepting an extension only by its text.
   const ocspSigningDer = Buffer.from('06082b06010505070309', 'hex');
   if (!identifiers.some(id => raw(id).equals(ocspSigningDer))) bad('RESPONDER_EKU');
-  const noCheck = responder.extensions.get(OID.ocspNoCheck);
-  if (!statusChecked && (!noCheck || !noCheck.value.equals(Buffer.from('0500', 'hex'))))
-    bad('RESPONDER_REVOCATION_UNRESOLVED');
+  if (!statusChecked && !hasOcspNoCheck(responder)) bad('RESPONDER_REVOCATION_UNRESOLVED');
+}
+
+// id-pkix-ocsp-nocheck with its one value, NULL (RFC 6960 section 4.2.2.2.1).
+export function hasOcspNoCheck(cert) {
+  const noCheck = cert.extensions.get(OID.ocspNoCheck);
+  return !!noCheck && noCheck.value.equals(Buffer.from('0500', 'hex'));
 }
 
 // The outer signatureAlgorithm of a certificate, as its DER bytes.
@@ -654,6 +739,7 @@ export function outerSignatureAlgorithm(bytes) {
 // id-kp-OCSPSigning (others may also appear), and it carries id-pkix-ocsp-nocheck: checking the responder's
 // own status would need a recursive status check, so without nocheck the record is unsupported here.
 export function admittedMtcResponder(responder, issuer, producedAt, statusChecked = false) {
+  assertVersionForm(responder);
   if (!responder.issuer.equals(issuer.subject)) bad('RESPONDER_NOT_DELEGATED');
   if (producedAt < responder.validFrom || producedAt > responder.validUntil)
     bad('RESPONDER_CERT_TIME');
@@ -661,9 +747,7 @@ export function admittedMtcResponder(responder, issuer, producedAt, statusChecke
     'RESPONDER_CRITICAL_EXTENSION_UNSUPPORTED');
   // The responder signs at producedAt, which must lie in its private key usage period (X.509 section 9.2.2.5).
   if (outsideKeyUsage(responder, producedAt)) bad('RESPONDER_PRIVATE_KEY_USAGE');
-  const basic = responder.extensions.get(OID.basicConstraints);
-  if (basic && children(one(basic.value, 0x30)).some(x => x.tag === 0x01 &&
-      content(x).length === 1 && content(x)[0] === 0xff)) bad('RESPONDER_CA_CONSTRAINT');
+  if (basicConstraintsValue(responder).ca) bad('RESPONDER_CA_CONSTRAINT');
   const usage = responder.extensions.get(OID.keyUsage);
   if (!usage || !(bitString(one(usage.value, 0x03)).bytes[0] & 0x80))
     bad('RESPONDER_USAGE');

@@ -1,0 +1,1120 @@
+{
+  "description": "The check of a pure ML-DSA signatures/signHash request (CSC API 2.2.0 section 11.13) by the client before it obtains the authorization and submits the request.",
+  "note": "base names a case of signhash-result-cases.json, which gives the held state and the request; request changes that request and wholeRequest replaces it. held adds the credentialID of the credentials/info request and the clientIdLookup setting. hashOf says how a wrong hash was computed over the same document. No signature is used.",
+  "cases": [
+    {
+      "id": "ready-ml-dsa-44",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "ready-ml-dsa-65",
+      "actor": "client",
+      "base": "accepted-ml-dsa-65",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "ready-ml-dsa-87",
+      "actor": "client",
+      "base": "accepted-ml-dsa-87",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "ready-mode-s",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "S"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "ready-mode-a",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "ready-mode-a-all-members",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "validity_period": 60000,
+        "response_uri": "https://client.example/done"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "ready-other-members-not-read",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "SAD": 1,
+        "userID": null
+      },
+      "expect": "ready",
+      "note": "The SAD is not read here."
+    },
+    {
+      "id": "request-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "wholeRequest": null,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "request-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "wholeRequest": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+      "expect": "request-malformed"
+    },
+    {
+      "id": "request-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "wholeRequest": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+      ],
+      "expect": "request-malformed"
+    },
+    {
+      "id": "request-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "wholeRequest": 1,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "certificate-expired",
+      "actor": "client",
+      "base": "expired-before-submission",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "expect": "certificate-expired"
+    },
+    {
+      "id": "key-disabled",
+      "actor": "client",
+      "base": "selection-failure-passes-through",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "expect": "key-disabled"
+    },
+    {
+      "id": "mu-with-another-key",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": [
+          "EiM2Ho1L6SKAwlQL9lvSUI6bbF6pfy5Vwnue/9iPmrNAKdBqkamltXQkTeDsMmrabu8BCdnz3xvi5Ff9i5ca/w=="
+        ]
+      },
+      "hashOf": {
+        "kind": "mu",
+        "base": "request-hash-under-another-certificate-key"
+      },
+      "expect": "request-hash-mismatch",
+      "note": "Computed with the tr of another certified key."
+    },
+    {
+      "id": "mu-with-a-context",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": [
+          "Ik205Pdk05dVy6ptqXRTOQdlJtZmQI2QZaJSFq5nLHRL1NwYAkwSxqfeR8M3afX3q6vq5Qi/ONlhJlKRNHJl1Q=="
+        ]
+      },
+      "hashOf": {
+        "kind": "mu",
+        "certificate": "rfc9881-c3-ml-dsa-44",
+        "context": "YW5vdGhlciBjb250ZXh0"
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "hash-of-the-document",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": [
+          "OMtMe7dDQdueWVToIfV1XDFMKFQ1lbbEBII08FiDg7TBn8aOJ6CrPnMt+VqKMcpGIAg/HI3extjimz1E1ujlLQ=="
+        ]
+      },
+      "hashOf": {
+        "kind": "sha512"
+      },
+      "expect": "request-hash-mismatch",
+      "note": "The SHA-512 hash of the document, which has the length of mu."
+    },
+    {
+      "id": "hashes-two",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": [
+          "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+        ]
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "hashes-empty",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": []
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "hashes-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": null
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "hashes-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "hashes-unpadded",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": [
+          "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+        ]
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "hashes-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "requestWithout": [
+        "hashes"
+      ],
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "algorithm-of-another-set",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "signAlgo": "2.16.840.1.101.3.4.3.18"
+      },
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "algorithm-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "requestWithout": [
+        "signAlgo"
+      ],
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "hash-algorithm-present",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.3"
+      },
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "parameters-present",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "signAlgoParams": "BQA="
+      },
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "mode-lower-case",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "a"
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "mode-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": null
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "mode-boolean",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": true
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "credential-of-another-credential",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112349"
+      },
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-trailing-space",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348 "
+      },
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {},
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": null
+      },
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-absent-in-both",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {},
+      "request": {},
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-empty-in-both",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": ""
+      },
+      "request": {
+        "credentialID": ""
+      },
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "client-data-any-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "12345678"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "client-data-empty-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": ""
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "client-data-mode-s-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "clientData": "12345678"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "client-data-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": null
+      },
+      "expect": "client-data-invalid"
+    },
+    {
+      "id": "client-data-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": 12345678
+      },
+      "expect": "client-data-invalid"
+    },
+    {
+      "id": "client-data-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": [
+          "sc1:AAECAwQFBgcICQoLDA0ODw"
+        ]
+      },
+      "expect": "client-data-invalid"
+    },
+    {
+      "id": "client-data-mode-s-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "clientData": 1
+      },
+      "expect": "client-data-invalid",
+      "note": "clientData has the same type in both modes."
+    },
+    {
+      "id": "client-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "client-id-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": null
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-ordinary",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "12345678"
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-without-prefix",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "AAECAwQFBgcICQoLDA0ODw"
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-upper-case-prefix",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "SC1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-short",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0OD"
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-long",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODwA"
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-padded",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw=="
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-unused-bits",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODx"
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-line-break",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw\n"
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "client-id-malformed-without-lookup",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0OD"
+      },
+      "expect": "ready",
+      "note": "The form is a rule of the profile in section 4 only."
+    },
+    {
+      "id": "client-id-lookup-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": "true"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": "12345678"
+      },
+      "expect": "ready",
+      "note": "Only the Boolean true sets the rule."
+    },
+    {
+      "id": "client-id-lookup-mode-s",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "expect": "ready",
+      "note": "A request of mode \"S\" is not polled."
+    },
+    {
+      "id": "validity-period-one",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": 1
+      },
+      "expect": "ready"
+    },
+    {
+      "id": "validity-period-large",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": 9007199254740991
+      },
+      "expect": "ready",
+      "note": "A maximum that the service declares is not checked."
+    },
+    {
+      "id": "validity-period-zero",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": 0
+      },
+      "expect": "validity-period-invalid"
+    },
+    {
+      "id": "validity-period-negative",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": -1
+      },
+      "expect": "validity-period-invalid"
+    },
+    {
+      "id": "validity-period-fraction",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": 0.5
+      },
+      "expect": "validity-period-invalid"
+    },
+    {
+      "id": "validity-period-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": "60000"
+      },
+      "expect": "validity-period-invalid"
+    },
+    {
+      "id": "validity-period-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": null
+      },
+      "expect": "validity-period-invalid"
+    },
+    {
+      "id": "validity-period-above-2-53",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": 9007199254740993
+      },
+      "expect": "validity-period-invalid"
+    },
+    {
+      "id": "response-uri-not-parsed",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "response_uri": "not a URI"
+      },
+      "expect": "ready",
+      "note": "The value is not parsed."
+    },
+    {
+      "id": "response-uri-empty",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "response_uri": ""
+      },
+      "expect": "response-uri-invalid"
+    },
+    {
+      "id": "response-uri-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "response_uri": null
+      },
+      "expect": "response-uri-invalid"
+    },
+    {
+      "id": "response-uri-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "response_uri": 1
+      },
+      "expect": "response-uri-invalid"
+    },
+    {
+      "id": "response-uri-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "response_uri": [
+          "https://client.example/done"
+        ]
+      },
+      "expect": "response-uri-invalid"
+    },
+    {
+      "id": "mode-s-asynchronous-members-not-read",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "S",
+        "validity_period": "x",
+        "response_uri": 1
+      },
+      "expect": "ready",
+      "note": "CSC says that they are ignored unless the mode is \"A\"."
+    },
+    {
+      "id": "mode-omitted-asynchronous-members-not-read",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "validity_period": "x",
+        "response_uri": 1
+      },
+      "expect": "ready",
+      "note": "CSC says that they are ignored unless the mode is \"A\"."
+    },
+    {
+      "id": "order-form-before-held-state",
+      "actor": "client",
+      "base": "expired-before-submission",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "wholeRequest": null,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "order-held-state-before-hash",
+      "actor": "client",
+      "base": "expired-before-submission",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": []
+      },
+      "expect": "certificate-expired"
+    },
+    {
+      "id": "order-hash-before-algorithm",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "hashes": [],
+        "signAlgo": "x",
+        "operationMode": "B"
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "order-algorithm-before-mode",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "signAlgo": "x",
+        "operationMode": "B"
+      },
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "order-mode-before-credential",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "x",
+        "operationMode": "B"
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "order-credential-before-client-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "x",
+        "operationMode": "A",
+        "clientData": 1
+      },
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "order-client-id-before-validity-period",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348",
+        "clientIdLookup": true
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": 1,
+        "validity_period": 0
+      },
+      "expect": "client-id-invalid"
+    },
+    {
+      "id": "order-client-data-before-validity-period",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "clientData": 1,
+        "validity_period": 0
+      },
+      "expect": "client-data-invalid"
+    },
+    {
+      "id": "order-validity-period-before-response-uri",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "held": {
+        "credentialID": "GX0112348"
+      },
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A",
+        "validity_period": 0,
+        "response_uri": ""
+      },
+      "expect": "validity-period-invalid"
+    }
+  ]
+}

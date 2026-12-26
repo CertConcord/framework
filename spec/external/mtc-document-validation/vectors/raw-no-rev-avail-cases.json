@@ -159,8 +159,8 @@
       "tsa": "tsa-no-rev-avail",
       "record": "ocsp-good-tsa-no-rev-avail",
       "ocsp": true,
-      "expected": "INDETERMINATE",
-      "reason": "TSA_NO_REVOCATION_AVAILABLE"
+      "expected": "REJECTED",
+      "reason": "OCSP_SIGNING_KEY_USAGE"
     },
     {
       "id": "no-rev-avail-tsa-crl-revoking",

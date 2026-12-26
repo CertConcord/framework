@@ -1,0 +1,43 @@
+{
+ "description": "An oauth2/authorize request with authorization_details whose one digest has an empty hash, equal to that of the signing request.",
+ "note": "The case has the form of oauth-authorization-request-cases.json; base names the case of signhash-result-cases.json that gives the credentials/info body. Every client identifier and code challenge is a placeholder.",
+ "base": "accepted-ml-dsa-44",
+ "cases": [
+  {
+   "id": "details-hash-empty-in-both",
+   "rule": "hash",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "hashes": [
+     ""
+    ]
+   },
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "placeholder-code-challenge-0000000000000000"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "authorization_details",
+     "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"\"}]}]"
+    ]
+   ],
+   "expect": "authorization-hash-mismatch"
+  }
+ ]
+}

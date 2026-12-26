@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "new-timestamp-pades-format-good",
-      "expected": "FORMAT_BOUND_CLAIMS"
+      "expected": "CADES_LT_EVALUATION_TIME"
     },
     {
       "id": "new-timestamp-pades-format-bad-signature",
@@ -139,7 +139,7 @@
     },
     {
       "id": "new-timestamp-jades-format-good",
-      "expected": "FORMAT_BOUND_CLAIMS"
+      "expected": "CADES_LT_EVALUATION_TIME"
     },
     {
       "id": "new-timestamp-jades-format-bad-signature",

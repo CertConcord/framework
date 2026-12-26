@@ -1,0 +1,1394 @@
+{
+  "description": "How the client reads the answer to a CSC API 2.2.0 signatures/signPolling request (section 11.15) for a signatures/signHash request that it holds.",
+  "note": "base names a case of signhash-result-cases.json, which gives the held state and the signHash request; request changes that request. heldResponseID is the responseID of the pending response that the client keeps. poll holds the requestID that the client sent and the HTTP status and body that came back. signaturesFrom puts the signatures of a named case into the body. asInitialResponse is the result of the same body read as an initial signHash response.",
+  "cases": [
+    {
+      "id": "accepted-server-id-ml-dsa-44",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted"
+    },
+    {
+      "id": "accepted-server-id-ml-dsa-65",
+      "actor": "client",
+      "base": "accepted-ml-dsa-65",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-65",
+      "expect": "accepted"
+    },
+    {
+      "id": "accepted-server-id-ml-dsa-87",
+      "actor": "client",
+      "base": "accepted-ml-dsa-87",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-87",
+      "expect": "accepted"
+    },
+    {
+      "id": "accepted-client-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted",
+      "note": "The negotiated form of section 4, after the initial response was lost."
+    },
+    {
+      "id": "accepted-client-id-beside-held-server-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted"
+    },
+    {
+      "id": "accepted-server-id-beside-client-data",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted"
+    },
+    {
+      "id": "accepted-beside-another-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "responseID": "r-2"
+        }
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted",
+      "note": "An answer carries no ID that CSC defines, so this member is not read. The answer to another request over the same document under the same key is accepted: it is a valid signature over the held document."
+    },
+    {
+      "id": "202-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 202
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "202-body-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 202,
+        "body": null
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "202-client-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 202
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "202-with-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 202,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-pending",
+      "note": "The signature in the body is not used."
+    },
+    {
+      "id": "202-with-outcome-state",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 202,
+        "body": {
+          "outcomeState": "not-invoked"
+        }
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "200-response-id-only",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "signatures-missing",
+      "asInitialResponse": "response-pending",
+      "note": "Read as an initial signHash response the same body means pending."
+    },
+    {
+      "id": "200-response-id-only-client-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "signatures-missing",
+      "asInitialResponse": "response-pending"
+    },
+    {
+      "id": "200-response-id-and-signatures-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "responseID": "r-1",
+          "signatures": null
+        }
+      },
+      "expect": "signatures-missing",
+      "asInitialResponse": "response-pending"
+    },
+    {
+      "id": "200-response-id-malformed",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "responseID": 1
+        }
+      },
+      "expect": "signatures-missing",
+      "asInitialResponse": "response-id-malformed"
+    },
+    {
+      "id": "200-empty-object",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "expect": "signatures-missing",
+      "asInitialResponse": "signatures-missing"
+    },
+    {
+      "id": "200-body-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": null
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-body-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-body-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": []
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-body-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": "signatures"
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-body-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": 1
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-signatures-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "signatures": "AQID"
+        }
+      },
+      "expect": "signatures-not-array"
+    },
+    {
+      "id": "200-signatures-empty",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "signatures": []
+        }
+      },
+      "expect": "signatures-count"
+    },
+    {
+      "id": "200-signatures-two",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "signatures": [
+            "AQID",
+            "AQID"
+          ]
+        }
+      },
+      "expect": "signatures-count"
+    },
+    {
+      "id": "200-signatures-number-element",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "signatures": [
+            1
+          ]
+        }
+      },
+      "expect": "signature-not-string"
+    },
+    {
+      "id": "200-signatures-short-element",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "signatures": [
+            "AQID"
+          ]
+        }
+      },
+      "expect": "signature-encoding"
+    },
+    {
+      "id": "200-signature-over-another-document",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "signature-over-another-document",
+      "expect": "signature-invalid",
+      "note": "The answer to a request over another document."
+    },
+    {
+      "id": "200-signature-by-another-key",
+      "actor": "client",
+      "base": "another-ml-dsa-44-key-same-document",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "another-ml-dsa-44-key-same-document",
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "client-id-unresolved",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {
+          "outcomeState": "unresolved"
+        }
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "server-id-unresolved",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "outcomeState": "unresolved"
+        }
+      },
+      "expect": "outcome-state-invalid",
+      "asInitialResponse": "outcome-state",
+      "note": "Section 4 defines outcomeState for the negotiated client-ID form only."
+    },
+    {
+      "id": "client-id-not-invoked",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {
+          "outcomeState": "not-invoked"
+        }
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "server-id-not-invoked",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "outcomeState": "not-invoked"
+        }
+      },
+      "expect": "outcome-state-invalid",
+      "asInitialResponse": "outcome-state",
+      "note": "Section 4 defines outcomeState for the negotiated client-ID form only."
+    },
+    {
+      "id": "client-id-unresolved-beside-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {
+          "outcomeState": "unresolved",
+          "responseID": "r-1"
+        }
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "client-id-outcome-other-value",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {
+          "outcomeState": "completed"
+        }
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "client-id-outcome-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {
+          "outcomeState": null
+        }
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "client-id-outcome-beside-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 200,
+        "body": {
+          "outcomeState": "unresolved"
+        }
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "server-id-outcome-beside-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {
+          "outcomeState": "unresolved"
+        }
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "status-100",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 100
+      },
+      "expect": "poll-refused",
+      "status": 100
+    },
+    {
+      "id": "status-201",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 201
+      },
+      "expect": "poll-refused",
+      "status": 201
+    },
+    {
+      "id": "status-204",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 204
+      },
+      "expect": "poll-refused",
+      "status": 204
+    },
+    {
+      "id": "status-302",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 302
+      },
+      "expect": "poll-refused",
+      "status": 302
+    },
+    {
+      "id": "status-400",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 400,
+        "body": {
+          "error": "invalid_request"
+        }
+      },
+      "expect": "poll-refused",
+      "status": 400
+    },
+    {
+      "id": "status-401",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 401
+      },
+      "expect": "poll-refused",
+      "status": 401
+    },
+    {
+      "id": "status-500",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 500
+      },
+      "expect": "poll-refused",
+      "status": 500
+    },
+    {
+      "id": "status-503",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 503
+      },
+      "expect": "poll-refused",
+      "status": 503
+    },
+    {
+      "id": "status-599",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 599
+      },
+      "expect": "poll-refused",
+      "status": 599
+    },
+    {
+      "id": "status-400-with-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 400,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-refused",
+      "status": 400
+    },
+    {
+      "id": "status-400-client-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+        "status": 400,
+        "body": {
+          "error": "invalid_request"
+        }
+      },
+      "expect": "poll-refused",
+      "status": 400,
+      "note": "An ordinary server may reject the negotiated form."
+    },
+    {
+      "id": "status-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": null,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-string-200",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": "200",
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-string-202",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": "202",
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-fraction",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200.5,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-zero",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 0,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-negative",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": -200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-99",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 99,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-600",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 600,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-boolean",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": true,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "status-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": [
+          200
+        ],
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-status-invalid"
+    },
+    {
+      "id": "id-of-another-request",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-taken-from-the-answer",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": 200,
+        "body": {
+          "responseID": "r-2"
+        }
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch",
+      "note": "The answer never supplies the ID that the client holds."
+    },
+    {
+      "id": "id-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-absent-and-none-held",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "poll": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-none-held",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-empty-on-both-sides",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "",
+      "poll": {
+        "requestID": "",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-number-on-both-sides",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": 1,
+      "poll": {
+        "requestID": 1,
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-null-on-both-sides",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": null,
+      "poll": {
+        "requestID": null,
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-server-value-in-client-form",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "heldResponseID": "sc1:EBESExQVFhcYGRobHB0eHw",
+      "poll": {
+        "requestID": "sc1:EBESExQVFhcYGRobHB0eHw",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch",
+      "note": "A server-generated responseID that starts with sc1: is not used as an ordinary ID."
+    },
+    {
+      "id": "id-server-value-in-client-form-no-client-data",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "sc1:EBESExQVFhcYGRobHB0eHw",
+      "poll": {
+        "requestID": "sc1:EBESExQVFhcYGRobHB0eHw",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-client-form-of-another-request",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "sc1:EBESExQVFhcYGRobHB0eHw",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-client-form-malformed",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:not-base64"
+      },
+      "poll": {
+        "requestID": "sc1:not-base64",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-client-form-unused-bits",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "sc1:AAECAwQFBgcICQoLDA0ODx"
+      },
+      "poll": {
+        "requestID": "sc1:AAECAwQFBgcICQoLDA0ODx",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "id-client-data-of-another-form",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A",
+        "clientData": "12345678"
+      },
+      "poll": {
+        "requestID": "12345678",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "mode-s",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "S"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-invalid"
+    },
+    {
+      "id": "mode-omitted",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {},
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-invalid"
+    },
+    {
+      "id": "mode-other-value",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "B"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "order-held-state-first",
+      "actor": "client",
+      "base": "expired-before-submission",
+      "request": {
+        "operationMode": "S"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": 400
+      },
+      "expect": "certificate-expired"
+    },
+    {
+      "id": "order-hash-before-mode",
+      "actor": "client",
+      "base": "request-two-hashes",
+      "request": {
+        "operationMode": "S"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": 200
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "order-algorithm-before-mode",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "S",
+        "signAlgo": "2.16.840.1.101.3.4.3.18"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": 200
+      },
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "order-mode-before-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "S"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-invalid"
+    },
+    {
+      "id": "order-id-before-status",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": "200",
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "order-id-before-202",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": 202
+      },
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "order-id-before-refusal",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-2",
+        "status": 400
+      },
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "order-status-before-outcome-state",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "heldResponseID": "r-1",
+      "poll": {
+        "requestID": "r-1",
+        "status": 500,
+        "body": {
+          "outcomeState": "unresolved"
+        }
+      },
+      "expect": "poll-refused",
+      "status": 500
+    }
+  ]
+}

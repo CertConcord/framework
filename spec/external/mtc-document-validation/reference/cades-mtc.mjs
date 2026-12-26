@@ -1,16 +1,16 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError, children, content, expect, one, oid, positiveInteger, raw, smallInteger} from './der.mjs';
-import {MTC_ISSUANCE_OPEN} from './raw-mtc-issuance.mjs';
+import {MTC_ISSUANCE_OPEN, mtcProofForm} from './raw-mtc-issuance.mjs';
 import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
-  signerConstraints, verifyNoted, classicalEntry} from './cert-der.mjs';
+  signerConstraints, verifyNoted, classicalEntry, formFault} from './cert-der.mjs';
 import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
-import {assessRawMtcStatus} from './raw-status.mjs';
+import {RESPONDER_KEY_CERTIFICATE_UNDECIDED, isHold, mtcStatusForDocument, statementTime} from './raw-status.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
-import {ocspSignedBy} from './ocsp-der.mjs';
-import {isDeltaCrl} from './crl-der.mjs';
+import {ocspCertificates, ocspSignedBy} from './ocsp-der.mjs';
+import {crlMayNameTarget, crlSignedBy, isDeltaCrl} from './crl-der.mjs';
 import {assessRawErs} from './raw-ers.mjs';
-import {chainTsaStatus} from './archive-tsa-status.mjs';
+import {assertTsaCertificatesCovered, chainTsaStatus} from './archive-tsa-status.mjs';
 
 const OID = {
   signedData: '1.2.840.113549.1.7.2', data: '1.2.840.113549.1.7.1',
@@ -64,8 +64,19 @@ function signedAttributes(node) {
 }
 
 const TIME_ONLY = ['STATUS_INTERVAL_NOT_COVERED', 'REVOCATION_AFTER_STATE_TIME'];
+// A record issued after the end of the signing certificate that does not show that it still covers it (section P1.2.8).
+export const STATUS_AFTER_EXPIRY = ['CRL_TARGET_EXPIRED_BEFORE_CRL', 'OCSP_TARGET_EXPIRED_BEFORE_RESPONSE'];
 const HOLD = ['CRL_CERTIFICATE_ON_HOLD', 'OCSP_CERTIFICATE_ON_HOLD'];
 const RI_OCSP_RESPONSE = '1.3.6.1.5.5.7.16.2';
+// The codes without the suffix _UNSUPPORTED that leave the result open; every other code rejects.
+const INDETERMINATE = [...MTC_ISSUANCE_OPEN, RESPONDER_KEY_CERTIFICATE_UNDECIDED, 'ARCHIVE_TSA_COMPROMISED', 'ARCHIVE_TSA_REVOCATION_OVERLAP', 'ARCHIVE_TSA_ON_HOLD', 'ARCHIVE_TSA_HOLD_OVERLAP',
+  'CADES_LT_CERTIFICATE_ON_HOLD', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', 'TARGET_NO_REVOCATION_AVAILABLE',
+  'SIGNER_CERT_OUT_OF_BOUNDS', 'REVOCATION_ISSUER_OUT_OF_BOUNDS', 'TSA_CERT_OUT_OF_BOUNDS', ...STATUS_AFTER_EXPIRY,
+  'SIGNER_PRIVATE_KEY_USAGE_UNPROVEN',
+  'TIMESTAMP_DELAY_SIGNING_TIME_MISSING', 'TIMESTAMP_DELAY_EXCEEDED'];
+export const decisionOf = code => code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : INDETERMINATE.includes(code) ? 'INDETERMINATE' : 'REJECTED';
+const RECEIPT_CODES = ['CADES_LT_STATUS_RECEIPT', 'RECEIPT_RECORD_MISMATCH', 'SOURCE_NOT_ADMITTED', 'RECEIPT_BEFORE_RECORD',
+  'RECORD_NOT_YET_KNOWN'];
 
 // DER SET OF members in ascending order; equal neighbours are duplicates.
 function derSetMembers(nodes, duplicate, order) {
@@ -222,7 +233,8 @@ function evidenceBinding({entry, contentInfo, documentDer, evidence, crls, ocsps
   const timestampEvidence = chains.map(chain => children(chain).map(() => evidence));
   const result = assessRawErs({evidenceDer: entry.token, objectDer: contentInfo, timestampEvidence,
     alsoBoundDer: [documentDer], crls, ocsps});
-  if (result.decision !== 'BOUND_CLAIMS')
+  // A TSA status record that is unsupported or cannot be assessed: the caller reports it after every REJECTED check.
+  if (result.decision !== 'BOUND_CLAIMS' && !result.unsupportedTsaRecord && !result.unreadTsaRecord)
     fail(result.reasons[0] === 'ERS_TREE_BINDING' ? 'CADES_ERS_UNPROTECTED' : result.reasons[0]);
   const first = result.observations[0], last = result.observations[result.observations.length - 1];
   return {lowerMicros: 2n * BigInt(first.genTimeMicros) - BigInt(first.claimedUpperBoundMicros),
@@ -230,7 +242,8 @@ function evidenceBinding({entry, contentInfo, documentDer, evidence, crls, ocsps
     // The first timestamp covers what came before; the last one bounds the record's own end.
     firstUpperMicros: BigInt(first.claimedUpperBoundMicros),
     lastLowerMicros: 2n * BigInt(last.genTimeMicros) - BigInt(last.claimedUpperBoundMicros),
-    evidenceSha256: result.evidenceSha256};
+    evidenceSha256: result.evidenceSha256, latestTsaRecordAt: result.latestTsaRecordAt,
+    unsupported: result.unsupportedTsaRecord ? result.reasons[0] : null, unread: result.unreadTsaRecord ? result.reasons[0] : null};
 }
 
 // Section 6.4 with several attributes (TS 119 122-3 V1.2.1 clause 5.1, RFC 4998
@@ -355,8 +368,8 @@ function revocationRecords(node) {
 // path. The state time is the timestamp upper bound and no record may be
 // issued before the timestamp lower bound. With section 6.3, first holds the
 // positions the first archive index names: the certificate set is checked on
-// those, and a record added later goes through these checks only when the MTC
-// CA issued it; other added data is outside section 6.2.
+// those, and a record added later goes through these checks only when it is proven
+// to come from the MTC CA or its responder; other added data is outside section 6.2.
 function longTerm({certificatesNode, crlsNode, lt, timestamp, certificateDer, stamp, first}) {
   if (!certificatesNode) fail('CADES_LT_CERTIFICATES');
   const all = derSetMembers(children(certificatesNode), 'CADES_LT_CERTIFICATES',
@@ -370,10 +383,10 @@ function longTerm({certificatesNode, crlsNode, lt, timestamp, certificateDer, st
   return {...result, otherRevocationInfo: records.some(r => r.kind === 'OCSP')};
 }
 
-// Whether the MTC CA issued a status record: a CRL by its issuer name, an OCSP
-// response by its CertID issuerNameHash. A record that does not parse counts as
-// the CA's, so that the section 6.2 checks report it.
-function issuedByCa({kind, bytes}, caDer) {
+// Whether a status record names the MTC CA: a CRL by its issuer name, an OCSP
+// response by the issuerNameHash of its first CertID. A record that does not parse counts as one.
+// The name proves nothing; it decides only which unproven later records the result counts.
+function namesCa({kind, bytes}, caDer) {
   try {
     const subject = certificate(caDer).subject;
     if (kind === 'CRL') {
@@ -396,12 +409,36 @@ function issuedByCa({kind, bytes}, caDer) {
   }
 }
 
+// Section 6.2: evidence in the document that is later than the application's evaluation time leaves no positive result.
+// uppers are proven upper bounds of its timestamps (microseconds), records the issue times of authenticated status
+// records (seconds or null). An evaluation time equal to either passes.
+export function assertEvaluationTime(evaluatedAt, {uppers = [], records = []}) {
+  const at = BigInt(evaluatedAt) * 1000000n;
+  if (uppers.some(u => BigInt(u) > at) || records.some(r => r !== null && r > evaluatedAt)) fail('CADES_LT_EVALUATION_TIME');
+}
+
+// Section 6.2, after every REJECTED check: whether the protected status records still show the state of the signing
+// certificate. A record that does not count as good leaves the result open. After the end of the MTC CA certificate, or of the
+// certificate of the delegated responder that signed a record, evidence must prove that the records and the certificates
+// existed by that end: archiveUpperMicros, null for none.
+export function assertStatusCovered(longTerm, evaluatedAt, archiveUpperMicros) {
+  const {statusNotAfter, open} = longTerm.validity;
+  delete longTerm.validity;
+  if (open) fail(open);
+  if (evaluatedAt > statusNotAfter && (archiveUpperMicros === null || archiveUpperMicros > BigInt(statusNotAfter) * 1000000n))
+    fail('REVOCATION_ISSUER_OUT_OF_BOUNDS');
+}
+
+// None for a record of a delegate whose own issuance is open: it is not authenticated.
+const issuedTimes = result => result.issuanceOpenFor === 'DELEGATE' ? []
+  : [result.producedAt, result.thisUpdate].filter(Number.isSafeInteger);
+
 // The section 6.2 checks on carried certificates and status records, shared
 // with the section 6.5 DSS. stamp is the admitted signature timestamp result.
 // The proof rests on records (the protected set when archive timestamps exist).
-// A record the MTC CA issued among laterRecords is checked only for conflict: a
-// valid one that shows revocation by the upper bound, or contradicts the proof,
-// rejects; one that fails its own checks adds nothing either way.
+// A record among laterRecords counts when a verified signature proves that it comes from the MTC CA or its responder. One that
+// shows revocation by the upper bound, contradicts the proof, or cannot be assessed leaves no positive result, unless it
+// makes no usable statement about the certificate (withoutStatement). An unproven one has no effect and is counted.
 function longTermValues({carried, records: carriedRecords, laterRecords = [], lt, timestamp, certificateDer, stamp}) {
   const suppliedResponder = lt.responderDer;
   const responderRelative = lt.responderRelative;
@@ -412,6 +449,14 @@ function longTermValues({carried, records: carriedRecords, laterRecords = [], lt
       responderRelative !== undefined || responderMtcPolicy !== undefined :
       (responderRelative === undefined) === (responderMtcPolicy === undefined))
     fail('CADES_LT_RESPONDER_PROOF');
+  // The status of the caller's responder by its key (profile section P1.2.7): a responder CRL admitted by
+  // statusPolicy.responderCrlSha256 and the other certificates of its key, under the input checks of the MTC status entry.
+  // Without the caller's responder either member is refused as the status entry refuses it: an input error that ends the call.
+  const suppliedResponderCrl = lt.responderCrlDer, suppliedKeyCertificates = lt.responderKeyCertificates;
+  if (responderDer === undefined && (suppliedResponderCrl !== undefined || suppliedKeyCertificates !== undefined))
+    throw Object.assign(new Error('RAW_STATUS_INPUT'), {code: 'RAW_STATUS_INPUT'});
+  const responderCrlDer = suppliedResponderCrl === undefined ? undefined : snapshotMtcBuffer(suppliedResponderCrl, 'RAW_STATUS_INPUT');
+  const responderKeyCertificates = Array.isArray(suppliedKeyCertificates) ? [...suppliedKeyCertificates] : suppliedKeyCertificates;
   const required = [certificateDer, lt.issuerDer, timestamp.tsaDer, timestamp.issuerDer,
     ...(responderDer === undefined ? [] : [responderDer])];
   if (required.some((item, index) => required.findIndex(candidate => candidate.equals(item)) !== index))
@@ -423,7 +468,7 @@ function longTermValues({carried, records: carriedRecords, laterRecords = [], lt
   const micros = seconds => BigInt(seconds) * 1000000n;
   const lower = BigInt(stamp.genTimeMicros) - BigInt(stamp.accuracyMicros);
   const upper = BigInt(stamp.claimedUpperBoundMicros);
-  if (micros(lt.evaluatedAt) < upper) fail('CADES_LT_EVALUATION_TIME');
+  assertEvaluationTime(lt.evaluatedAt, {uppers: [upper]});
   // negative: a conflict record read as negative evidence (section 6.3 principle).
   // delta: a carried delta CRL combined with this base CRL.
   let admittedReceipts;
@@ -433,11 +478,12 @@ function longTermValues({carried, records: carriedRecords, laterRecords = [], lt
     if (!admittedReceipts || Array.isArray(admittedReceipts) || typeof admittedReceipts !== 'object')
       fail('CADES_LT_STATUS_RECEIPT');
   }
-  const receiptFor = bytes => {
+  const receiptFor = (bytes, later = false) => {
     const recordSha256 = digest('sha256', bytes).toString('hex');
     if (admittedReceipts) {
       const receipt = admittedReceipts[recordSha256];
-      if (!receipt) fail('CADES_LT_STATUS_RECEIPT');
+      // Of a later record the signature is checked first (RECEIPT_MISSING).
+      if (!receipt && !later) fail('CADES_LT_STATUS_RECEIPT');
       return receipt;
     }
     return {recordSha256, observedAt: lt.evaluatedAt, sourceId: lt.statusPolicy.sourceId};
@@ -445,43 +491,63 @@ function longTermValues({carried, records: carriedRecords, laterRecords = [], lt
   // An issuance that lacks only a cosigner key leaves the records' conclusion open, so the checks go on and
   // the caller reports the code after them.
   let issuanceOpen = null;
+  // Issue times of the records whose signature verified, GOOD or not.
+  const issueTimes = [];
   const evaluate = (record, negative) => {
     const result = evaluateRecord(record, negative);
+    issueTimes.push(...issuedTimes(result));
     if (!result.issuanceOpenFor) return result;
     issuanceOpen ??= result.reasons[0];
     return {...result, reasons: result.reasons.slice(1)};
   };
-  const evaluateRecord = ({kind, bytes, delta}, negative = false) => assessRawMtcStatus({kind, recordDer: bytes,
+  const mtcCa = certificate(lt.issuerDer);
+  const caPath = lt.relative !== undefined || lt.mtcPolicy !== undefined ? {directMtcCa: true} : {};
+  // carried: a responder certificate that a later OCSP response carries, with the policy that proves it.
+  const evaluateRecord = ({kind, bytes, delta, later, carried: own}, negative = false) => mtcStatusForDocument({kind, recordDer: bytes,
     targetDer: certificateDer, negativeEvidence: negative,
     issuerDer: lt.issuerDer, stateAt: lt.evaluatedAt, knownAt: lt.evaluatedAt,
     ...(lt.relative ? {relative: lt.relative} : {mtcPolicy: lt.mtcPolicy}), policy: lt.statusPolicy,
-    admittedReceipt: receiptFor(bytes),
-    ...(kind === 'OCSP' && responderDer !== undefined &&
-      !ocspSignedBy(bytes, lt.issuerDer,
-        lt.relative !== undefined || lt.mtcPolicy !== undefined ? {directMtcCa: true} : {}) ? {
+    admittedReceipt: receiptFor(bytes, later),
+    ...(own ? {responderDer: own.der, responderMtcPolicy: own.mtcPolicy} : kind === 'OCSP' && responderDer !== undefined &&
+      !ocspSignedBy(bytes, lt.issuerDer, caPath) ? {
       responderDer,
       ...(responderRelative === undefined ? {} : {responderRelative}),
-      ...(responderMtcPolicy === undefined ? {} : {responderMtcPolicy})} : {}),
+      ...(responderMtcPolicy === undefined ? {} : {responderMtcPolicy}),
+      ...(responderCrlDer === undefined ? {} : {responderCrlDer}),
+      ...(responderKeyCertificates === undefined ? {} : {responderKeyCertificates})} : {}),
     ...(delta ? {deltaDer: delta, admittedDeltaReceipt: receiptFor(delta)} : {})});
   const assess = (record, {negative = false, evaluated} = {}) => {
     const {kind, bytes} = record;
     const result = evaluated ?? evaluate(record, negative);
     const unproven = result.issuanceOpenFor === 'DELEGATE';
+    // Before the reasons of a record that the receipt rule refuses because it is issued after the evaluation time.
+    assertEvaluationTime(lt.evaluatedAt, {records: issuedTimes(result)});
+    // Several statements of one record about the certificate, or of a base CRL and its delta: each is compared with the upper
+    // bound, so none hides another.
+    const at = s => statementTime(s, lt.statusPolicy.compromiseMode);
+    const several = result.baseStatements ? [result, ...result.baseStatements] : result.statements ?? [];
+    const revocations = several.filter(s => !isHold(s)).map(at), holds = several.filter(isHold).map(at);
+    const revokedInTime = revocations.some(t => micros(t) <= upper);
     // A hold at or before the upper bound may cover the signing time, released or not.
-    const hold = HOLD.includes(result.reasons[0]) ? result.holdTime : result.releasedHold?.holdTime;
-    if (hold !== undefined && !unproven && micros(hold) <= upper) fail('CADES_LT_CERTIFICATE_ON_HOLD');
-    if (HOLD.includes(result.reasons[0])) result.status = 'GOOD';
-    else if (result.reasons.length && !TIME_ONLY.includes(result.reasons[0])) fail(result.reasons[0]);
+    const hold = holds.length ? Math.min(...holds) : HOLD.includes(result.reasons[0]) ? result.holdTime : result.releasedHold?.holdTime;
+    if (hold !== undefined && !unproven && !revokedInTime && micros(hold) <= upper) fail('CADES_LT_CERTIFICATE_ON_HOLD');
+    if (HOLD.includes(result.reasons[0]) && !revocations.length) result.status = 'GOOD';
+    const expired = !record.later && STATUS_AFTER_EXPIRY.includes(result.reasons[0]);
+    if (!HOLD.includes(result.reasons[0]) && !expired && result.reasons.length && !TIME_ONLY.includes(result.reasons[0]))
+      fail(result.reasons[0] === 'RECEIPT_MISSING' ? 'CADES_LT_STATUS_RECEIPT' : result.reasons[0]);
     const issuedAt = kind === 'OCSP' ? result.producedAt : result.baseThisUpdate ?? result.thisUpdate;
     if (micros(issuedAt) < lower && !negative) fail('CADES_LT_STATUS_BEFORE_TIMESTAMP');
+    if (expired) return {kind, status: 'UNPROVEN', open: result.reasons[0], signerSha256: result.signerSha256};
     if (result.status !== 'GOOD' && result.status !== 'REVOKED') fail('CADES_LT_STATUS_UNKNOWN');
     // A record of a delegate whose own issuance is open shows neither GOOD nor REVOKED.
     if (unproven) return {kind, status: 'UNPROVEN', signerSha256: result.signerSha256};
-    const effective = result.status !== 'REVOKED' ? null :
-      lt.statusPolicy.compromiseMode === 'use-invalidity-date' && result.invalidityDate !== null
-        ? Math.min(result.revocationTime, result.invalidityDate) : result.revocationTime;
+    // A delegated responder's good response from after the end of the CA lacks the CA's authority; a revocation counts.
+    if (result.status === 'GOOD' && kind === 'OCSP' && result.signerSha256 !== mtcCa.sha256 && issuedAt > mtcCa.validUntil)
+      return {kind, status: 'UNPROVEN', open: 'REVOCATION_ISSUER_OUT_OF_BOUNDS', signerSha256: result.signerSha256};
+    const effective = result.status !== 'REVOKED' ? null : revocations.length ? Math.min(...revocations) : at(result);
     // An upper-bound revokedGroups time after the upper bound cannot show the signature preceded the revocation.
-    if (result.revocationTimeBound && (effective !== null ? micros(effective) > upper : hold !== undefined))
+    if (several.length ? !revokedInTime && several.some(s => s.timeBound && micros(at(s)) > upper) :
+        result.revocationTimeBound && (effective !== null ? micros(effective) > upper : hold !== undefined))
       fail('CRL_REVOKED_GROUP_TIME_UNKNOWN');
     return {kind, status: result.status, issuedAt, thisUpdate: result.thisUpdate,
       ...(kind === 'OCSP' ? {signerSha256: result.signerSha256} : {}),
@@ -494,34 +560,93 @@ function longTermValues({carried, records: carriedRecords, laterRecords = [], lt
   if (responderDer !== undefined && !assessedRecords.some(r =>
       r.kind === 'OCSP' && r.signerSha256 === digest('sha256', responderDer).toString('hex')))
     fail('CADES_LT_RESPONDER_PROOF');
-  const records = assessedRecords.map(({signerSha256, ...record}) => record);
-  const conflicting = laterRecords.filter(r => issuedByCa(r, lt.issuerDer)).flatMap(r => {
+  const open = STATUS_AFTER_EXPIRY.concat('REVOCATION_ISSUER_OUT_OF_BOUNDS').find(c => assessedRecords.some(r => r.open === c)) ?? null;
+  const records = assessedRecords.map(({signerSha256, open: _, ...record}) => record);
+  // What proves a later record: the CA key ('CA'), the caller's responder ('RESPONDER'), or a responder certificate in the
+  // response that a standalone policy of the caller proves, authorized for OCSP; null for none. The issuance and the role are
+  // checked before the signature, so a response that anyone can add leaves no classical signature in the result.
+  const authorityOf = record => {
+    const {kind, bytes} = record;
+    if (kind === 'CRL') return crlSignedBy(bytes, certificate(lt.issuerDer), caPath) ? 'CA' : null;
+    if (ocspSignedBy(bytes, lt.issuerDer, caPath)) return 'CA';
+    if (responderDer !== undefined && ocspSignedBy(bytes, responderDer, caPath)) return 'RESPONDER';
+    // A carried certificate with a version or cA form fault is not proven here (its issuance entry carries the fault), so it
+    // takes no part, and a record that only such a certificate signs stays unauthenticated.
+    for (const der of ocspCertificates(bytes)) {
+      if (mtcProofForm(der) !== 'standalone') continue;
+      for (const mtcPolicy of [lt.mtcPolicy, responderMtcPolicy]) {
+        // A call that only judges the issuance of a carried certificate refuses its version mark, so a
+        // certificate with one is not proven here and the record stays unauthenticated.
+        if (mtcPolicy === undefined) continue;
+        const proof = assessMtcSignerIssuance({certificateDer: der, mtcPolicy});
+        if (!proof.proven || proof.formFault) continue;
+        const own = {der, mtcPolicy};
+        const {reasons, issuanceOpenFor} = evaluateRecord({...record, carried: own});
+        // The first reason of a target whose issuance is open is about the target.
+        const code = reasons[issuanceOpenFor ? 1 : 0] ?? '';
+        if (!/^(MTC_|RESPONDER_|OCSP_RESPONDER_|OCSP_SIGNER_)/.test(code) && ocspSignedBy(bytes, der, caPath)) return own;
+      }
+    }
+    return null;
+  };
+  // The closed list of proven later records without a usable statement about the certificate: they need no receipt and
+  // count only for the evaluation time, when they can be read. Any other record that cannot be assessed leaves no positive result.
+  const withoutStatement = ({kind, bytes}, result) => {
+    const code = result.reasons[0];
+    if (kind === 'OCSP') return code === 'OCSP_TARGET_NOT_FOUND' || result.status === 'UNKNOWN';
+    return code === 'CRL_STATUS_REFERRAL_UNSUPPORTED' ||
+      (['CRL_PARTITION_UNSUPPORTED', 'CRL_TARGET_SCOPE_UNPROVEN', 'CRL_DISTRIBUTION_NOT_ADMITTED', 'CRL_DELTA_UNSUPPORTED',
+        'CRL_REVOCATION_AFTER_ISSUE'].includes(code) && !crlMayNameTarget(bytes, certificate(certificateDer)));
+  };
+  const conflicting = [], failures = [];
+  let unauthenticatedLaterRecords = 0;
+  for (const carriedRecord of laterRecords) {
+    const record = {...carriedRecord, later: true};
+    const authority = authorityOf(record);
+    const evaluated = authority === null ? null : evaluate(typeof authority === 'string' ? record : {...record, carried: authority});
+    // The record of a responder whose own issuance is open is not proven either.
+    if (evaluated === null || evaluated.issuanceOpenFor === 'DELEGATE') {
+      if (namesCa(record, lt.issuerDer)) unauthenticatedLaterRecords++;
+      continue;
+    }
+    if (withoutStatement(record, evaluated)) {
+      // A CRL that only a rule protecting a positive conclusion refuses still shows its issue time.
+      if (record.kind === 'CRL' && !issuedTimes(evaluated).length) evaluate(record, true);
+      continue;
+    }
+    // The caller did not give this responder, so its record is not assessed.
+    if (typeof authority !== 'string') { failures.push('CADES_LT_RESPONDER_PROOF'); continue; }
     try {
-      return [assess(r)];
+      conflicting.push(assess(record, {evaluated}));
     } catch (error) {
       if (!(error instanceof DerError)) throw error;
       // A revocation statement still counts when only rules that protect a positive
-      // conclusion failed; a GOOD record must pass every rule.
+      // conclusion failed; a GOOD record must pass every rule. A record that fails this reading too gives its code.
       try {
-        const statement = assess(r, {negative: true});
-        return statement.status === 'REVOKED' ? [statement] : [];
+        const statement = assess(record, {negative: true});
+        if (statement.status === 'REVOKED') conflicting.push(statement);
       } catch (again) {
-        // A hold at or before the upper bound counts on the re-read too.
-        // So does a revocation group it cannot evaluate, or an upper-bound group time, or a crlScope.
-        if (again instanceof DerError && !['CADES_LT_CERTIFICATE_ON_HOLD', 'CRL_REVOKED_GROUP_TIME_UNKNOWN',
-          'CRL_REVOKED_GROUPS_UNSUPPORTED', 'CRL_TO_BE_REVOKED_UNSUPPORTED', 'CRL_SCOPE_UNSUPPORTED'].includes(again.code)) return [];
-        throw again;
+        if (!(again instanceof DerError)) throw again;
+        failures.push(again.code);
       }
     }
-  });
+  }
   const all = [...records, ...conflicting];
   const revoked = all.filter(r => r.status === 'REVOKED');
   // A GOOD record for a time at or after a carried revocation contradicts it.
   if (all.some(g => g.status === 'GOOD' &&
       revoked.some(r => g.thisUpdate >= r.effectiveRevocationAt))) fail('CADES_LT_STATUS_CONFLICT');
   if (revoked.some(r => micros(r.effectiveRevocationAt) <= upper)) fail('CADES_LT_REVOKED');
-  return {stateAtMicros: upper.toString(), statusRecords: records,
-    ...(laterRecords.length ? {conflictCheckedRecords: conflicting.length} : {}),
+  assertEvaluationTime(lt.evaluatedAt, {records: issueTimes});
+  // The other failures of later records: receipts, a responder that was not given, and any other code that rejects come before
+  // the codes that leave the result open; within each group the order in the document decides.
+  const failure = failures.find(c => RECEIPT_CODES.includes(c)) ?? failures.find(c => c === 'CADES_LT_RESPONDER_PROOF') ??
+    failures.find(c => decisionOf(c) === 'REJECTED') ?? failures[0];
+  if (failure !== undefined) fail(failure);
+  // A given responder signed at least one of the records.
+  const statusNotAfter = responderDer === undefined ? mtcCa.validUntil : Math.min(mtcCa.validUntil, certificate(responderDer).validUntil);
+  return {stateAtMicros: upper.toString(), statusRecords: records, validity: {statusNotAfter, open},
+    ...(laterRecords.length ? {conflictCheckedRecords: conflicting.length, unauthenticatedLaterRecords} : {}),
     ...(issuanceOpen ? {issuanceOpen} : {}),
     otherRevocationInfo: records.some(r => r.kind === 'OCSP')};
 }
@@ -590,6 +715,8 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
     // document comes first. It is reported after every REJECTED check.
     let issuanceOpen = !signer.proven && MTC_ISSUANCE_OPEN.includes(issuance.reason) ? issuance.reason : null;
     if (!signer.proven && !issuanceOpen) fail(issuance.reason);
+    // The signer's form fault is refused at the signer step, before its status is read (profile section P1.2.19).
+    if (signer.formFault) fail('DER_MALFORMED');
     const cert = certificate(certificateDer);
     signerConstraints(cert);
     // Reported; with a signature timestamp also decided below.
@@ -688,7 +815,7 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
           signatureStamp: timestampResult});
         longTermResult = longTerm({certificatesNode, crlsNode, lt, timestamp, certificateDer,
           stamp: timestampResult, first: archiveResult.first});
-        // TSA revocation evidence among the CRLs and OCSP responses, used only negatively:
+        // TSA revocation evidence among the CRLs and OCSP responses, used only negatively and for its time:
         // the signature timestamp heads the chain, the archive timestamps follow.
         const tsaCheck = chainTsaStatus({admitted, stamps: archiveResult.timing,
           signature: {...timestamp, lowerMicros: BigInt(timestampResult.genTimeMicros) - BigInt(timestampResult.accuracyMicros),
@@ -696,6 +823,7 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
           crls: revocationRecords(crlsNode).filter(r => r.kind === 'CRL').map(r => r.bytes),
           ocsps: revocationRecords(crlsNode).filter(r => r.kind === 'OCSP').map(r => r.bytes)});
         if (tsaCheck.failure?.decision === 'REJECTED') fail(tsaCheck.failure.code);
+        assertEvaluationTime(lt.evaluatedAt, {uppers: archiveResult.timing.map(t => t.upperMicros), records: [tsaCheck.latestRecordAt]});
         signatureTsaStatus = tsaCheck.signatureStatus;
         archiveResult.stamps.forEach((stamp, k) => Object.assign(stamp, tsaCheck.statuses[k]));
         archiveResult.tsaCheck = tsaCheck;
@@ -710,6 +838,8 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
         const before = archiveResult ? archiveResult.timing[archiveResult.timing.length - 1].lowerMicros
           : BigInt(timestampResult.genTimeMicros) - BigInt(timestampResult.accuracyMicros);
         if (evidenceResults[0].values.some(v => v.firstUpperMicros < before)) fail('CADES_ERS_TIME_ORDER');
+        assertEvaluationTime(lt.evaluatedAt, {uppers: evidenceResults.map(r => r.maxUpperMicros),
+          records: evidenceResults.flatMap(r => r.values.map(v => v.latestTsaRecordAt))});
         recordResult = evidenceResults;
       }
     } else if (timestamp !== undefined) {
@@ -724,16 +854,31 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
         fail(timestampResult.reasons[0] ?? 'CADES_TIMESTAMP');
       assertSignerStarted(cert, timestampResult.claimedUpperBoundMicros);
     } else if (unsigned.length) fail('CADES_UNSIGNED_ATTRIBUTE');
+    // An unsupported record about a TSA, after every REJECTED check and before an INDETERMINATE result.
+    const unsupportedRecord = archiveResult?.tsaCheck.failure?.decision === 'UNSUPPORTED' ? archiveResult.tsaCheck.failure.code
+      : recordResult?.flatMap(r => r.values).find(v => v.unsupported !== null)?.unsupported;
+    if (unsupportedRecord) fail(unsupportedRecord);
     // PAdES has its own later checks and reports it after them.
     if (issuanceOpen && !deferCoverage) fail(issuanceOpen);
     // After every REJECTED check; without a signature timestamp (B-B) the validity is only reported.
     if (timestampResult && !deferCoverage) assertSignerCovered(cert, timestampResult.claimedUpperBoundMicros);
+    // The first archive timestamp that is still supported, or else the first timestamp of the first evidence record.
+    const recordUpperMicros = recordResult?.[0].values.map(v => v.firstUpperMicros).reduce((a, b) => (b > a ? b : a)) ?? null;
+    if (longTermResult) assertStatusCovered(longTermResult, lt.evaluatedAt, archiveResult?.tsaCheck.firstSupportedUpperMicros ??
+      recordUpperMicros);
     // Section 6.1 admits no signing-time attribute, so a time-stamp delay constraint cannot be met.
     if (timestampDelaySeconds !== undefined)
       assertTimestampDelay(undefined, timestampDelaySeconds, timestampResult.claimedUpperBoundMicros);
     // An unsupported newest claim leaves the result indeterminate; the existence
     // time falls back to the newest archive timestamp still supported.
+    const unread = recordResult?.flatMap(r => r.values).find(v => v.unread !== null);
+    if (unread) return {decision: 'INDETERMINATE', reason: unread.unread, signedDataSha256};
     const unsupported = archiveResult?.tsaCheck.failure;
+    // PAdES checks its own timestamps. Every evidence record has the same TSA, so a renewal cannot cover the end of that TSA.
+    if (longTermResult && !unsupported) assertTsaCertificatesCovered(lt.evaluatedAt, [
+      {authorities: [timestamp], upperMicros: BigInt(timestampResult.claimedUpperBoundMicros)},
+      ...(archiveResult?.timing ?? []).map(t => ({authorities: [admitted[t.tsa]], upperMicros: t.upperMicros})),
+      ...(recordResult ? [{authorities: [evidence], upperMicros: recordUpperMicros}] : [])]);
     const newest = archiveResult?.tsaCheck.newestSupported;
     return {decision: unsupported ? 'INDETERMINATE' : recordResult ? 'CADES_ERS_BOUND_CLAIMS'
       : archiveResult ? 'CADES_LTA_BOUND_CLAIMS' : longTermResult ? 'CADES_LT_BOUND_CLAIMS'
@@ -758,18 +903,19 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
   } catch (error) {
     if (!(error instanceof DerError)) throw error;
     // An evidence-record TSA status that leaves the newest claim unsupported is indeterminate.
-    const indeterminate = [...MTC_ISSUANCE_OPEN, 'ARCHIVE_TSA_COMPROMISED', 'ARCHIVE_TSA_REVOCATION_OVERLAP', 'ARCHIVE_TSA_ON_HOLD', 'ARCHIVE_TSA_HOLD_OVERLAP',
-      'CADES_LT_CERTIFICATE_ON_HOLD', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', 'TARGET_NO_REVOCATION_AVAILABLE',
-      'SIGNER_CERT_OUT_OF_BOUNDS', 'SIGNER_PRIVATE_KEY_USAGE_UNPROVEN',
-      'TIMESTAMP_DELAY_SIGNING_TIME_MISSING', 'TIMESTAMP_DELAY_EXCEEDED'].includes(error.code);
-    return {decision: error.code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : indeterminate ? 'INDETERMINATE' : 'REJECTED',
-      reason: error.code, signedDataSha256};
+    return {decision: decisionOf(error.code), reason: error.code, signedDataSha256};
   }
 }
 
 // Section 6.5 applies the section 6.2 value checks to DSS certificates and
 // status records. Returns the long-term result or throws a DerError.
 export function assessLongTermValues({carried, records, laterRecords, lt, timestamp, certificateDer, stamp}) {
+  // The signer's form fault (its version, or a basicConstraints value that cannot be read) is refused before its status is
+  // read, as at the signer step of the signature entries (profile section P1.2.19); a revocation of the signer after the
+  // stamp does not make the values usable. A certificate that does not parse is left to the steps below.
+  let fault = null;
+  try { fault = formFault(certificate(certificateDer)); } catch (error) { if (!(error instanceof DerError)) throw error; }
+  if (fault) fail(fault);
   const result = longTermValues({carried, records, laterRecords, lt, timestamp, certificateDer, stamp});
   delete result.otherRevocationInfo;
   return result;

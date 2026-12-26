@@ -285,6 +285,11 @@ nonce, TSA role and status, and protection deadline before atomically publishing
 the assembled ERS and completing the operation. It never silently repeats an
 uncertain external execution. Completed result lookup does not renew authority or
 create a new timestamp.
+When the token that completed the operation carries
+[revocation records](timestamp-time.md#revocation-records-inside-a-token), the
+coordinator stores their number beside the publication, and `renew`, `reconcile`
+and `result` report it, also in a replay without the token. The publication itself
+is unchanged. An operation that an earlier version completed has no such mark.
 
 Reconciliation also requires the saved request to match the existing operation
 reservation's digest before token verification or recovery callbacks. A saved

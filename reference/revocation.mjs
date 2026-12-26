@@ -1,4 +1,4 @@
-import { constants, createHash, createPublicKey, verify as verifySignature } from 'node:crypto';
+import { createHash, createPublicKey } from 'node:crypto';
 import { statusResult, evaluateStatusEvidence } from './status-result.mjs';
 import {
   seq,
@@ -13,7 +13,6 @@ import {
   intValue,
   sha256,
   sign,
-  verify,
   equal,
   requireThat,
   now,
@@ -22,6 +21,7 @@ import {
   ALG,
 } from './core.mjs';
 import { algID, generalizedTime, extension, parseCertificate } from './pki.mjs';
+import { checkSignature } from './signature-algorithms.mjs';
 const nonceOID = '1.3.6.1.5.5.7.48.1.2',
   basicOID = '1.3.6.1.5.5.7.48.1.1',
   sha256OID = '2.16.840.1.101.3.4.2.1',
@@ -43,22 +43,24 @@ function matchingOCSPCertID(actual, expectedRaw) {
       expected.children[i + 1].tag === tag &&
       equal(actual.children[i + 1].raw, expected.children[i + 1].raw));
 }
-function validOCSPSignature(tbs, algorithm, signature, issuerPublicKey) {
-  if (signature.tag !== 3 || signature.value.length < 2 || signature.value[0] !== 0)
-    return false;
-  const bytes = signature.value.subarray(1);
-  if (issuerPublicKey.asymmetricKeyType === 'rsa') {
-    return algorithm.tag === 0x30 && [1, 2].includes(algorithm.children.length) &&
-      algorithm.children[0].tag === 6 &&
-      oidText(algorithm.children[0]) === sha256WithRSAEncryptionOID &&
-      (algorithm.children.length === 1 ||
-        (algorithm.children[1].tag === 5 && algorithm.children[1].value.length === 0)) &&
-      verifySignature('sha256', tbs.raw,
-        { key: issuerPublicKey, padding: constants.RSA_PKCS1_PADDING }, bytes);
-  }
-  return equal(algorithm.raw, algID(issuerPublicKey.asymmetricKeyType)) &&
-    verify(tbs.raw, bytes, issuerPublicKey);
+/**
+ * Refuses status evidence with a wrong signature and tells whether its algorithm is selected. A
+ * sound signature of another algorithm, and one that cannot be checked, are reported as
+ * UNSUPPORTED only after every other check, so other defects of the evidence stay INVALID.
+ */
+function selectedStatusSignature(tbs, algorithm, signature, publicKey, prefix, alsoSelected = []) {
+  requireThat(
+    signature.tag === 3 && signature.value.length > 1 && signature.value[0] === 0,
+    prefix + '_SIGNATURE',
+  );
+  const result = checkSignature(algorithm, tbs.raw, signature.value.subarray(1), publicKey);
+  requireThat(result === 'SOUND' || result === 'UNLISTED', prefix + '_SIGNATURE');
+  const selected = Object.hasOwn(ALG, publicKey.asymmetricKeyType)
+    ? [ALG[publicKey.asymmetricKeyType].oid] : alsoSelected;
+  return result === 'SOUND' && selected.includes(oidText(algorithm.children[0]));
 }
+const unselectedStatus = (prefix) =>
+  statusResult('UNSUPPORTED', prefix + '_SIGNATURE_ALGORITHM_UNSUPPORTED');
 function parseTime(n) {
   const s = n.value.toString('ascii');
   requireThat(n.tag === 24 && /^\d{14}Z$/.test(s), 'STATUS_TIME');
@@ -178,13 +180,7 @@ function inspectCRL(
   requireThat(root.tag === 0x30 && root.children?.length === 3, 'CRL_STRUCTURE');
   const [tbs, algorithm, signature] = root.children;
   requireThat(tbs.tag === 0x30, 'CRL_STRUCTURE');
-  requireThat(
-    equal(algorithm.raw, algID(publicKey.asymmetricKeyType)) &&
-      signature.tag === 3 &&
-      signature.value[0] === 0 &&
-      verify(tbs.raw, signature.value.subarray(1), publicKey),
-    'CRL_SIGNATURE',
-  );
+  const selected = selectedStatusSignature(tbs, algorithm, signature, publicKey, 'CRL');
   const a = tbs.children;
   requireThat([6, 7].includes(a.length), 'CRL_STRUCTURE');
   requireThat(
@@ -231,6 +227,7 @@ function inspectCRL(
     requireThat(reason !== 8, 'DELTA_CRL_UNSUPPORTED');
     if (s === BigInt(serial) && Math.min(revokedAt, invalidityDate) <= at) result = 'REVOKED';
   }
+  if (!selected) return unselectedStatus('CRL');
   if (thisUpdate > knowledgeTime) result = 'NOT_YET_KNOWN';
   else if (result !== 'REVOKED' && nextUpdate <= knowledgeTime) result = 'STALE';
   return statusResult(result, result === 'GOOD' ? undefined : 'CRL_' + result,
@@ -379,7 +376,8 @@ function inspectOCSP(raw, { request, issuerPublicKey, at = now(), knowledgeTime 
         certs.children[0].children.every(isCertificateEnvelope))),
     'OCSP_SIGNATURE',
   );
-  requireThat(validOCSPSignature(tbs, algorithm, signature, issuerPublicKey), 'OCSP_SIGNATURE');
+  const selected = selectedStatusSignature(tbs, algorithm, signature, issuerPublicKey, 'OCSP',
+    [sha256WithRSAEncryptionOID]);
   const a = tbs.children,
     rawKey = parseDER(spki(issuerPublicKey)).children[1].value.subarray(1);
   requireThat(
@@ -414,6 +412,7 @@ function inspectOCSP(raw, { request, issuerPublicKey, at = now(), knowledgeTime 
     revocation = s[1].tag === 0xa1 ? parseOCSPRevokedInfo(s[1]) : {},
     { revokedAt, revocationReason } = revocation;
   requireThat(nextUpdate > thisUpdate && producedAt >= thisUpdate, 'OCSP_INTERVAL');
+  if (!selected) return unselectedStatus('OCSP');
   const details = { thisUpdate, nextUpdate, producedAt, ...revocation };
   let status = s[1].tag === 0x80 ? 'GOOD' : s[1].tag === 0x82 ? 'UNKNOWN' : revokedAt <= at ? 'REVOKED' : 'GOOD';
   if (producedAt > knowledgeTime || thisUpdate > knowledgeTime) status = 'NOT_YET_KNOWN';

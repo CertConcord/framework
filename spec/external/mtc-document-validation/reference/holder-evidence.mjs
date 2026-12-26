@@ -11,7 +11,7 @@
 // records checked by assessRawErs, each with the timestamp evidence the verifier admitted for it, and their
 // timestamps by the P4 lifetime check; who delivered a record does not matter.
 import {createHash, createHmac} from 'node:crypto';
-import {classicalAdmitted} from './cert-der.mjs';
+import {certificate, classicalAdmitted} from './cert-der.mjs';
 import {assertPreservationLifetimesMicros} from './lifetimes.mjs';
 import {assessRawErs, evidenceChains} from './raw-ers.mjs';
 import {assessRawTransferClaims} from './raw-transfer-claims.mjs';
@@ -58,7 +58,8 @@ const optionalBuffer = value => {
 
 // A record comes with its own timestamp evidence, the assessRawErs shape timestampEvidence[chain][stamp]: the TSA
 // and issuer certificates and TSA policy the verifier admitted for that timestamp, and protectedUntil, the Unix
-// second until which the verifier's policy holds that timestamp protected. The record itself admits no TSA.
+// second until which the verifier's policy holds that timestamp protected; it can only shorten the protection that the
+// two certificates give. The record itself admits no TSA.
 function readRecord(record) {
   if (!record || typeof record !== 'object' || !Buffer.isBuffer(record.evidenceDer) ||
       !Array.isArray(record.timestampEvidence) || !record.timestampEvidence.every(chain => Array.isArray(chain) &&
@@ -66,6 +67,14 @@ function readRecord(record) {
           stamp.policy && seconds(stamp.protectedUntil) && stamp.protectedUntil > 0)))
     fail('HOLDER_INPUT');
   return record;
+}
+
+// The first microsecond at which a timestamp is no longer protected: the time the policy gives, or the first one after the end of
+// the TSA certificate or of its CA certificate, whichever is earliest. A certificate is valid through its notAfter second.
+function protectedEnd({tsaDer, issuerDer, protectedUntil}) {
+  const given = BigInt(protectedUntil) * MICROS;
+  const ended = BigInt(Math.min(certificate(tsaDer).validUntil, certificate(issuerDer).validUntil)) * MICROS + 1n;
+  return given < ended ? given : ended;
 }
 
 // One record checked for one binding: objectDer, with the further members of its first data group. The first chain
@@ -78,7 +87,7 @@ function bind({evidenceDer, timestampEvidence}, objectDer, alsoBoundDer) {
   const lifetimes = result.observations.map(o => ({chain: o.chain, genTimeMicros: o.genTimeMicros,
     accuracyMicros: (BigInt(o.claimedUpperBoundMicros) - BigInt(o.genTimeMicros)).toString(),
     poeUpperBoundMicros: o.claimedUpperBoundMicros, hashOID: chains[o.chain].algorithm,
-    validUntilMicros: (BigInt(timestampEvidence[o.chain][o.index].protectedUntil) * MICROS).toString()}));
+    validUntilMicros: protectedEnd(timestampEvidence[o.chain][o.index]).toString()}));
   return {decision: 'BOUND_CLAIMS', reasons: [], classicalSignatures: result.classicalSignatures ?? [], lifetimes,
     lastAlgorithm: chains.at(-1).algorithm};
 }

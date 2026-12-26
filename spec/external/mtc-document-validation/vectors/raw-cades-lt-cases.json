@@ -8,7 +8,7 @@
     {"id":"cades-lt-crl-issued-at-lower-bound","signedData":"lt-crl-good-at-lower-bound","expected":"CADES_LT_BOUND_CLAIMS"},
     {"id":"cades-lt-ocsp-and-crl-good","signedData":"lt-ocsp-and-crl-good","expected":"CADES_LT_BOUND_CLAIMS"},
     {"id":"cades-lt-revoked-after-upper-bound","signedData":"lt-ocsp-revoked-after-upper-bound","expected":"CADES_LT_BOUND_CLAIMS"},
-    {"id":"cades-lt-record-issued-after-evaluation","signedData":"lt-ocsp-good-later","evaluatedAt":1795984828,"expected":"RECEIPT_BEFORE_RECORD"},
+    {"id":"cades-lt-record-issued-after-evaluation","signedData":"lt-ocsp-good-later","evaluatedAt":1795984828,"expected":"CADES_LT_EVALUATION_TIME"},
     {"id":"cades-lt-crl-evaluated-at-upper-bound","signedData":"lt-crl-good-at-lower-bound","evaluatedAt":1795984828,"expected":"CADES_LT_BOUND_CLAIMS"},
     {"id":"cades-lt-evaluated-before-upper-bound","signedData":"lt-crl-good-at-lower-bound","evaluatedAt":1795984827,"expected":"CADES_LT_EVALUATION_TIME"},
     {"id":"cades-lt-ocsp-issued-before-lower-bound","signedData":"lt-ocsp-good-before-lower-bound","expected":"CADES_LT_STATUS_BEFORE_TIMESTAMP"},

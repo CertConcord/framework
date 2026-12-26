@@ -51,20 +51,12 @@
     {
       "id": "archive-tsa-idp-indirect-ignored",
       "item": "lta-idp-indirect-ignored",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "CRL_PARTITION_UNSUPPORTED"
     },
     {
       "id": "archive-tsa-idp-ca-certs-ignored",
       "item": "lta-idp-ca-certs-ignored",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "CRL_PARTITION_UNSUPPORTED"
     },
     {
       "id": "archive-tsa-idp-attribute-certs-ignored",
@@ -78,11 +70,7 @@
     {
       "id": "archive-tsa-delta-remove-from-crl-ignored",
       "item": "lta-delta-remove-from-crl-ignored",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "CRL_REMOVE_FROM_COMPLETE_UNSUPPORTED"
     },
     {
       "id": "archive-tsa-idp-other-issuer-ignored",

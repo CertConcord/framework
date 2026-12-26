@@ -79,6 +79,8 @@ All authenticated same-epoch conflicts and terminal incidents remain applicable.
 
 The initial data protection deadline is derived from the minimum of every original signature/key/hash dependency used in verification. This includes certificate expiry, certificate-signature algorithms, subject-signature algorithms, original status/control signers, raw approver P-256 keys, and commitment hashes. The result exposes `originalProtectionDeadline` and its `protectionLedger`. A supplied `preservationPolicy.dataValidUntil` can only tighten the derived bound. Later-only status successor keys are excluded from this original minimum. Their unpreserved or separately preserved admission is evaluated under K as described above.
 
+Any `EXTERNAL-RFC3161` token used here can carry [revocation records that are not evaluated](timestamp-time.md#revocation-records-inside-a-token). The result then has `unevaluatedRevocation`, one entry for each such token with the number of records and its source in `evidence`: `EVIDENCE_RECORD`, `ORGANIZATION_STATUS` or `CERTIFICATE_STATUS` with the `chain` and `timestamp` in the evidence record, the latter two also with the `index` in `statusMaterial` or `certificateStatusMaterial`, and `AUTHORITY_HISTORY` with the `serial` of the manifest that the token publishes. Only an [organization history source](organization-history-source.md) verifies publication tokens itself; an `authorityResolver` of the caller reports on its own tokens.
+
 Eight originals supply certificates or keys to that minimum, so all eight must be in the package:
 
 | Original                       | What it adds to the minimum                                                                 |

@@ -25,7 +25,7 @@ import {
   validateKeyUsage,
   compositeSignatureAlgorithms,
 } from './pki.mjs';
-import { verifyExternalCMS } from './external-cms.mjs';
+import { carriedRevocationRecords, verifyExternalCMS } from './external-cms.mjs';
 import { readBody } from './transport.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import { postQuantumSubsetKey, postQuantumSubsetSelected } from './post-quantum-subset.mjs';
@@ -430,6 +430,72 @@ function rejectKnownRevocation(info, revokedAt) {
 // the signature itself.
 const deferredSignatureAlgorithm = new WeakMap();
 
+/**
+ * The status query field for a verified token: copies of the revocation records that the token
+ * carries and this verifier has not evaluated. Empty when `info` has no such mark.
+ */
+export function unevaluatedRevocationQuery(info, token) {
+  return info.unevaluatedRevocation
+    ? { unevaluatedRevocation: carriedRevocationRecords(token) }
+    : {};
+}
+
+/**
+ * How many revocation records of each kind a token carries in SignedData.crls, or undefined when
+ * it carries none. `error` is what its verification raised, if anything: a token that it finds
+ * INVALID gets no mark.
+ */
+function unevaluatedRevocationCounts(token, error) {
+  if (error !== undefined && verificationOutcome(error).overall === 'INVALID') return undefined;
+  const carried = carriedRevocationRecords(token);
+  return (
+    carried && {
+      crls: carried.crls.length,
+      ocsp: carried.ocsp.length,
+      other: carried.other.length,
+    }
+  );
+}
+
+/**
+ * Runs the evaluation of a token and gives `note` the mark of the token, or undefined. A caller
+ * that returns a result for a later failure, or for one that leaves the token INDETERMINATE or
+ * UNSUPPORTED, keeps the mark this way.
+ */
+export function notingRevocation(token, note, evaluate) {
+  let value;
+  try {
+    value = evaluate();
+  } catch (error) {
+    note(unevaluatedRevocationCounts(token, error));
+    throw error;
+  }
+  note(unevaluatedRevocationCounts(token));
+  return value;
+}
+
+// The list of marked timestamps that an evidence record function had when it raised an error. An
+// error has no such field of its own: a caller that turns it into a result asks here.
+const failureMarks = new WeakMap();
+export const failureMark = (error) => failureMarks.get(error);
+
+/**
+ * Runs an action. An error that it raises carries the list that `mark` returns, or none. A raised
+ * value that is not an object cannot carry one and stays as it is.
+ */
+export function markingFailure(mark, action) {
+  try {
+    return action();
+  } catch (error) {
+    if (Object(error) === error) {
+      const list = mark(error);
+      if (list) failureMarks.set(error, list);
+      else failureMarks.delete(error);
+    }
+    throw error;
+  }
+}
+
 function finishTimestamp(info, revokedAt) {
   rejectKnownRevocation(info, revokedAt);
   if (info.extensions)
@@ -606,7 +672,10 @@ export async function requestTimestamp(
   const raw = await readBody(response.body, { maxBytes: 1048576 });
   requireThat(raw.length <= 1048576, 'TSA_RESPONSE_SIZE');
   const token = tokenFromResponse(raw);
-  verifyTimestampToken(token, { ...trust, ...request });
+  const { unevaluatedRevocation } = verifyTimestampToken(token, { ...trust, ...request });
+  // The result is the token itself, so the mark is a property of the returned Buffer. A copy of
+  // the bytes does not carry it; verifying the token again reports it again.
+  if (unevaluatedRevocation) token.unevaluatedRevocation = unevaluatedRevocation;
   return token;
 }
 export function cmsTimestampAttribute(token) {
@@ -635,7 +704,11 @@ export function verifyExternalTimestampToken(
       deferUnsupported: true,
     }),
     info = parseTSTInfo(result.content),
-    cert = result.x509;
+    cert = result.x509,
+    carried = unevaluatedRevocationCounts(token);
+  // Records in SignedData.crls change no result here. The mark says that this verifier has not
+  // evaluated them; it reaches the final result of every caller.
+  if (carried) info.unevaluatedRevocation = carried;
   verifyTSAName(info, result.certificate);
   requireThat(
     info.hashOID === hashOID &&

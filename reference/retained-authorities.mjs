@@ -409,13 +409,19 @@ export class ArchiveRenewalCoordinator {
       return null;
     });
     if (prior) {
-      if (prior.status === 'COMPLETED') return decodeCBOR(prior.result);
+      if (prior.status === 'COMPLETED') return this.marked(id, decodeCBOR(prior.result));
       fail('INDETERMINATE', 'ARCHIVE_RENEWAL_UNKNOWN');
     }
     try {
       const token = await this.requestTimestamp(Buffer.from(request.timestampRequest));
       return this.reconcile(request.operationID, token);
     } catch (error) { this.journal.uncertain(id); throw error; }
+  }
+  // The mark of the token that completed the operation. It is stored beside the publication, so a
+  // replay without the token reports what the first call reported.
+  marked(id, value) {
+    const mark = this.journal.get('archive-renewal-unevaluated-revocation', id);
+    return mark ? { ...value, unevaluatedRevocation: { ...mark.value } } : value;
   }
   reconcile(operationID, rawToken) {
     const id = 'archive-renewal:' + b64u(operationID), saved = this.journal.get('archive-renewal-request', id);
@@ -444,12 +450,17 @@ export class ArchiveRenewalCoordinator {
     return this.journal.transaction(() => {
       requireReservation();
       const existing = this.journal.result(id);
-      if (existing.status === 'COMPLETED') return decodeCBOR(existing.result);
+      if (existing.status === 'COMPLETED') return this.marked(id, decodeCBOR(existing.result));
       const published = this.store.publish(publication);
       requireReservation();
       this.journal.reconcile(id, dcbor(published));
-      return published;
+      if (time.unevaluatedRevocation)
+        this.journal.put('archive-renewal-unevaluated-revocation', id, time.unevaluatedRevocation);
+      return this.marked(id, published);
     });
   }
-  result(operationID) { return this.journal.result('archive-renewal:' + b64u(operationID)); }
+  result(operationID) {
+    const id = 'archive-renewal:' + b64u(operationID), row = this.journal.result(id);
+    return row ? this.marked(id, row) : row;
+  }
 }

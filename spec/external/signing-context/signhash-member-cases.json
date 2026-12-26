@@ -1,0 +1,185 @@
+{
+ "description": "Members of a signatures/signHash request and response that the client must refuse, ignore or not read (CSC API 2.2.0 section 11.13).",
+ "note": "The form is that of signhash-reply-cases.json, and the credentialID held is the one of the request in every case. requestWithout removes members of the request. replace changes every occurrence of one character in the signature, which verifies when it is changed back. No signature was made for this file.",
+ "cases": [
+  {
+   "id": "base64url-minus-alone",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348"
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "replace": [
+    "+",
+    "-"
+   ],
+   "reply": {
+    "status": 200,
+    "body": {}
+   },
+   "expect": "signature-encoding"
+  },
+  {
+   "id": "base64url-underscore-alone",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348"
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "replace": [
+    "/",
+    "_"
+   ],
+   "reply": {
+    "status": 200,
+    "body": {}
+   },
+   "expect": "signature-encoding"
+  },
+  {
+   "id": "202-with-every-member",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348",
+    "operationMode": "A"
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "reply": {
+    "status": 202,
+    "body": {
+     "responseID": "r-1",
+     "outcomeState": "unresolved"
+    }
+   },
+   "expect": "response-refused",
+   "status": 202
+  },
+  {
+   "id": "400-with-every-member",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348",
+    "operationMode": "A"
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "reply": {
+    "status": 400,
+    "body": {
+     "responseID": "r-1",
+     "outcomeState": "unresolved"
+    }
+   },
+   "expect": "response-refused",
+   "status": 400
+  },
+  {
+   "id": "500-with-every-member",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348",
+    "operationMode": "A"
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "reply": {
+    "status": 500,
+    "body": {
+     "responseID": "r-1",
+     "outcomeState": "unresolved"
+    }
+   },
+   "expect": "response-refused",
+   "status": 500
+  },
+  {
+   "id": "signatures-beside-response-id-null",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348",
+    "operationMode": "A"
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "reply": {
+    "status": 200,
+    "body": {
+     "responseID": null
+    }
+   },
+   "expect": "accepted"
+  },
+  {
+   "id": "signatures-beside-response-id-object",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348",
+    "operationMode": "A"
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "reply": {
+    "status": 200,
+    "body": {
+     "responseID": {
+      "id": "r-1"
+     }
+    }
+   },
+   "expect": "accepted"
+  },
+  {
+   "id": "hashes-absent",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348"
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "requestWithout": [
+    "hashes"
+   ],
+   "reply": {
+    "status": 200,
+    "body": {}
+   },
+   "expect": "request-hash-mismatch"
+  },
+  {
+   "id": "hashes-empty",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348",
+    "hashes": []
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "reply": {
+    "status": 200,
+    "body": {}
+   },
+   "expect": "request-hash-mismatch"
+  },
+  {
+   "id": "hashes-two",
+   "actor": "client",
+   "base": "accepted-ml-dsa-44",
+   "request": {
+    "credentialID": "GX0112348",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ]
+   },
+   "signaturesFrom": "accepted-ml-dsa-44",
+   "reply": {
+    "status": 200,
+    "body": {}
+   },
+   "expect": "request-hash-mismatch"
+  }
+ ]
+}

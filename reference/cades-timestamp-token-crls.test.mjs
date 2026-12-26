@@ -144,11 +144,17 @@ const flip = (value) => {
   return changed;
 };
 // The same CRL signed again by the synthetic root with ECDSA and SHA-512, which is not selected.
-const otherAlgorithm = (f, crl) => {
+// It can name another algorithm than that: one of another key type, or one that is not known. The
+// identifier can have parameters, which none of these algorithms permits.
+const ML_DSA_87 = '2.16.840.1.101.3.4.3.19',
+  UNKNOWN = '1.3.6.1.4.1.99999.1',
+  NULL = c.der(5, Buffer.alloc(0));
+const otherAlgorithm = (f, crl, named = ES512, ...parameters) => {
   const fields = c.parseDER(crl).children[0].children.map((field) => field.raw),
-    id = c.seq(c.oid(ES512)),
-    tbs = c.seq(fields[0], id, ...fields.slice(2));
-  return c.seq(tbs, id, c.bit(sign('sha512', tbs, f.root.privateKey)));
+    id = c.seq(c.oid(named), ...parameters),
+    tbs = c.seq(fields[0], id, ...fields.slice(2)),
+    hash = named === O.es256 ? 'sha256' : 'sha512';
+  return c.seq(tbs, id, c.bit(sign(hash, tbs, f.root.privateKey)));
 };
 // The root under another issuer name: equivalent under RFC 5280 section 7.1, not comparable, or different.
 const issuers = (f) => {
@@ -220,6 +226,7 @@ for (const [format, form] of Object.entries(formats))
       revoked = 'INVALID/CADES_CERTIFICATE_REVOKED',
       missing = 'INDETERMINATE/CADES_CRL_MISSING',
       name = 'INVALID/CADES_ISSUER_NAME_ENCODING',
+      wrong = 'INVALID/CADES_CRL_SIGNATURE',
       unsupported = 'UNSUPPORTED/CADES_CRL_ALGORITHM_UNSUPPORTED';
     const rows = [
       // [case, CRL, result beside a good CRL, result as the only CRL]
@@ -228,6 +235,17 @@ for (const [format, form] of Object.entries(formats))
         [`same bytes, revokes the ${who}`, revoking(f, who, names.same), revoked, revoked],
         [`equivalent, revokes the ${who}`, revoking(f, who, names.equivalent), revoked, revoked],
         [`different, revokes the ${who}`, revoking(f, who, names.other), form.valid, missing],
+      ]),
+      ...[
+        ['other algorithm', (crl) => otherAlgorithm(f, crl), unsupported],
+        ['other algorithm and wrong signature', (crl) => flip(otherAlgorithm(f, crl)), wrong],
+        ['algorithm of another key type', (crl) => otherAlgorithm(f, crl, ML_DSA_87), wrong],
+        ['unknown algorithm', (crl) => otherAlgorithm(f, crl, UNKNOWN), unsupported],
+      ].map(([label, change, expected]) => [
+        `same bytes, ${label}`,
+        change(revoking(f, 'signer', names.same)),
+        expected,
+        expected,
       ]),
       [
         'equivalent, wrong signature',
@@ -242,6 +260,19 @@ for (const [format, form] of Object.entries(formats))
         unsupported,
       ],
       [
+        'equivalent, other algorithm and wrong signature',
+        flip(otherAlgorithm(f, revoking(f, 'signer', names.equivalent))),
+        form.valid,
+        missing,
+      ],
+      // The key of the root cannot check these two, so they are not taken for another issuer's.
+      ...[ML_DSA_87, UNKNOWN].map((id) => [
+        `equivalent, named algorithm ${id}`,
+        otherAlgorithm(f, revoking(f, 'signer', names.equivalent), id),
+        unsupported,
+        unsupported,
+      ]),
+      [
         'not comparable, signed by the root, without entries',
         f.crl({ number: 2, issuer: names.incomparable }),
         name,
@@ -254,10 +285,49 @@ for (const [format, form] of Object.entries(formats))
         form.valid,
         missing,
       ],
-      // The signature is right, but only the selected algorithm is verified.
       [
         'not comparable, other algorithm',
         otherAlgorithm(f, revoking(f, 'signer', names.incomparable)),
+        name,
+        name,
+      ],
+      ...[ML_DSA_87, UNKNOWN].map((id) => [
+        `not comparable, named algorithm ${id}`,
+        otherAlgorithm(f, revoking(f, 'signer', names.incomparable), id),
+        form.valid,
+        missing,
+      ]),
+      // The root signed these, and only the parameters of the identifier are wrong.
+      ...[
+        [O.es256, NULL],
+        [ES512, NULL],
+        // PAdES already refuses the structure of a CRL with two of them in the document.
+        ...(format === 'CAdES'
+          ? [
+              [O.es256, c.integer(1)],
+              [ES512, NULL, NULL],
+            ]
+          : []),
+      ].flatMap(([id, ...parameters]) => {
+        const named = (issuer) =>
+            otherAlgorithm(f, revoking(f, 'signer', issuer), id, ...parameters),
+          label = `${id} with parameters ${c.b64u(Buffer.concat(parameters))}`;
+        return [
+          [`same bytes, ${label}`, named(names.same), wrong, wrong],
+          [`equivalent, ${label}`, named(names.equivalent), unsupported, unsupported],
+          [`different, ${label}`, named(names.other), form.valid, missing],
+          [`not comparable, ${label}`, named(names.incomparable), name, name],
+          [
+            `not comparable, ${label} and wrong signature`,
+            flip(named(names.incomparable)),
+            form.valid,
+            missing,
+          ],
+        ];
+      }),
+      [
+        'not comparable, algorithm of another key type with parameters',
+        otherAlgorithm(f, revoking(f, 'signer', names.incomparable), ML_DSA_87, NULL),
         form.valid,
         missing,
       ],
@@ -432,19 +502,39 @@ test('a CRL outside the selected profile gives the same result inside and outsid
       body = c.seq(...tbs.children.slice(1, -1).map((field) => field.raw));
     return c.seq(body, algorithm.raw, c.bit(c.sign(body, f.root.privateKey)));
   };
+  // Version 2 is written as 1, and version 1 has no version field.
+  const written = (crl, version) => {
+    const [tbs, algorithm] = c.parseDER(crl).children,
+      body = c.seq(c.integer(version), ...tbs.children.slice(1).map((field) => field.raw));
+    return c.seq(body, algorithm.raw, c.bit(c.sign(body, f.root.privateKey)));
+  };
+  const version = 'UNSUPPORTED/CADES_CRL_VERSION_UNSUPPORTED';
   const delta = [extension('2.5.29.27', c.integer(1), true)];
   const policy = (crls) => f.policy({ currentMaterial: { ...f.material(), crls } });
   for (const [label, crl, expected] of [
     [
       'version 1, another issuer',
       version1(f.crl({ number: 2, issuer: names.other })),
-      'UNSUPPORTED/CADES_CRL_VERSION_UNSUPPORTED',
+      'VALID/CADES_VALID',
     ],
+    ['version 1, the root', version1(f.crl({ number: 2 })), version],
     [
-      'version 1, the root',
-      version1(f.crl({ number: 2 })),
-      'UNSUPPORTED/CADES_CRL_VERSION_UNSUPPORTED',
+      'version 1, another issuer, revokes the TSA',
+      version1(revoking(f, 'tsa', names.other)),
+      'VALID/CADES_VALID',
     ],
+    ...['same', 'equivalent', 'incomparable'].map((issuer) => [
+      `version 1, ${issuer} name, revokes the TSA`,
+      version1(revoking(f, 'tsa', names[issuer])),
+      version,
+    ]),
+    ...[0, 2].flatMap((number) =>
+      ['same', 'other'].map((issuer) => [
+        `written version ${number}, ${issuer} name, revokes the TSA`,
+        written(revoking(f, 'tsa', names[issuer]), number),
+        version,
+      ]),
+    ),
     [
       'delta CRL of the root',
       f.crl({ number: 2, extensions: delta }),
@@ -480,6 +570,35 @@ test('a CRL outside the selected profile gives the same result inside and outsid
   }
 });
 
+test('a CRL under another algorithm hides no revocation that a CRL under the selected one shows', (t) => {
+  const f = fixture();
+  t.after(() => f.close());
+  const good = f.material().crls[0],
+    other = otherAlgorithm(f, revoking(f, 'signer', f.root, { number: 3 })),
+    evaluate = (knownCRLs, crls = [good]) =>
+      summary(
+        validateCAdESMaterial({
+          certificate: f.signer.der,
+          certificates: f.material().certificates,
+          crls,
+          knownCRLs,
+          purpose: 'SIGNER',
+          stateTime: at,
+          knowledgeTime: at,
+          policy: f.policy({ currentMaterial: undefined }),
+        }),
+      );
+  assert.equal(evaluate([]), 'VALID/CADES_MATERIAL_VALID');
+  for (const [crls, expected] of [
+    [[other], 'UNSUPPORTED/CADES_CRL_ALGORITHM_UNSUPPORTED'],
+    [[other, revoking(f, 'signer', f.root)], 'INVALID/CADES_CERTIFICATE_REVOKED'],
+    [[revoking(f, 'signer', f.root), other], 'INVALID/CADES_CERTIFICATE_REVOKED'],
+  ]) {
+    assert.equal(evaluate(crls), expected);
+    assert.equal(evaluate([], [good, ...crls]), expected);
+  }
+});
+
 test('an upgrade to LT is refused for a CRL in the timestamp token that counts against the signature', (t) => {
   const f = fixture();
   t.after(() => f.close());
@@ -505,6 +624,8 @@ test('an upgrade to LT is refused for a CRL in the timestamp token that counts a
     [revoking(f, 'tsa', names.equivalent), 'CADES_CERTIFICATE_REVOKED'],
     [flip(revoking(f, 'tsa', names.same)), 'CADES_CRL_SIGNATURE'],
     [otherAlgorithm(f, revoking(f, 'tsa', names.same)), 'CADES_CRL_ALGORITHM_UNSUPPORTED'],
+    [flip(otherAlgorithm(f, revoking(f, 'tsa', names.same))), 'CADES_CRL_SIGNATURE'],
+    [otherAlgorithm(f, revoking(f, 'tsa', names.incomparable)), 'CADES_ISSUER_NAME_ENCODING'],
     [f.crl({ nextUpdate: epoch + 999 }), 'CADES_CRL_CONFLICT'],
     [f.crl({ number: 2, thisUpdate: at + 1 }), 'CADES_CRL_NOT_YET_KNOWN'],
     [late(1), 'CADES_TSA_REVOKED_NO_POE'],
@@ -594,8 +715,15 @@ test('a timestamp on its own: CRLs under an equivalent name count, the token hel
   ]) {
     const { genTime } = helper(token, options);
     assert(Number.isInteger(genTime));
-    for (const value of [carrying, answered]) {
-      assert.deepEqual(helper(value, options), helper(token, options));
+    for (const [value, unevaluatedRevocation] of [
+      [carrying, { crls: 1, ocsp: 0, other: 0 }],
+      [answered, { crls: 0, ocsp: 1, other: 0 }],
+    ]) {
+      // Both records revoke the TSA. The result says only that they were not evaluated.
+      assert.deepEqual(helper(value, options), {
+        ...helper(token, options),
+        unevaluatedRevocation,
+      });
       assert.throws(() => helper(value, { ...options, revokedAt: epoch }), {
         code: 'TSA_TIME_OR_REVOCATION',
       });

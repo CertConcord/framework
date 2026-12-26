@@ -9,38 +9,22 @@
     {
       "id": "tsa-ocsp-time-lta-ocsp-revocation-after-this-update",
       "item": "lta-ocsp-revocation-after-this-update",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "TSA_OCSP_REVOCATION_AFTER_THIS_UPDATE"
     },
     {
       "id": "tsa-ocsp-time-lta-ocsp-this-update-after-produced",
       "item": "lta-ocsp-this-update-after-produced",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "TSA_OCSP_THIS_UPDATE_AFTER_PRODUCED"
     },
     {
       "id": "tsa-ocsp-time-lta-ocsp-delegated-revocation-after-this-update",
       "item": "lta-ocsp-delegated-revocation-after-this-update",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "TSA_OCSP_REVOCATION_AFTER_THIS_UPDATE"
     },
     {
       "id": "tsa-ocsp-time-lta-ocsp-compromise-after-this-update",
       "item": "lta-ocsp-compromise-after-this-update",
-      "expected": "CADES_LTA_BOUND_CLAIMS",
-      "tsaStatus": [
-        "NOT_REVOKED_IN_EVIDENCE",
-        "NOT_REVOKED_IN_EVIDENCE"
-      ]
+      "expected": "TSA_OCSP_REVOCATION_AFTER_THIS_UPDATE"
     }
   ]
 }

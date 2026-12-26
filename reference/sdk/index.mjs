@@ -201,8 +201,10 @@ function createVerifierInternal(
               : failures.find((value) => verificationOutcome(value).overall === 'UNSUPPORTED')) ??
             error;
         }
-        const { overall, reason } = verificationOutcome(failure);
+        const { overall, reason } = verificationOutcome(failure),
+          { timestampUnevaluatedRevocation } = evaluation;
         return verificationResult({
+          ...(timestampUnevaluatedRevocation ? { timestampUnevaluatedRevocation } : {}),
           overall,
           reason,
           profile,

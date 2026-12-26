@@ -5,7 +5,7 @@
     {"id":"tsa-ocsp-lta-rsa-delegated-compromise-covered-by-mldsa","item":"lta-rsa-delegated-compromise-covered-by-mldsa","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["COMPROMISED_COVERED>1","NOT_REVOKED_IN_EVIDENCE"]},
     {"id":"tsa-ocsp-lta-mldsa-revoked-by-mldsa-delegated-responder","item":"lta-mldsa-revoked-by-mldsa-delegated-responder","expected":"ARCHIVE_TSA_REVOKED"},
     {"id":"tsa-ocsp-lta-delegated-valid-beside-decoy","item":"lta-delegated-valid-beside-decoy","expected":"ARCHIVE_TSA_REVOKED"},
-    {"id":"tsa-ocsp-lta-delegated-two-valid-certificates","item":"lta-delegated-two-valid-certificates","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"tsa-ocsp-lta-delegated-two-valid-certificates","item":"lta-delegated-two-valid-certificates","expected":"TSA_OCSP_RESPONDER"},
     {"id":"tsa-ocsp-lta-delegated-without-ocsp-signing","item":"lta-delegated-without-ocsp-signing","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
     {"id":"tsa-ocsp-lta-delegated-other-extended-key-usage","item":"lta-delegated-other-extended-key-usage","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
     {"id":"tsa-ocsp-lta-delegated-without-nocheck","item":"lta-delegated-without-nocheck","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},

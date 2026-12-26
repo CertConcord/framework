@@ -1,0 +1,3353 @@
+{
+ "description": "Renewing the SAD of a credentials/authorize authorization with credentials/extendTransaction (CSC API 2.2.0 section 11.11): the request before it is sent, its reply, and the check before submission over a record with renewals. Also the sending times of every exchange and of the token request against the time of the submission.",
+ "note": "exchangeCases replace the authorization, signRequest, request, sentAt (as now) or reply given here. cases have the form of submission-cases.json, and a case can name a record of that corpus too; each record passes on its own. Every secret is a placeholder and none of the values may be used in practice. The corpus has no key and no signature.",
+ "authorization": {
+  "SAD": "placeholder-sad-1",
+  "expiresAt": 1798027500
+ },
+ "signRequest": {
+  "credentialID": "credential-01",
+  "hashes": [
+   "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+  ]
+ },
+ "request": {
+  "credentialID": "credential-01",
+  "hashes": [
+   "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+  ],
+  "SAD": "placeholder-sad-1"
+ },
+ "sentAt": 1798027230,
+ "exchangeCases": [
+  {
+   "id": "request",
+   "rule": "accepted",
+   "check": "request",
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-other-members",
+   "rule": "not-read",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": "placeholder-sad-1",
+    "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1",
+    "clientData": "placeholder-data",
+    "numSignatures": 2
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-last-second",
+   "rule": "accepted",
+   "check": "request",
+   "now": 1798027499,
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-null",
+   "rule": "form",
+   "check": "request",
+   "request": null,
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "request-array",
+   "rule": "form",
+   "check": "request",
+   "request": [],
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "request-string",
+   "rule": "form",
+   "check": "request",
+   "request": "x",
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "authorization-null",
+   "rule": "form",
+   "check": "request",
+   "authorization": null,
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "sign-request-null",
+   "rule": "form",
+   "check": "request",
+   "signRequest": null,
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "credential-absent",
+   "rule": "credential",
+   "check": "request",
+   "request": {
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "authorization-credential-mismatch"
+   }
+  },
+  {
+   "id": "credential-other",
+   "rule": "credential",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-02",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "authorization-credential-mismatch"
+   }
+  },
+  {
+   "id": "credential-empty-in-both",
+   "rule": "credential",
+   "check": "request",
+   "request": {
+    "credentialID": "",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "signRequest": {
+    "credentialID": "",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ]
+   },
+   "expect": {
+    "result": "authorization-credential-mismatch"
+   }
+  },
+  {
+   "id": "credential-absent-in-both",
+   "rule": "credential",
+   "check": "request",
+   "request": {
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "signRequest": {
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ]
+   },
+   "expect": {
+    "result": "authorization-credential-mismatch"
+   }
+  },
+  {
+   "id": "hash-absent",
+   "rule": "hash",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1"
+   },
+   "note": "CSC lets a client omit it for SCAL \"1\"; this profile requires it.",
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "hash-empty-array",
+   "rule": "hash",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [],
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "hash-of-a-later-document",
+   "rule": "hash",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "note": "The use of CSC Note 42, which this profile does not serve.",
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "hash-and-another",
+   "rule": "hash",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+     "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "hash-twice",
+   "rule": "hash",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "hash-string",
+   "rule": "hash",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "hash-empty-in-both",
+   "rule": "hash",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     ""
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "hashes": [
+     ""
+    ]
+   },
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "hash-two-in-the-signing-request",
+   "rule": "hash",
+   "check": "request",
+   "signRequest": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+     "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+    ]
+   },
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "sad-absent",
+   "rule": "sad",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ]
+   },
+   "expect": {
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "sad-other",
+   "rule": "sad",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": "placeholder-sad-2"
+   },
+   "expect": {
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "sad-null-in-both",
+   "rule": "sad",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": null
+   },
+   "authorization": {
+    "SAD": null,
+    "expiresAt": 1798027500
+   },
+   "expect": {
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "sad-empty-in-both",
+   "rule": "sad",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": ""
+   },
+   "authorization": {
+    "SAD": "",
+    "expiresAt": 1798027500
+   },
+   "expect": {
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "sad-absent-in-both",
+   "rule": "sad",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ]
+   },
+   "authorization": {
+    "expiresAt": 1798027500
+   },
+   "expect": {
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "sad-in-an-array",
+   "rule": "sad",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": [
+     "placeholder-sad-1"
+    ]
+   },
+   "expect": {
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "sad-held-in-an-array",
+   "rule": "sad",
+   "check": "request",
+   "authorization": {
+    "SAD": [
+     "placeholder-sad-1"
+    ],
+    "expiresAt": 1798027500
+   },
+   "expect": {
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "at-the-expiry",
+   "rule": "time",
+   "check": "request",
+   "now": 1798027500,
+   "expect": {
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "after-the-expiry",
+   "rule": "time",
+   "check": "request",
+   "now": 1798027501,
+   "expect": {
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "time-null",
+   "rule": "time",
+   "check": "request",
+   "now": null,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-negative",
+   "rule": "time",
+   "check": "request",
+   "now": -1,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-fraction",
+   "rule": "time",
+   "check": "request",
+   "now": 1798027200.5,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-string",
+   "rule": "time",
+   "check": "request",
+   "now": "1798027230",
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "expiry-absent",
+   "rule": "time",
+   "check": "request",
+   "authorization": {
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "order-credential-before-hash",
+   "rule": "order",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-02",
+    "hashes": [
+     "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "authorization-credential-mismatch"
+   }
+  },
+  {
+   "id": "order-hash-before-sad",
+   "rule": "order",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+    ],
+    "SAD": "placeholder-sad-2"
+   },
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "order-sad-before-time",
+   "rule": "order",
+   "check": "request",
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+    ],
+    "SAD": "placeholder-sad-2"
+   },
+   "now": 1798027500,
+   "expect": {
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "reply",
+   "rule": "accepted",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "expect": {
+    "result": "authorized",
+    "expiresAt": 1798027530
+   }
+  },
+  {
+   "id": "reply-without-lifetime",
+   "rule": "accepted",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2"
+    }
+   },
+   "note": "The default of CSC.",
+   "expect": {
+    "result": "authorized",
+    "expiresAt": 1798030830
+   }
+  },
+  {
+   "id": "reply-one-second",
+   "rule": "accepted",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 1
+    }
+   },
+   "note": "The new expiry can be earlier than the old one.",
+   "expect": {
+    "result": "authorized",
+    "expiresAt": 1798027231
+   }
+  },
+  {
+   "id": "reply-same-sad",
+   "rule": "accepted",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-1",
+     "expiresIn": 300
+    }
+   },
+   "note": "CSC does not say that the new SAD differs.",
+   "expect": {
+    "result": "authorized",
+    "expiresAt": 1798027530
+   }
+  },
+  {
+   "id": "reply-other-members",
+   "rule": "not-read",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "headers": {},
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300,
+     "handle": "placeholder-handle",
+     "expiresAt": 1
+    }
+   },
+   "expect": {
+    "result": "authorized",
+    "expiresAt": 1798027530
+   }
+  },
+  {
+   "id": "reply-lost",
+   "rule": "reply",
+   "check": "reply",
+   "reply": null,
+   "expect": {
+    "result": "response-lost"
+   }
+  },
+  {
+   "id": "reply-without-status",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "body": {
+     "SAD": "placeholder-sad-2"
+    }
+   },
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-status-string",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": "200",
+    "body": {
+     "SAD": "placeholder-sad-2"
+    }
+   },
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-status-99",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 99
+   },
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-status-600",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 600
+   },
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-string",
+   "rule": "reply",
+   "check": "reply",
+   "reply": "x",
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-status-201",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 201
+   }
+  },
+  {
+   "id": "reply-status-202",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 202,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 202
+   }
+  },
+  {
+   "id": "reply-status-204",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 204,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 204
+   }
+  },
+  {
+   "id": "reply-status-302",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 302,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 302
+   }
+  },
+  {
+   "id": "reply-status-400",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 400,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 400
+   }
+  },
+  {
+   "id": "reply-status-401",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 401,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 401
+   }
+  },
+  {
+   "id": "reply-status-500",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 500,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 500
+   }
+  },
+  {
+   "id": "reply-body-null",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": null
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-array",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": []
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-empty",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {}
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-sad-null",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": null
+    }
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-sad-empty",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": ""
+    }
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-sad-number",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": 1
+    }
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-lifetime-zero",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 0
+    }
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-lifetime-negative",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": -1
+    }
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-lifetime-string",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": "300"
+    }
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-lifetime-null",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": null
+    }
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-lifetime-too-long",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 9007199254740991
+    }
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-body-absent",
+   "rule": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 200
+   },
+   "expect": {
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "reply-to-a-request-at-the-expiry",
+   "rule": "order",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "SAD": "placeholder-sad-2",
+     "expiresIn": 300
+    }
+   },
+   "now": 1798027500,
+   "expect": {
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "reply-lost-to-another-hash",
+   "rule": "order",
+   "check": "reply",
+   "reply": null,
+   "request": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+    ],
+    "SAD": "placeholder-sad-1"
+   },
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  }
+ ],
+ "now": 1798027260,
+ "records": {
+  "renewed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "renewed-past-the-first-expiry": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 40
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027239,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "renewed-after-202": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 202,
+       "body": {
+        "handle": "placeholder-handle-1"
+       }
+      }
+     },
+     {
+      "method": "credentials/authorizeCheck",
+      "sentAt": 1798027230,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027240,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "renewed-twice": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-4"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027220,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 20
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027239,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-3"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-4",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "renewed-same-sad": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "renewal-lost": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": null
+     }
+    ]
+   }
+  },
+  "renewal-refused": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 400,
+       "body": {
+        "error": "placeholder-error"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "renewal-lost-then-renewed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027220,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": null
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "renewal-refused-then-renewed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027220,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 400,
+       "body": {
+        "error": "placeholder-error"
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "renewed-then-renewal-lost": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027220,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-3"
+      },
+      "reply": null
+     }
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "record-renewed",
+   "rule": "accepted",
+   "record": "renewed",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewed-past-the-first-expiry",
+   "rule": "accepted",
+   "record": "renewed-past-the-first-expiry",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewed-after-202",
+   "rule": "accepted",
+   "record": "renewed-after-202",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewed-twice",
+   "rule": "accepted",
+   "record": "renewed-twice",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewed-same-sad",
+   "rule": "accepted",
+   "record": "renewed-same-sad",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewal-lost",
+   "rule": "accepted",
+   "record": "renewal-lost",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewal-refused",
+   "rule": "accepted",
+   "record": "renewal-refused",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewal-lost-then-renewed",
+   "rule": "accepted",
+   "record": "renewal-lost-then-renewed",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewal-refused-then-renewed",
+   "rule": "accepted",
+   "record": "renewal-refused-then-renewed",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewed-then-renewal-lost",
+   "rule": "accepted",
+   "record": "renewed-then-renewal-lost",
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-other-members-of-the-renewal",
+   "rule": "not-read",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "request",
+      "hashAlgorithmOID"
+     ],
+     "placeholder-oid"
+    ],
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "request",
+      "clientData"
+     ],
+     "placeholder-data"
+    ],
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "expiresAt"
+     ],
+     1
+    ],
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply",
+      "expiresAt"
+     ],
+     1
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewed-old-sad",
+   "rule": "sad",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-1"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "record-renewed-no-sad",
+   "rule": "sad",
+   "record": "renewed",
+   "remove": [
+    [
+     "signRequest",
+     "SAD"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-missing"
+   }
+  },
+  {
+   "id": "record-renewed-twice-middle-sad",
+   "rule": "sad",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-3"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "record-renewal-left-out",
+   "rule": "sad",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-3"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "record-lost-other-sad",
+   "rule": "sad",
+   "record": "renewal-lost",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-3"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "record-refused-other-sad",
+   "rule": "sad",
+   "record": "renewal-refused",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-3"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "record-refused-sad-of-the-refusal",
+   "rule": "sad",
+   "record": "renewal-refused",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply",
+      "body",
+      "SAD"
+     ],
+     "placeholder-sad-3"
+    ],
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-3"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "record-renewed-then-lost-first-sad",
+   "rule": "sad",
+   "record": "renewed-then-renewal-lost",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-1"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "record-renewed-twice-with-the-first-sad",
+   "rule": "sad",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "request",
+      "SAD"
+     ],
+     "placeholder-sad-1"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "record-renewed-after-lost-with-unknown-sad",
+   "rule": "sad",
+   "record": "renewal-lost-then-renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "request",
+      "SAD"
+     ],
+     "placeholder-sad-5"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "renewal-sad-mismatch"
+   }
+  },
+  {
+   "id": "record-renewal-of-another-credential",
+   "rule": "request",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "request",
+      "credentialID"
+     ],
+     "credential-02"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-credential-mismatch"
+   }
+  },
+  {
+   "id": "record-renewal-of-another-hash",
+   "rule": "request",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "request",
+      "hashes"
+     ],
+     [
+      "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "record-renewal-without-hash",
+   "rule": "request",
+   "record": "renewed",
+   "remove": [
+    [
+     "explicit",
+     "exchanges",
+     1,
+     "request",
+     "hashes"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "record-renewal-without-request",
+   "rule": "request",
+   "record": "renewed",
+   "remove": [
+    [
+     "explicit",
+     "exchanges",
+     1,
+     "request"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "record-lost-renewal-of-another-hash",
+   "rule": "request",
+   "record": "renewal-lost",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "request",
+      "hashes"
+     ],
+     [
+      "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "record-first-of-two-renewals-of-another-hash",
+   "rule": "request",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "request",
+      "hashes"
+     ],
+     [
+      "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "record-renewal-malformed",
+   "rule": "reply",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply",
+      "body",
+      "SAD"
+     ],
+     ""
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "record-renewal-malformed-old-sad",
+   "rule": "reply",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     0
+    ],
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-1"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "record-renewal-status-invalid",
+   "rule": "reply",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply",
+      "status"
+     ],
+     "200"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "record-renewal-malformed-then-renewed",
+   "rule": "reply",
+   "record": "renewal-refused-then-renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply"
+     ],
+     {
+      "status": 200,
+      "body": {}
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "record-renewal-status-invalid-old-sad",
+   "rule": "reply",
+   "record": "renewal-lost",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply"
+     ],
+     {
+      "status": 0
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "record-renewal-status-invalid-then-renewed",
+   "rule": "reply",
+   "record": "renewal-lost-then-renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply"
+     ],
+     {
+      "status": 0
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "record-renewal-sent-at-the-expiry",
+   "rule": "time",
+   "record": "renewed-past-the-first-expiry",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027240
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "record-second-renewal-at-the-expiry-of-the-first",
+   "rule": "time",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "sentAt"
+     ],
+     1798027240
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "record-renewal-time-absent",
+   "rule": "time",
+   "record": "renewed",
+   "remove": [
+    [
+     "explicit",
+     "exchanges",
+     1,
+     "sentAt"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-renewal-before-the-authorization",
+   "rule": "time",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027199
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-renewal-in-the-second-of-the-authorization",
+   "rule": "time",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027200
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewal-before-the-check",
+   "rule": "time",
+   "record": "renewed-after-202",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "sentAt"
+     ],
+     1798027229
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-second-renewal-before-the-first",
+   "rule": "time",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "sentAt"
+     ],
+     1798027219
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-renewal-before-a-lost-one",
+   "rule": "time",
+   "record": "renewal-lost-then-renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "sentAt"
+     ],
+     1798027219
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-lost-renewal-after-the-submission",
+   "rule": "time",
+   "record": "renewal-lost",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027261
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-renewed-authorization-after-the-submission",
+   "rule": "time",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "sentAt"
+     ],
+     1798027261
+    ],
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027261
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-renewal-before-the-authorization-of-another-credential",
+   "rule": "time",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027199
+    ],
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "request",
+      "credentialID"
+     ],
+     "credential-02"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-renewal-one-second-after-the-authorization",
+   "rule": "time",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027201
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "authorization-one-second-before-the-submission",
+   "rule": "sent",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "sentAt"
+     ],
+     1798027259
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "authorization-in-the-second-of-the-submission",
+   "rule": "sent",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "sentAt"
+     ],
+     1798027260
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "authorization-one-second-after-the-submission",
+   "rule": "sent",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "sentAt"
+     ],
+     1798027261
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "check-one-second-before-the-submission",
+   "rule": "sent",
+   "record": "explicit-after-202",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027259
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "check-in-the-second-of-the-submission",
+   "rule": "sent",
+   "record": "explicit-after-202",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027260
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "check-one-second-after-the-submission",
+   "rule": "sent",
+   "record": "explicit-after-202",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027261
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "renewal-one-second-before-the-submission",
+   "rule": "sent",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027259
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewal-in-the-second-of-the-submission",
+   "rule": "sent",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027260
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewal-one-second-after-the-submission",
+   "rule": "sent",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027261
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "token-request-one-second-before-the-submission",
+   "rule": "sent",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "sentAt"
+     ],
+     1798027259
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-request-in-the-second-of-the-submission",
+   "rule": "sent",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "sentAt"
+     ],
+     1798027260
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-request-one-second-after-the-submission",
+   "rule": "sent",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "sentAt"
+     ],
+     1798027261
+    ]
+   ],
+   "expect": {
+    "step": "token-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "lost-check-after-the-submission",
+   "rule": "sent",
+   "record": "explicit-after-202",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "sentAt"
+     ],
+     1798027261
+    ],
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "refused-token-request-after-the-submission",
+   "rule": "sent",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "sentAt"
+     ],
+     1798027261
+    ],
+    [
+     [
+      "oauth2code",
+      "reply"
+     ],
+     {
+      "status": 400
+     }
+    ]
+   ],
+   "expect": {
+    "step": "token-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-renewed-last-second",
+   "rule": "time",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     31
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-renewed-expired",
+   "rule": "time",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     30
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "record-renewed-shorter-than-the-old",
+   "rule": "time",
+   "record": "renewed-past-the-first-expiry",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     300
+    ],
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     21
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "record-lost-old-sad-expired",
+   "rule": "time",
+   "record": "renewal-lost",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     60
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "record-refused-old-sad-expired",
+   "rule": "time",
+   "record": "renewal-refused",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     60
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "record-lost-then-renewed-at-the-expiry",
+   "rule": "time",
+   "record": "renewal-lost-then-renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     30
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "record-renewal-of-a-pending-authorization",
+   "rule": "before",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "reply"
+     ],
+     {
+      "status": 202,
+      "body": {
+       "handle": "placeholder-handle-1"
+      }
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "authorization-pending"
+   }
+  },
+  {
+   "id": "record-renewal-after-a-lost-authorization",
+   "rule": "before",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "reply"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "response-lost"
+   }
+  },
+  {
+   "id": "record-renewal-after-a-refused-authorization",
+   "rule": "before",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "reply"
+     ],
+     {
+      "status": 400,
+      "body": {
+       "error": "placeholder-error"
+      }
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "response-refused"
+   }
+  },
+  {
+   "id": "record-renewal-after-a-lost-check",
+   "rule": "before",
+   "record": "renewed-after-202",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      1,
+      "reply"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-reply",
+    "result": "response-lost"
+   }
+  },
+  {
+   "id": "record-renewal-first",
+   "rule": "form",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges"
+     ],
+     [
+      {
+       "method": "credentials/extendTransaction",
+       "sentAt": 1798027200,
+       "request": {
+        "credentialID": "credential-01",
+        "hashes": [
+         "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+        ],
+        "SAD": "placeholder-sad-1"
+       },
+       "reply": {
+        "status": 200,
+        "body": {
+         "SAD": "placeholder-sad-3",
+         "expiresIn": 300
+        }
+       }
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "record-check-after-renewal",
+   "rule": "form",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "method"
+     ],
+     "credentials/authorizeCheck"
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "record-authorize-after-renewal",
+   "rule": "form",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "method"
+     ],
+     "credentials/authorize"
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "record-other-method-after-renewal",
+   "rule": "form",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2,
+      "method"
+     ],
+     "credentials/sendOTP"
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "record-null-after-renewal",
+   "rule": "form",
+   "record": "renewed-twice",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      2
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "record-token-and-renewal",
+   "rule": "token",
+   "record": "token",
+   "set": [
+    [
+     [
+      "explicit"
+     ],
+     {
+      "request": {
+       "credentialID": "credential-01",
+       "numSignatures": 1,
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "authData": [
+        {
+         "id": "PIN",
+         "value": "placeholder-pin-1"
+        }
+       ]
+      },
+      "exchanges": [
+       {
+        "method": "credentials/authorize",
+        "sentAt": 1798027200,
+        "reply": {
+         "status": 200,
+         "body": {
+          "SAD": "placeholder-sad-1",
+          "expiresIn": 300
+         }
+        }
+       },
+       {
+        "method": "credentials/extendTransaction",
+        "sentAt": 1798027230,
+        "request": {
+         "credentialID": "credential-01",
+         "hashes": [
+          "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+         ],
+         "SAD": "placeholder-sad-1"
+        },
+        "reply": {
+         "status": 200,
+         "body": {
+          "SAD": "placeholder-sad-3",
+          "expiresIn": 300
+         }
+        }
+       }
+      ]
+     }
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "record-renewal-beside-a-token-not-read",
+   "rule": "token",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "exchanges"
+     ],
+     [
+      {
+       "method": "credentials/extendTransaction",
+       "sentAt": 1798027230,
+       "request": {
+        "credentialID": "credential-01",
+        "hashes": [
+         "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+        ],
+        "SAD": "placeholder-token-1"
+       },
+       "reply": {
+        "status": 200,
+        "body": {
+         "SAD": "placeholder-sad-3",
+         "expiresIn": 300
+        }
+       }
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-token-with-renewed-sad",
+   "rule": "token",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "exchanges"
+     ],
+     [
+      {
+       "method": "credentials/extendTransaction",
+       "sentAt": 1798027230,
+       "request": {
+        "credentialID": "credential-01",
+        "hashes": [
+         "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+        ],
+        "SAD": "placeholder-token-1"
+       },
+       "reply": {
+        "status": 200,
+        "body": {
+         "SAD": "placeholder-sad-3",
+         "expiresIn": 300
+        }
+       }
+      }
+     ]
+    ],
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-3"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "record-sad-renewed-in-token-mode",
+   "rule": "token",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "infoReply",
+      "body",
+      "auth"
+     ],
+     {
+      "mode": "oauth2code"
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-method-unsupported"
+   }
+  }
+ ]
+}

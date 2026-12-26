@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createPublicKey } from 'node:crypto';
-import { checkpointBody, verifyNote } from './transparency.mjs';
+import { checkpointBody, noteKeyID, verifyNote } from './transparency.mjs';
 import { selectMlDsa87Key } from './vendor/tlog-cosignature-ml-dsa/extension.mjs';
 
 const read = (path) => JSON.parse(readFileSync(new URL('../' + path, import.meta.url)));
@@ -66,3 +66,23 @@ for (const item of discovery.cases) {
     else assert.throws(select, { code: item.expected });
   });
 }
+
+test('the ML-DSA-87 cosigner key ID takes a key object or a DER SPKI only', () => {
+  const key = keys.primary,
+    der = spkiOf(key),
+    keyID = (value) => noteKeyID(discovery.name, value, discovery.profile);
+  for (const value of [
+    key,
+    { key: der, format: 'der', type: 'spki' },
+    { key: new Uint8Array(der), format: 'der', type: 'spki' },
+  ])
+    assert.equal(keyID(value).toString('hex'), discovery.keyHint);
+  const pem = key.export({ format: 'pem', type: 'spki' });
+  for (const value of [
+    pem,
+    Buffer.from(pem),
+    { key: pem, format: 'pem' },
+    { key: key.export({ format: 'jwk' }), format: 'jwk' },
+  ])
+    assert.throws(() => keyID(value), { code: 'NOTE_KEY_SCHEME' });
+});

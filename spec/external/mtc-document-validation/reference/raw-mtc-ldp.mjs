@@ -1,7 +1,7 @@
 import {classicalEntry} from './cert-der.mjs';
 import {createHash} from 'node:crypto';
 import {DerError} from './der.mjs';
-import {MTC_ISSUANCE_OPEN, parseRawMtcCertificateCandidate, relativeOid} from './raw-mtc-issuance.mjs';
+import {MTC_ISSUANCE_OPEN, parseRawMtcCertificateCandidate, relativeOid, heldForm, withFormMark} from './raw-mtc-issuance.mjs';
 import {parseMtcLandmarkPublication, selectMtcLandmarkSubtree} from './raw-mtc-landmark.mjs';
 import {verifyMtcReferenceCheckpoint} from './raw-mtc-checkpoint.mjs';
 import {verifyMtcSubtreeConsistencyProof} from './raw-mtc-consistency.mjs';
@@ -185,5 +185,10 @@ function assessRawMtcLdpResponse_unchecked(inputs) {
 
 // PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
 export function assessRawMtcLdpResponse(input) {
-  return classicalEntry('MTC_LDP', (v => typeof v === 'string' && /^(0|[1-9][0-9]{0,15})$/.test(v) ? Number(v) : v)(input?.policy?.ldpEvaluatedAt), input, () => assessRawMtcLdpResponse_unchecked(input));
+  return withFormMark(assessRawMtcLdpResponseBeforeFormCheck(input));
+}
+
+// Its result carries formFault, which the caller reports before it uses the result (raw-mtc-issuance.mjs heldForm).
+export function assessRawMtcLdpResponseBeforeFormCheck(input) {
+  return heldForm(classicalEntry('MTC_LDP', (v => typeof v === 'string' && /^(0|[1-9][0-9]{0,15})$/.test(v) ? Number(v) : v)(input?.policy?.ldpEvaluatedAt), input, () => assessRawMtcLdpResponse_unchecked(input)), input?.certificateDer);
 }

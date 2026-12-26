@@ -1,0 +1,3378 @@
+{
+  "description": "The credentials/authorize and credentials/authorizeCheck responses of CSC API 2.2.0 (sections 11.8 and 11.9), the lifetime of the authorization and its use for one signatures/signHash request.",
+  "note": "Times are whole seconds of the clock of the client. No SAD, handle or hash value here is real. The expected result is the whole result, so it also shows that no SAD or handle is returned.",
+  "cases": [
+    {
+      "id": "authorize-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000300
+      }
+    },
+    {
+      "id": "authorize-sad-default-lifetime",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD"
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800003600
+      },
+      "note": "CSC gives 3600 seconds when expiresIn is omitted."
+    },
+    {
+      "id": "check-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1799999940
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000240
+      },
+      "note": "The lifetime counts from the latest request that was answered with 202, not from this one."
+    },
+    {
+      "id": "check-sad-default-lifetime",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1799999940
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD"
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800003540
+      }
+    },
+    {
+      "id": "check-sent-in-the-same-second",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000300
+      }
+    },
+    {
+      "id": "sad-already-past-the-deadline",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1799999940
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 1
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1799999941
+      },
+      "note": "Reading compares no current time; the use check does."
+    },
+    {
+      "id": "time-members-in-the-body-not-read",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "expires_in": 7200,
+          "expiresAt": 1800007200,
+          "issuedAt": 1800000600,
+          "iat": 1800000600
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000300
+      },
+      "note": "Every time is the client's own."
+    },
+    {
+      "id": "handle-beside-sad-not-read",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": 1
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000300
+      }
+    },
+    {
+      "id": "authorize-ignores-an-earlier-pending-time",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1799999940
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000300
+      },
+      "note": "A new credentials/authorize request starts a new lifetime."
+    },
+    {
+      "id": "expires-in-1",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 1
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000001
+      }
+    },
+    {
+      "id": "expires-in-3600",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 3600
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800003600
+      }
+    },
+    {
+      "id": "expires-in-zero",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 0
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "expires-in-negative",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": -1
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "expires-in-fraction",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300.5
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "expires-in-string",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": "300"
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "expires-in-null",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": null
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "expires-in-boolean",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": true
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "expires-in-above-2-53",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 9007199254740993
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "expires-in-deadline-above-2-53",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 9007199254740991
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      },
+      "note": "The lifetime is a safe integer, but the deadline is not."
+    },
+    {
+      "id": "sad-absent",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "sad-empty",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "sad-number",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": 1,
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "sad-null",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": null,
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "sad-array",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": [
+            "not-a-real-SAD"
+          ],
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "handle-with-status-200",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "authorize-pending",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": {
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "authorization-pending",
+        "pendingSentAt": 1800000000
+      }
+    },
+    {
+      "id": "check-pending",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1799999940
+      },
+      "reply": {
+        "status": 202,
+        "body": {
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "authorization-pending",
+        "pendingSentAt": 1800000000
+      }
+    },
+    {
+      "id": "pending-sad-not-used",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": {
+          "handle": "not-a-real-handle",
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorization-pending",
+        "pendingSentAt": 1800000000
+      }
+    },
+    {
+      "id": "handle-absent",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": {}
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "handle-empty",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": {
+          "handle": ""
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "handle-number",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": {
+          "handle": 1
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "handle-null",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": {
+          "handle": null
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "sad-with-status-202",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "200-body-absent",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "200-body-null",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": null
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "200-body-string",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": "not-a-real-SAD"
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "200-body-array",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": [
+          "not-a-real-SAD"
+        ]
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "202-body-absent",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "202-body-null",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": null
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "202-body-string",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": "not-a-real-SAD"
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "202-body-array",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 202,
+        "body": [
+          "not-a-real-SAD"
+        ]
+      },
+      "expect": {
+        "result": "authorization-malformed"
+      }
+    },
+    {
+      "id": "lost",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": null,
+      "expect": {
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "check-lost",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1799999940
+      },
+      "reply": null,
+      "expect": {
+        "result": "response-lost"
+      }
+    },
+    {
+      "id": "reply-string",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": "ok",
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "reply-number",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": 200,
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "reply-boolean",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": false,
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "reply-array",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": [],
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "reply-empty-object",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {},
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-null",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": null,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-string-200",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": "200",
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-boolean",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": true,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-fraction",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200.5,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-zero",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 0,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-negative",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": -200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-99",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 99,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-600",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 600,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-array",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": [
+          200
+        ],
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "status-object",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": {},
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "response-status-invalid"
+      }
+    },
+    {
+      "id": "100-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 100,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 100
+      }
+    },
+    {
+      "id": "201-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 201,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 201
+      }
+    },
+    {
+      "id": "204-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 204,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 204
+      }
+    },
+    {
+      "id": "206-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 206,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 206
+      }
+    },
+    {
+      "id": "302-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 302,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 302
+      }
+    },
+    {
+      "id": "400-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 400,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 400
+      }
+    },
+    {
+      "id": "401-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 401,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 401
+      }
+    },
+    {
+      "id": "429-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 429,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 429
+      }
+    },
+    {
+      "id": "500-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 500,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 500
+      }
+    },
+    {
+      "id": "501-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 501,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 501
+      }
+    },
+    {
+      "id": "503-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 503,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 503
+      }
+    },
+    {
+      "id": "599-with-sad",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 599,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300,
+          "handle": "not-a-real-handle"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 599
+      }
+    },
+    {
+      "id": "400-error-body",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 400,
+        "body": {
+          "error": "invalid_authentication_data"
+        }
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 400
+      }
+    },
+    {
+      "id": "check-500-no-body",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1799999940
+      },
+      "reply": {
+        "status": 500
+      },
+      "expect": {
+        "result": "response-refused",
+        "status": 500
+      }
+    },
+    {
+      "id": "held-null",
+      "actor": "client",
+      "check": "read",
+      "held": null,
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "held-string",
+      "actor": "client",
+      "check": "read",
+      "held": "credentials/authorize",
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "held-array",
+      "actor": "client",
+      "check": "read",
+      "held": [
+        "credentials/authorize"
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "held-empty-object",
+      "actor": "client",
+      "check": "read",
+      "held": {},
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "method-extend-transaction",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/extendTransaction",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "request-malformed"
+      },
+      "note": "Not read by this check."
+    },
+    {
+      "id": "method-other-case",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizecheck",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "sent-at-absent",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize"
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "sent-at-null",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": null
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "sent-at-string",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": "1800000000"
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "sent-at-fraction",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 1800000000.5
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "sent-at-negative",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": -1
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "sent-at-zero",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 300
+      }
+    },
+    {
+      "id": "check-sent-at-absent",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "pendingSentAt": 1799999940
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "pending-sent-at-absent",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "pending-sent-at-null",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": null
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "pending-sent-at-string",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": "1800000000"
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "pending-sent-at-negative",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": -1
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "pending-sent-at-after-this-request",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorizeCheck",
+        "sentAt": 1800000000,
+        "pendingSentAt": 1800000001
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "order-held-before-lost",
+      "actor": "client",
+      "check": "read",
+      "held": null,
+      "reply": null,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "order-time-before-lost",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "credentials/authorize",
+        "sentAt": null
+      },
+      "reply": null,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "order-method-before-time",
+      "actor": "client",
+      "check": "read",
+      "held": {
+        "method": "x",
+        "sentAt": null
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "SAD": "not-a-real-SAD",
+          "expiresIn": 300
+        }
+      },
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "flow-one-pending",
+      "actor": "client",
+      "check": "flow",
+      "exchanges": [
+        {
+          "method": "credentials/authorize",
+          "sentAt": 1800000000,
+          "reply": {
+            "status": 202,
+            "body": {
+              "handle": "not-a-real-handle"
+            }
+          }
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000020,
+          "reply": {
+            "status": 200,
+            "body": {
+              "SAD": "not-a-real-SAD",
+              "expiresIn": 300
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000300
+      }
+    },
+    {
+      "id": "flow-two-pending",
+      "actor": "client",
+      "check": "flow",
+      "exchanges": [
+        {
+          "method": "credentials/authorize",
+          "sentAt": 1800000000,
+          "reply": {
+            "status": 202,
+            "body": {
+              "handle": "not-a-real-handle"
+            }
+          }
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000020,
+          "reply": {
+            "status": 202,
+            "body": {
+              "handle": "not-a-real-handle"
+            }
+          }
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000040,
+          "reply": {
+            "status": 200,
+            "body": {
+              "SAD": "not-a-real-SAD",
+              "expiresIn": 300
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000320
+      }
+    },
+    {
+      "id": "flow-another-handle",
+      "actor": "client",
+      "check": "flow",
+      "exchanges": [
+        {
+          "method": "credentials/authorize",
+          "sentAt": 1800000000,
+          "reply": {
+            "status": 202,
+            "body": {
+              "handle": "not-a-real-handle"
+            }
+          }
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000020,
+          "reply": {
+            "status": 202,
+            "body": {
+              "handle": "another-unreal-handle"
+            }
+          }
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000040,
+          "reply": {
+            "status": 200,
+            "body": {
+              "SAD": "not-a-real-SAD",
+              "expiresIn": 300
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000320
+      },
+      "note": "CSC does not say that the handle stays the same; the client uses the latest one."
+    },
+    {
+      "id": "flow-lost-check",
+      "actor": "client",
+      "check": "flow",
+      "exchanges": [
+        {
+          "method": "credentials/authorize",
+          "sentAt": 1800000000,
+          "reply": {
+            "status": 202,
+            "body": {
+              "handle": "not-a-real-handle"
+            }
+          }
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000020,
+          "reply": null
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000040,
+          "reply": {
+            "status": 200,
+            "body": {
+              "SAD": "not-a-real-SAD",
+              "expiresIn": 300
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000300
+      },
+      "note": "The SAD can have been issued for the lost response, so the lifetime counts from the request before it."
+    },
+    {
+      "id": "flow-refused-check",
+      "actor": "client",
+      "check": "flow",
+      "exchanges": [
+        {
+          "method": "credentials/authorize",
+          "sentAt": 1800000000,
+          "reply": {
+            "status": 202,
+            "body": {
+              "handle": "not-a-real-handle"
+            }
+          }
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000020,
+          "reply": {
+            "status": 503
+          }
+        },
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000040,
+          "reply": {
+            "status": 200,
+            "body": {
+              "SAD": "not-a-real-SAD",
+              "expiresIn": 300
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": "authorized",
+        "expiresAt": 1800000300
+      }
+    },
+    {
+      "id": "flow-check-without-pending",
+      "actor": "client",
+      "check": "flow",
+      "exchanges": [
+        {
+          "method": "credentials/authorizeCheck",
+          "sentAt": 1800000000,
+          "reply": {
+            "status": 200,
+            "body": {
+              "SAD": "not-a-real-SAD",
+              "expiresIn": 300
+            }
+          }
+        }
+      ],
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "usable"
+      }
+    },
+    {
+      "id": "use-last-second",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000299,
+      "expect": {
+        "result": "usable"
+      }
+    },
+    {
+      "id": "use-at-the-deadline",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000300,
+      "expect": {
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "use-after-the-deadline",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000301,
+      "expect": {
+        "result": "authorization-expired"
+      }
+    },
+    {
+      "id": "use-other-members-not-read",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ],
+          "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1",
+          "clientData": 1,
+          "description": null
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ],
+        "SAD": "another-unreal-SAD",
+        "signAlgo": "x"
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "usable"
+      },
+      "note": "hashAlgorithmOID of the authorization request and the SAD of the signing request are not read."
+    },
+    {
+      "id": "use-credential-of-another-credential",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-02",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "use-credential-other-case",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "Credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "use-credential-trailing-space",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01 ",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "use-credential-absent",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "use-credential-null",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": null,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "use-credential-absent-in-both",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "use-credential-empty-in-both",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "use-credential-number-in-both",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": 1,
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": 1,
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "use-signatures-two",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 2,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-signatures-zero",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 0,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-signatures-string",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": "1",
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-signatures-absent",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-signatures-null",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": null,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-authorized-hash-of-another-document",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-authorized-hash-absent",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      },
+      "note": "CSC lets the client omit hashes for SCAL \"1\"; this profile does not."
+    },
+    {
+      "id": "use-authorized-hash-null",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": null
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-authorized-hash-empty",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": []
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-authorized-hash-two",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==",
+            "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-authorized-hash-twice",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==",
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-authorized-hash-string",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-authorized-hash-unpadded",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ"
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-signed-hash-of-another-document",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-signed-hash-absent",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01"
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-signed-hash-two",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ==",
+          "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-signed-hash-string",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-hash-absent-in-both",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01"
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-hash-empty-in-both",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": []
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": []
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-hash-empty-string-in-both",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            ""
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          ""
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-hash-null-member-in-both",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            null
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          null
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "use-now-absent",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-now-null",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": null,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-now-string",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": "1800000000",
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-now-fraction",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000000.5,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-now-negative",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": -1,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-expires-at-absent",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        }
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-expires-at-null",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": null
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-expires-at-string",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": "1800000300"
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-expires-at-fraction",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300.5
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "use-authorization-null",
+      "actor": "client",
+      "check": "use",
+      "authorization": null,
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-authorization-request-null",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": null,
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-sign-request-null",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": null,
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-authorization-string",
+      "actor": "client",
+      "check": "use",
+      "authorization": "not-a-real-SAD",
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-authorization-request-string",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": "not-a-real-SAD",
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-sign-request-string",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": "not-a-real-SAD",
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-authorization-array",
+      "actor": "client",
+      "check": "use",
+      "authorization": [],
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-authorization-request-array",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": [],
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-sign-request-array",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": [],
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "use-authorization-request-absent",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "order-sign-request-before-credential",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": null,
+      "now": 1800000010,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "order-credential-before-hash",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 2,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-02",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": 1800000010,
+      "expect": {
+        "result": "authorization-credential-mismatch"
+      }
+    },
+    {
+      "id": "order-hash-before-time",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 1800000300
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg=="
+        ]
+      },
+      "now": null,
+      "expect": {
+        "result": "authorization-hash-mismatch"
+      }
+    },
+    {
+      "id": "order-time-before-expired",
+      "actor": "client",
+      "check": "use",
+      "authorization": {
+        "request": {
+          "credentialID": "credential-01",
+          "numSignatures": 1,
+          "hashes": [
+            "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+          ]
+        },
+        "expiresAt": 0
+      },
+      "signRequest": {
+        "credentialID": "credential-01",
+        "hashes": [
+          "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="
+        ]
+      },
+      "now": null,
+      "expect": {
+        "result": "time-unavailable"
+      }
+    },
+    {
+      "id": "service-info-sign-request",
+      "actor": "client",
+      "check": "service-info",
+      "info": {
+        "methods": [
+          "signatures/signHash"
+        ],
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17"
+      },
+      "expect": {
+        "result": "supported"
+      }
+    },
+    {
+      "id": "service-info-sign-request-null",
+      "actor": "client",
+      "check": "service-info",
+      "info": {
+        "methods": [
+          "signatures/signHash"
+        ],
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "signRequest": null,
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "service-info-sign-request-string",
+      "actor": "client",
+      "check": "service-info",
+      "info": {
+        "methods": [
+          "signatures/signHash"
+        ],
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "signRequest": "2.16.840.1.101.3.4.3.17",
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "service-info-sign-request-array",
+      "actor": "client",
+      "check": "service-info",
+      "info": {
+        "methods": [
+          "signatures/signHash"
+        ],
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "signRequest": [],
+      "expect": {
+        "result": "request-malformed"
+      }
+    },
+    {
+      "id": "order-service-info-methods-before-request",
+      "actor": "client",
+      "check": "service-info",
+      "info": {
+        "methods": [],
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "signRequest": null,
+      "expect": {
+        "result": "method-unsupported"
+      }
+    }
+  ]
+}

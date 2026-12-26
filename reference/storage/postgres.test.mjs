@@ -21,6 +21,7 @@ import * as p from '../pki.mjs';
 import * as jose from '../jose.mjs';
 import { CredentialIssuer, CONFIG_ID } from '../openid.mjs';
 import { fillList, personalMdocFixture } from '../status-list-fixtures.mjs';
+import { witnessRace } from '../witness-race-fixtures.mjs';
 
 // The dedicated CI job must provide a reachable PostgreSQL database; no skip or emulation path.
 assert(process.env.CERTCONCORD_PG_HOST, 'CERTCONCORD_PG_HOST is required');
@@ -106,6 +107,15 @@ test('PostgreSQL atomicity, competing processes, crash rollback and immutable ou
   const reopened = new PostgresJournal(config);
   assert.equal(reopened.result('operation').status, 'UNKNOWN_EXECUTION');
   reopened.close();
+});
+test('PostgreSQL witness signs one of two competing checkpoints and answers 409 to the other', async () => {
+  const database = { ...config, tenant: 'test-' + randomUUID() },
+    journal = new PostgresJournal(database);
+  try {
+    await witnessRace(journal, (mode, argument) => child(mode, argument, database));
+  } finally {
+    journal.close();
+  }
 });
 test('PostgreSQL keeps a migrated log behind a rolled-back source row until migrated again', () => {
   const j = new PostgresJournal({ ...config, tenant: tenant + ':migration' }),

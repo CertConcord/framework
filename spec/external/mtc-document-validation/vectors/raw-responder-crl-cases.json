@@ -26,7 +26,8 @@
     {
       "id": "responder-crl-crl-after-not-after-with-expired-certs",
       "crl": "crl-after-not-after-expired-certs",
-      "expected": "GOOD"
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
     },
     {
       "id": "responder-crl-revoked-before-produced-at",
@@ -37,7 +38,8 @@
     {
       "id": "responder-crl-revoked-after-produced-at",
       "crl": "crl-revoked-after-produced-at",
-      "expected": "GOOD"
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
     },
     {
       "id": "responder-crl-key-compromise-invalidity-before-use-invalidity-date",
@@ -49,7 +51,8 @@
       "id": "responder-crl-key-compromise-invalidity-before-revocation-time-only",
       "crl": "crl-key-compromise-invalidity-before",
       "compromiseMode": "revocation-time-only",
-      "expected": "GOOD"
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_REVOKED_AFTER_RESPONSE"
     },
     {
       "id": "responder-crl-held-before-produced-at",

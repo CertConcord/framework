@@ -1,0 +1,1519 @@
+{
+  "description": "The replies to the info and credentials/info requests of CSC API 2.2.0 (sections 11.1 and 11.7), read with their HTTP status, and the check of the credentials/info request.",
+  "note": "base names a case of service-info-cases.json for the exchange \"info\" and of credential-info-cases.json for \"credentials/info\". It gives the body of the reply when bodyOfBase is true, and the request. For \"info\" that is the signHash request that the service must support. request changes the request of the base and wholeRequest replaces it. reply is null when no response arrived. then gives the credentialID of a signHash request for the same selection and the result of its check before submission. No signature is used.",
+  "cases": [
+    {
+      "id": "info-200",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "supported"
+    },
+    {
+      "id": "info-200-mode-s",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-s",
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "supported"
+    },
+    {
+      "id": "info-200-synchronous-only-service",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-s-synchronous-only-service",
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "supported"
+    },
+    {
+      "id": "info-200-body-absent",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 200
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-200-body-null",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 200,
+        "body": null
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-200-body-array",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 200,
+        "body": []
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-200-body-string",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 200,
+        "body": "OK"
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-200-body-error",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "invalid_request",
+          "error_description": "Invalid parameter credentialID"
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-lost",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": null,
+      "expect": "response-lost"
+    },
+    {
+      "id": "info-100",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 100
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 100
+    },
+    {
+      "id": "info-201",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 201
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 201
+    },
+    {
+      "id": "info-202",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 202
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 202
+    },
+    {
+      "id": "info-204",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 204
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 204
+    },
+    {
+      "id": "info-301",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 301
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 301
+    },
+    {
+      "id": "info-302",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 302
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 302
+    },
+    {
+      "id": "info-400",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 400
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 400
+    },
+    {
+      "id": "info-401",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 401
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 401
+    },
+    {
+      "id": "info-429",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 429
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 429
+    },
+    {
+      "id": "info-500",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 500
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 500
+    },
+    {
+      "id": "info-501",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 501
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 501
+    },
+    {
+      "id": "info-503",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 503
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 503
+    },
+    {
+      "id": "info-599",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 599
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 599
+    },
+    {
+      "id": "info-400-error-body",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 400,
+        "body": {
+          "error": "invalid_request",
+          "error_description": "Invalid parameter credentialID"
+        }
+      },
+      "expect": "response-refused",
+      "status": 400
+    },
+    {
+      "id": "info-503-no-body",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 503
+      },
+      "expect": "response-refused",
+      "status": 503
+    },
+    {
+      "id": "info-status-null",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": null
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-status-string-200",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": "200"
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-status-fraction",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 200.5
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-status-zero",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 0
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-status-negative",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": -200
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-status-99",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 99
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-status-600",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": 600
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-status-boolean",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": true
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-status-array",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {
+        "status": [
+          200
+        ]
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-reply-empty-object",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": {},
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-reply-string",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": "timeout",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-reply-number",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": 200,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-reply-boolean",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": false,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-reply-array",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "reply": [],
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-200",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected"
+    },
+    {
+      "id": "credential-200-chain",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "chain-end-entity-first",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected"
+    },
+    {
+      "id": "credential-200-certificate-status-absent",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "cert-status-absent",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected"
+    },
+    {
+      "id": "credential-200-key-disabled",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "key-status-disabled",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "key-disabled"
+    },
+    {
+      "id": "credential-200-serial-number-missing",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "serial-number-absent-cert-info-true",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "serial-number-missing"
+    },
+    {
+      "id": "credential-200-no-certificate",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "none-no-array",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "no-certificate"
+    },
+    {
+      "id": "credential-200-certificate-check-result",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "chain-ca-only-first",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "not-document-signing"
+    },
+    {
+      "id": "credential-200-body-absent",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "expect": "key-status-invalid"
+    },
+    {
+      "id": "credential-200-body-null",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200,
+        "body": null
+      },
+      "expect": "key-status-invalid"
+    },
+    {
+      "id": "credential-200-body-array",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200,
+        "body": []
+      },
+      "expect": "key-status-invalid"
+    },
+    {
+      "id": "credential-200-body-string",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200,
+        "body": "OK"
+      },
+      "expect": "key-status-invalid"
+    },
+    {
+      "id": "credential-200-body-error",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "invalid_request",
+          "error_description": "Invalid parameter credentialID"
+        }
+      },
+      "expect": "key-status-invalid"
+    },
+    {
+      "id": "credential-lost",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": null,
+      "expect": "response-lost"
+    },
+    {
+      "id": "credential-100",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 100
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 100
+    },
+    {
+      "id": "credential-201",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 201
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 201
+    },
+    {
+      "id": "credential-202",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 202
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 202
+    },
+    {
+      "id": "credential-204",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 204
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 204
+    },
+    {
+      "id": "credential-301",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 301
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 301
+    },
+    {
+      "id": "credential-302",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 302
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 302
+    },
+    {
+      "id": "credential-400",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 400
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 400
+    },
+    {
+      "id": "credential-401",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 401
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 401
+    },
+    {
+      "id": "credential-429",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 429
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 429
+    },
+    {
+      "id": "credential-500",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 500
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 500
+    },
+    {
+      "id": "credential-501",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 501
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 501
+    },
+    {
+      "id": "credential-503",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 503
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 503
+    },
+    {
+      "id": "credential-599",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 599
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 599
+    },
+    {
+      "id": "credential-400-error-body",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 400,
+        "body": {
+          "error": "invalid_request",
+          "error_description": "Invalid parameter credentialID"
+        }
+      },
+      "expect": "response-refused",
+      "status": 400
+    },
+    {
+      "id": "credential-503-no-body",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 503
+      },
+      "expect": "response-refused",
+      "status": 503
+    },
+    {
+      "id": "credential-status-null",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": null
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-status-string-200",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": "200"
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-status-fraction",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200.5
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-status-zero",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 0
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-status-negative",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": -200
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-status-99",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 99
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-status-600",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 600
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-status-boolean",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": true
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-status-array",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": [
+          200
+        ]
+      },
+      "bodyOfBase": true,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-reply-empty-object",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {},
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-reply-string",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": "timeout",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-reply-number",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": 200,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-reply-boolean",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": false,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-reply-array",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": [],
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "info-order-refusal-before-request",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "wholeRequest": null,
+      "reply": {
+        "status": 500
+      },
+      "bodyOfBase": true,
+      "expect": "response-refused",
+      "status": 500,
+      "note": "The signHash request is not read when there is no body to read."
+    },
+    {
+      "id": "info-order-request-after-body",
+      "actor": "client",
+      "exchange": "info",
+      "base": "mode-a-ml-dsa-44",
+      "wholeRequest": null,
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "request-null",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "wholeRequest": null,
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "request-array",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "wholeRequest": [
+        "GX0112348"
+      ],
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "request-string",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "wholeRequest": "GX0112348",
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "request-number",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "wholeRequest": 1,
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "request-credential-absent",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "requestWithout": [
+        "credentialID"
+      ],
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-credential-invalid"
+    },
+    {
+      "id": "request-credential-null",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": null
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-credential-invalid"
+    },
+    {
+      "id": "request-credential-empty",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": ""
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-credential-invalid"
+    },
+    {
+      "id": "request-credential-number",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": 112348
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-credential-invalid"
+    },
+    {
+      "id": "request-credential-array",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": [
+          "GX0112348"
+        ]
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-credential-invalid"
+    },
+    {
+      "id": "request-certificates-null",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certificates": null
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-certificates-invalid"
+    },
+    {
+      "id": "request-certificates-all",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certificates": "all"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-certificates-invalid"
+    },
+    {
+      "id": "request-certificates-number",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certificates": 1
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-certificates-invalid"
+    },
+    {
+      "id": "request-certificates-upper-case",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certificates": "SINGLE"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-certificates-invalid"
+    },
+    {
+      "id": "request-certificates-array",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certificates": [
+          "single"
+        ]
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-certificates-invalid"
+    },
+    {
+      "id": "request-certificates-absent",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "requestWithout": [
+        "certificates"
+      ],
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected",
+      "note": "CSC gives \"single\" as the default."
+    },
+    {
+      "id": "request-cert-info-string",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certInfo": "true"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-member-invalid"
+    },
+    {
+      "id": "request-cert-info-number",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certInfo": 1
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-member-invalid"
+    },
+    {
+      "id": "request-cert-info-null",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certInfo": null
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-member-invalid"
+    },
+    {
+      "id": "request-cert-info-false",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certInfo": false
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected"
+    },
+    {
+      "id": "request-auth-info-string",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "authInfo": "true"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-member-invalid"
+    },
+    {
+      "id": "request-auth-info-number",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "authInfo": 1
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-member-invalid"
+    },
+    {
+      "id": "request-auth-info-null",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "authInfo": null
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-member-invalid"
+    },
+    {
+      "id": "request-auth-info-false",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "authInfo": false
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected"
+    },
+    {
+      "id": "request-cert-info-string-serial-number-absent",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "serial-number-absent-cert-info-true",
+      "request": {
+        "credentialID": "GX0112348",
+        "certInfo": "true"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-member-invalid",
+      "note": "The selection alone reads this certInfo as not requested and does not ask for cert/serialNumber."
+    },
+    {
+      "id": "request-other-members-not-read",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "lang": 1,
+        "clientData": null
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected"
+    },
+    {
+      "id": "order-request-before-lost",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "wholeRequest": null,
+      "reply": null,
+      "expect": "request-malformed"
+    },
+    {
+      "id": "order-credential-before-certificates",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "",
+        "certificates": "all"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-credential-invalid"
+    },
+    {
+      "id": "order-certificates-before-members",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certificates": "all",
+        "certInfo": 1
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "request-certificates-invalid"
+    },
+    {
+      "id": "order-members-before-lost",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "certInfo": 1
+      },
+      "reply": null,
+      "expect": "request-member-invalid"
+    },
+    {
+      "id": "order-members-before-status",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "single-one-element",
+      "request": {
+        "credentialID": "GX0112348",
+        "authInfo": 1
+      },
+      "reply": {
+        "status": 500
+      },
+      "bodyOfBase": true,
+      "expect": "request-member-invalid"
+    },
+    {
+      "id": "then-same-credential",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "serial-number-absent-cert-info-false",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected",
+      "then": {
+        "credentialID": "GX0112348",
+        "expect": "ready"
+      }
+    },
+    {
+      "id": "then-another-credential",
+      "actor": "client",
+      "exchange": "credentials/info",
+      "base": "serial-number-absent-cert-info-false",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200
+      },
+      "bodyOfBase": true,
+      "expect": "selected",
+      "then": {
+        "credentialID": "GX0112349",
+        "expect": "request-credential-mismatch"
+      }
+    }
+  ]
+}

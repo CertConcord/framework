@@ -1,0 +1,4584 @@
+{
+ "description": "A pushed oauth2/authorize request (CSC API 2.2.0 section 8.2.3, RFC 9126): the check before it is pushed, its reply, the query with the request_uri, and the record before submission.",
+ "note": "exchanges takes the members that it does not name from default; request checks the pushed request, reply reads the reply and query checks the oauth2/authorize request that follows. base names the case of signhash-result-cases.json that gives the credentials/info body. records and cases have the form of submission-cases.json. Every request_uri, secret, assertion, code, state and token is a placeholder; no server issued one. The replay fails when a value is read that must not be read.",
+ "base": "accepted-ml-dsa-44",
+ "default": {
+  "auth": {
+   "mode": "oauth2code"
+  },
+  "signRequest": {
+   "credentialID": "credential-01",
+   "hashes": [
+    "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+   ]
+  },
+  "parameters": [
+   [
+    "response_type",
+    "code"
+   ],
+   [
+    "client_id",
+    "placeholder-client"
+   ],
+   [
+    "code_challenge",
+    "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+   ],
+   [
+    "code_challenge_method",
+    "S256"
+   ],
+   [
+    "state",
+    "placeholder-state-1"
+   ],
+   [
+    "scope",
+    "credential"
+   ],
+   [
+    "credentialID",
+    "credential-01"
+   ],
+   [
+    "numSignatures",
+    "1"
+   ],
+   [
+    "hashes",
+    "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+   ]
+  ],
+  "sentAt": 1798027180,
+  "reply": {
+   "status": 201,
+   "body": {
+    "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+    "expires_in": 60
+   }
+  },
+  "query": [
+   [
+    "client_id",
+    "placeholder-client"
+   ],
+   [
+    "request_uri",
+    "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+   ]
+  ],
+  "authorizeSentAt": 1798027190
+ },
+ "exchanges": [
+  {
+   "id": "request",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-details",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "authorization_details",
+     "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-client-secret",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-client-assertion",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_assertion_type",
+     "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+    ],
+    [
+     "client_assertion",
+     "placeholder-assertion"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-details-client-assertion",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "authorization_details",
+     "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+    ],
+    [
+     "client_assertion_type",
+     "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+    ],
+    [
+     "client_assertion",
+     "placeholder-assertion"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-client-secret-first",
+   "check": "request",
+   "parameters": [
+    [
+     "client_secret",
+     "placeholder-secret"
+    ],
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-client-secret-not-a-string",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     null
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-client-assertion-type-not-a-string",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_assertion_type",
+     null
+    ],
+    [
+     "client_assertion",
+     "placeholder-assertion"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-client-secret-and-assertion",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ],
+    [
+     "client_assertion_type",
+     "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+    ],
+    [
+     "client_assertion",
+     "placeholder-assertion"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-client-assertion-without-type",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_assertion",
+     "placeholder-assertion"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "request-client-secret-twice",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-client-assertion-twice",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_assertion_type",
+     "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+    ],
+    [
+     "client_assertion",
+     "placeholder-assertion"
+    ],
+    [
+     "client_assertion",
+     "placeholder-assertion"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-client-assertion-type-twice",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_assertion_type",
+     "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+    ],
+    [
+     "client_assertion_type",
+     "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+    ],
+    [
+     "client_assertion",
+     "placeholder-assertion"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-with-request-uri",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "request_uri",
+     "placeholder-value"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-with-request",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "request",
+     "placeholder-value"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-with-code-verifier",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "code_verifier",
+     "placeholder-value"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-with-access-token",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "access_token",
+     "placeholder-value"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-with-refresh-token",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "refresh_token",
+     "placeholder-value"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-without-client-id",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-plain-challenge",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "plain"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "request-other-credential",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-02"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ]
+   ],
+   "expect": {
+    "result": "authorization-credential-mismatch"
+   }
+  },
+  {
+   "id": "request-two-signatures",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "2"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ]
+   ],
+   "expect": {
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "request-scope-service",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "service"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ]
+   ],
+   "expect": {
+    "result": "authorization-scope-invalid"
+   }
+  },
+  {
+   "id": "request-details-not-json",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "authorization_details",
+     "["
+    ]
+   ],
+   "expect": {
+    "result": "authorization-details-invalid"
+   }
+  },
+  {
+   "id": "request-query-only",
+   "check": "request",
+   "parameters": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "order-form-before-mode",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   "auth": {
+    "mode": "explicit"
+   },
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "order-mode-before-secret-twice",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "auth": {
+    "mode": "explicit"
+   },
+   "expect": {
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "order-secret-twice-before-scope",
+   "check": "request",
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "reply",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "request-pushed",
+    "expiresAt": 1798027240
+   }
+  },
+  {
+   "id": "reply-one-second",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 1
+    }
+   },
+   "expect": {
+    "result": "request-pushed",
+    "expiresAt": 1798027181
+   }
+  },
+  {
+   "id": "reply-other-members",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60,
+     "error": "placeholder-error",
+     "expiresIn": 5
+    }
+   },
+   "expect": {
+    "result": "request-pushed",
+    "expiresAt": 1798027240
+   }
+  },
+  {
+   "id": "reply-to-a-request-with-a-secret",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": {
+    "result": "request-pushed",
+    "expiresAt": 1798027240
+   }
+  },
+  {
+   "id": "reply-lost",
+   "check": "reply",
+   "reply": null,
+   "expect": {
+    "result": "response-lost"
+   }
+  },
+  {
+   "id": "reply-string",
+   "check": "reply",
+   "reply": "x",
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-array",
+   "check": "reply",
+   "reply": [],
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-without-status",
+   "check": "reply",
+   "reply": {
+    "body": {}
+   },
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-status-text",
+   "check": "reply",
+   "reply": {
+    "status": "201",
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-status-99",
+   "check": "reply",
+   "reply": {
+    "status": 99
+   },
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-status-600",
+   "check": "reply",
+   "reply": {
+    "status": 600
+   },
+   "expect": {
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "reply-status-100",
+   "check": "reply",
+   "reply": {
+    "status": 100,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 100
+   }
+  },
+  {
+   "id": "reply-status-200",
+   "check": "reply",
+   "reply": {
+    "status": 200,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 200
+   }
+  },
+  {
+   "id": "reply-status-202",
+   "check": "reply",
+   "reply": {
+    "status": 202,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 202
+   }
+  },
+  {
+   "id": "reply-status-204",
+   "check": "reply",
+   "reply": {
+    "status": 204,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 204
+   }
+  },
+  {
+   "id": "reply-status-302",
+   "check": "reply",
+   "reply": {
+    "status": 302,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 302
+   }
+  },
+  {
+   "id": "reply-status-400",
+   "check": "reply",
+   "reply": {
+    "status": 400,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 400
+   }
+  },
+  {
+   "id": "reply-status-401",
+   "check": "reply",
+   "reply": {
+    "status": 401,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 401
+   }
+  },
+  {
+   "id": "reply-status-413",
+   "check": "reply",
+   "reply": {
+    "status": 413,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 413
+   }
+  },
+  {
+   "id": "reply-status-429",
+   "check": "reply",
+   "reply": {
+    "status": 429,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 429
+   }
+  },
+  {
+   "id": "reply-status-500",
+   "check": "reply",
+   "reply": {
+    "status": 500,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 500
+   }
+  },
+  {
+   "id": "reply-body-null",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": null
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-body-array",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": []
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-body-string",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": "x"
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-body-empty",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {}
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-body-without-uri",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-body-without-lifetime",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-without-body",
+   "check": "reply",
+   "reply": {
+    "status": 201
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-uri-empty",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-uri-null",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": null,
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-uri-number",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": 5,
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-uri-array",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": [
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ],
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-lifetime-zero",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 0
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-lifetime-negative",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": -1
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-lifetime-fraction",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 1.5
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-lifetime-string",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": "60"
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-lifetime-null",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": null
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-lifetime-unsafe",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 9007199254740991
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "reply-absent-time",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "sentAt": null,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "reply-negative-time",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "sentAt": -1,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "reply-fraction-time",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "sentAt": 1.5,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "reply-text-time",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "sentAt": "1798027180",
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "reply-to-a-secret-twice",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "reply-to-a-request-uri",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "request_uri",
+     "placeholder-value"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "order-request-before-time",
+   "check": "reply",
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+     "expires_in": 60
+    }
+   },
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ]
+   ],
+   "sentAt": null,
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "order-time-before-lost",
+   "check": "reply",
+   "reply": null,
+   "sentAt": null,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "query",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "query-other-order",
+   "check": "query",
+   "query": [
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "query-to-a-request-with-a-secret",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "parameters": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "query-same-second",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "authorizeSentAt": 1798027180,
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "query-last-second",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "authorizeSentAt": 1798027239,
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "query-at-the-expiry",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "authorizeSentAt": 1798027240,
+   "expect": {
+    "result": "request-uri-expired"
+   }
+  },
+  {
+   "id": "query-after-the-expiry",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "authorizeSentAt": 1798027241,
+   "expect": {
+    "result": "request-uri-expired"
+   }
+  },
+  {
+   "id": "query-before-the-push",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "authorizeSentAt": 1798027179,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "query-without-time",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "authorizeSentAt": null,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "query-time-fraction",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "authorizeSentAt": 1798027180.5,
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "query-other-uri",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1x"
+    ]
+   ],
+   "expect": {
+    "result": "request-uri-mismatch"
+   }
+  },
+  {
+   "id": "query-uri-in-other-case",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "URN:IETF:PARAMS:OAUTH:REQUEST_URI:PLACEHOLDER-REQUEST-URI-1"
+    ]
+   ],
+   "expect": {
+    "result": "request-uri-mismatch"
+   }
+  },
+  {
+   "id": "query-uri-empty",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     ""
+    ]
+   ],
+   "expect": {
+    "result": "request-uri-mismatch"
+   }
+  },
+  {
+   "id": "query-other-client",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client-2"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-without-client",
+   "check": "query",
+   "query": [
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-without-uri",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-client-twice",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-uri-twice",
+   "check": "query",
+   "query": [
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-both-twice",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-with-state",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-with-hashes",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ],
+    [
+     "hashes",
+     "placeholder-hash"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-with-request",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ],
+    [
+     "request",
+     "placeholder-object"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-with-the-pushed-parameters",
+   "check": "query",
+   "query": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-is-the-pushed-request",
+   "check": "query",
+   "query": [
+    [
+     "response_type",
+     "code"
+    ],
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "code_challenge",
+     "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+    ],
+    [
+     "code_challenge_method",
+     "S256"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "scope",
+     "credential"
+    ],
+    [
+     "credentialID",
+     "credential-01"
+    ],
+    [
+     "numSignatures",
+     "1"
+    ],
+    [
+     "hashes",
+     "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-empty",
+   "check": "query",
+   "query": [],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "query-null",
+   "check": "query",
+   "query": null,
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "query-uri-not-a-string",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     null
+    ]
+   ],
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "query-after-a-lost-reply",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "reply": null,
+   "expect": {
+    "result": "response-lost"
+   }
+  },
+  {
+   "id": "query-after-a-refusal",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "reply": {
+    "status": 400
+   },
+   "expect": {
+    "result": "response-refused",
+    "status": 400
+   }
+  },
+  {
+   "id": "query-after-a-malformed-reply",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+    ]
+   ],
+   "reply": {
+    "status": 201,
+    "body": {
+     "request_uri": "",
+     "expires_in": 60
+    }
+   },
+   "expect": {
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "order-query-before-uri",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client-2"
+    ],
+    [
+     "request_uri",
+     "x"
+    ]
+   ],
+   "expect": {
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "order-uri-before-time",
+   "check": "query",
+   "query": [
+    [
+     "client_id",
+     "placeholder-client"
+    ],
+    [
+     "request_uri",
+     "x"
+    ]
+   ],
+   "authorizeSentAt": 1798027179,
+   "expect": {
+    "result": "request-uri-mismatch"
+   }
+  }
+ ],
+ "now": 1798027260,
+ "records": {
+  "pushed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-secret": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ],
+      [
+       "client_secret",
+       "placeholder-secret"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-assertion": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ],
+      [
+       "client_assertion_type",
+       "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+      ],
+      [
+       "client_assertion",
+       "placeholder-assertion"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-details": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "authorization_details",
+       "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-details-secret": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "authorization_details",
+       "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+      ],
+      [
+       "client_secret",
+       "placeholder-secret"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-details-assertion": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "authorization_details",
+       "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+      ],
+      [
+       "client_assertion_type",
+       "urn:ietf:params:oauth:client-assertion-type:jwt-bearer"
+      ],
+      [
+       "client_assertion",
+       "placeholder-assertion"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-second-document": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "document": "Q2VydENvbmNvcmQgc2lnbmluZy1jb250ZXh0IHNlY29uZCBzdWJtaXNzaW9uIHRlc3QgZG9jdW1lbnQuCg==",
+   "signRequest": {
+    "credentialID": "credential-01",
+    "hashes": [
+     "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk/q+FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S/WNpPg=="
+    ]
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-2"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-2"
+     ],
+     [
+      "state",
+      "placeholder-state-2"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-2"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-1111111111"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-2",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "-msPmaSDNh7YMGa1wPeAbpAKToST0MWWck30opC5V5I"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-2"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "Xrq4qRGzgd8Zcmuo4yR85meFrzAzk_q-FfDPoGQTvhNcTtZWi6uGuOdPLyHnzXqWxMcyYbW0nLkRzo4S_WNpPg"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-2",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-other-credential": {
+   "base": "accepted-ml-dsa-65",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-02",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-02"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-2"
+     ],
+     [
+      "state",
+      "placeholder-state-2"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-2"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-1111111111"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-2",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "-msPmaSDNh7YMGa1wPeAbpAKToST0MWWck30opC5V5I"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-2"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-02"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EiM2Ho1L6SKAwlQL9lvSUI6bbF6pfy5Vwnue_9iPmrNAKdBqkamltXQkTeDsMmrabu8BCdnz3xvi5Ff9i5ca_w"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "record-same-second",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "sentAt"
+     ],
+     1798027260
+    ],
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "authorizeSentAt"
+     ],
+     1798027260
+    ],
+    [
+     [
+      "oauth2code",
+      "sentAt"
+     ],
+     1798027260
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-query-in-the-last-second",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "authorizeSentAt"
+     ],
+     1798027239
+    ],
+    [
+     [
+      "oauth2code",
+      "sentAt"
+     ],
+     1798027239
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-without-the-push",
+   "record": "pushed",
+   "remove": [
+    [
+     "oauth2code",
+     "pushed"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "record-push-not-an-object",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "record-push-an-array",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "record-query-is-the-pushed-request",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "parameters"
+     ],
+     [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "record-push-beside-a-direct-request",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed"
+     ],
+     {
+      "parameters": [
+       [
+        "response_type",
+        "code"
+       ],
+       [
+        "client_id",
+        "placeholder-client"
+       ],
+       [
+        "code_challenge",
+        "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+       ],
+       [
+        "code_challenge_method",
+        "S256"
+       ],
+       [
+        "state",
+        "placeholder-state-1"
+       ],
+       [
+        "scope",
+        "credential"
+       ],
+       [
+        "credentialID",
+        "credential-01"
+       ],
+       [
+        "numSignatures",
+        "1"
+       ],
+       [
+        "hashes",
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+       ]
+      ],
+      "sentAt": 1798027180,
+      "reply": {
+       "status": 201,
+       "body": {
+        "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+        "expires_in": 60
+       }
+      },
+      "authorizeSentAt": 1798027190
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "record-push-for-another-hash",
+   "record": "pushed",
+   "take": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "parameters"
+     ],
+     "pushed-second-document"
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-hash-mismatch"
+   }
+  },
+  {
+   "id": "record-push-for-another-credential",
+   "record": "pushed",
+   "take": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "parameters"
+     ],
+     "pushed-other-credential"
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-credential-mismatch"
+   }
+  },
+  {
+   "id": "record-push-malformed",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "parameters"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "record-push-with-request",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "parameters"
+     ],
+     [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ],
+      [
+       "request",
+       "placeholder-object"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "record-push-with-request-uri",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "parameters"
+     ],
+     [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ],
+      [
+       "request_uri",
+       "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "record-push-lost",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "reply"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "pushed-reply",
+    "result": "response-lost"
+   }
+  },
+  {
+   "id": "record-push-status-200",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "reply",
+      "status"
+     ],
+     200
+    ]
+   ],
+   "expect": {
+    "step": "pushed-reply",
+    "result": "response-refused"
+   }
+  },
+  {
+   "id": "record-push-refused",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "reply"
+     ],
+     {
+      "status": 400,
+      "body": {
+       "error": "placeholder-error"
+      }
+     }
+    ]
+   ],
+   "expect": {
+    "step": "pushed-reply",
+    "result": "response-refused"
+   }
+  },
+  {
+   "id": "record-push-reply-malformed",
+   "record": "pushed",
+   "remove": [
+    [
+     "oauth2code",
+     "pushed",
+     "reply",
+     "body",
+     "expires_in"
+    ]
+   ],
+   "expect": {
+    "step": "pushed-reply",
+    "result": "pushed-reply-malformed"
+   }
+  },
+  {
+   "id": "record-push-without-time",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "sentAt"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "pushed-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-uri-of-another-reply",
+   "record": "pushed",
+   "take": [
+    [
+     [
+      "oauth2code",
+      "parameters"
+     ],
+     "pushed-second-document"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "request-uri-mismatch"
+   }
+  },
+  {
+   "id": "record-reply-to-another-push",
+   "record": "pushed",
+   "take": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "reply"
+     ],
+     "pushed-second-document"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "request-uri-mismatch"
+   }
+  },
+  {
+   "id": "record-query-at-the-expiry",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "authorizeSentAt"
+     ],
+     1798027240
+    ],
+    [
+     [
+      "oauth2code",
+      "sentAt"
+     ],
+     1798027240
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "request-uri-expired"
+   }
+  },
+  {
+   "id": "record-query-before-the-push",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "authorizeSentAt"
+     ],
+     1798027179
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-query-without-time",
+   "record": "pushed",
+   "remove": [
+    [
+     "oauth2code",
+     "pushed",
+     "authorizeSentAt"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-token-request-before-the-query",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "authorizeSentAt"
+     ],
+     1798027201
+    ]
+   ],
+   "expect": {
+    "step": "token-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-token-request-after-the-submission",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "sentAt"
+     ],
+     1798027261
+    ]
+   ],
+   "expect": {
+    "step": "token-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-push-after-the-submission",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "sentAt"
+     ],
+     1798027261
+    ],
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "authorizeSentAt"
+     ],
+     1798027261
+    ]
+   ],
+   "expect": {
+    "step": "token-reply",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "record-other-state",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-2"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-state-mismatch"
+   }
+  },
+  {
+   "id": "record-other-challenge",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "parameters"
+     ],
+     [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "token-request",
+    "result": "code-verifier-mismatch"
+   }
+  },
+  {
+   "id": "record-other-client",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "parameters"
+     ],
+     [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client-2"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ]
+    ],
+    [
+     [
+      "oauth2code",
+      "parameters"
+     ],
+     [
+      [
+       "client_id",
+       "placeholder-client-2"
+      ],
+      [
+       "request_uri",
+       "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "token-request",
+    "result": "token-request-invalid"
+   }
+  },
+  {
+   "id": "record-expired-token",
+   "record": "pushed",
+   "now": 1798027500,
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  }
+ ]
+}

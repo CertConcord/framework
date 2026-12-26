@@ -163,7 +163,8 @@
       "form": "archive",
       "issuer": "tsa-ca-period-ends-before",
       "record": "tsa-crl-revoking",
-      "expected": "NOT_REVOKED_IN_EVIDENCE"
+      "expected": "INDETERMINATE",
+      "reason": "CRL_SIGNER_PRIVATE_KEY_USAGE"
     },
     {
       "id": "ca-key-usage-archive-negative-evidence-inside-period",

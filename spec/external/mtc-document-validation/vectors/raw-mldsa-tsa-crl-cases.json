@@ -7,7 +7,7 @@
     {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-algorithm-parameters","format":"cades","item":"lta-mldsa-crl-algorithm-parameters","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
     {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-rsa-algorithm","format":"cades","item":"lta-mldsa-crl-rsa-algorithm","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
     {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-algorithm-mismatch","format":"cades","item":"lta-mldsa-crl-algorithm-mismatch","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
-    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-inner-parameters","format":"cades","item":"lta-mldsa-crl-inner-parameters","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
+    {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-inner-parameters","format":"cades","item":"lta-mldsa-crl-inner-parameters","expected":"CRL_SIGNATURE_ALGORITHM_UNSUPPORTED"},
     {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-mldsa44-identifier","format":"cades","item":"lta-mldsa-crl-mldsa44-identifier","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
     {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-other-key","format":"cades","item":"lta-mldsa-crl-other-key","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},
     {"id":"mldsa-tsa-crl-cades-lta-mldsa-crl-signature-broken","format":"cades","item":"lta-mldsa-crl-signature-broken","expected":"CADES_LTA_BOUND_CLAIMS","tsaStatus":["NOT_REVOKED_IN_EVIDENCE","NOT_REVOKED_IN_EVIDENCE"]},

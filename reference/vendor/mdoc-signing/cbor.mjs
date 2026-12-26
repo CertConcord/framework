@@ -222,7 +222,9 @@ export function decode(
     if (m === 2 || m === 3) {
       requireThat(p + l <= b.length, 'CBOR_TRUNCATED');
       const v = b.subarray(p, (p += l));
-      return m === 2 ? nativeUint8Copy(v) : new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(v);
+      if (m === 2) return nativeUint8Copy(v);
+      try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(v); }
+      catch { requireThat(false, 'CBOR_TEXT'); }
     }
     if (m === 4) {
       requireThat(l <= maxItems - items && l <= b.length - p, 'CBOR_ITEM_BUDGET');

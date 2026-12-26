@@ -50,8 +50,9 @@ export function statusListIndex({ idx }) {
   return idx;
 }
 export function statusListValue(compressed, index, bits) {
+  // With the window of the header, the runtime refuses a longer distance only at some places of the output.
   const inflated = inflateSync(compressed,
-    { maxOutputLength: MAX_LIST_BYTES, info: true });
+    { maxOutputLength: MAX_LIST_BYTES, windowBits: 15, info: true });
   insist(inflated.engine.bytesWritten === compressed.length);
   const list = inflated.buffer;
   const perByte = 8 / bits;
@@ -79,6 +80,11 @@ const verifiedBy = (certificate, selected) => (signed, signature) => {
 //                            leaf first; a format without it refuses certificateSource
 //   referenceTrustPoint      true when a certificate in the reference may be the trust point
 export function evaluateStatusToken(format, request, options) {
+  const found = { documentUnsupported: false }, result = judgeStatusToken(format, request, options, found);
+  // The authority of the token holds without the document certificates, so a proved revocation stands. Nothing else does.
+  return found.documentUnsupported && result.status !== 'REVOKED' ? decision('UNSUPPORTED') : result;
+}
+function judgeStatusToken(format, request, options, found) {
   try {
     const { selectedURI, statusTypes } = options;
     insist(statusTypes === undefined || (statusTypes === 'REGISTERED' && format.statusTypes === true));
@@ -234,7 +240,9 @@ export function evaluateStatusToken(format, request, options) {
         activeAt(external.statusLeaf.certificate, claims.iat) &&
         activeAt(external.statusLeaf.certificate, knowledgeTime));
     }
-    if (paths.some(hasUnsupportedCriticalExtension)) return decision('UNSUPPORTED');
+    // The last path is the one of the status signer. In the default mode it is the only one.
+    if (hasUnsupportedCriticalExtension(paths.at(-1))) return decision('UNSUPPORTED');
+    found.documentUnsupported = paths.some(hasUnsupportedCriticalExtension);
     if (external) {
       insist(external.authorize.call(external.receiver, {
         documentIssuer: external.documentIssuer, statusIssuer: external.statusIssuer,
@@ -259,7 +267,8 @@ export function evaluateStatusToken(format, request, options) {
     const status = STATUS_TYPES[format.value(claims, entry, widths)];
     if (knowledgeTime >= claims.exp || knowledgeTime - claims.iat >= claims.ttl)
       return decision('STALE');
-    if (stateTime < claims.iat || stateTime >= claims.exp) return decision('UNKNOWN');
+    // Here stateTime <= knowledgeTime < exp, so only the start of the interval is left to compare.
+    if (stateTime < claims.iat) return decision('UNKNOWN');
     return status === undefined ? decision('UNSUPPORTED') : decision(status, selected.name);
   } catch { return decision('INVALID'); }
 }

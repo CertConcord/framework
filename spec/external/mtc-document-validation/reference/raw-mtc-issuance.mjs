@@ -1,6 +1,6 @@
 import {createHash, createPublicKey, verify} from 'node:crypto';
 import {DerError, bitString, children, expect, one, positiveInteger, raw} from './der.mjs';
-import {MTC_ALGORITHMS, certificate, verifyNoted, reportClassical} from './cert-der.mjs';
+import {MTC_ALGORITHMS, certificate, formFault, verifyNoted, reportClassical} from './cert-der.mjs';
 
 // A bounded certificate-signature check for the selected MTC 07, 08 and 09
 // wire definitions. It does not perform PKIX path, status,
@@ -265,11 +265,9 @@ function certificateParts(der, caId) {
   const fields = children(expect(certificate[0], 0x30));
   let at = 0;
   const copied = [];
-  if (fields[at]?.tag === 0xa0) {
-    if (!raw(fields[at]).equals(Buffer.from('a003020102', 'hex')))
-      fail('MTC_CERTIFICATE');
-    copied.push(raw(fields[at++]));
-  }
+  // The written version is copied as it is: certificate() has read its structure, and a version other than v3 is its mark
+  // (versionFault), which the issuance entries and the role checks refuse, not the issuance judgement.
+  if (fields[at]?.tag === 0xa0) copied.push(raw(fields[at++]));
   if (fields.length < at + 6) fail('MTC_CERTIFICATE');
   const serial = BigInt(`0x${positiveInteger(fields[at++])}`);
   if (!raw(expect(fields[at++], 0x30)).equals(MTC_ALGORITHM))
@@ -474,7 +472,34 @@ function assessRawMtcIssuance_unchecked({certificateDer, policy}) {
   }
 }
 
+// The form fault of a certificate, or null: its version fault (certificate() versionFault) or a basicConstraints value that
+// cannot be read (cert-der.mjs formFault), both DER_MALFORMED; a certificate that does not parse has none here, and its
+// issuance entry refuses it.
+export function formFaultOf(certificateDer) {
+  if (!Buffer.isBuffer(certificateDer)) return null;
+  try { return formFault(certificate(certificateDer)); } catch (error) { if (!(error instanceof DerError)) throw error; return null; }
+}
+
+// The *BeforeFormCheck entries judge the issuance only, and their result is not a conclusion: it carries formFault, the form
+// fault of the certificate or null, which the caller reports before it uses the result. The status entries hold it behind a
+// proven revocation; the signature entries refuse it at the signer step (profile section P1.2.19).
+export function heldForm(result, certificateDer) {
+  return result && {...result, formFault: formFaultOf(certificateDer)};
+}
+
+// The conclusion of an issuance entry from such a result: REJECTED DER_MALFORMED for a form fault, as the version refused the
+// certificate before any other check when certificate() threw for it, and otherwise the result without formFault.
+export function withFormMark(result) {
+  if (!result) return result;
+  const {formFault: fault, ...rest} = result;
+  return fault ? {decision: 'REJECTED', reason: 'DER_MALFORMED', certificateSha256: rest.certificateSha256} : rest;
+}
+
 // PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
 export function assessRawMtcIssuance(input) {
-  return reportClassical(() => assessRawMtcIssuance_unchecked(input));
+  return withFormMark(assessRawMtcIssuanceBeforeFormCheck(input));
+}
+
+export function assessRawMtcIssuanceBeforeFormCheck(input) {
+  return heldForm(reportClassical(() => assessRawMtcIssuance_unchecked(input)), input?.certificateDer);
 }

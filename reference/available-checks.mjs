@@ -25,7 +25,11 @@ import { readControl, evaluateStatus, validateActivation } from './state.mjs';
 import { verifyCMS, parseCertificate, OID } from './pki.mjs';
 import { inspectIssuerSigned, verifyIssuerSigned } from './mdoc.mjs';
 import { verifyExternalCMS } from './external-cms.mjs';
-import { readTimestampOutsideProfile, verifyTimestampToken } from './timestamp.mjs';
+import {
+  notingRevocation,
+  readTimestampOutsideProfile,
+  verifyTimestampToken,
+} from './timestamp.mjs';
 import {
   requireAuthority,
   AuthorityError,
@@ -42,6 +46,7 @@ import {
   VerificationError,
   VerificationEvaluation,
   evaluatedCheck,
+  evaluatedTimestampMark,
 } from './verification-result.mjs';
 import { snapshotTrust } from './sdk/trust-snapshot.mjs';
 
@@ -196,7 +201,11 @@ export function availableChecks(
   if (values.DocumentTimestamp && trust.timestamp?.certificate) {
     // A timestamp's embedded CMS mathematics can be assessed without inventing
     // a missing covered leaf. Its request imprint is checked only with closure.
-    const math = check('time', () => {
+    const checkToken = (callback) =>
+      check('time', () =>
+        notingRevocation(values.DocumentTimestamp, evaluatedTimestampMark(evaluation), callback),
+      );
+    const math = checkToken(() => {
       const profile = trust.timestamp.signatureProfile ?? 'CERTCONCORD-PQ';
       requireThat(
         ['CERTCONCORD-PQ', 'EXTERNAL-RFC3161'].includes(profile),
@@ -222,7 +231,7 @@ export function availableChecks(
       }
     });
     if (math && imprintComplete)
-      check('time', () =>
+      checkToken(() =>
         verifyTimestampToken(values.DocumentTimestamp, {
           ...trust.timestamp,
           imprint: documentTimestampImprint(

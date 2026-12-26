@@ -1,12 +1,13 @@
-import {certificate, admittedIssuer, admittedMtcIssuer, digest, noRevocationAvailable, outerSignatureAlgorithm, rejectUnprocessedCritical, basicConstraintsCa, x509Verified, classicalEntry, CLASSICAL_ALGORITHM_UNSUPPORTED} from './cert-der.mjs';
+import {certificate, admittedIssuer, admittedMtcIssuer, digest, noRevocationAvailable, outerSignatureAlgorithm, rejectUnprocessedCritical, basicConstraintsValue, assertVersionForm, x509Verified, classicalEntry, CLASSICAL_ALGORITHM_UNSUPPORTED} from './cert-der.mjs';
 import {DerError} from './der.mjs';
 import {sameDirectoryName} from './pinned-constraints.mjs';
-import {parseOcsp, admitOcspSigner, assertOcspSigningUsage, ocspCoversExpired} from './ocsp-der.mjs';
+import {parseOcsp, admitOcspSigner, assertOcspSigningUsage, ocspCoversExpired, laterRevocation, mayBeBackdated, RESPONDER_KEY_CERTIFICATES,
+  ocspCertificates, sameKeyCertificates} from './ocsp-der.mjs';
 import {parseCrl, combineBaseAndDelta, freshestUris, admitCrlSigner, crlReadKey, assertRolloverOrder, assertSameCrlIssuer,
   ALL_REASON_FLAGS, distributionReasons, crlCoversExpired} from './crl-der.mjs';
-import {MTC_ISSUANCE_OPEN, admittedPolicy, assessRawMtcIssuance, mtcCaName, mtcProofForm} from './raw-mtc-issuance.mjs';
-import {assessMtcSignerIssuance, assessRawMtcRelativeIssuance} from './raw-mtc-relative.mjs';
-import {assessRawMtcLdpResponse, MAX_MTC_LDP_RESPONSE_BYTES} from './raw-mtc-ldp.mjs';
+import {MTC_ISSUANCE_OPEN, admittedPolicy, assessRawMtcIssuanceBeforeFormCheck, mtcCaName, mtcProofForm} from './raw-mtc-issuance.mjs';
+import {assessMtcSignerIssuance, assessRawMtcRelativeIssuanceBeforeFormCheck} from './raw-mtc-relative.mjs';
+import {assessRawMtcLdpResponseBeforeFormCheck, MAX_MTC_LDP_RESPONSE_BYTES} from './raw-mtc-ldp.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 
 const time = value => Number.isSafeInteger(value) && value >= 0;
@@ -24,9 +25,24 @@ const decision = (status, reason, observation = {}) => ({decision: status,
 // (distribution-point scope, partitions, duplicates, nextUpdate, an unmatched nonce).
 // deltaDer: a delta CRL for the base recordDer, from the target's freshestCRL URI that
 // policy.deltaDistributionPoint admits, with its own admittedDeltaReceipt.
-function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
+// A form fault of the target that this entry holds back (its versionFault, a noRevAvail beside a cA that cannot be read, or a
+// CRL whose scope form is DER_MALFORMED: an IDP flag written 00, or a partition whose scope needs the target's unreadable cA)
+// is the mark. The record is read as for any target and its revocation decides first: a REVOKED result, or a refusal for a
+// proven revocation of the responder's key (RESPONDER_REVOKED), stands; every other result is REJECTED DER_MALFORMED, so
+// nothing a marked target yields is a positive result.
+const HELD_FORM_STANDS = ['RESPONDER_REVOKED'];
+function assessStatus(input, ...rest) {
+  const mark = {form: null};
+  const result = assessMarkedStatus(input, mark, ...rest);
+  if (mark.form === null || result.decision === 'REVOKED' || HELD_FORM_STANDS.includes(result.reasons?.[0])) return result;
+  return {kind: result.kind ?? input.kind, recordSha256: result.recordSha256 ?? digest(input.recordDer),
+    stateAt: input.stateAt, knownAt: input.knownAt, ...decision('REJECTED', mark.form)};
+}
+
+function assessMarkedStatus({kind, recordDer, targetDer, issuerDer, responderDer,
   requestDer, stateAt, knownAt, policy, admittedReceipt, deltaDer, admittedDeltaReceipt, crlIssuerDer, responderCrlDer, crlSignerDer, ocspSignerDer, crlIssuerSignerDer,
-  reasonCrlDers, admittedReasonReceipts}, admitTarget, directMtcCa, negativeEvidence = false) {
+  reasonCrlDers, admittedReasonReceipts, responderKeyCertificates}, mark, admitTarget, directMtcCa, negativeEvidence = false, history = {}) {
+  const held = form => { if (form) mark.form ??= form; };
   if (!['OCSP', 'CRL'].includes(kind) || ![recordDer, targetDer, issuerDer].every(Buffer.isBuffer) ||
       (responderDer !== undefined && !Buffer.isBuffer(responderDer)) ||
       (requestDer !== undefined && !Buffer.isBuffer(requestDer)) ||
@@ -40,6 +56,11 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
         !hash(policy?.crlIssuerSignerSha256))) ||
       (responderCrlDer !== undefined && (!Buffer.isBuffer(responderCrlDer) || kind !== 'OCSP' || responderDer === undefined ||
         !hash(policy?.responderCrlSha256) || !name(policy?.responderCrlDistributionPoint))) ||
+      // Same-key certificates of the responder (profile section P1.2.7), read beside its CRL; for an MTC delegate, whose revoked
+      // ranges are a source of its status too, without a CRL as well. Entries other than certificates come from the MTC entry only.
+      (responderKeyCertificates !== undefined && (responderDer === undefined || (responderCrlDer === undefined && !directMtcCa) ||
+        !Array.isArray(responderKeyCertificates) || responderKeyCertificates.length > RESPONDER_KEY_CERTIFICATES ||
+        !responderKeyCertificates.every(x => Buffer.isBuffer(x) || (directMtcCa && Buffer.isBuffer(x?.certificateDer))))) ||
       (deltaDer !== undefined && (!Buffer.isBuffer(deltaDer) || kind !== 'CRL' || negativeEvidence ||
         (policy?.deltaDistributionPoint !== undefined && !name(policy.deltaDistributionPoint)))) ||
       !time(stateAt) || !time(knownAt) || knownAt < stateAt ||
@@ -50,10 +71,19 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
 
   const recordSha256 = digest(recordDer);
   let observation, baseThisUpdate = null, reasonParts = [], targetNotAfter = null, targetSerial = null, targetIssuerName = null;
-  let noRevocation = false, freshestRequired = false;
+  let noRevocation = false, freshestRequired = false, laterOfResponder = null, statements = null;
   try {
     const target = certificate(targetDer);
+    // An MTC target's version fault comes with its issuance (admitTarget below); an ordinary target's is read here.
+    if (!directMtcCa && target.versionFault) held('DER_MALFORMED');
     noRevocation = noRevocationAvailable(target, 'TARGET');
+    held(noRevocation?.form);
+    // The target's basicConstraints, when present, is read in full whatever else reads it (profile section P1.2.19): a
+    // value that cannot be read is held, so a listed revocation stands and every other result is DER_MALFORMED.
+    if (!noRevocation && target.extensions.has('2.5.29.19')) {
+      try { basicConstraintsValue(target); }
+      catch (error) { if (!(error instanceof DerError)) throw error; held('DER_MALFORMED'); }
+    }
     // A critical freshestCRL: the certificate is not used "without first retrieving and checking the freshest CRL"
     // (X.509 (10/2019) section 9.6.2.6), so only a base CRL with its delta can show it is not revoked; an OCSP response
     // is not that CRL.
@@ -62,7 +92,7 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
     const issuer = certificate(issuerDer);
     targetSerial = BigInt('0x' + target.serial);
     targetIssuerName = issuer.subject;
-    const admission = admitTarget(target, issuer, policy, stateAt, kind);
+    const admission = admitTarget(target, issuer, policy, stateAt, kind, held);
     // An indirect CRL issuer for an ordinary target (RFC 5280 sections 5.2.5 and 6.3.3).
     // Its certificate is admitted by crlIssuerSha256 and is issued one level below the target's issuer;
     // its own status is not checked, as that admission is the premise that covers it.
@@ -71,12 +101,13 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
       if ((directMtcCa && admission?.mtcCrlIssuer !== true) || negativeEvidence)
         throw new DerError('CRL_INDIRECT_UNSUPPORTED');
       crlIssuer = certificate(crlIssuerDer);
+      assertVersionForm(crlIssuer);
       if (crlIssuer.sha256 !== policy.crlIssuerSha256) throw new DerError('CRL_ISSUER_NOT_ADMITTED');
       // Its key signs the CRL, which reads keyUsage (cRLSign); basicConstraints is read here and its cA decides nothing for a
       // key that only signs CRLs. Any other critical extension is unsupported (section 2.2), for an ordinary issuer and an
       // MTC delegate in the CRL-issuer role alike.
       rejectUnprocessedCritical(crlIssuer, ['2.5.29.19', '2.5.29.15'], 'CRL_ISSUER_CRITICAL_EXTENSION_UNSUPPORTED');
-      basicConstraintsCa(crlIssuer);
+      basicConstraintsValue(crlIssuer);
       // A CRL issuer's certificate never carries noRevAvail (RFC 9608 section 3).
       if (crlIssuer.extensions.has('2.5.29.56')) throw new DerError('CRL_ISSUER_NO_REVOCATION_CONFLICT');
       // An ordinary target's CRL issuer is issued one level below its issuer; an MTC target's was proven
@@ -122,18 +153,30 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
       ocspSigner = admitOcspSigner(certificate(ocspSignerDer), issuer, policy.ocspSignerSha256);
       if (responderDer === undefined) assertOcspSigningUsage(ocspSigner);
     }
-    // The responder's own status through an admitted complete CA CRL.
+    // The responder's own status through an admitted complete CA CRL, which does not count before it was issued.
     if (responderCrlDer !== undefined && digest(responderCrlDer) !== policy.responderCrlSha256)
       throw new DerError('RESPONDER_CRL_NOT_ADMITTED');
     observation = kind === 'OCSP'
-      ? parseOcsp({recordDer, target, issuer, responderDer, requestDer, directMtcCa, negativeEvidence,
+      ? parseOcsp({recordDer, target, issuer, responderDer, requestDer, directMtcCa, negativeEvidence, holdTimes: negativeEvidence,
         mtcResponder: admission?.mtcResponder === true, ...(ocspSigner ? {ocspSigner} : {}),
         responderCrl: responderCrlDer === undefined ? null : {der: responderCrlDer,
-          distributionPoint: policy.responderCrlDistributionPoint, compromiseMode: policy.compromiseMode}})
+          distributionPoint: policy.responderCrlDistributionPoint, compromiseMode: policy.compromiseMode,
+          keyCertificates: responderKeyCertificates ?? [],
+          carriedCertificates: [...(admission?.carriedKeyCertificates ?? []), ...(history.carried ?? [])],
+          keyMemo: admission?.keyMemo ?? history.keyMemo,
+          proveMtc: admission?.proveMtc, onStatus: crl => {
+            if (crl.thisUpdate > knownAt) throw new DerError('RESPONDER_CRL_NOT_YET_KNOWN');
+            laterOfResponder = laterRevocation(crl);
+            admission?.onUndecidedKeyCertificates?.(crl.undecidedKeyCertificates ?? []);
+          }}})
       : parseCrl({recordDer, target, issuer: crlIssuer ? issuer : baseKey, directMtcCa, ...(crlIssuer ? {crlIssuer: baseKey} : {}),
         ...(reasonsPath ? {pointReasons: true} : {}), ...(negativeEvidence
-        ? {negativeEvidence, allowNoDistributionPoint: true, ignoreTargetDistributionPoint: true} : {})});
-    if (negativeEvidence) observation = earliestRevocation(observation, policy.compromiseMode);
+        ? {negativeEvidence, allowNoDistributionPoint: true, ignoreTargetDistributionPoint: true, holdTimes: true} : {})});
+    held(observation.scopeForm);
+    // On the negative reading a time with an octet above 0x7f outside what lists the target is held as the scope form is
+    // (timeForm, profile section P1.2.20): REVOKED stands and every other result is REJECTED DER_MALFORMED.
+    held(observation.timeForm);
+    if (negativeEvidence) statements = negativeStatements(observation);
     // The admitted URI must be one the certificate lists, mirrors included; it is the one reported.
     if (kind === 'CRL' && !negativeEvidence) {
       if (!observation.distributionPoints.includes(policy.crlDistributionPoint) ||
@@ -149,15 +192,19 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
         assertRolloverOrder(baseKey, deltaKey, oldKey, newKey);
         const delta = parseCrl({recordDer: deltaDer, target, issuer: crlIssuer ? issuer : deltaKey, directMtcCa, allowDelta: true,
           ...(crlIssuer ? {crlIssuer: deltaKey} : {})});
+        held(delta.scopeForm);
         // One CRL issuer (RFC 5280 section 5.2.4): each issuer field equals its key's certificate subject, and the two
         // are compared under the RFC 4518 rule.
         assertSameCrlIssuer(baseKey, deltaKey);
         baseThisUpdate = observation.thisUpdate;
+        // The delta's entry decides the state; what the base stated of the target goes to the document path beside it.
+        const ofBase = delta.status === 'REVOKED' ? observation.targetEntries : [], heldAt = statementTime(observation, policy.compromiseMode);
         const combined = combineBaseAndDelta(observation, delta, newKey ? [oldKey.sha256, newKey.sha256] : []);
         // The pair is checked first; the delta then needs an admitted freshestCRL URI of the target.
         if (!freshestUris(target, crlIssuer?.subject ?? null).includes(policy.deltaDistributionPoint))
           throw new DerError('CRL_DISTRIBUTION_NOT_ADMITTED');
-        observation = {...combined, distributionPoint: policy.crlDistributionPoint,
+        observation = {...combined, ...(ofBase.length ? {baseStatements: ofBase} : {}),
+          ...(combined.releasedHold ? {releasedHold: {...combined.releasedHold, holdTime: heldAt}} : {}), distributionPoint: policy.crlDistributionPoint,
           deltaDistributionPoint: policy.deltaDistributionPoint};
       }
       // RFC 5280 section 6.3.3: further CRLs of the same issuer and point, each limited to some reasons; a
@@ -166,6 +213,7 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
       if (reasonCrlDers !== undefined) {
         reasonParts = reasonCrlDers.map(der => {
           const part = parseCrl({recordDer: der, target, issuer: crlKey(der), directMtcCa, pointReasons: true});
+          held(part.scopeForm);
           if (!part.distributionPoints.includes(policy.crlDistributionPoint) ||
               (part.partitionDistributionPoints && !part.partitionDistributionPoints.includes(policy.crlDistributionPoint)))
             throw new DerError('CRL_DISTRIBUTION_NOT_ADMITTED');
@@ -175,7 +223,10 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
         if ([observation, ...reasonParts].some(o => o.revokedGroups?.length)) throw new DerError('CRL_REVOKED_GROUPS_UNSUPPORTED');
         const all = [observation, ...reasonParts];
         const union = new Set(all.flatMap(o => o.reasonsMask ?? ALL_REASON_FLAGS));
-        const listed = all.find(o => o.status === 'REVOKED');
+        // Every part's listing counts, whatever the order of the parts.
+        statements = all.flatMap(part => listedStatements(part).map(s => ({...s, part})));
+        const listed = decidingStatement(statements, policy.compromiseMode, stateAt)?.part;
+        statements = statements.map(({part, ...s}) => s);
         baseThisUpdate = observation.thisUpdate;
         observation = {...(listed ?? observation), recordSha256: observation.recordSha256, distributionPoint: policy.crlDistributionPoint,
           distributionPoints: observation.distributionPoints, reasonCrlSha256s: reasonParts.map(p => p.recordSha256),
@@ -194,7 +245,7 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
     if (!(error instanceof DerError)) throw error;
     const unresolved = ['OCSP_TARGET_NOT_FOUND', 'OCSP_NONCE_REQUEST_MISSING',
       'OCSP_RESPONSE_UNAVAILABLE',
-      'RESPONDER_REVOCATION_UNRESOLVED', 'RESPONDER_HELD', 'RESPONDER_NO_REVOCATION_AVAILABLE', 'CRL_TARGET_SCOPE_UNPROVEN',
+      'RESPONDER_REVOCATION_UNRESOLVED', 'RESPONDER_CRL_NOT_YET_KNOWN', 'RESPONDER_HELD', 'RESPONDER_NO_REVOCATION_AVAILABLE', 'CRL_TARGET_SCOPE_UNPROVEN',
       'CRL_DISTRIBUTION_NOT_ADMITTED'].includes(error.code);
     // A noRevAvail target names no distribution point, so no CRL is in scope for it.
     if (noRevocation && error.code === 'CRL_TARGET_SCOPE_UNPROVEN' && !negativeEvidence)
@@ -203,6 +254,8 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
     return {kind, recordSha256, stateAt, knownAt,
       ...decision(unresolved ? 'INDETERMINATE' : unsupported ? 'UNSUPPORTED' : 'REJECTED', error.code)};
   }
+  statements ??= kind === 'CRL' ? listedStatements(observation) : [];
+  observation = withStatements(observation, statements, policy.compromiseMode, stateAt);
   let observed = {kind, stateAt, knownAt, ...observation};
   // A signed CRL cannot list any revocation processed after its issue date,
   // including an entry for a certificate other than the selected target.
@@ -251,15 +304,25 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
 
   // toBeRevoked: a group in force at the state time (R <= stateAt <= nextUpdate) that names the target
   // revokes it at R; one this reference cannot evaluate (a name subtree, or an issuer that is not a directoryName) blocks
-  // any conclusion other than a listing; before R a group is a notice only. Negative evidence reads it in parseCrl.
-  if (kind === 'CRL' && !negativeEvidence && observation.status !== 'REVOKED' && observation.toBeRevoked?.length) {
+  // any conclusion other than a listing; before R a group is a notice only. Every group in force counts beside the listing
+  // and the other groups. Negative evidence reads it in parseCrl.
+  if (kind === 'CRL' && !negativeEvidence && observation.toBeRevoked?.length) {
     const inForce = observation.toBeRevoked.filter(g => g.time <= stateAt && (observation.nextUpdate === null || stateAt <= observation.nextUpdate));
-    if (inForce.some(g => g.subtree || g.issuer === 'other')) return decision('UNSUPPORTED', 'CRL_TO_BE_REVOKED_UNSUPPORTED', observed);
-    const hit = inForce.find(g => (g.issuer === null || sameDirectoryName(g.issuer, targetIssuerName, 'CRL_ISSUER_NAME_FORM_UNSUPPORTED')) &&
+    const unreadable = g => g.subtree || g.issuer === 'other';
+    if (observation.status !== 'REVOKED' && inForce.some(unreadable)) return decision('UNSUPPORTED', 'CRL_TO_BE_REVOKED_UNSUPPORTED', observed);
+    // A group whose issuer name cannot be compared is read no more than those.
+    let incomparable = false;
+    const ofIssuer = g => {
+      try { return g.issuer === null || sameDirectoryName(g.issuer, targetIssuerName, 'CRL_ISSUER_NAME_FORM_UNSUPPORTED'); }
+      catch (error) { if (!(error instanceof DerError)) throw error; incomparable = true; return false; }
+    };
+    const hits = inForce.filter(g => !unreadable(g) && ofIssuer(g) &&
       (g.serials ? g.serials.includes(targetSerial) : g.start <= targetSerial && targetSerial <= g.end));
-    if (hit) {
-      observation = {...observation, status: 'REVOKED', revocationTime: hit.time, reason: hit.reason, invalidityDate: null};
-      observed = {...observed, status: 'REVOKED', revocationTime: hit.time, reason: hit.reason, invalidityDate: null};
+    if (observation.status !== 'REVOKED' && incomparable) return decision('UNSUPPORTED', 'CRL_ISSUER_NAME_FORM_UNSUPPORTED', observed);
+    if (hits.length) {
+      statements = [...statements, ...hits.map(g => ({revocationTime: g.time, reason: g.reason, invalidityDate: null, timeBound: false}))];
+      observation = withStatements(observation, statements, policy.compromiseMode, stateAt);
+      observed = {...observed, ...observation};
     }
   }
   if (observation.status === 'REVOKED') {
@@ -289,6 +352,9 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
   // when the reasons covered reach every reason (interim_reasons_mask).
   if (kind === 'CRL' && observation.reasonsMask && !ALL_REASON_FLAGS.every(f => observation.reasonsMask.includes(f)))
     return decision('INDETERMINATE', 'CRL_REASONS_NOT_COVERED', observed);
+  // Before the interval: the history path keeps a good record outside its interval, so it must not be the reason here.
+  if (observation.status === 'GOOD' && mayBeBackdated(laterOfResponder, admittedReceipt))
+    return decision('INDETERMINATE', 'RESPONDER_REVOKED_AFTER_RESPONSE', observed);
   if (observation.nextUpdate === null || stateAt < observation.thisUpdate ||
       stateAt > observation.nextUpdate)
     return decision('INDETERMINATE', 'STATUS_INTERVAL_NOT_COVERED', observed);
@@ -299,24 +365,50 @@ function assessStatus({kind, recordDer, targetDer, issuerDer, responderDer,
   return decision('GOOD', null, observed);
 }
 
-// Under negative evidence a record may name the target more than once; the entry with the
-// earliest effective revocation under the policy's compromiseMode (revocation time, or the
-// earlier invalidityDate) stands for it, so a later entry's compromise is never lost. An OCSP
-// SingleResponse counts only if its revocation is not after its own thisUpdate.
-function earliestRevocation(observation, mode) {
-  const effective = x => mode === 'use-invalidity-date' && x.invalidityDate !== null
-    ? Math.min(x.revocationTime, x.invalidityDate) : x.revocationTime;
-  const revoked = (observation.targetEntries ?? observation.targetResponses ?? [])
-    .filter(x => (x.status ?? 'REVOKED') === 'REVOKED' && (x.thisUpdate === undefined || x.revocationTime <= x.thisUpdate))
-    .sort((a, b) => effective(a) - effective(b));
-  return revoked.length ? {...observation, status: 'REVOKED', revocationTime: revoked[0].revocationTime,
-    reason: revoked[0].reason, invalidityDate: revoked[0].invalidityDate,
-    revocationTimeBound: revoked.some(x => x.timeBound === true)} : observation;
+// A record can state the revocation of the target more than once: by an entry, by revokedGroups and toBeRevoked groups, and by
+// the CRLs of a reason-partitioned set. The time of a statement is its revocation time or, under use-invalidity-date, its
+// earlier invalidityDate.
+export function statementTime({revocationTime, invalidityDate}, mode) {
+  return mode === 'use-invalidity-date' && invalidityDate !== null ? Math.min(revocationTime, invalidityDate) : revocationTime;
+}
+export const isHold = ({reason}) => reason === 6;
+
+// By time; at equal times a revocation before a hold, then no reason, then the lower reason code, then the earlier
+// revocation time, then no invalidityDate or the earlier one, so the order of the statements never shows.
+const statementOrder = mode => (a, b) => statementTime(a, mode) - statementTime(b, mode) || isHold(a) - isHold(b) ||
+  (a.reason ?? -1) - (b.reason ?? -1) || a.revocationTime - b.revocationTime || (a.invalidityDate ?? -1) - (b.invalidityDate ?? -1);
+
+// The statement whose time and reason the result reports: the first revocation in force at the state time, else the first
+// hold in force, else the first statement.
+function decidingStatement(statements, mode, stateAt) {
+  const sorted = [...statements].sort(statementOrder(mode)), inForce = sorted.filter(s => statementTime(s, mode) <= stateAt);
+  return inForce.find(s => !isHold(s)) ?? inForce[0] ?? sorted[0];
 }
 
-function assessRawStatus_unchecked(input) {
+const listedStatements = observation => observation.status !== 'REVOKED' ? [] :
+  (observation.targetEntries ?? []).filter(({reason}) => reason !== 8);
+
+// Under negative evidence a record may name the target in several entries or SingleResponses. An OCSP SingleResponse counts
+// only if its revocation is not after its own thisUpdate.
+const negativeStatements = observation => (observation.targetEntries ?? observation.targetResponses ?? [])
+  .filter(x => (x.status ?? 'REVOKED') === 'REVOKED' && (x.thisUpdate === undefined || x.revocationTime <= x.thisUpdate))
+  .map(({revocationTime, reason, invalidityDate, timeBound}) => ({revocationTime, reason, invalidityDate, timeBound: timeBound === true}));
+
+// The observation with the statement that decides. With several, statements lists every one, for the callers that compare each
+// with a time of their own.
+function withStatements(observation, statements, mode, stateAt) {
+  if (!statements.length) return observation;
+  const {revocationTime, reason, invalidityDate} = decidingStatement(statements, mode, stateAt);
+  return {...observation, status: 'REVOKED', revocationTime, reason, invalidityDate,
+    revocationTimeBound: statements.some(s => s.timeBound),
+    ...(statements.length > 1 ? {statements: [...statements].sort(statementOrder(mode))} : {})};
+}
+
+// history (the status history only): {carried, keyMemo}, the certificates of the stream's other records, read as carried by the
+// response, and the judgements of the same-key certificates for one call.
+function assessRawStatus_unchecked(input, history) {
   return assessStatus(input, (target, issuer, policy, stateAt) =>
-    admittedIssuer(target, issuer, policy.issuerSha256, stateAt), false);
+    admittedIssuer(target, issuer, policy.issuerSha256, stateAt), false, false, history);
 }
 
 function captureMtcPolicy(value) {
@@ -382,6 +474,9 @@ function admitMtcDelegate(der, proofs, admitted, role) {
   const form = mtcProofForm(der);
   const proof = form === 'standalone' ? proofs.mtcPolicy : form === 'relative' ? proofs.relative : undefined;
   if (proof === undefined) throw new DerError(role.unsupported);
+  // The delegate's version fault (issuance.formFault) is not refused here: a proven revocation of its key still decides
+  // (responderStatusByCrl), and its role check refuses it: cert-der.mjs admittedMtcResponder for a responder, the
+  // assertVersionForm(crlIssuer) of assessStatus for a CRL issuer, and crl-der.mjs admitCrlSigner for its new-key signer.
   const issuance = assessMtcSignerIssuance({certificateDer: der,
     ...(form === 'standalone' ? {mtcPolicy: proof} : {relative: proof})});
   const unavailable = MTC_ISSUANCE_OPEN.includes(issuance?.result.reason) ? issuance.result.reason : null;
@@ -522,8 +617,154 @@ function sameCa(a, b) {
   return a?.caIdHex === b?.caIdHex && rows(a) === rows(b);
 }
 
-function assessRawMtcStatus_unchecked(input) {
+const inRanges = (serial, ranges) => ranges.some(r => BigInt(r.start) <= serial && serial < BigInt(r.end));
+const KEY_ENTRY_INPUT = ['MTC_POLICY', 'RAW_STATUS_INPUT'];
+
+// responderKeyCertificates of the MTC entry (profile section P1.2.7): at most RESPONDER_KEY_CERTIFICATES entries, each a
+// certificate, {certificateDer, mtcPolicy} or {certificateDer, relative}. An entry of another form, with other members, or whose
+// policy or relative inputs cannot be read is RAW_STATUS_INPUT for the whole call, before any record is read; a certificate
+// that does not decode is passed on and skipped where the candidates are read, an entry's policy with it. A policy and relative
+// inputs belong to an MTC certificate only: an entry whose certificate decodes with an outer signature algorithm other than
+// the MTC proof is RAW_STATUS_INPUT. The outer algorithm decides; one that names the MTC proof but holds none is an MTC
+// certificate whose issuance cannot be decided (UNSUPPORTED).
+function captureKeyEntries(value, copy) {
+  if (value === undefined) return undefined;
+  // The input check of the entry has refused a value that is not an array of at most RESPONDER_KEY_CERTIFICATES entries.
+  const entries = [];
+  for (let i = 0, n = value.length; i < n; i++) {
+    const x = value[i];
+    if (Buffer.isBuffer(x)) { entries.push(copy(x)); continue; }
+    if (!x || typeof x !== 'object' || Array.isArray(x)) fail('RAW_STATUS_INPUT');
+    const names = Object.keys(x), proof = names.find(name => name !== 'certificateDer');
+    if (names.length !== 2 || !names.includes('certificateDer') || !['mtcPolicy', 'relative'].includes(proof) ||
+        !Buffer.isBuffer(x.certificateDer)) fail('RAW_STATUS_INPUT');
+    const certificateDer = copy(x.certificateDer);
+    let decoded = true;
+    try { certificate(certificateDer); } catch (error) { if (!(error instanceof DerError)) throw error; decoded = false; }
+    if (decoded && !outerSignatureAlgorithm(certificateDer).equals(MTC_PROOF_ALGORITHM)) fail('RAW_STATUS_INPUT');
+    try {
+      if (proof === 'mtcPolicy') {
+        const mtcPolicy = captureMtcPolicy(structuredClone(x.mtcPolicy));
+        admittedPolicy(mtcPolicy, 'standalone');
+        entries.push({certificateDer, mtcPolicy});
+      } else {
+        // As for the delegate's own relative inputs: captureDelegateRelative copies each member it reads.
+        const relative = captureDelegateRelative(x.relative, copy);
+        if (!relative || !relative.referenceCheckpoint || typeof relative.referenceCheckpoint !== 'object' ||
+            !Buffer.isBuffer(relative.subtreeConsistencyProof)) fail('RAW_STATUS_INPUT');
+        if (relative.policy !== undefined) admittedPolicy(relative.policy, 'relative');
+        entries.push({certificateDer, relative});
+      }
+    } catch (error) {
+      if (error?.name === 'DataCloneError' || KEY_ENTRY_INPUT.includes(error?.code)) fail('RAW_STATUS_INPUT');
+      throw error;
+    }
+  }
+  return entries;
+}
+
+// Judges another MTC certificate of the delegate's key by its issuance by the CA and its key, as admitMtcDelegate proves the
+// delegate but without regard to the revoked ranges, whose serial check follows; no responder use is required. A certificate
+// alone is judged under the delegate's standalone policy; an entry under its own policy or its own relative inputs,
+// combined with the target's as for the delegate. Three classes, by the issuance decision and never by single codes:
+// - 'proven': the issuance is proven and the key is no cosigner key;
+// - 'failed': the issuance is REJECTED (any reason that is neither open nor unsupported), the entry's policy names another CA
+//   (sameCa, which compares the CA and its cosigners, not requiredRoles: the entry's own requiredRoles apply to it), or the key
+//   is a cosigner key;
+// - {decision, reason}, cannot be decided: INDETERMINATE when the issuance is open (the MTC_ISSUANCE_OPEN class), UNSUPPORTED
+//   when its reason is an unsupported one (ending in _UNSUPPORTED), which includes a form for which no proof input is given
+//   and a relative entry under an LDP target, which this entry cannot prove (a stated limit).
+// ranges receives, for each certificate proven or undecided, the ranges of the policy it was judged under.
+// The memo key of the MTC judgements of one record: a digest of the delegate's policy, the target's policy, the form and ldp.
+// A policy that cannot be written out as plain values (a Map, a BigInt, any object that is not plain) gets no key, and nothing
+// is kept for it; two equal policies written in another order only miss.
+export function mtcMemoKey(delegatePolicy, targetPolicy, form, ldp) {
+  try {
+    return digest(Buffer.from(JSON.stringify({delegate: delegatePolicy ?? null, target: targetPolicy, form, ldp: Boolean(ldp)},
+      (key, value) => {
+        // Another object would be written as {} and could make two policies one key.
+        if (value && typeof value === 'object' && !Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype)
+          throw new TypeError('policy value');
+        return value;
+      })));
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    return undefined;
+  }
+}
+
+function keyCertificateProver({proofs, mtcPolicy, relative, ldp, admitted, ranges}) {
+  const open = policy => policy && {...policy, revokedRanges: []};
+  const unsupported = reason => ({decision: 'UNSUPPORTED', reason});
+  // The policy a certificate is judged under, or undefined when the entry names another CA or its relative inputs do not
+  // combine with the target's (it then fails). Its ranges are known from the serial before any proof, so the candidates that
+  // could not count are never proven (profile section P1.2.7).
+  const ownOf = item => Buffer.isBuffer(item) ? {mtcPolicy: proofs.mtcPolicy}
+    : item.mtcPolicy !== undefined ? (sameCa(item.mtcPolicy, mtcPolicy) ? {mtcPolicy: item.mtcPolicy} : undefined)
+    : ldp ? {ldpRanges: item.relative.policy?.revokedRanges ?? relative.policy.revokedRanges}
+    : {relative: delegateProofs(undefined, item.relative, mtcPolicy, relative).relative};
+  const policyRanges = (own, cert) => own.ldpRanges ??
+    ((mtcProofForm(cert.encoded) === 'relative' ? own.relative?.policy : own.mtcPolicy)?.revokedRanges ?? []);
+  const prove = (item, cert) => {
+    let own;
+    try {
+      own = ownOf(item);
+      if (own === undefined) return 'failed';
+      ranges.set(cert.sha256, [...policyRanges(own, cert)]);
+      if (own.ldpRanges) return unsupported(RESPONDER_ROLE.unsupported);
+      const unavailable = admitMtcDelegate(cert.encoded, {mtcPolicy: open(own.mtcPolicy),
+        relative: own.relative && {...own.relative, policy: open(own.relative.policy)}}, admitted, RESPONDER_ROLE);
+      return unavailable ? {decision: 'INDETERMINATE', reason: unavailable} : 'proven';
+    } catch (error) {
+      if (error instanceof DerError && error.code.endsWith('_UNSUPPORTED')) return unsupported(error.code);
+      if (error instanceof DerError || KEY_ENTRY_INPUT.includes(error?.code)) return 'failed';
+      throw error;
+    }
+  };
+  // The judgement of a certificate given as bytes depends on those bytes, the delegate's policy and the admitted policy of the
+  // target (its form included) alone: memoKey names them, so the status history keeps it for its call (sameKeyCertificates).
+  prove.memoKey = mtcMemoKey(proofs.mtcPolicy, mtcPolicy, relative ? 'relative' : 'standalone', ldp);
+  // The ranges a candidate would be judged under, from its entry alone; none when the entry cannot be read for a proof.
+  prove.rangesOf = (item, cert) => {
+    try {
+      const own = ownOf(item);
+      return own ? policyRanges(own, cert) : [];
+    } catch (error) {
+      if (error instanceof DerError || KEY_ENTRY_INPUT.includes(error?.code)) return [];
+      throw error;
+    }
+  };
+  return prove;
+}
+
+// The candidates that cannot be decided and would count for the key if proven (by a range here, by the responder CRL there):
+// one the caller gave turns a GOOD result into INDETERMINATE with RESPONDER_KEY_CERTIFICATE_UNDECIDED, through the open channel
+// (issuanceOpenFor 'RESPONDER_KEY'); one only carried, which anyone can add, changes nothing and is counted. A proven revocation
+// is REJECTED before this point, and a result that is not GOOD is not changed.
+// The document entries list it with the codes that leave a result open.
+export const RESPONDER_KEY_CERTIFICATE_UNDECIDED = 'RESPONDER_KEY_CERTIFICATE_UNDECIDED';
+function withUndecidedKeyCertificates(result, undecided) {
+  const given = undecided.find(u => u.given);
+  const carried = new Set(undecided.filter(u => !u.given).map(u => u.certificate.sha256)).size;
+  const counted = carried ? {...result, undecidedCarriedKeyCertificates: carried} : result;
+  if (!given || result.decision !== 'GOOD') return counted;
+  return {...counted, decision: 'INDETERMINATE', reasons: [RESPONDER_KEY_CERTIFICATE_UNDECIDED, ...result.reasons],
+    issuanceOpenFor: 'RESPONDER_KEY', undecidedKeyCertificate: {certificateSha256: given.certificate.sha256,
+      issuanceDecision: given.decision, issuanceReason: given.reason}};
+}
+
+// carried (the status history only): certificates of the stream's other records, read as carried by the response.
+// onCarried receives the SHA-256 of each undecided carried certificate that is counted.
+// keyMemo (the status history only): its judgements of the same-key certificates for one call (sameKeyCertificates).
+function assessRawMtcStatus_unchecked(input, {afterExpiry = false, carried = [], onCarried, keyMemo} = {}) {
   if (!input || typeof input !== 'object') fail('RAW_STATUS_INPUT');
+  // A copy of each; with the history's memo, one copy per certificate for the whole call, so that its parse is kept too.
+  const copies = keyMemo ? (keyMemo.copies ??= new WeakMap()) : undefined;
+  const carriedKeyCertificates = carried.map(der => {
+    let copy = copies?.get(der);
+    if (copy === undefined) { copy = Buffer.from(der); copies?.set(der, copy); }
+    return copy;
+  });
   const mtcPolicyInput = input.mtcPolicy;
   const rel = input.relative;
   if ((mtcPolicyInput === undefined) === (rel === undefined)) fail('RAW_STATUS_INPUT');
@@ -604,6 +845,7 @@ function assessRawMtcStatus_unchecked(input) {
     crlIssuerDer: copy(delegateInputs.crlIssuerDer), responderCrlDer: copy(delegateInputs.responderCrlDer),
     crlIssuerSignerDer: copy(delegateInputs.crlIssuerSignerDer), crlSignerDer: copy(delegateInputs.crlSignerDer), ocspSignerDer: copy(delegateInputs.ocspSignerDer),
     reasonCrlDers: Array.isArray(input.reasonCrlDers) ? input.reasonCrlDers.map(x => copy(x)) : input.reasonCrlDers,
+    responderKeyCertificates: captureKeyEntries(input.responderKeyCertificates, copy),
     requestDer: copy(input.requestDer), stateAt: input.stateAt,
     knownAt: input.knownAt,
     policy: statusPolicy && {issuerSha256: statusPolicy.issuerSha256,
@@ -623,20 +865,23 @@ function assessRawMtcStatus_unchecked(input) {
   // An issuance that lacks only a cosigner key leaves the result open. The record is still read, so
   // a definite failure comes first.
   let mtcRevision, open = null;
+  const undecidedKeys = [];
   const admitDelegate = (...args) => {
     const code = admitMtcDelegate(...args);
     if (code) open = {code, issuanceOpenFor: 'DELEGATE'};
   };
-  const result = assessStatus(captured, (target, issuer, policy, stateAt, kind) => {
+  const result = assessStatus(captured, (target, issuer, policy, stateAt, kind, held) => {
     // Every key state time given to this entry is its own state time.
     for (const p of [mtcPolicy, responderMtcPolicy, responderRelative?.policy, crlIssuerMtcPolicy, crlIssuerRelative?.policy,
       crlIssuerSignerMtcPolicy, crlIssuerSignerRelative?.policy])
       if (p?.keyStateTime !== undefined && p.keyStateTime !== String(stateAt)) throw new DerError('MTC_POLICY');
     const issuance = ldp
-      ? assessRawMtcLdpResponse({certificateDer: target.encoded, policy: relative.policy,
+      ? assessRawMtcLdpResponseBeforeFormCheck({certificateDer: target.encoded, policy: relative.policy,
         responseBytes: relative.ldpResponseBytes})
-      : relative ? assessRawMtcRelativeIssuance({certificateDer: target.encoded, ...relative})
-        : assessRawMtcIssuance({certificateDer: target.encoded, policy: mtcPolicy});
+      : relative ? assessRawMtcRelativeIssuanceBeforeFormCheck({certificateDer: target.encoded, ...relative})
+        : assessRawMtcIssuanceBeforeFormCheck({certificateDer: target.encoded, policy: mtcPolicy});
+    // The target's version fault is held until its revocation has decided.
+    if (issuance.formFault) held('DER_MALFORMED');
     if (issuance.decision !== (ldp ? 'LDP_RELATIVE_ISSUANCE_BOUND'
       : relative ? 'RELATIVE_ISSUANCE_BOUND' : 'ISSUANCE_PROVEN')) {
       if (!MTC_ISSUANCE_OPEN.includes(issuance.reason)) throw new DerError(issuance.reason);
@@ -650,13 +895,37 @@ function assessRawMtcStatus_unchecked(input) {
     const usage = admittedMtcIssuer(target, issuer, policy.issuerSha256,
       stateAt, {caName: mtcCaName(admitted.caId),
         caSpki: caKey.export({format: 'der', type: 'spki'}),
-        minSerial: admitted.minSerial, maxSerial: admitted.maxSerial});
+        minSerial: admitted.minSerial, maxSerial: admitted.maxSerial, afterExpiry});
     // A delegated responder signs the OCSP record instead of the CA; an indirect CRL issuer signs the CRL
     // (MTC -08 section 5.4 rules out the ordinary one-level issuance by the CA, so it is proven as a delegate).
     if (kind === 'OCSP' && captured.responderDer !== undefined) {
-      admitDelegate(captured.responderDer, delegateProofs(responderMtcPolicy, responderRelative, mtcPolicy, relative),
-        admitted, RESPONDER_ROLE);
-      return {mtcResponder: true};
+      const proofs = delegateProofs(responderMtcPolicy, responderRelative, mtcPolicy, relative);
+      admitDelegate(captured.responderDer, proofs, admitted, RESPONDER_ROLE);
+      // An entry policy with the CA ID of the target's policy but other cosigner rows contradicts it about one CA: the call is
+      // refused, as for the delegate's own inputs above, before any candidate is read. The delegate's policies are sameCa with
+      // the target's once delegateProofs returns, so the comparison is the same against either. Another CA ID changes nothing.
+      for (const entry of captured.responderKeyCertificates ?? []) {
+        const stated = Buffer.isBuffer(entry) ? undefined : entry.mtcPolicy ?? entry.relative?.policy;
+        if (stated !== undefined && stated.caIdHex === mtcPolicy.caIdHex && !sameCa(stated, mtcPolicy))
+          throw new DerError('MTC_POLICY');
+      }
+      // The other certificates of the delegate's key (profile section P1.2.7): a revoked range of the delegate's policy or of
+      // the entry's own policy that holds the serial of one revokes the key, at any time, since a range has neither a reason
+      // nor a date. The given entries are read before those carried from other records and then those the response carries.
+      const own = mtcProofForm(captured.responderDer) === 'relative' ? proofs.relative?.policy : proofs.mtcPolicy;
+      const ranges = new Map(), proveMtc = keyCertificateProver({proofs, mtcPolicy, relative, ldp, admitted, ranges});
+      let carried = [];
+      try { carried = ocspCertificates(captured.recordDer); } catch (error) { if (!(error instanceof DerError)) throw error; }
+      // Only a candidate whose serial is in such a range is proven; the ranges are those of the policy it is judged under.
+      const inRange = c => inRanges(BigInt(`0x${c.serial}`), [...(own?.revokedRanges ?? []), ...(ranges.get(c.sha256) ?? [])]);
+      const matters = (cert, item) => { ranges.set(cert.sha256, [...proveMtc.rangesOf(item, cert)]); return inRange(cert); };
+      const {found, undecided} = sameKeyCertificates(certificate(captured.responderDer), issuer,
+        captured.responderKeyCertificates ?? [], [...carriedKeyCertificates, ...carried], false, proveMtc, matters, keyMemo);
+      // matters let only candidates in range be judged, so every one found or undecided here is in range.
+      if (found.length) throw new DerError('RESPONDER_REVOKED');
+      undecidedKeys.push(...undecided);
+      return {mtcResponder: true, proveMtc, carriedKeyCertificates, keyMemo,
+        onUndecidedKeyCertificates: list => undecidedKeys.push(...list)};
     }
     if (kind === 'CRL' && captured.crlIssuerDer !== undefined) {
       admitDelegate(captured.crlIssuerDer, delegateProofs(crlIssuerMtcPolicy, crlIssuerRelative, mtcPolicy, relative),
@@ -669,9 +938,15 @@ function assessRawMtcStatus_unchecked(input) {
     // Explicit application restriction for direct OCSP ResponseData signing.
     if (kind === 'OCSP' && !(usage & 0x80)) throw new DerError('OCSP_SIGNING_KEY_USAGE');
   }, true, input.negativeEvidence === true);
+  // Of a candidate seen by the ranges and by the CRL the first entry stands; the given are read first on both. An open issuance
+  // already leaves no GOOD result, so only the count can change it.
+  const distinct = undecidedKeys.filter((u, i) => undecidedKeys.findIndex(v => v.certificate.sha256 === u.certificate.sha256) === i);
+  onCarried?.(distinct.filter(u => !u.given).map(u => u.certificate.sha256));
+  const keyed = withUndecidedKeyCertificates(result, distinct);
   if (open && !['REJECTED', 'UNSUPPORTED'].includes(result.decision))
-    return {...result, decision: 'INDETERMINATE', reasons: [open.code, ...result.reasons], issuanceOpenFor: open.issuanceOpenFor};
-  return mtcRevision === undefined ? result : {...result, mtcRevision};
+    return {...result, decision: 'INDETERMINATE', reasons: [open.code, ...result.reasons], issuanceOpenFor: open.issuanceOpenFor,
+      ...(keyed.undecidedCarriedKeyCertificates ? {undecidedCarriedKeyCertificates: keyed.undecidedCarriedKeyCertificates} : {})};
+  return mtcRevision === undefined ? keyed : {...keyed, mtcRevision};
 }
 
 // PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
@@ -681,4 +956,21 @@ export function assessRawStatus(input) {
 
 export function assessRawMtcStatus(input) {
   return classicalEntry('STATUS', input?.stateAt, input, () => assessRawMtcStatus_unchecked(input));
+}
+
+// For the status history: the same entry, with the certificates that the stream's other records carry, which count as carried.
+// onCarried receives the SHA-256 of each undecided carried certificate the record counts, so the history counts each once.
+export function mtcStatusForHistory(input, carried, onCarried, keyMemo) {
+  return classicalEntry('STATUS', input?.stateAt, input, () => assessRawMtcStatus_unchecked(input, {carried, onCarried, keyMemo}));
+}
+
+// For the status history of an ordinary target: the certificates of the stream's other records count as carried.
+export function statusForHistory(input, carried, keyMemo) {
+  return classicalEntry('STATUS', input?.stateAt, input, () => assessRawStatus_unchecked(input, {carried, keyMemo}));
+}
+
+// For the document entries (section 6.2). They decide the end of the target and of the MTC CA themselves, and their own
+// classicalEntry applies the deadlines and the caller's coverage once to every signature, those of the records included.
+export function mtcStatusForDocument(input) {
+  return assessRawMtcStatus_unchecked(input, {afterExpiry: true});
 }

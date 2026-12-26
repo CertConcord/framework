@@ -566,7 +566,7 @@ export function attribute(id, value) {
 // SLH-DSA, FIPS 204 ML-DSA-44), keyed by key type with their CMS signature OIDs. A
 // well-formed signer using one is an unsupported capability, not invalid evidence, and
 // only after every check that does not need the signature algorithm has passed.
-const unselectedSignatureOIDs = Object.freeze({
+export const unselectedSignatureOIDs = Object.freeze({
   'ml-dsa-44': '2.16.840.1.101.3.4.3.17',
   ...Object.fromEntries(
     ['sha2-128s', 'sha2-128f', 'sha2-192s', 'sha2-192f', 'sha2-256s', 'sha2-256f',

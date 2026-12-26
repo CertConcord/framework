@@ -1,0 +1,954 @@
+{
+ "format": "original-evidence-certificate-end-cases-v1",
+ "corpus": "vectors/raw-evidence-certificate-end.json",
+ "sourceId": "evidence-certificate-end-source",
+ "compromiseMode": "use-invalidity-date",
+ "cases": [
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-1000",
+   "format": "cades",
+   "document": "signature-tsa",
+   "at": 1000,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-1001",
+   "format": "cades",
+   "document": "signature-tsa",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-signature-tsa-1000",
+   "format": "pades",
+   "document": "signature-tsa",
+   "at": 1000,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-signature-tsa-1001",
+   "format": "pades",
+   "document": "signature-tsa",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-signature-tsa-1000",
+   "format": "jades",
+   "document": "signature-tsa",
+   "at": 1000,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-signature-tsa-1001",
+   "format": "jades",
+   "document": "signature-tsa",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-covered-1000",
+   "format": "cades",
+   "document": "signature-tsa-covered",
+   "at": 1000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-covered-1001",
+   "format": "cades",
+   "document": "signature-tsa-covered",
+   "at": 1001,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-covered-years-later",
+   "format": "cades",
+   "document": "signature-tsa-covered",
+   "at": 10000000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-signature-tsa-covered-1000",
+   "format": "pades",
+   "document": "signature-tsa-covered",
+   "at": 1000,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-signature-tsa-covered-1001",
+   "format": "pades",
+   "document": "signature-tsa-covered",
+   "at": 1001,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-signature-tsa-covered-years-later",
+   "format": "pades",
+   "document": "signature-tsa-covered",
+   "at": 10000000,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-signature-tsa-covered-1000",
+   "format": "jades",
+   "document": "signature-tsa-covered",
+   "at": 1000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-signature-tsa-covered-1001",
+   "format": "jades",
+   "document": "signature-tsa-covered",
+   "at": 1001,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-signature-tsa-covered-years-later",
+   "format": "jades",
+   "document": "signature-tsa-covered",
+   "at": 10000000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-late-1001",
+   "format": "cades",
+   "document": "signature-tsa-late",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-signature-tsa-late-1001",
+   "format": "pades",
+   "document": "signature-tsa-late",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-signature-tsa-late-1001",
+   "format": "jades",
+   "document": "signature-tsa-late",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-3000",
+   "format": "cades",
+   "document": "archive-tsa",
+   "at": 3000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-3001",
+   "format": "cades",
+   "document": "archive-tsa",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-years-later",
+   "format": "cades",
+   "document": "archive-tsa",
+   "at": 10000000,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-3000",
+   "format": "pades",
+   "document": "archive-tsa",
+   "at": 3000,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-3001",
+   "format": "pades",
+   "document": "archive-tsa",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-years-later",
+   "format": "pades",
+   "document": "archive-tsa",
+   "at": 10000000,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-3000",
+   "format": "jades",
+   "document": "archive-tsa",
+   "at": 3000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-3001",
+   "format": "jades",
+   "document": "archive-tsa",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-years-later",
+   "format": "jades",
+   "document": "archive-tsa",
+   "at": 10000000,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-covered-3001",
+   "format": "cades",
+   "document": "archive-tsa-covered",
+   "at": 3001,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-covered-years-later",
+   "format": "cades",
+   "document": "archive-tsa-covered",
+   "at": 10000000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-covered-3001",
+   "format": "pades",
+   "document": "archive-tsa-covered",
+   "at": 3001,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-covered-years-later",
+   "format": "pades",
+   "document": "archive-tsa-covered",
+   "at": 10000000,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-covered-3001",
+   "format": "jades",
+   "document": "archive-tsa-covered",
+   "at": 3001,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-covered-years-later",
+   "format": "jades",
+   "document": "archive-tsa-covered",
+   "at": 10000000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-late-3001",
+   "format": "cades",
+   "document": "archive-tsa-late",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-late-3001",
+   "format": "pades",
+   "document": "archive-tsa-late",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-late-3001",
+   "format": "jades",
+   "document": "archive-tsa-late",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-ca-1000",
+   "format": "cades",
+   "document": "signature-tsa-ca",
+   "at": 1000,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-ca-1001",
+   "format": "cades",
+   "document": "signature-tsa-ca",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-signature-tsa-ca-1000",
+   "format": "pades",
+   "document": "signature-tsa-ca",
+   "at": 1000,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-signature-tsa-ca-1001",
+   "format": "pades",
+   "document": "signature-tsa-ca",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-signature-tsa-ca-1000",
+   "format": "jades",
+   "document": "signature-tsa-ca",
+   "at": 1000,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-signature-tsa-ca-1001",
+   "format": "jades",
+   "document": "signature-tsa-ca",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-signature-tsa-ca-covered-1001",
+   "format": "cades",
+   "document": "signature-tsa-ca-covered",
+   "at": 1001,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-ca-3000",
+   "format": "cades",
+   "document": "archive-tsa-ca",
+   "at": 3000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-ca-3001",
+   "format": "cades",
+   "document": "archive-tsa-ca",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-ca-3000",
+   "format": "pades",
+   "document": "archive-tsa-ca",
+   "at": 3000,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-ca-3001",
+   "format": "pades",
+   "document": "archive-tsa-ca",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-ca-3000",
+   "format": "jades",
+   "document": "archive-tsa-ca",
+   "at": 3000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-ca-3001",
+   "format": "jades",
+   "document": "archive-tsa-ca",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-in-time-1001",
+   "format": "jades",
+   "document": "parallel-in-time",
+   "at": 1001,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-in-time-3000",
+   "format": "jades",
+   "document": "parallel-in-time",
+   "at": 3000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-in-time-3001",
+   "format": "jades",
+   "document": "parallel-in-time",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-late-1001",
+   "format": "jades",
+   "document": "parallel-late",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-covered-1001",
+   "format": "cades",
+   "document": "evidence-covered",
+   "at": 1001,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-covered-years-later",
+   "format": "cades",
+   "document": "evidence-covered",
+   "at": 10000000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-late-1001",
+   "format": "cades",
+   "document": "evidence-late",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-tsa-3000",
+   "format": "cades",
+   "document": "evidence-tsa",
+   "at": 3000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-tsa-3001",
+   "format": "cades",
+   "document": "evidence-tsa",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-renewed-same-tsa-3000",
+   "format": "cades",
+   "document": "evidence-renewed-same-tsa",
+   "at": 3000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-renewed-same-tsa-3001",
+   "format": "cades",
+   "document": "evidence-renewed-same-tsa",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-renewed-3001",
+   "format": "cades",
+   "document": "evidence-renewed",
+   "at": 3001,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-parallel-late-1001",
+   "format": "cades",
+   "document": "evidence-parallel-late",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-then-evidence-3001",
+   "format": "cades",
+   "document": "archive-then-evidence",
+   "at": 3001,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-then-evidence-years-later",
+   "format": "cades",
+   "document": "archive-then-evidence",
+   "at": 10000000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-then-evidence-late-3001",
+   "format": "cades",
+   "document": "archive-then-evidence-late",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-revoked-3000",
+   "format": "cades",
+   "document": "archive-tsa-revoked",
+   "at": 3000,
+   "expected": "REJECTED/ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-revoked-3001",
+   "format": "cades",
+   "document": "archive-tsa-revoked",
+   "at": 3001,
+   "expected": "REJECTED/ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-revoked-3000",
+   "format": "pades",
+   "document": "archive-tsa-revoked",
+   "at": 3000,
+   "expected": "REJECTED/ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-revoked-3001",
+   "format": "pades",
+   "document": "archive-tsa-revoked",
+   "at": 3001,
+   "expected": "REJECTED/ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-revoked-3000",
+   "format": "jades",
+   "document": "archive-tsa-revoked",
+   "at": 3000,
+   "expected": "REJECTED/ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-revoked-3001",
+   "format": "jades",
+   "document": "archive-tsa-revoked",
+   "at": 3001,
+   "expected": "REJECTED/ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-ca-revoked-3001",
+   "format": "cades",
+   "document": "archive-tsa-ca-revoked",
+   "at": 3001,
+   "expected": "REJECTED/ARCHIVE_TSA_REVOKED"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-held-3001",
+   "format": "cades",
+   "document": "archive-tsa-held",
+   "at": 3001,
+   "expected": "INDETERMINATE/ARCHIVE_TSA_ON_HOLD"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-held-3001",
+   "format": "pades",
+   "document": "archive-tsa-held",
+   "at": 3001,
+   "expected": "INDETERMINATE/ARCHIVE_TSA_ON_HOLD"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-held-3001",
+   "format": "jades",
+   "document": "archive-tsa-held",
+   "at": 3001,
+   "expected": "INDETERMINATE/ARCHIVE_TSA_ON_HOLD"
+  },
+  {
+   "id": "evidence-certificate-end-cades-archive-tsa-signer-revoked-3001",
+   "format": "cades",
+   "document": "archive-tsa-signer-revoked",
+   "at": 3001,
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "evidence-certificate-end-pades-archive-tsa-signer-revoked-3001",
+   "format": "pades",
+   "document": "archive-tsa-signer-revoked",
+   "at": 3001,
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "evidence-certificate-end-jades-archive-tsa-signer-revoked-3001",
+   "format": "jades",
+   "document": "archive-tsa-signer-revoked",
+   "at": 3001,
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-2000",
+   "format": "cades",
+   "document": "responder",
+   "at": 2000,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-2001",
+   "format": "cades",
+   "document": "responder",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-years-later",
+   "format": "cades",
+   "document": "responder",
+   "at": 10000000,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-2000",
+   "format": "pades",
+   "document": "responder",
+   "at": 2000,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-2001",
+   "format": "pades",
+   "document": "responder",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-years-later",
+   "format": "pades",
+   "document": "responder",
+   "at": 10000000,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-2000",
+   "format": "jades",
+   "document": "responder",
+   "at": 2000,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-2001",
+   "format": "jades",
+   "document": "responder",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-years-later",
+   "format": "jades",
+   "document": "responder",
+   "at": 10000000,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-covered-2001",
+   "format": "cades",
+   "document": "responder-covered",
+   "at": 2001,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-covered-years-later",
+   "format": "cades",
+   "document": "responder-covered",
+   "at": 10000000,
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-covered-2001",
+   "format": "pades",
+   "document": "responder-covered",
+   "at": 2001,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-covered-years-later",
+   "format": "pades",
+   "document": "responder-covered",
+   "at": 10000000,
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-covered-2001",
+   "format": "jades",
+   "document": "responder-covered",
+   "at": 2001,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-covered-years-later",
+   "format": "jades",
+   "document": "responder-covered",
+   "at": 10000000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-late-2001",
+   "format": "cades",
+   "document": "responder-late",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-late-2001",
+   "format": "pades",
+   "document": "responder-late",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-late-2001",
+   "format": "jades",
+   "document": "responder-late",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-evidence-2001",
+   "format": "cades",
+   "document": "responder-evidence",
+   "at": 2001,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-evidence-late-2001",
+   "format": "cades",
+   "document": "responder-evidence-late",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-signer-revoked-2001",
+   "format": "cades",
+   "document": "responder-signer-revoked",
+   "at": 2001,
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-signer-revoked-2001",
+   "format": "pades",
+   "document": "responder-signer-revoked",
+   "at": 2001,
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-signer-revoked-2001",
+   "format": "jades",
+   "document": "responder-signer-revoked",
+   "at": 2001,
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-and-target-1501",
+   "format": "cades",
+   "document": "responder-and-target",
+   "at": 1501,
+   "expected": "CADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-and-target-2001",
+   "format": "cades",
+   "document": "responder-and-target",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-and-target-1501",
+   "format": "pades",
+   "document": "responder-and-target",
+   "at": 1501,
+   "expected": "PADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-and-target-2001",
+   "format": "pades",
+   "document": "responder-and-target",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-and-target-1501",
+   "format": "jades",
+   "document": "responder-and-target",
+   "at": 1501,
+   "expected": "JADES_LT_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-and-target-2001",
+   "format": "jades",
+   "document": "responder-and-target",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-and-tsa-1001",
+   "format": "cades",
+   "document": "responder-and-tsa",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-and-tsa-2001",
+   "format": "cades",
+   "document": "responder-and-tsa",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-receipt-late",
+   "format": "cades",
+   "document": "responder",
+   "at": 3000,
+   "receipt": 2500,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-responder-receipt-missing",
+   "format": "cades",
+   "document": "responder",
+   "at": 3000,
+   "receipt": null,
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-receipt-late",
+   "format": "pades",
+   "document": "responder",
+   "at": 3000,
+   "receipt": 2500,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-pades-responder-receipt-missing",
+   "format": "pades",
+   "document": "responder",
+   "at": 3000,
+   "receipt": null,
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-receipt-late",
+   "format": "jades",
+   "document": "responder",
+   "at": 3000,
+   "receipt": 2500,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-receipt-missing",
+   "format": "jades",
+   "document": "responder",
+   "at": 3000,
+   "receipt": null,
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-1001",
+   "format": "jades",
+   "document": "parallel-reversed",
+   "at": 1001,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-3000",
+   "format": "jades",
+   "document": "parallel-reversed",
+   "at": 3000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-3001",
+   "format": "jades",
+   "document": "parallel-reversed",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-ca-3000",
+   "format": "jades",
+   "document": "parallel-reversed-ca",
+   "at": 3000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-ca-3001",
+   "format": "jades",
+   "document": "parallel-reversed-ca",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-covered-3001",
+   "format": "jades",
+   "document": "parallel-reversed-covered",
+   "at": 3001,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-covered-years-later",
+   "format": "jades",
+   "document": "parallel-reversed-covered",
+   "at": 10000000,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-ca-covered-3001",
+   "format": "jades",
+   "document": "parallel-reversed-ca-covered",
+   "at": 3001,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-covered-late-3001",
+   "format": "jades",
+   "document": "parallel-reversed-covered-late",
+   "at": 3001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-parallel-reversed-late-1001",
+   "format": "jades",
+   "document": "parallel-reversed-late",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-parallel-2001",
+   "format": "jades",
+   "document": "responder-parallel",
+   "at": 2001,
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-jades-responder-parallel-late-2001",
+   "format": "jades",
+   "document": "responder-parallel-late",
+   "at": 2001,
+   "expected": "INDETERMINATE/REVOCATION_ISSUER_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-parallel-late-first-1001",
+   "format": "cades",
+   "document": "evidence-parallel-late-first",
+   "at": 1001,
+   "expected": "INDETERMINATE/TSA_CERT_OUT_OF_BOUNDS"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-two-records-1001",
+   "format": "cades",
+   "document": "evidence-two-records",
+   "at": 1001,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "evidence-certificate-end-cades-evidence-two-records-years-later",
+   "format": "cades",
+   "document": "evidence-two-records",
+   "at": 10000000,
+   "expected": "CADES_ERS_BOUND_CLAIMS"
+  },
+  {
+   "id": "evidence-certificate-end-lifetimes-final-at-end",
+   "format": "lifetimes",
+   "at": 3000,
+   "validUntilExtraMicros": 0,
+   "expected": "ERS_FINAL_PROTECTION_EXPIRED"
+  },
+  {
+   "id": "evidence-certificate-end-lifetimes-final-next-microsecond",
+   "format": "lifetimes",
+   "at": 3000,
+   "validUntilExtraMicros": 1,
+   "expected": "PRESERVED"
+  },
+  {
+   "id": "evidence-certificate-end-lifetimes-renewal-at-end",
+   "format": "lifetimes",
+   "renewedAt": 2999,
+   "at": 3001,
+   "validUntilExtraMicros": 0,
+   "expected": "ERS_RENEWAL_LATE"
+  },
+  {
+   "id": "evidence-certificate-end-lifetimes-renewal-next-microsecond",
+   "format": "lifetimes",
+   "renewedAt": 2999,
+   "at": 3001,
+   "validUntilExtraMicros": 1,
+   "expected": "PRESERVED"
+  }
+ ]
+}

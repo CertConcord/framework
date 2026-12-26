@@ -1,0 +1,2444 @@
+{
+ "description": "The iss parameter in the answer to oauth2/authorize (RFC 9207), for a client that gives the authorization server of its request, and that server beside the info body of the service (CSC API 2.2.0 section 11.1).",
+ "note": "exchanges takes the members that it does not name from default; one without server gives none. Each is run for the answer and for the token request that would follow. records and cases have the form of submission-cases.json. Every state, code, token and verifier is a placeholder; no server issued one. The replay fails when a value is read that must not be read.",
+ "default": {
+  "parameters": [
+   [
+    "response_type",
+    "code"
+   ],
+   [
+    "client_id",
+    "placeholder-client"
+   ],
+   [
+    "code_challenge",
+    "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+   ],
+   [
+    "code_challenge_method",
+    "S256"
+   ],
+   [
+    "state",
+    "placeholder-state-1"
+   ],
+   [
+    "scope",
+    "credential"
+   ],
+   [
+    "credentialID",
+    "credential-01"
+   ],
+   [
+    "numSignatures",
+    "1"
+   ],
+   [
+    "hashes",
+    "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+   ]
+  ],
+  "answer": [
+   [
+    "code",
+    "placeholder-code-1"
+   ],
+   [
+    "state",
+    "placeholder-state-1"
+   ],
+   [
+    "iss",
+    "https://as.example/csc"
+   ]
+  ],
+  "tokenRequest": [
+   [
+    "grant_type",
+    "authorization_code"
+   ],
+   [
+    "client_id",
+    "placeholder-client"
+   ],
+   [
+    "code",
+    "placeholder-code-1"
+   ],
+   [
+    "code_verifier",
+    "placeholder-verifier-not-for-use-0000000000"
+   ]
+  ]
+ },
+ "exchanges": [
+  {
+   "id": "same",
+   "expect": "code-received",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "same-first",
+   "answer": [
+    [
+     "iss",
+     "https://as.example/csc"
+    ],
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ]
+   ],
+   "expect": "code-received",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "same-in-an-error",
+   "answer": [
+    [
+     "error",
+     "access_denied"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": "authorization-refused",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "same-not-declared",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": false
+   },
+   "expect": "code-received"
+  },
+  {
+   "id": "same-in-an-error-not-declared",
+   "answer": [
+    [
+     "error",
+     "access_denied"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ]
+   ],
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": false
+   },
+   "expect": "authorization-refused"
+  },
+  {
+   "id": "other",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "other-in-an-error",
+   "answer": [
+    [
+     "error",
+     "access_denied"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "other-not-declared",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": false
+   },
+   "expect": "authorization-issuer-mismatch"
+  },
+  {
+   "id": "other-in-an-error-not-declared",
+   "answer": [
+    [
+     "error",
+     "access_denied"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": false
+   },
+   "expect": "authorization-issuer-mismatch"
+  },
+  {
+   "id": "absent",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "absent-in-an-error",
+   "answer": [
+    [
+     "error",
+     "access_denied"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "absent-not-declared",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ]
+   ],
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": false
+   },
+   "expect": "code-received"
+  },
+  {
+   "id": "absent-in-an-error-not-declared",
+   "answer": [
+    [
+     "error",
+     "access_denied"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ]
+   ],
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": false
+   },
+   "expect": "authorization-refused"
+  },
+  {
+   "id": "twice",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": "authorization-answer-invalid",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "twice-other",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": "authorization-answer-invalid",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "twice-not-declared",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ]
+   ],
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": false
+   },
+   "expect": "authorization-answer-invalid"
+  },
+  {
+   "id": "near-host-case",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://AS.example/csc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-path-case",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/CSC"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-trailing-slash",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc/"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-port",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example:443/csc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-percent-encoding",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/%63sc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-scheme-case",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "HTTPS://as.example/csc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-http",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "http://as.example/csc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-query",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc?"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-fragment",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc#"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-space",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc "
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-prefix",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/cs"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-empty",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     ""
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-null",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     null
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "near-array",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     [
+      "https://as.example/csc"
+     ]
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "order-state-before-iss",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-2"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": "authorization-state-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "order-twice-before-state",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-2"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": "authorization-answer-invalid",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "order-iss-before-code-and-error",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "error",
+     "access_denied"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "order-iss-before-no-code",
+   "answer": [
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": "authorization-issuer-mismatch",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "same-without-code",
+   "answer": [
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": "authorization-answer-invalid",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "lost",
+   "answer": null,
+   "expect": "response-lost",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   }
+  },
+  {
+   "id": "server-null",
+   "server": null,
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-array",
+   "server": [],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-string",
+   "server": "https://as.example/csc",
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-empty",
+   "server": {},
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-without-issuer",
+   "server": {
+    "issSupported": true
+   },
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-without-support",
+   "server": {
+    "issuer": "https://as.example/csc"
+   },
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-support-string",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": "true"
+   },
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-support-null",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": null
+   },
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-http",
+   "server": {
+    "issuer": "http://as.example/csc",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "http://as.example/csc"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-query",
+   "server": {
+    "issuer": "https://as.example/csc?a=b",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc?a=b"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-empty-query",
+   "server": {
+    "issuer": "https://as.example/csc?",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc?"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-fragment",
+   "server": {
+    "issuer": "https://as.example/csc#a",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc#a"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-empty-fragment",
+   "server": {
+    "issuer": "https://as.example/csc#",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc#"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-empty",
+   "server": {
+    "issuer": "",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     ""
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-no-host",
+   "server": {
+    "issuer": "https:///csc",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https:///csc"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-scheme-only",
+   "server": {
+    "issuer": "https://",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-no-scheme",
+   "server": {
+    "issuer": "as.example/csc",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "as.example/csc"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-space",
+   "server": {
+    "issuer": "https://as.example/csc ",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc "
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-port",
+   "server": {
+    "issuer": "https://as.example:x/csc",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example:x/csc"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-not-ascii",
+   "server": {
+    "issuer": "https://as.example/\u00e9",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/\u00e9"
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-issuer-number",
+   "server": {
+    "issuer": 5,
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     5
+    ]
+   ],
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "server-scheme-in-capitals",
+   "server": {
+    "issuer": "HTTPS://as.example/csc",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "HTTPS://as.example/csc"
+    ]
+   ],
+   "expect": "code-received"
+  },
+  {
+   "id": "server-without-path",
+   "server": {
+    "issuer": "https://as.example",
+    "issSupported": true
+   },
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example"
+    ]
+   ],
+   "expect": "code-received"
+  },
+  {
+   "id": "server-other-member",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true,
+    "metadata": "placeholder-metadata"
+   },
+   "expect": "code-received"
+  },
+  {
+   "id": "order-server-before-lost",
+   "server": null,
+   "answer": null,
+   "expect": "authorization-server-invalid"
+  },
+  {
+   "id": "no-server",
+   "expect": "code-received"
+  },
+  {
+   "id": "no-server-other",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": "code-received"
+  },
+  {
+   "id": "no-server-twice",
+   "answer": [
+    [
+     "code",
+     "placeholder-code-1"
+    ],
+    [
+     "state",
+     "placeholder-state-1"
+    ],
+    [
+     "iss",
+     "https://as.example/csc"
+    ],
+    [
+     "iss",
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": "code-received"
+  }
+ ],
+ "now": 1798027260,
+ "records": {
+  "token": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": true
+    }
+   }
+  },
+  "token-not-declared": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": false
+    }
+   }
+  },
+  "token-details": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": true
+    }
+   }
+  },
+  "pushed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": true
+    }
+   }
+  },
+  "pushed-details": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "authorization_details",
+       "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": true
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "record-token-other",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "iss",
+       "https://other.example/csc"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-token-absent",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-token-twice",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "iss",
+       "https://as.example/csc"
+      ],
+      [
+       "iss",
+       "https://as.example/csc"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-answer-invalid"
+   }
+  },
+  {
+   "id": "record-token-other-without-server",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "iss",
+       "https://other.example/csc"
+      ]
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "server"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-token-server-invalid",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "server",
+      "issuer"
+     ],
+     "https://as.example/csc?"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-server-invalid"
+   }
+  },
+  {
+   "id": "record-token-info-issuer",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-token-info-other-issuer",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-pushed-other",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "iss",
+       "https://other.example/csc"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-pushed-absent",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-pushed-twice",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "iss",
+       "https://as.example/csc"
+      ],
+      [
+       "iss",
+       "https://as.example/csc"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-answer-invalid"
+   }
+  },
+  {
+   "id": "record-pushed-other-without-server",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "answer"
+     ],
+     [
+      [
+       "code",
+       "placeholder-code-1"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "iss",
+       "https://other.example/csc"
+      ]
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "server"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-pushed-server-invalid",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "server",
+      "issuer"
+     ],
+     "https://as.example/csc?"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-server-invalid"
+   }
+  },
+  {
+   "id": "record-pushed-info-issuer",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-pushed-info-other-issuer",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-server-null",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "server"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-server-invalid"
+   }
+  },
+  {
+   "id": "record-server-invalid-before-info",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "server"
+     ],
+     {}
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://other.example/csc"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-server-invalid"
+   }
+  },
+  {
+   "id": "record-info-issuer-trailing-slash",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc/"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-info-issuer-null",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-info-other-issuer-without-server",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://other.example/csc"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "server"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-info-base-uri",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://other.example"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-info-servers",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-info-servers-other",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc/"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-issuer-mismatch"
+   }
+  },
+  {
+   "id": "record-info-servers-with-a-base-uri",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-info-servers-empty",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-info-servers-not-an-array",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     {
+      "issuerIdentifier": "https://other.example/csc"
+     }
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "record-info-servers-with-null",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      null,
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  }
+ ]
+}

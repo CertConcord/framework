@@ -1,0 +1,1245 @@
+{
+  "description": "How the client reads the response to a CSC API 2.2.0 signatures/signHash request (section 11.13) with its HTTP status and the credentialID of the request.",
+  "note": "base names a case of signhash-result-cases.json, which gives the held state and the signHash request; request changes that request. heldCredentialID is the credentialID the client used for the credentials/info request. reply holds the HTTP status and body that came back, or null when no response arrived. signaturesFrom puts the signatures of a named case into the body. bodyAlone is the result of the same body without the status. A case with poll instead of reply gives that value to the polling check.",
+  "cases": [
+    {
+      "id": "200-accepted-ml-dsa-44",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted"
+    },
+    {
+      "id": "200-accepted-ml-dsa-65",
+      "actor": "client",
+      "base": "accepted-ml-dsa-65",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-65",
+      "expect": "accepted"
+    },
+    {
+      "id": "200-accepted-ml-dsa-87",
+      "actor": "client",
+      "base": "accepted-ml-dsa-87",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-87",
+      "expect": "accepted"
+    },
+    {
+      "id": "200-accepted-mode-a",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted"
+    },
+    {
+      "id": "200-pending",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "200-response-id-malformed",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "responseID": 1
+        }
+      },
+      "expect": "response-id-malformed"
+    },
+    {
+      "id": "200-response-id-mode-s",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-outcome-state",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "outcomeState": "unresolved"
+        }
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "200-outcome-state-other-value",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "outcomeState": "completed"
+        }
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "200-error-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "invalid_request"
+        }
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-body-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": null
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-body-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-body-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": []
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-body-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": "signatures"
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "200-signatures-two",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "signatures": [
+            "AQID",
+            "AQID"
+          ]
+        }
+      },
+      "expect": "signatures-count"
+    },
+    {
+      "id": "200-signature-short",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "signatures": [
+            "AQID"
+          ]
+        }
+      },
+      "expect": "signature-encoding"
+    },
+    {
+      "id": "200-signature-over-another-document",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "signature-over-another-document",
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "200-signature-by-another-key",
+      "actor": "client",
+      "base": "another-ml-dsa-44-key-same-document",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "another-ml-dsa-44-key-same-document",
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "100-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 100
+      },
+      "expect": "response-refused",
+      "status": 100
+    },
+    {
+      "id": "201-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 201
+      },
+      "expect": "response-refused",
+      "status": 201
+    },
+    {
+      "id": "202-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 202
+      },
+      "expect": "response-refused",
+      "status": 202,
+      "note": "CSC gives 202 a meaning in other methods, not in signatures/signHash."
+    },
+    {
+      "id": "204-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 204
+      },
+      "expect": "response-refused",
+      "status": 204
+    },
+    {
+      "id": "301-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 301
+      },
+      "expect": "response-refused",
+      "status": 301
+    },
+    {
+      "id": "302-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 302
+      },
+      "expect": "response-refused",
+      "status": 302
+    },
+    {
+      "id": "400-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400
+      },
+      "expect": "response-refused",
+      "status": 400
+    },
+    {
+      "id": "401-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 401
+      },
+      "expect": "response-refused",
+      "status": 401
+    },
+    {
+      "id": "429-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 429
+      },
+      "expect": "response-refused",
+      "status": 429
+    },
+    {
+      "id": "500-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 500
+      },
+      "expect": "response-refused",
+      "status": 500
+    },
+    {
+      "id": "501-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 501
+      },
+      "expect": "response-refused",
+      "status": 501
+    },
+    {
+      "id": "503-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 503
+      },
+      "expect": "response-refused",
+      "status": 503
+    },
+    {
+      "id": "599-no-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 599
+      },
+      "expect": "response-refused",
+      "status": 599
+    },
+    {
+      "id": "400-error-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400,
+        "body": {
+          "error": "invalid_request"
+        }
+      },
+      "expect": "response-refused",
+      "status": 400,
+      "bodyAlone": "signatures-missing"
+    },
+    {
+      "id": "202-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 202,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "response-refused",
+      "status": 202,
+      "bodyAlone": "response-pending"
+    },
+    {
+      "id": "400-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "response-refused",
+      "status": 400,
+      "bodyAlone": "response-pending"
+    },
+    {
+      "id": "401-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 401,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "response-refused",
+      "status": 401,
+      "bodyAlone": "response-pending"
+    },
+    {
+      "id": "429-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 429,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "response-refused",
+      "status": 429,
+      "bodyAlone": "response-pending"
+    },
+    {
+      "id": "500-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 500,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "response-refused",
+      "status": 500,
+      "bodyAlone": "response-pending"
+    },
+    {
+      "id": "503-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 503,
+        "body": {
+          "responseID": "r-1"
+        }
+      },
+      "expect": "response-refused",
+      "status": 503,
+      "bodyAlone": "response-pending"
+    },
+    {
+      "id": "201-valid-signature",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 201,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-refused",
+      "status": 201,
+      "bodyAlone": "accepted"
+    },
+    {
+      "id": "202-valid-signature",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 202,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-refused",
+      "status": 202,
+      "bodyAlone": "accepted"
+    },
+    {
+      "id": "400-valid-signature",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-refused",
+      "status": 400,
+      "bodyAlone": "accepted"
+    },
+    {
+      "id": "500-valid-signature",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 500,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-refused",
+      "status": 500,
+      "bodyAlone": "accepted"
+    },
+    {
+      "id": "500-outcome-state",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 500,
+        "body": {
+          "outcomeState": "not-invoked"
+        }
+      },
+      "expect": "response-refused",
+      "status": 500,
+      "bodyAlone": "outcome-state"
+    },
+    {
+      "id": "status-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": null,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-string-200",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": "200",
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-string-400",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": "400",
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-fraction",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200.5,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-zero",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 0,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-negative",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": -200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-99",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 99,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-600",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 600,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-boolean",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": true,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "status-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": [
+          200
+        ],
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "lost",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": null,
+      "expect": "response-lost",
+      "note": "Only null says that no response arrived."
+    },
+    {
+      "id": "lost-mode-a",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348",
+        "operationMode": "A"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": null,
+      "expect": "response-lost"
+    },
+    {
+      "id": "reply-empty-object",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {},
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "reply-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": "timeout",
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "reply-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": 200,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "reply-boolean",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": false,
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "reply-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": [],
+      "expect": "response-status-invalid"
+    },
+    {
+      "id": "credential-of-another-request",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112349"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-other-case",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "gx0112348"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-trailing-space",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348 "
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {},
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-absent-and-none-held",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {},
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-none-held",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112348"
+      },
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-empty-on-both-sides",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": ""
+      },
+      "heldCredentialID": "",
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-number-on-both-sides",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": 1
+      },
+      "heldCredentialID": 1,
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-null-on-both-sides",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": null
+      },
+      "heldCredentialID": null,
+      "reply": {
+        "status": 200,
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "credential-taken-from-the-body",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112349"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 200,
+        "body": {
+          "credentialID": "GX0112349"
+        }
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "order-held-state-first",
+      "actor": "client",
+      "base": "expired-before-submission",
+      "request": {
+        "credentialID": "GX0112349"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400
+      },
+      "expect": "certificate-expired"
+    },
+    {
+      "id": "order-hash-before-credential",
+      "actor": "client",
+      "base": "request-two-hashes",
+      "request": {
+        "credentialID": "GX0112349"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400
+      },
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "order-algorithm-before-credential",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112349",
+        "signAlgo": "2.16.840.1.101.3.4.3.18"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400
+      },
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "order-mode-before-credential",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112349",
+        "operationMode": "B"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "order-credential-before-lost",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112349"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": null,
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "order-credential-before-status",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112349"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": "200",
+        "body": {}
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "order-credential-before-refusal",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "credentialID": "GX0112349"
+      },
+      "heldCredentialID": "GX0112348",
+      "reply": {
+        "status": 400
+      },
+      "expect": "request-credential-mismatch"
+    },
+    {
+      "id": "poll-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "poll": null,
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "poll-string",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "poll": "r-1",
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "poll-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "poll": 202,
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "poll-boolean",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "poll": true,
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "poll-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "poll": [],
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "poll-empty-object",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "poll": {},
+      "expect": "poll-request-mismatch"
+    },
+    {
+      "id": "order-mode-before-poll-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "S"
+      },
+      "poll": null,
+      "expect": "poll-request-invalid"
+    }
+  ]
+}

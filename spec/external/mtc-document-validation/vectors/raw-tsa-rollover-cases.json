@@ -131,7 +131,7 @@
       "record": "p256-ocsp-cessation",
       "signer": "ecp256-signer",
       "corpusRecord": true,
-      "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+      "expected": "OCSP_SIGNING_KEY_USAGE"
     },
     {
       "id": "tsa-rollover-ecdsa-ocsp-without-signer",

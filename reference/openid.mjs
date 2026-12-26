@@ -362,8 +362,11 @@ function inspectStatusList(token, { publicKey, uri, index, at = now(), strictZli
     'STATUS_LIST_CONTEXT',
   );
   const compressed = unb64u(c.status_list.lst);
+  // With the window of the header, the runtime refuses a longer distance only at some places of the
+  // output. The full window makes the result independent of the place.
   const inflated = inflateSync(compressed, {
     maxOutputLength: 1048576,
+    windowBits: 15,
     info: strictZlibStream === true,
   });
   // The selected PQ mdoc profile admits one complete zlib stream. The generic

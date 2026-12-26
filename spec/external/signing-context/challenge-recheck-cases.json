@@ -1,0 +1,640 @@
+{
+ "description": "The check of the credentials/getChallenge request that the client repeats before it reads the reply (CSC API 2.2.0 section 11.10), and identifiers of auth/objects that differ only in case.",
+ "note": "The members are those of challenge-cases.json. Every challenge is a placeholder.",
+ "cases": [
+  {
+   "id": "form-before-reply",
+   "rule": "before-reply",
+   "response": {
+    "auth": {
+     "mode": "explicit",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": null,
+   "reply": {
+    "status": 200,
+    "body": {
+     "challenge": "placeholder-challenge"
+    }
+   },
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "form-before-lost",
+   "rule": "before-lost",
+   "response": {
+    "auth": {
+     "mode": "explicit",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": null,
+   "reply": null,
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "form-before-status",
+   "rule": "before-status",
+   "response": {
+    "auth": {
+     "mode": "explicit",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": null,
+   "reply": {
+    "status": 600
+   },
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "mode-before-reply",
+   "rule": "before-reply",
+   "response": {
+    "auth": {
+     "mode": "x",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": {
+    "status": 200,
+    "body": {
+     "challenge": "placeholder-challenge"
+    }
+   },
+   "expect": {
+    "result": "auth-mode-invalid"
+   }
+  },
+  {
+   "id": "mode-before-lost",
+   "rule": "before-lost",
+   "response": {
+    "auth": {
+     "mode": "x",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": null,
+   "expect": {
+    "result": "auth-mode-invalid"
+   }
+  },
+  {
+   "id": "mode-before-status",
+   "rule": "before-status",
+   "response": {
+    "auth": {
+     "mode": "x",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": {
+    "status": 600
+   },
+   "expect": {
+    "result": "auth-mode-invalid"
+   }
+  },
+  {
+   "id": "oauth2code-before-reply",
+   "rule": "before-reply",
+   "response": {
+    "auth": {
+     "mode": "oauth2code",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": {
+    "status": 200,
+    "body": {
+     "challenge": "placeholder-challenge"
+    }
+   },
+   "expect": {
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "oauth2code-before-lost",
+   "rule": "before-lost",
+   "response": {
+    "auth": {
+     "mode": "oauth2code",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": null,
+   "expect": {
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "oauth2code-before-status",
+   "rule": "before-status",
+   "response": {
+    "auth": {
+     "mode": "oauth2code",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": {
+    "status": 600
+   },
+   "expect": {
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "objects-before-reply",
+   "rule": "before-reply",
+   "response": {
+    "auth": {
+     "mode": "explicit",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      },
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": {
+    "status": 200,
+    "body": {
+     "challenge": "placeholder-challenge"
+    }
+   },
+   "expect": {
+    "result": "auth-objects-malformed"
+   }
+  },
+  {
+   "id": "objects-before-lost",
+   "rule": "before-lost",
+   "response": {
+    "auth": {
+     "mode": "explicit",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      },
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": null,
+   "expect": {
+    "result": "auth-objects-malformed"
+   }
+  },
+  {
+   "id": "objects-before-status",
+   "rule": "before-status",
+   "response": {
+    "auth": {
+     "mode": "explicit",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "question",
+       "label": "Question",
+       "format": "A"
+      },
+      {
+       "type": "ChallengeResponseOOB",
+       "id": "sms",
+       "label": "SMS",
+       "generator": "phone-1"
+      },
+      {
+       "type": "PasswordOOB",
+       "id": "mail",
+       "label": "Mail"
+      },
+      {
+       "type": "Password",
+       "id": "pin",
+       "label": "PIN"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "question"
+   },
+   "reply": {
+    "status": 600
+   },
+   "expect": {
+    "result": "auth-objects-malformed"
+   }
+  },
+  {
+   "id": "ids-differ-in-case-upper",
+   "rule": "identifier",
+   "response": {
+    "auth": {
+     "mode": "explicit",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "ChallengeResponse",
+       "id": "OTP"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "otp"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "OTP"
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "ids-differ-in-case-lower",
+   "rule": "identifier",
+   "response": {
+    "auth": {
+     "mode": "explicit",
+     "expression": "pin AND question",
+     "objects": [
+      {
+       "type": "ChallengeResponse",
+       "id": "OTP"
+      },
+      {
+       "type": "ChallengeResponse",
+       "id": "otp"
+      }
+     ]
+    }
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "challengeRequest": {
+    "credentialID": "credential-01",
+    "authObjectID": "otp"
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  }
+ ]
+}

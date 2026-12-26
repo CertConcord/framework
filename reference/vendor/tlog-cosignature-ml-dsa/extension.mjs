@@ -93,8 +93,17 @@ export function mlDsa87KeyID(name,key) {
   if(role==='public')publicKey=key;
   else if(nativeKey)publicKey=createPublicKey(structuredClone(key));
   else {
-    try {publicKey=createPublicKey(key);}
-    catch {requireValue(false,'NOTE_KEY_SCHEME');}
+    // Only the bytes of one DER SPKI: createPublicKey alone would also take the public
+    // key out of a certificate, a private key or a JWK. The object has exactly three own
+    // members. A missing one throws here, and the descriptor of an accessor has no value.
+    try {
+      requireValue(Reflect.ownKeys(key).length===3,'NOTE_KEY_SCHEME');
+      const [bytes,format,type]=['key','format','type'].map(member => Object.getOwnPropertyDescriptor(key,member).value);
+      requireValue(format==='der'&&type==='spki'&&utilTypes.isUint8Array(bytes),'NOTE_KEY_SCHEME');
+      const der=Buffer.from(bytes);
+      publicKey=createPublicKey({key:der,format:'der',type:'spki'});
+      requireValue(publicKey.export({type:'spki',format:'der'}).equals(der),'NOTE_KEY_SCHEME');
+    } catch {requireValue(false,'NOTE_KEY_SCHEME');}
   }
   const facts=publicKeyFacts(publicKey,'NOTE_KEY_SCHEME');
   requireValue(facts.algorithm==='ml-dsa-87','NOTE_KEY_SCHEME');

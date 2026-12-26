@@ -269,16 +269,9 @@ for (const row of cases.cases) test(row.id, () => {
       b64(selected.negativeOriginals.badTimestampSignatureDocument.base64) :
       b64(selected.newOriginals['renewed-document'].base64);
     const result = formatResult(format, document);
-    const expected = row.expected === 'FORMAT_BOUND_CLAIMS' ?
-      (format === 'pades' ? 'PADES_LTA_BOUND_CLAIMS' : 'JADES_LTA_BOUND_CLAIMS') :
-      row.expected;
-    assert.equal(result.reason ?? result.decision, expected);
-    if (variation === 'format-good') {
-      const stamps = result.documentTimestamps ?? result.archiveTimestamps;
-      assert.equal(stamps.length, 2);
-      assert(stamps[0].genTime < fixture.claimedTimes.firstAcceptance);
-      assert.equal(stamps[1].genTime, fixture.claimedTimes.newTimestamp);
-    }
+    // The evaluation time of these cases is before the new archive timestamp; evaluation-time.test.mjs has the same
+    // documents after it.
+    assert.equal(result.reason ?? result.decision, row.expected);
     return;
   }
   if (variation.startsWith('request-') || variation === 'response-cross-format') {

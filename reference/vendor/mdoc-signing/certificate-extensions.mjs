@@ -39,10 +39,10 @@ function single(bytes, tag) {
   if (element.tag !== tag || element.end !== bytes.length) malformed();
   return element.value;
 }
-// An encoded FALSE is not DER for a DEFAULT FALSE field, but its meaning is unambiguous.
+// Both fields that use this are DEFAULT FALSE, and X.690 section 11.5 omits a default value.
 function boolean(element) {
-  if (element.value.length !== 1 || ![0, 0xff].includes(element.value[0])) malformed();
-  return element.value[0] === 0xff;
+  if (element.value.length !== 1 || element.value[0] !== 0xff) malformed();
+  return true;
 }
 function basicConstraints(value) {
   const fields = elements(single(value, 0x30));
@@ -69,13 +69,16 @@ function extensionsField(der) {
   if (tbs?.tag !== 0x30) malformed();
   const fields = elements(tbs.value);
   const take = tag => fields[0]?.tag === tag ? fields.shift() : undefined;
-  take(0xa0); // version
+  const version = take(0xa0);
   // serialNumber, signature, issuer, validity, subject and subjectPublicKeyInfo.
   for (const tag of [0x02, 0x30, 0x30, 0x30, 0x30, 0x30]) if (!take(tag)) malformed();
   take(0x81); // issuerUniqueID
   take(0x82); // subjectUniqueID
   const extensions = take(0xa3);
   if (fields.length) malformed();
+  // RFC 5280 section 4.1.2.1: v1 is the default value, and a certificate with extensions is v3.
+  const written = version && Buffer.from(version.value).toString('hex');
+  if (![undefined, '020101', '020102'].includes(written) || (extensions && written !== '020102')) malformed();
   return extensions;
 }
 function certificateExtensions(der) {

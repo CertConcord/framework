@@ -137,6 +137,8 @@ export class VerificationEvaluation {
   #dimensions = new Map();
   #observedErrors = new WeakSet();
   #phase;
+  // The mark of the document timestamp, for a result that is not VALID.
+  timestampUnevaluatedRevocation;
   phase(dimension) {
     this.#phase = dimension;
   }
@@ -236,6 +238,13 @@ export function evaluationMissing(evaluation, types) {
 }
 export function evaluated(evaluation, dimension, overall, reason) {
   if (evaluation instanceof VerificationEvaluation) evaluation.observe(dimension, overall, reason);
+}
+/** The `note` of notingRevocation for the document timestamp. */
+export function evaluatedTimestampMark(evaluation) {
+  return (mark) => {
+    if (evaluation instanceof VerificationEvaluation)
+      evaluation.timestampUnevaluatedRevocation = mark;
+  };
 }
 export function evaluatedCheck(evaluation, dimension, callback) {
   try {

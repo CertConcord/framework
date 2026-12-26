@@ -1,0 +1,820 @@
+{
+  "description": "Responses to a pure ML-DSA signatures/signHash request that the client reads before a signature: a responseID of asynchronous operation (CSC API 2.2.0 sections 11.13 and 11.15), the outcomeState values of this profile, and the algorithm and operationMode of the held request.",
+  "note": "base names a case of signhash-result-cases.json. The case takes its held state and its request, with the members of request set and those of requestWithout removed. signaturesFrom names the case whose signatures member is added to signResponse. No signature was made for this file.",
+  "cases": [
+    {
+      "id": "pending",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": "r-1"
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "pending-ml-dsa-65",
+      "actor": "client",
+      "base": "accepted-ml-dsa-65",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": "r-1"
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "pending-ml-dsa-87",
+      "actor": "client",
+      "base": "accepted-ml-dsa-87",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": "r-1"
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "pending-extra-member",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": "r-1",
+        "extension": 1
+      },
+      "expect": "response-pending"
+    },
+    {
+      "id": "pending-signatures-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": "r-1",
+        "signatures": null
+      },
+      "expect": "response-pending",
+      "note": "A signatures member that is null is read as absent."
+    },
+    {
+      "id": "response-id-empty",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": ""
+      },
+      "expect": "response-id-malformed"
+    },
+    {
+      "id": "response-id-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": null
+      },
+      "expect": "response-id-malformed"
+    },
+    {
+      "id": "response-id-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": 7
+      },
+      "expect": "response-id-malformed"
+    },
+    {
+      "id": "response-id-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": [
+          "r-1"
+        ]
+      },
+      "expect": "response-id-malformed"
+    },
+    {
+      "id": "response-id-object",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": {
+          "id": "r-1"
+        }
+      },
+      "expect": "response-id-malformed"
+    },
+    {
+      "id": "response-id-boolean",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": true
+      },
+      "expect": "response-id-malformed"
+    },
+    {
+      "id": "mode-a-no-member",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {},
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "mode-a-response-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": null,
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "mode-s-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "S"
+      },
+      "signResponse": {
+        "responseID": "r-1"
+      },
+      "expect": "signatures-missing"
+    },
+    {
+      "id": "mode-omitted-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {},
+      "signResponse": {
+        "responseID": "r-1"
+      },
+      "expect": "signatures-missing",
+      "note": "CSC API 2.2.0 section 11.13: an omitted operationMode is \"S\"."
+    },
+    {
+      "id": "mode-a-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted",
+      "note": "signPolling returns signatures without a responseID."
+    },
+    {
+      "id": "mode-a-signatures-and-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": "r-1"
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted"
+    },
+    {
+      "id": "mode-a-signatures-and-response-id-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": 7
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted",
+      "note": "With signatures present responseID is not read."
+    },
+    {
+      "id": "mode-a-signatures-empty-and-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "responseID": "r-1",
+        "signatures": []
+      },
+      "expect": "signatures-count"
+    },
+    {
+      "id": "mode-s-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "S"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted"
+    },
+    {
+      "id": "mode-omitted-signatures-and-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {},
+      "signResponse": {
+        "responseID": "r-1"
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "accepted"
+    },
+    {
+      "id": "mode-lower-case",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "a"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "mode-unknown",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "B"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "mode-empty",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": ""
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "mode-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": null
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "mode-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": 1
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "mode-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": [
+          "A"
+        ]
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "mode-unknown-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "B"
+      },
+      "signResponse": {
+        "responseID": "r-1"
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "unresolved",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "unresolved"
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "unresolved-mode-s",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "S"
+      },
+      "signResponse": {
+        "outcomeState": "unresolved"
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "unresolved-and-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "unresolved",
+        "responseID": "r-1"
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "unresolved-and-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "unresolved"
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "unresolved-and-signatures-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "unresolved",
+        "signatures": null
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "unresolved-and-signatures-empty",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "unresolved",
+        "signatures": []
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "not-invoked",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "not-invoked"
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "not-invoked-mode-s",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "S"
+      },
+      "signResponse": {
+        "outcomeState": "not-invoked"
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "not-invoked-and-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "not-invoked",
+        "responseID": "r-1"
+      },
+      "expect": "outcome-state"
+    },
+    {
+      "id": "not-invoked-and-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "not-invoked"
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "not-invoked-and-signatures-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "not-invoked",
+        "signatures": null
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "not-invoked-and-signatures-empty",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "not-invoked",
+        "signatures": []
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-unknown",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "completed"
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-empty",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": ""
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": null
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-number",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": 1
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-boolean",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": false
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-object",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": {
+          "state": "unresolved"
+        }
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": [
+          "unresolved"
+        ]
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-upper-case",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "UNRESOLVED"
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-other-letter-case",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "Not-Invoked"
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-unknown-and-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "completed"
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "outcome-state-null-and-signatures",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": null
+      },
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "request-other-parameter-set",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "signAlgo": "2.16.840.1.101.3.4.3.18"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "request-hash-ml-dsa",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "signAlgo": "2.16.840.1.101.3.4.3.32"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "request-algorithm-absent",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {},
+      "requestWithout": [
+        "signAlgo"
+      ],
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "request-algorithm-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "signAlgo": null
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "request-algorithm-array",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "signAlgo": [
+          "2.16.840.1.101.3.4.3.17"
+        ]
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "request-hash-algorithm",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "request-hash-algorithm-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "hashAlgorithmOID": null
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "request-parameters",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "signAlgoParams": "BQA="
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "request-parameters-null",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "signAlgoParams": null
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "order-hash-before-algorithm",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "hashes": [],
+        "signAlgo": "2.16.840.1.101.3.4.3.18"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-hash-mismatch"
+    },
+    {
+      "id": "order-algorithm-before-mode",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "signAlgo": "2.16.840.1.101.3.4.3.18",
+        "operationMode": "B"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "order-algorithm-before-response",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "signAlgo": "2.16.840.1.101.3.4.3.18"
+      },
+      "signResponse": null,
+      "expect": "request-algorithm-mismatch"
+    },
+    {
+      "id": "order-mode-before-outcome-state",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "B"
+      },
+      "signResponse": {
+        "outcomeState": "unresolved"
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "order-outcome-state-before-response-id",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "completed",
+        "responseID": ""
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "order-outcome-state-before-signatures-count",
+      "actor": "client",
+      "base": "accepted-ml-dsa-44",
+      "request": {
+        "operationMode": "A"
+      },
+      "signResponse": {
+        "outcomeState": "completed",
+        "signatures": [
+          "",
+          ""
+        ]
+      },
+      "expect": "outcome-state-invalid"
+    },
+    {
+      "id": "order-validity-before-algorithm",
+      "actor": "client",
+      "base": "expired-before-submission",
+      "request": {
+        "signAlgo": "2.16.840.1.101.3.4.3.18"
+      },
+      "signResponse": {},
+      "signaturesFrom": "accepted-ml-dsa-44",
+      "expect": "certificate-expired"
+    }
+  ]
+}

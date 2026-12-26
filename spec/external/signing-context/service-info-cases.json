@@ -1,0 +1,1516 @@
+{
+  "description": "Whether the CSC API 2.2.0 info response of a service (section 11.1) supports a signatures/signHash request that the client is about to submit.",
+  "note": "signRequest holds the members of that request that this check reads. The check uses no certificate, key or signature. A supported result is a statement of the service about itself.",
+  "cases": [
+    {
+      "id": "mode-a-ml-dsa-44",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17",
+            "2.16.840.1.101.3.4.3.18",
+            "2.16.840.1.101.3.4.3.19"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "mode-a-ml-dsa-65",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.18",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17",
+            "2.16.840.1.101.3.4.3.18",
+            "2.16.840.1.101.3.4.3.19"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "mode-a-ml-dsa-87",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.19",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17",
+            "2.16.840.1.101.3.4.3.18",
+            "2.16.840.1.101.3.4.3.19"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "mode-s",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "S"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "mode-omitted",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "mode-s-synchronous-only-service",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "S"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash"
+        ],
+        "asynchronousOperationMode": false,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "mode-omitted-synchronous-only-service",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash"
+        ],
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "mode-s-asynchronous-member-not-read",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "S"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": "true",
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported",
+      "note": "Only a request of mode \"A\" reads this member."
+    },
+    {
+      "id": "other-algorithms-beside-it",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "1.2.840.10045.4.3.2",
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "algo-params-not-read",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ],
+          "algoParams": "x"
+        }
+      },
+      "expect": "supported",
+      "note": "A pure ML-DSA request carries no signAlgoParams."
+    },
+    {
+      "id": "repeated-members",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17",
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "empty-string-beside-it",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "",
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported"
+    },
+    {
+      "id": "specs-of-another-version",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.0.0.2",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported",
+      "note": "The version is not checked."
+    },
+    {
+      "id": "specs-absent",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "supported",
+      "note": "The version is not checked."
+    },
+    {
+      "id": "info-null",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": null,
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-string",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": "supported",
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-array",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": [],
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-boolean",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": true,
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "info-empty-object",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {},
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "methods-absent",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "methods-null",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": null,
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "methods-string",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": "signatures/signHash",
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "methods-object",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": {
+          "0": "signatures/signHash"
+        },
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "methods-number-member",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash",
+          "signatures/signPolling",
+          1
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "methods-null-member",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          null,
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "methods-empty",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "methods-without-sign-hash",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "methods-other-case",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signhash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "methods-trailing-space",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash ",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "methods-sign-doc-only",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signDoc",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "mode-s-without-sign-hash",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "S"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "request-mode-other-value",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "B"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "request-mode-lower-case",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "a"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "request-mode-null",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": null
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "request-mode-boolean",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": true
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "request-algorithm-absent",
+      "actor": "client",
+      "signRequest": {
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-algorithm-invalid"
+    },
+    {
+      "id": "request-algorithm-null",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": null,
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-algorithm-invalid"
+    },
+    {
+      "id": "request-algorithm-rsa",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17",
+            "1.2.840.113549.1.1.1"
+          ]
+        }
+      },
+      "expect": "request-algorithm-invalid"
+    },
+    {
+      "id": "request-algorithm-hash-ml-dsa",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.32",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17",
+            "2.16.840.1.101.3.4.3.32"
+          ]
+        }
+      },
+      "expect": "request-algorithm-invalid"
+    },
+    {
+      "id": "request-algorithm-trailing-space",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17 ",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17",
+            "2.16.840.1.101.3.4.3.17 "
+          ]
+        }
+      },
+      "expect": "request-algorithm-invalid"
+    },
+    {
+      "id": "request-algorithm-parameters",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A",
+        "signAlgoParams": "BQA="
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-algorithm-invalid"
+    },
+    {
+      "id": "request-hash-algorithm",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A",
+        "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-algorithm-invalid"
+    },
+    {
+      "id": "asynchronous-absent",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "asynchronous-unsupported",
+      "note": "CSC gives \"false\" as the default."
+    },
+    {
+      "id": "asynchronous-false",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": false,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "asynchronous-unsupported"
+    },
+    {
+      "id": "asynchronous-string-true",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": "true",
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed",
+      "note": "The description in CSC API 2.2.0 puts true in quotation marks; its value column says Boolean."
+    },
+    {
+      "id": "asynchronous-null",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": null,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "asynchronous-number",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": 1,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "asynchronous-array",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": [
+          true
+        ],
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "mode-a-without-sign-polling",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "mode-a-sign-polling-other-case",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash",
+          "signatures/signpolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "algorithms-absent",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "algorithms-null",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": null
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "algorithms-array",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": [
+          "2.16.840.1.101.3.4.3.17"
+        ]
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "algorithms-string",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": "2.16.840.1.101.3.4.3.17"
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "algorithms-algos-absent",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {}
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "algorithms-algos-null",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": null
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "algorithms-algos-string",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": "2.16.840.1.101.3.4.3.17"
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "algorithms-algos-number-member",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17",
+            1
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "algorithms-empty",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": []
+        }
+      },
+      "expect": "algorithm-unsupported"
+    },
+    {
+      "id": "algorithms-of-another-set",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.18"
+          ]
+        }
+      },
+      "expect": "algorithm-unsupported"
+    },
+    {
+      "id": "algorithms-trailing-space",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17 "
+          ]
+        }
+      },
+      "expect": "algorithm-unsupported"
+    },
+    {
+      "id": "algorithms-prefix",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.1"
+          ]
+        }
+      },
+      "expect": "algorithm-unsupported"
+    },
+    {
+      "id": "algorithms-longer",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.171"
+          ]
+        }
+      },
+      "expect": "algorithm-unsupported"
+    },
+    {
+      "id": "mode-s-algorithm-of-another-set",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "S"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.18"
+          ]
+        }
+      },
+      "expect": "algorithm-unsupported"
+    },
+    {
+      "id": "order-methods-form-before-mode",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "B"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": null,
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "service-info-malformed"
+    },
+    {
+      "id": "order-sign-hash-before-mode",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "B"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "order-mode-before-request-algorithm",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "operationMode": "B"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-mode-invalid"
+    },
+    {
+      "id": "order-request-algorithm-before-asynchronous",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "1.2.840.113549.1.1.1",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": false,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "request-algorithm-invalid"
+    },
+    {
+      "id": "order-asynchronous-before-sign-polling",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash"
+        ],
+        "asynchronousOperationMode": false,
+        "signAlgorithms": {
+          "algos": [
+            "2.16.840.1.101.3.4.3.17"
+          ]
+        }
+      },
+      "expect": "asynchronous-unsupported"
+    },
+    {
+      "id": "order-sign-polling-before-algorithms",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "signatures/signHash"
+        ],
+        "asynchronousOperationMode": true,
+        "signAlgorithms": null
+      },
+      "expect": "method-unsupported"
+    },
+    {
+      "id": "order-asynchronous-before-algorithms",
+      "actor": "client",
+      "signRequest": {
+        "signAlgo": "2.16.840.1.101.3.4.3.17",
+        "operationMode": "A"
+      },
+      "info": {
+        "specs": "2.2.0.0",
+        "methods": [
+          "credentials/info",
+          "signatures/signHash",
+          "signatures/signPolling"
+        ],
+        "asynchronousOperationMode": false,
+        "signAlgorithms": {
+          "algos": []
+        }
+      },
+      "expect": "asynchronous-unsupported"
+    }
+  ]
+}

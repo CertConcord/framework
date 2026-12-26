@@ -30,6 +30,7 @@ test('CRL and OCSP bind issuer, serial, nonce, publication interval and revocati
     issuer,
     privateKey: ca.privateKey,
     number: 2n,
+    thisUpdate: at,
     entries: [{ serial, revokedAt: at, invalidityDate: at - 30, reason: 1 }],
   });
   assert.equal(
@@ -45,6 +46,7 @@ test('CRL and OCSP bind issuer, serial, nonce, publication interval and revocati
       issuerPublicKey: ca.publicKey,
       privateKey: ca.privateKey,
       records: new Map([[serial.toString(), { status: 'REVOKED', revokedAt: at - 30, reason: 1 }]]),
+      thisUpdate: at,
     });
   assert.equal(
     r.verifyOCSP(response, { request: q.raw, issuerPublicKey: ca.publicKey }).status,

@@ -124,7 +124,7 @@ test('OCSP admits the signature of the issuer only, not of a delegated responder
   });
 });
 
-test('the classical signature deadline does not apply to a CRL or an OCSP response', () => {
+test('verifyCRL and verifyOCSP apply no classical signature deadline', () => {
   // One second after the default tier A deadline, 2026-12-02.
   const at = 1_796_169_601,
     { privateKey, publicKey } = classicalFixtureKey('ec'),

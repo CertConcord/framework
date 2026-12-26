@@ -104,6 +104,10 @@ A `validateIdentityStatus` callback must bind the signer of the status to the is
 
 `identityCRLValidator` selects complete direct issuer CRLs and v3 issuer certificates. Before fetching status or changing a rollback watermark, it requires canonical DER KeyUsage containing `cRLSign`, as required by [RFC 10007 section 4](https://datatracker.ietf.org/doc/html/rfc10007#section-4). The host must already admit the issuer certificate and validate the target certificate's path under the same trust anchor. This status adapter does not construct that path or support delegated indirect CRLs. The raw-key `verifyCRL` primitive checks authenticated CRL evidence; its result alone does not admit an issuer certificate. `identity-crl-usage.test.mjs` covers missing, malformed and unauthorized KeyUsage, permitted bit combinations, and issuer/scope separation.
 
+`verifyCRL` and `verifyOCSP` check a signature under the algorithm that the evidence names before they judge that algorithm. A wrong signature, a known algorithm that belongs to another key type, or an identifier of a known algorithm with parameters that it must not have is `INVALID/CRL_SIGNATURE` or `INVALID/OCSP_SIGNATURE`. A sound signature under an algorithm that is not selected is `UNSUPPORTED/CRL_SIGNATURE_ALGORITHM_UNSUPPORTED` or `UNSUPPORTED/OCSP_SIGNATURE_ALGORITHM_UNSUPPORTED`, after the other checks of the evidence, whose failures stay `INVALID`. ML-DSA-65, ML-DSA-87, Ed25519 and ECDSA with SHA-256 are selected, and RSA with SHA-256 for an OCSP response. ML-DSA-44, SLH-DSA, Ed448, ECDSA with SHA-384 or SHA-512, and RSA and DSA with SHA-256, SHA-384 or SHA-512 are otherwise checked and not selected. Any other algorithm has the same `UNSUPPORTED` code, and its signature has not been checked. `UNSUPPORTED` does not mean that the certificate is not revoked: the result does not repeat what the evidence states. `identityCRLValidator` refuses such a CRL and keeps its watermark. The [recorded CRLs and responses](../reference/vectors/status-signature-algorithms.json) and their [replay](../reference/status-signature-algorithms.test.mjs) cover these rules.
+
+Neither function applies a [classical signature deadline](../spec/profiles.md#scope). Callers who evaluate retained bytes with `verifyCRL` or `verifyOCSP` are responsible for it.
+
 `identity-profiles.mjs` implements typed admission schemas, including requests spanning multiple namespaces. `ISO_MDOC` and `EUDI_PID_ARF_1_4` select distinct Document Signer and Reader EKUs through trusted configuration. PID values follow the named ARF revision, including its registration dependency. A different ecosystem certificate profile requires an explicit validation adapter; a type alias cannot change certificate trust. The [EUDI architecture mapping](eudi-architecture.md) supplies the corresponding component/lifecycle requirements without defining a separate wallet-attestation wire adapter.
 
 ### Providers and document containers
@@ -207,8 +211,14 @@ and the subtree schemes do not sign them; a checkpoint with an extension line is
 `UNSUPPORTED` with `CHECKPOINT_EXTENSIONS_UNSUPPORTED`. The log signature covers the
 extension line, so `verifyPublishedCheckpoint` verifies it first: a checkpoint whose log
 signature fails is `INVALID` with `NOTE_UNTRUSTED_SIGNATURE`. The selected cosignature
-component, draft-01 at c2ed720a, admits opaque extension lines; the framework profile is
+component, draft-01 at cc03af56, admits opaque extension lines; the framework profile is
 narrower here and refuses them before the component parses the checkpoint.
+
+`verifyPublishedCheckpoint` reads the system clock and the caller cannot set the time;
+`verifyNote` takes it as `knowledgeTime`. A checkpoint without a line under the name and
+key ID of the configured log is `CHECKPOINT_LOG_SIGNATURE_REQUIRED` at
+`verifyPublishedCheckpoint` and `NOTE_UNTRUSTED_SIGNATURE` at `verifyNote`. Two lines with
+the same name and key ID are `CHECKPOINT_DUPLICATE_SIGNATURE` at both.
 
 Witness and mirror admission require the RFC 6962 empty-tree hash for size-zero
 checkpoints before signing or retaining state. Rejection leaves the prior journal
@@ -227,6 +237,11 @@ old/new size range, and rejects a reversed range with 400 before checking stored
 size. Missing or invalid trusted log signatures return 403; invalid empty roots
 and consistency proofs return 422. A valid request with a stale old size returns
 409 with the exact retained decimal size and LF, allowing the client to retry.
+
+A witness key belongs to one journal, and several instances that sign with it must share
+one store. The check of the old size, the signature and the new state are one transaction
+there: of two requests that extend the same checkpoint, one is signed and the other gets
+409 with the new size. Instances with separate stores could cosign inconsistent trees.
 
 Equal-size witness requests must retain the stored root, including size zero. A
 conflicting root retained by an earlier implementation is rejected with 422 and

@@ -2,7 +2,8 @@ import { decodeCBOR, dcbor, equal } from './core.mjs';
 import { parseCertificate, OID } from './pki.mjs';
 import { readControl } from './state.mjs';
 import { verifyStatusPreservation } from './status-preservation.mjs';
-import { requireStatusDecision } from './status-result.mjs';
+import { copyStatusQuery, requireStatusDecision } from './status-result.mjs';
+import { markingFailure } from './timestamp.mjs';
 import { VerificationError } from './verification-result.mjs';
 
 const need = (ok, reason, overall = 'INVALID') => {
@@ -90,7 +91,7 @@ export function verifyOriginalStatusProof(context, selection, H, K) {
                 initialStatus ??= {
                   evaluate: selected.status,
                   postQuantumSubset: selected.postQuantumSubset,
-                  query: { ...query, certificate: Buffer.from(query.certificate) },
+                  query: copyStatusQuery(query),
                 };
                 return selected.status(query);
               },
@@ -98,7 +99,7 @@ export function verifyOriginalStatusProof(context, selection, H, K) {
           },
         }
       : preservation;
-  const proofTime = verifyStatusPreservation(
+  const { proofTime, unevaluatedRevocation } = verifyStatusPreservation(
     {
       cms: context.cms,
       issuerCertificate: context.certificate,
@@ -110,21 +111,28 @@ export function verifyOriginalStatusProof(context, selection, H, K) {
     policy,
     'ORIGINAL_STATUS',
   );
-  need(proofTime <= H, 'ORIGINAL_STATUS_PROOF_NOT_YET_VISIBLE', 'INDETERMINATE');
-  need(
-    initialStatus?.query.stateTime === proofTime && initialStatus.query.knowledgeTime === proofTime,
-    'ORIGINAL_STATUS_INITIAL_QUERY',
-  );
-  requireStatusDecision(
-    initialStatus.evaluate,
-    { ...initialStatus.query, knowledgeTime: H },
-    'ORIGINAL_STATUS_TSA',
-    'time',
-    { postQuantumSubset: initialStatus.postQuantumSubset },
+  markingFailure(
+    () => unevaluatedRevocation,
+    () => {
+      need(proofTime <= H, 'ORIGINAL_STATUS_PROOF_NOT_YET_VISIBLE', 'INDETERMINATE');
+      need(
+        initialStatus?.query.stateTime === proofTime &&
+          initialStatus.query.knowledgeTime === proofTime,
+        'ORIGINAL_STATUS_INITIAL_QUERY',
+      );
+      requireStatusDecision(
+        initialStatus.evaluate,
+        { ...initialStatus.query, knowledgeTime: H },
+        'ORIGINAL_STATUS_TSA',
+        'time',
+        { postQuantumSubset: initialStatus.postQuantumSubset },
+      );
+    },
   );
   return {
     overall: 'VALID',
     reason: 'ORIGINAL_STATUS_PROOF_BOUND',
     proofOfExistenceUpperBound: proofTime,
+    ...(unevaluatedRevocation ? { unevaluatedRevocation } : {}),
   };
 }

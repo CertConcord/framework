@@ -154,7 +154,7 @@
    "format": "retirement",
    "record": "p256-ocsp-cessation",
    "kind": "ocsp",
-   "expected": "BOUNDED_PRE_REVOCATION_CLAIM"
+   "expected": "OCSP_SIGNING_KEY_USAGE"
   },
   {
    "id": "tsa-algorithms-retirement-rsa-sha384-crl",

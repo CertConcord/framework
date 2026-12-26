@@ -1,0 +1,3492 @@
+{
+ "description": "The signatures/signHash requests that the client has already sent under the authorization of a record, in the step authorization-use of the check before submission. The authorization is for one signature (CSC API 2.2.0 sections 11.8 and 11.11), and only the repeated request of section 4 of the draft is allowed.",
+ "note": "records and cases have the form of submission-cases.json. earlier has the requests as the client sent them. Every state, code, token and SAD is a placeholder; no server issued one.",
+ "now": 1798027260,
+ "records": {
+  "explicit": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "token": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    }
+   }
+  },
+  "token-details": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  "pushed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "renewed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "explicit-lookup": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1",
+    "operationMode": "A",
+    "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   },
+   "clientIdLookup": true
+  },
+  "token-lookup": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-token-1",
+    "operationMode": "A",
+    "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    }
+   },
+   "clientIdLookup": true
+  },
+  "renewed-lookup": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3",
+    "operationMode": "A",
+    "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   },
+   "clientIdLookup": true
+  }
+ },
+ "cases": [
+  {
+   "id": "explicit-none",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-none",
+   "record": "token",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-details-none",
+   "record": "token-details",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-none",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewed-none",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "explicit-lookup-none",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-lookup-none",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewed-lookup-none",
+   "record": "renewed-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "explicit-same",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "explicit-other-client-data",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-same",
+   "record": "token",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-other-client-data",
+   "record": "token",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-details-same",
+   "record": "token-details",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-details-other-client-data",
+   "record": "token-details",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "pushed-same",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "pushed-other-client-data",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "renewed-same",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-3"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "renewed-other-client-data",
+   "record": "renewed",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-3",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "explicit-two",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1"
+      },
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "explicit-empty-object",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {}
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "explicit-lookup-not-intended",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "clientIdLookup"
+     ],
+     false
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "explicit-lookup-setting-absent",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "clientIdLookup"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "explicit-lookup-mode-s",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "operationMode"
+     ],
+     "S"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "S",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "explicit-lookup-mode-absent",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "signRequest",
+     "operationMode"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-lookup-not-intended",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "clientIdLookup"
+     ],
+     false
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-lookup-setting-absent",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "clientIdLookup"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-lookup-mode-s",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "operationMode"
+     ],
+     "S"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "operationMode": "S",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-lookup-mode-absent",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "signRequest",
+     "operationMode"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "explicit-lookup-repeated",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "explicit-lookup-repeated-twice",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "explicit-lookup-other-sad",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-earlier",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "explicit-lookup-no-sad",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "explicit-lookup-null-sad",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": null,
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "explicit-lookup-new-id",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "token-lookup-repeated",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-lookup-repeated-twice",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-lookup-other-sad",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-earlier",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-lookup-no-sad",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-lookup-null-sad",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": null,
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "token-lookup-new-id",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "operationMode": "A",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "renewed-lookup-repeated",
+   "record": "renewed-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-3",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewed-lookup-repeated-twice",
+   "record": "renewed-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-3",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-3",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewed-lookup-other-sad",
+   "record": "renewed-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-earlier",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewed-lookup-no-sad",
+   "record": "renewed-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewed-lookup-null-sad",
+   "record": "renewed-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": null,
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "renewed-lookup-new-id",
+   "record": "renewed-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-3",
+       "operationMode": "A",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "repeated-other-order",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "operationMode": "A",
+       "SAD": "placeholder-sad-1",
+       "credentialID": "credential-01",
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ]
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "differs-credential",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-02",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-no-credential",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-hash",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "FVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-two-hashes",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-no-hashes",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-hash-as-string",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-algorithm",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.18",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-no-algorithm",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-mode",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "S",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-no-mode",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-no-client-data",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-client-data-case",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:aaecaWqfbGCicqOlda0odW"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-null-client-data",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": null
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-added-validity",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "validity_period": 60000
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-added-response-uri",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "response_uri": "https://client.example/notify"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-unknown-member",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "exampleMember": "x"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-nothing",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {}
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-first-of-two",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      },
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "differs-second-of-two",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "validity-same",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "validity_period"
+     ],
+     60000
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "validity_period": 60000
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "validity-absent-before",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "validity_period"
+     ],
+     60000
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "validity-other",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "validity_period"
+     ],
+     60000
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "validity_period": 60001
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "validity-string",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "validity_period"
+     ],
+     60000
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "validity_period": "60000"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "response-uri-same",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "response_uri"
+     ],
+     "https://client.example/notify"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "response_uri": "https://client.example/notify"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "response-uri-absent-before",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "response_uri"
+     ],
+     "https://client.example/notify"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "response-uri-other",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "response_uri"
+     ],
+     "https://client.example/notify"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "response_uri": "https://client.example/notify/"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "response-uri-case",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "response_uri"
+     ],
+     "https://client.example/notify"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "response_uri": "https://Client.example/notify"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "unknown-same",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "exampleMember"
+     ],
+     {
+      "a": [
+       1,
+       2
+      ],
+      "b": true
+     }
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "exampleMember": {
+        "a": [
+         1,
+         2
+        ],
+        "b": true
+       }
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "unknown-absent-before",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "exampleMember"
+     ],
+     {
+      "a": [
+       1,
+       2
+      ],
+      "b": true
+     }
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "unknown-order",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "exampleMember"
+     ],
+     {
+      "a": [
+       1,
+       2
+      ],
+      "b": true
+     }
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "exampleMember": {
+        "a": [
+         2,
+         1
+        ],
+        "b": true
+       }
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "unknown-value",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "exampleMember"
+     ],
+     {
+      "a": [
+       1,
+       2
+      ],
+      "b": true
+     }
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "exampleMember": {
+        "a": [
+         1,
+         2
+        ],
+        "b": false
+       }
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "unknown-more",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "exampleMember"
+     ],
+     {
+      "a": [
+       1,
+       2
+      ],
+      "b": true
+     }
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "exampleMember": {
+        "a": [
+         1,
+         2
+        ],
+        "b": true,
+        "c": 1
+       }
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "unknown-same-other-member-order",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "exampleMember"
+     ],
+     {
+      "a": [
+       1,
+       2
+      ],
+      "b": true
+     }
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+       "exampleMember": {
+        "b": true,
+        "a": [
+         1,
+         2
+        ]
+       }
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "form-null",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-true",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-number",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     1
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-string",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     "x"
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-object",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     {}
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-object-with-length",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     {
+      "length": 0
+     }
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-entry-null",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      null
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-entry-array",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      []
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-entry-string",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      "x"
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-entry-number",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      1
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-entry-after-a-request",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      },
+      null
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "form-before-the-authorization",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     null
+    ]
+   ],
+   "remove": [
+    [
+     "explicit"
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "order-authorization",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "explicit"
+    ]
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-authorization-invalid"
+   }
+  },
+  {
+   "id": "order-sign-request",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "signRequest",
+      "hashes"
+     ],
+     [
+      "FVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ]
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "sign-request",
+    "result": "request-hash-mismatch"
+   }
+  },
+  {
+   "id": "order-request",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "parameters",
+      0,
+      1
+     ],
+     "token"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "order-token-reply",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     ""
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "token-reply",
+    "result": "authorization-malformed"
+   }
+  },
+  {
+   "id": "order-token-expired",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "expires_in"
+     ],
+     1
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "order-explicit-expired",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "explicit",
+      "exchanges",
+      0,
+      "reply",
+      "body",
+      "expiresIn"
+     ],
+     1
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "order-used-before-no-sad",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "signRequest",
+     "SAD"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "order-used-before-other-sad",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-9"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "order-used-before-bearer",
+   "record": "token",
+   "set": [
+    [
+     [
+      "bearer"
+     ],
+     ""
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "order-repeated-then-other-sad",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-9"
+    ],
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "order-repeated-then-no-sad",
+   "record": "token-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-token-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "signRequest",
+     "SAD"
+    ]
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-missing"
+   }
+  }
+ ]
+}

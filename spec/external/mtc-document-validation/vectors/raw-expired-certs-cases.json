@@ -5,7 +5,8 @@
       "id": "expired-certs-responder-t-equal-not-after",
       "form": "responder",
       "crl": "responder-crl-t-equal",
-      "expected": "GOOD"
+      "expected": "INDETERMINATE",
+      "reason": "RESPONDER_CRL_NOT_YET_KNOWN"
     },
     {
       "id": "expired-certs-responder-t-one-second-late",

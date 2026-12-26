@@ -1,7 +1,9 @@
 import { createHash, verify, X509Certificate } from 'node:crypto';
+import { types } from 'node:util';
 import { Tag, boundedCborView, decode, embedded, encode, encodeBounded, get } from './cbor.mjs';
 import { BASE_PROFILE, HOLDER_APPROVAL_ELEMENT, HOLDER_APPROVAL_NAMESPACE, SIGNING_DOCTYPE,
-  SIGNING_NAMESPACE, isLegacyClassicalProfile, isDeferredMissingStatusFailure, refuseHolderApproval,
+  SIGNING_NAMESPACE, certifiedKeys, isLegacyClassicalProfile, isDeferredMissingStatusFailure, prepareDocumentSignature,
+  refuseHolderApproval, selectCredentialCheck,
   verifyIssuerSigned, verifyIssuerSignedDeferred, verifyIssuerSignedForApproval,
   verifySignedDocument, verifySignedDocumentForApproval } from './base.mjs';
 import { requireThat, validationFailure } from './errors.mjs';
@@ -54,6 +56,25 @@ function signatureInput(sessionTranscript, docType, nameSpaces, receivedProtecte
   return encode(['Signature1', receivedProtected, Buffer.alloc(0), payload]);
 }
 
+const APPROVED_DOCUMENT_MEMBERS = ['document', 'documentDigest', 'documentPayload', 'requiredProtectedHeaders'];
+function selectApprovedDocument(value) {
+  if (value === undefined) return undefined;
+  requireThat(value !== null && typeof value === 'object' && !types.isProxy(value) &&
+    Reflect.ownKeys(value).every(name => APPROVED_DOCUMENT_MEMBERS.includes(name)), 'MDOC_APPROVED_DOCUMENT_OPTION');
+  return Object.fromEntries(APPROVED_DOCUMENT_MEMBERS.map(name => [name, value[name]]));
+}
+// No signature exists yet. A refused input has the result that the presentation entry gives for the proof made with it.
+function requirePresentable({ credential, ...check }, holderPublicKey, deviceNameSpaces, approvedDocument) {
+  const { publicKey, holderPublicKey: certified, approvalGranted } = certifiedKeys(credential, check);
+  const spki = key => key.export({ type: 'spki', format: 'der' });
+  requireThat(same(spki(holderPublicKey), spki(certified)), 'MDOC_HOLDER_SIGNATURE');
+  if (!approvedDocument && !approvalGranted) return;
+  // The bytes to approve must be those of the document that the holder software has.
+  const signatureInput = approvedDocument && approvalGranted ?
+    prepareDocumentSignature(approvedDocument.document, { ...approvedDocument, credential, publicKey }).tbs : undefined;
+  requireApproval(deviceNameSpaces, approvalGranted, signatureInput);
+}
+
 // The proof carries no device namespace claims, or with approvedSignatureInput only the approval
 // of that document signature input. The caller supplies the exact session transcript and is
 // responsible for its challenge and freshness.
@@ -61,7 +82,11 @@ function signatureInput(sessionTranscript, docType, nameSpaces, receivedProtecte
 export function prepareHolderAuthentication(sessionTranscript, options = {}) {
   // Select and validate the session bytes before caller-defined option getters run.
   const selectedTranscript = transcript(sessionTranscript);
-  const { holderPublicKey, docType = SIGNING_DOCTYPE, profileID = BASE_PROFILE, approvedSignatureInput } = options;
+  const { holderPublicKey, docType = SIGNING_DOCTYPE, profileID = BASE_PROFILE, approvedSignatureInput,
+    credentialCheck, approvedDocument } = options;
+  const check = selectCredentialCheck(credentialCheck, true), approved = selectApprovedDocument(approvedDocument);
+  // With the check, an approval and its document come together.
+  requireThat((approved !== undefined) === (check !== undefined && approvedSignatureInput !== undefined), 'MDOC_APPROVED_DOCUMENT_OPTION');
   const algorithm = holderAlgorithm(holderPublicKey);
   requireThat(algorithm, 'MDOC_HOLDER_KEY');
   const pqProfile = selectPqProfile(profileID);
@@ -69,10 +94,11 @@ export function prepareHolderAuthentication(sessionTranscript, options = {}) {
   requireThat(algorithm === pqProfile.algorithm, 'MDOC_HOLDER_PQC_REQUIRED');
   requireThat(approvedSignatureInput === undefined || (isNativeBuffer(approvedSignatureInput) &&
     approvedSignatureInput.length > 0), 'MDOC_HOLDER_APPROVAL');
-  const nameSpaces = embedded(approvedSignatureInput === undefined ? new Map() :
-    approvalNameSpaces(nativeUint8Copy(approvedSignatureInput))), headers = protectedBytes(algorithm);
+  const deviceNameSpaces = approvedSignatureInput === undefined ? new Map() : approvalNameSpaces(nativeUint8Copy(approvedSignatureInput));
+  const nameSpaces = embedded(deviceNameSpaces), headers = protectedBytes(algorithm);
   const payload = deviceAuthenticationFromTranscript(selectedTranscript, docType, nameSpaces);
   const tbs = encode(['Signature1', headers, Buffer.alloc(0), payload]);
+  if (check) requirePresentable({ ...check, docType }, holderPublicKey, deviceNameSpaces, approved);
   return { tbs: nativeUint8Copy(tbs), finish(signature) {
     requireThat(isNativeBuffer(signature), 'MDOC_HOLDER_SIGNATURE');
     const retainedSignature = nativeUint8Copy(signature);

@@ -247,6 +247,18 @@ for (const [transport, present] of Object.entries(transports)) {
     assert.equal(argsEqual, false);
   });
 
+  test(`${transport}: the status source is asked about the current time`, async () => {
+    const B = issue('member-006', 0),
+      source = statusSource([B], []),
+      before = c.now(),
+      b = await outcome(() => present(source, 'B-time', B, narrow)),
+      after = c.now();
+    assert.equal(b.state, 'PRESENTED');
+    assert.equal(source.calls.length, 1);
+    const { at } = source.calls[0];
+    assert(before <= at && at <= after, `${before} <= ${at} <= ${after}`);
+  });
+
   test(`${transport}: the status binding names the issuer-signed MSO, validity and holder key`, async () => {
     const B = issue('member-002', 0),
       source = statusSource([B], []);

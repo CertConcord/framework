@@ -1,0 +1,2906 @@
+{
+ "format": "original-later-record-receipts-cases-v1",
+ "corpus": "vectors/raw-later-record-receipts.json",
+ "mergedCorpus": "vectors/raw-mtc-delegated-responder.json",
+ "sourceId": "later-record-source",
+ "compromiseMode": "use-invalidity-date",
+ "cases": [
+  {
+   "id": "later-record-cades-crl-revoked",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-crl-revoked-receipt-missing",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-cades-crl-revoked-receipt-record",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-cades-crl-revoked-receipt-source",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-cades-crl-revoked-receipt-before",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-cades-crl-revoked-receipt-after",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-cades-ocsp-hold",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "expected": "INDETERMINATE/CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "later-record-cades-ocsp-hold-receipt-missing",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-cades-ocsp-hold-receipt-record",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-cades-ocsp-hold-receipt-source",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-cades-ocsp-hold-receipt-before",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-cades-ocsp-hold-receipt-after",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-cades-crl-good",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-good"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-crl-good-receipt-missing",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-cades-crl-good-receipt-record",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-cades-crl-good-receipt-source",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-cades-crl-good-receipt-before",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-cades-crl-good-receipt-after",
+   "group": "receipt",
+   "format": "cades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-cades-other-key",
+   "group": "unauthenticated",
+   "format": "cades",
+   "later": [
+    "crl-other-key"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-other-key-no-receipt",
+   "group": "unauthenticated",
+   "format": "cades",
+   "later": [
+    "crl-other-key"
+   ],
+   "faults": {
+    "crl-other-key": "missing"
+   },
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-unknown-responder",
+   "group": "unauthenticated",
+   "format": "cades",
+   "later": [
+    "unknown-no-certificate"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-other-key-and-unknown-responder",
+   "group": "unauthenticated",
+   "format": "cades",
+   "later": [
+    "crl-other-key",
+    "unknown-no-certificate"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 2
+  },
+  {
+   "id": "later-record-cades-other-serial",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "ocsp-other-serial"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-other-partition",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "crl-other-partition"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-carried-responder-revoked",
+   "group": "responder",
+   "format": "cades",
+   "later": [
+    "carried-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-cades-revoked-then-hold",
+   "group": "order",
+   "format": "cades",
+   "later": [
+    "crl-revoked",
+    "ocsp-hold"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-hold-then-revoked",
+   "group": "order",
+   "format": "cades",
+   "later": [
+    "crl-hold",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-revoked-then-no-receipt",
+   "group": "order",
+   "format": "cades",
+   "later": [
+    "crl-revoked",
+    "ocsp-good"
+   ],
+   "faults": {
+    "ocsp-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-no-receipt-then-revoked",
+   "group": "order",
+   "format": "cades",
+   "later": [
+    "crl-good",
+    "ocsp-revoked"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-revoked-then-good",
+   "group": "order",
+   "format": "cades",
+   "later": [
+    "crl-revoked",
+    "ocsp-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-cades-good-then-revoked",
+   "group": "order",
+   "format": "cades",
+   "later": [
+    "crl-good",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-cades-responder-good",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "responder-good"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-responder-good-early",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "responder-good"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-responder-good-early-no-receipt",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "responder-good"
+   ],
+   "evaluatedAt": 400,
+   "faults": {
+    "responder-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-pades-crl-revoked",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-pades-crl-revoked-receipt-missing",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-pades-crl-revoked-receipt-record",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-pades-crl-revoked-receipt-source",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-pades-crl-revoked-receipt-before",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-pades-crl-revoked-receipt-after",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-pades-ocsp-hold",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "expected": "INDETERMINATE/CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "later-record-pades-ocsp-hold-receipt-missing",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-pades-ocsp-hold-receipt-record",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-pades-ocsp-hold-receipt-source",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-pades-ocsp-hold-receipt-before",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-pades-ocsp-hold-receipt-after",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-pades-crl-good",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-good"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-pades-crl-good-receipt-missing",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-pades-crl-good-receipt-record",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-pades-crl-good-receipt-source",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-pades-crl-good-receipt-before",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-pades-crl-good-receipt-after",
+   "group": "receipt",
+   "format": "pades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-pades-other-key",
+   "group": "unauthenticated",
+   "format": "pades",
+   "later": [
+    "crl-other-key"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-pades-other-key-no-receipt",
+   "group": "unauthenticated",
+   "format": "pades",
+   "later": [
+    "crl-other-key"
+   ],
+   "faults": {
+    "crl-other-key": "missing"
+   },
+   "expected": "PADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-pades-unknown-responder",
+   "group": "unauthenticated",
+   "format": "pades",
+   "later": [
+    "unknown-no-certificate"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-pades-other-key-and-unknown-responder",
+   "group": "unauthenticated",
+   "format": "pades",
+   "later": [
+    "crl-other-key",
+    "unknown-no-certificate"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 2
+  },
+  {
+   "id": "later-record-pades-other-serial",
+   "group": "unrelated",
+   "format": "pades",
+   "later": [
+    "ocsp-other-serial"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-pades-other-partition",
+   "group": "unrelated",
+   "format": "pades",
+   "later": [
+    "crl-other-partition"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-pades-carried-responder-revoked",
+   "group": "responder",
+   "format": "pades",
+   "later": [
+    "carried-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-pades-revoked-then-hold",
+   "group": "order",
+   "format": "pades",
+   "later": [
+    "crl-revoked",
+    "ocsp-hold"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-pades-hold-then-revoked",
+   "group": "order",
+   "format": "pades",
+   "later": [
+    "crl-hold",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-pades-revoked-then-no-receipt",
+   "group": "order",
+   "format": "pades",
+   "later": [
+    "crl-revoked",
+    "ocsp-good"
+   ],
+   "faults": {
+    "ocsp-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-pades-no-receipt-then-revoked",
+   "group": "order",
+   "format": "pades",
+   "later": [
+    "crl-good",
+    "ocsp-revoked"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-pades-revoked-then-good",
+   "group": "order",
+   "format": "pades",
+   "later": [
+    "crl-revoked",
+    "ocsp-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-pades-good-then-revoked",
+   "group": "order",
+   "format": "pades",
+   "later": [
+    "crl-good",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-pades-responder-good",
+   "group": "evaluation-time",
+   "format": "pades",
+   "later": [
+    "responder-good"
+   ],
+   "expected": "PADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-pades-responder-good-early",
+   "group": "evaluation-time",
+   "format": "pades",
+   "later": [
+    "responder-good"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-pades-responder-good-early-no-receipt",
+   "group": "evaluation-time",
+   "format": "pades",
+   "later": [
+    "responder-good"
+   ],
+   "evaluatedAt": 400,
+   "faults": {
+    "responder-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-crl-revoked",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-crl-revoked-receipt-missing",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-crl-revoked-receipt-record",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-jades-crl-revoked-receipt-source",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-jades-crl-revoked-receipt-before",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-jades-crl-revoked-receipt-after",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-jades-ocsp-hold",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "expected": "INDETERMINATE/CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "later-record-jades-ocsp-hold-receipt-missing",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-ocsp-hold-receipt-record",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-jades-ocsp-hold-receipt-source",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-jades-ocsp-hold-receipt-before",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-jades-ocsp-hold-receipt-after",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-jades-crl-good",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-good"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-jades-crl-good-receipt-missing",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-crl-good-receipt-record",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-jades-crl-good-receipt-source",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-jades-crl-good-receipt-before",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-jades-crl-good-receipt-after",
+   "group": "receipt",
+   "format": "jades",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-jades-other-key",
+   "group": "unauthenticated",
+   "format": "jades",
+   "later": [
+    "crl-other-key"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-jades-other-key-no-receipt",
+   "group": "unauthenticated",
+   "format": "jades",
+   "later": [
+    "crl-other-key"
+   ],
+   "faults": {
+    "crl-other-key": "missing"
+   },
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-jades-unknown-responder",
+   "group": "unauthenticated",
+   "format": "jades",
+   "later": [
+    "unknown-no-certificate"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-jades-other-key-and-unknown-responder",
+   "group": "unauthenticated",
+   "format": "jades",
+   "later": [
+    "crl-other-key",
+    "unknown-no-certificate"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 2
+  },
+  {
+   "id": "later-record-jades-other-serial",
+   "group": "unrelated",
+   "format": "jades",
+   "later": [
+    "ocsp-other-serial"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-jades-other-partition",
+   "group": "unrelated",
+   "format": "jades",
+   "later": [
+    "crl-other-partition"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-jades-carried-responder-revoked",
+   "group": "responder",
+   "format": "jades",
+   "later": [
+    "carried-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-revoked-then-hold",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked",
+    "ocsp-hold"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-hold-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-hold",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-revoked-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked",
+    "ocsp-good"
+   ],
+   "faults": {
+    "ocsp-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "ocsp-revoked"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-revoked-then-good",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked",
+    "ocsp-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-good-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-responder-good",
+   "group": "evaluation-time",
+   "format": "jades",
+   "later": [
+    "responder-good"
+   ],
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-jades-responder-good-early",
+   "group": "evaluation-time",
+   "format": "jades",
+   "later": [
+    "responder-good"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-responder-good-early-no-receipt",
+   "group": "evaluation-time",
+   "format": "jades",
+   "later": [
+    "responder-good"
+   ],
+   "evaluatedAt": 400,
+   "faults": {
+    "responder-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-revoked",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-revoked-receipt-missing",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-revoked-receipt-record",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-revoked-receipt-source",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-revoked-receipt-before",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-revoked-receipt-after",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked"
+   ],
+   "faults": {
+    "crl-revoked": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-cades-e-ers-ocsp-hold",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "ocsp-hold"
+   ],
+   "expected": "INDETERMINATE/CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "later-record-cades-e-ers-ocsp-hold-receipt-missing",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-cades-e-ers-ocsp-hold-receipt-record",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-cades-e-ers-ocsp-hold-receipt-source",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-cades-e-ers-ocsp-hold-receipt-before",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-cades-e-ers-ocsp-hold-receipt-after",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "ocsp-hold"
+   ],
+   "faults": {
+    "ocsp-hold": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-good",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-good"
+   ],
+   "expected": "CADES_ERS_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-good-receipt-missing",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-good-receipt-record",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "record"
+   },
+   "expected": "REJECTED/RECEIPT_RECORD_MISMATCH"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-good-receipt-source",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-good-receipt-before",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "before"
+   },
+   "expected": "REJECTED/RECEIPT_BEFORE_RECORD"
+  },
+  {
+   "id": "later-record-cades-e-ers-crl-good-receipt-after",
+   "group": "receipt",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "after"
+   },
+   "expected": "REJECTED/RECORD_NOT_YET_KNOWN"
+  },
+  {
+   "id": "later-record-cades-e-ers-other-key",
+   "group": "unauthenticated",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-other-key"
+   ],
+   "expected": "CADES_ERS_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-e-ers-other-key-no-receipt",
+   "group": "unauthenticated",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-other-key"
+   ],
+   "faults": {
+    "crl-other-key": "missing"
+   },
+   "expected": "CADES_ERS_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-e-ers-unknown-responder",
+   "group": "unauthenticated",
+   "format": "cades-e-ers",
+   "later": [
+    "unknown-no-certificate"
+   ],
+   "expected": "CADES_ERS_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-e-ers-other-key-and-unknown-responder",
+   "group": "unauthenticated",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-other-key",
+    "unknown-no-certificate"
+   ],
+   "expected": "CADES_ERS_BOUND_CLAIMS",
+   "unauthenticated": 2
+  },
+  {
+   "id": "later-record-cades-e-ers-other-serial",
+   "group": "unrelated",
+   "format": "cades-e-ers",
+   "later": [
+    "ocsp-other-serial"
+   ],
+   "expected": "CADES_ERS_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-e-ers-other-partition",
+   "group": "unrelated",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-other-partition"
+   ],
+   "expected": "CADES_ERS_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-e-ers-carried-responder-revoked",
+   "group": "responder",
+   "format": "cades-e-ers",
+   "later": [
+    "carried-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-cades-e-ers-revoked-then-hold",
+   "group": "order",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked",
+    "ocsp-hold"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-e-ers-hold-then-revoked",
+   "group": "order",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-hold",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-e-ers-revoked-then-no-receipt",
+   "group": "order",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked",
+    "ocsp-good"
+   ],
+   "faults": {
+    "ocsp-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-e-ers-no-receipt-then-revoked",
+   "group": "order",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-good",
+    "ocsp-revoked"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-e-ers-revoked-then-good",
+   "group": "order",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-revoked",
+    "ocsp-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-cades-e-ers-good-then-revoked",
+   "group": "order",
+   "format": "cades-e-ers",
+   "later": [
+    "crl-good",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-cades-e-ers-responder-good",
+   "group": "evaluation-time",
+   "format": "cades-e-ers",
+   "later": [
+    "responder-good"
+   ],
+   "expected": "CADES_ERS_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-e-ers-responder-good-early",
+   "group": "evaluation-time",
+   "format": "cades-e-ers",
+   "later": [
+    "responder-good"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-e-ers-responder-good-early-no-receipt",
+   "group": "evaluation-time",
+   "format": "cades-e-ers",
+   "later": [
+    "responder-good"
+   ],
+   "evaluatedAt": 400,
+   "faults": {
+    "responder-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-unknown-x509",
+   "group": "unauthenticated",
+   "format": "cades",
+   "later": [
+    "unknown-x509"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-unknown-relative",
+   "group": "unauthenticated",
+   "format": "cades",
+   "later": [
+    "unknown-relative"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-unknown-no-use",
+   "group": "unauthenticated",
+   "format": "cades",
+   "later": [
+    "unknown-no-use"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-ocsp-other-key",
+   "group": "unauthenticated",
+   "format": "cades",
+   "later": [
+    "ocsp-other-key"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-carried-responder-good",
+   "group": "responder",
+   "format": "cades",
+   "later": [
+    "carried-good"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-cades-carried-responder-good-early",
+   "group": "responder",
+   "format": "cades",
+   "later": [
+    "carried-good"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-carried-responder-other-serial",
+   "group": "responder",
+   "format": "cades",
+   "later": [
+    "carried-other-serial"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-carried-responder-direct",
+   "group": "responder",
+   "format": "cades",
+   "later": [
+    "carried-revoked"
+   ],
+   "base": "direct",
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-cades-relative-direct",
+   "group": "responder",
+   "format": "cades",
+   "later": [],
+   "base": "relative-direct",
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-relative-delegated",
+   "group": "responder",
+   "format": "cades",
+   "later": [],
+   "base": "relative-delegated",
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-carried-responder-relative-direct",
+   "group": "responder",
+   "format": "cades",
+   "later": [
+    "carried-relative-target"
+   ],
+   "base": "relative-direct",
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 1
+  },
+  {
+   "id": "later-record-cades-carried-responder-relative-delegated",
+   "group": "responder",
+   "format": "cades",
+   "later": [
+    "carried-relative-target"
+   ],
+   "base": "relative-delegated",
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-cades-responder-revoked",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "responder-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-other-ca-classical-responder",
+   "group": "responder",
+   "format": "cades",
+   "later": [
+    "merged:ocsp-ed25519-good-with-certificate"
+   ],
+   "evaluatedAt": 200000,
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-jades-other-ca-classical-responder",
+   "group": "responder",
+   "format": "jades",
+   "later": [
+    "merged:ocsp-ed25519-good-with-certificate"
+   ],
+   "evaluatedAt": 200000,
+   "expected": "JADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-ocsp-unknown",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "ocsp-unknown"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-crl-other-revoked-after-issue",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "crl-other-revoked-after-issue"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-crl-referral",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "crl-referral"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-crl-ca-certificates",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "crl-ca-certificates"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-delta-other-released",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "delta-other-released"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-ocsp-unknown-no-receipt",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "ocsp-unknown"
+   ],
+   "faults": {
+    "ocsp-unknown": "missing"
+   },
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-ocsp-other-serial-no-receipt",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "ocsp-other-serial"
+   ],
+   "faults": {
+    "ocsp-other-serial": "missing"
+   },
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-crl-other-partition-no-receipt",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "crl-other-partition"
+   ],
+   "faults": {
+    "crl-other-partition": "missing"
+   },
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-ocsp-other-issuer-first",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "ocsp-other-issuer-first"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-delta-revoked-other-released",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "delta-revoked-other-released"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-crl-revoked-other-after-issue",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "crl-revoked-other-after-issue"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-cades-crl-indirect",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "crl-indirect"
+   ],
+   "expected": "UNSUPPORTED/CRL_PARTITION_UNSUPPORTED"
+  },
+  {
+   "id": "later-record-cades-crl-critical-extension",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "crl-critical-extension"
+   ],
+   "expected": "UNSUPPORTED/CRL_CRITICAL_EXTENSION_UNSUPPORTED"
+  },
+  {
+   "id": "later-record-cades-delta-other-released-no-receipt",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "delta-other-released"
+   ],
+   "faults": {
+    "delta-other-released": "missing"
+   },
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-ocsp-unknown-early",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "ocsp-unknown"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-crl-other-partition-early",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "crl-other-partition"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-crl-other-revoked-after-issue-early",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "crl-other-revoked-after-issue"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-delta-other-released-early",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "delta-other-released"
+   ],
+   "evaluatedAt": 400,
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-cades-ocsp-other-serial-early",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "ocsp-other-serial"
+   ],
+   "evaluatedAt": 400,
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-crl-referral-early",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "crl-referral"
+   ],
+   "evaluatedAt": 400,
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-crl-ca-certificates-early",
+   "group": "evaluation-time",
+   "format": "cades",
+   "later": [
+    "crl-ca-certificates"
+   ],
+   "evaluatedAt": 400,
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-crl-attribute-certificates",
+   "group": "unrelated",
+   "format": "cades",
+   "later": [
+    "crl-attribute-certificates"
+   ],
+   "expected": "CADES_LTA_BOUND_CLAIMS",
+   "unauthenticated": 0
+  },
+  {
+   "id": "later-record-cades-delta-released",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "delta-released"
+   ],
+   "expected": "UNSUPPORTED/CRL_REMOVE_FROM_COMPLETE_UNSUPPORTED"
+  },
+  {
+   "id": "later-record-cades-crl-other-point-revoked",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "crl-other-point-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-cades-crl-other-point-revoked-no-receipt",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "crl-other-point-revoked"
+   ],
+   "faults": {
+    "crl-other-point-revoked": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-cades-no-signing-use-ocsp-revoked",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "ocsp-revoked"
+   ],
+   "base": "delegated-no-signing-use",
+   "expected": "REJECTED/OCSP_SIGNING_KEY_USAGE"
+  },
+  {
+   "id": "later-record-cades-no-signing-use-crl-revoked",
+   "group": "unreadable",
+   "format": "cades",
+   "later": [
+    "crl-revoked"
+   ],
+   "base": "delegated-no-signing-use",
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-pades-no-signing-use-ocsp-revoked",
+   "group": "unreadable",
+   "format": "pades",
+   "later": [
+    "ocsp-revoked"
+   ],
+   "base": "delegated-no-signing-use",
+   "expected": "REJECTED/OCSP_SIGNING_KEY_USAGE"
+  },
+  {
+   "id": "later-record-pades-no-signing-use-crl-revoked",
+   "group": "unreadable",
+   "format": "pades",
+   "later": [
+    "crl-revoked"
+   ],
+   "base": "delegated-no-signing-use",
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-no-signing-use-ocsp-revoked",
+   "group": "unreadable",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked"
+   ],
+   "base": "delegated-no-signing-use",
+   "expected": "REJECTED/OCSP_SIGNING_KEY_USAGE"
+  },
+  {
+   "id": "later-record-jades-no-signing-use-crl-revoked",
+   "group": "unreadable",
+   "format": "jades",
+   "later": [
+    "crl-revoked"
+   ],
+   "base": "delegated-no-signing-use",
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-revoked-then-hold-pair",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-hold"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-hold-then-revoked-pair",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-hold",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-revoked-then-group-time",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-group-time"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-group-time-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-time",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-revoked-then-group",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-group-unsupported"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-group-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-unsupported",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-revoked-then-announced",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-announced-unsupported"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-announced-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-announced-unsupported",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-revoked-then-scope",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-scope"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-scope-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-scope",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-revoked-then-extension",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-critical-extension"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-extension-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-critical-extension",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-conflict-then-hold",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-good",
+    "crl-hold"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-hold-then-conflict",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-hold",
+    "ocsp-revoked",
+    "crl-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-conflict-then-group-time",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-good",
+    "crl-group-time"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-group-time-then-conflict",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-time",
+    "ocsp-revoked",
+    "crl-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-conflict-then-group",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-good",
+    "crl-group-unsupported"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-group-then-conflict",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-unsupported",
+    "ocsp-revoked",
+    "crl-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-conflict-then-announced",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-good",
+    "crl-announced-unsupported"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-announced-then-conflict",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-announced-unsupported",
+    "ocsp-revoked",
+    "crl-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-conflict-then-scope",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-good",
+    "crl-scope"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-scope-then-conflict",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-scope",
+    "ocsp-revoked",
+    "crl-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-conflict-then-extension",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-good",
+    "crl-critical-extension"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-extension-then-conflict",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-critical-extension",
+    "ocsp-revoked",
+    "crl-good"
+   ],
+   "expected": "REJECTED/CADES_LT_STATUS_CONFLICT"
+  },
+  {
+   "id": "later-record-jades-later-than-evaluation-then-hold",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good-late",
+    "crl-hold"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-hold-then-later-than-evaluation",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-hold",
+    "crl-good-late"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-later-than-evaluation-then-group-time",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good-late",
+    "crl-group-time"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-group-time-then-later-than-evaluation",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-time",
+    "crl-good-late"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-later-than-evaluation-then-group",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good-late",
+    "crl-group-unsupported"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-group-then-later-than-evaluation",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-unsupported",
+    "crl-good-late"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-later-than-evaluation-then-announced",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good-late",
+    "crl-announced-unsupported"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-announced-then-later-than-evaluation",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-announced-unsupported",
+    "crl-good-late"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-later-than-evaluation-then-scope",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good-late",
+    "crl-scope"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-scope-then-later-than-evaluation",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-scope",
+    "crl-good-late"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-later-than-evaluation-then-extension",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good-late",
+    "crl-critical-extension"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-extension-then-later-than-evaluation",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-critical-extension",
+    "crl-good-late"
+   ],
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-hold",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "crl-hold"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-hold-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-hold",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-group-time",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "crl-group-time"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-group-time-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-time",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-group",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "crl-group-unsupported"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-group-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-unsupported",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-announced",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "crl-announced-unsupported"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-announced-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-announced-unsupported",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-scope",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "crl-scope"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-scope-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-scope",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-extension",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "crl-critical-extension"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-extension-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-critical-extension",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-responder-then-hold",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "carried-good",
+    "crl-hold"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-hold-then-responder",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-hold",
+    "carried-good"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-responder-then-group-time",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "carried-good",
+    "crl-group-time"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-group-time-then-responder",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-time",
+    "carried-good"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-responder-then-group",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "carried-good",
+    "crl-group-unsupported"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-group-then-responder",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-unsupported",
+    "carried-good"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-responder-then-announced",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "carried-good",
+    "crl-announced-unsupported"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-announced-then-responder",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-announced-unsupported",
+    "carried-good"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-responder-then-scope",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "carried-good",
+    "crl-scope"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-scope-then-responder",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-scope",
+    "carried-good"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-responder-then-extension",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "carried-good",
+    "crl-critical-extension"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-extension-then-responder",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-critical-extension",
+    "carried-good"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-unreadable-then-hold",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked-other-after-issue",
+    "crl-hold"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-hold-then-unreadable",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-hold",
+    "crl-revoked-other-after-issue"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-unreadable-then-group-time",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked-other-after-issue",
+    "crl-group-time"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-group-time-then-unreadable",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-time",
+    "crl-revoked-other-after-issue"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-unreadable-then-group",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked-other-after-issue",
+    "crl-group-unsupported"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-group-then-unreadable",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-group-unsupported",
+    "crl-revoked-other-after-issue"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-unreadable-then-announced",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked-other-after-issue",
+    "crl-announced-unsupported"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-announced-then-unreadable",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-announced-unsupported",
+    "crl-revoked-other-after-issue"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-unreadable-then-scope",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked-other-after-issue",
+    "crl-scope"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-scope-then-unreadable",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-scope",
+    "crl-revoked-other-after-issue"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-unreadable-then-extension",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked-other-after-issue",
+    "crl-critical-extension"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-extension-then-unreadable",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-critical-extension",
+    "crl-revoked-other-after-issue"
+   ],
+   "expected": "REJECTED/CRL_REVOCATION_AFTER_ISSUE"
+  },
+  {
+   "id": "later-record-jades-revoked-then-later-than-evaluation",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-revoked",
+    "crl-good-late"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-later-than-evaluation-then-revoked",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good-late",
+    "ocsp-revoked"
+   ],
+   "expected": "REJECTED/CADES_LT_REVOKED"
+  },
+  {
+   "id": "later-record-jades-later-than-evaluation-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good-late",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-later-than-evaluation",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "crl-good-late"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-responder",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "carried-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-responder-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "carried-good",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-responder-then-unreadable",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "carried-good",
+    "crl-revoked-other-after-issue"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-unreadable-then-responder",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-revoked-other-after-issue",
+    "carried-good"
+   ],
+   "expected": "REJECTED/CADES_LT_RESPONDER_PROOF"
+  },
+  {
+   "id": "later-record-jades-no-receipt-then-other-source",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-good",
+    "ocsp-good"
+   ],
+   "faults": {
+    "crl-good": "missing",
+    "ocsp-good": "source"
+   },
+   "expected": "REJECTED/CADES_LT_STATUS_RECEIPT"
+  },
+  {
+   "id": "later-record-jades-other-source-then-no-receipt",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "ocsp-good",
+    "crl-good"
+   ],
+   "faults": {
+    "crl-good": "missing",
+    "ocsp-good": "source"
+   },
+   "expected": "REJECTED/SOURCE_NOT_ADMITTED"
+  },
+  {
+   "id": "later-record-jades-hold-then-scope",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-hold",
+    "crl-scope"
+   ],
+   "expected": "INDETERMINATE/CADES_LT_CERTIFICATE_ON_HOLD"
+  },
+  {
+   "id": "later-record-jades-scope-then-hold",
+   "group": "order",
+   "format": "jades",
+   "later": [
+    "crl-scope",
+    "crl-hold"
+   ],
+   "expected": "UNSUPPORTED/CRL_SCOPE_UNSUPPORTED"
+  }
+ ]
+}

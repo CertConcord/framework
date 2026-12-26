@@ -1,6 +1,7 @@
-import test from 'node:test';
+import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, createPrivateKey, createPublicKey } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import * as c from './core.mjs';
 import { Journal } from './state.mjs';
 import { CredentialLog } from './credential-log.mjs';
@@ -65,6 +66,70 @@ test('ML-DSA-87 log checkpoints sign a CosignedSubtree under the origin', () => 
   // The signature does not cover extension lines, so a checkpoint carrying one has none.
   const extended = body + 'extension\n' + '\n' + note.split('\n\n')[1];
   assert.equal(code(() => verifyPublishedCheckpoint(extended, log)), 'NOTE_UNTRUSTED_SIGNATURE');
+});
+
+// The recorded notes of the webauthn component, each at both entries: [verifyNote, verifyPublishedCheckpoint].
+test('recorded ML-DSA-87 checkpoint notes at verifyNote and verifyPublishedCheckpoint', () => {
+  const read = (name) => JSON.parse(readFileSync(new URL(
+      '../spec/external/webauthn-sign-evidence/vectors/' + name, import.meta.url))),
+    merged = read('log-ml-dsa-87-checkpoint.json'),
+    recorded = read('log-ml-dsa-87-checkpoint-rejections.json'),
+    text = (value) => Buffer.from(value, 'base64').toString('utf8'),
+    notes = {
+      ...Object.fromEntries(Object.entries(merged)
+        .filter(([name]) => name.endsWith('CheckpointBase64'))
+        .map(([name, value]) => [name.slice(0, -'CheckpointBase64'.length), text(value)])),
+      ...Object.fromEntries(
+        Object.entries(recorded.notes).map(([name, value]) => [name, text(value.noteBase64)])),
+    },
+    accepted = ['VALID', 'VALID'],
+    untrusted = ['NOTE_UNTRUSTED_SIGNATURE', 'NOTE_UNTRUSTED_SIGNATURE'],
+    otherLine = ['NOTE_UNTRUSTED_SIGNATURE', 'CHECKPOINT_LOG_SIGNATURE_REQUIRED'],
+    zero = ['CHECKPOINT_TIMESTAMP_ZERO', 'CHECKPOINT_TIMESTAMP_ZERO'],
+    // The system clock decides at verifyPublishedCheckpoint; a time from the caller has no effect.
+    both = (note, time, claimed) => {
+      const clock = mock.method(Date, 'now', () => time * 1000);
+      try {
+        return [
+          code(() => verifyNote(note, log, { knowledgeTime: time })),
+          code(() => verifyPublishedCheckpoint(note, log, { knowledgeTime: claimed })),
+        ];
+      } finally {
+        clock.mock.restore();
+      }
+    };
+  assert.equal(merged.at, at);
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(notes).map(([name, note]) => [name, both(note, at)])),
+    {
+      previous: accepted,
+      current: accepted,
+      edgeFuture: accepted,
+      future: untrusted,
+      zeroTimestamp: zero,
+      ed25519Only: otherLine,
+      witnessHint: otherLine,
+      keyIdOverSpki: otherLine,
+      contextOneByte: untrusted,
+      mlDsa44Signature: untrusted,
+      signsNoteText: untrusted,
+      otherCosignerName: untrusted,
+      otherLogOrigin: untrusted,
+      startOne: untrusted,
+      otherSigningKey: untrusted,
+      timestampHighBit: untrusted,
+      repeatedLogLine: ['CHECKPOINT_DUPLICATE_SIGNATURE', 'CHECKPOINT_DUPLICATE_SIGNATURE'],
+      logAndWitnessLines: accepted,
+      currentTimeOne: accepted,
+      previousTimeOne: accepted,
+      previousTimeTwo: accepted,
+      previousTimeZero: zero,
+      previousFuture: untrusted,
+      previousSameTime: accepted,
+      previousOneSecondLater: accepted,
+    },
+  );
+  assert.deepEqual(both(notes.edgeFuture, at - 1, at), untrusted);
 });
 
 test('the credential log refuses to sign new checkpoints with an Ed25519 key', (t) => {

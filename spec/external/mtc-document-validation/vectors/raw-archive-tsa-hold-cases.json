@@ -97,7 +97,7 @@
       "id": "archive-tsa-hold-retirement-ocsp",
       "format": "retirement",
       "item": "ocsp",
-      "expected": "TSA_CRL_CERTIFICATE_ON_HOLD"
+      "expected": "OCSP_SIGNING_KEY_USAGE"
     }
   ]
 }

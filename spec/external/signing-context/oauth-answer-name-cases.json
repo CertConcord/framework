@@ -1,0 +1,2622 @@
+{
+  "description": "Names that occur more than once in the answer at the redirect URI: RFC 6749 section 3.1, as corrected by erratum 5708, and section 4.1.2.",
+  "note": "The form is that of oauth-answer-cases.json. Every hash, client identifier, code challenge, state, code and other value is a placeholder; no server issued one. The replay fails when a value is read that must not be read.",
+  "cases": [
+    {
+      "id": "unknown-same-twice",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "unknown-three-times",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "x",
+          "placeholder-other-2"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "unknown-twice-without-state",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "x",
+          "placeholder-other-2"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "unknown-twice-beside-error",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "x",
+          "placeholder-other-2"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-refused"
+      }
+    },
+    {
+      "id": "unknown-twice-beside-description",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "x",
+          "placeholder-other-2"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-refused"
+      }
+    },
+    {
+      "id": "two-unknown-names-twice",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "x",
+          "placeholder-other-2"
+        ],
+        [
+          "y",
+          "placeholder-3"
+        ],
+        [
+          "y",
+          "placeholder-4"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "ignored-twice-code-in-other-case",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "Code",
+          "placeholder-1"
+        ],
+        [
+          "Code",
+          "placeholder-2"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "ignored-twice-state-in-other-case",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "State",
+          "placeholder-1"
+        ],
+        [
+          "State",
+          "placeholder-2"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "ignored-twice-error-in-other-case",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "ERROR",
+          "placeholder-1"
+        ],
+        [
+          "ERROR",
+          "placeholder-2"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "ignored-twice-empty-name",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "",
+          "placeholder-1"
+        ],
+        [
+          "",
+          "placeholder-2"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "ignored-twice-proto",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "__proto__",
+          "placeholder-1"
+        ],
+        [
+          "__proto__",
+          "placeholder-2"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "ignored-twice-access-token",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "access_token",
+          "placeholder-1"
+        ],
+        [
+          "access_token",
+          "placeholder-2"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "ignored-twice-scope",
+      "rule": "ignored",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "scope",
+          "placeholder-1"
+        ],
+        [
+          "scope",
+          "placeholder-2"
+        ]
+      ],
+      "expect": {
+        "result": "code-received"
+      }
+    },
+    {
+      "id": "code-same-twice",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "code-two-values",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code",
+          "placeholder-code-2"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "code-apart",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "code-three-times",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "state-same-twice",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "state-two-values",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "state",
+          "placeholder-state-2"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "state-apart",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "state-three-times",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "error-same-twice",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "error-two-values",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "error",
+          "access_denied-2"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "error-apart",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "error",
+          "access_denied"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "error-three-times",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "description-same-twice",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "description-two-values",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error_description",
+          "placeholder-description-2"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "description-apart",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "description-three-times",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "uri-same-twice",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "uri-two-values",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error-2"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "uri-apart",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "uri-three-times",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "description-twice-beside-code",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "uri-twice-beside-code",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "code-and-unknown-twice",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "x",
+          "placeholder-other-2"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "state-twice-not-in-request",
+      "rule": "repeated",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "order-description-before-state",
+      "rule": "order",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "error_description",
+          "placeholder-description"
+        ],
+        [
+          "state",
+          "placeholder-state-2"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "order-uri-before-state",
+      "rule": "order",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "error",
+          "access_denied"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ],
+        [
+          "error_uri",
+          "https://placeholder.example/error"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    },
+    {
+      "id": "unknown-twice-with-another-state",
+      "rule": "order",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "code",
+          "placeholder-code"
+        ],
+        [
+          "state",
+          "placeholder-state-2"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "x",
+          "placeholder-other-2"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-state-mismatch"
+      }
+    },
+    {
+      "id": "unknown-twice-alone",
+      "rule": "order",
+      "check": "answer",
+      "parameters": [
+        [
+          "response_type",
+          "code"
+        ],
+        [
+          "client_id",
+          "placeholder-client"
+        ],
+        [
+          "code_challenge",
+          "placeholder-code-challenge-0000000000000000"
+        ],
+        [
+          "code_challenge_method",
+          "S256"
+        ],
+        [
+          "scope",
+          "credential"
+        ],
+        [
+          "credentialID",
+          "credential-01"
+        ],
+        [
+          "numSignatures",
+          "1"
+        ],
+        [
+          "hashes",
+          "-__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--__--w"
+        ],
+        [
+          "state",
+          "placeholder-state"
+        ]
+      ],
+      "answer": [
+        [
+          "state",
+          "placeholder-state"
+        ],
+        [
+          "x",
+          "placeholder-other"
+        ],
+        [
+          "x",
+          "placeholder-other-2"
+        ]
+      ],
+      "expect": {
+        "result": "authorization-answer-invalid"
+      }
+    }
+  ]
+}

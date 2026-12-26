@@ -1,0 +1,4706 @@
+{
+ "description": "Whether the info body of the service (CSC API 2.2.0 section 11.1) says that the authorization server supports authorization_details and the hash type of this profile, before an oauth2/authorize request with authorization_details is sent or pushed.",
+ "note": "exchanges take their request from parameters, by form, and add the pairs in extra. records and cases have the form of submission-cases.json; every refusal for authorization_details has the same case with scope beside it. Every state, code, token, verifier and secret is a placeholder; no server issued one.",
+ "parameters": {
+  "details": [
+   [
+    "response_type",
+    "code"
+   ],
+   [
+    "client_id",
+    "placeholder-client"
+   ],
+   [
+    "code_challenge",
+    "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+   ],
+   [
+    "code_challenge_method",
+    "S256"
+   ],
+   [
+    "state",
+    "placeholder-state-1"
+   ],
+   [
+    "authorization_details",
+    "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+   ]
+  ],
+  "scope": [
+   [
+    "response_type",
+    "code"
+   ],
+   [
+    "client_id",
+    "placeholder-client"
+   ],
+   [
+    "code_challenge",
+    "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+   ],
+   [
+    "code_challenge_method",
+    "S256"
+   ],
+   [
+    "state",
+    "placeholder-state-1"
+   ],
+   [
+    "scope",
+    "credential"
+   ],
+   [
+    "credentialID",
+    "credential-01"
+   ],
+   [
+    "numSignatures",
+    "1"
+   ],
+   [
+    "hashes",
+    "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+   ]
+  ]
+ },
+ "exchanges": [
+  {
+   "id": "direct-supported",
+   "info": {
+    "oauth2Issuer": "https://as.example/csc",
+    "supportsRar": true
+   },
+   "form": "details",
+   "expect": "supported"
+  },
+  {
+   "id": "direct-unsupported",
+   "info": {
+    "oauth2Issuer": "https://as.example/csc",
+    "supportsRar": false
+   },
+   "form": "details",
+   "expect": "authorization-details-unsupported"
+  },
+  {
+   "id": "direct-scope",
+   "info": {
+    "oauth2Issuer": "https://as.example/csc",
+    "supportsRar": false
+   },
+   "form": "scope",
+   "expect": "supported"
+  },
+  {
+   "id": "direct-no-server-named",
+   "info": {
+    "name": "Example service"
+   },
+   "form": "details",
+   "expect": "supported"
+  },
+  {
+   "id": "direct-issuer-without-support-stated",
+   "info": {
+    "name": "Example service",
+    "oauth2Issuer": "https://as.example/csc"
+   },
+   "form": "details",
+   "expect": "authorization-details-unsupported"
+  },
+  {
+   "id": "direct-with-a-secret",
+   "info": {
+    "oauth2Issuer": "https://as.example/csc",
+    "supportsRar": false
+   },
+   "form": "details",
+   "extra": [
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": "authorization-details-unsupported"
+  },
+  {
+   "id": "direct-with-a-secret-supported",
+   "info": {
+    "oauth2Issuer": "https://as.example/csc",
+    "supportsRar": true
+   },
+   "form": "details",
+   "extra": [
+    [
+     "client_secret",
+     "placeholder-secret"
+    ]
+   ],
+   "expect": "supported"
+  },
+  {
+   "id": "direct-info-null",
+   "info": null,
+   "form": "details",
+   "expect": "service-info-malformed"
+  },
+  {
+   "id": "direct-info-array",
+   "info": [],
+   "form": "details",
+   "expect": "service-info-malformed"
+  },
+  {
+   "id": "direct-info-null-scope",
+   "info": null,
+   "form": "scope",
+   "expect": "service-info-malformed"
+  },
+  {
+   "id": "direct-request-malformed",
+   "info": {
+    "oauth2Issuer": "https://as.example/csc",
+    "supportsRar": false
+   },
+   "form": "details",
+   "extra": [
+    [
+     "state",
+     null
+    ]
+   ],
+   "expect": "request-malformed"
+  },
+  {
+   "id": "direct-request-invalid",
+   "info": {
+    "oauth2Issuer": "https://as.example/csc",
+    "supportsRar": false
+   },
+   "form": "details",
+   "extra": [
+    [
+     "request_uri",
+     "placeholder-uri"
+    ]
+   ],
+   "expect": "oauth-request-invalid"
+  },
+  {
+   "id": "direct-details-beside-scope",
+   "info": {
+    "oauth2Issuer": "https://as.example/csc",
+    "supportsRar": false
+   },
+   "form": "details",
+   "extra": [
+    [
+     "scope",
+     "credential"
+    ]
+   ],
+   "expect": "authorization-scope-invalid"
+  },
+  {
+   "id": "direct-named-entry",
+   "info": {
+    "oauth2Servers": [
+     {
+      "authType": [
+       "oauth2code"
+      ],
+      "issuerIdentifier": "https://other.example/csc",
+      "supportsRar": true
+     },
+     {
+      "authType": [
+       "oauth2code"
+      ],
+      "issuerIdentifier": "https://as.example/csc",
+      "supportsRar": false
+     }
+    ]
+   },
+   "form": "details",
+   "server": {
+    "issuer": "https://as.example/csc",
+    "issSupported": true
+   },
+   "expect": "authorization-details-unsupported"
+  },
+  {
+   "id": "direct-named-entry-server-invalid",
+   "info": {
+    "oauth2Servers": [
+     {
+      "authType": [
+       "oauth2code"
+      ],
+      "issuerIdentifier": "https://other.example/csc",
+      "supportsRar": true
+     },
+     {
+      "authType": [
+       "oauth2code"
+      ],
+      "issuerIdentifier": "https://as.example/csc",
+      "supportsRar": false
+     }
+    ]
+   },
+   "form": "details",
+   "server": {
+    "issuer": "https://as.example/csc"
+   },
+   "expect": "supported"
+  },
+  {
+   "id": "direct-named-entry-server-null",
+   "info": {
+    "oauth2Servers": [
+     {
+      "authType": [
+       "oauth2code"
+      ],
+      "issuerIdentifier": "https://other.example/csc",
+      "supportsRar": true
+     },
+     {
+      "authType": [
+       "oauth2code"
+      ],
+      "issuerIdentifier": "https://as.example/csc",
+      "supportsRar": false
+     }
+    ]
+   },
+   "form": "details",
+   "server": null,
+   "expect": "supported"
+  }
+ ],
+ "now": 1798027260,
+ "records": {
+  "details": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  "details-named": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": true
+    }
+   }
+  },
+  "pushed-details": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "authorization_details",
+       "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+      ],
+      [
+       "client_secret",
+       "placeholder-secret"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-details-named": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ],
+     [
+      "authorization_details",
+      "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300,
+      "authorization_details": [
+       {
+        "type": "https://cloudsignatureconsortium.org/2025/credential",
+        "credentialID": "credential-01",
+        "numSignatures": 1,
+        "documentDigests": [
+         {
+          "hash": "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==",
+          "hashType": "dtbsr"
+         }
+        ]
+       }
+      ]
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "authorization_details",
+       "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+      ],
+      [
+       "client_secret",
+       "placeholder-secret"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": true
+    }
+   }
+  },
+  "scope": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    }
+   }
+  },
+  "scope-named": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": true
+    }
+   }
+  },
+  "pushed-scope": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ],
+      [
+       "client_secret",
+       "placeholder-secret"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "pushed-scope-named": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "iss",
+      "https://as.example/csc"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ],
+      [
+       "client_secret",
+       "placeholder-secret"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    },
+    "server": {
+     "issuer": "https://as.example/csc",
+     "issSupported": true
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "details-no-server-named",
+   "record": "details",
+   "set": [],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-no-server-named",
+   "record": "pushed-details",
+   "set": [],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-base-uri-true",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-base-uri-true",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-base-uri-false",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-base-uri-false",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-base-uri-false",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-base-uri-false",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-base-uri-absent",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-base-uri-absent",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-base-uri-absent",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-base-uri-absent",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-issuer-true",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-issuer-true",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-issuer-false",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-issuer-false",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-issuer-false",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-issuer-false",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-issuer-absent",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-issuer-absent",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-issuer-absent",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-issuer-absent",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-issuer-string",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     "true"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "pushed-details-issuer-string",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     "true"
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "scope-issuer-string",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     "true"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-issuer-string",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     "true"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-issuer-null",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "pushed-details-issuer-null",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "scope-issuer-null",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-issuer-null",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-named-issuer-true",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-named-issuer-true",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-named-issuer-false",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-named-issuer-false",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-named-issuer-false",
+   "record": "scope-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-named-issuer-false",
+   "record": "pushed-scope-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-false-without-a-server",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-false-without-a-server",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-string-without-a-server",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     "false"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-string-without-a-server",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     "false"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-named-entry-true",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-list-named-entry-true",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-named-entry-false",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-list-named-entry-false",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-list-named-entry-false",
+   "record": "scope-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-list-named-entry-false",
+   "record": "pushed-scope-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-named-entry-absent",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-list-named-entry-absent",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-list-named-entry-absent",
+   "record": "scope-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-list-named-entry-absent",
+   "record": "pushed-scope-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-other-entries-one-true",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-list-other-entries-one-true",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-other-entries-none-true",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-list-other-entries-none-true",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-list-other-entries-none-true",
+   "record": "scope-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-list-other-entries-none-true",
+   "record": "pushed-scope-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-named-twice-one-true",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-list-named-twice-one-true",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-not-named-one-true",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-list-not-named-one-true",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-not-named-none-true",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-list-not-named-none-true",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-list-not-named-none-true",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-list-not-named-none-true",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-not-named-all-absent",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-list-not-named-all-absent",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-list-not-named-all-absent",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-list-not-named-all-absent",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "baseUri": "https://base.example"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-entry-string",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": "true"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "pushed-details-list-entry-string",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": "true"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "scope-list-entry-string",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": "true"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-list-entry-string",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": "true"
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-top-false-not-read",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-list-top-false-not-read",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": true
+      }
+     ]
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-top-true-not-read",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-list-top-true-not-read",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-list-top-true-not-read",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-list-top-true-not-read",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-empty",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-list-empty",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-not-an-array",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     {
+      "authType": [
+       "oauth2code"
+      ],
+      "issuerIdentifier": "https://as.example/csc",
+      "supportsRar": false
+     }
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-list-not-an-array",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     {
+      "authType": [
+       "oauth2code"
+      ],
+      "issuerIdentifier": "https://as.example/csc",
+      "supportsRar": false
+     }
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-list-with-null",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      null,
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-list-with-null",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      null,
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-base-uri-true-beside-a-list-without",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-base-uri-true-beside-a-list-without",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-base-uri-true-beside-a-list-without",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-base-uri-true-beside-a-list-without",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2"
+     ],
+     "https://base.example"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc"
+      }
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr",
+      "dtbsr"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr",
+      "dtbsr"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types-other",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr",
+      "sodr"
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types-other",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr",
+      "sodr"
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-hash-types-other",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr",
+      "sodr"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-hash-types-other",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr",
+      "sodr"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types-in-capitals",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "DTBSR"
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types-in-capitals",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "DTBSR"
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-hash-types-in-capitals",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "DTBSR"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-hash-types-in-capitals",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "DTBSR"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types-empty",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types-empty",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-hash-types-empty",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-hash-types-empty",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     []
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types-string",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     "dtbsr"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types-string",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     "dtbsr"
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "scope-hash-types-string",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     "dtbsr"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-hash-types-string",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     "dtbsr"
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types-number",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "dtbsr",
+      1
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types-number",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "dtbsr",
+      1
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "scope-hash-types-number",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "dtbsr",
+      1
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-hash-types-number",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "dtbsr",
+      1
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types-null",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types-null",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "scope-hash-types-null",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-hash-types-null",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types-and-issuer",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "dtbsr"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types-and-issuer",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "dtbsr"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-hash-types-other-and-issuer",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr"
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-hash-types-other-and-issuer",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr"
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-hash-types-other-and-issuer",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-hash-types-other-and-issuer",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     true
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     [
+      "sdr"
+     ]
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-order-support-before-hash-types",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     5
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-order-support-before-hash-types",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     5
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-details-unsupported"
+   }
+  },
+  {
+   "id": "scope-order-support-before-hash-types",
+   "record": "scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     5
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "pushed-scope-order-support-before-hash-types",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportsRar"
+     ],
+     false
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "supportedHashTypes"
+     ],
+     5
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "details-order-request-before-support",
+   "record": "details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "oauth2code",
+      "parameters"
+     ],
+     [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "authorization_details",
+       "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "details-server-invalid-one-true",
+   "record": "details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ],
+    [
+     [
+      "oauth2code",
+      "server",
+      "issSupported"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-server-invalid"
+   }
+  },
+  {
+   "id": "pushed-details-order-request-before-support",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ],
+    [
+     [
+      "oauth2code",
+      "pushed",
+      "parameters"
+     ],
+     [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "authorization_details",
+       "[{\"type\":\"https://cloudsignatureconsortium.org/2025/credential\",\"credentialID\":\"credential-01\",\"numSignatures\":1,\"documentDigests\":[{\"hash\":\"EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA==\",\"hashType\":\"dtbsr\"}]}]"
+      ],
+      [
+       "client_secret",
+       "placeholder-secret"
+      ]
+     ]
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "oauth-request-invalid"
+   }
+  },
+  {
+   "id": "pushed-details-server-invalid-one-true",
+   "record": "pushed-details-named",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Servers"
+     ],
+     [
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://other.example/csc",
+       "supportsRar": true
+      },
+      {
+       "authType": [
+        "oauth2code"
+       ],
+       "issuerIdentifier": "https://as.example/csc",
+       "supportsRar": false
+      }
+     ]
+    ],
+    [
+     [
+      "oauth2code",
+      "server",
+      "issSupported"
+     ],
+     null
+    ]
+   ],
+   "expect": {
+    "step": "authorization-answer",
+    "result": "authorization-server-invalid"
+   }
+  },
+  {
+   "id": "pushed-scope-mode-explicit",
+   "record": "pushed-scope",
+   "set": [
+    [
+     [
+      "infoReply",
+      "body",
+      "auth"
+     ],
+     {
+      "mode": "explicit",
+      "objects": [
+       {
+        "type": "Password",
+        "id": "PIN"
+       }
+      ]
+     }
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-mode-explicit",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "infoReply",
+      "body",
+      "auth"
+     ],
+     {
+      "mode": "explicit",
+      "objects": [
+       {
+        "type": "Password",
+        "id": "PIN"
+       }
+      ]
+     }
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "details-order-mode-before-support",
+   "record": "details",
+   "set": [
+    [
+     [
+      "infoReply",
+      "body",
+      "auth"
+     ],
+     {
+      "mode": "explicit",
+      "objects": [
+       {
+        "type": "Password",
+        "id": "PIN"
+       }
+      ]
+     }
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": {
+    "step": "authorization-request",
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "pushed-details-order-mode-before-support",
+   "record": "pushed-details",
+   "set": [
+    [
+     [
+      "infoReply",
+      "body",
+      "auth"
+     ],
+     {
+      "mode": "explicit",
+      "objects": [
+       {
+        "type": "Password",
+        "id": "PIN"
+       }
+      ]
+     }
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "oauth2Issuer"
+     ],
+     "https://as.example/csc"
+    ]
+   ],
+   "expect": {
+    "step": "pushed-request",
+    "result": "authorization-method-unsupported"
+   }
+  }
+ ]
+}

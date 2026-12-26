@@ -1,0 +1,3532 @@
+{
+ "description": "What follows a submission, read against the record of that submission: the response to signatures/signHash (CSC API 2.2.0 section 11.13) and the answers to signatures/signPolling (section 11.15), in their order.",
+ "note": "records, set and remove have the form of submission-cases.json. signaturesFrom names the case of signhash-result-cases.json whose signatures the body has; they were made with published test keys. Every state, code, token, SAD and ID is a placeholder; no server issued one.",
+ "now": 1798027260,
+ "records": {
+  "explicit": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "token": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    }
+   }
+  },
+  "pushed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "request_uri",
+      "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    },
+    "pushed": {
+     "parameters": [
+      [
+       "response_type",
+       "code"
+      ],
+      [
+       "client_id",
+       "placeholder-client"
+      ],
+      [
+       "code_challenge",
+       "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+      ],
+      [
+       "code_challenge_method",
+       "S256"
+      ],
+      [
+       "state",
+       "placeholder-state-1"
+      ],
+      [
+       "scope",
+       "credential"
+      ],
+      [
+       "credentialID",
+       "credential-01"
+      ],
+      [
+       "numSignatures",
+       "1"
+      ],
+      [
+       "hashes",
+       "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+      ]
+     ],
+     "sentAt": 1798027180,
+     "reply": {
+      "status": 201,
+      "body": {
+       "request_uri": "urn:ietf:params:oauth:request_uri:placeholder-request-uri-1",
+       "expires_in": 60
+      }
+     },
+     "authorizeSentAt": 1798027190
+    }
+   }
+  },
+  "renewed": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-3"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     },
+     {
+      "method": "credentials/extendTransaction",
+      "sentAt": 1798027230,
+      "request": {
+       "credentialID": "credential-01",
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "SAD": "placeholder-sad-1"
+      },
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-3",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  },
+  "explicit-lookup": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1",
+    "operationMode": "A",
+    "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   },
+   "clientIdLookup": true
+  },
+  "token-lookup": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "oauth2code"
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-token-1",
+    "operationMode": "A",
+    "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+   },
+   "oauth2code": {
+    "parameters": [
+     [
+      "response_type",
+      "code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code_challenge",
+      "a7HbWcc3M1-ASDvJr0WPg0fkmfzuX9VCwNzsp1x1u94"
+     ],
+     [
+      "code_challenge_method",
+      "S256"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ],
+     [
+      "scope",
+      "credential"
+     ],
+     [
+      "credentialID",
+      "credential-01"
+     ],
+     [
+      "numSignatures",
+      "1"
+     ],
+     [
+      "hashes",
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs_XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA"
+     ]
+    ],
+    "answer": [
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "state",
+      "placeholder-state-1"
+     ]
+    ],
+    "tokenRequest": [
+     [
+      "grant_type",
+      "authorization_code"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "code",
+      "placeholder-code-1"
+     ],
+     [
+      "code_verifier",
+      "placeholder-verifier-not-for-use-0000000000"
+     ]
+    ],
+    "sentAt": 1798027200,
+    "reply": {
+     "status": 200,
+     "body": {
+      "access_token": "placeholder-token-1",
+      "token_type": "Bearer",
+      "expires_in": 300
+     }
+    }
+   },
+   "clientIdLookup": true
+  },
+  "mode-a": {
+   "base": "accepted-ml-dsa-44",
+   "service": "mode-a-ml-dsa-44",
+   "auth": {
+    "mode": "explicit",
+    "objects": [
+     {
+      "type": "Password",
+      "id": "PIN"
+     }
+    ]
+   },
+   "infoRequest": {
+    "credentialID": "credential-01",
+    "certificates": "single"
+   },
+   "signRequest": {
+    "credentialID": "credential-01",
+    "SAD": "placeholder-sad-1",
+    "operationMode": "A"
+   },
+   "explicit": {
+    "request": {
+     "credentialID": "credential-01",
+     "numSignatures": 1,
+     "hashes": [
+      "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+     ],
+     "authData": [
+      {
+       "id": "PIN",
+       "value": "placeholder-pin-1"
+      }
+     ]
+    },
+    "exchanges": [
+     {
+      "method": "credentials/authorize",
+      "sentAt": 1798027200,
+      "reply": {
+       "status": 200,
+       "body": {
+        "SAD": "placeholder-sad-1",
+        "expiresIn": 300
+       }
+      }
+     }
+    ]
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "form-null",
+   "record": "mode-a",
+   "exchanges": null,
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-object",
+   "record": "mode-a",
+   "exchanges": {},
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-string",
+   "record": "mode-a",
+   "exchanges": "x",
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-empty",
+   "record": "mode-a",
+   "exchanges": [],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-object-with-length",
+   "record": "mode-a",
+   "exchanges": {
+    "length": 1,
+    "0": {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   },
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-first-null",
+   "record": "mode-a",
+   "exchanges": [
+    null
+   ],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-second-array",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    []
+   ],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-poll-first",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-two-responses",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-unknown-method",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signDoc",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-no-method",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-method-after-the-accepted",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    },
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-null-after-the-accepted",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    },
+    null
+   ],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "form-before-the-record",
+   "record": "explicit",
+   "set": [
+    [
+     [],
+     null
+    ]
+   ],
+   "exchanges": [],
+   "expect": {
+    "result": "exchanges-malformed"
+   }
+  },
+  {
+   "id": "content-after-the-accepted",
+   "record": "explicit",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": "x",
+     "request": 1,
+     "reply": 1
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "submission-record-null",
+   "record": "explicit",
+   "set": [
+    [
+     [],
+     null
+    ]
+   ],
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "step": "record",
+    "result": "record-malformed"
+   }
+  },
+  {
+   "id": "submission-authorization-used",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     ]
+    ]
+   ],
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-used"
+   }
+  },
+  {
+   "id": "submission-repeated-request",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "earlier"
+     ],
+     [
+      {
+       "hashes": [
+        "EVMAivsdUz8Voi3Y9YyW93lxNbqbgEgEvr4o3supXCWifnT24jfDs/XDpkP9d4MnasSUaQrStDZXmMW0AHhjhA=="
+       ],
+       "signAlgo": "2.16.840.1.101.3.4.3.17",
+       "credentialID": "credential-01",
+       "SAD": "placeholder-sad-1",
+       "operationMode": "A",
+       "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw"
+      }
+     ]
+    ]
+   ],
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "submission-at-the-expiry",
+   "record": "explicit",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027500,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-expired"
+   }
+  },
+  {
+   "id": "submission-before-the-expiry",
+   "record": "explicit",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027499,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "submission-no-time",
+   "record": "explicit",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "step": "validity",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "submission-time-a-string",
+   "record": "explicit",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": "1798027260",
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "step": "validity",
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "submission-other-sad",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "signRequest",
+      "SAD"
+     ],
+     "placeholder-sad-9"
+    ]
+   ],
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "step": "signing-authorization",
+    "result": "signing-authorization-mismatch"
+   }
+  },
+  {
+   "id": "response-signature-explicit",
+   "record": "explicit",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "response-signature-token",
+   "record": "token",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "response-signature-pushed",
+   "record": "pushed",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "response-signature-renewed",
+   "record": "renewed",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "response-signature-mode-a",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "response-signature-token-lookup",
+   "record": "token-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "response-lost",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "response-lost"
+   }
+  },
+  {
+   "id": "response-no-status",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {}
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "response-refused",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 400,
+      "body": {
+       "error": "invalid_request"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "response-refused",
+    "status": 400
+   }
+  },
+  {
+   "id": "response-202",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 202,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "response-refused",
+    "status": 202
+   }
+  },
+  {
+   "id": "response-pending",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "response-pending"
+   }
+  },
+  {
+   "id": "response-id-in-mode-s",
+   "record": "explicit",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "signatures-missing"
+   }
+  },
+  {
+   "id": "response-id-a-number",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": 1
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "response-id-malformed"
+   }
+  },
+  {
+   "id": "response-unresolved",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "outcomeState": "unresolved"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "outcome-state"
+   }
+  },
+  {
+   "id": "response-other-state",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "outcomeState": "failed"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "outcome-state-invalid"
+   }
+  },
+  {
+   "id": "response-other-document",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "signature-over-another-document"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "signature-invalid"
+   }
+  },
+  {
+   "id": "response-no-reply",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "response-status-invalid"
+   }
+  },
+  {
+   "id": "poll-waiting",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 202
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "response-pending"
+   }
+  },
+  {
+   "id": "poll-waiting-then-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 202
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "poll-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "poll-signature-then-refused",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 500,
+      "body": {
+       "error": "server_error"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "poll-waiting-with-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 202,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "response-pending"
+   }
+  },
+  {
+   "id": "poll-refused",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 500,
+      "body": {
+       "error": "server_error"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-refused",
+    "status": 500
+   }
+  },
+  {
+   "id": "poll-refused-then-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 500,
+      "body": {
+       "error": "server_error"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "poll-refused-then-waiting",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 500,
+      "body": {
+       "error": "server_error"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 202
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "response-pending"
+   }
+  },
+  {
+   "id": "poll-lost",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": null
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "response-lost"
+   }
+  },
+  {
+   "id": "poll-lost-then-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "poll-status-99",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 99
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-status-invalid"
+   }
+  },
+  {
+   "id": "poll-no-reply",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-status-invalid"
+   }
+  },
+  {
+   "id": "poll-other-document",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "signature-over-another-document"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "signature-invalid"
+   }
+  },
+  {
+   "id": "poll-other-document-then-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "signature-over-another-document"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "poll-state",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "outcomeState": "unresolved"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "outcome-state-invalid"
+   }
+  },
+  {
+   "id": "poll-other-id",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-2"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "poll-other-id-lost",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-2"
+     },
+     "reply": null
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "poll-other-id-then-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-2"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "poll-id-of-a-poll",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-2"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-2"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "poll-no-request",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "poll-null-request",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": null,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "poll-no-id",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {},
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "no-id-held-lost",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "no-id-held-refused",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 400,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "no-id-held-other-document",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "signature-over-another-document",
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "no-id-held-state",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "outcomeState": "unresolved",
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "no-id-held-number",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": 1
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": 1
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "no-id-held-mode-s",
+   "record": "explicit",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-invalid"
+   }
+  },
+  {
+   "id": "client-id-after-lost",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "client-id-after-refused",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 400
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "client-id-after-other-document",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "signature-over-another-document"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "client-id-after-pending",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "client-id-ordinary-beside-it",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "client-id-unresolved",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "outcomeState": "unresolved"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "outcome-state"
+   }
+  },
+  {
+   "id": "client-id-waiting-then-signature",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 202
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "client-id-other-id",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:EBESExQVFhcYGRobHB0eHw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "client-id-response-id-of-that-form",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "sc1:EBESExQVFhcYGRobHB0eHw"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:EBESExQVFhcYGRobHB0eHw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "client-id-token",
+   "record": "token-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "client-id-not-intended",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "clientIdLookup"
+     ],
+     false
+    ]
+   ],
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "client-id-setting-absent",
+   "record": "explicit-lookup",
+   "remove": [
+    [
+     "clientIdLookup"
+    ]
+   ],
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-mismatch"
+   }
+  },
+  {
+   "id": "request-client-data",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1",
+      "clientData": "placeholder-data"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "request-client-data-empty",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1",
+      "clientData": ""
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "request-client-data-number",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1",
+      "clientData": 1
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-invalid"
+   }
+  },
+  {
+   "id": "request-client-data-null",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1",
+      "clientData": null
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-invalid"
+   }
+  },
+  {
+   "id": "request-client-data-number-other-id",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-2",
+      "clientData": 1
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-invalid"
+   }
+  },
+  {
+   "id": "request-client-data-number-then-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1",
+      "clientData": 1
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "request-user-id",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1",
+      "userID": "placeholder-user"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "request-user-id-client-form",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+      "userID": "placeholder-user"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-invalid"
+   }
+  },
+  {
+   "id": "request-user-id-null-client-form",
+   "record": "explicit-lookup",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+      "userID": null
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-invalid"
+   }
+  },
+  {
+   "id": "request-user-id-client-form-not-intended",
+   "record": "explicit-lookup",
+   "set": [
+    [
+     [
+      "clientIdLookup"
+     ],
+     false
+    ]
+   ],
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": null
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw",
+      "userID": "placeholder-user"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "poll-request-invalid"
+   }
+  },
+  {
+   "id": "request-user-id-id-beginning-with-sc1",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "sc1-r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "sc1-r-1",
+      "userID": "placeholder-user"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "request-id-with-the-prefix-inside",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-sc1:1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-sc1:1",
+      "userID": "placeholder-user"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "request-unknown-member",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1",
+      "exampleMember": "x"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "time-same-second",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027260,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "time-one-second-before",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027259,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-before-the-poll-before",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027265,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 202
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027264,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-same-as-the-poll-before",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027265,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 202
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027265,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 2,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "time-absent",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-a-string",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": "1798027261",
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-a-fraction",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027260.5,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-before-then-signature",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027259,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 202
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027261,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-before-and-other-id",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027259,
+     "request": {
+      "requestID": "r-2"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "time-before-after-the-accepted",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 1798027259,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 0,
+    "result": "accepted"
+   }
+  },
+  {
+   "id": "time-long-after",
+   "record": "mode-a",
+   "exchanges": [
+    {
+     "method": "signatures/signHash",
+     "sentAt": 1798027260,
+     "reply": {
+      "status": 200,
+      "body": {
+       "responseID": "r-1"
+      }
+     }
+    },
+    {
+     "method": "signatures/signPolling",
+     "sentAt": 4000000000,
+     "request": {
+      "requestID": "r-1"
+     },
+     "reply": {
+      "status": 200,
+      "body": {
+       "signaturesFrom": "accepted-ml-dsa-44"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exchange": 1,
+    "result": "accepted"
+   }
+  }
+ ]
+}

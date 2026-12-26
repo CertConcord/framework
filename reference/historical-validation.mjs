@@ -8,7 +8,8 @@ import { createPreservedCurrentVerifier, createVerifier } from './sdk/index.mjs'
 import { documentTimestampImprint } from './document-evidence.mjs';
 import { requireAuthorities } from './control-authority.mjs';
 import { isRevocationProbe } from './authority-history.mjs';
-import { requireStatusDecision } from './status-result.mjs';
+import { copyStatusQuery, requireStatusDecision } from './status-result.mjs';
+import { failureMark } from './timestamp.mjs';
 import {
   VerificationError,
   VerificationEvaluation,
@@ -28,8 +29,11 @@ const recordCoveredRoles = new Set([
   'MDOC_ACTIVATION_ISSUER_AUTH',
   'MDOC_ACTIVATION_DEVICE_AUTH',
 ]);
+// An evidence record that fails still names its timestamps with unevaluated revocation records.
 function failure(error) {
-  return verificationOutcome(error);
+  const outcome = verificationOutcome(error),
+    unevaluatedRevocation = failureMark(error);
+  return unevaluatedRevocation ? Object.freeze({ ...outcome, unevaluatedRevocation }) : outcome;
 }
 function evaluate(action) {
   try {
@@ -115,7 +119,7 @@ export function verifyPreservedDocument({
             timestampStatuses.push({
               evaluate: selected.status,
               postQuantumSubset: selected.postQuantumSubset,
-              query: { ...query, certificate: Buffer.from(query.certificate) },
+              query: copyStatusQuery(query),
             });
             return selected.status(query);
           },
@@ -145,7 +149,8 @@ export function verifyPreservedDocument({
     ? new VerificationEvaluation().authority(authorityResolver)
     : undefined;
   const historicalBytesVisibility = evaluate(() => {
-    if (originalProof.overall !== 'VALID') return originalProof;
+    if (originalProof.overall !== 'VALID')
+      return { overall: originalProof.overall, reason: originalProof.reason };
     if (P > historicalKnowledgeTime)
       throw new VerificationError('HISTORICAL_BYTES_NOT_YET_PROVEN', 'INDETERMINATE', 'time');
     // Initial mathematics and its P-based admission remain independent of later

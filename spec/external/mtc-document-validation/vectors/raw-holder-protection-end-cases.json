@@ -1,0 +1,41 @@
+{
+  "format": "original-holder-protection-end-cases-v1",
+  "corpus": "vectors/raw-holder-protection-end.json",
+  "description": "P5.5 cases on the end of the protection of a timestamp: the earliest of the time the policy gives and the end of the TSA certificate and of its CA certificate. Each case names the records supplied, the evaluation time, and the protection times the policy gives where they differ from protectedUntil, one for each timestamp in order. expectedRecord is the lifetime reason of each record, or SUPPORTS.",
+  "retainThrough": 2208988800,
+  "protectedUntil": 4102444800,
+  "hashValidUntil": {
+    "sha256": 1893456000,
+    "sha384": 2366841600,
+    "sha512": 2366841600
+  },
+  "cases": [
+    {"id": "holder-protection-end-tsa-at-end", "records": ["tsa"], "at": 2051222400, "expected": {"entry": "RENEWAL_BOUND", "document": "REBOUND"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-tsa-after-end", "records": ["tsa"], "at": 2051222401, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-tsa-years-later", "records": ["tsa"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-tsa-renewed-at-end", "records": ["tsa-renewed-at-end"], "at": 2208902400, "expected": {"entry": "RENEWAL_BOUND", "document": "REBOUND"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-tsa-renewed-late", "records": ["tsa-renewed-late"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_LATE", "document": "HOLDER_REBINDING_LATE"}, "expectedRecord": "ERS_RENEWAL_LATE"},
+    {"id": "holder-protection-end-ca-at-end", "records": ["ca"], "at": 2051222400, "expected": {"entry": "RENEWAL_BOUND", "document": "REBOUND"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-ca-after-end", "records": ["ca"], "at": 2051222401, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-ca-years-later", "records": ["ca"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-ca-renewed-at-end", "records": ["ca-renewed-at-end"], "at": 2208902400, "expected": {"entry": "RENEWAL_BOUND", "document": "REBOUND"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-ca-renewed-late", "records": ["ca-renewed-late"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_LATE", "document": "HOLDER_REBINDING_LATE"}, "expectedRecord": "ERS_RENEWAL_LATE"},
+    {"id": "holder-protection-end-tsa-renewed-next-microsecond", "records": ["tsa-renewed-next-microsecond"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_LATE", "document": "HOLDER_REBINDING_LATE"}, "expectedRecord": "ERS_RENEWAL_LATE"},
+    {"id": "holder-protection-end-caller-earlier-before", "records": ["tsa"], "at": 2051222389, "protectedUntil": [2051222390], "expected": {"entry": "RENEWAL_BOUND", "document": "REBOUND"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-caller-earlier-at", "records": ["tsa"], "at": 2051222390, "protectedUntil": [2051222390], "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-caller-not-after-before", "records": ["tsa"], "at": 2051222399, "protectedUntil": [2051222400], "expected": {"entry": "RENEWAL_BOUND", "document": "REBOUND"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-caller-not-after-at", "records": ["tsa"], "at": 2051222400, "protectedUntil": [2051222400], "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-caller-next-second-at", "records": ["tsa"], "at": 2051222400, "protectedUntil": [2051222401], "expected": {"entry": "RENEWAL_BOUND", "document": "REBOUND"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-caller-next-second-after", "records": ["tsa"], "at": 2051222401, "protectedUntil": [2051222401], "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-caller-not-after-renewed-at-end", "records": ["tsa-renewed-at-end"], "at": 2208902400, "protectedUntil": [2051222400, 4102444800], "expected": {"entry": "HOLDER_ENTRY_RENEWAL_LATE", "document": "HOLDER_REBINDING_LATE"}, "expectedRecord": "ERS_RENEWAL_LATE"},
+    {"id": "holder-protection-end-long-later", "records": ["long"], "at": 2208902400, "expected": {"entry": "RENEWAL_BOUND", "document": "REBOUND"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-long-caller-ended", "records": ["long"], "at": 2208902400, "protectedUntil": [2051222410], "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-last-renewal-ended", "records": ["long-renewed-by-tsa"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-second-chain-at-end", "records": ["tsa-rechained-entry", "tsa-rechained-proof", "tsa-rechained-checkpoint"], "at": 2051222400, "expected": {"entry": "RENEWAL_BOUND", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-second-chain-after-end", "records": ["tsa-rechained-entry", "tsa-rechained-proof", "tsa-rechained-checkpoint"], "at": 2051222401, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_FINAL_PROTECTION_EXPIRED"},
+    {"id": "holder-protection-end-last-second-renewed-later", "records": ["long-tsa-last-second-renewed-later"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_RECORD_FACTS"},
+    {"id": "holder-protection-end-last-second-renewed-by-end", "records": ["long-tsa-last-second-renewed-by-end"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_MISSING", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_RECORD_FACTS"},
+    {"id": "holder-protection-end-earlier-chain-renewed-at-end", "records": ["tsa-chain-renewed-at-end-entry", "tsa-chain-renewed-at-end-proof", "tsa-chain-renewed-at-end-checkpoint"], "at": 2208902400, "expected": {"entry": "RENEWAL_BOUND", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "SUPPORTS"},
+    {"id": "holder-protection-end-earlier-chain-renewed-late", "records": ["tsa-chain-renewed-late-entry", "tsa-chain-renewed-late-proof", "tsa-chain-renewed-late-checkpoint"], "at": 2208902400, "expected": {"entry": "HOLDER_ENTRY_RENEWAL_LATE", "document": "HOLDER_REBINDING_MISSING"}, "expectedRecord": "ERS_RENEWAL_LATE"}
+  ]
+}

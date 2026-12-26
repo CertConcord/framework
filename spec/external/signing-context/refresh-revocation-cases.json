@@ -1,0 +1,3898 @@
+{
+ "description": "The revocation of a refresh token that came in the token reply of a credential authorization (CSC API 2.2.0 sections 8.2.5 and 11.3), and a record with such a revocation in the check before submission.",
+ "note": "record names a record of revocation-cases.json, and the cases have the form of that file. unread names a member of the token reply that the check must not read. Every token, code, state, SAD and ID is a placeholder; no server issued one.",
+ "now": 1798027260,
+ "requests": [
+  {
+   "id": "refresh-token-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "refresh-token-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "refresh-hint-absent-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "refresh-hint-absent-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "refresh-hint-access-token-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "access_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "refresh-hint-access-token-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "access_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "refresh-pushed-form",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "refresh-pushed-json",
+   "record": "pushed",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "access-beside-refresh-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "unread": [
+    "refresh_token"
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-token-1"
+     ],
+     [
+      "token_type_hint",
+      "access_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "access-beside-refresh-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "unread": [
+    "refresh_token"
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-token-1",
+     "token_type_hint": "access_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "both-the-same-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-token-1"
+    ]
+   ],
+   "unread": [
+    "refresh_token"
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-token-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "both-the-same-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-token-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "unread": [
+    "refresh_token"
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-token-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "other-token-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-token-2"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "other-token-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-token-2",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-one-character-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-2"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-one-character-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-2",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-longer-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-11"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-longer-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-11",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-shorter-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-shorter-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-case-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "Placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-case-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "Placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "token-empty-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      ""
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "token-empty-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-absent-form",
+   "record": "token",
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-absent-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-null-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     null
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "null"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-null-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     null
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "null",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-number-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     1
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-number-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     1
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-array-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     [
+      "placeholder-refresh-1"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-array-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     [
+      "placeholder-refresh-1"
+     ]
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-empty-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     ""
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      ""
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-empty-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     ""
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "refresh-single-character-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "refresh-single-character-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-access-null-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     null
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-access-null-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     null
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-access-number-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     1
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-access-number-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     1
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-access-empty-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     ""
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-access-empty-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     ""
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "only-refresh-other-token-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-token-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-other-token-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-token-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-token-longer-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-11"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-token-longer-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-11",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-token-shorter-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-token-shorter-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-number-as-token-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     1
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-number-as-token-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     1
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-empty-as-token-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     ""
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      ""
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "only-refresh-empty-as-token-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "access_token"
+     ],
+     ""
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-mismatch"
+   }
+  },
+  {
+   "id": "neither-form",
+   "record": "token",
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-refresh-null-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     null
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-refresh-null-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     null
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-refresh-number-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     1
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-refresh-number-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     1
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-refresh-array-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     [
+      "placeholder-refresh-1"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-refresh-array-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     [
+      "placeholder-refresh-1"
+     ]
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-refresh-empty-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     ""
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      ""
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "neither-refresh-empty-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     ""
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-explicit-form",
+   "record": "explicit",
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "order-explicit-json",
+   "record": "explicit",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "authorization-method-unsupported"
+   }
+  },
+  {
+   "id": "order-malformed-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": "1798027210",
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-malformed"
+   }
+  },
+  {
+   "id": "order-malformed-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": "1798027210",
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-malformed"
+   }
+  },
+  {
+   "id": "order-status-400-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "status"
+     ],
+     400
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-status-400-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "status"
+     ],
+     400
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-status-201-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "status"
+     ],
+     201
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-status-201-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "status"
+     ],
+     201
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-status-199-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "status"
+     ],
+     199
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-status-199-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ],
+    [
+     [
+      "oauth2code",
+      "reply",
+      "status"
+     ],
+     199
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-missing-before-time-form",
+   "record": "token",
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027199,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-missing-before-time-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027199,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-token-missing"
+   }
+  },
+  {
+   "id": "order-one-second-before-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027199,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "order-one-second-before-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027199,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "time-unavailable"
+   }
+  },
+  {
+   "id": "order-same-second-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027200,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "order-same-second-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027200,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "order-not-listed-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "order-not-listed-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "method-unsupported"
+   }
+  },
+  {
+   "id": "order-info-lost-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply"
+     ],
+     null
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "requestable"
+   }
+  },
+  {
+   "id": "order-info-lost-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply"
+     ],
+     null
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "refresh_token"
+    }
+   },
+   "expect": {
+    "result": "service-info-malformed"
+   }
+  },
+  {
+   "id": "order-request-null-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": null
+   },
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "order-request-null-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": null
+   },
+   "expect": {
+    "result": "request-malformed"
+   }
+  },
+  {
+   "id": "order-hint-other-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "id_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-request-invalid"
+   }
+  },
+  {
+   "id": "order-hint-other-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "serviceReply",
+      "body",
+      "methods"
+     ],
+     [
+      "credentials/info",
+      "signatures/signHash",
+      "signatures/signPolling",
+      "auth/revoke"
+     ]
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "auth/revoke",
+    "sentAt": 1798027210,
+    "request": {
+     "token": "placeholder-refresh-1",
+     "token_type_hint": "id_token"
+    }
+   },
+   "expect": {
+    "result": "revocation-request-invalid"
+   }
+  },
+  {
+   "id": "order-token-twice-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ]
+   ],
+   "remove": [
+    [
+     "oauth2code",
+     "reply",
+     "body",
+     "access_token"
+    ]
+   ],
+   "revocation": {
+    "method": "oauth2/revoke",
+    "sentAt": 1798027210,
+    "request": [
+     [
+      "token",
+      "placeholder-refresh-1"
+     ],
+     [
+      "token_type_hint",
+      "refresh_token"
+     ],
+     [
+      "client_id",
+      "placeholder-client"
+     ],
+     [
+      "token",
+      "placeholder-refresh-1"
+     ]
+    ]
+   },
+   "expect": {
+    "result": "revocation-request-invalid"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "id": "submission-refresh-named-form",
+   "record": "token",
+   "set": [
+    [
+     [
+      "revocation"
+     ],
+     {
+      "method": "oauth2/revoke",
+      "sentAt": 1798027210,
+      "request": [
+       [
+        "token",
+        "placeholder-refresh-1"
+       ],
+       [
+        "token_type_hint",
+        "refresh_token"
+       ],
+       [
+        "client_id",
+        "placeholder-client"
+       ]
+      ],
+      "reply": {
+       "status": 204
+      }
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-revoked"
+   }
+  },
+  {
+   "id": "submission-refresh-named-json",
+   "record": "token",
+   "set": [
+    [
+     [
+      "revocation"
+     ],
+     {
+      "method": "auth/revoke",
+      "sentAt": 1798027210,
+      "request": {
+       "token": "placeholder-refresh-1",
+       "token_type_hint": "refresh_token"
+      },
+      "reply": {
+       "status": 204
+      }
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-revoked"
+   }
+  },
+  {
+   "id": "submission-refresh-same-second",
+   "record": "token",
+   "set": [
+    [
+     [
+      "revocation"
+     ],
+     {
+      "method": "oauth2/revoke",
+      "sentAt": 1798027260,
+      "request": [
+       [
+        "token",
+        "placeholder-refresh-1"
+       ],
+       [
+        "token_type_hint",
+        "refresh_token"
+       ],
+       [
+        "client_id",
+        "placeholder-client"
+       ]
+      ],
+      "reply": {
+       "status": 204
+      }
+     }
+    ]
+   ],
+   "expect": {
+    "step": "authorization-use",
+    "result": "authorization-revoked"
+   }
+  },
+  {
+   "id": "submission-refresh-one-second-later",
+   "record": "token",
+   "set": [
+    [
+     [
+      "revocation"
+     ],
+     {
+      "method": "oauth2/revoke",
+      "sentAt": 1798027261,
+      "request": [
+       [
+        "token",
+        "placeholder-refresh-1"
+       ],
+       [
+        "token_type_hint",
+        "refresh_token"
+       ],
+       [
+        "client_id",
+        "placeholder-client"
+       ]
+      ],
+      "reply": {
+       "status": 204
+      }
+     }
+    ]
+   ],
+   "expect": {
+    "result": "submittable"
+   }
+  },
+  {
+   "id": "submission-reply-with-refresh",
+   "record": "token",
+   "set": [
+    [
+     [
+      "oauth2code",
+      "reply",
+      "body",
+      "refresh_token"
+     ],
+     "placeholder-refresh-1"
+    ],
+    [
+     [
+      "revocation"
+     ],
+     {
+      "method": "oauth2/revoke",
+      "sentAt": 1798027210,
+      "request": [
+       [
+        "token",
+        "placeholder-refresh-1"
+       ],
+       [
+        "token_type_hint",
+        "refresh_token"
+       ],
+       [
+        "client_id",
+        "placeholder-client"
+       ]
+      ],
+      "reply": {
+       "status": 204
+      }
+     }
+    ]
+   ],
+   "expect": {
+    "step": "token-reply",
+    "result": "authorization-malformed"
+   }
+  }
+ ]
+}
