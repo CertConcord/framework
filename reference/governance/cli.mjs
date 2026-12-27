@@ -1,7 +1,7 @@
 import { open, writeFile, realpath } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { resolve, relative, isAbsolute } from 'node:path';
-import { parseJSON } from '../json.mjs';
+import { decodeJSON } from '../json.mjs';
 import {
   byteDigest,
   digest,
@@ -29,8 +29,7 @@ async function bytes(path) {
     await file.close();
   }
 }
-const json = async (path) =>
-  parseJSON((await bytes(path)).toString('utf8'), { maxBytes: 4 * 1024 * 1024 });
+const json = async (path) => decodeJSON(await bytes(path), { maxBytes: 4 * 1024 * 1024 });
 const [command, ...args] = process.argv.slice(2);
 let result;
 if (command === 'validate' && args.length === 1) result = validateRegistry(await json(args[0]));

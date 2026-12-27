@@ -139,12 +139,13 @@ test('the complete selected PQ document entry preserves the decompression cap', 
     validFrom: at - 10, validUntil: at + 3600,
   });
   const document = Buffer.from('Synthetic PQ mdoc document\n');
-  const prepared = prepareDocumentSignature(document, { credential, publicKey: documentKey.publicKey });
+  const prepared = prepareDocumentSignature(document, { credential, publicKey: documentKey.publicKey,
+    credentialCheck: 'NOT_CHECKED' });
   const signature = prepared.finish(sign(null, prepared.tbs, documentKey.privateKey));
   const holderVectors = JSON.parse(readFileSync(new URL('../spec/external/mdoc-signing/vectors/holder-auth.json', import.meta.url)));
   const sessionTranscript = Buffer.from(holderVectors.base.sessionTranscript, 'hex');
   const proof = prepareHolderAuthentication(sessionTranscript, {
-    holderPublicKey: holder.publicKey, profileID: BASE_PROFILE,
+    holderPublicKey: holder.publicKey, profileID: BASE_PROFILE, credentialCheck: 'NOT_CHECKED',
   });
   const deviceSigned = proof.finish(sign(null, proof.tbs, holder.privateKey));
   const authorizeIssuer = (context) => ({

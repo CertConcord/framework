@@ -1,0 +1,1553 @@
+{
+  "format": "superseded-index-1",
+  "entries": [
+    {
+      "file": "basic-constraints-cases.json",
+      "array": "/cases",
+      "id": "authority-key-identifier-malformed",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "basic-constraints-cases.json",
+      "array": "/cases",
+      "id": "path-length-0",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-role-invalid"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "basic-constraints-cases.json",
+      "array": "/cases",
+      "id": "path-length-127",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-role-invalid"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "basic-constraints-cases.json",
+      "array": "/cases",
+      "id": "path-length-128",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-role-invalid"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "basic-constraints-cases.json",
+      "array": "/cases",
+      "id": "path-length-256",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-role-invalid"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "basic-constraints-cases.json",
+      "array": "/cases",
+      "id": "path-length-without-ca",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-role-invalid"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "basic-constraints-cases.json",
+      "array": "/cases",
+      "id": "subject-alt-name-malformed",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "basic-constraints-cases.json",
+      "array": "/cases",
+      "id": "subject-key-identifier-malformed",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "certificate-der-cases.json",
+      "array": "/cases",
+      "id": "serial-00ff-as-00FF",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "certificate-der-cases.json",
+      "array": "/cases",
+      "id": "serial-00ff-as-FF",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "certificate-der-cases.json",
+      "array": "/cases",
+      "id": "serial-zero-as-0",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "certificate-role-cases.json",
+      "array": "/cases",
+      "id": "cert-sign-malformed-non-critical",
+      "earlier": {
+        "expect": "certificate-role-invalid"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: basicConstraints of the selected certificate",
+      "heldBy": "basic-constraints-cases.json"
+    },
+    {
+      "file": "certificate-role-cases.json",
+      "array": "/cases",
+      "id": "chain-authority-key-identifier-malformed",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "certificate-role-cases.json",
+      "array": "/cases",
+      "id": "chain-one-element-authority-key-identifier-malformed",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "certificate-role-cases.json",
+      "array": "/cases",
+      "id": "chain-one-element-subject-key-identifier-malformed",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "certificate-role-cases.json",
+      "array": "/cases",
+      "id": "chain-order-role-before-key-identifiers",
+      "earlier": {
+        "expect": "chain-issuer-not-ca"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "certificate-role-cases.json",
+      "array": "/cases",
+      "id": "path-length-without-ca-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-role-invalid"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "certificate-role-cases.json",
+      "array": "/cases",
+      "id": "path-length-without-cert-sign-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-role-invalid"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "chain-cases.json",
+      "array": "/cases",
+      "id": "algorithm-parameters-present",
+      "earlier": {
+        "expect": "chain-algorithm-mismatch"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "chain-cases.json",
+      "array": "/cases",
+      "id": "tbs-and-outer-algorithm-differ",
+      "earlier": {
+        "expect": "chain-algorithm-mismatch"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "check-boundary-cases.json",
+      "array": "/cases",
+      "id": "self-signed-algorithms-differ",
+      "earlier": {
+        "expect": "chain-algorithm-mismatch"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "check-order-cases.json",
+      "array": "/cases",
+      "id": "validity-empty-before-missing",
+      "earlier": {
+        "expect": "validity-period-empty"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "check-order-cases.json",
+      "array": "/cases",
+      "id": "validity-fields-before-clock",
+      "earlier": {
+        "expect": "validity-mismatch"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "check-order-cases.json",
+      "array": "/cases",
+      "id": "validity-from-malformed-before-to-missing",
+      "earlier": {
+        "expect": "validity-field-malformed"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "check-order-cases.json",
+      "array": "/cases",
+      "id": "validity-from-mismatch-before-to-missing",
+      "earlier": {
+        "expect": "validity-mismatch"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "check-order-cases.json",
+      "array": "/cases",
+      "id": "validity-from-missing-before-to-malformed",
+      "earlier": {
+        "expect": "validity-missing"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "check-order-cases.json",
+      "array": "/cases",
+      "id": "validity-malformed-before-missing",
+      "earlier": {
+        "expect": "validity-malformed"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "cms-input-cases.json",
+      "array": "/cases",
+      "id": "other-no-value",
+      "earlier": {
+        "expect": "ready"
+      },
+      "now": {
+        "expect": "algorithm-protection-malformed"
+      },
+      "since": "Draft 01: the algorithm identifiers in signed attributes",
+      "heldBy": "algorithm-protection-cases.json"
+    },
+    {
+      "file": "cms-input-cases.json",
+      "array": "/cases",
+      "id": "other-twice",
+      "earlier": {
+        "expect": "ready"
+      },
+      "now": {
+        "expect": "algorithm-protection-repeated"
+      },
+      "since": "Draft 01: the algorithm identifiers in signed attributes",
+      "heldBy": "algorithm-protection-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "both-absent",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "not-linked",
+          "multisign": "absent"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "chain-scal-2-multisign-5",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "linked",
+          "multisign": "present"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "multisign-1",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "not-linked",
+          "multisign": "present"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "multisign-5",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "not-linked",
+          "multisign": "present"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "multisign-above-2-to-53",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "not-linked",
+          "multisign": "present"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "scal-1",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "not-linked",
+          "multisign": "absent"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "scal-1-multisign-5",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "not-linked",
+          "multisign": "present"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "scal-2",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "linked",
+          "multisign": "absent"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-authorization-cases.json",
+      "array": "/cases",
+      "id": "scal-2-multisign-1",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "hashLink": "linked",
+          "multisign": "present"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-info-cases.json",
+      "array": "/cases",
+      "id": "cert-status-absent",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "algo": "2.16.840.1.101.3.4.3.17",
+          "certificateStatus": "unknown"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-info-cases.json",
+      "array": "/cases",
+      "id": "chain-end-entity-first",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "algo": "2.16.840.1.101.3.4.3.17",
+          "certificateStatus": "valid"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-info-cases.json",
+      "array": "/cases",
+      "id": "chain-one-element",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "algo": "2.16.840.1.101.3.4.3.17",
+          "certificateStatus": "valid"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-info-cases.json",
+      "array": "/cases",
+      "id": "key-len-not-compared",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "algo": "2.16.840.1.101.3.4.3.17",
+          "certificateStatus": "valid"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-info-cases.json",
+      "array": "/cases",
+      "id": "serial-number-leading-zero",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "algo": "2.16.840.1.101.3.4.3.17",
+          "certificateStatus": "valid"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-info-cases.json",
+      "array": "/cases",
+      "id": "serial-number-lower-case",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "algo": "2.16.840.1.101.3.4.3.17",
+          "certificateStatus": "valid"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-info-cases.json",
+      "array": "/cases",
+      "id": "single-one-element",
+      "earlier": {
+        "expect": "selected",
+        "selected": {
+          "algo": "2.16.840.1.101.3.4.3.18",
+          "certificateStatus": "valid"
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "credential-list-cases.json",
+      "array": "/cases",
+      "id": "cert-info-true",
+      "earlier": {
+        "expect": {
+          "result": "selected",
+          "entry": 1,
+          "algo": "2.16.840.1.101.3.4.3.17",
+          "infoRequest": {
+            "credentialID": "credential-01",
+            "certificates": "single",
+            "certInfo": true
+          }
+        }
+      },
+      "now": {
+        "expect": {
+          "result": "issuer-dn-missing"
+        }
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "critical-extension-cases.json",
+      "array": "/cases",
+      "id": "aki-non-critical-malformed",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "critical-extension-cases.json",
+      "array": "/cases",
+      "id": "basic-constraints-non-critical-malformed",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: basicConstraints of the selected certificate",
+      "heldBy": "basic-constraints-cases.json"
+    },
+    {
+      "file": "critical-extension-cases.json",
+      "array": "/cases",
+      "id": "san-critical-empty-subject",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-name-invalid"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "critical-extension-cases.json",
+      "array": "/cases",
+      "id": "san-non-critical-tag-9",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "discovery-reply-cases.json",
+      "array": "/cases",
+      "id": "credential-200",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "discovery-reply-cases.json",
+      "array": "/cases",
+      "id": "credential-200-certificate-status-absent",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "discovery-reply-cases.json",
+      "array": "/cases",
+      "id": "credential-200-chain",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "discovery-reply-cases.json",
+      "array": "/cases",
+      "id": "request-auth-info-false",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "discovery-reply-cases.json",
+      "array": "/cases",
+      "id": "request-certificates-absent",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "discovery-reply-cases.json",
+      "array": "/cases",
+      "id": "request-other-members-not-read",
+      "earlier": {
+        "expect": "selected"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "extension-value-cases.json",
+      "array": "/cases",
+      "id": "san-empty-string-name",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: serial numbers and names of a certificate",
+      "heldBy": "serial-name-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "aki-issuer-empty-chain",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "aki-issuer-empty-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "aki-issuer-form-chain",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "ca1-not-self-issued-aki-issuer-empty-chain",
+      "earlier": {
+        "expect": "chain-consistent"
+      },
+      "now": {
+        "expect": "chain-malformed"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-primitive-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-set-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-two-names-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-dns-name-characters",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: serial numbers and names of a certificate",
+      "heldBy": "serial-name-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-dns-name-constructed-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-empty-sequence-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-ip-address-three-octets",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: serial numbers and names of a certificate",
+      "heldBy": "serial-name-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-constructed-string-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-long-form-length-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-primitive-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-three-members-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-type-id-0x80-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-type-id-unterminated-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-value-tag-1-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-value-two-elements-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-without-oid-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-other-name-without-value-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-registered-id-empty-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "general-names-cases.json",
+      "array": "/cases",
+      "id": "san-registered-id-not-der-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "key-identifier-cases.json",
+      "array": "/cases",
+      "id": "aki-authority-cert-issuer-without-serial",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "key-identifier-cases.json",
+      "array": "/cases",
+      "id": "aki-fields-order-1-2-0",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "key-identifier-cases.json",
+      "array": "/cases",
+      "id": "aki-fields-out-of-order",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "key-identifier-cases.json",
+      "array": "/cases",
+      "id": "aki-serial-without-authority-cert-issuer",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "key-identifier-cases.json",
+      "array": "/cases",
+      "id": "aki-trailing-data",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "issuer-empty",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "certificate-name-invalid"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-atv-one-member-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-atv-set-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-atv-three-members-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-atv-type-integer-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-name-set-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-order-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-rdn-empty-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-rdn-sequence-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-type-0x80-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-type-empty-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "name-form-cases.json",
+      "array": "/cases",
+      "id": "san-directory-name-type-unterminated-non-critical",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: recognized extensions that are not critical",
+      "heldBy": "extension-value-cases.json"
+    },
+    {
+      "file": "primitive-der-cases.json",
+      "array": "/cases",
+      "id": "parameter-false",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "primitive-der-cases.json",
+      "array": "/cases",
+      "id": "parameter-null",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "primitive-der-cases.json",
+      "array": "/cases",
+      "id": "parameter-null-chain",
+      "earlier": {
+        "expect": "chain-algorithm-mismatch"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "primitive-der-cases.json",
+      "array": "/cases",
+      "id": "parameter-true",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "repeated-extension-cases.json",
+      "array": "/cases",
+      "id": "issuer-twice-before-pairs",
+      "earlier": {
+        "expect": "chain-malformed"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "tag-comparison-cases.json",
+      "array": "/cases",
+      "id": "outer-signature-parameters-tag-05",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "tbs-structure-cases.json",
+      "array": "/cases",
+      "id": "san-dns-name-empty",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "malformed-der"
+      },
+      "since": "Draft 01: serial numbers and names of a certificate",
+      "heldBy": "serial-name-cases.json"
+    },
+    {
+      "file": "tbs-structure-cases.json",
+      "array": "/cases",
+      "id": "signature-fields-differ",
+      "earlier": {
+        "expect": "certified"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "tbs-structure-cases.json",
+      "array": "/cases",
+      "id": "signature-fields-differ-chain",
+      "earlier": {
+        "expect": "chain-algorithm-mismatch"
+      },
+      "now": {
+        "expect": "signature-algorithm-mismatch"
+      },
+      "since": "Draft 01: signature algorithm fields and names of a certificate",
+      "heldBy": "certificate-fields-cases.json"
+    },
+    {
+      "file": "validity-cases.json",
+      "array": "/cases",
+      "id": "csc-fields-match",
+      "earlier": {
+        "expect": "valid",
+        "valid": {
+          "notBefore": 1580704330,
+          "notAfter": 2211424330
+        }
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "validity-cases.json",
+      "array": "/cases",
+      "id": "order-csc-field-before-clock",
+      "earlier": {
+        "expect": "validity-mismatch"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "validity-cases.json",
+      "array": "/cases",
+      "id": "valid-from-as-utctime-text",
+      "earlier": {
+        "expect": "validity-field-malformed"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "validity-cases.json",
+      "array": "/cases",
+      "id": "valid-from-one-second-off",
+      "earlier": {
+        "expect": "validity-mismatch"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "validity-cases.json",
+      "array": "/cases",
+      "id": "valid-from-year-0050-differs-from-1950",
+      "earlier": {
+        "expect": "validity-mismatch"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "validity-cases.json",
+      "array": "/cases",
+      "id": "valid-to-absent-cert-info-true",
+      "earlier": {
+        "expect": "validity-missing"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "validity-cases.json",
+      "array": "/cases",
+      "id": "valid-to-one-second-off",
+      "earlier": {
+        "expect": "validity-mismatch"
+      },
+      "now": {
+        "expect": "issuer-dn-missing"
+      },
+      "since": "Draft 01: names and statements in a credential response",
+      "heldBy": "reply-names-cases.json"
+    }
+  ]
+}

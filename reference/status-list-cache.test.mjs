@@ -288,7 +288,8 @@ test('the token cache binds issuer and list and never extends ttl or exp', () =>
   assert.equal(heldUntil({ ttl: 86400 }), at + 300);
   assert.equal(heldUntil({}), at + 300);
   assert.equal(heldUntil({ ttl: 300 }, at + 300), undefined);
-  for (const ttl of [0, -1, 1.5, '300', null, true]) assert.equal(heldUntil({ ttl }), undefined);
+  assert.equal(heldUntil({ ttl: 1.5 }), at + 1.5);
+  for (const ttl of [0, -1, '300', null, true]) assert.equal(heldUntil({ ttl }), undefined);
 
   const cache = new StatusTokenCache({ maxEntries: 2 }),
     older = token({}),

@@ -31,7 +31,7 @@ A result without such records has no mark and is unchanged. An empty `SignedData
 
 The `status` callback of a TSA gets the records themselves as `unevaluatedRevocation: { crls, ocsp, other }`. They are copies, so a callback that changes them affects neither the token nor a later query. A CRL and an OCSP response are recognised by the form of the element alone, and `other` has every other element whole. Nobody has checked these bytes: `SignedData.crls` is outside the signature, so anyone who handles the token can add, replace or remove them. A good record among them proves nothing. A revocation counts only after the caller has verified the record that states it.
 
-Unsigned attributes, such as `revocation-values`, are neither read nor marked. A missing mark therefore does not show that a token carries no revocation information. The [tests](../reference/timestamp-unevaluated-revocation.test.mjs) cover every row of the table.
+The values of unsigned attributes, such as `revocation-values`, are neither read nor marked. A missing mark therefore does not show that a token carries no revocation information. The [tests](../reference/timestamp-unevaluated-revocation.test.mjs) cover every row of the table.
 
 ## Intervals and deadlines
 

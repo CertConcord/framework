@@ -1,0 +1,1788 @@
+{
+  "format": "synthetic-webauthn-time-v1",
+  "description": "The clock of the two models of section 6.1: readings that are no time, readings earlier than the latest one, a time that is unavailable at each step that signs or shows a result, the recovery, a restart of the browser, the deadline and the refusals that come before.",
+  "note": "The records and actions are those of origin-cases.json and host-cases.json, with the new actions clockUnavailable and clockRecovered. The clock is synthetic. The browser and the authenticator of the first part read the same one.",
+  "browserGate": {
+    "format": "synthetic-same-client-origin-v1",
+    "baseOrigin": "https://sign.example",
+    "baseRequest": {
+      "rpId": "sign.example",
+      "credentialId": "credential-A",
+      "keyHandle": "key-handle-A",
+      "tbs": "tbs-01"
+    },
+    "attestedKeyRetentions": [
+      {
+        "rpId": "sign.example",
+        "credentialId": "credential-A",
+        "keyHandle": "key-handle-A",
+        "retention": 600,
+        "verified": true
+      },
+      {
+        "rpId": "sign.example",
+        "credentialId": "credential-B",
+        "keyHandle": "key-handle-B",
+        "retention": 30,
+        "verified": true
+      }
+    ],
+    "cases": [
+      {
+        "id": "gate-advance-reads-regression",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-regression",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 99, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-regression",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 99, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-reads-regression",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-advance-reads-minus-one",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-minus-one",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": -1, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-minus-one",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": -1, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-reads-minus-one",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-advance-reads-fraction",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-fraction",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-fraction",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 650.5, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-reads-fraction",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-advance-reads-text",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": "650", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-text",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": "650", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-text",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": "650", "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-reads-text",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": "650", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-advance-reads-null",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": null, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-null",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": null, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-null",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": null, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-reads-null",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": null, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-advance-reads-beyond-the-range",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-beyond-the-range",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-beyond-the-range",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 9007199254740992, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-reads-beyond-the-range",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-advance-reads-true",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": true, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-true",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": true, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-true",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": true, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-reads-true",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": true, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-advance-reads-the-same-time",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-the-same-time",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-the-same-time",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-later-reading-does-not-recover",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 99, "expect": "clock-unavailable"},
+          {"action": "advance", "now": 200, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-refused-recovery-keeps-the-latest",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 98, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-no-time-keeps-the-latest",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 200, "expect": "time-advanced"},
+          {"action": "advance", "now": "9", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unavailable-advance-to-699",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 699, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 698, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-at-699",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unavailable-advance-to-700",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-at-700",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unavailable-advance-to-701",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 701, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 701, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-recovery-at-701",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 701, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-deadline-seen-then-earlier-times",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "advance", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-one-before-the-deadline-then-earlier",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 699, "expect": "time-advanced"},
+          {"action": "advance", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-far-reading",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 1000000000000, "expect": "time-advanced"},
+          {"action": "advance", "now": 200, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "reserve", "alias": "two", "requestChallenge": "102132435465768798a9bacbdcedfe0f", "expect": "reserved"},
+          {"action": "sign", "alias": "two", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "two", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 1000000000000, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "two", "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 2
+      },
+      {
+        "id": "gate-unavailable-sign-reads-699",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 699, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-699",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 699, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unavailable-sign-reads-700",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 700, "expect": "spent"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-700",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 700, "expect": "spent"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unavailable-sign-reads-701",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 701, "expect": "spent"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "clockRecovered", "now": 701, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-sign-reads-701",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 701, "expect": "spent"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unavailable-status-reads-699",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 699, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-699",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 699, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unavailable-status-reads-700",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 700, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-700",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 700, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unavailable-status-reads-701",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 701, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "clockRecovered", "now": 701, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-reads-701",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 701, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-erases-only-the-expired-result",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "reserve", "alias": "two", "requestChallenge": "102132435465768798a9bacbdcedfe0f", "requestPatch": {"credentialId": "credential-B", "keyHandle": "key-handle-B"}, "expect": "reserved"},
+          {"action": "sign", "alias": "two", "requestPatch": {"credentialId": "credential-B", "keyHandle": "key-handle-B"}, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 130, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 130, "expect": "clock-recovered"},
+          {"action": "status", "alias": "two", "challenge": "2031425364758697a8b9cadbecfd0e1f", "requestPatch": {"credentialId": "credential-B", "keyHandle": "key-handle-B"}, "expect": "unknown"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "two", "challenge": "2031425364758697a8b9cadbecfd0e1f", "requestPatch": {"credentialId": "credential-B", "keyHandle": "key-handle-B"}, "expect": "spent"}
+        ],
+        "invocations": 2
+      },
+      {
+        "id": "gate-first-sign-refused-then-signed-once",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-first-sign-refused-keeps-the-input",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "requestPatch": {"tbs": "tbs-02"}, "expect": "input-mismatch"},
+          {"action": "sign", "alias": "one", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-first-sign-with-a-bad-reading",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "advance", "now": 10, "expect": "time-advanced"},
+          {"action": "sign", "alias": "one", "clockNow": 9, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 10, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "clockNow": 10, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 609, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 610, "expect": "unknown"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-retention-starts-at-the-invocation",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "clockNow": 40, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 649, "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 650, "expect": "unknown"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-refused-retry-keeps-the-deadline",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 500, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 500, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 699, "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "clockNow": 700, "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-withheld-although-the-delivery-was-lost",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "lost": true, "clockNow": 100, "expect": "lost"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "lost": true, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "lost": true, "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "lost": true, "expect": "lost"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-reload-keeps-the-latest",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 200, "expect": "time-advanced"},
+          {"action": "reload", "expect": "reloaded"},
+          {"action": "advance", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-reload-does-not-recover",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "reload", "expect": "reloaded"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-reset-keeps-the-latest",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 200, "expect": "time-advanced"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "advance", "now": 199, "expect": "clock-unavailable"},
+          {"action": "reserve", "alias": "two", "requestChallenge": "102132435465768798a9bacbdcedfe0f", "expect": "reserved"},
+          {"action": "sign", "alias": "two", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "two", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 2
+      },
+      {
+        "id": "gate-reset-does-not-recover",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown-binding"},
+          {"action": "reserve", "alias": "two", "requestChallenge": "102132435465768798a9bacbdcedfe0f", "expect": "reserved"},
+          {"action": "sign", "alias": "two", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "two", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 2
+      },
+      {
+        "id": "gate-reservation-needs-no-time",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "invalid-reservation"},
+          {"action": "reserve", "alias": "two", "requestChallenge": "102132435465768798a9bacbdcedfe0f", "requestPatch": {"keyHandle": "key-handle-C"}, "expect": "invalid-retention"},
+          {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-reload-while-unavailable-then-sign",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "reload", "expect": "reloaded"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-reset-while-unavailable-then-sign",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown-binding"},
+          {"action": "reserve", "alias": "two", "requestChallenge": "102132435465768798a9bacbdcedfe0f", "expect": "reserved"},
+          {"action": "sign", "alias": "two", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "two", "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "two", "challenge": "2031425364758697a8b9cadbecfd0e1f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 2
+      },
+      {
+        "id": "gate-reload-while-unavailable-then-status",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "reload", "expect": "reloaded"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-reset-while-unavailable-then-status",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown-binding"},
+          {"action": "reserve", "alias": "two", "requestChallenge": "102132435465768798a9bacbdcedfe0f", "expect": "reserved"},
+          {"action": "status", "alias": "two", "challenge": "2031425364758697a8b9cadbecfd0e1f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "two", "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "two", "challenge": "2031425364758697a8b9cadbecfd0e1f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 2
+      },
+      {
+        "id": "gate-unknown-while-unavailable-then-the-same-result",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-refusals-of-a-first-sign-come-first",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "expect": "unknown-binding"},
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "callerOrigin": "https://other.sign.example", "expect": "origin-denied"},
+          {"action": "sign", "alias": "one", "requestPatch": {"keyHandle": "key-handle-B"}, "expect": "scope-mismatch"},
+          {"action": "sign", "alias": "one", "requestPatch": {"tbs": "tbs-02"}, "expect": "input-mismatch"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "challenge-mismatch"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "callerOrigin": "https://other.sign.example", "expect": "origin-denied"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "requestPatch": {"keyHandle": "key-handle-B"}, "expect": "scope-mismatch"},
+          {"action": "status", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "challenge-mismatch"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "sign", "alias": "one", "expect": "clock-unavailable"}
+        ],
+        "invocations": 0
+      },
+      {
+        "id": "gate-refusals-of-a-retry-come-first",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "callerOrigin": "https://other.sign.example", "expect": "origin-denied"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "requestPatch": {"keyHandle": "key-handle-B"}, "expect": "scope-mismatch"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "requestPatch": {"tbs": "tbs-02"}, "expect": "input-mismatch"},
+          {"action": "sign", "alias": "one", "challenge": "00", "expect": "challenge-mismatch"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "callerOrigin": "https://other.sign.example", "expect": "origin-denied"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "requestPatch": {"keyHandle": "key-handle-B"}, "expect": "scope-mismatch"},
+          {"action": "status", "alias": "one", "challenge": "00112233445566778899aabbccddeeff", "expect": "challenge-mismatch"},
+          {"action": "status", "alias": "one", "challenge": "00", "expect": "challenge-mismatch"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "clock-unavailable"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-status-of-no-binding-comes-first",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown-binding"},
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"}
+        ],
+        "invocations": 0
+      },
+      {
+        "id": "gate-foreign-result-comes-first",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "foreign-result", "alias": "one", "expect": "foreign-result-injected"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "expect": "foreign-result"},
+          {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "expect": "foreign-result"}
+        ],
+        "invocations": 0
+      },
+      {
+        "id": "gate-unresolved-comes-first",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "outcomeUnknown": true, "clockNow": 100, "expect": "unresolved"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unresolved"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unresolved"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unresolved"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-spent-comes-first",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 100, "expect": "completed", "exposes": true},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-last-representable-deadline",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 9007199254740391, "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 9007199254740391, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "expect": "completed", "exposes": true},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "completed", "exposes": true}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "gate-unrepresentable-deadline-while-unavailable",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 9007199254740392, "expect": "clock-unavailable"},
+          {"action": "sign", "alias": "one", "expect": "deadline-unrepresentable"},
+          {"action": "sign", "alias": "one", "expect": "spent"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 9007199254740392, "expect": "clock-recovered"},
+          {"action": "sign", "alias": "one", "expect": "spent"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"}
+        ],
+        "invocations": 0
+      },
+      {
+        "id": "gate-unrepresentable-deadline",
+        "steps": [
+          {"action": "reserve", "alias": "one", "requestChallenge": "00112233445566778899aabbccddeeff", "expect": "reserved"},
+          {"action": "sign", "alias": "one", "clockNow": 9007199254740392, "expect": "deadline-unrepresentable"},
+          {"action": "sign", "alias": "one", "expect": "spent"},
+          {"action": "status", "alias": "one", "challenge": "102132435465768798a9bacbdcedfe0f", "expect": "unknown"}
+        ],
+        "invocations": 0
+      }
+    ]
+  },
+  "authenticator": {
+    "format": "synthetic-host-mapping-v1",
+    "amendedBoundary": {
+      "requester": "rp:sign.example",
+      "requesterAuthenticated": true,
+      "origin": "https://sign.example",
+      "credentialId": "credential-A",
+      "op": "00112233445566778899aabbccddeeff",
+      "kh": "key-handle-A",
+      "tbs": "tbs-01",
+      "attestedKeyRetentions": [
+        {
+          "requester": "rp:sign.example",
+          "credentialId": "credential-A",
+          "kh": "key-handle-A",
+          "retention": 600,
+          "verified": true
+        },
+        {
+          "requester": "rp:sign.example",
+          "credentialId": "credential-B",
+          "kh": "key-handle-B",
+          "retention": 30,
+          "verified": true
+        }
+      ]
+    },
+    "cases": [
+      {
+        "id": "authenticator-reads-regression",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-reads-regression",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-reads-minus-one",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-reads-minus-one",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-reads-fraction",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-reads-fraction",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-reads-text",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": "650", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-reads-text",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": "650", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-reads-null",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": null, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-reads-null",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": null, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-reads-beyond-the-range",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-reads-beyond-the-range",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-reads-true",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": true, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-reads-true",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": true, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-reads-the-same-time",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-later-reading-does-not-recover",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 99, "expect": "clock-unavailable"},
+          {"action": "advance", "now": 200, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-refused-recovery-keeps-the-latest",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 98, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-no-time-keeps-the-latest",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 200, "expect": "time-advanced"},
+          {"action": "advance", "now": "9", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-unavailable-advance-to-699",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 699, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 698, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-at-699",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-unavailable-advance-to-700",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-at-700",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-unavailable-advance-to-701",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 701, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 701, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-recovery-at-701",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 701, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-deadline-seen-then-earlier-times",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "advance", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-one-before-the-deadline-then-earlier",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 699, "expect": "time-advanced"},
+          {"action": "advance", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-far-reading",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 1000000000000, "expect": "time-advanced"},
+          {"action": "advance", "now": 200, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-unavailable"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 1000000000000, "expect": "clock-recovered"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "completed"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ],
+        "invocations": 2
+      },
+      {
+        "id": "authenticator-erases-only-the-expired-result",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "sign", "requestPatch": {"credentialId": "credential-B", "kh": "key-handle-B"}, "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 130, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 130, "expect": "clock-recovered"},
+          {"action": "status", "requestPatch": {"credentialId": "credential-B", "kh": "key-handle-B"}, "expect": "unknown"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "requestPatch": {"credentialId": "credential-B", "kh": "key-handle-B"}, "expect": "op-spent"}
+        ],
+        "invocations": 2
+      },
+      {
+        "id": "authenticator-first-sign-refused-then-signed-once",
+        "kind": "boundary",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-refused-sign-keeps-no-input",
+        "kind": "boundary",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+          {"action": "sign", "requestPatch": {"tbs": "tbs-02"}, "expect": "completed"},
+          {"action": "sign", "expect": "op-collision"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-retention-starts-at-the-invocation",
+        "kind": "boundary",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 40, "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 649, "expect": "time-advanced"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "advance", "now": 650, "expect": "time-advanced"},
+          {"action": "status", "expect": "unknown"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-refused-retry-keeps-the-deadline",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 500, "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 500, "expect": "clock-recovered"},
+          {"action": "advance", "now": 699, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "sign", "expect": "op-spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-withheld-although-the-delivery-was-lost",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "lost": true, "expect": "lost"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "lost": true, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "sign", "lost": true, "expect": "lost"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-unknown-while-unavailable-then-the-same-result",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-refusals-of-a-first-sign-come-first",
+        "kind": "boundary",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "requestPatch": {"requesterAuthenticated": false}, "expect": "denied"},
+          {"action": "sign", "requestPatch": {"op": "0011"}, "expect": "invalid-op"},
+          {"action": "sign", "requestPatch": {"args": "a0"}, "expect": "invalid-args"},
+          {"action": "sign", "requestPatch": {"kh": "key-handle-B"}, "expect": "invalid-retention"},
+          {"action": "status", "requestPatch": {"requesterAuthenticated": false}, "expect": "unknown"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"}
+        ],
+        "invocations": 0
+      },
+      {
+        "id": "authenticator-collision-comes-first",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "requestPatch": {"tbs": "tbs-02"}, "expect": "op-collision"},
+          {"action": "sign", "requestPatch": {"kh": "key-handle-B"}, "expect": "op-collision"},
+          {"action": "sign", "requestPatch": {"args": [160]}, "expect": "op-collision"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-spent-comes-first",
+        "kind": "boundary",
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "op-spent"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-last-representable-deadline",
+        "kind": "boundary",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 9007199254740391, "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 9007199254740391, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ],
+        "invocations": 1
+      },
+      {
+        "id": "authenticator-unrepresentable-deadline-while-unavailable",
+        "kind": "boundary",
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 9007199254740392, "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "deadline-unrepresentable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 9007199254740392, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "deadline-unrepresentable"}
+        ],
+        "invocations": 0
+      }
+    ]
+  }
+}

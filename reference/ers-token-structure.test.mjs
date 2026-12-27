@@ -97,9 +97,14 @@ const tokens = {
     VALID,
     NOT_SELECTED,
   ],
-  // An unsigned attribute without values
+  // An unsigned attribute without its SET of values, and one with an empty SET
   'a malformed unsigned attribute': [
     unsigned(c.seq(c.oid('1.3.6.1.4.1.32473.3'))),
+    'INVALID/CMS_UNSIGNED_ATTRIBUTE_STRUCTURE',
+    'INVALID/CMS_UNSIGNED_ATTRIBUTE_STRUCTURE',
+  ],
+  'an unsigned attribute with no value': [
+    unsigned(c.seq(c.oid('1.3.6.1.4.1.32473.3'), c.set())),
     VALID,
     'INVALID/CMS_UNSIGNED_ATTRIBUTE_STRUCTURE',
   ],

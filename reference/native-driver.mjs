@@ -12,7 +12,7 @@ import {
   verify,
   requireClassicalPrimitive,
 } from './core.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import { p1363ToDER, derToP1363 } from './providers.mjs';
 
 export class AppleNativeProvider {
@@ -63,7 +63,7 @@ export class AppleNativeProvider {
         clearTimeout(timer);
         try {
           requireThat(code === 0, 'NATIVE_OPERATION_FAILED');
-          resolve(parseJSON(Buffer.concat(chunks).toString('utf8')));
+          resolve(decodeJSON(Buffer.concat(chunks)));
         } catch (e) {
           reject(e);
         }

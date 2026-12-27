@@ -4,7 +4,7 @@
     {
       "name": "mtc-document-validation",
       "repository": "https://github.com/CertConcord/mtc-document-validation",
-      "commit": "cc640313b5d326baac4d47b449e9735042f28e08",
+      "commit": "d7f8f19661936811d8a8555db2ad83e501b055e0",
       "edition": "draft-01",
       "role": "selected-draft",
       "files": [
@@ -96,7 +96,7 @@
         {
           "source": "reference/status-resolution.mjs",
           "path": "spec/external/mtc-document-validation/reference/status-resolution.mjs",
-          "sha256": "f9bf3094bfcdda302a75d41ae97c72e7efbcdc58cae8d3068e41a52254f5af87"
+          "sha256": "86ae238434ed98a3cd8136c37d6bfffaa3407443060f58b4f2d55a6a67123f2c"
         },
         {
           "source": "vectors/raw-status-resolution.json",
@@ -226,7 +226,7 @@
         {
           "source": "reference/raw-tsa-retirement.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-tsa-retirement.mjs",
-          "sha256": "620bd585c64759e608e27caf479d270207f5ac0298e928295feee53af9e86835"
+          "sha256": "f86dafe742be92c1d993079b7e3705417cdaf0c75fa5770a0789ae865fafdf13"
         },
         {
           "source": "reference/raw-retirement-closure.mjs",
@@ -276,17 +276,17 @@
         {
           "source": "reference/cades-mtc.mjs",
           "path": "spec/external/mtc-document-validation/reference/cades-mtc.mjs",
-          "sha256": "d3667f64d452530009bc6f36bb340eca5779484c12b0afe53c085217fac871c6"
+          "sha256": "ee06ea6ff99d3d9958a3c555342a36c72c30b56d513ef23b2a6f144460831458"
         },
         {
           "source": "reference/jades-mtc.mjs",
           "path": "spec/external/mtc-document-validation/reference/jades-mtc.mjs",
-          "sha256": "4fb7458aeeb7cf49a634a640e663ec34a1996c59e1b9a7fae284ef7e6b4d986b"
+          "sha256": "0e267440de06a4d4117d537cf4a17c58862ce987e49f6644ff2f8bfa09cbf3a9"
         },
         {
           "source": "reference/pades-mtc.mjs",
           "path": "spec/external/mtc-document-validation/reference/pades-mtc.mjs",
-          "sha256": "abf64a928ac975d7c26fb6835f387e81d4d4d420ec6e00c87d3508d1e96abfdf"
+          "sha256": "178c806bccccfd48dc68d5562614d7a133c0ecf5f05fe35c1e6ccd525fdc2659"
         },
         {
           "source": "vectors/raw-cades-ers-cases.json",
@@ -1361,7 +1361,7 @@
         {
           "source": "profile.md",
           "path": "spec/external/mtc-document-validation/profile.md",
-          "sha256": "85fe9d31b55b187d6bc3b183d9a94dcaa5e136550765183b89af591d5859c3cd"
+          "sha256": "bb904e24c4e0f6b2712d6cdabe0edb1dd95245185bb26a52526059d41f06c659"
         },
         {
           "source": "vectors/coherent-relative-cross-format-new-timestamp-cases.json",
@@ -1686,7 +1686,7 @@
         {
           "source": "reference/raw-status.mjs",
           "path": "spec/external/mtc-document-validation/reference/raw-status.mjs",
-          "sha256": "e3bf8e725b9781340e765d6dd7feda30e0fdcf67eaac759fadda82c4c2d989a9"
+          "sha256": "6d28387a3e820c7864b39b632f49e9530e183d2d55377e6c265f93670c5f7c43"
         },
         {
           "source": "reference/raw-mtc-ldp.mjs",
@@ -1711,12 +1711,12 @@
         {
           "source": "reference/coherent-relative-retirement.test.mjs",
           "path": "spec/external/mtc-document-validation/reference/coherent-relative-retirement.test.mjs",
-          "sha256": "517c8f3f6cf400810177aef449e82da7091e2ed17c5668287862ee05b1eaa6ca"
+          "sha256": "28c43006291dbba84a2192295190c0c425756bc711ebfc8a76cd8c197f3a2c96"
         },
         {
           "source": "reference/coherent-relative-delegated-retirement.test.mjs",
           "path": "spec/external/mtc-document-validation/reference/coherent-relative-delegated-retirement.test.mjs",
-          "sha256": "939fec1e1e1bead5890cc0c5a391a2d501c1110bbc38861b5eb0a19f4b5b60a6"
+          "sha256": "4ef9ae4d267369e9c4a1ad02b33312bd7ad90ac28402130a7267f213b905ef3e"
         },
         {
           "source": "reference/coherent-relative-cross-format-transfer.test.mjs",
@@ -1751,7 +1751,7 @@
         {
           "source": "reference/cert-der.mjs",
           "path": "spec/external/mtc-document-validation/reference/cert-der.mjs",
-          "sha256": "b803bcffb42c90b67d60e9a122b6656d5e8f67d51f3582996d507c491ef67adf"
+          "sha256": "5d167872d7c2840a5989c7c7c049f1e5d88e8226b4a4fd177e818938ecf08cd1"
         },
         {
           "source": "vectors/raw-ess-sha384-cases.json",
@@ -2317,30 +2317,50 @@
           "source": "vectors/raw-tsa-unread-records.json",
           "path": "spec/external/mtc-document-validation/vectors/raw-tsa-unread-records.json",
           "sha256": "22f51ba39679900b71c6084ff086ce7c33669b5942b3f31d95b71cd65fc55dcb"
+        },
+        {
+          "source": "reference/status-target-binding.test.mjs",
+          "path": "spec/external/mtc-document-validation/reference/status-target-binding.test.mjs",
+          "sha256": "dace71ab6c1b3058992ba12e571ac37625f0ea61ad183e5b944417a12cb64001"
+        },
+        {
+          "source": "tools/status-target-corpus.mjs",
+          "path": "spec/external/mtc-document-validation/tools/status-target-corpus.mjs",
+          "sha256": "42c45ef9a47b1780440e5ff26d8d6d714a2dd0855c4bba1f473d726533c92d6d"
+        },
+        {
+          "source": "vectors/raw-name-preparation.json",
+          "path": "spec/external/mtc-document-validation/vectors/raw-name-preparation.json",
+          "sha256": "cde96901b2d5113c896f26db1bf9fff2173f381d77c072023f13f733554c6613"
+        },
+        {
+          "source": "vectors/status-target-binding.json",
+          "path": "spec/external/mtc-document-validation/vectors/status-target-binding.json",
+          "sha256": "100ec3d7251a49a0e92053d63c756ac6af18cecbeb66a5fdbd06f7b989621fe1"
         }
       ]
     },
     {
       "name": "mdoc-signing",
       "repository": "https://github.com/CertConcord/mdoc-signing",
-      "commit": "5867e0db65a9f372c271e4ce76fe442446550402",
+      "commit": "e8550b8eb798afffc7d219d80406e634d4605d5a",
       "edition": "draft-01",
       "role": "selected-draft",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/mdoc-signing/draft.md",
-          "sha256": "858c69a0aa693a5a856e6a626aa9f5b37fdc16a838b15ba5c7312594f5794043"
+          "sha256": "8eb448444ccaff9c1d0abfbc7d5edf34eadc9a908becf2bf49836c070c6bb65b"
         },
         {
           "source": "sources.json",
           "path": "spec/external/mdoc-signing/sources.json",
-          "sha256": "979aa809e7fe69c2259df0d6164b72ff8d60c78fcf6e6fc1041c60c246168fd3"
+          "sha256": "5d17ea63c27eddc8fe53648a2e1d2df2859d62732f188eb6d4747ea2ec74d0ed"
         },
         {
           "source": "cases.json",
           "path": "spec/external/mdoc-signing/cases.json",
-          "sha256": "6a80b81ef88169a3343f6bfb999c7530ba578396fdfeb173ada812a110bd5a9e"
+          "sha256": "30a9bf6e76fba55927db7056e4264d46a0577490fed21fd2cffd3e7ff691221f"
         },
         {
           "source": "NOTICE",
@@ -2355,7 +2375,7 @@
         {
           "source": "reference/base.mjs",
           "path": "reference/vendor/mdoc-signing/base.mjs",
-          "sha256": "8a1f53744aaeb413ef5600b9c94045ad5bcd6e5adcd3c014140eff96feb0b6e1"
+          "sha256": "9bbadc1395a96322d7f4d9b08cd79f143545bca24535252b6d0a383ee064084b"
         },
         {
           "source": "reference/cbor.mjs",
@@ -2380,7 +2400,7 @@
         {
           "source": "vectors/manifest.json",
           "path": "spec/external/mdoc-signing/vectors/manifest.json",
-          "sha256": "17511621b57b59466e2ac49f21fbd63aef695f233b21a7c3d0a5922458114acc"
+          "sha256": "373cdf8550de042dbe73da75b2aab101fa0760c9419bb6e6b52618d62b7ddc63"
         },
         {
           "source": "vectors/classification.json",
@@ -2400,7 +2420,7 @@
         {
           "source": "reference/holder-auth.mjs",
           "path": "reference/vendor/mdoc-signing/holder-auth.mjs",
-          "sha256": "1400a7c3385188a0d0485081f34543c4cf348546b6a443e7b168e8863b248fbf"
+          "sha256": "5d26e87912b88a192384df3e580129be53d5aa1db4ac993f695264256ff1d28c"
         },
         {
           "source": "vectors/holder-auth.json",
@@ -2575,7 +2595,7 @@
         {
           "source": "reference/certificate-extensions.mjs",
           "path": "reference/vendor/mdoc-signing/certificate-extensions.mjs",
-          "sha256": "10e823937968485a2f7ee54bf9a910fdeadc9c6ce3e6911a4c27cf7ac36a8b39"
+          "sha256": "8ac5b1184ebc88d9f1ad3b36f45d3481eebb467988029014f3ddedb79a3b5377"
         },
         {
           "source": "vectors/historical-v2-deferred-s2.json",
@@ -2680,7 +2700,7 @@
         {
           "source": "reference/pq-status-list.mjs",
           "path": "reference/vendor/mdoc-signing/pq-status-list.mjs",
-          "sha256": "edf69af73a5a9b66a33246708a9b6c4b74446d9816c950c02ff0456a02ba2474"
+          "sha256": "7bbc231f007f46d256b8ca69d3d7b482234af951fe816d4d7426ac60cd590086"
         },
         {
           "source": "reference/profiles.mjs",
@@ -2871,20 +2891,70 @@
           "source": "vectors/pqc-status-trust-point-usage.json",
           "path": "spec/external/mdoc-signing/vectors/pqc-status-trust-point-usage.json",
           "sha256": "b4996881ebac022b1f5c4d485fafd57aebbf056c707ab82e56cd466341b26c2e"
+        },
+        {
+          "source": "superseded.json",
+          "path": "spec/external/mdoc-signing/superseded.json",
+          "sha256": "8843180e4c4dc700f209dd8ea285d35e456525dc882f269a0f210cb01589f561"
+        },
+        {
+          "source": "tools/second-reader/reader.py",
+          "path": "spec/external/mdoc-signing/tools/second-reader/reader.py",
+          "sha256": "642cecab401492d67eac65fc52f068189530297a9a989698daadb0697e350d9f"
+        },
+        {
+          "source": "tools/second-reader/scope.json",
+          "path": "spec/external/mdoc-signing/tools/second-reader/scope.json",
+          "sha256": "8fd91f3321d37b6574c3a056b3c8681cf9abf7236813112d86ad2b6c4a0084ef"
+        },
+        {
+          "source": "vectors/pqc-algorithm-parameters.json",
+          "path": "spec/external/mdoc-signing/vectors/pqc-algorithm-parameters.json",
+          "sha256": "492756cc1724802e703676acde66639feae25d02e8a0dfa6a58f16de55b645bf"
+        },
+        {
+          "source": "vectors/pqc-check-order.json",
+          "path": "spec/external/mdoc-signing/vectors/pqc-check-order.json",
+          "sha256": "16624627739575fe2e76da793fbe0d786bba6d27e0c9b631cbde349f12e69b81"
+        },
+        {
+          "source": "vectors/pqc-comparison-sides.json",
+          "path": "spec/external/mdoc-signing/vectors/pqc-comparison-sides.json",
+          "sha256": "71a5fe19341fb4f5fa7948ee501f20d0a64b2dbf8325c705bbf232d1d33538bc"
+        },
+        {
+          "source": "vectors/pqc-empty-names.json",
+          "path": "spec/external/mdoc-signing/vectors/pqc-empty-names.json",
+          "sha256": "1ab62279f4c81481a05fabfc84e1e6f7a1cb2c0f21f173b667cf03ba16396b83"
+        },
+        {
+          "source": "vectors/pqc-extension-forms.json",
+          "path": "spec/external/mdoc-signing/vectors/pqc-extension-forms.json",
+          "sha256": "124fa7543ed2a3401f768f81ed7384f0fe13fb8cffee059ad51dec96fa549555"
+        },
+        {
+          "source": "vectors/pqc-no-revocation-available.json",
+          "path": "spec/external/mdoc-signing/vectors/pqc-no-revocation-available.json",
+          "sha256": "b386b9e54a517c517a541170f57f9ab29d699ab97f4d62566e7ba8fe0da7f434"
+        },
+        {
+          "source": "vectors/pqc-path-constraints.json",
+          "path": "spec/external/mdoc-signing/vectors/pqc-path-constraints.json",
+          "sha256": "be4678536c1321b87ab69552838d96ae19638e04f7d15ee30f3ecfbcf868f1c3"
         }
       ]
     },
     {
       "name": "tlog-cosignature-ml-dsa",
       "repository": "https://github.com/CertConcord/tlog-cosignature-ml-dsa",
-      "commit": "cc03af56c06e91d1e262b9afabd969e1d41382c8",
+      "commit": "83c9c60ede2262d018167ebe42eeb77587e1db1b",
       "edition": "draft-01",
       "role": "selected-draft",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/tlog-cosignature-ml-dsa/draft.md",
-          "sha256": "7276b287fd5b96353b3e6aa093e93ceb03ce3a9fe2d85f9d6fe168e37956a0f7"
+          "sha256": "702b50ad9500c0c16c418c3de5f136b8859f749d87192bf1fb121398065ed3cb"
         },
         {
           "source": "sources.json",
@@ -2894,7 +2964,7 @@
         {
           "source": "cases.json",
           "path": "spec/external/tlog-cosignature-ml-dsa/cases.json",
-          "sha256": "edc786a57abff4de4fc58b0b9c82693c982b2babb6965d12419d5fb1d71ff22e"
+          "sha256": "a48288913f6d26b6eb4e56b480042a8cc142e102810b1ae728a9aea96358f836"
         },
         {
           "source": "NOTICE",
@@ -2904,7 +2974,7 @@
         {
           "source": "reference/extension.mjs",
           "path": "reference/vendor/tlog-cosignature-ml-dsa/extension.mjs",
-          "sha256": "657570002c5b56e35141e11f0429489fb2c230b638ad4a5431b8432a86645cf8"
+          "sha256": "c265dd8d9d1101e55f1a35fc4977909b11c60da5db5380c413a831a91104bff3"
         },
         {
           "source": "vectors/prefix.json",
@@ -2929,7 +2999,7 @@
         {
           "source": "vectors/manifest.json",
           "path": "spec/external/tlog-cosignature-ml-dsa/vectors/manifest.json",
-          "sha256": "000229e1c19f8620596b840de70f62d5c34048750007c63006bfefd7bb46a18e"
+          "sha256": "cb2e625e1934c9d93d366c86ed35fbc3597376597566ab2b4319c8a9db74ed83"
         },
         {
           "source": "vectors/key-discovery.json",
@@ -2960,25 +3030,30 @@
           "source": "reference/c2sp-key-id.mjs",
           "path": "reference/vendor/tlog-cosignature-ml-dsa/c2sp-key-id.mjs",
           "sha256": "bffe40c04c3039b878299870d061ef0ce916ba047b1173141264ba3e166b8e78"
+        },
+        {
+          "source": "superseded.json",
+          "path": "spec/external/tlog-cosignature-ml-dsa/superseded.json",
+          "sha256": "a805bef9ae9344378de18621bb0b93070d4ea919fe4b7b07bd52f993dafe3038"
         }
       ]
     },
     {
       "name": "signing-context",
       "repository": "https://github.com/CertConcord/signing-context",
-      "commit": "234a4ce7e824123884986fb2e13f84fd9bd1d9a1",
+      "commit": "a3e4fb9a552e001be6dfe6b0f491ef0dc8f76a36",
       "edition": "draft-01",
       "role": "proposed-amendment",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/signing-context/draft.md",
-          "sha256": "1abda4e029199bc0bd7d2aab41e4053b02f6daaff619eafc9de11754f2f36490"
+          "sha256": "f33c3af3996e821e39c65b33e40724075696bb2bc7910d9ef5e357338d3b0ae1"
         },
         {
           "source": "sources.json",
           "path": "spec/external/signing-context/sources.json",
-          "sha256": "852058f26e71cfba49797bd0c5459433c653509e9a9210b9d8bd71e337e1ff74"
+          "sha256": "67f8770fe1020f3746a5b2f26d67a79f691c17e8daee2a5f9683f3ec93e87f90"
         },
         {
           "source": "cases.json",
@@ -3364,25 +3439,95 @@
           "source": "token-request-cases.json",
           "path": "spec/external/signing-context/token-request-cases.json",
           "sha256": "30b5434dc69f6d2107429c41ac9cf5b99c5c2ebc5a5c1485de120cae104e5511"
+        },
+        {
+          "source": "algorithm-protection-cases.json",
+          "path": "spec/external/signing-context/algorithm-protection-cases.json",
+          "sha256": "790eb5efe30accede8ff2b2985989bbef0dc77cc7a716d079752374b8eeb0f1b"
+        },
+        {
+          "source": "clock-reading-cases.json",
+          "path": "spec/external/signing-context/clock-reading-cases.json",
+          "sha256": "c9eae59a595c6c2fd374ed7f538616fa8a6bc91e8ba38fdf303fc893ce1f3844"
+        },
+        {
+          "source": "cms-input-cases.json",
+          "path": "spec/external/signing-context/cms-input-cases.json",
+          "sha256": "a400b85dff397af4ebf3a21f5b368e9c57ea0dc3587a9e07b906a6608997a9a5"
+        },
+        {
+          "source": "no-revocation-cases.json",
+          "path": "spec/external/signing-context/no-revocation-cases.json",
+          "sha256": "f4717a7690827f1c4ccac8c4e13560ebf686fbea9eca4f82f3dc27dd49ba2b44"
+        },
+        {
+          "source": "private-key-period-cases.json",
+          "path": "spec/external/signing-context/private-key-period-cases.json",
+          "sha256": "b2afedf2049abbf0f2e13b63efc822e543718c21d3a206486732b5ee2e9c12cf"
+        },
+        {
+          "source": "refusal-input-cases.json",
+          "path": "spec/external/signing-context/refusal-input-cases.json",
+          "sha256": "bbc7831c55270533231c622d512e0448988ed9b7c9664ad57ca4acd17a9ba67d"
+        },
+        {
+          "source": "reply-limit-cases.json",
+          "path": "spec/external/signing-context/reply-limit-cases.json",
+          "sha256": "4ea0b87e87d38c0ff25a4eb3d64c2d9ad694263fb320622fb3463ae5d9249ae7"
+        },
+        {
+          "source": "reply-names-cases.json",
+          "path": "spec/external/signing-context/reply-names-cases.json",
+          "sha256": "43628138012f484a5a792ffc5c1f6350017a95e0edbae6c1c35e5e3e98fb385f"
+        },
+        {
+          "source": "second-extension-cases.json",
+          "path": "spec/external/signing-context/second-extension-cases.json",
+          "sha256": "f4c23a1e6285a166a70ed426310c5a0312e1c30c2fc82ecd2b93a461d0fad8f9"
+        },
+        {
+          "source": "service-time-cases.json",
+          "path": "spec/external/signing-context/service-time-cases.json",
+          "sha256": "41c7c2d3b4985f9ee737dfbae0092c6d17080ef17f8000a77471c3985d57d821"
+        },
+        {
+          "source": "signer-info-cases.json",
+          "path": "spec/external/signing-context/signer-info-cases.json",
+          "sha256": "1fef071fe5381a391295be7a6d8758c65b73d0e2237f70cf721be32926aa09ac"
+        },
+        {
+          "source": "signing-certificate-cases.json",
+          "path": "spec/external/signing-context/signing-certificate-cases.json",
+          "sha256": "ec6427b73e1ec2b6d8a3279d55039fb8944b869266af16979dec98a3f9f5c8a3"
+        },
+        {
+          "source": "superseded.json",
+          "path": "spec/external/signing-context/superseded.json",
+          "sha256": "09477574da451645de9ec3324f5c91e977a11e49128ff29cc6b80e15aa85c27c"
+        },
+        {
+          "source": "webauthn-time-cases.json",
+          "path": "spec/external/signing-context/webauthn-time-cases.json",
+          "sha256": "d5a1867c596087993f771b1451aad5a90aa11566a954188eef574fa7d6fc00aa"
         }
       ]
     },
     {
       "name": "webauthn-sign-evidence",
       "repository": "https://github.com/CertConcord/webauthn-sign-evidence",
-      "commit": "5e2fa591c4adb83790751ae4c1ef5d6c68719e89",
+      "commit": "8bb9ff89caac96b905fdead218c8107e27afb754",
       "edition": "draft-01",
       "role": "experimental-research",
       "files": [
         {
           "source": "draft.md",
           "path": "spec/external/webauthn-sign-evidence/draft.md",
-          "sha256": "6fca40bd04a2d138eaa3ec1047e68009a354635e5330d2e64bb94dd6e20f6fbd"
+          "sha256": "057fb24f7d42a141483239d5b51aac0bb0336e3b6bea655aa32bdb89607b94c6"
         },
         {
           "source": "sources.json",
           "path": "spec/external/webauthn-sign-evidence/sources.json",
-          "sha256": "bf57e66cb2a90d47910c2c5fdcd4ae34cbfdb9417fba697b2ac9a8165ebd33d4"
+          "sha256": "6f782e7a47d48921d1915a2eb12d8a6be30dc416cd6fd1b5703343143f230696"
         },
         {
           "source": "cases.json",
@@ -3673,6 +3818,101 @@
           "source": "vectors/timestamp-token-versions.json",
           "path": "spec/external/webauthn-sign-evidence/vectors/timestamp-token-versions.json",
           "sha256": "7ae75ac92d3bfcefd4365b9b726958c4506221955278c790146ce8172037da86"
+        },
+        {
+          "source": "superseded.json",
+          "path": "spec/external/webauthn-sign-evidence/superseded.json",
+          "sha256": "bd8ab4a4b4714b845c328ce8d7bcd49af86959056fe8cac545f95af8524222d4"
+        },
+        {
+          "source": "vectors/caller-rule-order.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/caller-rule-order.json",
+          "sha256": "baa66abae823f8171d48d223d258531bdb5da97addce2c2134b6e5e7c356682a"
+        },
+        {
+          "source": "vectors/ed25519-identity-key.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/ed25519-identity-key.json",
+          "sha256": "d0531e281d10864431a27dae127d528f986f2ad641bf825375fb244f2233f16b"
+        },
+        {
+          "source": "vectors/ed25519-public-key-accepted.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/ed25519-public-key-accepted.json",
+          "sha256": "f1b68ade02ccbc10fa29b2b1cc4a1b058cad57c37d15a92338b5018b1c757505"
+        },
+        {
+          "source": "vectors/ed25519-signature-equation.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/ed25519-signature-equation.json",
+          "sha256": "d7b4e845976209afd0371124f3604059c6a12465ae701967e2ec7be0b9cf08e8"
+        },
+        {
+          "source": "vectors/jws-signature-at-a-validation-time.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/jws-signature-at-a-validation-time.json",
+          "sha256": "b466bd371cd9130aea33c89ff611c72b826a788fffe44895eff0dc5d825b48ac"
+        },
+        {
+          "source": "vectors/jws-signature-beside-the-rsa-token.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/jws-signature-beside-the-rsa-token.json",
+          "sha256": "d2aa5eaaf34917ca6adebac44c92d337f12ae75d75104813b0c03e523d64191a"
+        },
+        {
+          "source": "vectors/jws-verification.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/jws-verification.json",
+          "sha256": "10ab72e6c6595aa661e9825848f6d1aa89b0c83f7dd702e22da032d21dfa5417"
+        },
+        {
+          "source": "vectors/log-checkpoint-size-digits.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/log-checkpoint-size-digits.json",
+          "sha256": "b82ca3f877656f132616dbc85bfb79df1df2bf0fdc9b303f280c70da8ead3bd3"
+        },
+        {
+          "source": "vectors/log-older-proof-small-trees.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/log-older-proof-small-trees.json",
+          "sha256": "b54da54b91c408a434e27eadaed5b79997c3e5e5e6f6ae7efd3d8b952645e0fc"
+        },
+        {
+          "source": "vectors/log-proof-artifact-forms.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/log-proof-artifact-forms.json",
+          "sha256": "a6474fdc3c0f60393c3696b5ab76844579a6cbdfc750c155ec0051e731a40af8"
+        },
+        {
+          "source": "vectors/operation-record-content.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/operation-record-content.json",
+          "sha256": "4b8b89a74c1fc386d9cf353521ac123ff93f0da8c7bbb9113b54785242ec78e8"
+        },
+        {
+          "source": "vectors/record-form-boundaries.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/record-form-boundaries.json",
+          "sha256": "b9c906b8fd06780d94874c153c60509db9f658a79b38bea508065dbe36b3816c"
+        },
+        {
+          "source": "vectors/rsa-timestamp-certificate-validity.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/rsa-timestamp-certificate-validity.json",
+          "sha256": "f74d960e6933d64f40dc003f12671ec953736291e94807b20c56dd2c929387b8"
+        },
+        {
+          "source": "vectors/source-v6-cbor-head-forms.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/source-v6-cbor-head-forms.json",
+          "sha256": "addb73ad206000b010c120740c9884c23a80f83af0d6222c257efc77323d3c8b"
+        },
+        {
+          "source": "vectors/support-list-length.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/support-list-length.json",
+          "sha256": "eab63999b7c7491ac5de39d44b07cb891b925a343a8ef20a72d7459bfed90fda"
+        },
+        {
+          "source": "vectors/timestamp-certificate-no-revocation-extension.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/timestamp-certificate-no-revocation-extension.json",
+          "sha256": "2b113556352a2b570260354231e02f1596a2d3b62ab706aeace8a7b46d0ec453"
+        },
+        {
+          "source": "vectors/timestamp-token-not-read.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/timestamp-token-not-read.json",
+          "sha256": "b78fd1130932622eea4cadfe28568c9c26da8435722b322afe8ed5472ddf5a00"
+        },
+        {
+          "source": "vectors/timestamp-token-values.json",
+          "path": "spec/external/webauthn-sign-evidence/vectors/timestamp-token-values.json",
+          "sha256": "602607546a9aa6f65cb43ee5b1ec2251f9071267d0d32feba3923857ea511cfd"
         }
       ]
     }

@@ -1,0 +1,1656 @@
+{
+  "format": "synthetic-remote-key-boundary-v1",
+  "description": "The readings of the trusted clock at the proposed platform boundary: a reading that is no time, a reading earlier than the latest one, a reading while the clock is unavailable, the recovery, a restart, the completion time and the start time.",
+  "note": "The records and actions are those of remote-cases.json. The optional startsAt of a case is the first reading; without it that reading is 0. The clock is synthetic and is not that of a deployed platform.",
+  "operationRetention": 600,
+  "baseOrigin": "https://sign.example",
+  "baseRequest": {
+    "keyId": "platform-key-1",
+    "operationId": "00112233445566778899aabbccddeeff",
+    "algorithm": {
+      "name": "RSA-PSS",
+      "saltLength": 32
+    },
+    "data": [
+      1,
+      2,
+      3
+    ]
+  },
+  "baseSelection": {
+    "keyId": "platform-key-1",
+    "provider": "provider-A",
+    "keyIdentity": "key-version-1",
+    "allowedOrigins": [
+      "https://sign.example"
+    ]
+  },
+  "cases": [
+    {
+      "id": "status-sees-700-recovery-at-100",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "status-sees-700-recovery-at-699",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "status-sees-700-recovery-at-700",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "status-at-40-then-700-recovery-at-100",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 40, "expect": "unknown"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "status-at-40-recovery-at-49-then-50",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 40, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 49, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "status-minus-one",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": -1, "expect": "unknown"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "status-fraction",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 1.5, "expect": "unknown"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sign-sees-700-recovery-at-100",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "sign-sees-700-recovery-at-699",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "sign-sees-700-recovery-at-700",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sign-at-40-then-700-recovery-at-100",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "sign", "clockNow": 40, "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "sign-at-40-recovery-at-49-then-50",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "sign", "clockNow": 40, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 49, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sign-minus-one",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "sign", "clockNow": -1, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sign-fraction",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "sign", "clockNow": 1.5, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "new-sign-sees-700-recovery-at-100",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 700, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "new-sign-sees-700-recovery-at-699",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 700, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "new-sign-sees-700-recovery-at-700",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 700, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "new-sign-at-40-then-700-recovery-at-100",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "sign", "clockNow": 40, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 700, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "new-sign-at-40-recovery-at-49-then-50",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "sign", "clockNow": 40, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 49, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "new-sign-minus-one",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "sign", "clockNow": -1, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "new-sign-fraction",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "sign", "clockNow": 1.5, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "delivery-sees-700-recovery-at-100",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "deliverOutcome", "clockNow": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "delivery-sees-700-recovery-at-699",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "deliverOutcome", "clockNow": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "delivery-sees-700-recovery-at-700",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "deliverOutcome", "clockNow": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "delivery-at-40-then-700-recovery-at-100",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "deliverOutcome", "clockNow": 40, "expect": "clock-unavailable"},
+        {"action": "deliverOutcome", "clockNow": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "delivery-at-40-recovery-at-49-then-50",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "deliverOutcome", "clockNow": 40, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 49, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "delivery-minus-one",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "deliverOutcome", "clockNow": -1, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "delivery-fraction",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "deliverOutcome", "clockNow": 1.5, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "advance-sees-700-recovery-at-100",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "advance-sees-700-recovery-at-699",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "advance-sees-700-recovery-at-700",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "advance-at-40-then-700-recovery-at-100",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "advance", "now": 40, "expect": "clock-unavailable"},
+        {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "advance-at-40-recovery-at-49-then-50",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "advance", "now": 40, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 49, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "advance-minus-one",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "advance-fraction",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "advance", "now": 1.5, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 2, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "status-at-40-then-700-recovery-at-699",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 40, "expect": "unknown"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "status-at-40-then-700-recovery-at-700",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 40, "expect": "unknown"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sees-599-recovery-at-598-then-599",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 599, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 598, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sees-600-recovery-at-599-then-600",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 600, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sees-601-recovery-at-600",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 601, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "sees-700-then-300-recovery-at-500",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "status", "clockNow": 300, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 500, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "sees-300-then-700-recovery-at-500",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 300, "expect": "unknown"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 500, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-recovery-at-300-after-700",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 300, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 500, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "sees-700-again-after-a-recovery",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "recovery-time-counts",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 500, "expect": "clock-recovered"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 499, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "reading-of-the-trusted-clock-counts",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 500, "expect": "completed", "exposes": true},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 499, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 500, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "unavailable-sees-fraction",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700.5, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "trusted-sees-fraction",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 700.5, "expect": "unknown"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-with-fraction",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700.5, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "unavailable-sees-minus-one",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": -1, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "trusted-sees-minus-one",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": -1, "expect": "unknown"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-with-minus-one",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "unavailable-sees-text",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": "700", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "trusted-sees-text",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": "700", "expect": "unknown"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-with-text",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": "700", "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "unavailable-sees-null",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": null, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "trusted-sees-null",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": null, "expect": "unknown"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-with-null",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": null, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "unavailable-sees-true",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": true, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "trusted-sees-true",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": true, "expect": "unknown"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-with-true",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": true, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "unavailable-sees-beyond-the-range",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 9007199254740992, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "trusted-sees-beyond-the-range",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 9007199254740992, "expect": "unknown"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-with-beyond-the-range",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 9007199254740992, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "unavailable-sees-far-beyond-the-range",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 1e+300, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "trusted-sees-far-beyond-the-range",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 1e+300, "expect": "unknown"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-with-far-beyond-the-range",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1e+300, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-with-zero",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "first-reading-zero",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 0, "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "no-time-after-700",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "status", "clockNow": 1.5, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unavailable-without-a-reading",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "later-reading-does-not-recover",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "status", "clockNow": 101, "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 101, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "same-reading-twice",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 100, "expect": "completed", "exposes": true},
+        {"action": "status", "clockNow": 100, "expect": "completed", "exposes": true},
+        {"action": "sign", "clockNow": 100, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "one-second-back",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 100, "expect": "completed", "exposes": true},
+        {"action": "status", "clockNow": 99, "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-at-599",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "recovery-at-600",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "recovery-of-a-trusted-clock",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unavailable-reading-erases",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "status", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unavailable-advance-erases",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "reading-of-no-time-does-not-erase",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700.5, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sees-700-restart-recovery-at-100",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "restart", "expect": "restarted"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "restart-between-two-readings",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 300, "expect": "unknown"},
+        {"action": "restart", "expect": "restarted"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "restart", "expect": "restarted"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "trusted-reading-restart-earlier",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 100, "expect": "completed", "exposes": true},
+        {"action": "restart", "expect": "restarted"},
+        {"action": "status", "clockNow": 99, "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "restart-does-not-recover",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "restart", "expect": "restarted"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "restart-keeps-the-trust",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "restart", "expect": "restarted"},
+        {"action": "status", "clockNow": 100, "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "completion-at-100-recovery-at-99",
+      "steps": [
+        {"action": "sign", "outcomeAt": 100, "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "completion-at-100-reading-at-99",
+      "steps": [
+        {"action": "sign", "outcomeAt": 100, "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 99, "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "completion-before-the-reading",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "outcomeAt": 49, "lost": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 49, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unresolved"},
+        {"action": "sign", "expect": "unresolved"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "completion-at-the-reading",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "outcomeAt": 50, "lost": true, "expect": "lost"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "completion-at-fraction",
+      "steps": [
+        {"action": "sign", "outcomeAt": 1.5, "lost": true, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unresolved"},
+        {"action": "sign", "expect": "unresolved"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "completion-at-minus-one",
+      "steps": [
+        {"action": "sign", "outcomeAt": -1, "lost": true, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unresolved"},
+        {"action": "sign", "expect": "unresolved"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "completion-at-text",
+      "steps": [
+        {"action": "sign", "outcomeAt": "5", "lost": true, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unresolved"},
+        {"action": "sign", "expect": "unresolved"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "completion-with-a-mismatch-counts",
+      "steps": [
+        {"action": "sign", "outcomeAt": 700, "outcomeEvidencePatch": {"signatureVerified": false}, "expect": "outcome-mismatch"},
+        {"action": "status", "clockNow": 699, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "reading-700-new-completion-at-699",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "sign", "outcomeAt": 699, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "far-reading-withholds",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 9007199254740991, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 9007199254740991, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "far-reading-of-the-trusted-clock",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 9007199254740991, "expect": "unknown"},
+        {"action": "status", "clockNow": 100, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "far-reading-reached",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 1000000000, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 999999999, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1000000000, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "start-minus-100",
+      "startsAt": -100,
+      "steps": [
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": -50, "expect": "unknown"},
+        {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "start-minus-one",
+      "startsAt": -1,
+      "steps": [
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": -50, "expect": "unknown"},
+        {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "start-minus-a-half",
+      "startsAt": -0.5,
+      "steps": [
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": -50, "expect": "unknown"},
+        {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "start-text",
+      "startsAt": "0",
+      "steps": [
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": -50, "expect": "unknown"},
+        {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "start-null",
+      "startsAt": null,
+      "steps": [
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": -50, "expect": "unknown"},
+        {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "start-beyond-the-range",
+      "startsAt": 9007199254740992,
+      "steps": [
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": -50, "expect": "unknown"},
+        {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "start-zero",
+      "startsAt": 0,
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 0, "expect": "completed", "exposes": true},
+        {"action": "status", "clockNow": 599, "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "start-at-50",
+      "startsAt": 50,
+      "steps": [
+        {"action": "sign", "clockNow": 50, "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 649, "expect": "completed", "exposes": true},
+        {"action": "status", "clockNow": 650, "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "start-at-50-reading-at-49",
+      "startsAt": 50,
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 49, "expect": "unknown"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 49, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "start-at-the-last-second",
+      "startsAt": 9007199254740991,
+      "steps": [
+        {"action": "sign", "expect": "clock-unavailable"},
+        {"action": "status", "expect": "unknown"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "start-of-no-time-then-700",
+      "startsAt": -1,
+      "steps": [
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "start-of-no-time-restart",
+      "startsAt": -1,
+      "steps": [
+        {"action": "restart", "expect": "restarted"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 5, "expect": "clock-recovered"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "status-sees-599-erases-nothing",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 599, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "status-sees-600-erases",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 600, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "sign-sees-599-erases-nothing",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 599, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "sign-sees-600-erases",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "sign", "clockNow": 600, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "delivery-sees-599-erases-nothing",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "deliverOutcome", "clockNow": 599, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "delivery-sees-600-erases",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "deliverOutcome", "clockNow": 600, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "advance-sees-599-erases-nothing",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 599, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "status", "expect": "completed", "exposes": true},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "advance-sees-600-erases",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 600, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "regressed-reading-erases",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 40, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "status", "clockNow": 649, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "status", "clockNow": 650, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "erases-only-the-expired-result",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "advance", "now": 100, "expect": "time-advanced"},
+        {"action": "sign", "lost": true, "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 600, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "status", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "completed", "exposes": true},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "status", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "unknown"}
+      ],
+      "invocations": 2
+    },
+    {
+      "id": "earlier-reading-after-the-erasure",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 600, "expect": "unknown"},
+        {"action": "status", "clockNow": 10, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "restart-after-the-erasure",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 600, "expect": "unknown"},
+        {"action": "restart", "expect": "restarted"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 600, "expect": "clock-recovered"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "far-reading-erases",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 9007199254740991, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "sign", "requestPatch": {"operationId": "ffeeddccbbaa99887766554433221100"}, "expect": "clock-unavailable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "text-erases-nothing",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": "700", "expect": "unknown"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "trusted-clock-sees-no-time",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "status", "clockNow": 700.5, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "recovery-with-no-time-erases-nothing",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 700.5, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "recovery-one-below-the-deadline",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 599, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "status", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-recovery-erases-nothing",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 500, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 499, "expect": "clock-unavailable"},
+        {"action": "inspectResult", "expect": "completed:retained"},
+        {"action": "clockRecovered", "now": 500, "expect": "clock-recovered"},
+        {"action": "status", "expect": "completed", "exposes": true}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "erasure-at-700-is-final",
+      "steps": [
+        {"action": "sign", "lost": true, "expect": "lost"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "status", "clockNow": 700, "expect": "unknown"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+        {"action": "inspectResult", "expect": "spent:erased"},
+        {"action": "status", "expect": "unknown"},
+        {"action": "sign", "expect": "op-spent"},
+        {"action": "inspectResult", "expect": "spent:erased"}
+      ],
+      "invocations": 1
+    }
+  ]
+}

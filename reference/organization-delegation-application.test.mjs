@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, generateKeyPairSync, sign, verify as nodeVerify } from 'node:crypto';
 import { setImmediate as immediate } from 'node:timers/promises';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
@@ -15,7 +14,14 @@ import {
   createOrganizationFixture,
   ORGANIZATION_PLAN,
   SEAL_PROFILE,
+  signOrganizationControl,
 } from './organization-delegation-fixtures.mjs';
+import {
+  certificateWithKey,
+  cmsSigners,
+  generateSigner,
+  resignCMS,
+} from './cms-signer-fixtures.mjs';
 
 const accepted = (result, status) => {
   assert.equal(result.overall, 'VALID', JSON.stringify(result.checks));
@@ -550,8 +556,9 @@ test('organization missing document cannot conceal available CMS signature mathe
 });
 
 // With its document, the CMS verifier reads the message. Without it, only the signature can be
-// checked, and that path refuses an unselected signer or digest before it checks the signature.
-test('organization missing document refuses an unselected CMS signer or digest by its algorithm', async () => {
+// checked, and the signer has the same result. The registration and the status are signed again for
+// the new certificate, so without the document no other check is INVALID.
+test('organization missing document gives a CMS signer the result of the CMS verifier', async () => {
   const f = createOrganizationFixture();
   try {
     const app = new OrganizationDelegationApplication(f.applicationOptions);
@@ -559,67 +566,90 @@ test('organization missing document refuses an unselected CMS signer or digest b
     const completed = accepted(await app.execute({ operationID: f.operationID })),
       { objects } = c.decodeCBOR(completed.bundle),
       leaf = (type) => objects.find((value) => value.type === type).payload,
-      SIGNER = 'UNSUPPORTED/CMS_SIGNATURE_ALGORITHM_UNSUPPORTED';
-    for (const [type, signatureOID, digest, digestOID, sound, missing] of [
-      ['ml-dsa-44', '2.16.840.1.101.3.4.3.17', 'sha512', p.OID.sha512, SIGNER, 'CMS_ALGORITHM'],
-      [
-        'slh-dsa-sha2-128f',
-        '2.16.840.1.101.3.4.3.21',
-        'sha512',
-        p.OID.sha512,
-        SIGNER,
-        'CMS_ALGORITHM',
-      ],
-      [
-        'ml-dsa-87',
-        '2.16.840.1.101.3.4.3.19',
-        'sha3-512',
-        '2.16.840.1.101.3.4.2.10',
-        'UNSUPPORTED/CMS_DIGEST_UNSUPPORTED',
-        'CMS_SIGNER_ID_OR_ALGORITHM',
-      ],
+      body = (type, authority) => readControl(leaf(type), type, authority.certificate),
+      original = c.parseDER(leaf('Certificate')).children[0].children;
+    // No runtime here computes a composite signature. The one below is the filler of an RSA key.
+    const composite = '1.3.6.1.5.5.7.6.45',
+      compositeSigner = {
+        ...cmsSigners.RSA,
+        algorithm: composite,
+        params: undefined,
+        wrong: cmsSigners.RSA.correct,
+        spki: c.seq(
+          c.seq(c.oid(composite)),
+          c.der(3, Buffer.concat([Buffer.alloc(1), Buffer.alloc(2017, 0x5a)])),
+        ),
+      };
+    for (const [name, kind] of [
+      ...Object.entries(cmsSigners),
+      ['composite ML-DSA', compositeSigner],
     ]) {
-      const key = generateKeyPairSync(type),
-        fields = c.parseDER(leaf('Certificate')).children[0].children.map((node) => node.raw);
-      fields[6] = c.spki(key.publicKey);
-      const tbs = c.seq(...fields),
-        certificate = p.certificateFromTBS(tbs, 'ml-dsa-87', c.sign(tbs, f.keys.issuer.privateKey)),
-        root = c.parseDER(leaf('CMS')),
-        signedData = root.children[1].children[0].children.map((node) => node.raw),
-        signer = c.parseDER(signedData.at(-1)).children[0].children.map((node) => node.raw),
-        names = c.parseDER(certificate).children[0].children,
-        values = {
-          [p.OID.ess]: c.seq(c.seq(c.seq(p.algID(p.OID.sha512), c.octet(c.sha512(certificate))))),
-          [p.OID.messageDigest]: c.octet(createHash(digest).update(leaf('Document')).digest()),
+      const key = generateSigner(kind),
+        spki = kind.spki ?? c.spki(key.publicKey),
+        registration = {
+          ...body('RegistrationAuthorization', f.keys.ra),
+          spkiHash: c.sha512(spki),
         },
-        attributes = c.set(
-          ...c.parseDER(signer[3]).children.map((node) => {
-            const id = c.oidText(node.children[0]);
-            return values[id] ? p.attribute(id, values[id]) : node.raw;
-          }),
-        );
-      signer[1] = c.seq(names[3].raw, names[1].raw);
-      signer[2] = p.algID(digestOID);
-      signer[3] = c.der(0xa0, c.parseDER(attributes).value);
-      signer[4] = p.algID(signatureOID);
-      signedData[1] = c.set(p.algID(digestOID));
-      signedData[3] = c.der(0xa0, certificate);
+        registrationAuthorization = signOrganizationControl(
+          'RegistrationAuthorization',
+          registration,
+          f.keys.ra,
+        ),
+        certificate = certificateWithKey(
+          p.issueCertificate(
+            {
+              publicKey: f.keys.seal.publicKey,
+              issuer: original[3].raw,
+              subject: original[5].raw,
+              serial: 900,
+              profileID: SEAL_PROFILE,
+              notBefore: f.at - 10,
+              notAfter: f.at + 3600,
+              extraExtensions: [
+                p.extension(
+                  p.RRA['id-pe-certconcordAuthorizationID'],
+                  c.octet(c.H('RegistrationAuthorization', registration)),
+                ),
+              ],
+            },
+            f.keys.issuer.privateKey,
+          ),
+          spki,
+          f.keys.issuer.privateKey,
+        ),
+        currentCertificateStatus = signOrganizationControl(
+          'CertificateStatus',
+          {
+            ...body('CertificateStatus', f.keys.certificateStatus),
+            certificateID: p.parseCertificate(certificate, { deferUnsupported: true })
+              .certificateID,
+          },
+          f.keys.certificateStatus,
+        ),
+        context = f.readContext();
+      Object.assign(context.credentialTrust, {
+        certificate,
+        registrationAuthorization,
+        currentCertificateStatus,
+      });
       for (const wrong of [false, true]) {
-        const signature = sign(null, attributes, key.privateKey);
-        if (wrong) signature[signature.length - 1] ^= 1;
-        assert.equal(nodeVerify(null, attributes, key.publicKey, signature), !wrong);
-        signer[5] = c.octet(signature);
-        signedData[4] = c.set(c.seq(...signer));
         const payloads = {
-          Certificate: certificate,
-          CMS: c.seq(root.children[0].raw, c.der(0xa0, c.seq(...signedData))),
-        };
-        for (const [withheld, check, expected] of [
-          [undefined, 'document-mathematics', wrong ? 'INVALID/CMS_SIGNATURE' : sound],
-          ['Document', 'available-document-mathematics', `INVALID/${missing}`],
+            Certificate: certificate,
+            RegistrationAuthorization: registrationAuthorization,
+            CertificateStatus: currentCertificateStatus,
+            CMS: resignCMS(leaf('CMS'), {
+              ...key,
+              kind,
+              certificate,
+              content: leaf('Document'),
+              wrong,
+            }),
+          },
+          expected = wrong ? kind.wrong : kind.correct;
+        for (const [withheld, check] of [
+          [undefined, 'document-mathematics'],
+          ['Document', 'available-document-mathematics'],
         ]) {
-          const context = f.readContext();
-          context.credentialTrust.certificate = certificate;
           const independent = verifier({ readContext: () => copy(context) });
           try {
             const result = independent.value.verify({
@@ -637,14 +667,95 @@ test('organization missing document refuses an unselected CMS signer or digest b
                 ),
               }),
               found = result.checks.find((value) => value.check === check);
-            assert.equal(`${found?.overall}/${found?.reason}`, expected, `${type} ${check}`);
-            if (withheld) assert.equal(`${result.overall}/${result.reason}`, expected, type);
+            assert.equal(`${found?.overall}/${found?.reason}`, expected, `${name} ${check}`);
+            if (withheld) {
+              // The checks of a composite certificate, not of its signature, decide that package.
+              if (!kind.spki) assert.equal(`${result.overall}/${result.reason}`, expected, name);
+              // The content was not checked, and the result still says that it is missing.
+              const missing = result.checks.find((value) => value.check === 'missing:Document');
+              assert.equal(
+                `${missing?.overall}/${missing?.reason}`,
+                'INDETERMINATE/ECP_MISSING_OBJECT',
+              );
+            }
           } finally {
             independent.journal.close();
           }
         }
       }
     }
+  } finally {
+    f.close();
+  }
+});
+
+// Neither the structure of the unsigned attributes nor algorithm protection needs the content.
+test('organization missing document does not hide a fault of the CMS attributes', async () => {
+  const PROTECTION = '1.2.840.113549.1.9.16.2.52',
+    f = createOrganizationFixture();
+  try {
+    const app = new OrganizationDelegationApplication(f.applicationOptions);
+    authorize(f, app);
+    const completed = accepted(await app.execute({ operationID: f.operationID })),
+      { objects } = c.decodeCBOR(completed.bundle),
+      signedWith = (add, unsigned) => {
+        const root = c.parseDER(objects.find((value) => value.type === 'CMS').payload),
+          signedData = root.children[1].children[0].children.map((node) => node.raw),
+          signer = c.parseDER(signedData.at(-1)).children[0].children.map((node) => node.raw),
+          attributes = c.set(...c.parseDER(signer[3]).children.map((node) => node.raw), ...add);
+        signer[3] = c.der(0xa0, c.parseDER(attributes).value);
+        signer[5] = c.octet(c.sign(attributes, f.keys.seal.privateKey));
+        signedData[signedData.length - 1] = c.set(c.seq(...signer, ...unsigned));
+        return c.seq(root.children[0].raw, c.der(0xa0, c.seq(...signedData)));
+      },
+      signerInfo = c
+        .parseDER(objects.find((value) => value.type === 'CMS').payload)
+        .children[1].children[0].children.at(-1).children[0].children,
+      protection = (digest) =>
+        p.attribute(PROTECTION, c.seq(digest, c.der(0xa1, signerInfo[4].value))),
+      equal = protection(signerInfo[2].raw),
+      value = c.parseDER(equal).children[1].children[0].raw,
+      some = p.attribute('1.3.6.1.4.1.32473.90.20', c.octet(Buffer.from('value')));
+    for (const [add, unsigned, available, complete = available] of [
+      [[], [], undefined],
+      [[equal], [c.der(0xa1, some)], undefined],
+      [[protection(p.algID(p.OID.sha256))], [], 'INVALID/CMS_ALGORITHM_PROTECTION'],
+      [[], [c.der(0xa1, equal)], 'INVALID/CMS_ALGORITHM_PROTECTION'],
+      [[], [c.der(0xa1, Buffer.alloc(0))], 'INVALID/CMS_UNSIGNED_ATTRIBUTE_STRUCTURE'],
+      // With the document, the signed attributes are read before their algorithm protection.
+      ...[
+        ['CMS_DUPLICATE_ATTRIBUTE', equal, equal],
+        ['CMS_ATTRIBUTE_STRUCTURE', c.seq(c.oid(PROTECTION), c.set(value, value))],
+        ['CMS_ATTRIBUTE_STRUCTURE', c.seq(c.oid(PROTECTION), c.set())],
+      ].map(([code, ...add]) => [add, [], 'INVALID/CMS_ALGORITHM_PROTECTION', `INVALID/${code}`]),
+    ])
+      for (const [withheld, check] of [
+        [undefined, 'document-mathematics'],
+        ['Document', 'available-document-mathematics'],
+      ]) {
+        const independent = verifier(f),
+          expected = withheld ? available : complete;
+        try {
+          const result = independent.value.verify({
+              bundle: c.dcbor(
+                createEvidencePackage(
+                  ORGANIZATION_PLAN,
+                  objects
+                    .filter((value) => value.type !== withheld)
+                    .map((value) =>
+                      value.type === 'CMS' ? evidenceLeaf('CMS', signedWith(add, unsigned)) : value,
+                    ),
+                ),
+              ),
+            }),
+            found = result.checks.find((value) => value.check === check);
+          // Only a check that fails is listed.
+          assert.equal(found && `${found.overall}/${found.reason}`, expected, check);
+          if (expected) assert.equal(result.overall, 'INVALID');
+        } finally {
+          independent.journal.close();
+        }
+      }
   } finally {
     f.close();
   }

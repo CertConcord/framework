@@ -28,6 +28,7 @@ import {
 import { algID, OID, parseCertificate } from './pki.mjs';
 import { POST_QUANTUM_SUBSET, postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import { requireStatusDecision } from './status-result.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import {
   classicalDeadlinePolicy,
@@ -62,10 +63,15 @@ import {
 // CERTCONCORD-PQ profile, and an EXTERNAL-RFC3161 token whose only failure is an unselected
 // signature algorithm, are collected here in layer order and reported only after every later
 // layer and the record's other checks, in INVALID, UNSUPPORTED, INDETERMINATE order.
-function timestampLayer(token, options, subsetFailures) {
-  const { info, subsetFailure, profileFailure } = evaluateTimestampToken(token, options, {
-    collectProfileFailure: true,
-  });
+// A TSA certificate that contradicts itself about revocation is noted with `hold`, and every
+// record function reports it after all layers, so a revocation in another layer comes first.
+function timestampLayer(token, options, subsetFailures, hold) {
+  const { info, subsetFailure, profileFailure } = evaluateTimestampToken(
+    token,
+    options,
+    { collectProfileFailure: true },
+    hold,
+  );
   if (profileFailure) subsetFailures.push(profileFailure);
   if (subsetFailure) subsetFailures.push(subsetFailure);
   return info;
@@ -386,13 +392,16 @@ function carriedRevocation() {
 const unsupportedFailures = (codes = []) =>
   codes.map((code) => new VerificationError(code, 'UNSUPPORTED'));
 export function verifyERS(raw, data, trust) {
+  return reportingFaults(undefined, (hold) => ersIntegrity(raw, data, trust, hold));
+}
+function ersIntegrity(raw, data, trust, hold) {
   const subsetFailures = [],
     carried = carriedRevocation();
   const { chains, records, unsupported, renewalOrders } = collectedWalk(
     () =>
       walkERS(raw, data, (token, binding, place) =>
         carried.evaluate(place, token, () =>
-          timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+          timestampLayer(token, { ...trust, ...binding }, subsetFailures, hold),
         ),
       ),
     subsetFailures,
@@ -422,7 +431,9 @@ export function verifyERSOriginalProof(raw, data, policy) {
  */
 export function evaluateERSOriginalProof(raw, data, policy) {
   const carried = carriedRevocation();
-  return carried.keep(() => originalProof(raw, data, policy, carried));
+  return carried.keep(() =>
+    reportingFaults(undefined, (hold) => originalProof(raw, data, policy, carried, hold)),
+  );
 }
 
 function originalProof(
@@ -430,6 +441,7 @@ function originalProof(
   data,
   { dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
   carried,
+  hold,
 ) {
   const deadline = (value) => Number.isSafeInteger(value) && value > 0;
   requireThat(
@@ -482,6 +494,7 @@ function originalProof(
           token,
           { ...trust, ...binding, at: P, maxFutureSkew: 0 },
           subsetFailures,
+          hold,
         ),
       );
       const cert = parseCertificate(trust.certificate);
@@ -575,7 +588,11 @@ export function evaluateERSPreservation(raw, data, policy) {
 
 function verifyPreservation(walk, raw, data, policy) {
   const carried = carriedRevocation();
-  return carried.keep(() => preservationResult(walk, raw, data, policy, carried));
+  return carried.keep(() =>
+    reportingFaults(undefined, (hold) =>
+      preservationResult(walk, raw, data, policy, carried, hold),
+    ),
+  );
 }
 
 function preservationResult(
@@ -584,6 +601,7 @@ function preservationResult(
   data,
   { at, dataValidUntil, hashValidUntil, resolveTimestamp, classicalDeadlines, classicalCoverage },
   carried,
+  hold,
 ) {
   const deadline = (v) => Number.isSafeInteger(v) && v > 0;
   requireThat(
@@ -618,6 +636,7 @@ function preservationResult(
             token,
             { ...trust, ...binding, at, maxFutureSkew: 0 },
             { collectProfileFailure: true },
+            hold,
           ),
         ),
         cert = parseCertificate(trust.certificate);
@@ -990,13 +1009,16 @@ function walkXMLERS(xml, data, verifyToken) {
 }
 
 export function verifyXMLERS(xml, data, trust) {
+  return reportingFaults(undefined, (hold) => xmlersIntegrity(xml, data, trust, hold));
+}
+function xmlersIntegrity(xml, data, trust, hold) {
   const subsetFailures = [],
     carried = carriedRevocation();
   const { chains, records, renewalOrders } = collectedWalk(
     () =>
       walkXMLERS(xml, data, (token, binding, place) =>
         carried.evaluate(place, token, () =>
-          timestampLayer(token, { ...trust, ...binding }, subsetFailures),
+          timestampLayer(token, { ...trust, ...binding }, subsetFailures, hold),
         ),
       ),
     subsetFailures,

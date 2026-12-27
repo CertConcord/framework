@@ -1,5 +1,5 @@
 import { X509Certificate, createHash, createPublicKey } from 'node:crypto';
-import { verificationResult } from './verification-result.mjs';
+import { firstWithOutcome, verificationResult } from './verification-result.mjs';
 import { ProtocolError, parseDER, intValue, equal, dcbor } from './core.mjs';
 import { OID } from './pki.mjs';
 import { classicalExceptionCovers } from './classical-exceptions.mjs';
@@ -88,9 +88,7 @@ function collect(checks, operation) {
   }
 }
 function result(checks, details = {}) {
-  const selected = KINDS.map((kind) => checks.find((entry) => entry?.overall === kind)).find(
-    Boolean,
-  );
+  const selected = KINDS.map((kind) => firstWithOutcome(checks, kind)).find(Boolean);
   return verificationResult(
     copy({ ...details, ...(selected ?? typed('VALID', 'TSP_VALID')), profile: 'RFC3161', checks }),
   );

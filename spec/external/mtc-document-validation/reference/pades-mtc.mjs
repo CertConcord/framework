@@ -5,8 +5,8 @@ import {RESPONDER_KEY_CERTIFICATE_UNDECIDED} from './raw-status.mjs';
 import {STATUS_AFTER_EXPIRY, assertStatusCovered, assessCadesForPdf, assertEvaluationTime, assessLongTermValues} from './cades-mtc.mjs';
 import {captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {assertSignerCovered, assertTimestampDelay, certificate, classicalEntry} from './cert-der.mjs';
-import {assertTsaCertificatesCovered, chainTsaStatus} from './archive-tsa-status.mjs';
-import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
+import {assertTsaCertificatesCovered, chainTsaStatus, heldArchiveOutcome} from './archive-tsa-status.mjs';
+import {archiveAuthorities, assessRawTimestampTokenHeld, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
 
 const fail = code => { throw new DerError(code); };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -390,8 +390,15 @@ function pdfDateSeconds(m) {
   return zone === 'Z' ? local : local - (zh[0] === '-' ? -1 : 1) * (Math.abs(+zh) * 3600 + +zm * 60);
 }
 
-function assessPadesMtcSignature_unchecked({pdfBytes, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
-  timestampDelaySeconds}) {
+// A form fault of a document timestamp TSA certificate is held through the token and archive TSA status steps and reported here
+// (profile section P1.2.19).
+function assessPadesMtcSignature_unchecked(input) {
+  const held = {form: null};
+  return heldArchiveOutcome(padesSignature(input, held), held.form);
+}
+
+function padesSignature({pdfBytes, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
+  timestampDelaySeconds}, held) {
   if (!Buffer.isBuffer(pdfBytes) || !Buffer.isBuffer(certificateDer)) fail('PADES_INPUT');
   if (timestampDelaySeconds !== undefined && (timestamp === undefined || !Number.isSafeInteger(timestampDelaySeconds) ||
       timestampDelaySeconds < 0)) fail('PADES_INPUT');
@@ -450,13 +457,15 @@ function assessPadesMtcSignature_unchecked({pdfBytes, certificateDer, mtcPolicy,
       const at = selectTimestampAuthority(token, admitted);
       if (at < 0) fail('TIMESTAMP_SIGNER_MISMATCH');
       const tsa = admitted[at];
-      const claim = assessRawTimestampToken({tokenDer: token, coveredDer: covered, tsaDer: tsa.tsaDer,
-        issuerDer: tsa.issuerDer, policy: tsa.policy, imprintAlgorithm: algorithm});
+      const hold = {form: null};
+      const claim = assessRawTimestampTokenHeld({tokenDer: token, coveredDer: covered, tsaDer: tsa.tsaDer,
+        issuerDer: tsa.issuerDer, policy: tsa.policy, imprintAlgorithm: algorithm}, hold);
+      held.form ??= hold.form;
       if (claim.decision !== 'SIGNED_CLAIM') fail(claim.reasons[0] ?? 'PADES_DOC_TIMESTAMP');
       const lowerMicros = BigInt(claim.genTimeMicros) - BigInt(claim.accuracyMicros);
       if (BigInt(claim.claimedUpperBoundMicros) < previousLower) fail('PADES_LTA_TIME_ORDER');
       previousLower = lowerMicros;
-      timing.push({tsa: at, lowerMicros, upperMicros: BigInt(claim.claimedUpperBoundMicros)});
+      timing.push({tsa: at, lowerMicros, upperMicros: BigInt(claim.claimedUpperBoundMicros), held: hold.form !== null});
       return {genTime: claim.genTime, claimedUpperBoundMicros: claim.claimedUpperBoundMicros, tsaSha256: claim.tsaSha256,
         accuracySource: claim.accuracySource};
     });
@@ -508,6 +517,13 @@ const OPEN_CODES = [...MTC_ISSUANCE_OPEN, RESPONDER_KEY_CERTIFICATE_UNDECIDED, '
   'SIGNER_PRIVATE_KEY_USAGE_UNPROVEN', 'TIMESTAMP_DELAY_SIGNING_TIME_MISSING', 'TIMESTAMP_DELAY_EXCEEDED'];
 export const padesDecisionOf = code => code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : OPEN_CODES.includes(code) ? 'INDETERMINATE' : 'REJECTED';
 
+// The PAdES entry before its held outcome (profile section P1.2.19), for tests of the steps: a held document timestamp TSA form
+// fault is in held.form, and the result is the one the entry would give without that report. Its result is not a conclusion; no
+// module imports it.
+export function assessPadesMtcSignatureHeld(input, held) {
+  if (!held || typeof held !== 'object') throw new TypeError('assessPadesMtcSignatureHeld needs a held object');
+  return classicalEntry('PADES', input?.lt?.evaluatedAt, input, () => padesSignature(input, held));
+}
 // PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
 export function assessPadesMtcSignature(input) {
   return classicalEntry('PADES', input?.lt?.evaluatedAt, input, () => assessPadesMtcSignature_unchecked(input));

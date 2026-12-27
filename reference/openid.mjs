@@ -1,9 +1,10 @@
 import { createPublicKey, createPrivateKey, X509Certificate, randomInt } from 'node:crypto';
 import { deflateSync, inflateSync } from 'node:zlib';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import { evaluateStatusEvidence } from './status-result.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { statusURIAllowed } from './status-uri.mjs';
-import { StatusTokenCache, assessStatus } from './status-cache.mjs';
+import { StatusTokenCache, admitsTTL, assessStatus } from './status-cache.mjs';
 import {
   assessIdentityStatus,
   identityCredentialBinding,
@@ -89,7 +90,15 @@ export function grantKey(value) {
 function txCodeHash(salt, txCode) {
   return sha256(Buffer.concat([salt, Buffer.from(txCode)]));
 }
-export function verifyX5C(header, roots, { at = now(), expectedLeaf } = {}) {
+/**
+ * Check an x5c path and its selected root. A certificate of the path, or the root, that contradicts
+ * itself about revocation is refused last, or noted with the `hold` of a caller that reports it. No
+ * status is read here, so no reason of this function says whether the credential was revoked.
+ */
+export function verifyX5C(header, roots, options, hold) {
+  return reportingFaults(hold, (hold) => verifiedX5C(header, roots, options, hold));
+}
+function verifiedX5C(header, roots, { at = now(), expectedLeaf } = {}, hold) {
   requireThat(
     Array.isArray(header.x5c) && header.x5c.length > 0 && header.x5c.length <= 8,
     'X5C_REQUIRED',
@@ -102,6 +111,7 @@ export function verifyX5C(header, roots, { at = now(), expectedLeaf } = {}) {
     const parsed = parseCertificate(cert.raw),
       basic = parsed.extensions.get('2.5.29.19'),
       usage = parsed.extensions.get('2.5.29.15');
+    hold(parsed.extensions, 'X5C');
     requireThat(basic?.critical && usage?.critical, 'X5C_CONSTRAINTS_REQUIRED');
     const bc = parseDER(basic.value),
       ku = parseDER(usage.value);
@@ -332,9 +342,25 @@ export class StatusList {
  * overall: 'VALID'|'INVALID'|'INDETERMINATE', reason?: string}>}
  */
 export function verifyStatusList(token, options) {
-  return evaluateStatusEvidence(() => inspectStatusList(token, options), 'STATUS_LIST');
+  return examineStatusList(token, options).assessment;
 }
-function inspectStatusList(token, { publicKey, uri, index, at = now(), strictZlibStream = false }) {
+/**
+ * The assessment of `verifyStatusList` with what a token cache needs besides: `authentic`, whether
+ * the signature of the token verified, and the `iss`, `sub` and `iat` that could then be read.
+ */
+export function examineStatusList(token, options) {
+  const seen = { authentic: false, claims: undefined },
+    assessment = evaluateStatusEvidence(
+      () => inspectStatusList(token, options, seen),
+      'STATUS_LIST',
+    );
+  return { assessment, ...seen };
+}
+function inspectStatusList(
+  token,
+  { publicKey, uri, index, at = now(), strictZlibStream = false },
+  seen,
+) {
   requireThat(Number.isSafeInteger(at) && at >= 0, 'STATUS_LIST_TIME');
   if (token === undefined || token === null)
     return Object.freeze({
@@ -344,11 +370,13 @@ function inspectStatusList(token, { publicKey, uri, index, at = now(), strictZli
     });
   // Status freshness is evidence availability, not authorization-token expiry.
   // Authenticate and validate the complete status value before classifying it.
-  const c = parseJSON(
-    verifyJWS(token, publicKey, { typ: 'statuslist+jwt' }).payload.toString('utf8'),
-  );
+  const { payload } = verifyJWS(token, publicKey, { typ: 'statuslist+jwt' });
+  seen.authentic = true;
+  const c = decodeJSON(payload);
+  requireThat(c !== null && typeof c === 'object' && !Array.isArray(c), 'STATUS_LIST_CONTEXT');
+  seen.claims = { iss: c.iss, sub: c.sub, iat: c.iat };
   requireThat(
-    c !== null && typeof c === 'object' && !Array.isArray(c) && c.iss === uri &&
+    c.iss === uri &&
       c.sub === uri &&
       Number.isSafeInteger(c.iat) &&
       c.iat >= 0 &&
@@ -375,6 +403,7 @@ function inspectStatusList(token, { publicKey, uri, index, at = now(), strictZli
   if (strictZlibStream === true)
     requireThat(inflated.engine.bytesWritten === compressed.length, 'STATUS_LIST_STREAM');
   requireThat(index < b.length * 8, 'STATUS_INDEX');
+  requireThat(admitsTTL(c.ttl), 'STATUS_LIST_TTL');
   if (c.iat > at || (c.nbf !== undefined && c.nbf > at))
     return Object.freeze({
       status: 'UNKNOWN',
@@ -550,7 +579,7 @@ export class CredentialIssuer {
     if (this.enforceDPoPNonce) {
       const nonce = this.dpopNonce();
       requireThat(
-        headers.dpop && parseJSON(decodeJWS(headers.dpop).payload.toString('utf8')).nonce === nonce,
+        headers.dpop && decodeJSON(decodeJWS(headers.dpop).payload).nonce === nonce,
         'use_dpop_nonce',
       );
     }
@@ -1434,7 +1463,7 @@ export class PresentationVerifier {
         });
     } else {
       const issuerJWT = token.split('~')[0],
-        untrusted = parseJSON(decodeJWS(issuerJWT).payload.toString('utf8'));
+        untrusted = decodeJSON(decodeJWS(issuerJWT).payload);
       issuer = this.issuerRegistry.get(untrusted.iss);
       requireThat(issuer, 'UNTRUSTED_ISSUER');
       verifyX5C(decodeJWS(issuerJWT).header, this.trustRoots, { expectedLeaf: issuer.certificate });
@@ -1501,7 +1530,7 @@ export class PresentationVerifier {
             verifyX5C(decodeJWS(statusToken).header, this.trustRoots, {
               expectedLeaf: issuer.certificate,
             });
-          return verifyStatusList(statusToken, {
+          return examineStatusList(statusToken, {
             publicKey: issuer.publicKey,
             uri: status.uri,
             index: status.idx,
@@ -1632,7 +1661,7 @@ export function walletPresentation(
   if (r.transaction_data) {
     requireThat(typeof approveTransaction === 'function', 'TRANSACTION_CONSENT_REQUIRED');
     for (const encoded of r.transaction_data) {
-      const t = parseJSON(unb64u(encoded).toString('utf8'));
+      const t = decodeJSON(unb64u(encoded));
       requireThat(
         t.type === 'urn:certconcord:activation:1' &&
           t.credential_ids?.includes(q.id) &&
@@ -1710,7 +1739,7 @@ export async function walletMdocPresentation(
       r.transaction_data.length === 1 && typeof approveTransaction === 'function',
       'TRANSACTION_CONSENT_REQUIRED',
     );
-    const t = parseJSON(unb64u(r.transaction_data[0]).toString('utf8'));
+    const t = decodeJSON(unb64u(r.transaction_data[0]));
     requireThat(
       t.type === 'urn:certconcord:activation:1' &&
         t.credential_ids?.length === 1 &&
@@ -1785,7 +1814,7 @@ export function parseVPRequest(input, { verifierRoots, expectedResponseOrigin, o
         jws.signatures.length <= 8,
       'VP_MULTISIGNATURE',
     );
-    const payload = parseJSON(unb64u(jws.payload).toString('utf8'));
+    const payload = decodeJSON(unb64u(jws.payload));
     requireThat(
       !Object.hasOwn(payload, 'client_id') && !Object.hasOwn(payload, 'verifier_info'),
       'VP_MULTISIGNATURE_PARAMETERS',

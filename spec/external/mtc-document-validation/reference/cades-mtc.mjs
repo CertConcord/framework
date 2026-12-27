@@ -4,13 +4,14 @@ import {MTC_ISSUANCE_OPEN, mtcProofForm} from './raw-mtc-issuance.mjs';
 import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
   signerConstraints, verifyNoted, classicalEntry, formFault} from './cert-der.mjs';
 import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
-import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
+import {archiveAuthorities, assessRawTimestampToken, assessRawTimestampTokenHeld, selectTimestampAuthority,
+  tokenImprintAlgorithm} from './raw-timestamp.mjs';
 import {RESPONDER_KEY_CERTIFICATE_UNDECIDED, isHold, mtcStatusForDocument, statementTime} from './raw-status.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 import {ocspCertificates, ocspSignedBy} from './ocsp-der.mjs';
 import {crlMayNameTarget, crlSignedBy, isDeltaCrl} from './crl-der.mjs';
-import {assessRawErs} from './raw-ers.mjs';
-import {assertTsaCertificatesCovered, chainTsaStatus} from './archive-tsa-status.mjs';
+import {assessRawErsHeld} from './raw-ers.mjs';
+import {assertTsaCertificatesCovered, chainTsaStatus, heldArchiveOutcome} from './archive-tsa-status.mjs';
 
 const OID = {
   signedData: '1.2.840.113549.1.7.2', data: '1.2.840.113549.1.7.1',
@@ -227,12 +228,15 @@ function firstGroup(token) {
 // clause 5.3) holds a section 4.2 EvidenceRecord whose first data group holds
 // the SHA-256 of the ContentInfo without that attribute and of the document.
 // crls: the CRLs of SignedData.crls, evidence about the record's TSAs beside cryptoInfos.
-function evidenceBinding({entry, contentInfo, documentDer, evidence, crls, ocsps}) {
+// held: a form fault of the record's TSA certificate is kept in held.form; such a record's first timestamp bounds nothing else.
+function evidenceBinding({entry, contentInfo, documentDer, evidence, crls, ocsps, held}) {
   const record = children(one(entry.token, 0x30));
   const chains = children(record[record.length - 1]);
   const timestampEvidence = chains.map(chain => children(chain).map(() => evidence));
-  const result = assessRawErs({evidenceDer: entry.token, objectDer: contentInfo, timestampEvidence,
-    alsoBoundDer: [documentDer], crls, ocsps});
+  const hold = {form: null};
+  const result = assessRawErsHeld({evidenceDer: entry.token, objectDer: contentInfo, timestampEvidence,
+    alsoBoundDer: [documentDer], crls, ocsps}, hold);
+  held.form ??= hold.form;
   // A TSA status record that is unsupported or cannot be assessed: the caller reports it after every REJECTED check.
   if (result.decision !== 'BOUND_CLAIMS' && !result.unsupportedTsaRecord && !result.unreadTsaRecord)
     fail(result.reasons[0] === 'ERS_TREE_BINDING' ? 'CADES_ERS_UNPROTECTED' : result.reasons[0]);
@@ -243,14 +247,15 @@ function evidenceBinding({entry, contentInfo, documentDer, evidence, crls, ocsps
     firstUpperMicros: BigInt(first.claimedUpperBoundMicros),
     lastLowerMicros: 2n * BigInt(last.genTimeMicros) - BigInt(last.claimedUpperBoundMicros),
     evidenceSha256: result.evidenceSha256, latestTsaRecordAt: result.latestTsaRecordAt,
-    unsupported: result.unsupportedTsaRecord ? result.reasons[0] : null, unread: result.unreadTsaRecord ? result.reasons[0] : null};
+    unsupported: result.unsupportedTsaRecord ? result.reasons[0] : null, unread: result.unreadTsaRecord ? result.reasons[0] : null,
+    held: hold.form !== null};
 }
 
 // Section 6.4 with several attributes (TS 119 122-3 V1.2.1 clause 5.1, RFC 4998
 // appendix A). Step k: exactly one unordered attribute binds the ContentInfo that
 // keeps the k-1 attributes already ordered and removes the others. No binding
 // attribute rejects as unprotected; more than one rejects as ambiguous order.
-function evidenceChain({entries, ancestors, documentDer, evidence, crls, ocsps}) {
+function evidenceChain({entries, ancestors, documentDer, evidence, crls, ocsps, held}) {
   if (entries.length > 8) fail('CADES_ERS_ATTRIBUTES_UNSUPPORTED');
   const results = [];
   let remaining = [...entries], previousLower = null;
@@ -266,7 +271,7 @@ function evidenceChain({entries, ancestors, documentDer, evidence, crls, ocsps})
     // Every parallel value is verified. It covers the attributes before it, so its upper
     // bound must not precede the latest lower bound of the attribute before it.
     const values = binding[0].tokens.map(token =>
-      evidenceBinding({entry: {...binding[0], token}, contentInfo, documentDer, evidence, crls, ocsps}));
+      evidenceBinding({entry: {...binding[0], token}, contentInfo, documentDer, evidence, crls, ocsps, held}));
     if (previousLower !== null && values.some(v => v.firstUpperMicros < previousLower)) fail('CADES_ERS_TIME_ORDER');
     const uppers = values.map(v => BigInt(v.upperMicros));
     const minUpper = uppers.reduce((a, b) => (b < a ? b : a)), maxUpper = uppers.reduce((a, b) => (b > a ? b : a));
@@ -286,7 +291,7 @@ function evidenceChain({entries, ancestors, documentDer, evidence, crls, ocsps})
 // hashes with its imprint algorithm, SHA-256 or SHA-512, and is not weaker than
 // the one before it.
 function archiveChain({values, certificatesNode, crlsNode, contentTypeDer, documentDer, signerFields,
-  admitted, signatureStamp}) {
+  admitted, signatureStamp, held}) {
   const h = (algorithm, bytes) => digest(algorithm, bytes).toString('hex');
   // Added elements are SET OF members like the others: distinct and in DER order.
   if (!certificatesNode) fail('CADES_LT_CERTIFICATES');
@@ -303,13 +308,16 @@ function archiveChain({values, certificatesNode, crlsNode, contentTypeDer, docum
     const at = selectTimestampAuthority(entry.token, admitted);
     if (at < 0) fail('TIMESTAMP_SIGNER_MISMATCH');
     const archive = admitted[at];
-    const stamp = assessRawTimestampToken({tokenDer: entry.token, coveredDer: Buffer.concat([prefix, indexDer]),
+    // A form fault of the archive TSA certificate is held (profile section P1.2.19).
+    const hold = {form: null};
+    const stamp = assessRawTimestampTokenHeld({tokenDer: entry.token, coveredDer: Buffer.concat([prefix, indexDer]),
       tsaDer: archive.tsaDer, issuerDer: archive.issuerDer, policy: archive.policy, admitAtsHashIndex: true,
-      imprintAlgorithm: algorithm});
+      imprintAlgorithm: algorithm}, hold);
+    held.form ??= hold.form;
     if (stamp.decision !== 'SIGNED_CLAIM') fail(stamp.reasons[0] ?? 'CADES_LTA_TIMESTAMP');
     const index = hashIndex(indexDer, algorithm);
     const covers = archives.filter(other => other !== entry && index.unsigned.includes(h(algorithm, other.hashed)));
-    return {entry, stamp, index, covers, tsa: at};
+    return {entry, stamp, index, covers, tsa: at, held: hold.form !== null};
   });
   checked.sort((a, b) => a.covers.length - b.covers.length);
   let previousLower = BigInt(signatureStamp.genTimeMicros) - BigInt(signatureStamp.accuracyMicros);
@@ -339,7 +347,7 @@ function archiveChain({values, certificatesNode, crlsNode, contentTypeDer, docum
   const last = checked[checked.length - 1];
   return {stamps, first: {certificates: checked[0].certificates, crls: checked[0].crls},
     timing: checked.map(item => ({tsa: item.tsa, lowerMicros: item.lowerMicros,
-      upperMicros: BigInt(item.stamp.claimedUpperBoundMicros)})),
+      upperMicros: BigInt(item.stamp.claimedUpperBoundMicros), held: item.held})),
     trailing: {certificates: children(certificatesNode).length - last.certificates.length,
       statusRecords: children(crlsNode).length - last.crls.length}};
 }
@@ -532,6 +540,11 @@ function longTermValues({carried, records: carriedRecords, laterRecords = [], lt
     const hold = holds.length ? Math.min(...holds) : HOLD.includes(result.reasons[0]) ? result.holdTime : result.releasedHold?.holdTime;
     if (hold !== undefined && !unproven && !revokedInTime && micros(hold) <= upper) fail('CADES_LT_CERTIFICATE_ON_HOLD');
     if (HOLD.includes(result.reasons[0]) && !revocations.length) result.status = 'GOOD';
+    // A record that lists the certificate beside a statement whose issuer cannot be compared (nameFormNeighbour, whatever
+    // that statement's time) shows a revocation at or before the upper bound or nothing: before the time comparison below,
+    // without such a revocation it is refused.
+    const listedInTime = revokedInTime || (!several.length && result.status === 'REVOKED' && !isHold(result) && micros(at(result)) <= upper);
+    if (result.nameFormNeighbour && !listedInTime) fail('CRL_ISSUER_NAME_FORM_UNSUPPORTED');
     const expired = !record.later && STATUS_AFTER_EXPIRY.includes(result.reasons[0]);
     if (!HOLD.includes(result.reasons[0]) && !expired && result.reasons.length && !TIME_ONLY.includes(result.reasons[0]))
       fail(result.reasons[0] === 'RECEIPT_MISSING' ? 'CADES_LT_STATUS_RECEIPT' : result.reasons[0]);
@@ -683,8 +696,15 @@ function assessCadesForPdf_unchecked(input) {
   return cadesSignature(input, true);
 }
 
-function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, relative,
-  timestamp, lt, archive, evidence, timestampDelaySeconds}, deferCoverage) {
+// A form fault of an archive or evidence record TSA certificate is held through the token and archive TSA status steps and
+// reported here (profile section P1.2.19).
+function cadesSignature(input, deferCoverage) {
+  const held = {form: null};
+  return heldArchiveOutcome(cadesSignatureHeld(input, deferCoverage, held), held.form);
+}
+
+function cadesSignatureHeld({signedDataDer, documentDer, certificateDer, mtcPolicy, relative,
+  timestamp, lt, archive, evidence, timestampDelaySeconds}, deferCoverage, held) {
   if (![signedDataDer, documentDer, certificateDer].every(Buffer.isBuffer)) fail('CADES_INPUT');
   if (timestampDelaySeconds !== undefined && (timestamp === undefined || !Number.isSafeInteger(timestampDelaySeconds) ||
       timestampDelaySeconds < 0)) fail('CADES_INPUT');
@@ -804,7 +824,7 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
       // The evidence records bind before the section 6.3 chain, so an archive timestamp
       // added after a record rejects as unprotected.
       const evidenceResults = recordEntries.length ? evidenceChain({entries: recordEntries,
-        ancestors: [info0, info[1], sdNode, signerInfosNode, signerInfos[0], si[6]], documentDer, evidence,
+        ancestors: [info0, info[1], sdNode, signerInfosNode, signerInfos[0], si[6]], documentDer, evidence, held,
         crls: revocationRecords(crlsNode).filter(r => r.kind === 'CRL').map(r => r.bytes),
         ocsps: revocationRecords(crlsNode).filter(r => r.kind === 'OCSP').map(r => r.bytes)}) : null;
       // The section 6.3 chain names what was present at the first archive timestamp,
@@ -812,7 +832,7 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
       if (archive !== undefined) {
         archiveResult = archiveChain({values, certificatesNode, crlsNode, contentTypeDer: Buffer.from(raw(encap[0])),
           documentDer, signerFields: si.slice(0, 6).map(f => Buffer.from(raw(f))), admitted,
-          signatureStamp: timestampResult});
+          signatureStamp: timestampResult, held});
         longTermResult = longTerm({certificatesNode, crlsNode, lt, timestamp, certificateDer,
           stamp: timestampResult, first: archiveResult.first});
         // TSA revocation evidence among the CRLs and OCSP responses, used only negatively and for its time:
@@ -862,8 +882,10 @@ function cadesSignature({signedDataDer, documentDer, certificateDer, mtcPolicy, 
     if (issuanceOpen && !deferCoverage) fail(issuanceOpen);
     // After every REJECTED check; without a signature timestamp (B-B) the validity is only reported.
     if (timestampResult && !deferCoverage) assertSignerCovered(cert, timestampResult.claimedUpperBoundMicros);
-    // The first archive timestamp that is still supported, or else the first timestamp of the first evidence record.
-    const recordUpperMicros = recordResult?.[0].values.map(v => v.firstUpperMicros).reduce((a, b) => (b > a ? b : a)) ?? null;
+    // The first archive timestamp that is still supported, or else the first timestamp of the first evidence record; a record
+    // whose TSA certificate form fault is held bounds nothing.
+    const recordUpperMicros = recordResult?.[0].values.filter(v => !v.held).map(v => v.firstUpperMicros)
+      .reduce((a, b) => (a === null || b > a ? b : a), null) ?? null;
     if (longTermResult) assertStatusCovered(longTermResult, lt.evaluatedAt, archiveResult?.tsaCheck.firstSupportedUpperMicros ??
       recordUpperMicros);
     // Section 6.1 admits no signing-time attribute, so a time-stamp delay constraint cannot be met.
@@ -926,6 +948,13 @@ export function assessCadesMtcSignature(input) {
   return classicalEntry('CADES', input?.lt?.evaluatedAt, input, () => assessCadesMtcSignature_unchecked(input));
 }
 
+// The CAdES entry before its held outcome (profile section P1.2.19): a held archive or evidence record TSA form fault is in
+// held.form, and the result is the one the entry would give without that report, for tests of the steps. Its result is not a
+// conclusion; no module imports it.
+export function assessCadesMtcSignatureHeld(input, held) {
+  if (!held || typeof held !== 'object') throw new TypeError('assessCadesMtcSignatureHeld needs a held object');
+  return classicalEntry('CADES', input?.lt?.evaluatedAt, input, () => cadesSignatureHeld(input, false, held));
+}
 export function assessCadesForPdf(input) {
   return classicalEntry('CADES', input?.lt?.evaluatedAt, input, () => assessCadesForPdf_unchecked(input));
 }

@@ -34,7 +34,8 @@ import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { classicalTier } from './classical-deadline.mjs';
 import { issueClassicalIdentityIssuerSigned } from './mdoc-classical-issuer.mjs';
 import { publicJWK, thumbprint, decodeJWS } from './jose.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 
 export const DOCTYPE = 'org.certconcord.rra.1';
 export const NAMESPACE = 'org.certconcord.rra.1';
@@ -95,7 +96,14 @@ export function issuerCertificate(credential) {
   requireThat(chain, 'MDOC_ISSUER_PIN');
   return Array.isArray(chain) ? chain[0] : chain;
 }
-export function verifyIssuerSigned(
+/**
+ * Verify IssuerSigned under a pinned issuer certificate. No status is read here, so a reason about
+ * the certificate does not say whether the credential was revoked.
+ */
+export function verifyIssuerSigned(credential, options, hold) {
+  return reportingFaults(hold, (hold) => issuerSignedFacts(credential, options, hold));
+}
+function issuerSignedFacts(
   credential,
   {
     issuerKey,
@@ -110,8 +118,9 @@ export function verifyIssuerSigned(
     classicalCoverage,
     deferClassical = false,
   } = {},
+  hold,
 ) {
-  validateMdocCertificate(certificate, { at, certificateProfile });
+  validateMdocCertificate(certificate, { at, certificateProfile }, hold);
   // deferClassical is for retained evidence that a package verifier judges later: a
   // certificate-bound ES256 issuerAuth is verified at `at` without its deadline, and the result
   // names the signature in `classicalSignatures` for the caller's S2 evaluation at its own
@@ -215,7 +224,7 @@ export function verifyMdocStatusList(
     );
     if (token === undefined || token === null) return assessment;
     const { header, payload } = decodeJWS(token),
-      claims = parseJSON(payload.toString('utf8'));
+      claims = decodeJSON(payload);
     requireThat(
       header.alg === (legacy ? 'ES256' : 'ML-DSA-65') &&
         header.typ === 'statuslist+jwt' &&

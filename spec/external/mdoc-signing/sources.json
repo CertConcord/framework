@@ -117,6 +117,14 @@
       "scope": "Sections 11.1 and 11.5"
     },
     {
+      "id": "rfc9608",
+      "url": "https://www.rfc-editor.org/rfc/rfc9608.txt",
+      "sha256": "4952984e5b76585753daf6bf7fc83ad891e6fc40488a2df19752fa90c9abb0c5",
+      "bytes": 20344,
+      "retrievedAt": "2026-12-26",
+      "scope": "Sections 2 to 4"
+    },
+    {
       "id": "rfc9881",
       "url": "https://www.rfc-editor.org/rfc/rfc9881.txt",
       "sha256": "20ae3b519bc69e32989fa6e625ab8746453eddf457e20ddbfd79d841a44237a2",

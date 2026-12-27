@@ -1,0 +1,1620 @@
+{
+  "description": "A certificate with a privateKeyUsagePeriod: the clock on each side of each of its times, each fault of its form, its place in the order of the validity check, every check that calls the validity check, and the checks that do not read the extension.",
+  "note": "Each case edits the certificate of an input that is accepted without the edits: accepted-ml-dsa-44 of signhash-result-cases.json, accepted-server-id-ml-dsa-44 of signpolling-response-cases.json, the records explicit and token of submission-cases.json, and for issuer the chain ee-by-ca1, ca1-by-root of chain-cases.json, of which the second is edited. An edit has the form that extension-value-cases.json describes. The edits are in the signed part, so the signature of the issuer no longer fits: the certified key, the selection and the validity check do not verify it, and the chain check does not verify that of a last element that is not self-issued. The key is not edited, so the signature over the document still verifies. now is the clock of the client.",
+  "cases": [
+    {
+      "id": "period-one-second-before",
+      "rule": "period",
+      "call": "validity",
+      "now": 1767225599,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "period-at-the-start",
+      "rule": "period",
+      "call": "validity",
+      "now": 1767225600,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "period-inside",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "period-at-the-end",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798761600,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "period-one-second-after",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798761601,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "start-alone-one-second-before",
+      "rule": "period",
+      "call": "validity",
+      "now": 1767225599,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "start-alone-at-the-start",
+      "rule": "period",
+      "call": "validity",
+      "now": 1767225600,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "start-alone-long-after",
+      "rule": "period",
+      "call": "validity",
+      "now": 2211424330,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "end-alone-long-before",
+      "rule": "period",
+      "call": "validity",
+      "now": 1580704330,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "end-alone-at-the-end",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798761600,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "end-alone-one-second-after",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798761601,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "one-second-long-before",
+      "rule": "period",
+      "call": "validity",
+      "now": 1767225599,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "one-second-long-at-it",
+      "rule": "period",
+      "call": "validity",
+      "now": 1767225600,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "one-second-long-after",
+      "rule": "period",
+      "call": "validity",
+      "now": 1767225601,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "no-extension",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [],
+      "expect": "valid"
+    },
+    {
+      "id": "longer-than-the-certificate",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f31393930303130313030303030305a810f32303939303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "starts-before-the-certificate",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f31393930303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "ends-after-the-certificate",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303939303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "ended-in-1949",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f31393439303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "ends-in-2050",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303530303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "starts-in-year-0",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f30303030303130313030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "starts-on-29-february",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303234303232393030303030305a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "empty-by-one-second",
+      "rule": "period",
+      "call": "validity",
+      "now": 1767225600,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030315a810f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-empty"
+    },
+    {
+      "id": "empty-and-now-outside",
+      "rule": "period",
+      "call": "validity",
+      "now": 1798761601,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303237303130313030303030305a810f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-empty"
+    },
+    {
+      "id": "form-no-octets",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30070603551d100400"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-null",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004020500"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-set",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243122800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-constructed-octet-string",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004242422800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-no-member",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-octets-after-it",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302d0603551d1004263022800f32303236303130313030303030305a810f32303237303130313030303030305a0500"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-second-sequence",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "304f0603551d1004483022800f32303236303130313030303030305a810f32303237303130313030303030305a3022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-member-2-alone",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011820f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-member-2-after",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "303c0603551d1004353033800f32303236303130313030303030305a810f32303237303130313030303030305a820f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-member-2-between",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "303c0603551d1004353033800f32303236303130313030303030305a820f32303237303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-start-twice",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a800f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-start-twice-and-end",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "303c0603551d1004353033800f32303236303130313030303030305a800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-end-twice",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022810f32303237303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-start-and-end-twice",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "303c0603551d1004353033800f32303236303130313030303030305a810f32303237303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-end-before-start",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022810f32303237303130313030303030305a800f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-universal-tag",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011180f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-explicit-start",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301c0603551d1004153013a011180f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-explicit-end",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301c0603551d1004153013a111180f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-length-in-two-octets",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301b0603551d100414301281810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "form-member-unfinished",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302a0603551d1004233021800f32303236303130313030303030305a810f3230323730313031303030303030"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-empty",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301c0603551d1004153013800f32303236303130313030303030305a8100"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-without-z",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302a0603551d1004233021800f32303236303130313030303030305a810e3230323730313031303030303030"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-fraction",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302d0603551d1004263024800f32303236303130313030303030305a811132303237303130313030303030302e355a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-two-digit-year",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30290603551d1004223020800f32303236303130313030303030305a810d3237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-offset",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302f0603551d1004283026800f32303236303130313030303030305a811332303237303130313030303030302b30303030"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-without-seconds",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30290603551d1004223020800f32303236303130313030303030305a810d3230323730313031303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-second-60",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303036305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-minute-60",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030363030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-hour-24",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313234303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-month-13",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237313330313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-month-0",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303030313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-day-0",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130303030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-29-february-2027",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303232393030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-small-z",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030307a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-nul-after-it",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302c0603551d1004253023800f32303236303130313030303030305a811032303237303130313030303030305a00"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-space",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030205a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "start-without-z",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302a0603551d1004233021800e3230323630313031303030303030810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "start-fraction",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302d0603551d1004263024801132303236303130313030303030302e355a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "start-two-digit-year",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30290603551d1004223020800d3236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "start-second-60",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303036305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "start-29-february-2026",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303232393030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "start-malformed-alone",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30190603551d1004123010800e3230323630313031303030303030"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "end-malformed-alone",
+      "rule": "form",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30190603551d1004123010810e3230323730313031303030303030"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "selection-and-form",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "300a06032a03040101ff0400"
+        },
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "unsupported-critical-extension"
+    },
+    {
+      "id": "critical-ended",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301d0603551d100101ff04133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "unsupported-critical-extension"
+    },
+    {
+      "id": "critical-inside",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302e0603551d100101ff04243022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "unsupported-critical-extension"
+    },
+    {
+      "id": "longer-identifier",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301b0604551d100004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "valid"
+    },
+    {
+      "id": "twice",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        },
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303236303130313030303030305a810f32303237303130313030303030305a"
+        }
+      ],
+      "expect": "repeated-extension"
+    },
+    {
+      "id": "validity-malformed-and-form",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 4, 1], "action": "content",
+          "value": "00"
+        },
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "validity-malformed"
+    },
+    {
+      "id": "validity-empty-and-form",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 4, 0], "action": "content",
+          "value": "3435303130313030303030305a"
+        },
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "validity-period-empty"
+    },
+    {
+      "id": "form-and-valid-from-malformed",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "cert": {"validFrom": "x"},
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "empty-and-valid-to-mismatch",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "cert": {"validTo": "20400129043209Z"},
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303237303130313030303030305a810f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-empty"
+    },
+    {
+      "id": "ended-and-valid-to-mismatch",
+      "rule": "order",
+      "call": "validity",
+      "now": 1798027200,
+      "cert": {"validTo": "20400129043209Z"},
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "validity-mismatch"
+    },
+    {
+      "id": "form-and-no-time",
+      "rule": "order",
+      "call": "validity",
+      "now": -1,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "empty-and-no-time",
+      "rule": "order",
+      "call": "validity",
+      "now": -1,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303237303130313030303030305a810f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-empty"
+    },
+    {
+      "id": "early-and-no-time",
+      "rule": "order",
+      "call": "validity",
+      "now": -1,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030315a"
+        }
+      ],
+      "expect": "time-unavailable"
+    },
+    {
+      "id": "form-and-expired",
+      "rule": "order",
+      "call": "validity",
+      "now": 2211424331,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "empty-and-expired",
+      "rule": "order",
+      "call": "validity",
+      "now": 2211424331,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "302b0603551d1004243022800f32303237303130313030303030305a810f32303236303130313030303030305a"
+        }
+      ],
+      "expect": "private-key-period-empty"
+    },
+    {
+      "id": "ended-and-expired",
+      "rule": "order",
+      "call": "validity",
+      "now": 2211424331,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "certificate-expired"
+    },
+    {
+      "id": "early-and-expired",
+      "rule": "order",
+      "call": "validity",
+      "now": 2211424331,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303939303130313030303030305a"
+        }
+      ],
+      "expect": "certificate-expired"
+    },
+    {
+      "id": "early-and-not-yet-valid",
+      "rule": "order",
+      "call": "validity",
+      "now": 1580704329,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030315a"
+        }
+      ],
+      "expect": "certificate-not-yet-valid"
+    },
+    {
+      "id": "ended-and-not-yet-valid",
+      "rule": "order",
+      "call": "validity",
+      "now": 1580704329,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303130303130313030303030305a"
+        }
+      ],
+      "expect": "certificate-not-yet-valid"
+    },
+    {
+      "id": "submission-explicit-at-the-end",
+      "rule": "callers",
+      "call": "submission-explicit",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303130305a"
+        }
+      ],
+      "expect": "submittable"
+    },
+    {
+      "id": "submission-explicit-one-second-after",
+      "rule": "callers",
+      "call": "submission-explicit",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303035395a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "submission-explicit-at-the-start",
+      "rule": "callers",
+      "call": "submission-explicit",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303130305a"
+        }
+      ],
+      "expect": "submittable"
+    },
+    {
+      "id": "submission-explicit-one-second-before",
+      "rule": "callers",
+      "call": "submission-explicit",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303130315a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "submission-explicit-form",
+      "rule": "callers",
+      "call": "submission-explicit",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "submission-token-at-the-end",
+      "rule": "callers",
+      "call": "submission-token",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303130305a"
+        }
+      ],
+      "expect": "submittable"
+    },
+    {
+      "id": "submission-token-one-second-after",
+      "rule": "callers",
+      "call": "submission-token",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303035395a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "submission-token-at-the-start",
+      "rule": "callers",
+      "call": "submission-token",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303130305a"
+        }
+      ],
+      "expect": "submittable"
+    },
+    {
+      "id": "submission-token-one-second-before",
+      "rule": "callers",
+      "call": "submission-token",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303130315a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "submission-token-form",
+      "rule": "callers",
+      "call": "submission-token",
+      "now": 1798027260,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "sign-request-at-the-end",
+      "rule": "callers",
+      "call": "sign-request",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "ready"
+    },
+    {
+      "id": "sign-request-one-second-after",
+      "rule": "callers",
+      "call": "sign-request",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "sign-request-at-the-start",
+      "rule": "callers",
+      "call": "sign-request",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "ready"
+    },
+    {
+      "id": "sign-request-one-second-before",
+      "rule": "callers",
+      "call": "sign-request",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030315a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "sign-request-form",
+      "rule": "callers",
+      "call": "sign-request",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "result-at-the-end",
+      "rule": "callers",
+      "call": "result",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "accepted"
+    },
+    {
+      "id": "result-one-second-after",
+      "rule": "callers",
+      "call": "result",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "result-at-the-start",
+      "rule": "callers",
+      "call": "result",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "accepted"
+    },
+    {
+      "id": "result-one-second-before",
+      "rule": "callers",
+      "call": "result",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030315a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "result-form",
+      "rule": "callers",
+      "call": "result",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "signhash-at-the-end",
+      "rule": "callers",
+      "call": "signhash",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "accepted"
+    },
+    {
+      "id": "signhash-one-second-after",
+      "rule": "callers",
+      "call": "signhash",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "signhash-at-the-start",
+      "rule": "callers",
+      "call": "signhash",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "accepted"
+    },
+    {
+      "id": "signhash-one-second-before",
+      "rule": "callers",
+      "call": "signhash",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030315a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "signhash-form",
+      "rule": "callers",
+      "call": "signhash",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "poll-at-the-end",
+      "rule": "callers",
+      "call": "poll",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "accepted"
+    },
+    {
+      "id": "poll-one-second-after",
+      "rule": "callers",
+      "call": "poll",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "private-key-period-ended"
+    },
+    {
+      "id": "poll-at-the-start",
+      "rule": "callers",
+      "call": "poll",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "accepted"
+    },
+    {
+      "id": "poll-one-second-before",
+      "rule": "callers",
+      "call": "poll",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011800f32303236313232333132303030315a"
+        }
+      ],
+      "expect": "private-key-not-yet-usable"
+    },
+    {
+      "id": "poll-form",
+      "rule": "callers",
+      "call": "poll",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "private-key-period-malformed"
+    },
+    {
+      "id": "late-result-after-the-end",
+      "rule": "callers",
+      "call": "late-result",
+      "now": 1798027200,
+      "arrivedAt": 1798027201,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333132303030305a"
+        }
+      ],
+      "expect": "accepted"
+    },
+    {
+      "id": "certified-key-ended",
+      "rule": "not-read",
+      "call": "certified-key",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "certified"
+    },
+    {
+      "id": "certified-key-form",
+      "rule": "not-read",
+      "call": "certified-key",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "certified"
+    },
+    {
+      "id": "selection-ended",
+      "rule": "not-read",
+      "call": "selection",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "selected"
+    },
+    {
+      "id": "selection-form",
+      "rule": "not-read",
+      "call": "selection",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "selected"
+    },
+    {
+      "id": "issuer-ended",
+      "rule": "not-read",
+      "call": "issuer",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "301a0603551d1004133011810f32303236313232333131353935395a"
+        }
+      ],
+      "expect": "chain-consistent"
+    },
+    {
+      "id": "issuer-form",
+      "rule": "not-read",
+      "call": "issuer",
+      "now": 1798027200,
+      "edits": [
+        {
+          "path": [0, 7, 0], "action": "append",
+          "value": "30090603551d1004023000"
+        }
+      ],
+      "expect": "chain-consistent"
+    }
+  ]
+}

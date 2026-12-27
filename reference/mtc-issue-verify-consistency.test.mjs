@@ -349,20 +349,26 @@ test('IG1: a CA key outside the issuance scope is refused before log.append', as
   assert.deepEqual(f.rows(), []);
 });
 
-test('IG1: a retained appended entry the profile rejects is voided on its certification path', (t) =>
-  voidedDurably(t, async (f) => {
-    // The residue of the earlier issuer (Labs A1): an Ed25519 PERSON-SIGN entry, APPENDED.
-    const key = bindClassicalFixture(generateKeyPairSync('ed25519')),
-      request = f.signedWithoutRACheck(key),
+// The residue of an earlier issuer: a PERSON-SIGN entry that is in the log and APPENDED.
+const retained = (key, extraExtensions = []) => async (f) => {
+    const request = f.signedWithoutRACheck(key),
       authorization = readControl(request.rar, 'RegistrationAuthorization', f.ra.certificate),
       id = issuanceRequestID(authorization),
       tbs = rawMTCTBS({ publicKey: key.publicKey, subject: p.name('Synthetic MTC issuance subject'),
-        profileID: PERSON }, { caID: f.scope.issuerID, logNumber: 1, index: 0 });
+        profileID: PERSON, extraExtensions }, { caID: f.scope.issuerID, logNumber: 1, index: 0 });
     assert.equal(f.state.issuer.log.append(m.logEntryFromTBS(tbs), id), 0);
     f.journal().put('mtc-issuance', id, { state: 'APPENDED', tbs, index: 0, rarHash: c.sha512(request.rar),
       profileID: PERSON, appendedAt: at });
     return request;
-  }, 'MTC_DOCUMENT_KEY_ALGORITHM'));
+  };
+test('IG1: a retained appended entry the profile rejects is voided on its certification path', (t) =>
+  // Labs A1: an Ed25519 key.
+  voidedDurably(t, retained(bindClassicalFixture(generateKeyPairSync('ed25519'))), 'MTC_DOCUMENT_KEY_ALGORITHM'));
+test('a retained appended entry with noRevAvail and CRL distribution points is voided', (t) =>
+  voidedDurably(t, retained(c.generate('ml-dsa-65'), [
+    p.extension('2.5.29.56', c.der(5, Buffer.alloc(0))),
+    p.extension('2.5.29.31', c.seq(c.seq(c.der(0xa0, c.der(0xa0, c.der(0x86, Buffer.from('http://crl.example/a'))))))),
+  ]), 'MTC_NO_REVOCATION_CONFLICT'));
 
 // A mirror that is unavailable or returns an invalid cosignature is a mirror-side fault a retry
 // can cure: the quorum is short, and the request stays APPENDED for reconciliation.

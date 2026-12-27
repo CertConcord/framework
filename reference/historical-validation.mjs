@@ -13,6 +13,7 @@ import { failureMark } from './timestamp.mjs';
 import {
   VerificationError,
   VerificationEvaluation,
+  outranks,
   verificationOutcome,
   verificationResult,
 } from './verification-result.mjs';
@@ -314,8 +315,7 @@ export function verifyPreservedDocument({
       },
     }).verify(originalBytes),
   );
-  const order = ['VALID', 'INDETERMINATE', 'UNSUPPORTED', 'INVALID'];
-  const stronger = (a, b) => order.indexOf(a.overall) > order.indexOf(b?.overall ?? 'VALID');
+  const stronger = (a, b) => outranks(a, b ?? { overall: 'VALID' });
   // A selected mdoc status window cannot mask missing original-byte visibility.
   // Other formats retain their existing reason precedence.
   const visibilityDominates = (other) =>

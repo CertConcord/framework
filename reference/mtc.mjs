@@ -35,6 +35,7 @@ import {
 import { verify as cryptoVerify } from 'node:crypto';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
 import { VerificationError } from './verification-result.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 
 // DTI draft-03 section 20: published implementation limits. Input beyond either is
 // UNSUPPORTED with a reason naming the limit, never INVALID.
@@ -543,13 +544,19 @@ const parseTBS = (tbs) => parseCertificate(certificateFromTBS(tbs, OID.mtc, Buff
  * entry, proof or cosignature exists, so issuance admits only what verification accepts.
  * Optional inputs add their checks: `caID` the issuer name, `profileID` the profile rules,
  * `entries` and `index` the binding of the TBS to the logged entry. A subject key that the
- * profile does not select is UNSUPPORTED; `deferUnsupported` leaves that to the caller.
+ * profile does not select is UNSUPPORTED; `deferUnsupported` leaves that to the caller. A
+ * certificate that contradicts itself about revocation is refused last, or noted with `hold`.
  */
-export function requireMTCTBS(
+export function requireMTCTBS(certificate, options, hold) {
+  return reportingFaults(hold, (hold) => checkedMTCTBS(certificate, options, hold));
+}
+function checkedMTCTBS(
   certificate,
   { caID, profileID, entries, index, deferUnsupported = false } = {},
+  hold,
 ) {
   const c = Buffer.isBuffer(certificate) ? parseTBS(certificate) : certificate;
+  hold(c.extensions, 'MTC', 'MTC_CERTIFICATE_PROFILE');
   requireThat(
     (caID === undefined || equal(c.issuer, anchorName(caID))) &&
       c.algorithm === OID.mtc &&
@@ -624,7 +631,15 @@ export function issueMTC(
   }));
   return certificateFromTBS(tbs, OID.mtc, encodeProof({ start, end, inclusion, signatures }));
 }
-export function verifyMTC(
+/**
+ * Verify one certificate under the relying party's log, cosigner and revocation inputs. A
+ * certificate that contradicts itself about revocation is refused after every other check, a
+ * revoked serial number included, or noted with the `hold` of a caller that reports it.
+ */
+export function verifyMTC(raw, options, hold) {
+  return reportingFaults(hold, (hold) => verifiedMTC(raw, options, hold));
+}
+function verifiedMTC(
   raw,
   {
     caID,
@@ -643,6 +658,7 @@ export function verifyMTC(
     profileID,
     ...rules
   },
+  hold,
 ) {
   // An empty member list, or an integer threshold above the member count, is a cosigner policy
   // that no member set can satisfy. It is missing relying-party trust input, reported after the
@@ -684,7 +700,7 @@ export function verifyMTC(
     throw new VerificationError('MTC_INDEPENDENT_POLICY_REQUIRED', 'INDETERMINATE', 'transparency');
   if (bytes(raw).length > MTC_CERTIFICATE_LIMIT) throw unsupported('MTC_CERTIFICATE_SIZE_LIMIT');
   const c = parseCertificate(raw);
-  requireMTCTBS(c, { caID, profileID, deferUnsupported: true });
+  requireMTCTBS(c, { caID, profileID, deferUnsupported: true }, hold);
   requireThat(
     c.serial > 0n && c.serial <= 0xffffffffffffffffn && at >= c.notBefore && at <= c.notAfter,
     'MTC_SERIAL_OR_TIME',

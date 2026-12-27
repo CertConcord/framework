@@ -1,6 +1,4 @@
-import { createPublicKey, X509Certificate } from 'node:crypto';
-import { decode as decodeISO } from './cose.mjs';
-import { parseJSON } from './json.mjs';
+import { decode } from './cose.mjs';
 import {
   requireThat,
   unb64u,
@@ -17,139 +15,41 @@ import {
 import { issuePermit, readControl } from './state.mjs';
 import { requireAuthority } from './authority-history.mjs';
 import { classicalKeyTier } from './classical-deadline.mjs';
-const decoder = {
-  decode: decodeISO,
-  decodeMultiple(input) {
-    const values = [];
-    let offset = 0;
-    while (offset < input.length) {
-      const result = decodeISO(input.subarray(offset), { allowTrailing: true });
-      values.push(result.value);
-      offset += result.bytesRead;
-    }
-    return values;
-  },
-};
-export function cosePublicKey(cose) {
-  requireThat(cose instanceof Map, 'COSE_KEY');
-  const get = (n) => cose.get(n),
-    algorithm = get(3);
-  let jwk;
-  if (algorithm === -7) {
-    requireThat(
-      get(1) === 2 && get(-1) === 1 && get(-2)?.length === 32 && get(-3)?.length === 32,
-      'COSE_EC',
-    );
-    jwk = { kty: 'EC', crv: 'P-256', x: b64u(get(-2)), y: b64u(get(-3)) };
-  } else if (algorithm === -8) {
-    requireThat(get(1) === 1 && get(-1) === 6 && get(-2)?.length === 32, 'COSE_OKP');
-    jwk = { kty: 'OKP', crv: 'Ed25519', x: b64u(get(-2)) };
-  } else throw Error('UNSUPPORTED_CREDENTIAL_ALGORITHM');
-  return createPublicKey({ key: jwk, format: 'jwk' });
-}
-export function clientData(raw, { type, challenge, origin }) {
-  const json = parseJSON(new TextDecoder('utf-8', { fatal: true }).decode(raw), { maxBytes: 8192 });
-  requireThat(
-    json !== null &&
-      typeof json === 'object' &&
-      !Array.isArray(json) &&
-      json.type === type &&
-      json.challenge === b64u(challenge) &&
-      json.origin === origin &&
-      (!Object.hasOwn(json, 'crossOrigin') || json.crossOrigin === false) &&
-      !Object.hasOwn(json, 'topOrigin'),
-    'WEBAUTHN_CLIENT_DATA',
-  );
-  return json;
-}
-export function authenticatorData(raw, { rpID, uv = true }) {
-  requireThat(raw.length >= 37 && raw.length <= 65536, 'AUTHENTICATOR_DATA');
-  requireThat(equal(raw.subarray(0, 32), sha256(Buffer.from(rpID))), 'RP_ID_HASH');
-  const flags = raw[32];
-  requireThat(flags & 1, 'USER_PRESENCE_REQUIRED');
-  if (uv) requireThat(flags & 4, 'USER_VERIFICATION_REQUIRED');
-  requireThat(!(flags & 16) || flags & 8, 'BACKUP_FLAGS');
-  requireThat(!(flags & 0x22), 'RESERVED_AUTH_FLAGS');
-  return {
-    flags,
-    counter: raw.readUInt32BE(33),
-    backupEligible: !!(flags & 8),
-    backedUp: !!(flags & 16),
-  };
-}
-function authenticatorExtensions(value) {
-  requireThat(
-    value instanceof Map && [...value.keys()].every((key) => typeof key === 'string'),
-    'AUTHENTICATOR_EXTENSIONS',
-  );
-}
+import { attestationPathReason } from './key-attestation.mjs';
+import {
+  cosePublicKey,
+  clientData,
+  authenticatorData,
+  authenticatorExtensions,
+  readRegistration,
+  requirePackedCertificate,
+} from './webauthn-registration.mjs';
+export { cosePublicKey, clientData, authenticatorData };
+/**
+ * Verifies a registration. `attestationVerified` is true only when the attestation statement, its
+ * certificate, the path to one of `attestationRoots` and a current GOOD status of every
+ * certificate below the root have been checked. What is wrong or revoked is refused. When an input
+ * is missing the registration is returned with `attestationVerified` false and `attestationReason`.
+ * `attestationStatus(certificate, { at, issuer })` is the trusted status adapter of the server.
+ */
 export function verifyRegistration(
   response,
-  { challenge, origin, rpID, uv = true, attestationRoots = [] },
+  { challenge, origin, rpID, uv = true, attestationRoots = [], attestationStatus, at = now() },
 ) {
-  requireThat(response.type === 'public-key' && response.id === response.rawId, 'CREDENTIAL_ID');
-  const rawId = unb64u(response.rawId),
-    client = unb64u(response.response.clientDataJSON);
-  clientData(client, { type: 'webauthn.create', challenge, origin });
-  const attestation = decoder.decode(unb64u(response.response.attestationObject));
-  requireThat(attestation instanceof Map, 'ATTESTATION_OBJECT');
-  const auth = Buffer.from(attestation.get('authData')),
-    data = authenticatorData(auth, { rpID, uv });
-  requireThat(data.flags & 64, 'ATTESTED_DATA_REQUIRED');
-  requireThat(auth.length >= 55, 'ATTESTED_DATA');
-  const len = auth.readUInt16BE(53);
-  requireThat(
-    len > 0 && 55 + len < auth.length && equal(auth.subarray(55, 55 + len), rawId),
-    'ATTESTED_CREDENTIAL_ID',
-  );
-  const encodedKeys = decoder.decodeMultiple(auth.subarray(55 + len));
-  requireThat(encodedKeys.length === (data.flags & 128 ? 2 : 1), 'ATTESTATION_TRAILING');
-  const publicKey = cosePublicKey(encodedKeys[0]),
-    fmt = attestation.get('fmt'),
-    statement = attestation.get('attStmt');
-  if (data.flags & 128) authenticatorExtensions(encodedKeys[1]);
-  let attestationVerified = false;
-  if (fmt === 'none')
-    requireThat(statement instanceof Map && statement.size === 0, 'NONE_ATTESTATION');
-  else if (fmt === 'packed') {
-    const chain = statement.get('x5c'),
-      sig = statement.get('sig');
-    let verifier = publicKey;
-    if (chain) {
-      requireThat(
-        Array.isArray(chain) && chain.length > 0 && chain.length <= 8,
-        'ATTESTATION_CHAIN',
-      );
-      const certs = chain.map((c) => new X509Certificate(c));
-      for (let i = 0; i < certs.length; i++) {
-        const cert = certs[i];
-        requireThat(
-          Date.now() >= Date.parse(cert.validFrom) && Date.now() < Date.parse(cert.validTo),
-          'ATTESTATION_CERT_TIME',
-        );
-        const issuer = certs[i + 1] ?? attestationRoots.find((r) => cert.verify(r.publicKey));
-        requireThat(issuer && cert.verify(issuer.publicKey), 'ATTESTATION_CHAIN_TRUST');
-      }
-      verifier = certs[0].publicKey;
-      attestationVerified = true;
-    }
-    requireThat(
-      statement.get('alg') === (verifier.asymmetricKeyType === 'ec' ? -7 : -8) &&
-        verify(Buffer.concat([auth, sha256(client)]), sig, verifier),
-      'ATTESTATION_SIGNATURE',
-    );
-  } else throw Error('UNSUPPORTED_ATTESTATION_FORMAT');
-  return {
-    credentialID: rawId,
-    publicKey,
-    publicKeyDER: spki(publicKey),
-    aaguid: auth.subarray(37, 53),
-    ...data,
-    attestationVerified,
-    assurance: 'UNASSESSED',
-    rpID,
+  const { registration, chain, certificate } = readRegistration(response, {
+    challenge,
     origin,
-  };
+    rpID,
+    uv,
+  });
+  if (!chain) return registration;
+  requirePackedCertificate(certificate, registration.aaguid);
+  const attestationReason = attestationPathReason(
+    chain,
+    { roots: attestationRoots, status: attestationStatus },
+    at,
+  );
+  return { ...registration, attestationVerified: attestationReason === null, attestationReason };
 }
 /** The exact bytes committed by H("WebAuthnAssertion", ...) and retained as activation evidence. */
 export function webauthnAssertionBody(response, credentialID) {
@@ -175,7 +75,7 @@ export function verifyAssertionBytes(
     !(data.flags & 64) && (data.flags & 128 || auth.length === 37),
     'ASSERTION_AUTH_DATA',
   );
-  if (data.flags & 128) authenticatorExtensions(decoder.decode(auth.subarray(37)));
+  if (data.flags & 128) authenticatorExtensions(decode(auth.subarray(37)));
   requireThat(
     verify(Buffer.concat([auth, sha256(clientDataJSON)]), signature, publicKey),
     'ASSERTION_SIGNATURE',

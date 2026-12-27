@@ -1,0 +1,25 @@
+{
+  "description": "A refused status with a body that has no challenge, and a certInfo that is not the Boolean true for a response without cert/validTo.",
+  "note": "The other inputs of a case are those of the case that it names in \"of\", in challenge-cases.json or validity-cases.json.",
+  "cases": [
+    {
+      "id": "refused-status-and-body-without-challenge",
+      "check": "challenge",
+      "of": "in-band-200",
+      "reply": {
+        "status": 500,
+        "body": {}
+      },
+      "expect": {"result": "response-refused", "status": 500}
+    },
+    {
+      "id": "refused-status-and-body-null",
+      "check": "challenge",
+      "of": "in-band-200",
+      "reply": {"status": 400, "body": null},
+      "expect": {"result": "response-refused", "status": 400}
+    },
+    {"id": "cert-info-one-without-valid-to", "check": "validity", "of": "valid-to-absent-cert-info-true", "certInfo": 1, "expect": "valid"},
+    {"id": "cert-info-text-without-valid-to", "check": "validity", "of": "valid-to-absent-cert-info-true", "certInfo": "true", "expect": "valid"}
+  ]
+}

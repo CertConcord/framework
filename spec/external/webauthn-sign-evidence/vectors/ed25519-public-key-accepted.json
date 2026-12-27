@@ -1,0 +1,52 @@
+{
+  "scope": "Synthetic Ed25519 public keys for the key check in this repository. No private key or signature belongs to them, and no authenticator or log uses them.",
+  "decoding": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.3",
+  "orders": {
+    "prime": "The order of the point is L.",
+    "mixed": "The order of the point is 2, 4 or 8 times L."
+  },
+  "keys": [
+    {
+      "id": "prime-order-with-y-in-the-first-two-and-the-last-byte-ef0f",
+      "publicKeyHex": "ef0f00000000000000000000000000000000000000000000000000000000007f",
+      "order": "prime",
+      "expected": "read"
+    },
+    {
+      "id": "prime-order-with-y-in-the-first-two-and-the-last-byte-ff15",
+      "publicKeyHex": "ff1500000000000000000000000000000000000000000000000000000000007f",
+      "order": "prime",
+      "expected": "read"
+    },
+    {
+      "id": "mixed-order-with-y-in-the-first-two-and-the-last-byte-ef01",
+      "publicKeyHex": "ef0100000000000000000000000000000000000000000000000000000000007f",
+      "order": "mixed",
+      "expected": "read"
+    },
+    {
+      "id": "mixed-order-with-y-in-the-first-two-and-the-last-byte-f901",
+      "publicKeyHex": "f90100000000000000000000000000000000000000000000000000000000007f",
+      "order": "mixed",
+      "expected": "read"
+    },
+    {
+      "id": "mixed-order-73e4",
+      "publicKeyHex": "73e401b94b4ecf548a81b6ee8a3459dc88ed812fe9281779d62af1c8d81ed417",
+      "order": "mixed",
+      "expected": "read"
+    },
+    {
+      "id": "mixed-order-c936",
+      "publicKeyHex": "c93611524daa7f285c88a2f53bb9b098eb92d09519eeadc40f7cf7d5eea59811",
+      "order": "mixed",
+      "expected": "read"
+    },
+    {
+      "id": "mixed-order-with-y-equal-to-p-minus-10",
+      "publicKeyHex": "e3ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "order": "mixed",
+      "expected": "read"
+    }
+  ]
+}

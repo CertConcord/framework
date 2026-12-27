@@ -14,7 +14,7 @@ import { nativeUint8Copy } from './vendor/mdoc-signing/native-bytes.mjs';
 import { verifyStatusList } from './openid.mjs';
 import { verifyMdocStatusList } from './mdoc.mjs';
 import { decodeJWS } from './jose.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import { decode, get, sign1SignatureValue } from './cose.mjs';
 import { parseDER } from './core.mjs';
 import {
@@ -104,10 +104,11 @@ export function verifyPqMdocStatusList(
   });
   if (assessed.status === 'INVALID')
     return statusResult('INVALID',
-      assessed.reason === 'STATUS_LIST_STREAM' ? 'MDOC_STATUS_INVALID' : assessed.reason);
+      { STATUS_LIST_STREAM: 'MDOC_STATUS_INVALID', STATUS_LIST_TTL: 'MDOC_STATUS_TTL' }[assessed.reason] ??
+        assessed.reason);
   try {
     const { header, payload } = decodeJWS(token);
-    const claims = parseJSON(payload.toString('utf8'));
+    const claims = decodeJSON(payload);
     if (
       header.alg !== 'ML-DSA-65' ||
       header.typ !== 'statuslist+jwt' ||

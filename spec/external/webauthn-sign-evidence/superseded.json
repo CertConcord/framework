@@ -1,0 +1,356 @@
+{
+  "format": "superseded-index-1",
+  "entries": [
+    {
+      "file": "vectors/rsa-timestamp-root-form.json",
+      "array": "/roots",
+      "id": "usage-certificate-signing-with-zero-bits",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "certificate-chain"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-key-usage-encoding.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-form.json",
+      "array": "/cases",
+      "id": "attribute-value-not-der",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "attribute-values"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-form.json",
+      "array": "/roots",
+      "id": "extension-unknown-and-critical",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "root-form"
+      },
+      "since": "Draft 01 snapshot: critical extensions, RSA certificates and signed attributes",
+      "heldBy": "vectors/timestamp-certificate-critical-extension.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-form.json",
+      "array": "/roots",
+      "id": "usage-certificate-signing-with-zero-bits",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "root-form"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-key-usage-encoding.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-key-usage.json",
+      "array": "/forms",
+      "id": "second-byte-of-zero-bits",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "key-usage"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-key-usage-encoding.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-purpose.json",
+      "array": "/cases",
+      "id": "unknown-critical-extension",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "signer-form"
+      },
+      "since": "Draft 01 snapshot: critical extensions, RSA certificates and signed attributes",
+      "heldBy": "vectors/timestamp-certificate-critical-extension.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-purpose.json",
+      "array": "/forms",
+      "id": "digital-signature-and-certificate-signing",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "key-usage"
+      },
+      "since": "Draft 01 snapshot: critical extensions, RSA certificates and signed attributes",
+      "heldBy": "vectors/timestamp-certificate-key-usage.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-purpose.json",
+      "array": "/forms",
+      "id": "digital-signature-and-decipher-only",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "key-usage"
+      },
+      "since": "Draft 01 snapshot: critical extensions, RSA certificates and signed attributes",
+      "heldBy": "vectors/timestamp-certificate-key-usage.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-purpose.json",
+      "array": "/forms",
+      "id": "digital-signature-with-zero-bits",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "key-usage"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-key-usage-encoding.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-purpose.json",
+      "array": "/forms",
+      "id": "unknown-critical-extension",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "key-purpose"
+      },
+      "since": "Draft 01 snapshot: critical extensions, RSA certificates and signed attributes",
+      "heldBy": "vectors/timestamp-certificate-critical-extension.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-purpose.json",
+      "array": "/rsa",
+      "id": "rsa-signing-time-with-a-damaged-length",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "signed-attributes"
+      },
+      "since": "Draft 01 snapshot: critical extensions, RSA certificates and signed attributes",
+      "heldBy": "vectors/timestamp-signed-attributes.json"
+    },
+    {
+      "file": "vectors/timestamp-certificate-purpose.json",
+      "array": "/rsa",
+      "id": "rsa-unknown-critical-extension",
+      "earlier": {
+        "expected": "certificate-chain"
+      },
+      "now": {
+        "expected": "certificate-purpose"
+      },
+      "since": "Draft 01 snapshot: critical extensions, RSA certificates and signed attributes",
+      "heldBy": "vectors/timestamp-certificate-critical-extension.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/cases",
+      "id": "unknown-type-with-a-damaged-value",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "attribute-values"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/cases",
+      "id": "unknown-type-with-two-values",
+      "earlier": {
+        "expected": "read"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "algorithm-protection-with-one-value",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "algorithm-protection-with-the-digest-algorithm-with-null",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "algorithm-protection-with-the-digest-algorithm-with-null-and-none-in-the-signer",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "algorithm-protection-with-the-digest-algorithm-without-parameters",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "algorithm-protection-with-the-digest-algorithm-without-parameters-and-none-in-the-signer",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "both-algorithm-protections",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "registered-algorithm-protection-with-the-digest-algorithm-without-parameters",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "registered-algorithm-protection-with-the-digest-algorithm-without-parameters-and-none-in-the-signer",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "unknown-type-with-a-damaged-value",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "unknown-type-with-one-value",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "unknown-type-with-the-same-value-twice",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "unknown-type-with-two-values",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    },
+    {
+      "file": "vectors/timestamp-signed-attributes.json",
+      "array": "/rsa",
+      "id": "unknown-type-without-a-value",
+      "earlier": {
+        "expected": "signature"
+      },
+      "now": {
+        "expected": "attribute-order"
+      },
+      "since": "Draft 01 snapshot: versions and DER encoding of timestamp tokens",
+      "heldBy": "vectors/timestamp-token-versions.json"
+    }
+  ]
+}

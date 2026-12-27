@@ -3,7 +3,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { requireThat, fields } from '../core.mjs';
-import { parseJSON } from '../json.mjs';
+import { decodeJSON } from '../json.mjs';
 
 export async function validateResult(record, artifactDirectory) {
   fields(record, [
@@ -133,6 +133,6 @@ export async function validateResult(record, artifactDirectory) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [file, directory] = process.argv.slice(2);
   requireThat(file && directory, 'ASSESSMENT_ARGUMENTS');
-  const record = parseJSON(await readFile(file, 'utf8'), { maxBytes: 8 * 1024 * 1024 });
+  const record = decodeJSON(await readFile(file), { maxBytes: 8 * 1024 * 1024 });
   console.log(JSON.stringify(await validateResult(record, directory), null, 2));
 }

@@ -225,7 +225,7 @@ function retirement(input, hold) {
   // A CRL can state the revocation of the TSA more than once: an entry, revokedGroups and toBeRevoked groups. When a
   // delta lists the TSA too, the entry of the base counts beside the delta's, whose date may be later than that of a hold or a
   // revocation in the base. Each statement is judged alone and the least favourable result stands; of equal results, that of the earliest statement.
-  return [...crl.targetEntries, ...baseEntries].map(entry => statementResult(entry, timestamp, observed))
+  return [...crl.targetEntries, ...baseEntries].map(entry => statementResult(entry, timestamp, observed, crl.nameFormNeighbour === true))
     .sort((a, b) => severity(a) - severity(b) || a.revocationTime - b.revocationTime || (a.reasonCode ?? -1) - (b.reasonCode ?? -1))[0];
 }
 
@@ -235,7 +235,9 @@ const SEVERITY = ['REJECTED', 'UNSUPPORTED', 'INDETERMINATE', 'BOUNDED_PRE_REVOC
 const severity = ({decision, reasons}) => reasons[0] === 'TSA_KEY_COMPROMISE' ? -1 : SEVERITY.indexOf(decision);
 
 // What one statement that the TSA is revoked allows for the token (section P4.3).
-function statementResult({revocationTime, reason, invalidityDate, timeBound}, timestamp, observed) {
+// nameFormNeighbour: the CRL holds a statement beside the TSA's listing whose issuer cannot be compared; whatever its time it may
+// be an earlier revocation, so the token cannot be shown to precede the revocation.
+function statementResult({revocationTime, reason, invalidityDate, timeBound}, timestamp, observed, nameFormNeighbour) {
   const shown = {...observed, revocationTime, reasonCode: reason, invalidityDate};
   if (reason === null)
     return result('REJECTED', 'TSA_CRL_REASON_MISSING', shown);
@@ -256,6 +258,7 @@ function statementResult({revocationTime, reason, invalidityDate, timeBound}, ti
     return result('INDETERMINATE', 'TSA_TOKEN_AFTER_SIGNED_INVALIDITY', shown);
   // An upper-bound revokedGroups time cannot show the token preceded the revocation.
   if (timeBound) return result('INDETERMINATE', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', shown);
+  if (nameFormNeighbour) return result('UNSUPPORTED', 'CRL_ISSUER_NAME_FORM_UNSUPPORTED', shown);
   return result('BOUNDED_PRE_REVOCATION_CLAIM', null, shown);
 }
 

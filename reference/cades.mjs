@@ -22,6 +22,7 @@ import {
   proofProtectionDeadline,
 } from './ades-cms.mjs';
 import { validateCAdESMaterial } from './cades-validation.mjs';
+import { firstWithOutcome } from './verification-result.mjs';
 
 // EN 319 122-1 V1.3.1, clauses 5.5.2 and 5.5.3. These are standard CMS
 // attributes; the original SignerInfo's six signed fields are never re-encoded.
@@ -55,7 +56,7 @@ function attempt(failures, fn) {
 }
 function outcome(failures) {
   for (const kind of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
-    const found = failures.find((f) => f?.overall === kind);
+    const found = firstWithOutcome(failures, kind);
     if (found) return found;
   }
   return result('VALID', 'CADES_VALID');

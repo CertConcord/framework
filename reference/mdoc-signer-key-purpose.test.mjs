@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash, sign } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import { evaluateMdocSigningDocument } from './mdoc-signing-pq.mjs';
-import { b64u, der, generate, integer, octet, oid, seq, spki } from './core.mjs';
+import { b64u, der, generate, integer, octet, oid, parseDER, seq, spki } from './core.mjs';
 import { publicJWK, signJWS } from './jose.mjs';
 import { extension, name } from './pki.mjs';
 import {
@@ -49,9 +49,11 @@ function certificate({
   critical = true,
   extra = [],
   usage = ca ? [1, 0x06] : [7, 0x80],
+  subject = name(label),
+  parameters = [],
   encode: encodeField = (field) => field,
 }) {
-  const algorithm = seq(oid('2.16.840.1.101.3.4.3.18'));
+  const algorithm = seq(oid('2.16.840.1.101.3.4.3.18'), ...parameters);
   const constraints = ca
     ? seq(der(1, Buffer.from([255])), ...(pathLen === undefined ? [] : [integer(pathLen)]))
     : seq();
@@ -61,7 +63,7 @@ function certificate({
     algorithm,
     subjects.get(issuer) ?? name(label),
     seq(utcTime(at - 100), utcTime(at + 10000)),
-    name(label),
+    subject,
     spki(key.publicKey),
     encodeField(
       der(
@@ -79,12 +81,18 @@ function certificate({
   );
   const signature = sign(null, tbs, issuerKey.privateKey);
   const raw = seq(tbs, algorithm, der(3, Buffer.concat([Buffer.from([0]), signature])));
-  subjects.set(raw, name(label));
+  subjects.set(raw, subject);
   return raw;
 }
 
 // One complete v3 document, holder proof and status token under a fresh ML-DSA-65 path.
-function evaluate({ leaf = {}, intermediates = [], changes = () => ({}) } = {}) {
+function evaluate({
+  leaf = {},
+  intermediates = [],
+  anchor = {},
+  revoked = false,
+  changes = () => ({}),
+} = {}) {
   const rootKey = generate('ml-dsa-65');
   const root = certificate({
     label: 'Synthetic root',
@@ -92,6 +100,7 @@ function evaluate({ leaf = {}, intermediates = [], changes = () => ({}) } = {}) 
     key: rootKey,
     issuerKey: rootKey,
     ca: true,
+    ...anchor,
   });
   let issuer = root;
   let issuerKey = rootKey;
@@ -171,10 +180,13 @@ function evaluate({ leaf = {}, intermediates = [], changes = () => ({}) } = {}) 
   const prepared = prepareDocumentSignature(document, {
     credential,
     publicKey: documentKey.publicKey,
+    // The complete entry below judges the certificate; some of these are wrong on purpose.
+    credentialCheck: 'NOT_CHECKED',
   });
   const proof = prepareHolderAuthentication(sessionTranscript, {
     holderPublicKey: holder.publicKey,
     profileID: BASE_PROFILE,
+    credentialCheck: 'NOT_CHECKED',
   });
   const input = {
     document,
@@ -194,7 +206,7 @@ function evaluate({ leaf = {}, intermediates = [], changes = () => ({}) } = {}) 
         iat: at - 5,
         exp: at + 295,
         ttl: 300,
-        status_list: { bits: 1, lst: b64u(deflateSync(Buffer.alloc(16))) },
+        status_list: { bits: 1, lst: b64u(deflateSync(Buffer.alloc(16, revoked ? 1 : 0))) },
       },
       signer.privateKey,
       { typ: 'statuslist+jwt' },
@@ -284,4 +296,83 @@ for (const [label, leaf, expected] of [
 test('the v3 document entry refuses an intermediate certificate that is not DER', () => {
   assert.deepEqual(evaluate({ intermediates: [{}] }), { overall: 'VALID' });
   assert.deepEqual(evaluate({ intermediates: [{ encode: longTag }] }), notDER);
+});
+
+// The certificate rules of the mdoc component, at this entry.
+const constraints = {
+  nameConstraints: extension(
+    '2.5.29.30',
+    seq(der(0xa0, seq(der(0x82, Buffer.from('example.test'))))),
+  ),
+  policyConstraints: extension('2.5.29.36', seq(der(0x80, Buffer.from([0])))),
+  inhibitAnyPolicy: extension('2.5.29.54', integer(0)),
+};
+const constrained = {
+  overall: 'UNSUPPORTED',
+  reason: 'MDOC_CERTIFICATE_PATH_CONSTRAINT_UNSUPPORTED',
+};
+for (const [label, constraint] of Object.entries(constraints))
+  test(`the v3 document entry reports ${label} that is not critical`, () => {
+    const options = { intermediates: [{ extra: [constraint] }] };
+    assert.deepEqual(evaluate(options), constrained);
+    assert.deepEqual(evaluate({ leaf: { extra: [constraint] } }), {
+      ...(label === 'policyConstraints' ? constrained : { overall: 'VALID' }),
+    });
+    // The trust anchor is not part of the path.
+    assert.deepEqual(evaluate({ anchor: { extra: [constraint] } }), { overall: 'VALID' });
+    // A proven fault keeps its result.
+    assert.deepEqual(evaluate({ ...options, revoked: true }), {
+      overall: 'INVALID',
+      reason: 'MDOC_STATUS_REVOKED',
+    });
+  });
+
+const noRevAvail = extension('2.5.29.56', Buffer.from([5, 0])),
+  distributionPoint = extension(
+    '2.5.29.31',
+    seq(seq(der(0xa0, der(0xa0, der(0x86, Buffer.from('http://crl.example/a.crl')))))),
+  );
+for (const [label, ...intermediates] of [
+  ['noRevAvail in a CA certificate', { extra: [noRevAvail] }],
+  ['a subject key identifier that is empty', { extra: [extension('2.5.29.14', Buffer.alloc(0))] }],
+  ['CRL distribution points without an entry', { extra: [extension('2.5.29.31', seq())] }],
+  ['parameters in the signature algorithm', { parameters: [der(5, Buffer.alloc(0))] }],
+  ['an empty subject', { subject: seq() }, {}],
+])
+  test('the v3 document entry refuses an intermediate certificate with ' + label, () => {
+    assert.deepEqual(evaluate({ intermediates }), {
+      overall: 'INVALID',
+      reason: 'MDOC_PQC_TRUST_PATH',
+    });
+  });
+
+const refusedPath = { overall: 'INVALID', reason: 'MDOC_PQC_TRUST_PATH' },
+  malformed = (id) => extension(id, der(5, Buffer.alloc(0)));
+// A signer certificate that already has the fault cannot be issued under, so it is added later.
+const added = (extra) => (field) =>
+  der(0xa3, seq(...parseDER(field).children[0].children.map((entry) => entry.raw), extra));
+for (const [label, id] of [
+  ['subject key identifier', '2.5.29.14'],
+  ['authority key identifier', '2.5.29.35'],
+  ['subject alternative name', '2.5.29.17'],
+  ['name constraint', '2.5.29.30'],
+  ['CRL distribution point', '2.5.29.31'],
+])
+  test(`the v3 document entry refuses a signer certificate with a malformed ${label}`, () => {
+    for (const revoked of [false, true])
+      assert.deepEqual(evaluate({ leaf: { encode: added(malformed(id)) }, revoked }), refusedPath);
+  });
+
+test('the v3 document entry accepts noRevAvail that nothing contradicts', () => {
+  assert.deepEqual(evaluate({ leaf: { extra: [noRevAvail] } }), { overall: 'VALID' });
+  assert.deepEqual(evaluate({ leaf: { extra: [distributionPoint] } }), { overall: 'VALID' });
+  for (const revoked of [false, true])
+    assert.deepEqual(
+      evaluate({ leaf: { extra: [noRevAvail], encode: added(distributionPoint) }, revoked }),
+      refusedPath,
+    );
+  assert.throws(() => evaluate({ leaf: { extra: [noRevAvail, distributionPoint] } }), {
+    code: 'MDOC_CERTIFICATE_ENCODING',
+    overall: 'INVALID',
+  });
 });

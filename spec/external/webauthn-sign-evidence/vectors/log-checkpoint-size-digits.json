@@ -1,0 +1,23 @@
+{
+ "scope": "A checkpoint size with more digits than some number parsers accept. Each case changes a stored checkpoint without a new signature, because the size is checked before the signature.",
+ "cases": [
+  {
+   "id": "size-of-4300-digits",
+   "digit": "9",
+   "count": 4300,
+   "error": "Checkpoint size must be a positive safe integer"
+  },
+  {
+   "id": "size-of-4301-digits",
+   "digit": "9",
+   "count": 4301,
+   "error": "Checkpoint size must be a positive safe integer"
+  },
+  {
+   "id": "size-of-5000-digits",
+   "digit": "9",
+   "count": 5000,
+   "error": "Checkpoint size must be a positive safe integer"
+  }
+ ]
+}

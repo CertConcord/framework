@@ -58,6 +58,7 @@ function fixture(label, algorithm, profileID) {
       options = {
         credential,
         publicKey: key.publicKey,
+        credentialCheck: 'NOT_CHECKED',
         context: {
           schemaVersion: 1,
           trustDomainID: random(32),
@@ -76,6 +77,7 @@ function fixture(label, algorithm, profileID) {
       componentOptions: {
         credential,
         publicKey: key.publicKey,
+        credentialCheck: 'NOT_CHECKED',
         requiredProtectedHeaders: required(options),
       },
     });

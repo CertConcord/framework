@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setImmediate as immediate } from 'node:timers/promises';
 import * as c from './core.mjs';
+import * as p from './pki.mjs';
 import { readControl } from './state.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
 import { issueExecutionBinding } from './execution-binding.mjs';
@@ -20,6 +21,12 @@ import {
   emptyOrganizationState,
   signOrganizationControl,
 } from './organization-delegation-fixtures.mjs';
+import {
+  certificateWithKey,
+  cmsSigners,
+  generateSigner,
+  resignCMS,
+} from './cms-signer-fixtures.mjs';
 
 const verdict = (result, overall) => {
   assert.equal(result.overall, overall, JSON.stringify(result.checks));
@@ -141,6 +148,46 @@ test('organization evidence admits a new next-hop signer and strictly narrowed e
   } finally {
     f.close();
   }
+});
+
+// The grant names the key of its issuer and the relying party trusts that certificate, so only the
+// signer can make the request INVALID.
+test('organization control gives its CMS signer the result of the CMS verifier', () => {
+  for (const [name, kind] of Object.entries(cmsSigners))
+    for (const wrong of [false, true]) {
+      const f = createOrganizationFixture({ pathLength: 1 });
+      try {
+        const key = generateSigner(kind),
+          certificate = certificateWithKey(
+            f.keys.root.certificate,
+            c.spki(key.publicKey),
+            f.keys.issuer.privateKey,
+          ),
+          body = { ...f.grantRecords[0].body, issuerKeyID: c.keyID(key.publicKey) },
+          cms = signOrganizationControl('OrganizationDelegationGrant', body, f.keys.root);
+        f.context.controlTrust.find((entry) =>
+          c.equal(entry.certificate, f.keys.root.certificate),
+        ).certificate = certificate;
+        f.grants[0] = {
+          ...f.grants[0],
+          issuerCertificate: certificate,
+          cms: resignCMS(cms, {
+            ...key,
+            kind,
+            certificate,
+            content: p.verifyCMS(cms).content,
+            wrong,
+          }),
+        };
+        const result = evaluateOrganizationRequest(f.pureInput()),
+          expected = wrong ? kind.wrong : kind.correct,
+          found = result.checks.find(({ check }) => check === 'grant-math:0');
+        assert.equal(`${found?.overall}/${found?.reason}`, expected, `${name} ${wrong}`);
+        assert.equal(`${result.overall}/${result.reason}`, expected, `${name} ${wrong}`);
+      } finally {
+        f.close();
+      }
+    }
 });
 
 for (const [name, mutate] of [

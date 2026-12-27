@@ -209,7 +209,7 @@ export function fixture({
       file(prefix + '.ext'),
       issuer
         ? `basicConstraints=critical,CA:false\nkeyUsage=critical,digitalSignature\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n${tsa ? `extendedKeyUsage=${ekuCritical ? 'critical,' : ''}${eku}\n` : ''}${extraExtensions}`
-        : 'basicConstraints=critical,CA:true\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n',
+        : `basicConstraints=critical,CA:true\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n${extraExtensions}`,
     );
     run(
       'x509',

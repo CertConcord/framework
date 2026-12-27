@@ -1,0 +1,79 @@
+{
+  "format": "superseded-index-1",
+  "entries": [
+    {
+      "file": "vectors/pqc-issuer-certificate-headers.json",
+      "array": "/cases",
+      "id": "pqc-certificate-headers-single-array-before-critical",
+      "earlier": {
+        "standalone": {
+          "overall": "UNSUPPORTED",
+          "reason": "COSE_CRITICAL_UNSUPPORTED"
+        }
+      },
+      "now": {
+        "standalone": {
+          "overall": "INVALID",
+          "reason": "MDOC_CERTIFICATE_CHAIN"
+        }
+      },
+      "since": "Draft 01 snapshot: stricter certificates and x5chain, and text that is not UTF-8",
+      "heldBy": "reference/pqc-issuer-certificate-headers.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-issuer-certificate-headers.json",
+      "array": "/cases",
+      "id": "pqc-certificate-headers-single-array-before-thumbprint",
+      "earlier": {
+        "standalone": {
+          "overall": "UNSUPPORTED",
+          "reason": "MDOC_CERTIFICATE_THUMBPRINT_UNSUPPORTED"
+        }
+      },
+      "now": {
+        "standalone": {
+          "overall": "INVALID",
+          "reason": "MDOC_CERTIFICATE_CHAIN"
+        }
+      },
+      "since": "Draft 01 snapshot: stricter certificates and x5chain, and text that is not UTF-8",
+      "heldBy": "reference/pqc-issuer-certificate-headers.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-issuer-certificate-headers.json",
+      "array": "/cases",
+      "id": "pqc-certificate-headers-single-array-protected",
+      "earlier": {
+        "standalone": {
+          "outcome": "RETURNED"
+        }
+      },
+      "now": {
+        "standalone": {
+          "overall": "INVALID",
+          "reason": "MDOC_CERTIFICATE_CHAIN"
+        }
+      },
+      "since": "Draft 01 snapshot: stricter certificates and x5chain, and text that is not UTF-8",
+      "heldBy": "reference/pqc-issuer-certificate-headers.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-issuer-certificate-headers.json",
+      "array": "/cases",
+      "id": "pqc-certificate-headers-single-array-unprotected",
+      "earlier": {
+        "standalone": {
+          "outcome": "RETURNED"
+        }
+      },
+      "now": {
+        "standalone": {
+          "overall": "INVALID",
+          "reason": "MDOC_CERTIFICATE_CHAIN"
+        }
+      },
+      "since": "Draft 01 snapshot: stricter certificates and x5chain, and text that is not UTF-8",
+      "heldBy": "reference/pqc-issuer-certificate-headers.test.mjs"
+    }
+  ]
+}

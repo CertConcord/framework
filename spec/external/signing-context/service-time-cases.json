@@ -1,0 +1,2339 @@
+{
+  "format": "synthetic-protected-signing-v1",
+  "description": "The two clocks of the reference model of the service: readings that are no time, readings earlier than the latest one, a time that is unavailable at each step that decides or discloses, the recovery, a restart, both deadlines and the time of the RSA exception.",
+  "note": "The records and actions are those of cases.json, with the new actions clockUnavailable and clockRecovered. The clocks are synthetic and are not those of a deployed service.",
+  "sourceMessageHex": "68656c6c6f",
+  "baseRequest": {
+    "service": "https://sign.example/csc/v2",
+    "audience": "client.example",
+    "credentialID": "credential-01",
+    "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw",
+    "authorizationRef": "grant-01",
+    "inputKind": "digest",
+    "hashes": [
+      "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+    ],
+    "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1",
+    "signAlgo": "1.2.840.113549.1.1.1",
+    "signAlgoParams": null,
+    "operationMode": "A",
+    "validity_period": 60000,
+    "response_uri": "https://client.example/signing-events",
+    "policyEpoch": 7
+  },
+  "baseAuthorization": {
+    "service": "https://sign.example/csc/v2",
+    "audience": "client.example",
+    "credentialID": "credential-01",
+    "authorizationRef": "grant-01",
+    "inputKind": "digest",
+    "hashes": [
+      "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+    ],
+    "hashAlgorithmOID": "2.16.840.1.101.3.4.2.1",
+    "signAlgo": "1.2.840.113549.1.1.1",
+    "signAlgoParams": null,
+    "operationMode": "A",
+    "validity_period": 60000,
+    "response_uri": "https://client.example/signing-events",
+    "policyEpoch": 7,
+    "owner": "owner-01",
+    "expiresAt": 50,
+    "numSignatures": 1,
+    "eventId": "authorization-event-01",
+    "grant": "credentials/authorize"
+  },
+  "baseSelection": {
+    "providerIdentity": "provider-instance-01",
+    "keyIdentity": "key-version-01"
+  },
+  "baseAuthorizationSelection": {
+    "providerIdentity": "provider-instance-01",
+    "keyIdentity": "key-version-01"
+  },
+  "baseCredentialStatus": "enabled",
+  "baseStateTime": 1800000000,
+  "baseAlgorithmPolicy": {
+    "rsaExceptionDeadline": 1805068800
+  },
+  "baseSelectedKeyEvidence": {
+    "verified": true,
+    "credentialID": "credential-01",
+    "providerIdentity": "provider-instance-01",
+    "keyIdentity": "key-version-01",
+    "keyLenBits": 2048,
+    "keyAlgos": [
+      "1.2.840.113549.1.1.1"
+    ],
+    "certifiedSpkiAlgorithm": "1.2.840.113549.1.1.1",
+    "certifiedSpkiParamsBase64": "BQA="
+  },
+  "baseServiceInfo": {
+    "methods": [
+      "signatures/signHash",
+      "signatures/signPolling"
+    ],
+    "asynchronousOperationMode": true,
+    "signAlgorithms": {
+      "algos": [
+        "1.2.840.113549.1.1.1"
+      ]
+    }
+  },
+  "baseAuthenticatedCaller": {
+    "authenticated": true,
+    "service": "https://sign.example/csc/v2",
+    "audience": "client.example",
+    "authorizationMode": "user-specific",
+    "owner": "owner-01",
+    "tokenScope": "service"
+  },
+  "baseCapability": {
+    "profile": "sc1",
+    "evidence": "authenticated-service-policy",
+    "boundary": "service",
+    "durableReservation": true,
+    "clientLookup": true
+  },
+  "cases": [
+    {
+      "id": "submit-after-a-regression",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-after-text",
+      "steps": [
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-while-unavailable",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-after-a-regression",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "dispatch-after-text",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "dispatch-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "restart", "expect": "reserved"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "renew-after-a-regression",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-after-text",
+      "steps": [
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-while-unavailable",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "complete-after-a-regression",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "complete-after-text",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "complete-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "restart", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "resend-after-a-regression",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "resend-after-text",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "resend-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "restart", "expect": "completed:synthetic-signature-01"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "lookup-after-a-regression",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "lookup-after-text",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "lookup-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "restart", "expect": "completed:synthetic-signature-01"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "cancel-after-a-regression",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "cancel", "expect": "unknown"},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "cancel", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "cancel", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "cancel", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "cancel-after-text",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "cancel", "expect": "unknown"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "cancel", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "cancel", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "cancel-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "cancel", "expect": "unknown"},
+        {"action": "restart", "expect": "completed:synthetic-signature-01"},
+        {"action": "cancel", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "cancel", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "poll-after-a-regression",
+      "wireFixture": true,
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "poll-after-text",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "poll-while-unavailable",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "restart", "expect": "completed:synthetic-signature-01"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "submit-at-50",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-at-51",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-then-50",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 51, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-restart-50",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-unavailable-sees-51",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 51, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 51, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-unavailable-sees-50",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-then-minus-one",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-then-text",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-then-text-of-50",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": "50", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-then-null",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": null, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-then-fraction",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": 50.5, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-then-beyond-the-range",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": 9007199254740992, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-51-then-true",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": true, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-at-50",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "dispatch-at-51",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "dispatch", "expect": "authorization-expired"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-51-then-50",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "authorization-expired"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "clockRecovered", "now": 51, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-51-restart-50",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "restart", "expect": "reserved"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "authorization-expired"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-unavailable-sees-51",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 51, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "authorization-expired"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "clockRecovered", "now": 51, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-unavailable-sees-50",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "dispatch-51-then-minus-one",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "authorization-expired"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-51-then-text",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "authorization-expired"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-at-50",
+      "steps": [
+        {"action": "advance", "now": 50, "expect": "time-advanced"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-at-51",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-51-then-50",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 51, "expect": "clock-recovered"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-51-restart-50",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-unavailable-sees-51",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 51, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 51, "expect": "clock-recovered"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-unavailable-sees-50",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-51-then-minus-one",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renew-51-then-text",
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reading-minus-one",
+      "steps": [
+        {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-minus-one",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reading-text",
+      "steps": [
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-text",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": "x", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reading-text-of-10",
+      "steps": [
+        {"action": "advance", "now": "10", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-text-of-10",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": "10", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reading-null",
+      "steps": [
+        {"action": "advance", "now": null, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-null",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": null, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reading-fraction",
+      "steps": [
+        {"action": "advance", "now": 10.5, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-fraction",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 10.5, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reading-beyond-the-range",
+      "steps": [
+        {"action": "advance", "now": 9007199254740992, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-beyond-the-range",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 9007199254740992, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reading-true",
+      "steps": [
+        {"action": "advance", "now": true, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-true",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": true, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reading-zero",
+      "steps": [
+        {"action": "advance", "now": 0, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-zero",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 0, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "same-reading-twice",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "one-second-back",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-one-earlier",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 9, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "recovery-one-later",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "unavailable-sees-20-recovery-at-19",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 20, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 19, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 20, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "unavailable-sees-20-then-15",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 20, "expect": "clock-unavailable"},
+        {"action": "advance", "now": 15, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 19, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 20, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "no-time-does-not-forget",
+      "steps": [
+        {"action": "advance", "now": 20, "expect": "time-advanced"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 19, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 20, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "restart-keeps-the-latest",
+      "steps": [
+        {"action": "advance", "now": 20, "expect": "time-advanced"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "advance", "now": 19, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "unavailable-restart-recovery-at-19",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 20, "expect": "clock-unavailable"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 19, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 20, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "restart-keeps-the-trust",
+      "steps": [
+        {"action": "advance", "now": 20, "expect": "time-advanced"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "restart", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "later-reading-does-not-recover",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "advance", "now": 3, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-expired-stays-stopped",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "authorization-expired"},
+        {"action": "clockRecovered", "now": 51, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "submit", "expect": "authorization-expired"},
+        {"action": "lookup", "expect": "authorization-expired"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reservation-kept-then-expired",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "reserved"},
+        {"action": "advance", "now": 51, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "authorization-expired"},
+        {"action": "lookup", "expect": "authorization-expired"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reservation-kept-then-dispatched",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "lookup", "expect": "reserved"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "lookup", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "reservation-kept-poll",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 202, "body": null}},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"outcomeState": "unresolved"}}}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "revoked-while-unavailable-submit",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "revoke", "expect": "revoked"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "revoked-while-unavailable-dispatch",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "revoke", "expect": "revoked"},
+        {"action": "dispatch", "expect": "authorization-revoked"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "authorization-revoked"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewal-until-the-latest-reading",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 10, "expect": "renewal-declined"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 11, "expect": "renewed"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewal-until-a-time-already-seen",
+      "steps": [
+        {"action": "advance", "now": 20, "expect": "time-advanced"},
+        {"action": "advance", "now": 10, "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 15, "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 20, "expect": "clock-recovered"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 20, "expect": "renewal-declined"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 21, "expect": "renewed"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewed-expiry-seen-while-unavailable",
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 120, "expect": "renewed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 121, "expect": "clock-unavailable"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 120, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 121, "expect": "clock-recovered"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewed-expiry-120",
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 120, "expect": "renewed"},
+        {"action": "advance", "now": 120, "expect": "time-advanced"},
+        {"action": "advance", "now": 119, "expect": "clock-unavailable"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 120, "expect": "clock-recovered"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "unavailable-sees-the-deadline",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 60001, "expect": "clock-unavailable"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 60001, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 60001, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unavailable-sees-one-after-the-deadline",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 60002, "expect": "clock-unavailable"},
+        {"action": "inspectDurable", "expect": {"status": "expired", "result": null, "signatureBytesHex": null, "resultAvailableUntil": null, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "clockRecovered", "now": 60001, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 60002, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 400, "body": {"error": "invalid_request"}}},
+        {"action": "submit", "expect": "unknown"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "invalid-transition"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "at-the-deadline",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 60001, "expect": "time-advanced"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 60001, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "one-after-the-deadline",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 60002, "expect": "time-advanced"},
+        {"action": "inspectDurable", "expect": {"status": "expired", "result": null, "signatureBytesHex": null, "resultAvailableUntil": null, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "advance", "now": 60001, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "no-time-erases-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 70000.5, "expect": "clock-unavailable"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 60001, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "clockRecovered", "now": 60001, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "beyond-the-range-erases-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 9007199254740992, "expect": "clock-unavailable"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 60001, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "clockRecovered", "now": 60001, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-recovery-erases-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 100, "expect": "time-advanced"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 60001, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "erased-then-restart",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 60002, "expect": "clock-unavailable"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "inspectDurable", "expect": {"status": "expired", "result": null, "signatureBytesHex": null, "resultAvailableUntil": null, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "clockRecovered", "now": 60002, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "submit", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "reading-of-text-at-the-completion",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "advance", "now": 200000, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "clockRecovered", "now": 200000, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 260000, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "completion-again-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "unknown"},
+        {"action": "lookup", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "last-representable-deadline",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "advance", "now": 9007199254680991, "expect": "time-advanced"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 9007199254740991, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "one-after-the-last-representable-deadline",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "advance", "now": 9007199254680992, "expect": "time-advanced"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "deadline-unrepresentable"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "deadline-unrepresentable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "last-second",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "advance", "now": 9007199254740991, "expect": "time-advanced"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "deadline-unrepresentable"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "submit", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "far-reading-admits-nothing",
+      "steps": [
+        {"action": "advance", "now": 9007199254740991, "expect": "time-advanced"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "far-reading-erases",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 9007199254740991, "expect": "clock-unavailable"},
+        {"action": "inspectDurable", "expect": {"status": "expired", "result": null, "signatureBytesHex": null, "resultAvailableUntil": null, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "clockRecovered", "now": 100, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "far-reading-stops-a-reservation",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "advance", "now": 9007199254740991, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "authorization-expired"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "authorization-expired"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-minus-one",
+      "steps": [
+        {"action": "setStateTime", "stateTime": -1, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-minus-one-after-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": -1, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-text",
+      "steps": [
+        {"action": "setStateTime", "stateTime": "x", "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-text-after-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": "x", "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-null",
+      "steps": [
+        {"action": "setStateTime", "stateTime": null, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-null-after-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": null, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-fraction",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1800000000.5, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-fraction-after-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": 1800000000.5, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-beyond-the-range",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 9007199254740992, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-beyond-the-range-after-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": 9007199254740992, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-true",
+      "steps": [
+        {"action": "setStateTime", "stateTime": true, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-true-after-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": true, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-earlier",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1799999999, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-earlier-after-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": 1799999999, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-zero",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 0, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-time-zero-after-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": 0, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-first-time-zero",
+      "stateTime": null,
+      "steps": [
+        {"action": "setStateTime", "stateTime": 0, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-first-time-minus-one",
+      "stateTime": null,
+      "steps": [
+        {"action": "setStateTime", "stateTime": -1, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 0, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-starts-at-minus-one",
+      "stateTime": -1,
+      "steps": [
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-starts-at-minus-two",
+      "stateTime": -2,
+      "steps": [
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-one-second-before-the-deadline",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068799, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "setStateTime", "stateTime": 1805068799, "expect": "state-time-set"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "policy-deadline-then-one-second-before",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068799, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-reserved-deadline-then-back",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": 1805068799, "expect": "state-time-unknown"},
+        {"action": "dispatch", "expect": "service-unavailable"},
+        {"action": "lookup", "expect": "service-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-reserved-one-second-back",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "setStateTime", "stateTime": 1800000001, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": 1800000000, "expect": "state-time-unknown"},
+        {"action": "dispatch", "expect": "service-unavailable"},
+        {"action": "lookup", "expect": "service-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-known-again",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1800000009, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": 1800000008, "expect": "state-time-unknown"},
+        {"action": "setStateTime", "stateTime": 1800000008, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1800000009, "expect": "state-time-set"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "policy-restart",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "setStateTime", "stateTime": 1805068799, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-unknown-restart",
+      "steps": [
+        {"action": "setStateTime", "stateTime": null, "expect": "state-time-unknown"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "setStateTime", "stateTime": 1799999999, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-unknown-does-not-stop-the-rest",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "setStateTime", "stateTime": null, "expect": "state-time-unknown"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"signatures": ["AQIDBA=="]}}},
+        {"action": "cancel", "expect": "completed:synthetic-signature-01"},
+        {"action": "submit", "expect": "completed:synthetic-signature-01"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "policy-unknown-completion-and-renewal",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "setStateTime", "stateTime": null, "expect": "state-time-unknown"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "policy-known-while-the-service-clock-is-not",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "setStateTime", "stateTime": 1800000001, "expect": "state-time-set"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "ml-dsa-policy-time-unknown",
+      "omitHashAlgorithmOID": true,
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["2.16.840.1.101.3.4.3.18"]}},
+      "selectedKeyPatch": {"externalMuSignerVerified": true, "keyAlgos": ["2.16.840.1.101.3.4.3.18"], "certifiedSpkiAlgorithm": "2.16.840.1.101.3.4.3.18", "certifiedSpkiParamsBase64": null},
+      "authorizationPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"},
+      "steps": [
+        {"action": "setStateTime", "stateTime": null, "expect": "state-time-unknown"},
+        {"action": "submit", "requestPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "ml-dsa-policy-time-back",
+      "omitHashAlgorithmOID": true,
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["2.16.840.1.101.3.4.3.18"]}},
+      "selectedKeyPatch": {"externalMuSignerVerified": true, "keyAlgos": ["2.16.840.1.101.3.4.3.18"], "certifiedSpkiAlgorithm": "2.16.840.1.101.3.4.3.18", "certifiedSpkiParamsBase64": null},
+      "authorizationPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"},
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "setStateTime", "stateTime": 1, "expect": "state-time-unknown"},
+        {"action": "submit", "requestPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"}, "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "ml-dsa-service-clock-back",
+      "omitHashAlgorithmOID": true,
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["2.16.840.1.101.3.4.3.18"]}},
+      "selectedKeyPatch": {"externalMuSignerVerified": true, "keyAlgos": ["2.16.840.1.101.3.4.3.18"], "certifiedSpkiAlgorithm": "2.16.840.1.101.3.4.3.18", "certifiedSpkiParamsBase64": null},
+      "authorizationPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"},
+      "steps": [
+        {"action": "advance", "now": 51, "expect": "time-advanced"},
+        {"action": "advance", "now": 50, "expect": "clock-unavailable"},
+        {"action": "submit", "requestPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"}, "expect": "unauthorized"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "ml-dsa-service-clock-unavailable",
+      "omitHashAlgorithmOID": true,
+      "serviceInfoPatch": {"signAlgorithms": {"algos": ["2.16.840.1.101.3.4.3.18"]}},
+      "selectedKeyPatch": {"externalMuSignerVerified": true, "keyAlgos": ["2.16.840.1.101.3.4.3.18"], "certifiedSpkiAlgorithm": "2.16.840.1.101.3.4.3.18", "certifiedSpkiParamsBase64": null},
+      "authorizationPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"},
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "submit", "requestPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"}, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "requestPatch": {"hashes": ["AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+Pw=="], "signAlgo": "2.16.840.1.101.3.4.3.18"}, "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "redelivery-after-a-regression",
+      "steps": [
+        {"action": "advance", "now": 10, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 9, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "unknown"},
+        {"action": "advance", "now": 11, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 11, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed:synthetic-signature-01"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "redelivery-after-text",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": "x", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "unknown"},
+        {"action": "advance", "now": 2, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 2, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "redelivery-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "unknown"},
+        {"action": "restart", "expect": "completed:synthetic-signature-01"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "unknown"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "other-result-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "expect": "immutable-result"},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "expect": "immutable-result"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "completion-counts-from-the-recovery",
+      "steps": [
+        {"action": "advance", "now": 5, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "advance", "now": 7, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 9, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 60009, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "policy-reserved-deadline-restart-back",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "restart", "expect": "reserved"},
+        {"action": "setStateTime", "stateTime": 1805068799, "expect": "state-time-unknown"},
+        {"action": "dispatch", "expect": "service-unavailable"},
+        {"action": "lookup", "expect": "service-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "policy-deadline-restart-back-submit-dispatch",
+      "steps": [
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "restart", "expect": "unknown"},
+        {"action": "setStateTime", "stateTime": 1805068799, "expect": "state-time-unknown"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "dispatch", "expect": "invalid-transition"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-while-unavailable-stops-for-the-service",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "changeServiceInfo", "serviceInfoPatch": {"asynchronousOperationMode": false}, "expect": "service-info-changed"},
+        {"action": "dispatch", "expect": "service-unavailable"},
+        {"action": "changeServiceInfo", "serviceInfoPatch": {"asynchronousOperationMode": true}, "expect": "service-info-changed"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "lookup", "expect": "service-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-while-unavailable-refused-for-the-service",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "changeServiceInfo", "serviceInfoPatch": {"asynchronousOperationMode": false}, "expect": "service-info-changed"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "changeServiceInfo", "serviceInfoPatch": {"asynchronousOperationMode": true}, "expect": "service-info-changed"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-while-unavailable-stops-for-the-key",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "changeCredentialStatus", "status": "disabled", "expect": "credential-status-changed"},
+        {"action": "dispatch", "expect": "key-unavailable"},
+        {"action": "changeCredentialStatus", "status": "enabled", "expect": "credential-status-changed"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "lookup", "expect": "key-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-while-unavailable-refused-for-the-key",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "changeCredentialStatus", "status": "disabled", "expect": "credential-status-changed"},
+        {"action": "submit", "expect": "key-unavailable"},
+        {"action": "changeCredentialStatus", "status": "enabled", "expect": "credential-status-changed"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-while-unavailable-stops-for-the-evidence",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "changeSelectedKeyEvidence", "selectedKeyPatch": {"verified": false}, "expect": "selected-key-evidence-changed"},
+        {"action": "dispatch", "expect": "key-incompatible"},
+        {"action": "changeSelectedKeyEvidence", "selectedKeyPatch": {"verified": true}, "expect": "selected-key-evidence-changed"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "lookup", "expect": "key-incompatible"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-while-unavailable-refused-for-the-evidence",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "changeSelectedKeyEvidence", "selectedKeyPatch": {"verified": false}, "expect": "selected-key-evidence-changed"},
+        {"action": "submit", "expect": "key-incompatible"},
+        {"action": "changeSelectedKeyEvidence", "selectedKeyPatch": {"verified": true}, "expect": "selected-key-evidence-changed"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-while-unavailable-stops-for-the-binding",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "dispatch", "effectiveSelectionPatch": {"keyIdentity": "key-version-02"}, "expect": "boundary-mismatch"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "lookup", "expect": "boundary-mismatch"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "dispatch-while-unavailable-stops-for-the-rsa-deadline",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "dispatch", "expect": "service-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "lookup", "expect": "service-unavailable"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "submit-while-unavailable-refused-for-the-rsa-deadline",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "setStateTime", "stateTime": 1805068800, "expect": "state-time-set"},
+        {"action": "submit", "expect": "unsupported"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "unsupported"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "reservation-kept-after-fraction",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 50.5, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "reservation-kept-after-beyond-the-range",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": 9007199254740992, "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "reservation-kept-after-text-of-51",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "advance", "now": "51", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 50, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "text-of-70000-erases-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": "70000", "expect": "clock-unavailable"},
+        {"action": "inspectDurable", "expect": {"status": "completed", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "resultAvailableUntil": 60001, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "clockRecovered", "now": 60001, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-renewal-keeps-the-later-expiry",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 30, "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 40, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-renewal-keeps-the-current-sad",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "refused-delivery-then-another-result",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "expect": "immutable-result"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-delivery-then-later-retention",
+      "steps": [
+        {"action": "advance", "now": 5, "expect": "time-advanced"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 9, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 60006, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "advance", "now": 60009, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"},
+        {"action": "advance", "now": 60010, "expect": "time-advanced"},
+        {"action": "lookup", "expect": "unknown"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-submission-then-admitted",
+      "steps": [
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "submit", "expect": "clock-unavailable"},
+        {"action": "changeCredentialStatus", "status": "disabled", "expect": "credential-status-changed"},
+        {"action": "dispatch", "expect": "invalid-transition"},
+        {"action": "changeCredentialStatus", "status": "enabled", "expect": "credential-status-changed"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-delivery-restart-other-result",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "restart", "expect": "unresolved"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "expect": "immutable-result"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-delivery-other-result-while-unavailable",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "expect": "immutable-result"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-delivery-then-other-name",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "01020304", "authenticated": true, "expect": "immutable-result"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-delivery-then-other-bytes",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "05060708", "authenticated": true, "expect": "immutable-result"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "refused-delivery-is-not-disclosed",
+      "wireFixture": true,
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "cancel", "expect": "unresolved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"outcomeState": "unresolved"}}},
+        {"action": "submit", "expect": "unresolved"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "lookup", "expect": "unresolved"},
+        {"action": "cancel", "expect": "unresolved"},
+        {"action": "poll", "requestID": "sc1:AAECAwQFBgcICQoLDA0ODw", "expect": {"httpStatus": 200, "body": {"outcomeState": "unresolved"}}}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unrepresentable-deadline-then-other-result",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "advance", "now": 9007199254740991, "expect": "time-advanced"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "deadline-unrepresentable"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "expect": "immutable-result"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "deadline-unrepresentable"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "unauthenticated-delivery-keeps-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": false, "expect": "unauthenticated-result"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "delivery-of-another-binding-keeps-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "resultBindingPatch": {"credentialID": "credential-02"}, "expect": "outcome-mismatch"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "delivery-of-another-selection-keeps-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "resultSelectionPatch": {"keyIdentity": "key-version-02"}, "expect": "outcome-mismatch"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "delivery-with-bad-octets-keeps-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "zz", "authenticated": true, "expect": "outcome-mismatch"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 1, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-01"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "delivery-before-the-signer-keeps-nothing",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "dispatch", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "invalid-transition"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-recovered"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "expect": "completed"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "immutable-result"},
+        {"action": "lookup", "expect": "completed:synthetic-signature-02"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "another-result-after-the-erasure",
+      "steps": [
+        {"action": "submit", "expect": "reserved"},
+        {"action": "dispatch", "expect": "unresolved"},
+        {"action": "clockUnavailable", "expect": "clock-unavailable"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "clock-unavailable"},
+        {"action": "clockRecovered", "now": 10, "expect": "clock-recovered"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "completed"},
+        {"action": "advance", "now": 60011, "expect": "time-advanced"},
+        {"action": "complete", "result": "synthetic-signature-02", "signatureBytesHex": "05060708", "authenticated": true, "expect": "invalid-transition"},
+        {"action": "inspectDurable", "expect": {"status": "expired", "result": null, "signatureBytesHex": null, "resultAvailableUntil": null, "clientData": "sc1:AAECAwQFBgcICQoLDA0ODw", "grantUses": 1}},
+        {"action": "lookup", "expect": "unknown"},
+        {"action": "submit", "expect": "unknown"},
+        {"action": "complete", "result": "synthetic-signature-01", "signatureBytesHex": "01020304", "authenticated": true, "expect": "invalid-transition"}
+      ],
+      "invocations": 1
+    },
+    {
+      "id": "renewal-to-an-issued-sad",
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewed"},
+        {"action": "renew", "newRef": "grant-01", "expect": "renewal-declined"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expect": "renewal-declined"},
+        {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewal-to-a-sad-that-is-no-text",
+      "steps": [
+        {"action": "renew", "newRef": 2, "expect": "renewal-declined"},
+        {"action": "renew", "expect": "renewal-declined"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    },
+    {
+      "id": "renewal-until-a-value-that-is-no-time",
+      "steps": [
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 60.5, "expect": "renewal-declined"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": "60", "expect": "renewal-declined"},
+        {"action": "renew", "newRef": "grant-01-renewed", "expiresAt": 9007199254740992, "expect": "renewal-declined"},
+        {"action": "submit", "expect": "reserved"}
+      ],
+      "invocations": 0
+    }
+  ]
+}

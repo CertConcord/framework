@@ -30,6 +30,7 @@ export async function runPasskeyDemo({
   version = 'previewSign5-2026-09-09',
   algorithm = -9,
   mtc = false,
+  authenticator = examplePasskey({ version, algorithm }),
   onComplete,
 } = {}) {
   const journal = new Journal(),
@@ -73,8 +74,7 @@ export async function runPasskeyDemo({
     const raControl = control('Synthetic RA'),
       permitControl = control('Synthetic Activation'),
       receiptControl = control('Synthetic Receipt'),
-      statusControl = control('Synthetic Status'),
-      authenticator = examplePasskey({ version, algorithm });
+      statusControl = control('Synthetic Status');
     const members = mirrorJournals.map((_, i) => ({
       id: '32473.' + (20 + i),
       operatorID: 'synthetic-mirror-' + i,
@@ -413,6 +413,7 @@ export async function runPasskeyDemo({
         ca,
         issuer,
         permitControl,
+        statusControl,
         receiptControl,
         bindingID: request.bindingID,
         operation,

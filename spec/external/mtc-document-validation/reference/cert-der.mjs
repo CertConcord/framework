@@ -689,7 +689,10 @@ export function admittedMtcIssuer(target, issuer, expectedSha256, stateAt,
 // formAdmitted: only the archive path (archive-tsa-status.mjs) passes it, where a response of a delegate with a version or
 // cA form fault counts as that of a right delegate, since it can only take a positive result away; a readable cA TRUE
 // still refuses.
-export function admittedResponder(responder, issuer, producedAt, statusChecked = false, {admitSlhDsa = false, formAdmitted = false} = {}) {
+// deferNameForm (the archive TSA status step only): a delegate whose directoryName cannot be compared with the issuer's name
+// constraints is reported after every other check of its role (RESPONDER_NAME_FORM_UNSUPPORTED is returned, else null).
+export function admittedResponder(responder, issuer, producedAt, statusChecked = false, {admitSlhDsa = false, formAdmitted = false,
+  deferNameForm = false} = {}) {
   if (!formAdmitted) assertVersionForm(responder);
   if (!responder.issuer.equals(issuer.subject)) bad('RESPONDER_NOT_DELEGATED');
   try { if (!x509Verified('responder-certificate', responder, issuer, {admitSlhDsa})) bad('RESPONDER_NOT_DELEGATED'); }
@@ -704,7 +707,7 @@ export function admittedResponder(responder, issuer, producedAt, statusChecked =
   // The responder signs at producedAt, which must lie in its private key usage period (X.509 section 9.2.2.5).
   if (outsideKeyUsage(responder, producedAt)) bad('RESPONDER_PRIVATE_KEY_USAGE');
   // The issuer was admitted for its own role; the link rules also bind its delegate.
-  pinnedLink(issuer, responder, 'RESPONDER');
+  const nameForm = pinnedLink(issuer, responder, 'RESPONDER', {deferNameForm});
   const basic = formAdmitted ? readableBasicConstraints(responder) : basicConstraintsValue(responder);
   if (!basic.present || basic.ca) bad('RESPONDER_CA_CONSTRAINT');
   const usage = responder.extensions.get(OID.keyUsage);
@@ -718,6 +721,7 @@ export function admittedResponder(responder, issuer, producedAt, statusChecked =
   const ocspSigningDer = Buffer.from('06082b06010505070309', 'hex');
   if (!identifiers.some(id => raw(id).equals(ocspSigningDer))) bad('RESPONDER_EKU');
   if (!statusChecked && !hasOcspNoCheck(responder)) bad('RESPONDER_REVOCATION_UNRESOLVED');
+  return nameForm;
 }
 
 // id-pkix-ocsp-nocheck with its one value, NULL (RFC 6960 section 4.2.2.2.1).

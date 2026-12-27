@@ -43,9 +43,21 @@ const publicKeyFacts=(key,code) => {
   requireValue(algorithm===Reflect.apply(nativeAlgorithmGetter,canonical,[]),code);
   return {algorithm,spki,canonical};
 };
+// The eight Ed25519 points of small order have five values of y. The first 32 bytes of a
+// signature (R) and a public key hold y and, in the top bit, the sign of x. The sign does not
+// matter here, and a y that is not reduced names the same point. Exported for the modules that
+// verify log signatures or admit log keys only; not a public entry point.
+const fieldPrime=2n**255n-19n;
+const orderEightY=0x7a03ac9277fdc74ec6cc392cfa53202a0f67100d760b3cba4fd84d3d706a17c7n;
+const smallOrderY=new Set([0n,1n,fieldPrime-1n,orderEightY,fieldPrime-orderEightY]);
+export function isSmallOrder(encoding) {
+  const number=BigInt(`0x${Buffer.from(encoding).reverse().toString('hex')}`);
+  return smallOrderY.has((number&(2n**255n-1n))%fieldPrime);
+}
 export function snapshotEd25519LogKey(key) {
   const facts=publicKeyFacts(key,'MONITOR_POLICY');
   requireValue(facts.algorithm==='ed25519','MONITOR_POLICY');
+  requireValue(!isSmallOrder(facts.spki.subarray(-32)),'MONITOR_POLICY');
   return facts.canonical;
 }
 // ML-DSA-44 is admitted to verify log signatures, external witness cosignatures

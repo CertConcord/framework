@@ -743,6 +743,9 @@ export async function runFoundationDemo({
         ...(v3 ? {} : { classicalException }),
         credential,
         publicKey: documentKey.publicKey,
+        // verifyPersonalMdoc checked this credential above. The check of the component does not
+        // apply: it takes a credential with its own profile ID, and this one names a Framework one.
+        credentialCheck: 'NOT_CHECKED',
         context,
         simHash: c.H('SIM', sim),
         policyHash,

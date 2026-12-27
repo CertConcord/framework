@@ -5,10 +5,11 @@ import {RESPONDER_KEY_CERTIFICATE_UNDECIDED} from './raw-status.mjs';
 import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
   signerConstraints, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
-import {archiveAuthorities, assessRawTimestampToken, selectTimestampAuthority, tokenImprintAlgorithm} from './raw-timestamp.mjs';
+import {archiveAuthorities, assessRawTimestampToken, assessRawTimestampTokenHeld, selectTimestampAuthority,
+  tokenImprintAlgorithm} from './raw-timestamp.mjs';
 import {STATUS_AFTER_EXPIRY, assertStatusCovered, assertEvaluationTime, assessLongTermValues} from './cades-mtc.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
-import {assertTsaCertificatesCovered, chainTsaStatus} from './archive-tsa-status.mjs';
+import {assertTsaCertificatesCovered, chainTsaStatus, heldArchiveOutcome} from './archive-tsa-status.mjs';
 
 const fail = code => { throw new DerError(code); };
 const digest = bytes => createHash('sha256').update(bytes).digest();
@@ -144,8 +145,15 @@ const sameSet = (list, expected) => list.length === expected.length && expected.
 // Section 6.6. A JAdES baseline signature (TS 119 182-1 V1.2.1) in flattened JWS
 // JSON serialization with an attached payload, signed with Ed25519 (RFC 9864) or ML-DSA (RFC 9964) by
 // one retained standalone MTC certificate.
-function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
-  timestampDelaySeconds}) {
+// A form fault of an arcTst TSA certificate is held through the token and archive TSA status steps and reported here (profile
+// section P1.2.19).
+function assessJadesMtcSignature_unchecked(input) {
+  const held = {form: null};
+  return heldArchiveOutcome(jadesSignature(input, held), held.form);
+}
+
+function jadesSignature({jwsJson, certificateDer, mtcPolicy, relative, timestamp, lt, archive,
+  timestampDelaySeconds}, held) {
   if (typeof jwsJson !== 'string' || !Buffer.isBuffer(certificateDer)) fail('JADES_INPUT');
   if (timestampDelaySeconds !== undefined && (timestamp === undefined || !Number.isSafeInteger(timestampDelaySeconds) ||
       timestampDelaySeconds < 0)) fail('JADES_INPUT');
@@ -303,14 +311,16 @@ function assessJadesMtcSignature_unchecked({jwsJson, certificateDer, mtcPolicy, 
           const at = selectTimestampAuthority(tokenDer, admitted);
           if (at < 0) fail('TIMESTAMP_SIGNER_MISMATCH');
           const a = admitted[at];
-          const claim = assessRawTimestampToken({tokenDer, coveredDer: covered,
-            tsaDer: a.tsaDer, issuerDer: a.issuerDer, policy: a.policy, imprintAlgorithm: algorithm});
+          const hold = {form: null};
+          const claim = assessRawTimestampTokenHeld({tokenDer, coveredDer: covered,
+            tsaDer: a.tsaDer, issuerDer: a.issuerDer, policy: a.policy, imprintAlgorithm: algorithm}, hold);
+          held.form ??= hold.form;
           if (claim.decision !== 'SIGNED_CLAIM') fail(claim.reasons[0] ?? 'JADES_ARCHIVE_TIMESTAMP');
           if (used.has(at)) fail('JADES_ARCHIVE_TSA_REPEATED');
           used.add(at);
           const lowerMicros = BigInt(claim.genTimeMicros) - BigInt(claim.accuracyMicros);
           if (BigInt(claim.claimedUpperBoundMicros) < previousLower) fail('JADES_LTA_TIME_ORDER');
-          timing.push({tsa: at, lowerMicros, upperMicros: BigInt(claim.claimedUpperBoundMicros), position});
+          timing.push({tsa: at, lowerMicros, upperMicros: BigInt(claim.claimedUpperBoundMicros), position, held: hold.form !== null});
           return claim;
         });
         const uppers = claims.map(c => BigInt(c.claimedUpperBoundMicros));
@@ -369,6 +379,13 @@ const OPEN_CODES = [...MTC_ISSUANCE_OPEN, RESPONDER_KEY_CERTIFICATE_UNDECIDED, '
   'SIGNER_PRIVATE_KEY_USAGE_UNPROVEN', 'TIMESTAMP_DELAY_SIGNING_TIME_MISSING', 'TIMESTAMP_DELAY_EXCEEDED'];
 export const jadesDecisionOf = code => code.endsWith('_UNSUPPORTED') ? 'UNSUPPORTED' : OPEN_CODES.includes(code) ? 'INDETERMINATE' : 'REJECTED';
 
+// The JAdES entry before its held outcome (profile section P1.2.19), for tests of the steps: a held arcTst TSA form fault is in
+// held.form, and the result is the one the entry would give without that report. Its result is not a conclusion; no module
+// imports it.
+export function assessJadesMtcSignatureHeld(input, held) {
+  if (!held || typeof held !== 'object') throw new TypeError('assessJadesMtcSignatureHeld needs a held object');
+  return classicalEntry('JADES', input?.lt?.evaluatedAt, input, () => jadesSignature(input, held));
+}
 // PQ-first S2: classical signatures verified by this entry pass the single deadline gate in cert-der.mjs.
 export function assessJadesMtcSignature(input) {
   return classicalEntry('JADES', input?.lt?.evaluatedAt, input, () => assessJadesMtcSignature_unchecked(input));

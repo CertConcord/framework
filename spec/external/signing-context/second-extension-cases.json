@@ -1,0 +1,181 @@
+{
+  "description": "Two noRevAvail or two Authority Information Access extensions in one certificate. The value of each is read before the repetition is refused.",
+  "note": "Each case edits ee-by-ca1 of chain-cases.json and goes to the reader of the certified key. An edit has the form that no-revocation-cases.json describes. The edits are in the signed part, so the signature of the issuer no longer fits; the reader does not verify it.",
+  "cases": [
+    {
+      "id": "no-revocation-second-value-integer",
+      "chain": [
+        "ee-by-ca1"
+      ],
+      "edits": [
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "30090603551d3804020500"
+        },
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "300a0603551d380403020100"
+        }
+      ],
+      "expect": "malformed-der"
+    },
+    {
+      "id": "no-revocation-first-value-integer",
+      "chain": [
+        "ee-by-ca1"
+      ],
+      "edits": [
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "300a0603551d380403020100"
+        },
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "30090603551d3804020500"
+        }
+      ],
+      "expect": "malformed-der"
+    },
+    {
+      "id": "access-information-second-empty",
+      "chain": [
+        "ee-by-ca1"
+      ],
+      "edits": [
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "30090603551d3804020500"
+        },
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "305206082b0601050507010104463044302006082b060105050730028614687474703a2f2f6578616d706c652e636f6d2f78302006082b060105050730028614687474703a2f2f6578616d706c652e636f6d2f78"
+        },
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "300e06082b0601050507010104023000"
+        }
+      ],
+      "expect": "malformed-der"
+    },
+    {
+      "id": "access-information-first-empty",
+      "chain": [
+        "ee-by-ca1"
+      ],
+      "edits": [
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "30090603551d3804020500"
+        },
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "300e06082b0601050507010104023000"
+        },
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "305206082b0601050507010104463044302006082b060105050730028614687474703a2f2f6578616d706c652e636f6d2f78302006082b060105050730028614687474703a2f2f6578616d706c652e636f6d2f78"
+        }
+      ],
+      "expect": "malformed-der"
+    },
+    {
+      "id": "access-information-twice",
+      "chain": [
+        "ee-by-ca1"
+      ],
+      "edits": [
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "30090603551d3804020500"
+        },
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "305206082b0601050507010104463044302006082b060105050730028614687474703a2f2f6578616d706c652e636f6d2f78302006082b060105050730028614687474703a2f2f6578616d706c652e636f6d2f78"
+        },
+        {
+          "element": 0,
+          "path": [
+            0,
+            7,
+            0
+          ],
+          "action": "append",
+          "value": "305206082b0601050507010104463044302006082b060105050730028614687474703a2f2f6578616d706c652e636f6d2f78302006082b060105050730028614687474703a2f2f6578616d706c652e636f6d2f78"
+        }
+      ],
+      "expect": "repeated-extension"
+    }
+  ]
+}

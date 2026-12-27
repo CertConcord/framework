@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { parseJSON } from '../json.mjs';
+import { decodeJSON } from '../json.mjs';
 import {
   byteDigest,
   openRegister,
@@ -39,9 +39,9 @@ if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && !process.env.CERTCO
       redirect: 'error',
     });
     if (!response.ok) throw Error('CONTRIBUTION_METADATA_HTTP_' + response.status);
-    const body = await response.text();
-    if (Buffer.byteLength(body) > 16 * 1024 * 1024) throw Error('CONTRIBUTION_METADATA_LIMIT');
-    return parseJSON(body, { maxBytes: 16 * 1024 * 1024 });
+    const body = Buffer.from(await response.arrayBuffer());
+    if (body.length > 16 * 1024 * 1024) throw Error('CONTRIBUTION_METADATA_LIMIT');
+    return decodeJSON(body, { maxBytes: 16 * 1024 * 1024 });
   };
   let statusSHA =
     process.env.GITHUB_EVENT_NAME === 'pull_request_target'
@@ -134,7 +134,7 @@ if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' && !process.env.CERTCO
       const blob = await get('/git/blobs/' + registryChange.sha);
       if (blob.encoding !== 'base64' || blob.size > 4 * 1024 * 1024)
         throw Error('REGISTRY_BLOB_LIMIT');
-      const proposed = parseJSON(Buffer.from(blob.content, 'base64').toString('utf8'), {
+      const proposed = decodeJSON(Buffer.from(blob.content, 'base64'), {
         maxBytes: 4 * 1024 * 1024,
       });
       validateTransition(registry, proposed);

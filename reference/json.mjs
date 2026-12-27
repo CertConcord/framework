@@ -77,3 +77,21 @@ export function parseJSON(text, { maxBytes = 1048576, maxDepth = 32 } = {}) {
   if (p !== text.length) throw Error('JSON_TRAILING');
   return out;
 }
+
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+/**
+ * Parses JSON received as bytes. RFC 7515 section 5.2 and RFC 7519 section 7.2 require UTF-8, so
+ * bytes that are not valid UTF-8 are refused and never replaced. A leading byte order mark stays in
+ * the text and is refused as JSON.
+ */
+export function decodeJSON(bytes, options = {}) {
+  if (bytes.length > (options.maxBytes ?? 1048576)) throw Error('JSON_SIZE');
+  let text;
+  try {
+    text = utf8.decode(bytes);
+  } catch {
+    // The platform error carries its own code, which would replace the reason of the caller.
+    throw Error('JSON_ENCODING');
+  }
+  return parseJSON(text, options);
+}

@@ -4,6 +4,7 @@ import {
   createHash,
   createPublicKey,
   generateKeyPairSync,
+  sign as nodeSign,
   verify as nodeVerify,
 } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -167,6 +168,11 @@ const subjects = {
   'ml-dsa-65': ['VALID', WRONG_USE],
   'ml-dsa-87': ['VALID', WRONG_USE],
   ec: ['VALID', WRONG_USE, { namedCurve: 'P-256' }],
+  'P-384': ['VALID', WRONG_USE, { type: 'ec', namedCurve: 'P-384' }],
+  'P-521': ['VALID', WRONG_USE, { type: 'ec', namedCurve: 'P-521' }],
+  // The profiles other than the person and passkey ones look at the key type only.
+  secp256k1: ['VALID', WRONG_USE, { type: 'ec', namedCurve: 'secp256k1' }],
+  brainpoolP256r1: ['VALID', WRONG_USE, { type: 'ec', namedCurve: 'brainpoolP256r1' }],
   ed25519: ['VALID', WRONG_USE],
   'ml-dsa-44': [UNSELECTED, WRONG_USE],
   'slh-dsa-shake-192f': [UNSELECTED, WRONG_USE],
@@ -179,15 +185,20 @@ const subjects = {
   x25519: [WRONG_USE, UNSELECTED],
 };
 const publicKeys = Object.fromEntries(
-  Object.entries(subjects).map(([type, [, , options]]) => [
-    type,
+  Object.entries(subjects).map(([name, [, , { type = name, ...options } = {}]]) => [
+    name,
     generateKeyPairSync(type, options).publicKey,
   ]),
 );
 // The person and passkey profiles select fewer keys. A key type that no signature profile selects
-// is UNSUPPORTED there too, and every other key that they refuse is INVALID with their own code.
+// is UNSUPPORTED there too, and so is an ECDSA key on a curve other than P-256, P-384 and P-521.
+// Every other key that they refuse is INVALID with their own code.
 const narrower = (type, admitted, code) =>
-  admitted.includes(type) ? 'VALID' : subjects[type][0] === UNSELECTED ? UNSELECTED : code;
+  admitted.includes(type)
+    ? 'VALID'
+    : subjects[type][0] === UNSELECTED || ['secp256k1', 'brainpoolP256r1'].includes(type)
+      ? UNSELECTED
+      : code;
 const root = c.generate('ml-dsa-87'),
   selected = c.generate('ml-dsa-65');
 /** The extensions of a profile, taken from a certificate that the issuer makes for an admitted key. */
@@ -266,6 +277,90 @@ test('the passkey signature profile keeps its own code for another selected or u
     assert.equal(result(publicKey, false), 'INVALID/PASSKEY_CERTIFICATE_BINDING', type);
   }
 });
+
+for (const type of ['rsa', 'dsa', 'ed448', 'secp256k1', 'brainpoolP256r1'])
+  test(`a ${type} subject key is UNSUPPORTED only after every check of the certificate`, () => {
+    const binding = (critical) =>
+        p.extension(p.RRA['id-pe-certconcordPasskeyBinding'], c.octet(Buffer.alloc(32)), critical),
+      build = (profileID, change = (fields) => fields) => {
+        const fields = profileFields(PERSON, publicKeys[type]);
+        if (profileID === PASSKEY)
+          fields[7] = c.der(
+            0xa3,
+            c.seq(
+              ...c.parseDER(fields[7]).children[0].children.map((node) => node.raw),
+              binding(true),
+            ),
+          );
+        const tbs = c.seq(...change(fields));
+        return p.certificateFromTBS(tbs, 'ml-dsa-87', c.sign(tbs, root.privateKey));
+      },
+      check = (raw, profileID, { issuerKey = root.publicKey, time = at } = {}) =>
+        outcome(() => p.validateCertificate(raw, issuerKey, { at: time, profileID })),
+      flipped = (raw, offset) => {
+        const copy = Buffer.from(raw);
+        copy[offset] ^= 1;
+        return copy;
+      };
+    for (const profileID of [PERSON, PASSKEY]) {
+      const raw = build(profileID),
+        subject = raw.indexOf(
+          Buffer.from('Subject key', 'utf8'),
+          raw.indexOf('Subject key root') + 16,
+        );
+      assert.equal(check(raw, profileID), UNSELECTED);
+      assert.ok(subject > 0);
+      for (const [label, expected, result] of [
+        [
+          'changed signature',
+          'INVALID/CERTIFICATE_SIGNATURE',
+          check(flipped(raw, raw.length - 1), profileID),
+        ],
+        ['changed TBS', 'INVALID/CERTIFICATE_SIGNATURE', check(flipped(raw, subject), profileID)],
+        [
+          'issuer key of another algorithm',
+          'INVALID/CERTIFICATE_ALGORITHM',
+          check(raw, profileID, { issuerKey: selected.publicKey }),
+        ],
+        [
+          'before the validity period',
+          'INVALID/CERTIFICATE_TIME',
+          check(raw, profileID, { time: at - 101 }),
+        ],
+        [
+          'after the validity period',
+          'INVALID/CERTIFICATE_TIME',
+          check(raw, profileID, { time: at + 1001 }),
+        ],
+      ])
+        assert.equal(result, expected, `${profileID} ${label}`);
+      // The purpose of another profile, signed correctly.
+      const other = profileFields('CERTCONCORD-SERVICE-SIGN-v1', publicKeys[type]),
+        extended = build(profileID, (fields) => {
+          const purpose = (field) =>
+              c
+                .parseDER(field)
+                .children[0].children.find((node) => c.oidText(node.children[0]) === '2.5.29.37')
+                .raw,
+            wrong = purpose(other[7]);
+          return fields.with(
+            7,
+            c.der(
+              0xa3,
+              c.seq(
+                ...c
+                  .parseDER(fields[7])
+                  .children[0].children.map((node) =>
+                    c.oidText(node.children[0]) === '2.5.29.37' ? wrong : node.raw,
+                  ),
+              ),
+            ),
+          );
+        });
+      assert.equal(check(extended, profileID), 'INVALID/CERTIFICATE_EKU', profileID);
+    }
+    assert.equal(check(build(PERSON), PASSKEY), 'INVALID/PASSKEY_CERTIFICATE_BINDING');
+  });
 
 test('a wrong key usage or extended key usage is reported before the key algorithm', () => {
   const raw = issue(ENCRYPTION, selected.publicKey);
@@ -493,7 +588,8 @@ for (const type of Object.keys(subjects))
 
 test('the issuer refuses the same subject keys with the same codes', () => {
   for (const [type, publicKey] of Object.entries(publicKeys)) {
-    if (['ec', 'ed25519'].includes(type)) continue; // classical output has its own gate
+    // Classical output has its own gate.
+    if (['ec', 'ed25519'].includes(publicKey.asymmetricKeyType)) continue;
     for (const [profileID, admitted] of [
       ['CERTCONCORD-ORG-SEAL-v1', ['ml-dsa-65', 'ml-dsa-87']],
       [ENCRYPTION, ['ml-kem-768', 'ml-kem-1024']],

@@ -1,5 +1,5 @@
 import { readBody, sendJSON } from './transport.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import { requireThat } from './core.mjs';
 
 // The token and PAR endpoints take application/x-www-form-urlencoded only (RFC 6749 section
@@ -7,7 +7,7 @@ import { requireThat } from './core.mjs';
 export async function requestParameters(req, { formOnly = false } = {}) {
   const body = await readBody(req),
     type = req.headers['content-type']?.split(';')[0].trim().toLowerCase();
-  if (type === 'application/json' && !formOnly) return parseJSON(body.toString('utf8'));
+  if (type === 'application/json' && !formOnly) return decodeJSON(body);
   requireThat(type === 'application/x-www-form-urlencoded', 'HTTP_MEDIA_TYPE');
   const entries = [...new URLSearchParams(body.toString('utf8'))];
   requireThat(new Set(entries.map(([k]) => k)).size === entries.length, 'HTTP_DUPLICATE_PARAMETER');

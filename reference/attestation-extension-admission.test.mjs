@@ -11,6 +11,7 @@ import {
   verifyAppleManagedAttestation,
 } from './key-attestation.mjs';
 import { verifySigningKeyGeneration } from './raw-signing.mjs';
+import { supersededResults } from './webauthn-packed-fixtures.mjs';
 
 const corpus = JSON.parse(
   readFileSync(new URL('./vectors/attestation-extension-admission.json', import.meta.url)),
@@ -246,6 +247,10 @@ for (const row of corpus.android.cases)
     unchanged(chain, original);
   });
 
+const superseded = supersededResults(
+  'attestation-extension-admission.json',
+  new Map(corpus.pscp.map((row) => [row.id, row.expected.accepted])),
+);
 for (const row of corpus.pscp)
   test('Attestation extension shared consumer: ' + row.id, (t) => {
     t.mock.method(Date, 'now', () => corpus.at * 1000);
@@ -281,7 +286,8 @@ for (const row of corpus.pscp)
         at: corpus.at,
         attestationPolicy: { ...trusted, models: [model] },
       });
-    if (row.expected.accepted) {
+    if (superseded.has(row.id)) rejection(action, superseded.get(row.id));
+    else if (row.expected.accepted) {
       const result = action();
       assert.deepEqual(result.publicKeyBytes, input.generatedKey.publicKey);
       assert.deepEqual(result.keyHandle, input.generatedKey.keyHandle);

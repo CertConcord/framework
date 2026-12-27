@@ -1,5 +1,5 @@
 import * as crypto from 'node:crypto';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import {
   ALG,
   requireThat,
@@ -128,7 +128,7 @@ export function decodeJWS(token) {
   requireThat(parts.length === 3, 'JWS_STRUCTURE');
   return {
     parts,
-    header: parseJSON(unb64u(parts[0]).toString('utf8'), { maxBytes: 65536 }),
+    header: decodeJSON(unb64u(parts[0]), { maxBytes: 65536 }),
     payload: parts[1] ? unb64u(parts[1]) : Buffer.alloc(0),
   };
 }
@@ -176,7 +176,7 @@ export function verifyJWT(
   { typ, audience, issuer, at = now(), maxAge, critical } = {},
 ) {
   const r = verifyJWS(token, key, { typ, critical }),
-    claims = parseJSON(r.payload.toString('utf8'));
+    claims = decodeJSON(r.payload);
   if (audience !== undefined)
     requireThat(
       claims.aud === audience || (Array.isArray(claims.aud) && claims.aud.includes(audience)),
@@ -351,7 +351,7 @@ export function issueSDJWT(
     };
   if (status) payload.status = status;
   const payloadBytes = Buffer.from(JSON.stringify(payload));
-  const serializedPayload = parseJSON(payloadBytes.toString('utf8'));
+  const serializedPayload = decodeJSON(payloadBytes);
   requireThat(
     serializedPayload && typeof serializedPayload === 'object' && !Array.isArray(serializedPayload),
     'SD_FORMAT',
@@ -359,7 +359,7 @@ export function issueSDJWT(
   validateSDJWTTypes(serializedPayload);
   validateSDJWTHashClaims(serializedPayload, true);
   for (const d of disclosures)
-    validateSDJWTHashClaims(parseJSON(unb64u(d).toString('utf8'))[2]);
+    validateSDJWTHashClaims(decodeJSON(unb64u(d))[2]);
   return {
     credential: [
       signJWS(payloadBytes, key, { typ: 'dc+sd-jwt', ...(x5c ? { x5c } : {}) }),
@@ -407,7 +407,7 @@ export function verifySDJWT(
   const pending = new Map();
   for (const d of parts) {
     const h = b64u(sha256(Buffer.from(d))),
-      v = parseJSON(unb64u(d).toString('utf8'));
+      v = decodeJSON(unb64u(d));
     requireThat(
       !pending.has(h) && Array.isArray(v) && [2, 3].includes(v.length) && typeof v[0] === 'string',
       'SD_DISCLOSURE',
@@ -487,7 +487,7 @@ export function verifySDJWT(
           ? k.claims.transaction_data_hashes_alg
           : 'sha-256',
         listed = transactionData.map(
-          (t) => parseJSON(unb64u(t).toString('utf8')).transaction_data_hashes_alg,
+          (t) => decodeJSON(unb64u(t)).transaction_data_hashes_alg,
         );
       requireThat(
         algorithm === 'sha-256' &&
@@ -509,7 +509,7 @@ export function presentSDJWT(
   const signed = p.shift(),
     selected = claimNames
       ? p.filter((d) => {
-          const a = parseJSON(unb64u(d).toString('utf8'));
+          const a = decodeJSON(unb64u(d));
           return a.length === 3 && claimNames.includes(a[1]);
         })
       : p;
@@ -628,7 +628,7 @@ export function decryptJWE(token, privateKey, { expectedAPV, kid } = {}) {
   requireThat(typeof token === 'string' && token.length <= 4 * 1024 * 1024, 'JWE_SIZE');
   const a = token.split('.');
   requireThat(a.length === 5 && !a[1], 'JWE_STRUCTURE');
-  const h = parseJSON(unb64u(a[0]).toString('utf8'));
+  const h = decodeJSON(unb64u(a[0]));
   requireThat(
     h.alg === 'ECDH-ES' &&
       ['A128GCM', 'A256GCM'].includes(h.enc) &&
@@ -644,12 +644,12 @@ export function decryptJWE(token, privateKey, { expectedAPV, kid } = {}) {
   const shared = crypto.diffieHellman({ privateKey, publicKey: importPublicJWK(h.epk) }),
     k = concatKDF(shared, h.enc, apu, apv, h.enc === 'A128GCM' ? 16 : 32);
   try {
-    return parseJSON(
+    return decodeJSON(
       open(
         k,
         { nonce: unb64u(a[2]), ciphertext: unb64u(a[3]), tag: unb64u(a[4]) },
         Buffer.from(a[0]),
-      ).toString('utf8'),
+      ),
     );
   } finally {
     k.fill(0);

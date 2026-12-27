@@ -17,14 +17,15 @@ import { OID, algID, attribute } from './pki.mjs';
 import { classicalExceptionKnown, classicalExceptionCovers } from './classical-exceptions.mjs';
 import { parseTSTInfo } from './timestamp.mjs';
 import { sameDistinguishedName } from './x509-name.mjs';
+import {
+  ALGORITHM_PROTECTION,
+  LEGACY_ALGORITHM_PROTECTION,
+  sameAlgorithm,
+} from './cms-signer-attributes.mjs';
 
 // EN 319 122-1 V1.3.1, clauses 5.5.2 and 5.5.3. These are standard CMS
 // attributes; the original SignerInfo's six signed fields are never re-encoded.
 const SIGNING_TIME = '1.2.840.113549.1.9.5';
-const ALGORITHM_PROTECTION = '1.2.840.113549.1.9.16.2.52';
-// Preserve strict checks for the OID misprinted in RFC 6211. It remains a
-// distinct legacy attribute; signed bytes and attribute identities are unchanged.
-const LEGACY_ALGORITHM_PROTECTION = '1.2.840.113549.1.9.52';
 const MIME_TYPE = '0.4.0.1733.2.1';
 const ARCHIVE = '0.4.0.1733.2.4';
 const INDEX = '0.4.0.19122.1.5';
@@ -444,7 +445,8 @@ function inspectSignature(parsed, failures, profile = 'CADES', externalCertifica
           'CADES_ALGORITHM_PROTECTION_ENCODING',
         );
         check(
-          algorithm(fields[0]) === hashOID && equal(der(0x30, fields[1].value), parsed.si[4].raw),
+          algorithm(fields[0]) === algorithm(parsed.si[2]) &&
+            sameAlgorithm(fields[1], parsed.si[4]),
           'CADES_ALGORITHM_PROTECTION_BINDING',
         );
         hashAlgorithm(fields[0]);

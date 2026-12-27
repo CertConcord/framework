@@ -19,6 +19,7 @@ import {
   VerificationError,
 } from './verification-result.mjs';
 import { requireStatusDecision } from './status-result.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import {
   classicalKeyAlgorithm,
@@ -232,7 +233,16 @@ export function verifyOrganizationAuthorizationBinding(
   return authorization;
 }
 
-export function verifyDocumentEvidence(
+export function verifyDocumentEvidence(input, trust, evaluation) {
+  // The package verifier passes its own `hold`: it reports a TSA certificate that contradicts
+  // itself about revocation after the certificate status that it reads at the proven time.
+  return reportingFaults(
+    input.hold,
+    (hold) => documentEvidence(input, trust, evaluation, hold),
+    evaluation,
+  );
+}
+function documentEvidence(
   {
     format,
     values,
@@ -248,6 +258,7 @@ export function verifyDocumentEvidence(
   },
   trust,
   evaluation,
+  hold,
 ) {
   evaluationPhase(evaluation, 'qualification');
   if (Object.hasOwn(policy, 'organizationDelegation')) {
@@ -379,12 +390,17 @@ export function verifyDocumentEvidence(
       values.DocumentTimestamp,
       evaluatedTimestampMark(evaluation),
       () =>
-        evaluateTimestampToken(values.DocumentTimestamp, {
-          ...trust.timestamp,
-          imprint: documentTimestampImprint(format, objects),
-          at: knowledgeTime,
-          maxFutureSkew: 0,
-        }),
+        evaluateTimestampToken(
+          values.DocumentTimestamp,
+          {
+            ...trust.timestamp,
+            imprint: documentTimestampImprint(format, objects),
+            at: knowledgeTime,
+            maxFutureSkew: 0,
+          },
+          {},
+          hold,
+        ),
     ));
     const tsa = parseCertificate(trust.timestamp.certificate);
     // Without accuracy the token gives no upper bound and the package cannot be VALID. The

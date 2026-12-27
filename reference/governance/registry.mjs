@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { parseJSON } from '../json.mjs';
+import { decodeJSON } from '../json.mjs';
 import { validateResult } from '../interop/import-result.mjs';
 
 const hash = /^[a-f0-9]{64}$/;
@@ -252,7 +252,7 @@ export function openRegister(bytes, trustedSHA256) {
       byteDigest(bytes) === trustedSHA256,
     'UNTRUSTED_REGISTRY',
   );
-  const r = parseJSON(Buffer.from(bytes).toString('utf8'), { maxBytes: 4 * 1024 * 1024 });
+  const r = decodeJSON(Buffer.from(bytes), { maxBytes: 4 * 1024 * 1024 });
   validateRegistry(r);
   const freeze = (v) => {
     if (v && typeof v === 'object') {

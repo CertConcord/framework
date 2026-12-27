@@ -12,6 +12,7 @@ import {
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import { POST_QUANTUM_SUBSET, evaluateTimestampToken, notingRevocation } from './timestamp.mjs';
+import { faultHold, reportingFaults } from './no-revocation.mjs';
 import {
   createRetainedAuthorityResolver,
   createPublicationAuthorityResolver,
@@ -24,6 +25,8 @@ import {
 import { observePromise, record, snapshot } from './organization-delegation-state.mjs';
 import {
   VerificationError,
+  isNoRevocationConflict,
+  outranks,
   verificationOutcome,
   verificationResult,
 } from './verification-result.mjs';
@@ -302,13 +305,18 @@ function selectTimestamp(token, pins) {
 // The token is verified without a time limit. Whether its entry is later than the knowledge time
 // is decided once, by the retained resolver, from the upper bound returned here.
 // `publications` gets the serial and the counts of a token with unevaluated revocation records.
-function publicationProof(proof, imprint, knowledgeTime, selected, serial, publications) {
+// A TSA certificate that contradicts itself about revocation is refused after the publication
+// checks, or noted with `outer` in a replay and in the run of withKnownReason.
+function publicationProof(outer, ...input) {
+  return reportingFaults(outer, (hold) => publicationFacts(hold, ...input));
+}
+function publicationFacts(hold, proof, imprint, knowledgeTime, selected, serial, publications) {
   const pin = selectTimestamp(proof, selected.publication);
   const note = (mark) => {
     if (mark) publications.set(sha256(proof).toString('hex'), { serial, ...mark });
   };
   const { info, subsetFailure } = notingRevocation(proof, note, () =>
-    evaluateTimestampToken(proof, { ...pin, imprint, at: Infinity }),
+    evaluateTimestampToken(proof, { ...pin, imprint, at: Infinity }, {}, hold),
   );
   // A classical token under the post-quantum subset is reported after the publication checks:
   // an INVALID result still wins, and the subset outranks missing information.
@@ -418,6 +426,7 @@ export function createOrganizationHistorySource(options) {
     ledger: null,
     poisoned: false,
     publications: new Map(),
+    hold: undefined,
   };
   const source = Object.freeze({
     close() {
@@ -445,7 +454,7 @@ export function connectOrganizationHistorySource(source, createVerifier) {
     state.verifier = durableVerifier(state, createVerifier);
     return state.verifier;
   }
-  state.verifier = createVerifier(
+  const verifier = createVerifier(
     verifierOptions(state, () => {
       state.active = null;
       state.publications.clear();
@@ -457,7 +466,75 @@ export function connectOrganizationHistorySource(source, createVerifier) {
     undefined,
     state.publications,
   );
+  // Used by withKnownReason only, so that `verifier` keeps nothing from a refused history.
+  let made;
+  const other = {
+    verify(input) {
+      made ??= createVerifier(
+        verifierOptions(state, () => {
+          const { authorityHistory: ignored, ...current } = state.active.value;
+          return current;
+        }),
+      );
+      return made.verify(input);
+    },
+  };
+  state.verifier = Object.freeze({
+    verify(input) {
+      const result = verifier.verify(input);
+      return withKnownReason(state, other, input, result, state.active);
+    },
+  });
   return state.verifier;
+}
+// Without the history that a refused publication timestamp dates, a status statement has no
+// authority, and its revocation is not reported. When a result has the contradiction of a TSA
+// certificate as its reason, the same evidence is therefore verified again with the contradiction
+// of a publication TSA noted only. That run stores nothing and adds only INVALID results.
+const views = ['historicalAuthorization', 'currentAdmissibility', 'preservation'];
+function withKnownReason(state, verifier, input, result, active) {
+  if (
+    !active ||
+    ![result, ...views.map((name) => result[name])].some((r) => isNoRevocationConflict(r?.reason))
+  )
+    return result;
+  state.active = active;
+  state.hold = faultHold().hold;
+  try {
+    return withRefusals(result, verifier.verify(input));
+  } finally {
+    state.hold = undefined;
+  }
+}
+function withRefusals(result, other) {
+  const refused = (value, previous) =>
+      value.overall === 'INVALID' && outranks(value, previous ?? { overall: 'VALID' }),
+    { overall, reason } = other;
+  return verificationResult({
+    ...result,
+    ...Object.fromEntries(
+      views
+        .filter((name) => result[name] && other[name])
+        .map((name) => [name, withRefusals(result[name], other[name])]),
+    ),
+    ...(refused(other, result) ? { overall, reason } : {}),
+    dimensions: {
+      ...result.dimensions,
+      ...Object.fromEntries(
+        Object.entries(other.dimensions).filter(([name, value]) =>
+          refused(value, result.dimensions[name]),
+        ),
+      ),
+    },
+    checks: [
+      ...result.checks,
+      ...other.checks.filter(
+        (row) =>
+          row.overall === 'INVALID' &&
+          !result.checks.some((old) => old.check === row.check && old.reason === row.reason),
+      ),
+    ],
+  });
 }
 function readSnapshot(state) {
   let raw;
@@ -490,6 +567,7 @@ function verifierOptions(state, readKnowledge) {
         verifyPublication: ({ imprint, proof }) => {
           try {
             return publicationProof(
+              state.hold,
               proof,
               imprint,
               query.knowledgeTime,
@@ -540,7 +618,7 @@ class RetainedHistory {
     this.nodes = new Map();
     this.later = new Map();
   }
-  add(entries, K) {
+  add(entries, K, hold) {
     this.later.clear();
     const admitted = [],
       updates = [],
@@ -574,6 +652,7 @@ class RetainedHistory {
           strictRecords: true,
           verifyPublication: ({ proof, imprint }) =>
             publicationProof(
+              hold,
               proof,
               imprint,
               K,
@@ -700,7 +779,6 @@ function collector() {
   };
 }
 function addFailure(result, decision) {
-  const order = ['VALID', 'INDETERMINATE', 'UNSUPPORTED', 'INVALID'];
   // A rejected RTM entry whose publication TSA has no external decision is the cause of
   // the resulting missing history, as in a memory source. Established failures still rank first.
   const cause =
@@ -708,16 +786,14 @@ function addFailure(result, decision) {
     decision.reason === 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' &&
     result.overall === 'INDETERMINATE' &&
     result.reason === 'HISTORY_MISSING';
-  const stronger = cause || order.indexOf(decision.overall) > order.indexOf(result.overall);
+  const stronger = cause || outranks(decision, result);
   const old = result.dimensions.status;
   return verificationResult({
     ...result,
     ...(stronger ? { overall: decision.overall, reason: decision.reason } : {}),
     dimensions: {
       ...result.dimensions,
-      ...(!old || order.indexOf(decision.overall) > order.indexOf(old.overall)
-        ? { status: decision }
-        : {}),
+      ...(!old || outranks(decision, old) ? { status: decision } : {}),
     },
     checks: [...result.checks, { check: 'durable-knowledge', ...decision }],
   });
@@ -753,7 +829,8 @@ function durableVerifier(state, createVerifier) {
       let result,
         captured,
         commitState = 'NOT_COMMITTED',
-        knownOverflow = false;
+        knownOverflow = false,
+        verifier;
       const transact = (action) => {
         try {
           return store.transact(action);
@@ -789,7 +866,7 @@ function durableVerifier(state, createVerifier) {
           state.ledger = ledger;
           const replayedObservations = new Set();
           let observed = collector();
-          const verifier = createVerifier(
+          verifier = createVerifier(
             verifierOptions(state, () => {
               const { authorityHistory: ignored, ...current } = state.active.value;
               return current;
@@ -798,11 +875,18 @@ function durableVerifier(state, createVerifier) {
             state.publications,
           );
           let previousK = 0;
+          // Retained entries are replayed under the rule that admitted them. A contradictory TSA
+          // certificate among them is refused below, where the history is used.
+          state.hold = faultHold().hold;
           for (const id of head.frames) {
             const frame = store.frame(id, head);
             need(frame.knowledgeTime >= previousK, 'ORG_HISTORY_STORAGE_CORRUPT', 'INDETERMINATE');
             previousK = frame.knowledgeTime;
-            const authenticated = ledger.add(frame.authorityHistory, frame.knowledgeTime);
+            const authenticated = ledger.add(
+              frame.authorityHistory,
+              frame.knowledgeTime,
+              state.hold,
+            );
             need(
               !authenticated.failures.length &&
                 authenticated.admitted.length === frame.authorityHistory.length,
@@ -848,6 +932,7 @@ function durableVerifier(state, createVerifier) {
             'ORG_HISTORY_STORAGE_CORRUPT',
             'INDETERMINATE',
           );
+          state.hold = undefined;
           const authenticated = ledger.add(captured.value.authorityHistory, K);
           state.active = { value: captured.value, history: ledger.chain() };
           observed = collector();
@@ -869,12 +954,21 @@ function durableVerifier(state, createVerifier) {
             });
           return commit;
         });
+        // The history as if the refused entries had been added.
+        const history = state.ledger.chain();
+        for (const entry of captured.history)
+          if (entry.manifest.serial === history.length) history.push(entry);
+        result = withKnownReason(state, verifier, input, result, {
+          value: captured.value,
+          history,
+        });
         return verificationResult({
           ...result,
           knowledgeReceipt: receipt('COMMITTED', commit.revision, commit.evidenceID),
         });
       } catch (error) {
         if (commitState === 'UNKNOWN') state.poisoned = true;
+        state.hold = undefined;
         const failure = failed(input, error, result, commitState);
         return knownOverflow &&
           !failure.checks.some((c) => c.reason === 'ORG_HISTORY_KNOWLEDGE_LIMIT')
@@ -882,6 +976,7 @@ function durableVerifier(state, createVerifier) {
           : failure;
       } finally {
         state.active = null;
+        state.hold = undefined;
         state.ledger = null;
       }
     },

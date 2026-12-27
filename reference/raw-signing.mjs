@@ -1,4 +1,4 @@
-import { createPublicKey, X509Certificate } from 'node:crypto';
+import { createPublicKey } from 'node:crypto';
 import { decode } from './cose.mjs';
 import {
   H,
@@ -14,7 +14,13 @@ import {
   verify,
   parseDER,
 } from './core.mjs';
-import { authenticatorData, verifyRegistration, verifyAssertion } from './webauthn.mjs';
+import { authenticatorData, verifyAssertion } from './webauthn.mjs';
+import {
+  certificateNamesAAGUID,
+  packedStatement,
+  readRegistration,
+  requirePackedCertificate,
+} from './webauthn-registration.mjs';
 import { verifiedChain } from './key-attestation.mjs';
 import { arkgSeedPublicKeys, ARKG_OPERATION } from './arkg.mjs';
 
@@ -85,6 +91,8 @@ function signingPublicKey(raw, algorithm) {
 }
 
 // The model policy is installed by the trust operator; it is not supplied by the enrolling client.
+// For a key generated during an assertion, `registration` must be the record of a parent that the
+// server admitted: its `attestationVerified` is read here and cannot be checked again.
 export function verifySigningKeyGeneration(
   { ceremony, generatedKey, registration },
   { challenge, origin, rpID, version, algorithms, attestationPolicy, at = now() },
@@ -96,18 +104,14 @@ export function verifySigningKeyGeneration(
   const parentAuth = isCreate
     ? parentObject.get('authData')
     : unb64u(ceremony.response.authenticatorData);
-  const parent = isCreate
-    ? verifyRegistration(ceremony, {
-        challenge,
-        origin,
-        rpID,
-        uv: true,
-        attestationRoots: attestationPolicy.roots.map((r) => new X509Certificate(r)),
-      })
-    : registration;
+  // The chain of a new parent is checked below, after the chain of the generated key.
+  const created = isCreate
+    ? readRegistration(ceremony, { challenge, origin, rpID, uv: true })
+    : undefined;
+  const parent = isCreate ? created.registration : registration;
   requireThat(
     parent &&
-      parent.attestationVerified === true &&
+      (isCreate ? created.chain : parent.attestationVerified === true) &&
       parent.origin === origin &&
       parent.rpID === rpID,
     'RAW_PARENT_REGISTRATION',
@@ -134,6 +138,7 @@ export function verifySigningKeyGeneration(
     object.get('fmt') === 'packed' && statement instanceof Map && statement.has('x5c'),
     'RAW_ATTESTATION_FORMAT',
   );
+  packedStatement(statement);
   const flags = authenticatorData(auth, { rpID, uv: true });
   requireThat(
     auth.length >= 55 && flags.flags === (parentAuth[32] | 192) && flags.counter === 0,
@@ -153,7 +158,8 @@ export function verifySigningKeyGeneration(
   const aaguid = auth.subarray(37, 53);
   requireThat(equal(aaguid, parent.aaguid), 'RAW_ATTESTATION_AAGUID');
   const trust = verifiedChain(statement.get('x5c'), attestationPolicy, at);
-  const attestationKey = trust.leaf.publicKey;
+  const attestationKey = trust.leaf.publicKey,
+    leaves = [trust.leaf];
   if (isCreate) {
     requireThat(parentObject.get('fmt') === 'packed', 'RAW_PARENT_ATTESTATION');
     const parentTrust = verifiedChain(
@@ -165,6 +171,11 @@ export function verifySigningKeyGeneration(
       equal(parentTrust.rootHash, trust.rootHash) && equal(parentTrust.leaf.spki, trust.leaf.spki),
       'RAW_PARENT_ATTESTATION_BINDING',
     );
+    requireThat(
+      certificateNamesAAGUID(parentTrust.leaf, parent.aaguid),
+      'RAW_PARENT_CERTIFICATE_AAGUID',
+    );
+    leaves.push(parentTrust.leaf);
   }
   requireThat(
     attestationKey.asymmetricKeyType === 'ec' &&
@@ -180,14 +191,8 @@ export function verifySigningKeyGeneration(
     ),
     'RAW_ATTESTATION_SIGNATURE',
   );
-  const aaguidExtension = trust.leaf.extensions.get('1.3.6.1.4.1.45724.1.1.4');
-  if (aaguidExtension) {
-    const n = parseDER(aaguidExtension.value);
-    requireThat(
-      !aaguidExtension.critical && n.tag === 4 && equal(n.value, aaguid),
-      'RAW_CERTIFICATE_AAGUID',
-    );
-  }
+  requireThat(certificateNamesAAGUID(trust.leaf, aaguid), 'RAW_CERTIFICATE_AAGUID');
+  for (const leaf of leaves) requirePackedCertificate(leaf, aaguid);
   const model = attestationPolicy.models?.find(
     (m) =>
       equal(m.aaguid, aaguid) &&
@@ -211,7 +216,9 @@ export function verifySigningKeyGeneration(
     'RAW_KEY_ROLE_COLLISION',
   );
   return {
-    registration: parent,
+    registration: isCreate
+      ? { ...parent, attestationVerified: true, attestationReason: null }
+      : parent,
     publicKey,
     publicKeyBytes,
     keyHandle: handle,

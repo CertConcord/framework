@@ -362,6 +362,7 @@ test('the signing-document entry and its resolver take the selected list only', 
     prepared = prepareDocumentSignature(document, {
       credential,
       publicKey: documentKey.publicKey,
+      credentialCheck: 'NOT_CHECKED',
     }),
     sessionTranscript = Buffer.from(
       JSON.parse(
@@ -374,6 +375,7 @@ test('the signing-document entry and its resolver take the selected list only', 
     proof = prepareHolderAuthentication(sessionTranscript, {
       holderPublicKey: holder.publicKey,
       profileID: BASE_PROFILE,
+      credentialCheck: 'NOT_CHECKED',
     }),
     input = {
       document,

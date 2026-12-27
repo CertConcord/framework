@@ -1,7 +1,10 @@
 import { X509Certificate, verify as verifySignature } from 'node:crypto';
 import registry from './registry.json' with { type: 'json' };
 import { signerDigestAlgorithm } from './cms-digest.mjs';
+import { checkClassicalSignature } from './cms-signature.mjs';
+import { checkAlgorithmProtection, checkUnsignedAttributes } from './cms-signer-attributes.mjs';
 import { VerificationError } from './verification-result.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import {
   ALG,
   requireThat,
@@ -460,14 +463,24 @@ const selectedSubjectKeys = {
   signature: /^(?:ml-dsa-65|ml-dsa-87|ec|ed25519)$/,
   encryption: /^ml-kem-.+$/,
 };
+const narrowProfiles = new Set([
+  'CERTCONCORD-PERSON-SIGN-v1',
+  'CERTCONCORD-PERSON-PASSKEY-SIGN-v1',
+]);
+/** An ECDSA key on a curve that no profile, suite or classical deadline names. */
+const otherCurve = (key) =>
+  key?.asymmetricKeyType === 'ec' &&
+  !['prime256v1', 'secp384r1', 'secp521r1'].includes(key.asymmetricKeyDetails.namedCurve);
 /**
  * The subject key rule of a certificate profile: undefined for a key type that the profile
  * admits, INVALID for one that cannot serve the purpose of the profile, and UNSUPPORTED for
- * one that could but is not selected. A composite ML-DSA key is a signature key.
+ * one that could but is not selected. A composite ML-DSA key is a signature key. Only the person
+ * and passkey signature profiles look at the curve; the others admit an ECDSA key by its type.
  */
 export function subjectKeyFailure(profileID, { compositeKey, publicKey }) {
   const type = compositeKey ? 'ml-dsa-composite' : publicKey.asymmetricKeyType,
     encryption = profileID === 'CERTCONCORD-DOC-ENC-v1';
+  if (narrowProfiles.has(profileID) && otherCurve(publicKey)) return 'UNSUPPORTED';
   if (selectedSubjectKeys[encryption ? 'encryption' : 'signature'].test(type)) return undefined;
   return (encryption ? signatureOnlyKeys : establishmentKeys).test(type)
     ? 'INVALID'
@@ -479,17 +492,23 @@ export function subjectKeyFailure(profileID, { compositeKey, publicKey }) {
  * algorithm outside the profile is UNSUPPORTED after every check that can be made; with
  * `deferUnsupported` the result carries that code as `unsupported` instead. An ML-DSA-44 or
  * SLH-DSA signature is verified first, so a changed certificate is INVALID. A composite
- * signature cannot be verified here.
+ * signature cannot be verified here. A certificate that contradicts itself about revocation is
+ * refused last, or noted with the `hold` of a caller that reports it (no-revocation.mjs).
  */
-export function validateCertificate(
+export function validateCertificate(raw, issuerKey, options, hold) {
+  return reportingFaults(hold, (hold) => certificateFacts(raw, issuerKey, options, hold));
+}
+function certificateFacts(
   raw,
   issuerKey,
   { at = now(), profileID, allowCA = false, deferUnsupported = false } = {},
+  hold,
 ) {
   const c = parseCertificate(raw, { deferUnsupported: true }),
     compositeSignature = compositeSignatureAlgorithms.has(c.algorithm),
     unselectedSignature = unselectedSignatureOID(issuerKey),
     unselectedKey = c.compositeKey ?? unselectedSignatureOID(c.publicKey);
+  hold(c.extensions, profileID === 'CERTCONCORD-TSA-v1' ? 'TSA' : 'TARGET');
   requireThat(
     compositeSignature
       ? equal(c.algorithmRaw, algID(c.algorithm))
@@ -578,6 +597,11 @@ const unselectedSignatureOID = (key) =>
   Object.hasOwn(unselectedSignatureOIDs, key?.asymmetricKeyType ?? '')
     ? unselectedSignatureOIDs[key.asymmetricKeyType]
     : undefined;
+// A classical signer that no CMS profile selects. Its signature is checked before it is reported.
+// Ed25519, P-384, P-521 and P-256 without the passkey binding are not among them: cmsSuite refuses
+// them, whether or not the signature is correct.
+const unselectedClassicalSigner = (key) =>
+  ['rsa', 'dsa', 'ed448'].includes(key?.asymmetricKeyType) || otherCurve(key);
 function cmsSuite(cert) {
   if (cert.publicKey.asymmetricKeyType === 'ec') {
     requireThat(
@@ -603,6 +627,13 @@ const knownSignatures = new Set([
   '1.2.840.10045.4.3.3',
   '1.2.840.10045.4.3.4',
   '1.3.101.113',
+]);
+// Signature algorithms that a classical key cannot have made.
+const postQuantumSignatures = new Set([
+  ALG['ml-dsa-65'].oid,
+  ALG['ml-dsa-87'].oid,
+  ...Object.values(unselectedSignatureOIDs),
+  ...compositeSignatureAlgorithms,
 ]);
 function cmsAlgorithmOID(node) {
   requireThat(
@@ -682,7 +713,107 @@ export function signCMS(options, privateKey) {
   const p = prepareCMS({ classicalException: classicalExceptionOf(privateKey), ...options });
   return p.finish(sign(p.tbs, privateKey, { primitive: 'pki.signCMS' }));
 }
-export function verifyCMS(
+/** Reads the algorithms of a SignerInfo and checks that its certificate and the digest set agree. */
+function signerAlgorithms(digestNode, si, cert, refuseClassicalSigner = false) {
+  const keyType = cert.publicKey?.asymmetricKeyType,
+    unselectedSignature = cert.compositeKey ?? unselectedSignatureOID(cert.publicKey),
+    classicalSigner = !refuseClassicalSigner && unselectedClassicalSigner(cert.publicKey);
+  cmsAlgorithmOID(digestNode);
+  cmsAlgorithmOID(si[2]);
+  const declaredSignature = cmsAlgorithmOID(si[4]),
+    suite = unselectedSignature || classicalSigner ? undefined : cmsSuite(cert),
+    signerDigest = signerDigestAlgorithm(si[2]);
+  requireThat(
+    signerDigestAlgorithm(digestNode).id === signerDigest.id,
+    'CMS_DIGEST_SET',
+  );
+  // digestAlgorithms and digestAlgorithm are not signed. The suite has one encoding of its
+  // digest, without parameters; another digest or encoding is checked and then UNSUPPORTED.
+  const unsupportedDigest =
+      suite !== undefined &&
+      [digestNode, si[2]].some((node) => !equal(node.raw, algID(suite.digestOID))),
+    unsupportedSignature =
+      unselectedSignature !== undefined ||
+      classicalSigner ||
+      (declaredSignature !== ALG[keyType].oid && !knownSignatures.has(declaredSignature));
+  requireThat(
+    unselectedSignature
+      ? equal(si[4].raw, algID(unselectedSignature))
+      : unsupportedSignature || equal(si[4].raw, algID(keyType)),
+    'CMS_SIGNER_ID_OR_ALGORITHM',
+  );
+  return {
+    signerDigest,
+    declaredSignature,
+    unselectedSignature,
+    classicalSigner,
+    unsupportedSignature,
+    unsupportedDigest,
+  };
+}
+/** Checks the signature where that is possible. Returns the reason of an UNSUPPORTED result. */
+function checkSignerSignature(algorithms, si, tbs, cert) {
+  const {
+    signerDigest,
+    declaredSignature,
+    unselectedSignature,
+    classicalSigner,
+    unsupportedSignature,
+    unsupportedDigest,
+  } = algorithms;
+  // A known signature suite can establish bad mathematics even when the content
+  // digest capability is unavailable. No alternate suite or rewritten TBS is used.
+  // ML-DSA-44, SLH-DSA and classical signers are checked too before they are reported as
+  // unselected; a composite signature and an unknown algorithm cannot be.
+  const classical =
+    classicalSigner &&
+    checkClassicalSignature({
+      algorithm: declaredSignature,
+      params: si[4].children[1],
+      key: cert.publicKey,
+      signerDigest,
+      tbs,
+      signatureValue: si[5],
+    });
+  if (classicalSigner)
+    requireThat(
+      classical || !postQuantumSignatures.has(declaredSignature),
+      'CMS_SIGNER_ID_OR_ALGORITHM',
+    );
+  else if (unselectedSignature && !cert.compositeKey)
+    requireThat(verifySignature(null, tbs, cert.publicKey, si[5].value), 'CMS_SIGNATURE');
+  else if (!unsupportedSignature)
+    requireThat(verify(tbs, si[5].value, cert.publicKey), 'CMS_SIGNATURE');
+  return unsupportedSignature
+    ? classical && classical.keyType !== 'rsa'
+      ? 'CLASSICAL_ALGORITHM_UNSUPPORTED'
+      : 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED'
+    : unsupportedDigest
+      ? 'CMS_DIGEST_UNSUPPORTED'
+      : cert.unsupported;
+}
+const checkSignerProtection = (si) =>
+  checkAlgorithmProtection({
+    signed: si[3].children,
+    unsigned: si[6]?.children,
+    digestAlgorithm: si[2],
+    signatureAlgorithm: si[4],
+  });
+/**
+ * Checks the algorithms, the unsigned attributes, the algorithm protection and the signature of a
+ * SignerInfo whose content is not available, with the results that verifyCMS gives. It does not
+ * compare the digest attribute with any content.
+ */
+export function checkSignerWithoutContent(digestNode, si, tbs, cert) {
+  const algorithms = signerAlgorithms(digestNode, si, cert);
+  checkUnsignedAttributes(si[6]);
+  checkSignerProtection(si);
+  return checkSignerSignature(algorithms, si, tbs, cert);
+}
+export function verifyCMS(raw, options, hold) {
+  return reportingFaults(hold, (hold) => signedDataFacts(raw, options, hold));
+}
+function signedDataFacts(
   raw,
   {
     content: detachedContent,
@@ -696,7 +827,11 @@ export function verifyCMS(
     at,
     profileID,
     deferUnsupported = false,
+    // A timestamp token of a classical signer is outside the selected profile. Its caller has it
+    // refused here, unchecked, and then checks it with the external verifier.
+    refuseClassicalSigner = false,
   } = {},
+  hold,
 ) {
   const root = parseDER(raw);
   requireThat(
@@ -752,10 +887,8 @@ export function verifyCMS(
   if (certificateField && expectedCertificate)
     requireThat(equal(certificate, expectedCertificate), 'CERTIFICATE_REPRESENTATION');
   const cert = issuerKey
-    ? validateCertificate(certificate, issuerKey, { at, profileID, deferUnsupported: true })
+    ? validateCertificate(certificate, issuerKey, { at, profileID, deferUnsupported: true }, hold)
     : parseCertificate(certificate, { deferUnsupported: true });
-  const keyType = cert.publicKey?.asymmetricKeyType,
-    unselectedSignature = cert.compositeKey ?? unselectedSignatureOID(cert.publicKey);
   const si = signerField.children[0].children;
   requireThat(
     si && [6, 7].includes(si.length) && intValue(si[0]) === 1n && (!si[6] || si[6].tag === 0xa1),
@@ -765,29 +898,8 @@ export function verifyCMS(
     equal(si[1].raw, seq(cert.issuer, integer(cert.serial))),
     'CMS_SIGNER_ID_OR_ALGORITHM',
   );
-  cmsAlgorithmOID(sd[1].children[0]);
-  cmsAlgorithmOID(si[2]);
-  const declaredSignature = cmsAlgorithmOID(si[4]),
-    suite = unselectedSignature ? undefined : cmsSuite(cert),
-    signerDigest = signerDigestAlgorithm(si[2]);
-  requireThat(
-    signerDigestAlgorithm(sd[1].children[0]).id === signerDigest.id,
-    'CMS_DIGEST_SET',
-  );
-  // digestAlgorithms and digestAlgorithm are not signed. The suite has one encoding of its
-  // digest, without parameters; another digest or encoding is checked and then UNSUPPORTED.
-  const unsupportedDigest =
-      suite !== undefined &&
-      [sd[1].children[0], si[2]].some((node) => !equal(node.raw, algID(suite.digestOID))),
-    unsupportedSignature =
-      unselectedSignature !== undefined ||
-      (declaredSignature !== ALG[keyType].oid && !knownSignatures.has(declaredSignature));
-  requireThat(
-    unselectedSignature
-      ? equal(si[4].raw, algID(unselectedSignature))
-      : unsupportedSignature || equal(si[4].raw, algID(keyType)),
-    'CMS_SIGNER_ID_OR_ALGORITHM',
-  );
+  const algorithms = signerAlgorithms(sd[1].children[0], si, cert, refuseClassicalSigner),
+    { signerDigest } = algorithms;
   requireThat(si[3].tag === 0xa0 && si[5].tag === 4, 'CMS_ATTRS_OR_SIGNATURE');
   const tbs = der(0x31, si[3].value);
   parseDER(tbs);
@@ -805,17 +917,7 @@ export function verifyCMS(
     requireThat(!attrs.has(id) && a.children[1].children.length === 1, 'CMS_DUPLICATE_ATTRIBUTE');
     attrs.set(id, a.children[1].children[0]);
   }
-  for (const a of si[6]?.children ?? []) {
-    requireThat(
-      a.tag === 0x30 &&
-        a.children?.length === 2 &&
-        a.children[0].tag === 6 &&
-        a.children[1].tag === 0x31 &&
-        a.children[1].children?.length > 0,
-      'CMS_UNSIGNED_ATTRIBUTE_STRUCTURE',
-    );
-    oidText(a.children[0]);
-  }
+  checkUnsignedAttributes(si[6]);
   requireThat(
     attrs.get(OID.contentType)?.tag === 6 &&
       oidText(attrs.get(OID.contentType)) === expectedContentType,
@@ -834,6 +936,7 @@ export function verifyCMS(
     ),
     'ESS_CERTIFICATE_BINDING',
   );
+  checkSignerProtection(si);
   for (const [id, expected] of [
     [RRA['id-aa-certconcordSignatureContext'], context && D('SignatureContext', context)],
     [RRA['id-aa-certconcordSigningIntent'], simHash],
@@ -844,19 +947,7 @@ export function verifyCMS(
         attrs.get(id)?.tag === 4 && equal(attrs.get(id).value, expected),
         'CERTCONCORD_SIGNED_BINDING',
       );
-  // A known signature suite can establish bad mathematics even when the content
-  // digest capability is unavailable. No alternate suite or rewritten TBS is used.
-  // ML-DSA-44 and SLH-DSA are checked too before they are reported as unselected; a composite
-  // signature and an unknown algorithm cannot be.
-  if (unselectedSignature && !cert.compositeKey)
-    requireThat(verifySignature(null, tbs, cert.publicKey, si[5].value), 'CMS_SIGNATURE');
-  else if (!unsupportedSignature)
-    requireThat(verify(tbs, si[5].value, cert.publicKey), 'CMS_SIGNATURE');
-  const unsupported = unsupportedSignature
-    ? 'CMS_SIGNATURE_ALGORITHM_UNSUPPORTED'
-    : unsupportedDigest
-      ? 'CMS_DIGEST_UNSUPPORTED'
-      : cert.unsupported;
+  const unsupported = checkSignerSignature(algorithms, si, tbs, cert);
   // A caller with its own algorithm-independent checks (a timestamp imprint, policy or
   // time) defers the UNSUPPORTED result until those checks have run.
   if (unsupported && !deferUnsupported) throw new VerificationError(unsupported, 'UNSUPPORTED');

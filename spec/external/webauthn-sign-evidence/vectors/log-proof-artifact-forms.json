@@ -1,0 +1,295 @@
+{
+  "scope": "Copies of the synthetic log proof of log-proof.json with a changed form or value. The log is a test fixture, and nothing is signed for this vector.",
+  "proofVector": "log-proof.json",
+  "rules": {
+    "artifact-form": "The artifact is the JSON that JSON.stringify writes for its value, and the entry index is an integer from 0 to 2^53 - 1.",
+    "artifact-base64": "The note, the bundle and the tile are canonical base64 in the standard alphabet.",
+    "artifact-path": "A path node is a string of 64 of the digits 0 to 9 and a to f and nothing else.",
+    "note-end": "A checkpoint note has an empty line before its signatures and ends with a line feed.",
+    "invalid-signature": "The signature of the trusted log key is valid over the note text.",
+    "entry-index": "The entry index is less than the tree size.",
+    "entry": "The entry of the bundle at the index is that of the JWS.",
+    "tile": "The tile holds the leaf hashes of the bundle.",
+    "inclusion-path": "The inclusion path leads from the entry to the root of the checkpoint.",
+    "consistency-path": "The consistency path connects the previous checkpoint and the checkpoint."
+  },
+  "cases": [
+    {
+      "id": "unchanged",
+      "expected": "verified"
+    },
+    {
+      "id": "note-with-a-plus-sign",
+      "at": [
+        "checkpointNoteBase64"
+      ],
+      "value": "\"fn5+\"",
+      "expected": "note-end"
+    },
+    {
+      "id": "note-with-a-minus-sign",
+      "at": [
+        "checkpointNoteBase64"
+      ],
+      "value": "\"fn5-\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "note-with-a-slash",
+      "at": [
+        "checkpointNoteBase64"
+      ],
+      "value": "\"Pz8/\"",
+      "expected": "note-end"
+    },
+    {
+      "id": "note-with-an-underscore",
+      "at": [
+        "checkpointNoteBase64"
+      ],
+      "value": "\"Pz8_\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "bundle-with-a-minus-sign",
+      "at": [
+        "entryBundleBase64"
+      ],
+      "value": "\"AAAAEXVucmVsYXRlZC1lbnRyeS0xACdDQ1dTTDEAj8-anqXxkbVGPUPCwiP4bPljQcYrXBRUUEWm1SrsK/cAEXVucmVsYXRlZC1lbnRyeS0zABF1bnJlbGF0ZWQtZW50cnktNA==\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "bundle-with-an-underscore",
+      "at": [
+        "entryBundleBase64"
+      ],
+      "value": "\"AAAAEXVucmVsYXRlZC1lbnRyeS0xACdDQ1dTTDEAj8+anqXxkbVGPUPCwiP4bPljQcYrXBRUUEWm1SrsK_cAEXVucmVsYXRlZC1lbnRyeS0zABF1bnJlbGF0ZWQtZW50cnktNA==\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "tile-with-minus-signs",
+      "at": [
+        "levelZeroTileBase64"
+      ],
+      "value": "\"bjQLnP-zepicpUTmu3gKLHiQHT-zNzh2hRGjBhevoB1ZX38j2iYyIO5GezkFi4vRTerlfTBU/H3HFz1nZYyOevojJXl9INzUEvlGeRwOl7-0xG-herAQn9ZxUbsgrBR56LPmXU0EIToSl7qIMlbvhxH-dyaqnWlJixRYPCILunOOfe0LWEx1dRSPXHgAil4NCCVPpLRq6wrZsieGpgsKfA==\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "tile-with-an-underscore",
+      "at": [
+        "levelZeroTileBase64"
+      ],
+      "value": "\"bjQLnP+zepicpUTmu3gKLHiQHT+zNzh2hRGjBhevoB1ZX38j2iYyIO5GezkFi4vRTerlfTBU_H3HFz1nZYyOevojJXl9INzUEvlGeRwOl7+0xG+herAQn9ZxUbsgrBR56LPmXU0EIToSl7qIMlbvhxH+dyaqnWlJixRYPCILunOOfe0LWEx1dRSPXHgAil4NCCVPpLRq6wrZsieGpgsKfA==\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "note-in-lines-of-64",
+      "at": [
+        "checkpointNoteBase64"
+      ],
+      "value": "\"ZXhhbXBsZS5pbnZhbGlkL2NlcnRjb25jb3JkLXN5bnRoZXRpYy1sb2cKNQplN3Fs\\naFQxOGxHWFJBYVlwQUNMczlVaFkrMnc0cHdLek80OThNdEFtanZJPQoK4oCUIGV4\\nYW1wbGUuaW52YWxpZC9jZXJ0Y29uY29yZC1zeW50aGV0aWMtbG9nIFdaTzMwVjFZ\\nRmU3c3QvK3IvaUFFaEZUL0hQQ1ZHNFlqS0hFYXdUNVZLQTltSEhidVVmM3A3cFNT\\nb1dUdEg4MHRpK0pkdGVrS1NLbHdZcmpTU0RpSUsyWEZ5UUk9Cg==\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "note-before-a-line-feed",
+      "at": [
+        "checkpointNoteBase64"
+      ],
+      "value": "\"ZXhhbXBsZS5pbnZhbGlkL2NlcnRjb25jb3JkLXN5bnRoZXRpYy1sb2cKNQplN3FsaFQxOGxHWFJBYVlwQUNMczlVaFkrMnc0cHdLek80OThNdEFtanZJPQoK4oCUIGV4YW1wbGUuaW52YWxpZC9jZXJ0Y29uY29yZC1zeW50aGV0aWMtbG9nIFdaTzMwVjFZRmU3c3QvK3IvaUFFaEZUL0hQQ1ZHNFlqS0hFYXdUNVZLQTltSEhidVVmM3A3cFNTb1dUdEg4MHRpK0pkdGVrS1NLbHdZcmpTU0RpSUsyWEZ5UUk9Cg==\\n\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "bundle-in-lines-of-64",
+      "at": [
+        "entryBundleBase64"
+      ],
+      "value": "\"AAAAEXVucmVsYXRlZC1lbnRyeS0xACdDQ1dTTDEAj8+anqXxkbVGPUPCwiP4bPlj\\nQcYrXBRUUEWm1SrsK/cAEXVucmVsYXRlZC1lbnRyeS0zABF1bnJlbGF0ZWQtZW50\\ncnktNA==\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "bundle-before-a-line-feed",
+      "at": [
+        "entryBundleBase64"
+      ],
+      "value": "\"AAAAEXVucmVsYXRlZC1lbnRyeS0xACdDQ1dTTDEAj8+anqXxkbVGPUPCwiP4bPljQcYrXBRUUEWm1SrsK/cAEXVucmVsYXRlZC1lbnRyeS0zABF1bnJlbGF0ZWQtZW50cnktNA==\\n\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "tile-in-lines-of-64",
+      "at": [
+        "levelZeroTileBase64"
+      ],
+      "value": "\"bjQLnP+zepicpUTmu3gKLHiQHT+zNzh2hRGjBhevoB1ZX38j2iYyIO5GezkFi4vR\\nTerlfTBU/H3HFz1nZYyOevojJXl9INzUEvlGeRwOl7+0xG+herAQn9ZxUbsgrBR5\\n6LPmXU0EIToSl7qIMlbvhxH+dyaqnWlJixRYPCILunOOfe0LWEx1dRSPXHgAil4N\\nCCVPpLRq6wrZsieGpgsKfA==\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "tile-before-a-line-feed",
+      "at": [
+        "levelZeroTileBase64"
+      ],
+      "value": "\"bjQLnP+zepicpUTmu3gKLHiQHT+zNzh2hRGjBhevoB1ZX38j2iYyIO5GezkFi4vRTerlfTBU/H3HFz1nZYyOevojJXl9INzUEvlGeRwOl7+0xG+herAQn9ZxUbsgrBR56LPmXU0EIToSl7qIMlbvhxH+dyaqnWlJixRYPCILunOOfe0LWEx1dRSPXHgAil4NCCVPpLRq6wrZsieGpgsKfA==\\n\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "tile-in-lines-with-carriage-returns",
+      "at": [
+        "levelZeroTileBase64"
+      ],
+      "value": "\"bjQLnP+zepicpUTmu3gKLHiQHT+zNzh2hRGjBhevoB1ZX38j2iYyIO5GezkFi4vR\\r\\nTerlfTBU/H3HFz1nZYyOevojJXl9INzUEvlGeRwOl7+0xG+herAQn9ZxUbsgrBR5\\r\\n6LPmXU0EIToSl7qIMlbvhxH+dyaqnWlJixRYPCILunOOfe0LWEx1dRSPXHgAil4N\\r\\nCCVPpLRq6wrZsieGpgsKfA==\"",
+      "expected": "artifact-base64"
+    },
+    {
+      "id": "inclusion-node-after-0x",
+      "at": [
+        "inclusionPathHex",
+        0
+      ],
+      "value": "\"0xe8b3e65d4d04213a1297ba883256ef8711fe7726aa9d69498b14583c220bba73\"",
+      "expected": "artifact-path"
+    },
+    {
+      "id": "consistency-node-after-0x",
+      "at": [
+        "consistencyPathHex",
+        0
+      ],
+      "value": "\"0xfa2325797d20dcd412f946791c0e97bfb4c46fa17ab0109fd67151bb20ac1479\"",
+      "expected": "artifact-path"
+    },
+    {
+      "id": "after-a-space",
+      "before": " ",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "before-a-space",
+      "after": " ",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "after-a-tab",
+      "before": "\t",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "before-a-tab",
+      "after": "\t",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "after-a-line-feed",
+      "before": "\n",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "before-a-line-feed",
+      "after": "\n",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "after-a-carriage-return-and-a-line-feed",
+      "before": "\r\n",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "before-a-carriage-return-and-a-line-feed",
+      "after": "\r\n",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "before-two-line-feeds",
+      "after": "\n\n",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "bundle-with-an-escaped-slash",
+      "at": [
+        "entryBundleBase64"
+      ],
+      "value": "\"AAAAEXVucmVsYXRlZC1lbnRyeS0xACdDQ1dTTDEAj8+anqXxkbVGPUPCwiP4bPljQcYrXBRUUEWm1SrsK\\/cAEXVucmVsYXRlZC1lbnRyeS0zABF1bnJlbGF0ZWQtZW50cnktNA==\"",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "tile-with-an-escaped-slash",
+      "at": [
+        "levelZeroTileBase64"
+      ],
+      "value": "\"bjQLnP+zepicpUTmu3gKLHiQHT+zNzh2hRGjBhevoB1ZX38j2iYyIO5GezkFi4vRTerlfTBU\\/H3HFz1nZYyOevojJXl9INzUEvlGeRwOl7+0xG+herAQn9ZxUbsgrBR56LPmXU0EIToSl7qIMlbvhxH+dyaqnWlJixRYPCILunOOfe0LWEx1dRSPXHgAil4NCCVPpLRq6wrZsieGpgsKfA==\"",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "index-2-to-the-53-minus-1",
+      "at": [
+        "entryIndex"
+      ],
+      "value": "9007199254740991",
+      "expected": "entry-index"
+    },
+    {
+      "id": "index-2-to-the-53",
+      "at": [
+        "entryIndex"
+      ],
+      "value": "9007199254740992",
+      "expected": "artifact-form"
+    },
+    {
+      "id": "index-of-another-entry",
+      "at": [
+        "entryIndex"
+      ],
+      "value": "3",
+      "expected": "entry"
+    },
+    {
+      "id": "index-equal-to-the-tree-size",
+      "at": [
+        "entryIndex"
+      ],
+      "value": "5",
+      "expected": "entry-index"
+    },
+    {
+      "id": "last-bit-of-the-tile-changed",
+      "at": [
+        "levelZeroTileBase64"
+      ],
+      "value": "\"bjQLnP+zepicpUTmu3gKLHiQHT+zNzh2hRGjBhevoB1ZX38j2iYyIO5GezkFi4vRTerlfTBU/H3HFz1nZYyOevojJXl9INzUEvlGeRwOl7+0xG+herAQn9ZxUbsgrBR56LPmXU0EIToSl7qIMlbvhxH+dyaqnWlJixRYPCILunOOfe0LWEx1dRSPXHgAil4NCCVPpLRq6wrZsieGpgsKfQ==\"",
+      "expected": "tile"
+    },
+    {
+      "id": "last-bit-of-the-bundle-changed",
+      "at": [
+        "entryBundleBase64"
+      ],
+      "value": "\"AAAAEXVucmVsYXRlZC1lbnRyeS0xACdDQ1dTTDEAj8+anqXxkbVGPUPCwiP4bPljQcYrXBRUUEWm1SrsK/cAEXVucmVsYXRlZC1lbnRyeS0zABF1bnJlbGF0ZWQtZW50cnktNQ==\"",
+      "expected": "tile"
+    },
+    {
+      "id": "inclusion-node-changed",
+      "at": [
+        "inclusionPathHex",
+        0
+      ],
+      "value": "\"08b3e65d4d04213a1297ba883256ef8711fe7726aa9d69498b14583c220bba73\"",
+      "expected": "inclusion-path"
+    },
+    {
+      "id": "consistency-node-changed",
+      "at": [
+        "consistencyPathHex",
+        0
+      ],
+      "value": "\"0a2325797d20dcd412f946791c0e97bfb4c46fa17ab0109fd67151bb20ac1479\"",
+      "expected": "consistency-path"
+    },
+    {
+      "id": "last-bit-of-the-signature-changed",
+      "at": [
+        "checkpointNoteBase64"
+      ],
+      "value": "\"ZXhhbXBsZS5pbnZhbGlkL2NlcnRjb25jb3JkLXN5bnRoZXRpYy1sb2cKNQplN3FsaFQxOGxHWFJBYVlwQUNMczlVaFkrMnc0cHdLek80OThNdEFtanZJPQoK4oCUIGV4YW1wbGUuaW52YWxpZC9jZXJ0Y29uY29yZC1zeW50aGV0aWMtbG9nIFdaTzMwVjFZRmU3c3QvK3IvaUFFaEZUL0hQQ1ZHNFlqS0hFYXdUNVZLQTltSEhidVVmM3A3cFNTb1dUdEg4MHRpK0pkdGVrS1NLbHdZcmpTU0RpSUsyWEZ5UU09Cg==\"",
+      "expected": "invalid-signature"
+    }
+  ]
+}

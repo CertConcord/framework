@@ -8,6 +8,7 @@ import {
   revocationProbe,
 } from './authority-history.mjs';
 import { parseTimestampRequest, verifyTimestampToken } from './timestamp.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { isPromise, isProxy, isUint8Array, isSharedArrayBuffer } from 'node:util/types';
 
 const copy = (value) => decodeCBOR(dcbor(value));
@@ -435,14 +436,18 @@ export class ArchiveRenewalCoordinator {
     };
     this.journal.transaction(requireReservation);
     const token = Buffer.from(rawToken), parsed = parseTimestampRequest(request.timestampRequest);
-    const time = verifyTimestampToken(token, { ...this.timestampTrust, ...parsed, at: this.clock(), maxFutureSkew: 0 });
-    requireAuthority(this.timestampTrust.authorityResolver, {
-      certificate: this.timestampTrust.certificate, role: 'TIMESTAMP_AUTHORITY',
-      scope: { trustDomainID: this.timestampTrust.trustDomainID, purpose: 'ARCHIVE_PRESERVATION' },
-      stateTime: time.poeUpperBound, knowledgeTime: this.clock(),
+    const time = reportingFaults(undefined, (hold) => {
+      const time = verifyTimestampToken(token,
+        { ...this.timestampTrust, ...parsed, at: this.clock(), maxFutureSkew: 0 }, hold);
+      requireAuthority(this.timestampTrust.authorityResolver, {
+        certificate: this.timestampTrust.certificate, role: 'TIMESTAMP_AUTHORITY',
+        scope: { trustDomainID: this.timestampTrust.trustDomainID, purpose: 'ARCHIVE_PRESERVATION' },
+        stateTime: time.poeUpperBound, knowledgeTime: this.clock(),
+      });
+      requireThat(Number.isFinite(time.poeUpperBound) && time.poeUpperBound < request.protectionDeadline,
+        'ARCHIVE_RENEWAL_LATE');
+      return time;
     });
-    requireThat(Number.isFinite(time.poeUpperBound) && time.poeUpperBound < request.protectionDeadline,
-      'ARCHIVE_RENEWAL_LATE');
     const publication = copy(this.buildPublication(copy(request), Buffer.from(token)));
     requireThat(publication.archiveID === request.archiveID &&
       (request.previousHash === null ? publication.previousHash === null : equal(publication.previousHash, request.previousHash)),

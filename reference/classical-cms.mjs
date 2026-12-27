@@ -5,6 +5,7 @@ import { verifyExternalCMS } from './external-cms.mjs';
 import { evaluateTimestampToken, unevaluatedRevocationQuery } from './timestamp.mjs';
 import { evaluateERSPreservation } from './archive.mjs';
 import { requireStatusDecision } from './status-result.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import {
@@ -42,7 +43,10 @@ const earlier = (a, b) => (a === undefined ? b : b === undefined || a < b ? a : 
  * Results are ranked INVALID, UNSUPPORTED, INDETERMINATE; the S2 result and then the end of
  * the TSA certificate come last.
  */
-export function verifyClassicalCMS(
+export function verifyClassicalCMS(cms, options) {
+  return reportingFaults(undefined, (hold) => classicalCMSResult(cms, options, hold));
+}
+function classicalCMSResult(
   cms,
   {
     content,
@@ -54,6 +58,7 @@ export function verifyClassicalCMS(
     classicalDeadlines,
     classicalCoverage,
   } = {},
+  hold,
 ) {
   const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
   requireThat(Number.isSafeInteger(at) && at >= 0, 'CLASSICAL_CMS_TIME');
@@ -103,13 +108,18 @@ export function verifyClassicalCMS(
       );
       const hashOID = trust.hashOID ?? OID.sha512;
       requireThat(imprintHashes[hashOID], 'SIGNATURE_TIMESTAMP_TRUST_REQUIRED');
-      const { info, subsetFailure } = evaluateTimestampToken(token, {
-        ...trust,
-        hashOID,
-        imprint: createHash(imprintHashes[hashOID]).update(signature).digest(),
-        at,
-        maxFutureSkew: 0,
-      });
+      const { info, subsetFailure } = evaluateTimestampToken(
+        token,
+        {
+          ...trust,
+          hashOID,
+          imprint: createHash(imprintHashes[hashOID]).update(signature).digest(),
+          at,
+          maxFutureSkew: 0,
+        },
+        {},
+        hold,
+      );
       if (subsetFailure) failures.push(subsetFailure);
       if (info.accuracy === undefined)
         throw new VerificationError('SIGNATURE_TIMESTAMP_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');

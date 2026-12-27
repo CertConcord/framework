@@ -3,9 +3,9 @@ import { types } from 'node:util';
 import { Tag, boundedCborView, decode, embedded, encode, encodeBounded, get } from './cbor.mjs';
 import { BASE_PROFILE, HOLDER_APPROVAL_ELEMENT, HOLDER_APPROVAL_NAMESPACE, SIGNING_DOCTYPE,
   SIGNING_NAMESPACE, certifiedKeys, isLegacyClassicalProfile, isDeferredMissingStatusFailure, prepareDocumentSignature,
-  refuseHolderApproval, selectCredentialCheck,
+  NOT_CHECKED, refuseHolderApproval, requireCheckStated, selectCredentialCheck,
   verifyIssuerSigned, verifyIssuerSignedDeferred, verifyIssuerSignedForApproval,
-  verifySignedDocument, verifySignedDocumentForApproval } from './base.mjs';
+  reportConstraintLast, verifySignedDocumentPart } from './base.mjs';
 import { requireThat, validationFailure } from './errors.mjs';
 import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 import { requireClassicalCoverage, selectClassicalOptions } from './classical-deadline.mjs';
@@ -64,14 +64,15 @@ function selectApprovedDocument(value) {
   return Object.fromEntries(APPROVED_DOCUMENT_MEMBERS.map(name => [name, value[name]]));
 }
 // No signature exists yet. A refused input has the result that the presentation entry gives for the proof made with it.
-function requirePresentable({ credential, ...check }, holderPublicKey, deviceNameSpaces, approvedDocument) {
-  const { publicKey, holderPublicKey: certified, approvalGranted } = certifiedKeys(credential, check);
+function requirePresentable({ credential, ...check }, holderPublicKey, deviceNameSpaces, approvedDocument, note) {
+  const { publicKey, holderPublicKey: certified, approvalGranted } = certifiedKeys(credential, check, note);
   const spki = key => key.export({ type: 'spki', format: 'der' });
   requireThat(same(spki(holderPublicKey), spki(certified)), 'MDOC_HOLDER_SIGNATURE');
   if (!approvedDocument && !approvalGranted) return;
-  // The bytes to approve must be those of the document that the holder software has.
+  // The bytes to approve must be those of the document that the holder software has. certifiedKeys has checked this
+  // credential above, so the preparation of the same bytes does not check it again.
   const signatureInput = approvedDocument && approvalGranted ?
-    prepareDocumentSignature(approvedDocument.document, { ...approvedDocument, credential, publicKey }).tbs : undefined;
+    prepareDocumentSignature(approvedDocument.document, { ...approvedDocument, credential, publicKey, credentialCheck: NOT_CHECKED }).tbs : undefined;
   requireApproval(deviceNameSpaces, approvalGranted, signatureInput);
 }
 
@@ -86,7 +87,7 @@ export function prepareHolderAuthentication(sessionTranscript, options = {}) {
     credentialCheck, approvedDocument } = options;
   const check = selectCredentialCheck(credentialCheck, true), approved = selectApprovedDocument(approvedDocument);
   // With the check, an approval and its document come together.
-  requireThat((approved !== undefined) === (check !== undefined && approvedSignatureInput !== undefined), 'MDOC_APPROVED_DOCUMENT_OPTION');
+  requireThat((approved !== undefined) === (check !== undefined && check !== NOT_CHECKED && approvedSignatureInput !== undefined), 'MDOC_APPROVED_DOCUMENT_OPTION');
   const algorithm = holderAlgorithm(holderPublicKey);
   requireThat(algorithm, 'MDOC_HOLDER_KEY');
   const pqProfile = selectPqProfile(profileID);
@@ -98,7 +99,8 @@ export function prepareHolderAuthentication(sessionTranscript, options = {}) {
   const nameSpaces = embedded(deviceNameSpaces), headers = protectedBytes(algorithm);
   const payload = deviceAuthenticationFromTranscript(selectedTranscript, docType, nameSpaces);
   const tbs = encode(['Signature1', headers, Buffer.alloc(0), payload]);
-  if (check) requirePresentable({ ...check, docType }, holderPublicKey, deviceNameSpaces, approved);
+  requireCheckStated(check);
+  if (check !== NOT_CHECKED) reportConstraintLast(note => requirePresentable({ ...check, docType }, holderPublicKey, deviceNameSpaces, approved, note));
   return { tbs: nativeUint8Copy(tbs), finish(signature) {
     requireThat(isNativeBuffer(signature), 'MDOC_HOLDER_SIGNATURE');
     const retainedSignature = nativeUint8Copy(signature);
@@ -184,6 +186,10 @@ function holderAuthentication(deviceSigned, credential, options, knowledgeTime, 
 // credential. The caller selects and checks the live session transcript.
 export function verifyPresentedSignedDocument(document, signature, credential,
   deviceSigned, sessionTranscript, options = {}) {
+  return reportConstraintLast(note =>
+    presentedSignedDocument(document, signature, credential, deviceSigned, sessionTranscript, options, note));
+}
+function presentedSignedDocument(document, signature, credential, deviceSigned, sessionTranscript, options, note) {
   let byteInputs;
   try { byteInputs = [document, signature, credential, deviceSigned, sessionTranscript].every(isNativeBuffer); }
   catch { throw new Error('Untrusted presentation input type could not be checked'); }
@@ -224,8 +230,8 @@ export function verifyPresentedSignedDocument(document, signature, credential,
   Object.assign(selectedOptions, selectClassicalOptions(selectedOptions));
   let signed;
   try {
-    signed = (approved ? verifySignedDocumentForApproval : verifySignedDocument)(
-      retainedDocument, retainedSignature, retainedCredential, selectedOptions);
+    signed = verifySignedDocumentPart(
+      retainedDocument, retainedSignature, retainedCredential, selectedOptions, approved, note);
   } catch (error) {
     if (!isDeferredMissingStatusFailure(error)) throw error;
     try {

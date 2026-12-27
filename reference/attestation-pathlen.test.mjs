@@ -11,6 +11,7 @@ import {
   verifyAppleManagedAttestation,
 } from './key-attestation.mjs';
 import { verifySigningKeyGeneration } from './raw-signing.mjs';
+import { supersededResults } from './webauthn-packed-fixtures.mjs';
 
 const corpus = JSON.parse(
   readFileSync(new URL('./vectors/attestation-pathlen.json', import.meta.url)),
@@ -249,6 +250,10 @@ test('Attestation path count exempt rollover still requires current trusted stat
   }
 });
 
+const superseded = supersededResults(
+  'attestation-pathlen.json',
+  new Map(corpus.pscp.map((row) => [row.id, row.accepted])),
+);
 for (const row of corpus.pscp)
   test('Attestation path count shared consumer: ' + row.id, (t) => {
     // The WebAuthn registration verifier reads the clock directly; use the corpus time for this complete public flow.
@@ -284,21 +289,24 @@ for (const row of corpus.pscp)
         attestationPolicy: { ...trusted, models: [model] },
       });
     if (row.accepted) {
-      const result = action();
-      assert.deepEqual(result.publicKeyBytes, input.generatedKey.publicKey);
-      assert.deepEqual(result.keyHandle, input.generatedKey.keyHandle);
-      assert.equal(result.algorithm, -9);
-      assert.equal(result.version, row.version);
-      assert.equal(result.fixedFlags, 5);
-      assert.equal(result.expiresAt, corpus.at + 3600);
-      assert.deepEqual(result.attestationHash, c.sha512(input.generatedKey.attestationObject));
-      assert.deepEqual(
-        result.generationProofHash,
-        c.H('PasskeyKeyGeneration', {
-          ceremony: input.ceremony,
-          attestationHash: c.sha512(input.generatedKey.attestationObject),
-        }),
-      );
+      if (superseded.has(row.id)) rejection(action, [superseded.get(row.id)]);
+      else {
+        const result = action();
+        assert.deepEqual(result.publicKeyBytes, input.generatedKey.publicKey);
+        assert.deepEqual(result.keyHandle, input.generatedKey.keyHandle);
+        assert.equal(result.algorithm, -9);
+        assert.equal(result.version, row.version);
+        assert.equal(result.fixedFlags, 5);
+        assert.equal(result.expiresAt, corpus.at + 3600);
+        assert.deepEqual(result.attestationHash, c.sha512(input.generatedKey.attestationObject));
+        assert.deepEqual(
+          result.generationProofHash,
+          c.H('PasskeyKeyGeneration', {
+            ceremony: input.ceremony,
+            attestationHash: c.sha512(input.generatedKey.attestationObject),
+          }),
+        );
+      }
       assert.equal(
         trusted.calls.length,
         6,

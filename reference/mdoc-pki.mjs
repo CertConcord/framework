@@ -7,6 +7,7 @@ import {
   profiles,
   validateCertificate,
 } from './pki.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 
 const ski = (key) =>
   createHash('sha1')
@@ -113,14 +114,24 @@ export function issueMdocCertificate({
     issuerKey,
   );
 }
-export function validateMdocCertificate(
+/**
+ * Check a document signer or reader certificate of the selected profile. The profile requires CRL
+ * distribution points, so noRevAvail always contradicts them; that is refused last, or noted with
+ * the `hold` of a caller that reports it.
+ */
+export function validateMdocCertificate(certificate, options, hold) {
+  return reportingFaults(hold, (hold) => mdocCertificateFacts(certificate, options, hold));
+}
+function mdocCertificateFacts(
   certificate,
   { issuerKey, reader = false, certificateProfile = 'ISO_MDOC', at = now() } = {},
+  hold,
 ) {
-  const profileID = roleProfile(certificateProfile, reader),
-    c = issuerKey
-      ? validateCertificate(certificate, issuerKey, { profileID, at })
-      : parseCertificate(certificate);
+  const profileID = roleProfile(certificateProfile, reader);
+  hold(parseCertificate(certificate, { deferUnsupported: true }).extensions, 'MDOC');
+  const c = issuerKey
+    ? validateCertificate(certificate, issuerKey, { profileID, at }, hold)
+    : parseCertificate(certificate);
   requireThat(
     suiteKey(certificateProfile, c.publicKey) &&
       at >= c.notBefore &&

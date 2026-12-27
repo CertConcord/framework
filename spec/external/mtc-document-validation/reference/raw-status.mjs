@@ -1,6 +1,6 @@
 import {certificate, admittedIssuer, admittedMtcIssuer, digest, noRevocationAvailable, outerSignatureAlgorithm, rejectUnprocessedCritical, basicConstraintsValue, assertVersionForm, x509Verified, classicalEntry, CLASSICAL_ALGORITHM_UNSUPPORTED} from './cert-der.mjs';
 import {DerError} from './der.mjs';
-import {sameDirectoryName} from './pinned-constraints.mjs';
+import {compareDirectoryNames} from './pinned-constraints.mjs';
 import {parseOcsp, admitOcspSigner, assertOcspSigningUsage, ocspCoversExpired, laterRevocation, mayBeBackdated, RESPONDER_KEY_CERTIFICATES,
   ocspCertificates, sameKeyCertificates} from './ocsp-der.mjs';
 import {parseCrl, combineBaseAndDelta, freshestUris, admitCrlSigner, crlReadKey, assertRolloverOrder, assertSameCrlIssuer,
@@ -30,10 +30,14 @@ const decision = (status, reason, observation = {}) => ({decision: status,
 // is the mark. The record is read as for any target and its revocation decides first: a REVOKED result, or a refusal for a
 // proven revocation of the responder's key (RESPONDER_REVOKED), stands; every other result is REJECTED DER_MALFORMED, so
 // nothing a marked target yields is a positive result.
+// The status history (history.carryHeld) reads on instead: when every mark is the target's own (its version, time or cA
+// fault), the result of the record as for the same target without the fault is returned with heldForm, and the history
+// decides (profile section P1.2.19). A mark of the record, or of a noRevAvail beside an unreadable cA, is not carried.
 const HELD_FORM_STANDS = ['RESPONDER_REVOKED'];
-function assessStatus(input, ...rest) {
-  const mark = {form: null};
-  const result = assessMarkedStatus(input, mark, ...rest);
+function assessStatus(input, admitTarget, directMtcCa, negativeEvidence, history = {}) {
+  const mark = {form: null, targetOnly: true};
+  const result = assessMarkedStatus(input, mark, admitTarget, directMtcCa, negativeEvidence, history);
+  if (mark.form !== null && history.carryHeld === true && mark.targetOnly) return {...result, heldForm: mark.form};
   if (mark.form === null || result.decision === 'REVOKED' || HELD_FORM_STANDS.includes(result.reasons?.[0])) return result;
   return {kind: result.kind ?? input.kind, recordSha256: result.recordSha256 ?? digest(input.recordDer),
     stateAt: input.stateAt, knownAt: input.knownAt, ...decision('REJECTED', mark.form)};
@@ -42,7 +46,7 @@ function assessStatus(input, ...rest) {
 function assessMarkedStatus({kind, recordDer, targetDer, issuerDer, responderDer,
   requestDer, stateAt, knownAt, policy, admittedReceipt, deltaDer, admittedDeltaReceipt, crlIssuerDer, responderCrlDer, crlSignerDer, ocspSignerDer, crlIssuerSignerDer,
   reasonCrlDers, admittedReasonReceipts, responderKeyCertificates}, mark, admitTarget, directMtcCa, negativeEvidence = false, history = {}) {
-  const held = form => { if (form) mark.form ??= form; };
+  const held = (form, target = false) => { if (form) { mark.form ??= form; if (!target) mark.targetOnly = false; } };
   if (!['OCSP', 'CRL'].includes(kind) || ![recordDer, targetDer, issuerDer].every(Buffer.isBuffer) ||
       (responderDer !== undefined && !Buffer.isBuffer(responderDer)) ||
       (requestDer !== undefined && !Buffer.isBuffer(requestDer)) ||
@@ -75,14 +79,14 @@ function assessMarkedStatus({kind, recordDer, targetDer, issuerDer, responderDer
   try {
     const target = certificate(targetDer);
     // An MTC target's version fault comes with its issuance (admitTarget below); an ordinary target's is read here.
-    if (!directMtcCa && target.versionFault) held('DER_MALFORMED');
+    if (!directMtcCa && target.versionFault) held('DER_MALFORMED', true);
     noRevocation = noRevocationAvailable(target, 'TARGET');
     held(noRevocation?.form);
     // The target's basicConstraints, when present, is read in full whatever else reads it (profile section P1.2.19): a
     // value that cannot be read is held, so a listed revocation stands and every other result is DER_MALFORMED.
     if (!noRevocation && target.extensions.has('2.5.29.19')) {
       try { basicConstraintsValue(target); }
-      catch (error) { if (!(error instanceof DerError)) throw error; held('DER_MALFORMED'); }
+      catch (error) { if (!(error instanceof DerError)) throw error; held('DER_MALFORMED', true); }
     }
     // A critical freshestCRL: the certificate is not used "without first retrieving and checking the freshest CRL"
     // (X.509 (10/2019) section 9.6.2.6), so only a base CRL with its delta can show it is not revoked; an OCSP response
@@ -221,18 +225,8 @@ function assessMarkedStatus({kind, recordDer, targetDer, issuerDer, responderDer
         });
         if ([observation, ...reasonParts].some(o => o.toBeRevoked?.length)) throw new DerError('CRL_TO_BE_REVOKED_UNSUPPORTED');
         if ([observation, ...reasonParts].some(o => o.revokedGroups?.length)) throw new DerError('CRL_REVOKED_GROUPS_UNSUPPORTED');
-        const all = [observation, ...reasonParts];
-        const union = new Set(all.flatMap(o => o.reasonsMask ?? ALL_REASON_FLAGS));
-        // Every part's listing counts, whatever the order of the parts.
-        statements = all.flatMap(part => listedStatements(part).map(s => ({...s, part})));
-        const listed = decidingStatement(statements, policy.compromiseMode, stateAt)?.part;
-        statements = statements.map(({part, ...s}) => s);
         baseThisUpdate = observation.thisUpdate;
-        observation = {...(listed ?? observation), recordSha256: observation.recordSha256, distributionPoint: policy.crlDistributionPoint,
-          distributionPoints: observation.distributionPoints, reasonCrlSha256s: reasonParts.map(p => p.recordSha256),
-          reasonsMask: [...union].sort((a, b) => a - b),
-          thisUpdate: Math.max(...all.map(o => o.thisUpdate)), nextUpdate: Math.min(...all.map(o => o.nextUpdate)),
-          hasFutureRevocation: all.some(o => o.hasFutureRevocation)};
+        ({observation, statements} = unionOfReasonParts(observation, reasonParts, policy, stateAt));
       }
       // A distribution point limited by reasons admits its URI for those reasons only.
       if (reasonsPath) {
@@ -256,7 +250,7 @@ function assessMarkedStatus({kind, recordDer, targetDer, issuerDer, responderDer
   }
   statements ??= kind === 'CRL' ? listedStatements(observation) : [];
   observation = withStatements(observation, statements, policy.compromiseMode, stateAt);
-  let observed = {kind, stateAt, knownAt, ...observation};
+  let observed = withoutNeighbours({kind, stateAt, knownAt, ...observation});
   // A signed CRL cannot list any revocation processed after its issue date,
   // including an entry for a certificate other than the selected target.
   if (kind === 'CRL' && observation.hasFutureRevocation)
@@ -310,21 +304,43 @@ function assessMarkedStatus({kind, recordDer, targetDer, issuerDer, responderDer
     const inForce = observation.toBeRevoked.filter(g => g.time <= stateAt && (observation.nextUpdate === null || stateAt <= observation.nextUpdate));
     const unreadable = g => g.subtree || g.issuer === 'other';
     if (observation.status !== 'REVOKED' && inForce.some(unreadable)) return decision('UNSUPPORTED', 'CRL_TO_BE_REVOKED_UNSUPPORTED', observed);
-    // A group whose issuer name cannot be compared is read no more than those.
-    let incomparable = false;
+    // A group whose issuer cannot be compared under RFC 4518 (whatever its range) is a statement beside the target: it blocks
+    // the result only when nothing lists the target with a revocation; a hold alone is not one.
+    const beside = [];
     const ofIssuer = g => {
-      try { return g.issuer === null || sameDirectoryName(g.issuer, targetIssuerName, 'CRL_ISSUER_NAME_FORM_UNSUPPORTED'); }
-      catch (error) { if (!(error instanceof DerError)) throw error; incomparable = true; return false; }
+      if (g.issuer === null) return true;
+      const outcome = compareDirectoryNames(g.issuer, targetIssuerName);
+      if (outcome === 'INCOMPARABLE') beside.push({revocationTime: g.time, invalidityDate: null, timeBound: false});
+      return outcome === 'EQUAL';
     };
     const hits = inForce.filter(g => !unreadable(g) && ofIssuer(g) &&
       (g.serials ? g.serials.includes(targetSerial) : g.start <= targetSerial && targetSerial <= g.end));
-    if (observation.status !== 'REVOKED' && incomparable) return decision('UNSUPPORTED', 'CRL_ISSUER_NAME_FORM_UNSUPPORTED', observed);
+    if (beside.length && observation.status !== 'REVOKED' && !hits.some(h => !isHold(h)))
+      return decision('UNSUPPORTED', 'CRL_ISSUER_NAME_FORM_UNSUPPORTED', observed);
+    if (beside.length) {
+      observation = {...observation, nameFormNeighbour: true, nameFormNeighbours: [...(observation.nameFormNeighbours ?? []), ...beside]};
+      observed = {...observed, ...observation};
+    }
     if (hits.length) {
       statements = [...statements, ...hits.map(g => ({revocationTime: g.time, reason: g.reason, invalidityDate: null, timeBound: false}))];
       observation = withStatements(observation, statements, policy.compromiseMode, stateAt);
       observed = {...observed, ...observation};
     }
   }
+  // Statements beside the target whose issuer cannot be compared (nameFormNeighbours, from any CRL read here, whatever their
+  // time): without a listing of the target they refuse the result. Beside one, nameFormNeighbour stays on the result, and a
+  // neighbour earlier than the listing, or one whose time is only an upper bound, makes the listing's time an upper bound
+  // (revocationTimeBound): the revocation it may state could be earlier.
+  const neighbours = observation.nameFormNeighbours ?? [];
+  const groupTimeBound = observation.revocationTimeBound === true;
+  if (neighbours.length) {
+    if (observation.status !== 'REVOKED') return decision('UNSUPPORTED', 'CRL_ISSUER_NAME_FORM_UNSUPPORTED', withoutNeighbours(observed));
+    const listedAt = Math.min(...(statements.length ? statements : [observation]).map(s => statementTime(s, policy.compromiseMode)));
+    const earlier = neighbours.some(n => n.timeBound || statementTime(n, policy.compromiseMode) < listedAt);
+    observation = {...observation, nameFormNeighbour: true, revocationTimeBound: groupTimeBound || earlier};
+    observed = {...observed, ...observation};
+  }
+  observed = withoutNeighbours(observed);
   if (observation.status === 'REVOKED') {
     const effective = policy.compromiseMode === 'use-invalidity-date' &&
       observation.invalidityDate !== null
@@ -334,8 +350,12 @@ function assessMarkedStatus({kind, recordDer, targetDer, issuerDer, responderDer
     if (observation.reason === 6 && stateAt >= effective)
       return decision('INDETERMINATE', kind === 'OCSP' ? 'OCSP_CERTIFICATE_ON_HOLD' : 'CRL_CERTIFICATE_ON_HOLD',
         {...observed, holdTime: effective});
+    // Before the listing a neighbour that may hold at the state time (its time not after it, or only an upper bound) refuses
+    // the result; when every neighbour's time is known and after the state time the state is read as without them.
+    if (stateAt < effective && neighbours.some(n => n.timeBound || statementTime(n, policy.compromiseMode) <= stateAt))
+      return decision('UNSUPPORTED', 'CRL_ISSUER_NAME_FORM_UNSUPPORTED', observed);
     // A revokedGroups time without invalidityDate is an upper bound: it cannot show the state time before it.
-    if (observation.revocationTimeBound && stateAt < effective)
+    if (groupTimeBound && stateAt < effective)
       return decision('INDETERMINATE', 'CRL_REVOKED_GROUP_TIME_UNKNOWN', observed);
     return stateAt >= effective
       ? decision('REVOKED', null, {...observed, effectiveRevocationAt: effective})
@@ -394,6 +414,25 @@ const negativeStatements = observation => (observation.targetEntries ?? observat
   .filter(x => (x.status ?? 'REVOKED') === 'REVOKED' && (x.thisUpdate === undefined || x.revocationTime <= x.thisUpdate))
   .map(({revocationTime, reason, invalidityDate, timeBound}) => ({revocationTime, reason, invalidityDate, timeBound: timeBound === true}));
 
+// The CRLs of a reason-partitioned set read as one (RFC 5280 section 6.3.3): every part's listing counts, whatever the order of
+// the parts; the reasons are their union and the window their intersection. A statement beside the target whose issuer cannot
+// be compared, in any part, stays with the result (nameFormNeighbours).
+const withoutNeighbours = ({nameFormNeighbours, ...rest}) => rest;
+
+export function unionOfReasonParts(observation, reasonParts, policy, stateAt) {
+  const all = [observation, ...reasonParts];
+  const union = new Set(all.flatMap(o => o.reasonsMask ?? ALL_REASON_FLAGS));
+  const statements = all.flatMap(part => listedStatements(part).map(s => ({...s, part})));
+  const listed = decidingStatement(statements, policy.compromiseMode, stateAt)?.part;
+  const nameFormNeighbours = all.flatMap(o => o.nameFormNeighbours ?? []);
+  return {statements: statements.map(({part, ...s}) => s),
+    observation: {...(listed ?? observation), recordSha256: observation.recordSha256, distributionPoint: policy.crlDistributionPoint,
+      distributionPoints: observation.distributionPoints, reasonCrlSha256s: reasonParts.map(p => p.recordSha256),
+      reasonsMask: [...union].sort((a, b) => a - b),
+      thisUpdate: Math.max(...all.map(o => o.thisUpdate)), nextUpdate: Math.min(...all.map(o => o.nextUpdate)),
+      hasFutureRevocation: all.some(o => o.hasFutureRevocation), ...(nameFormNeighbours.length ? {nameFormNeighbour: true, nameFormNeighbours} : {})}};
+}
+
 // The observation with the statement that decides. With several, statements lists every one, for the callers that compare each
 // with a time of their own.
 function withStatements(observation, statements, mode, stateAt) {
@@ -406,9 +445,16 @@ function withStatements(observation, statements, mode, stateAt) {
 
 // history (the status history only): {carried, keyMemo}, the certificates of the stream's other records, read as carried by the
 // response, and the judgements of the same-key certificates for one call.
+// A same-key certificate of an X.509 responder is proven or fails, except one the issuer's key proves whose issuer name cannot be
+// compared under RFC 4518 (nameForm): it is undecided, as on the MTC path.
 function assessRawStatus_unchecked(input, history) {
-  return assessStatus(input, (target, issuer, policy, stateAt) =>
-    admittedIssuer(target, issuer, policy.issuerSha256, stateAt), false, false, history);
+  const undecided = [];
+  const result = assessStatus(input, (target, issuer, policy, stateAt) => {
+    admittedIssuer(target, issuer, policy.issuerSha256, stateAt);
+    return {onUndecidedKeyCertificates: list => undecided.push(...list)};
+  }, false, false, history);
+  const distinct = undecided.filter((u, i) => undecided.findIndex(v => v.certificate.sha256 === u.certificate.sha256) === i);
+  return distinct.length ? withUndecidedKeyCertificates(result, distinct) : result;
 }
 
 function captureMtcPolicy(value) {
@@ -739,12 +785,13 @@ function keyCertificateProver({proofs, mtcPolicy, relative, ldp, admitted, range
 
 // The candidates that cannot be decided and would count for the key if proven (by a range here, by the responder CRL there):
 // one the caller gave turns a GOOD result into INDETERMINATE with RESPONDER_KEY_CERTIFICATE_UNDECIDED, through the open channel
-// (issuanceOpenFor 'RESPONDER_KEY'); one only carried, which anyone can add, changes nothing and is counted. A proven revocation
-// is REJECTED before this point, and a result that is not GOOD is not changed.
+// (issuanceOpenFor 'RESPONDER_KEY'); one only carried, which anyone can add, changes nothing and is counted, except one
+// that the issuer's key proves and whose issuer name cannot be compared under RFC 4518 (nameForm), which no one else could sign.
+// A proven revocation is REJECTED before this point, and a result that is not GOOD is not changed.
 // The document entries list it with the codes that leave a result open.
 export const RESPONDER_KEY_CERTIFICATE_UNDECIDED = 'RESPONDER_KEY_CERTIFICATE_UNDECIDED';
 function withUndecidedKeyCertificates(result, undecided) {
-  const given = undecided.find(u => u.given);
+  const given = undecided.find(u => u.given || u.nameForm);
   const carried = new Set(undecided.filter(u => !u.given).map(u => u.certificate.sha256)).size;
   const counted = carried ? {...result, undecidedCarriedKeyCertificates: carried} : result;
   if (!given || result.decision !== 'GOOD') return counted;
@@ -756,7 +803,7 @@ function withUndecidedKeyCertificates(result, undecided) {
 // carried (the status history only): certificates of the stream's other records, read as carried by the response.
 // onCarried receives the SHA-256 of each undecided carried certificate that is counted.
 // keyMemo (the status history only): its judgements of the same-key certificates for one call (sameKeyCertificates).
-function assessRawMtcStatus_unchecked(input, {afterExpiry = false, carried = [], onCarried, keyMemo} = {}) {
+function assessRawMtcStatus_unchecked(input, {afterExpiry = false, carried = [], onCarried, keyMemo, carryHeld = false} = {}) {
   if (!input || typeof input !== 'object') fail('RAW_STATUS_INPUT');
   // A copy of each; with the history's memo, one copy per certificate for the whole call, so that its parse is kept too.
   const copies = keyMemo ? (keyMemo.copies ??= new WeakMap()) : undefined;
@@ -881,7 +928,7 @@ function assessRawMtcStatus_unchecked(input, {afterExpiry = false, carried = [],
       : relative ? assessRawMtcRelativeIssuanceBeforeFormCheck({certificateDer: target.encoded, ...relative})
         : assessRawMtcIssuanceBeforeFormCheck({certificateDer: target.encoded, policy: mtcPolicy});
     // The target's version fault is held until its revocation has decided.
-    if (issuance.formFault) held('DER_MALFORMED');
+    if (issuance.formFault) held('DER_MALFORMED', true);
     if (issuance.decision !== (ldp ? 'LDP_RELATIVE_ISSUANCE_BOUND'
       : relative ? 'RELATIVE_ISSUANCE_BOUND' : 'ISSUANCE_PROVEN')) {
       if (!MTC_ISSUANCE_OPEN.includes(issuance.reason)) throw new DerError(issuance.reason);
@@ -937,7 +984,7 @@ function assessRawMtcStatus_unchecked(input, {afterExpiry = false, carried = [],
     }
     // Explicit application restriction for direct OCSP ResponseData signing.
     if (kind === 'OCSP' && !(usage & 0x80)) throw new DerError('OCSP_SIGNING_KEY_USAGE');
-  }, true, input.negativeEvidence === true);
+  }, true, input.negativeEvidence === true, {carryHeld});
   // Of a candidate seen by the ranges and by the CRL the first entry stands; the given are read first on both. An open issuance
   // already leaves no GOOD result, so only the count can change it.
   const distinct = undecidedKeys.filter((u, i) => undecidedKeys.findIndex(v => v.certificate.sha256 === u.certificate.sha256) === i);
@@ -960,13 +1007,14 @@ export function assessRawMtcStatus(input) {
 
 // For the status history: the same entry, with the certificates that the stream's other records carry, which count as carried.
 // onCarried receives the SHA-256 of each undecided carried certificate the record counts, so the history counts each once.
-export function mtcStatusForHistory(input, carried, onCarried, keyMemo) {
-  return classicalEntry('STATUS', input?.stateAt, input, () => assessRawMtcStatus_unchecked(input, {carried, onCarried, keyMemo}));
+// carryHeld: a held fault of the target alone is returned with heldForm on the result of the record (assessStatus).
+export function mtcStatusForHistory(input, carried, onCarried, keyMemo, {carryHeld = false} = {}) {
+  return classicalEntry('STATUS', input?.stateAt, input, () => assessRawMtcStatus_unchecked(input, {carried, onCarried, keyMemo, carryHeld}));
 }
 
 // For the status history of an ordinary target: the certificates of the stream's other records count as carried.
-export function statusForHistory(input, carried, keyMemo) {
-  return classicalEntry('STATUS', input?.stateAt, input, () => assessRawStatus_unchecked(input, {carried, keyMemo}));
+export function statusForHistory(input, carried, keyMemo, {carryHeld = false} = {}) {
+  return classicalEntry('STATUS', input?.stateAt, input, () => assessRawStatus_unchecked(input, {carried, keyMemo, carryHeld}));
 }
 
 // For the document entries (section 6.2). They decide the end of the target and of the MTC CA themselves, and their own

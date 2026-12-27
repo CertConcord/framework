@@ -238,20 +238,16 @@ const omitted = new Set(
     'status-leaf-version-2',
     'status-leaf-version-unknown',
     'status-leaf-ca-false-and-unrecognized-critical',
-    // The result differs: the component refuses a status token whose claims are not valid UTF-8,
-    // and Framework accepts it.
-    'token-claim-not-utf-8',
-    'token-claim-not-utf-8-default',
   ].map((name) => 'pqc-certificate-encoding-' + name),
 );
 const encoded = encoding.cases.filter(({ id }) => !omitted.has(id));
-test('the certificate encoding corpus is replayed except for the nine named cases', () => {
+test('the certificate encoding corpus is replayed except for the seven named cases', () => {
   const ids = encoding.cases.map(({ id }) => id);
   assert.deepEqual(
     [...omitted].filter((id) => !ids.includes(id)),
     [],
   );
-  assert.deepEqual([omitted.size, encoded.length, ids.length], [9, 28, 37]);
+  assert.deepEqual([omitted.size, encoded.length, ids.length], [7, 30, 37]);
 });
 for (const entry of encoded)
   test('Framework v3 entry replays pqc-certificate-encoding: ' + entry.id, () => {

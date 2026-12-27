@@ -1,0 +1,571 @@
+"""Second reader for the mdoc signing certificate draft, written from its text.
+
+It answers "are these bytes and signatures right" and nothing about certificate
+paths, status, authorization, signed claims or time. read_all returns a report with
+the IDs of all rules that fail; a rule does not hide the ones after it. Rule IDs:
+
+CBOR  received bytes           ENC   what this reader encodes
+CRED  IssuerSigned map         ICOSE issuerAuth form       IALG  issuerAuth algorithm
+ICERT x5chain and x5t          ICRIT malformed crit        ICAP  crit is not supported
+ISIG  issuer signature         MSO   MSO members           TYPE  document type
+MEXT  unselected MSO member    DTAB  digest tables         ITEM  issuer items
+DIGEST item digest             FULL  nothing withheld      DKEY  holder key
+CKEY  document key             SCOSE document COSE form    SALG  document algorithm
+SSIG  document signature       SHDR  protected header      SDIG  digest payload
+STBS  document signature input HCOSE holder COSE form      HNS   device namespaces
+HEXT  unselected device data   HTR   session transcript    HSIG  holder signature
+HGRANT, HAPP holder approval   OID   OpenID4VP request values
+"""
+import atexit
+import hashlib
+import json
+import subprocess
+
+URN = 'urn:certconcord:credential:1'
+CONTENT_TYPE = 'application/certconcord-mdoc-document'
+SIGNER_NS = 'org.certconcord.signer.1'
+DEVICE_NS = 'org.certconcord.signer.1.device'
+ALG_SET = {-49: 'ml-dsa-65', -50: 'ml-dsa-87'}
+SET_ALG = {name: alg for alg, name in ALG_SET.items()}
+SIG_LEN = {'ml-dsa-65': 3309, 'ml-dsa-87': 4627}
+PUB_LEN = {'ml-dsa-65': 1952, 'ml-dsa-87': 2592}
+PROFILE_SET = {'MDOC-SIGNING-PERSON-PQ-v3': 'ml-dsa-65', 'MDOC-SIGNING-PERSON-PQ87-v1': 'ml-dsa-87'}
+LAST_ID = (1 << 31) - 1
+MAX_BYTES, MAX_ITEMS, MAX_DEPTH = 8 * 1024 * 1024, 100000, 31
+
+
+class Bad(Exception):
+    """A rule failed: args are (rule ID, detail)."""
+
+
+def need(condition, rule, detail):
+    if not condition:
+        raise Bad(rule, detail)
+
+
+def is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+# ---------------------------------------------------------------- CBOR
+# Section 3, second to fourth paragraph: definite lengths, shortest forms, no duplicate keys, text or
+# integer keys, UTF-8, tags 0, 18 and 24, and the limits. The outermost item has depth 0.
+
+class Tag:
+    def __init__(self, number, value, raw=b''):
+        self.number, self.value, self.raw = number, value, raw  # raw: the received bytes
+
+
+class Decoder:
+    def __init__(self, data, max_bytes):
+        need(len(data) <= max_bytes, 'CBOR', 'size')
+        self.data, self.pos, self.items = data, 0, 0
+
+    def take(self, count):
+        need(self.pos + count <= len(self.data), 'CBOR', 'truncated')
+        self.pos += count
+        return self.data[self.pos - count:self.pos]
+
+    def item(self, depth=0):
+        need(depth <= MAX_DEPTH, 'CBOR', 'depth')
+        self.items += 1
+        need(self.items <= MAX_ITEMS, 'CBOR', 'items')
+        start = self.pos
+        first = self.take(1)[0]
+        major, info = first >> 5, first & 31
+        if major == 7:
+            need(info in (20, 21, 22), 'CBOR', 'simple value or float')
+            return {20: False, 21: True, 22: None}[info]
+        need(info < 28, 'CBOR', 'indefinite or reserved length')
+        arg = info
+        if info >= 24:
+            size = 1 << (info - 24)
+            arg = int.from_bytes(self.take(size), 'big')
+            need(arg >= (24 if size == 1 else 1 << (4 * size)), 'CBOR', 'not the shortest form')
+        if major == 0:
+            return arg
+        if major == 1:
+            return -1 - arg
+        if major == 2:
+            return self.take(arg)
+        if major == 3:
+            try:
+                return self.take(arg).decode('utf-8')
+            except UnicodeDecodeError:
+                raise Bad('CBOR', 'text is not UTF-8') from None
+        if major == 4:
+            return [self.item(depth + 1) for _ in range(arg)]
+        if major == 5:
+            result = {}
+            for _ in range(arg):
+                key = self.item(depth + 1)
+                need(isinstance(key, str) or is_int(key), 'CBOR', 'map key type')
+                need(key not in result, 'CBOR', 'duplicate key')
+                result[key] = self.item(depth + 1)
+            return result
+        need(arg in (0, 18, 24), 'CBOR', 'tag')
+        value = self.item(depth + 1)
+        return Tag(arg, value, self.data[start:self.pos])
+
+
+def decode(data, max_bytes=MAX_BYTES):
+    decoder = Decoder(data, max_bytes)
+    value = decoder.item()
+    need(decoder.pos == len(data), 'CBOR', 'trailing bytes')
+    return value
+
+
+def head(major, arg):
+    if arg < 24:
+        return bytes([major << 5 | arg])
+    for info, size in ((24, 1), (25, 2), (26, 4), (27, 8)):
+        if arg < 1 << (8 * size):
+            return bytes([major << 5 | info]) + arg.to_bytes(size, 'big')
+    raise Bad('ENC', 'integer outside the CBOR argument range')
+
+
+def encode(value):
+    """Shortest definite forms, section 3."""
+    if value is None or isinstance(value, bool):
+        return {False: b'\xf4', True: b'\xf5', None: b'\xf6'}[value]
+    if isinstance(value, int):
+        return head(0, value) if value >= 0 else head(1, -1 - value)
+    if isinstance(value, bytes):
+        return head(2, len(value)) + value
+    if isinstance(value, str):
+        try:
+            raw = value.encode('utf-8')
+        except UnicodeEncodeError:
+            raise Bad('ENC', 'text is not well-formed Unicode') from None
+        return head(3, len(raw)) + raw
+    if isinstance(value, list):
+        return head(4, len(value)) + b''.join(encode(entry) for entry in value)
+    if isinstance(value, dict):
+        return encode_pairs(value.items())
+    return head(6, value.number) + encode(value.value)
+
+
+def encode_pairs(entries):
+    """A map from a list of pairs, so that a label given twice can be seen (section 3)."""
+    entries = list(entries)
+    need(all(isinstance(key, str) or is_int(key) for key, _ in entries), 'ENC', 'map key type')
+    # Bytewise order of the complete encoded keys, RFC 8949 section 4.2.1, not length first.
+    pairs = sorted((encode(key), encode(entry)) for key, entry in entries)
+    need(len({key for key, _ in pairs}) == len(pairs), 'ENC', 'duplicate key')
+    return head(5, len(pairs)) + b''.join(key + entry for key, entry in pairs)
+
+
+def embedded(data):
+    """#6.24(bstr .cbor data)"""
+    return head(6, 24) + encode(data)
+
+
+def signature1(protected, payload):
+    """RFC 9052 section 4.4, with empty external data."""
+    return encode(['Signature1', protected, b'', payload])
+
+
+def sha256(data):
+    return hashlib.sha256(data).digest()
+
+
+def sha512(data):
+    return hashlib.sha512(data).digest()
+
+
+# ---------------------------------------------------------------- Keys, through one Node child
+# Section 1, table of the profiles: pure ML-DSA with an empty context, sizes of RFC 9964 and RFC 9881.
+
+NODE = r"""
+const c = require('node:crypto');
+function run({op, kind, key, data, sig}) {
+  const raw = Buffer.from(key, 'hex');
+  const pub = kind === 'cert' ? new c.X509Certificate(raw).publicKey
+                              : c.createPublicKey({key: raw, format: 'der', type: 'spki'});
+  if (op === 'info') return {type: pub.asymmetricKeyType,
+                             spki: pub.export({format: 'der', type: 'spki'}).toString('hex')};
+  return {ok: c.verify(null, Buffer.from(data, 'hex'), pub, Buffer.from(sig, 'hex'))};
+}
+require('node:readline').createInterface({input: process.stdin}).on('line', line => {
+  let out; try { out = run(JSON.parse(line)); } catch (e) { out = {error: String(e.message)}; }
+  process.stdout.write(JSON.stringify(out) + '\n');
+});
+"""
+_child = None
+_cache = {}
+
+
+def node(**request):
+    global _child
+    line = json.dumps(request)
+    if line not in _cache:
+        if _child is None:
+            _child = subprocess.Popen(['node', '-e', NODE], stdin=subprocess.PIPE,
+                                      stdout=subprocess.PIPE, text=True)
+            atexit.register(_child.stdin.close)
+        _child.stdin.write(line + '\n')
+        _child.stdin.flush()
+        _cache[line] = json.loads(_child.stdout.readline())
+    return _cache[line]
+
+
+class Key:
+    def __init__(self, kind, data):
+        self.kind, self.data = kind, data
+        info = node(op='info', kind=kind, key=data.hex())
+        self.type, self.spki = info.get('type'), bytes.fromhex(info.get('spki', ''))
+
+    def verify(self, data, signature):
+        """Pure ML-DSA, empty context, exact signature length."""
+        return (len(signature) == SIG_LEN.get(self.type) and
+                node(op='verify', kind=self.kind, key=self.data.hex(),
+                     data=data.hex(), sig=signature.hex()).get('ok') is True)
+
+
+def raw_key(name, public):
+    """SPKI of a raw ML-DSA key: SEQUENCE { SEQUENCE { OID }, BIT STRING }, RFC 9881."""
+    oid = bytes.fromhex('300b06096086480165030403') + bytes([{'ml-dsa-65': 18, 'ml-dsa-87': 19}[name]])
+    bits = b'\x03\x82' + (len(public) + 1).to_bytes(2, 'big') + b'\x00' + public
+    return Key('spki', b'\x30\x82' + len(oid + bits).to_bytes(2, 'big') + oid + bits)
+
+
+# ---------------------------------------------------------------- Reports
+
+class Report:
+    """Runs checks independently, and keeps each failed rule in the order it was found."""
+
+    def __init__(self):
+        self.failed, self.notes, self.facts = [], [], {}
+
+    def check(self, condition, rule, detail):
+        if not condition:
+            self.failed.append(rule)
+            self.notes.append(f'{rule}: {detail}')
+        return bool(condition)
+
+    def run(self, function, *args):
+        try:
+            return function(self, *args)
+        except Bad as error:
+            self.check(False, *error.args)
+            return None
+
+
+def algorithm(report, header, rule, name):
+    """Sections 3 and 7: alg is an integer or a text, and the one of the parameter set of the key."""
+    alg = header.get(1)
+    report.check(is_int(alg) or isinstance(alg, str), rule, 'alg missing or of a wrong type')
+    return report.check(is_int(alg) and name is not None and ALG_SET.get(alg) == name, rule,
+                        'alg is not that of the key')
+
+
+def protected_map(data, rule):
+    need(isinstance(data, bytes), rule, 'protected is not a byte string')
+    header = decode(data) if data else {}
+    need(isinstance(header, dict), rule, 'protected is not a map')
+    return header
+
+
+# ---------------------------------------------------------------- Credential, sections 3 and 4
+
+def read_credential(report, credential, certificate, profile_set, approval, doc_type, partial):
+    """With profile_set None: the low-level issuer authentication of section 3, which selects no
+    profile, needs no signing namespace and accepts an unbound certificate."""
+    # Section 3, first paragraph: exactly two members. The map is closed.
+    outer = decode(credential)
+    need(isinstance(outer, dict) and set(outer) == {'nameSpaces', 'issuerAuth'}, 'CRED', 'members')
+    # Section 3, "issuerAuth is untagged COSE_Sign1"; no unprotected label other than x5chain.
+    cose = outer['issuerAuth']
+    need(isinstance(cose, list) and len(cose) == 4, 'ICOSE', 'not an untagged COSE_Sign1')
+    protected, unprotected, payload, signature = cose
+    header = protected_map(protected, 'ICOSE')
+    need(isinstance(unprotected, dict) and isinstance(payload, bytes) and isinstance(signature, bytes),
+         'ICOSE', 'member types')
+    report.check(set(unprotected) <= {33}, 'ICOSE', 'unprotected label')
+    named = header.get(2) if isinstance(header.get(2), list) else []
+    report.check(all(label in (1, 2, 33, 34) or label in named for label in header), 'ICOSE', 'protected label')
+    issuer = Key('cert', certificate)
+    report.facts['issuer'] = issuer
+    algorithm(report, header, 'IALG', issuer.type)
+    report.check(profile_set in (None, issuer.type), 'IALG', 'issuer key is not of the profile')
+    report.run(check_critical, header)
+    check_certificate_header(report, header, unprotected, certificate, profile_set is not None)
+    report.check(issuer.verify(signature1(protected, payload), signature), 'ISIG', 'issuer signature')
+
+    # Section 3: the payload is MobileSecurityObjectBytes, a tag-24 item; "The MSO selects ...".
+    wrapped = decode(payload)
+    need(isinstance(wrapped, Tag) and wrapped.number == 24 and isinstance(wrapped.value, bytes),
+         'ICOSE', 'payload is not a tag-24 item')
+    mso = decode(wrapped.value)
+    need(isinstance(mso, dict), 'MSO', 'not a map')
+    report.facts['mso'] = mso
+    report.check(mso.get('version') == '1.0', 'MSO', 'version')
+    report.check(mso.get('digestAlgorithm') == 'SHA-256', 'MSO', 'digest algorithm')
+    if report.check(isinstance(mso.get('docType'), str), 'MSO', 'docType'):
+        # Section 1: the application selects the exact document type.
+        report.check(doc_type in (None, mso['docType']), 'TYPE', 'not the selected document type')
+    report.check(isinstance(mso.get('validityInfo'), dict), 'MSO', 'validityInfo')
+    report.run(check_device_key, mso, profile_set)
+    report.run(check_digest_tables, mso)
+    report.run(check_items, outer['nameSpaces'], mso, partial)
+    if profile_set is not None:
+        report.run(check_signing_key, profile_set)
+    report.run(check_extensions, mso, approval)
+
+
+def check_critical(report, header):
+    """Section 3, "A critical list must be nonempty": a good list is still not supported."""
+    if 2 in header:
+        crit = header[2]
+        need(isinstance(crit, list) and crit, 'ICRIT', 'not a nonempty array')
+        need(all(isinstance(label, str) or is_int(label) for label in crit), 'ICRIT', 'label type')
+        need(len(set(crit)) == len(crit), 'ICRIT', 'label twice')
+        need(set(crit) <= set(header), 'ICRIT', 'label that is not protected')
+        raise Bad('ICAP', 'critical header')
+
+
+def check_certificate_header(report, header, unprotected, certificate, bound):
+    """Section 3: x5chain in one bucket, bytes for one certificate and an array for two to eight, leaf
+    first; the leaf is the pinned certificate and the issuer signature covers x5chain or x5t."""
+    places = [bucket[33] for bucket in (header, unprotected) if 33 in bucket]
+    if report.check(len(places) == 1, 'ICERT', 'x5chain in no bucket or in both'):
+        chain = [places[0]] if isinstance(places[0], bytes) else places[0]
+        report.check(isinstance(chain, list) and 1 <= len(chain) <= 8 and
+                     all(isinstance(entry, bytes) for entry in chain) and
+                     not (isinstance(places[0], list) and len(chain) == 1), 'ICERT', 'x5chain form')
+        report.check(isinstance(chain, list) and chain[:1] == [certificate], 'ICERT',
+                     'leaf is not the pinned certificate')
+    if bound:
+        report.check(34 in header or 33 in header, 'ICERT', 'certificate not bound by the signature')
+    if 34 in header:
+        report.check(header[34] == [-16, sha256(certificate)], 'ICERT', 'x5t')
+
+
+def check_device_key(report, mso, profile_set):
+    """Section 3, "V3 requires RFC 9964 AKP": exactly kty 7, the integer alg and the raw public key."""
+    info = mso.get('deviceKeyInfo')
+    need(isinstance(info, dict) and isinstance(info.get('deviceKey'), dict), 'MSO', 'deviceKeyInfo')
+    key = info['deviceKey']
+    alg, public = key.get(3), key.get(-1)
+    need(set(key) == {1, 3, -1} and is_int(key[1]) and key[1] == 7, 'DKEY', 'members')
+    name = profile_set or (ALG_SET.get(alg) if is_int(alg) else None)
+    need(is_int(alg) and name is not None and ALG_SET.get(alg) == name, 'DKEY', 'alg')
+    need(isinstance(public, bytes) and len(public) == PUB_LEN[name], 'DKEY', 'public key')
+    report.facts['holder'] = raw_key(name, public)
+
+
+def check_extensions(report, mso, approval):
+    """Section 3, "This profile selects none of them": no further member of the MSO, deviceKeyInfo or
+    validityInfo. Section 6, "The issuer must grant the element": one exact grant, only by option."""
+    known = {'version', 'digestAlgorithm', 'docType', 'valueDigests', 'deviceKeyInfo', 'validityInfo'}
+    report.check(set(mso) <= known | {'status'}, 'MEXT', 'another MSO member')  # status is outside
+    others = dict(mso.get('deviceKeyInfo') or {})
+    others.pop('deviceKey', None)
+    if approval and others.get('keyAuthorizations') == {'dataElements': {DEVICE_NS: ['document_approval']}}:
+        others.pop('keyAuthorizations')
+        report.facts['grant'] = True
+    dates = mso.get('validityInfo')
+    report.check(not isinstance(dates, dict) or
+                 set(dates) <= {'signed', 'validFrom', 'validUntil', 'expectedUpdate'},
+                 'MEXT', 'validityInfo member that is not selected')
+    report.check(not others, 'MEXT', 'deviceKeyInfo member that is not selected')
+
+
+def check_digest_tables(report, mso):
+    """Section 3, "The digestID limit": also for an entry that no disclosed item uses."""
+    digests = mso.get('valueDigests')
+    need(isinstance(digests, dict) and digests, 'MSO', 'valueDigests')
+    for name, table in digests.items():
+        need(isinstance(name, str) and name, 'DTAB', 'namespace name')
+        need(isinstance(table, dict) and table, 'DTAB', f'table of {name}')
+        need(all(is_int(number) and 0 <= number <= LAST_ID for number in table), 'DTAB', 'digest ID')
+        need(all(isinstance(digest, bytes) and len(digest) == 32 for digest in table.values()),
+             'DTAB', 'not a SHA-256 digest')
+
+
+def check_items(report, namespaces, mso, partial):
+    """Section 3, "Each namespace contains nonempty tag-24 embedded issuer items". The digest covers the
+    received tag-24 bytes. Nothing is withheld, unless the caller selects partial disclosure."""
+    digests = mso.get('valueDigests')
+    digests = digests if isinstance(digests, dict) else {}
+    need(isinstance(namespaces, dict) and namespaces, 'ITEM', 'nameSpaces')
+    report.check(partial or set(namespaces) == set(digests), 'FULL', 'namespaces differ')
+    values, salts = {}, set()
+    for name, items in namespaces.items():
+        need(isinstance(name, str) and name and isinstance(items, list) and items, 'ITEM', 'namespace')
+        table = digests.get(name)
+        table = table if isinstance(table, dict) else {}
+        seen, claims = set(), values.setdefault(name, {})
+        for tagged in items:
+            need(isinstance(tagged, Tag) and tagged.number == 24 and isinstance(tagged.value, bytes),
+                 'ITEM', 'not a tag-24 item')
+            item = decode(tagged.value)
+            need(isinstance(item, dict), 'ITEM', 'not a map')
+            # Before the member rules: "UNSUPPORTED follows every other check", section 3.
+            number = item.get('digestID')
+            report.check(is_int(number) and table.get(number) == sha256(tagged.raw), 'DIGEST', f'item {number}')
+            need(set(item) ==
+                 {'digestID', 'random', 'elementIdentifier', 'elementValue'}, 'ITEM', 'members')
+            salt, element = item['random'], item['elementIdentifier']
+            need(is_int(number) and 0 <= number <= LAST_ID, 'ITEM', 'digestID')
+            need(isinstance(salt, bytes) and len(salt) >= 16, 'ITEM', 'random')
+            need(isinstance(element, str) and element, 'ITEM', 'elementIdentifier')
+            need(number not in seen and element not in claims and salt not in salts, 'ITEM', 'repeated')
+            seen.add(number)
+            salts.add(salt)
+            claims[element] = item['elementValue']
+        report.check(partial or seen == set(table), 'FULL', f'digest IDs of {name}')
+    report.facts['values'] = values
+
+
+def check_signing_key(report, profile_set):
+    """Section 4, elements signing_key and signing_key_id; section 1, the row "Document key"."""
+    claims = report.facts.get('values', {}).get(SIGNER_NS)
+    need(claims is not None, 'CKEY', 'no signing namespace')
+    spki = claims.get('signing_key')
+    need(isinstance(spki, bytes), 'CKEY', 'signing_key')
+    key = Key('spki', spki)
+    need(key.type in PUB_LEN and key.spki == spki, 'CKEY', 'signing_key is not an ML-DSA DER SPKI')
+    report.check(claims.get('signing_key_id') == sha512(spki), 'CKEY', 'signing_key_id')
+    report.check(profile_set == 'ml-dsa-65' or key.type == profile_set, 'CKEY', 'parameter set')
+    report.facts['document_key'] = key
+
+
+# ---------------------------------------------------------------- Document signature, section 7
+
+def expected_header(alg, credential, envelope, extra):
+    """The protected header, built from the inputs only. crit has the credential label first, then 258
+    in the digest form, then the required labels in the bytewise order of their encoded keys."""
+    labels = sorted(extra or {}, key=encode)
+    header = {1: alg, URN: sha512(credential), **(extra or {})}
+    if envelope:
+        header.update({2: [URN, 258] + labels, 258: -44, 259: CONTENT_TYPE})
+    else:
+        header.update({2: [URN] + labels, 3: CONTENT_TYPE})
+    return encode(header)
+
+
+def read_document_signature(report, signature, document, credential, key, envelope=False, extra=None):
+    """The caller selects the form: untagged with a null payload, or "Signing a digest of the document"
+    with tag 18 and the 64-byte SHA-512 as payload. The signature is checked over the received header,
+    and then the header is compared byte for byte with the one built here."""
+    outer = decode(signature)
+    if envelope:
+        need(isinstance(outer, Tag) and outer.number == 18, 'SCOSE', 'no tag 18')
+        outer = outer.value
+    need(isinstance(outer, list) and len(outer) == 4, 'SCOSE', 'not this form of COSE_Sign1')
+    protected, unprotected, payload, value = outer
+    header = protected_map(protected, 'SCOSE')
+    need(unprotected == {} and isinstance(value, bytes), 'SCOSE', 'unprotected map or signature')
+    if envelope:
+        need(isinstance(payload, bytes) and len(payload) == 64, 'SCOSE', 'payload is not a digest')
+    else:
+        need(payload is None, 'SCOSE', 'payload is not null')
+    signed = payload if envelope else document
+    received = signature1(protected, signed)
+    report.facts['document_input'] = received
+    if not algorithm(report, header, 'SALG', key.type):
+        return
+    report.check(key.verify(received, value), 'SSIG', 'document signature')
+    built = expected_header(SET_ALG[key.type], credential, envelope, extra)
+    report.check(built == protected, 'SHDR', 'protected header')
+    if envelope:
+        report.check(payload == sha512(document), 'SDIG', 'payload is not the digest of the document')
+    mine = signature1(built, sha512(document) if envelope else document)
+    report.check(mine == received, 'STBS', 'Signature1 input built here differs')
+
+
+# ---------------------------------------------------------------- Holder authentication, section 6
+
+def device_authentication(transcript, doc_type, namespaces):
+    """#6.24(bstr .cbor ["DeviceAuthentication", SessionTranscript, DocType, DeviceNameSpacesBytes])"""
+    return embedded(head(4, 4) + encode('DeviceAuthentication') + transcript + encode(doc_type) + namespaces)
+
+
+def read_device_signed(report, device_signed, transcript, approval):
+    # DeviceSigned and DeviceAuth are closed maps (sections 3 and 6).
+    outer = decode(device_signed)
+    need(isinstance(outer, dict) and set(outer) == {'nameSpaces', 'deviceAuth'}, 'HCOSE', 'members')
+    # Section 6: "a canonical three-element transcript with a non-null handover"
+    session = decode(transcript)
+    need(isinstance(session, list) and len(session) == 3 and session[2] is not None and
+         encode(session) == transcript, 'HTR', 'session transcript')
+    namespaces, auth = outer['nameSpaces'], outer['deviceAuth']
+    need(isinstance(namespaces, Tag) and namespaces.number == 24 and isinstance(namespaces.value, bytes),
+         'HNS', 'not a tag-24 item')
+    elements = decode(namespaces.value)
+    need(isinstance(elements, dict) and encode(elements) == namespaces.value, 'HNS', 'not a map in canonical form')
+    need(isinstance(auth, dict) and set(auth) == {'deviceSignature'}, 'HCOSE', 'deviceAuth')
+    cose = auth['deviceSignature']
+    need(isinstance(cose, list) and len(cose) == 4, 'HCOSE', 'not an untagged COSE_Sign1')
+    protected, unprotected, payload, value = cose
+    # Section 6: only alg in the protected header, an empty unprotected header, a null payload.
+    header = protected_map(protected, 'HCOSE')
+    need(unprotected == {} and payload is None and isinstance(value, bytes), 'HCOSE', 'member values')
+    holder, mso = report.facts.get('holder'), report.facts.get('mso', {})
+    need(holder is not None and isinstance(mso.get('docType'), str), 'DKEY', 'no usable holder key')
+    if algorithm(report, header, 'HCOSE', holder.type):
+        report.check(protected == encode({1: SET_ALG[holder.type]}), 'HCOSE', 'protected header')
+        payload = device_authentication(transcript, mso['docType'], namespaces.raw)
+        report.check(holder.verify(signature1(protected, payload), value), 'HSIG', 'holder signature')
+    check_approval(report, elements, mso.get('deviceKeyInfo'), approval)
+
+
+def check_approval(report, elements, key_info, selected):
+    """Section 6, "Holder approval of a document signature": one element, granted by the issuer, with
+    the SHA-512 of the Signature1 input of the document. Without the option the map is empty."""
+    if not selected:
+        report.check(elements == {}, 'HEXT', 'device elements without the approval option')
+        return
+    others = set(elements) - {DEVICE_NS}
+    element = elements.get(DEVICE_NS)
+    if isinstance(element, dict):
+        others |= set(element) - {'document_approval'}
+    report.check(not others, 'HEXT', 'another device namespace or element')
+    if not report.check(isinstance(element, dict) and 'document_approval' in element, 'HAPP', 'absent'):
+        return
+    report.check('keyAuthorizations' in (key_info or {}), 'HGRANT', 'no grant')  # its form: MEXT
+    signed = report.facts.get('document_input')
+    report.check(signed is not None and element['document_approval'] == sha512(signed),
+                 'HAPP', 'value is not the digest of the document signature input')
+
+
+# ---------------------------------------------------------------- OpenID4VP session transcript, section 6
+
+def openid4vp_transcript(request):
+    """[null, null, [identifier, SHA-256(CBOR array of the values in table order)]]"""
+    redirect = {'clientId', 'nonce', 'encryptionKeyThumbprint', 'responseUri'}
+    api = {'origin', 'nonce', 'encryptionKeyThumbprint'}
+    need(set(request) in (redirect, api), 'OID', 'option names')
+    for name in set(request) - {'encryptionKeyThumbprint'}:
+        value = request[name]
+        need(isinstance(value, str) and value, 'OID', f'{name} is not a nonempty text')
+        need(not any('\ud800' <= c <= '\udfff' for c in value), 'OID', f'{name} is not well-formed Unicode')
+    need(all(c.isascii() and (c.isalnum() or c in '-._~') for c in request['nonce']), 'OID', 'nonce')
+    need(not request.get('clientId', request.get('origin')).startswith('origin:'), 'OID', 'prefix origin:')
+    thumbprint = request['encryptionKeyThumbprint']
+    thumbprint = None if thumbprint is None else bytes.fromhex(thumbprint)
+    need(thumbprint is None or len(thumbprint) == 32, 'OID', 'thumbprint')
+    if 'origin' in request:
+        name, values = 'OpenID4VPDCAPIHandover', [request['origin'], request['nonce'], thumbprint]
+    else:
+        name = 'OpenID4VPHandover'
+        values = [request['clientId'], request['nonce'], thumbprint, request['responseUri']]
+    return encode([None, None, [name, sha256(encode(values))]])
+
+
+# ---------------------------------------------------------------- One presentation
+
+def read_all(credential, certificate, profile, signature=None, document=None, device_signed=None,
+             transcript=None, envelope=False, approval=False, extra=None, doc_type=SIGNER_NS, partial=False):
+    """profile None: the low-level issuer authentication, for a credential alone."""
+    report = Report()
+    report.run(read_credential, credential, certificate, PROFILE_SET[profile] if profile else None,
+               approval, doc_type, partial)
+    if signature is not None:
+        key = report.facts.get('document_key')
+        if report.check(key is not None, 'CKEY', 'no usable document key'):
+            report.run(read_document_signature, signature, document, credential, key, envelope, extra)
+    if device_signed is not None:
+        report.run(read_device_signed, device_signed, transcript, approval)
+    return report

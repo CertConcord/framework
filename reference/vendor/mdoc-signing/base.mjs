@@ -7,7 +7,7 @@ import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 import { classicalTier, requireClassicalCoverage, selectClassicalException,
   selectClassicalOptions } from './classical-deadline.mjs';
 import { verifyLegacyStatusToken } from './legacy-status-token.mjs';
-import { certificateExtensionsReadable, certificateRolesHold, hasUnsupportedCriticalExtension } from './certificate-extensions.mjs';
+import { certificateExtensionsReadable, certificateRolesHold, hasUnprocessedConstraint, hasUnsupportedCriticalExtension } from './certificate-extensions.mjs';
 import { BASE_PROFILE, PQ87_PROFILE, selectPqProfile } from './profiles.mjs';
 
 export const SIGNING_DOCTYPE = 'org.certconcord.signer.1';
@@ -125,10 +125,11 @@ function requireDeviceKeyInfoShape(keyInfo) {
     hasUnselectedMember(authorizations, []);
     const namespaces = authorizations.get('nameSpaces'), elements = authorizations.get('dataElements');
     requireThat(authorizations.size > 0 && (!authorizations.has('nameSpaces') || textArray(namespaces)), 'MDOC_FIELDS');
-    // A namespace is authorized as a whole or by element, not both.
+    // A namespace is authorized as a whole or by element, not both. A set keeps the cost linear in the number of names.
+    const whole = new Set(namespaces);
     requireThat(!authorizations.has('dataElements') || (elements instanceof Map && elements.size > 0 &&
       [...elements].every(([namespace, names]) => typeof namespace === 'string' && textArray(names) &&
-        !namespaces?.includes(namespace))), 'MDOC_FIELDS');
+        !whole.has(namespace))), 'MDOC_FIELDS');
   }
   if (keyInfo.has('keyInfo')) {
     const labels = keyInfo.get('keyInfo');
@@ -169,11 +170,12 @@ function p256(key) {
 }
 function certificateDetails(bytes) {
   requireThat(isNativeBuffer(bytes) && bytes.length > 0, 'MDOC_CERTIFICATE');
-  let certificate;
-  try { certificate = new X509Certificate(bytes); }
+  let certificate, publicKey;
+  // The parser reads the key later than the certificate, and refuses a key algorithm with parameters.
+  try { certificate = new X509Certificate(bytes); publicKey = certificate.publicKey; }
   catch { requireThat(false, 'MDOC_CERTIFICATE'); }
   requireThat(same(certificate.raw, bytes), 'MDOC_CERTIFICATE_ENCODING');
-  return { certificate, publicKey: certificate.publicKey, notBefore: certificate.validFromDate.getTime() / 1000, notAfter: certificate.validToDate.getTime() / 1000 };
+  return { certificate, publicKey, notBefore: certificate.validFromDate.getTime() / 1000, notAfter: certificate.validToDate.getTime() / 1000 };
 }
 // The links of a leaf-first path at one time. `end` is the certificate above the last one, if the caller has it.
 function certificateLinksHold(certificates, end, at, keyType) {
@@ -219,7 +221,9 @@ function issuerAuth(value) {
   if (headers.has(2)) requireThat(Array.isArray(critical) && critical.length > 0 &&
     critical.every(key => coseLabel(key) && headers.has(key)) &&
     new Set(critical).size === critical.length, 'COSE_CRITICAL_STRUCTURE');
-  requireThat([...headers.keys()].every(key => [1, 2, 33, 34].includes(key) || critical?.includes(key)) && [...unprotected.keys()].every(key => key === 33), 'COSE_HEADERS');
+  // Every protected label is looked up before the signature is verified, so a set keeps the cost linear in their number.
+  const criticalLabels = new Set(critical);
+  requireThat([...headers.keys()].every(key => [1, 2, 33, 34].includes(key) || criticalLabels.has(key)) && [...unprotected.keys()].every(key => key === 33), 'COSE_HEADERS');
   requireThat(!(headers.has(33) && unprotected.has(33)), 'MDOC_CERTIFICATE_LOCATION');
   const chain = headers.get(33) ?? unprotected.get(33);
   const certificates = Array.isArray(chain) ? chain : [chain];
@@ -412,6 +416,23 @@ function requireIssuerChain(leaf, chain, at, holderPublicKey) {
   requireThat(!hasUnsupportedCriticalExtension(path.map(value => value.raw)),
     'MDOC_CERTIFICATE_CRITICAL_EXTENSION_UNSUPPORTED', 'UNSUPPORTED');
 }
+// A constraint on a path that this component does not process is noted while the other checks run, and reported last: it
+// replaces a success and an INDETERMINATE result. A proved fault or revocation keeps its result. `check` fills the note.
+export function reportConstraintLast(check) {
+  const note = { document: false, status: false };
+  const refuse = () => {
+    requireThat(!note.document, 'MDOC_CERTIFICATE_PATH_CONSTRAINT_UNSUPPORTED', 'UNSUPPORTED');
+    requireThat(!note.status, 'MDOC_STATUS_UNSUPPORTED', 'UNSUPPORTED');
+  };
+  let result;
+  try { result = check(note); }
+  catch (error) {
+    if (validationFailure(error)?.overall === 'INDETERMINATE') refuse();
+    throw error;
+  }
+  refuse();
+  return result;
+}
 // An optional revocation reference for the MSO, with the certificate of its trust point if the caller has one.
 function issuerStatus(statusList, identifierList) {
   if (statusList === undefined && identifierList === undefined) return undefined;
@@ -440,7 +461,7 @@ function issuerStatus(statusList, identifierList) {
 // Everything except the signature. `signingKey` gives the public key of the issuer from the certificate or
 // from the private key of the caller.
 function issuerPreparation({ namespaces, holderJWK, certificate, certificateChain, docType = SIGNING_DOCTYPE, signed,
-  validFrom, validUntil, statusList, identifierList, holderApproval, profileID }, signingKey) {
+  validFrom, validUntil, statusList, identifierList, holderApproval, profileID }, signingKey, note) {
   requireThat(holderApproval === undefined || holderApproval === HOLDER_APPROVAL_MODE,
     'MDOC_HOLDER_APPROVAL_MODE', 'UNSUPPORTED');
   const pqProfile = selectPqProfile(profileID);
@@ -494,6 +515,8 @@ function issuerPreparation({ namespaces, holderJWK, certificate, certificateChai
   if (pqProfile) requireSigningClaims(facts, { namespace: SIGNING_NAMESPACE, profileID, pqProfile, documentKeyMode: 'INDEPENDENT_PQ',
     msoMechanism: status && Object.keys(status)[0], msoTrustPoint: true }, {},
   () => ({ path: requirePathBelow(facts.certificateChain, undefined, validFrom, pqProfile.keyType).map(value => value.raw) }));
+  // As for a critical extension, an issuer certificate without a chain and without a profile is left to the verifier.
+  if (chain.length || pqProfile) note.document = hasUnprocessedConstraint([ds.certificate, ...chain].map(value => value.raw));
   return { algorithm, tbs: encode(['Signature1', protectedBytes, Buffer.alloc(0), payload]), finish(signature) {
     requireThat(isNativeBuffer(signature), 'COSE_SIGNATURE');
     const credential = assemble(nativeUint8Copy(signature));
@@ -507,13 +530,13 @@ function issuerPreparation({ namespaces, holderJWK, certificate, certificateChai
 // For an issuer key outside this process: the caller has `tbs` signed and passes the signature to finish.
 export function prepareIssuerSigned(options) {
   requireIssuerOptions(options, PREPARATION_OPTIONS);
-  return issuerPreparation(options, certificateKey => certificateKey);
+  return reportConstraintLast(note => issuerPreparation(options, certificateKey => certificateKey, note));
 }
 
 export function issueIssuerSigned(options) {
   requireIssuerOptions(options, [...PREPARATION_OPTIONS, 'privateKey']);
   const { privateKey } = options;
-  const { tbs, finish } = issuerPreparation(options, () => createPublicKey(privateKey));
+  const { tbs, finish } = reportConstraintLast(note => issuerPreparation(options, () => createPublicKey(privateKey), note));
   return finish(sign(null, tbs, privateKey));
 }
 
@@ -597,7 +620,18 @@ function requireSigningClaims(validated, { namespace, profileID, pqProfile, docu
     'MDOC_CERTIFICATE_CRITICAL_EXTENSION_UNSUPPORTED', 'UNSUPPORTED');
   return { claims, deferredV2, authorizeStatusIssuer, publicKey, keyBytes, holderKeyBytes, reference };
 }
-function verifySigningCredentialInternal(credential, options = {}, deferMissingStatus = false, selectedBytes, admitApprovalGrant,
+// A status entry of this component gives UNSUPPORTED for a constraint that it did not process, with the status that it has
+// without the constraint. The later checks go on with that status, and the note keeps it from becoming the result. The entry
+// gives no other value, and with GOOD it gives the algorithm. Anything else from a callback proves nothing: the decision stays UNSUPPORTED.
+function statusWithoutConstraint(decision, outcomes, note, algorithm) {
+  if (!Object.hasOwn(decision, 'unprocessedConstraint')) return decision;
+  const { unprocessedConstraint: status, ...rest } = decision;
+  note.status = true;
+  if (decision.overall !== 'UNSUPPORTED' || typeof status !== 'string' ||
+    !['VALID', 'INDETERMINATE'].includes(outcomes[status]) || (status === 'GOOD' && decision.algorithm !== algorithm)) return decision;
+  return { ...rest, status, overall: outcomes[status] };
+}
+function verifySigningCredentialInternal(credential, options = {}, note, deferMissingStatus = false, selectedBytes, admitApprovalGrant,
   beforePolicy = false) {
   const {
   issuerKey, certificate, docType = SIGNING_DOCTYPE, namespace = SIGNING_NAMESPACE,
@@ -633,6 +667,7 @@ function verifySigningCredentialInternal(credential, options = {}, deferMissingS
       pqPath = pqProfile ? verifyPqcCertificatePath(validated.certificateChain, trustAnchorCertificate, stateTime, pqProfile.keyType) : undefined;
       return pqPath ?? { path: [validated.certificateBytes] };
     });
+  if (pqPath) note.document = hasUnprocessedConstraint(pqPath.path);
   // Preparation of a signature ends here: only the relying party decides the authorization and the status.
   if (beforePolicy) return { publicKey, holderPublicKey: validated.holderPublicKey, approvalGranted: validated.approvalGranted };
   const common = { issuer: claims.get('issuer'), docType, namespace, profileID, documentKeyMode, purpose: 'DOCUMENT_SIGN',
@@ -652,11 +687,12 @@ function verifySigningCredentialInternal(credential, options = {}, deferMissingS
     ...(pqPath ? { certificateChain: pqPath.path.map(ownedBytes) } : {}),
     ...(pqPath ? { trustAnchorCertificate: ownedBytes(pqPath.trustAnchorCertificate) } : {}),
     evidence: retainedStatusEvidence };
-  const decision = deferredV2 ? verifyLegacyStatusToken(statusRequest) :
+  const received = deferredV2 ? verifyLegacyStatusToken(statusRequest) :
     externalDecision(resolveStatus, statusRequest, 'MDOC_STATUS');
   const outcomes = { GOOD: 'VALID', REVOKED: 'INVALID', INVALID: 'INVALID', STALE: 'INDETERMINATE', MISSING: 'INDETERMINATE', UNKNOWN: 'INDETERMINATE', SUSPENDED: 'INDETERMINATE', CONFLICTING: 'INDETERMINATE', UNSUPPORTED: 'UNSUPPORTED' };
-  requireThat(typeof decision.status === 'string' && Object.hasOwn(outcomes, decision.status) &&
-    outcomes[decision.status] === decision.overall, 'MDOC_STATUS_RESULT');
+  requireThat(typeof received.status === 'string' && Object.hasOwn(outcomes, received.status) &&
+    outcomes[received.status] === received.overall, 'MDOC_STATUS_RESULT');
+  const decision = statusWithoutConstraint(received, outcomes, note, pqProfile?.name);
   if (pqProfile && decision.status === 'GOOD') requireThat(decision.algorithm === pqProfile.name, 'MDOC_PQC_STATUS_REQUIRED');
   if (deferredV2 && decision.verifiedSignature) {
     const statusAuthorization = externalDecision(authorizeStatusIssuer, {
@@ -691,7 +727,7 @@ function verifySigningCredentialInternal(credential, options = {}, deferMissingS
 export function verifySigningCredential(credential, options) {
   const selectedBytes = selectedIssuerCredential(credential, true);
   refuseHolderApproval(options?.holderApproval);
-  return verifySigningCredentialInternal(credential, options, false, selectedBytes).result;
+  return reportConstraintLast(note => verifySigningCredentialInternal(credential, options, note, false, selectedBytes).result);
 }
 
 const DOCUMENT_CONTENT_TYPE = 'application/certconcord-mdoc-document';
@@ -772,9 +808,15 @@ function verifyDocumentValue(parameters, signature) {
 const CHECK_MEMBERS = ['profileID', 'certificate', 'issuerKey', 'trustAnchorCertificate', 'at', 'docType', 'statusReference', 'statusTrustPoint'];
 // A holder gives the credential here and the document type as an option of its own.
 const HOLDER_CHECK_MEMBERS = ['credential', ...CHECK_MEMBERS.filter(name => name !== 'docType')];
+// The caller gives the check or states that nothing is checked. An absent option is neither: it stays undefined here,
+// and requireCheckStated refuses it after every other refusal.
+export const NOT_CHECKED = 'NOT_CHECKED';
 // Read each member once, before any other input can run caller code.
 export function selectCredentialCheck(value, holder = false) {
-  return value === undefined ? undefined : selectCheckMembers(value, holder ? HOLDER_CHECK_MEMBERS : CHECK_MEMBERS);
+  return value === undefined || value === NOT_CHECKED ? value : selectCheckMembers(value, holder ? HOLDER_CHECK_MEMBERS : CHECK_MEMBERS);
+}
+export function requireCheckStated(check) {
+  requireThat(check !== undefined, 'MDOC_CREDENTIAL_CHECK_REQUIRED');
 }
 function selectCheckMembers(value, members) {
   const code = 'MDOC_CREDENTIAL_CHECK_OPTION', withCredential = members.includes('credential');
@@ -790,19 +832,19 @@ function selectCheckMembers(value, members) {
     trustAnchorCertificate: nativeUint8Copy(selected.trustAnchorCertificate), stateTime: at, knowledgeTime: at };
 }
 // The keys of a credential that passes every check of the complete entry before the first policy call.
-export function certifiedKeys(credential, check) {
-  return verifySigningCredentialInternal(credential, check, false, undefined, true, true);
+export function certifiedKeys(credential, check, note) {
+  return verifySigningCredentialInternal(credential, check, note, false, undefined, true, true);
 }
 // For software that needs the keys before a signature exists. This is not an admission of the credential:
 // it asks no policy, so the issuer can be unauthorized and the credential can be revoked.
 export function readCertifiedKeys(value) {
   const { credential, ...check } = selectCheckMembers(value, ['credential', ...CHECK_MEMBERS]);
-  const { publicKey, holderPublicKey, approvalGranted } = certifiedKeys(credential, check);
+  const { publicKey, holderPublicKey, approvalGranted } = reportConstraintLast(note => certifiedKeys(credential, check, note));
   return { documentPublicKey: publicKey, holderPublicKey, holderApprovalGranted: approvalGranted };
 }
 // No signature exists yet. A wrong key has the result that the complete entry gives for the signature made with it.
-function requireCertifiedKey(credential, publicKey, check) {
-  const { publicKey: certified } = certifiedKeys(credential, check);
+function requireCertifiedKey(credential, publicKey, check, note) {
+  const { publicKey: certified } = certifiedKeys(credential, check, note);
   requireThat(publicKey.asymmetricKeyType === certified.asymmetricKeyType, 'MDOC_DOCUMENT_ALGORITHM_MISMATCH');
   requireThat(same(spki(publicKey), spki(certified)), 'MDOC_DOCUMENT_SIGNATURE');
 }
@@ -814,7 +856,8 @@ export function prepareDocumentSignature(document, options) {
   // The verifier decodes the protected header and the whole signature within the CBOR limits. Refuse here what it would refuse.
   decode(protectedBytes);
   boundedCborView(assemble(Buffer.alloc(issuerSignatureLength(algorithm))));
-  if (check) requireCertifiedKey(credential, publicKey, check);
+  requireCheckStated(check);
+  if (check !== NOT_CHECKED) reportConstraintLast(note => requireCertifiedKey(credential, publicKey, check, note));
   return { tbs: nativeUint8Copy(tbs), algorithm, ...form, finish(signature) {
     requireThat(isNativeBuffer(signature), 'MDOC_DOCUMENT_SIGNATURE');
     const retainedSignature = nativeUint8Copy(signature);
@@ -846,15 +889,18 @@ export function verifyDocumentSignature(signature, document, options) {
   return { tbs, signature: nativeUint8Copy(value[3]), ...parameters.form };
 }
 export function verifySignedDocument(document, signature, credential, options) {
-  return signedDocument(document, signature, credential, options, false);
+  return reportConstraintLast(note => verifySignedDocumentPart(document, signature, credential, options, false, note));
 }
-// For the presentation entry only: admit the holder approval grant. The entry must still check
-// the approval, so this is not final admission.
+// Admit the holder approval grant. The caller must still check the approval, so this is not final admission.
 export function verifySignedDocumentForApproval(document, signature, credential, options) {
-  return { ...signedDocument(document, signature, credential, options, true),
-    overall: 'INDETERMINATE', reason: 'MDOC_HOLDER_APPROVAL_PENDING' };
+  return reportConstraintLast(note => verifySignedDocumentPart(document, signature, credential, options, true, note));
 }
-function signedDocument(document, signature, credential, options, admitApprovalGrant) {
+// For the presentation entry only, which reports the note after its own checks and checks the approval that it admits.
+export function verifySignedDocumentPart(document, signature, credential, options, admitApprovalGrant, note) {
+  const signed = signedDocument(document, signature, credential, options, admitApprovalGrant, note);
+  return admitApprovalGrant ? { ...signed, overall: 'INDETERMINATE', reason: 'MDOC_HOLDER_APPROVAL_PENDING' } : signed;
+}
+function signedDocument(document, signature, credential, options, admitApprovalGrant, note) {
   let byteInputs;
   try { byteInputs = isNativeBuffer(document) && isNativeBuffer(signature) && isNativeBuffer(credential); }
   catch { throw new Error('Untrusted document input type could not be checked'); }
@@ -906,7 +952,7 @@ function signedDocument(document, signature, credential, options, admitApprovalG
   // Validate the S2 options and fix the deadline table before any callback can alter the caller's object.
   Object.assign(retainedOptions, selectClassicalOptions(retainedOptions));
   const { result: validated, pendingStatusMissing } =
-    verifySigningCredentialInternal(retainedCredential, retainedOptions, true, undefined, admitApprovalGrant);
+    verifySigningCredentialInternal(retainedCredential, retainedOptions, note, true, undefined, admitApprovalGrant);
   let documentSignature;
   try {
     documentSignature = verifyDocumentSignature(retainedSignature, retainedDocument,

@@ -232,13 +232,13 @@ assert.equal(boundedStatus.decision, 'BOUNDED');
 assert.equal(boundedStatus.decision, corpus.cases.find(row =>
   row.id === 'relative-retirement-status-without-premises').expected);
 const historyPolicy = streams => ({profileId: 'documents:v1',
-  requirements: streams.map(({role, subjectId, scope, sourceId}) =>
-    ({role, subjectId, scope, sourceId}))});
+  requirements: streams.map(({role, subjectId, scope, sourceId, targetSha256}) =>
+    ({role, subjectId, scope, sourceId, ...(targetSha256 === undefined ? {} : {targetSha256})}))});
 assert.equal(assessHistory({stateAt: authority.stateAt,
   knownAt: authority.knownAt, policy: historyPolicy(authorityHistory.streams),
   facts: authorityHistory.facts}).decision, 'SATISFIED');
 assert.equal(assessHistory({stateAt: authority.stateAt,
-  knownAt: statusHistory.issuedAt, policy: historyPolicy([resolvedStatus.stream]),
+  knownAt: statusHistory.issuedAt, policy: historyPolicy([{...resolvedStatus.stream, targetSha256: sha(certificateDer)}]),
   facts: resolvedStatus.facts}).decision, 'SATISFIED');
 assert.equal(sha(documentDer), authority.documentSha256);
 assert.equal(sha(documentDer), retirement.originals.document.sha256);

@@ -13,7 +13,7 @@ import {
   parseDER,
   oidText,
 } from './core.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import { signJWS, verifyJWS, decodeJWS, publicJWK, importPublicJWK, thumbprint } from './jose.mjs';
 import { requestBytes, endpoint } from './transport.mjs';
 import { verifyCSR } from './enrollment.mjs';
@@ -81,7 +81,7 @@ export class ACMEClient {
   async discover() {
     const r = await requestBytes(this.directoryURL, { allowLoopback: this.allowLoopback });
     requireThat(r.status === 200, 'ACME_DIRECTORY');
-    this.directory = parseJSON(r.body.toString('utf8'));
+    this.directory = decodeJSON(r.body);
     for (const field of ['newNonce', 'newAccount', 'newOrder', 'revokeCert', 'keyChange'])
       requireThat(
         new URL(this.directory[field]).origin === new URL(this.directoryURL).origin,
@@ -118,7 +118,7 @@ export class ACMEClient {
       });
       this.nextNonce = r.headers.get('replay-nonce') ?? undefined;
       const json = (r.headers.get('content-type') ?? '').includes('json')
-        ? parseJSON(r.body.toString('utf8'))
+        ? decodeJSON(r.body)
         : undefined;
       if (r.status >= 400) {
         if (attempt === 0 && json?.type === 'urn:ietf:params:acme:error:badNonce') continue;
@@ -339,7 +339,7 @@ export class ACMEService {
       key = importPublicJWK(account.value.jwk);
     }
     const r = verifyJWS(token, key),
-      payload = r.payload.length ? parseJSON(r.payload.toString('utf8')) : null;
+      payload = r.payload.length ? decodeJSON(r.payload) : null;
     return { payload, key, account, kid: h.kid };
   }
   #accountForKey(key) {
@@ -362,7 +362,7 @@ export class ACMEService {
       'ACME_KEY_CHANGE_HEADER',
     );
     const newKey = importPublicJWK(h.jwk),
-      q = parseJSON(verifyJWS(inner, newKey).payload.toString('utf8'));
+      q = decodeJSON(verifyJWS(inner, newKey).payload);
     requireThat(
       q.account === kid &&
         thumbprint(q.oldKey) === thumbprint(account.value.jwk) &&

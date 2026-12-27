@@ -107,7 +107,7 @@ test('same original keeps the direct document status and resolves a distinct del
   assert.notEqual(direct.stream.scope, delegated.stream.scope);
   assert.equal(direct.stream.sourceId, delegated.stream.sourceId);
   const requirement = policy => ({role: policy.role, subjectId: policy.subjectId,
-    scope: policy.scope, sourceId: policy.sourceId});
+    scope: policy.scope, sourceId: policy.sourceId, targetSha256: sha(certificateDer)});
   const historical = (policy, facts) => assessHistory({stateAt: previous.authority.stateAt,
     knownAt: previous.authority.knownAt,
     policy: {profileId: policy.profileId, requirements: [requirement(policy)]}, facts});

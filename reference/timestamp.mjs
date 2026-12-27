@@ -28,6 +28,7 @@ import {
 import { carriedRevocationRecords, verifyExternalCMS } from './external-cms.mjs';
 import { readBody } from './transport.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { postQuantumSubsetKey, postQuantumSubsetSelected } from './post-quantum-subset.mjs';
 const hashes = { [OID.sha256]: sha256, [OID.sha512]: sha512 };
 
@@ -76,7 +77,7 @@ function classifyTimestampSignature({ selected, external, certificate, subset = 
 // has to verify the certificate signature. Trust is never relaxed.
 // Returns { failure, info }. For TSA_SIGNATURE_PROFILE_NOT_SELECTED, info is the TSTInfo that the
 // external verifier read under that trust.
-function outsideSelectedProfile(error, token, options) {
+function outsideSelectedProfile(error, token, options, hold) {
   const { certificate, issuerKey, certReq, trustedIssuerName } = options;
   if (
     !profileShapeFailure(error) ||
@@ -87,12 +88,16 @@ function outsideSelectedProfile(error, token, options) {
     return { failure: error };
   let external, info;
   try {
-    info = verifyExternalTimestampToken(token, {
-      ...options,
-      trustedIssuerName:
-        trustedIssuerName ??
-        Buffer.from(parseCertificate(certificate, { deferUnsupported: true }).issuer),
-    });
+    info = verifyExternalTimestampToken(
+      token,
+      {
+        ...options,
+        trustedIssuerName:
+          trustedIssuerName ??
+          Buffer.from(parseCertificate(certificate, { deferUnsupported: true }).issuer),
+      },
+      hold,
+    );
   } catch (failure) {
     external = failure;
   }
@@ -524,6 +529,7 @@ export function timestampTokenInfo(token, { certificate, signatureProfile = 'CER
       allowExternalCertificate: true,
       expectedContentType: OID.tstInfo,
       deferUnsupported: true,
+      refuseClassicalSigner: true,
     });
   } catch (error) {
     read = readTimestampOutsideProfile(error, token, certificate);
@@ -543,14 +549,20 @@ export function timestampTokenInfo(token, { certificate, signatureProfile = 'CER
  * evidence-record walk can verify its later layers first. Under EXTERNAL-RFC3161, a token whose
  * only failure is an unselected signature algorithm is returned the same way, with that
  * UNSUPPORTED result as profileFailure.
+ *
+ * A TSA certificate that contradicts itself about revocation is refused after every other check of
+ * the token, or noted with the `hold` of a caller that reports it after its own status checks.
  */
-export function evaluateTimestampToken(token, options, { collectProfileFailure = false } = {}) {
+export function evaluateTimestampToken(token, options, selection, hold) {
+  return reportingFaults(hold, (hold) => evaluatedToken(token, options, selection, hold));
+}
+function evaluatedToken(token, options, { collectProfileFailure = false } = {}, hold) {
   const { signatureProfile = 'CERTCONCORD-PQ', postQuantumSubset, certificate } = options;
   const subset = postQuantumSubsetSelected(postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
   let info, external;
   if (signatureProfile === 'EXTERNAL-RFC3161') {
     try {
-      info = verifyExternalTimestampToken(token, options);
+      info = verifyExternalTimestampToken(token, options, hold);
     } catch (error) {
       if (collectProfileFailure && deferredSignatureAlgorithm.has(error))
         return { info: deferredSignatureAlgorithm.get(error), profileFailure: error };
@@ -559,9 +571,9 @@ export function evaluateTimestampToken(token, options, { collectProfileFailure =
   } else {
     requireThat(signatureProfile === 'CERTCONCORD-PQ', 'TSA_SIGNATURE_PROFILE');
     try {
-      info = verifySelectedTimestampToken(token, options);
+      info = verifySelectedTimestampToken(token, options, hold);
     } catch (error) {
-      const { failure, info: outside } = outsideSelectedProfile(error, token, options);
+      const { failure, info: outside } = outsideSelectedProfile(error, token, options, hold);
       if (collectProfileFailure && failure.code === 'TSA_SIGNATURE_PROFILE_NOT_SELECTED')
         return { info: outside, profileFailure: failure };
       throw failure;
@@ -573,8 +585,8 @@ export function evaluateTimestampToken(token, options, { collectProfileFailure =
   return { info };
 }
 
-export function verifyTimestampToken(token, options) {
-  const { info, subsetFailure } = evaluateTimestampToken(token, options);
+export function verifyTimestampToken(token, options, hold) {
+  const { info, subsetFailure } = evaluateTimestampToken(token, options, {}, hold);
   if (subsetFailure) throw subsetFailure;
   return info;
 }
@@ -593,6 +605,7 @@ function verifySelectedTimestampToken(
     maxFutureSkew = 30,
     revokedAt = Infinity,
   },
+  hold,
 ) {
   // An unselected signature algorithm is reported only after the request binding, time,
   // TSA certificate and revocation checks, so a token that fails one of them stays INVALID.
@@ -601,6 +614,7 @@ function verifySelectedTimestampToken(
       allowExternalCertificate: true,
       expectedContentType: OID.tstInfo,
       deferUnsupported: true,
+      refuseClassicalSigner: true,
     }),
     info = parseTSTInfo(initial.content);
   if (certReq !== undefined)
@@ -623,15 +637,19 @@ function verifySelectedTimestampToken(
     'TSA_TIME_OR_REVOCATION',
   );
   requireThat(certificate && issuerKey, 'TSA_TRUST_REQUIRED');
-  const checked = verifyCMS(token, {
-    expectedCertificate: certificate,
-    allowExternalCertificate: true,
-    expectedContentType: OID.tstInfo,
-    issuerKey,
-    at: info.genTime,
-    profileID: 'CERTCONCORD-TSA-v1',
-    deferUnsupported: true,
-  });
+  const checked = verifyCMS(
+    token,
+    {
+      expectedCertificate: certificate,
+      allowExternalCertificate: true,
+      expectedContentType: OID.tstInfo,
+      issuerKey,
+      at: info.genTime,
+      profileID: 'CERTCONCORD-TSA-v1',
+      deferUnsupported: true,
+    },
+    hold,
+  );
   rejectKnownRevocation(info, revokedAt);
   if (checked.unsupported) throw new VerificationError(checked.unsupported, 'UNSUPPORTED');
   finishTimestamp(info, revokedAt);
@@ -681,7 +699,10 @@ export async function requestTimestamp(
 export function cmsTimestampAttribute(token) {
   return attribute(OID.timestamp, token);
 }
-export function verifyExternalTimestampToken(
+export function verifyExternalTimestampToken(token, options, hold) {
+  return reportingFaults(hold, (hold) => externalTokenInfo(token, options, hold));
+}
+function externalTokenInfo(
   token,
   {
     imprint,
@@ -696,6 +717,7 @@ export function verifyExternalTimestampToken(
     revokedAt = Infinity,
     signatureProfile = 'CERTCONCORD-PQ',
   },
+  hold,
 ) {
   // As in the selected profile, an unselected signature algorithm is reported last.
   const result = verifyExternalCMS(token, {
@@ -729,6 +751,7 @@ export function verifyExternalTimestampToken(
   const anchorName = parseDER(trustedIssuerName),
     parsedCertificate = parseCertificate(certificate, { deferUnsupported: true }),
     compositeSignature = compositeSignatureAlgorithms.has(parsedCertificate.algorithm);
+  hold(parsedCertificate.extensions, 'TSA');
   requireThat(
     anchorName.tag === 0x30 && anchorName.children?.length > 0 &&
       equal(anchorName.raw, trustedIssuerName) &&

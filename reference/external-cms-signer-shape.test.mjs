@@ -21,7 +21,6 @@ const T = 1_900_000_000,
 const accepted = {
     nothing: [],
     'unsigned attributes': [c.der(0xa1, attribute)],
-    'empty unsigned attributes': [c.der(0xa1, Buffer.alloc(0))],
   },
   refused = {
     'an OCTET STRING': [text],
@@ -33,6 +32,9 @@ const accepted = {
     'unsigned attributes twice': [c.der(0xa1, attribute), c.der(0xa1, attribute)],
     'unsigned attributes and another field': [c.der(0xa1, attribute), text],
   };
+// RFC 5652 gives the unsigned attributes at least one member.
+const empty = [c.der(0xa1, Buffer.alloc(0))],
+  structure = { code: 'CMS_UNSIGNED_ATTRIBUTE_STRUCTURE' };
 const append = (cms, fields) => rewriteSigner(cms, (signer) => signer.push(...fields));
 
 const tsa = selectedTimestampAuthority({ at: T, notAfter: END }),
@@ -133,6 +135,7 @@ for (const [name, verify] of Object.entries(entries))
     for (const fields of Object.values(accepted)) assert(verify(fields));
     for (const [label, fields] of Object.entries(refused))
       assert.throws(() => verify(fields), { code: 'CMS_SIGNER' }, label);
+    assert.throws(() => verify(empty), structure);
   });
 
 test('only unsigned attributes can follow the signature value without signed attributes', () => {
@@ -143,6 +146,7 @@ test('only unsigned attributes can follow the signature value without signed att
     assert.throws(() => verify(fields), { code: 'CMS_SIGNED_ATTRIBUTES_UNSUPPORTED' });
   for (const [label, fields] of Object.entries(refused))
     assert.throws(() => verify(fields), { code: 'CMS_SIGNER' }, label);
+  assert.throws(() => verify(empty), structure);
 });
 
 test('a malformed signed certificate reference is refused with a reason code', () => {
@@ -166,8 +170,6 @@ test('a malformed signed certificate reference is refused with a reason code', (
     );
   assert(verify(c.seq(hash, certHash)));
   assert(verify(c.seq(hash, certHash, c.seq(names(issuer), number))));
-  // The names are read up to the one that matches.
-  assert(verify(c.seq(hash, certHash, c.seq(names(issuer, Buffer.alloc(0)), number))));
   for (const [code, references] of Object.entries({
     CMS_ESS_CERTIFICATE: [
       c.seq(),
@@ -186,6 +188,7 @@ test('a malformed signed certificate reference is refused with a reason code', (
       c.seq(c.seq(), number),
       c.seq(names(Buffer.alloc(0)), number),
       c.seq(names(Buffer.alloc(0), issuer), number),
+      c.seq(names(issuer, Buffer.alloc(0)), number),
       c.seq(names(c.seq()), number),
       c.seq(names(issuer), c.integer(BigInt(serial) + 1n)),
     ].map((value) => c.seq(hash, certHash, value)),

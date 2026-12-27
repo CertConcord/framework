@@ -135,6 +135,22 @@
       "sha256": "0f37a65c11978081e6b648e8e13e6b95b8d1d6f45cdcdf3623312d65628c4ea3",
       "bytes": 71043,
       "role": "ML-DSA in CMS signed-data"
+    },
+    {
+      "id": "rfc9608",
+      "url": "https://www.rfc-editor.org/rfc/rfc9608.txt",
+      "sha256": "4952984e5b76585753daf6bf7fc83ad891e6fc40488a2df19752fa90c9abb0c5",
+      "bytes": 20344,
+      "role": "No revocation available extension of a certificate"
+    }
+  ],
+  "joseRfcs": [
+    {
+      "id": "rfc9864",
+      "url": "https://www.rfc-editor.org/rfc/rfc9864.txt",
+      "sha256": "0f9b6dd26b3285fd9fe7f7e0a82e684d06512dee642703d51c6f88a7b0edaa2b",
+      "bytes": 34530,
+      "role": "Algorithm names in the header of a JWS"
     }
   ]
 }

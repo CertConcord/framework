@@ -2,6 +2,7 @@ import { types } from 'node:util';
 import { H, b64u, dcbor, decodeCBOR, equal, keyID, sha512 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import { readControl } from './state.mjs';
+import { firstWithOutcome } from './verification-result.mjs';
 
 export const ORGANIZATION_PROFILE = 'certconcord-organization-delegation-v1';
 export const ORGANIZATION_PLAN = 'certconcord-ecp-cms-organization-delegation-v1';
@@ -146,7 +147,7 @@ export function decision(value) {
 }
 export function rejected(checks) {
   for (const overall of OUTCOMES.slice(0, 3)) {
-    const result = checks.find((entry) => entry.overall === overall);
+    const result = firstWithOutcome(checks, overall);
     if (result) return result;
   }
   return null;

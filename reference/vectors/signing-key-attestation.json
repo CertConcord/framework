@@ -1,0 +1,548 @@
+{
+  "format": "certconcord-signing-key-attestation-v1",
+  "qualification": "SYNTHETIC_RECIPES_ONLY",
+  "contract": "Recipes for the packed attestations of a parent credential and of the signing key made with it. The keys and certificates are made in memory by the test. Times are seconds relative to at. A case without root uses root. superseded lists recorded results of older files that no longer hold, with the case here that keeps what the older case covered.",
+  "at": 1796000000,
+  "aaguid": "00112233445566778899aabbccddeeff",
+  "keys": {
+    "root": "P-256",
+    "ca": "P-256",
+    "ca-new": "P-256",
+    "attestation": "P-256",
+    "credential": "P-256"
+  },
+  "names": {
+    "leaf": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "root": [[["2.5.4.3", 12, "Synthetic root"]]],
+    "ca": [[["2.5.4.3", 12, "Synthetic CA"]]],
+    "without-c": [
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "without-o": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "without-ou": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "without-cn": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]]
+    ],
+    "ou-other-text": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "cn-only": [[["2.5.4.3", 12, "Synthetic attestation"]]]
+  },
+  "extensions": {
+    "bc-end-entity": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "3000"
+    },
+    "bc-ca-path-0": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "30060101ff020100"
+    },
+    "bc-ca-path-1": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "30060101ff020101"
+    },
+    "bc-ca-path-3": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "30060101ff020103"
+    },
+    "ku-sign": {
+      "oid": "2.5.29.15",
+      "critical": true,
+      "value": "03020780"
+    },
+    "ku-ca": {
+      "oid": "2.5.29.15",
+      "critical": true,
+      "value": "03020106"
+    },
+    "aaguid": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": false,
+      "value": "041000112233445566778899aabbccddeeff"
+    },
+    "aaguid-other": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": false,
+      "value": "0410ff112233445566778899aabbccddeeff"
+    },
+    "ski-parent": {
+      "oid": "2.5.29.14",
+      "critical": false,
+      "value": "040401010101"
+    },
+    "ski-next": {
+      "oid": "2.5.29.14",
+      "critical": false,
+      "value": "040402020202"
+    },
+    "aki-parent": {
+      "oid": "2.5.29.35",
+      "critical": false,
+      "value": "3006800401010101"
+    }
+  },
+  "certificates": {
+    "root": {
+      "subject": "root",
+      "key": "root",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-ca-path-1", "ku-ca"]
+    },
+    "leaf": {
+      "subject": "leaf",
+      "key": "attestation",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-end-entity", "aaguid", "ku-sign"]
+    },
+    "ca": {
+      "subject": "ca",
+      "key": "ca",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-ca-path-0", "ku-ca"]
+    },
+    "leaf-below-ca": {
+      "base": "leaf",
+      "issuer": "ca",
+      "signer": "ca",
+      "extensions": ["bc-end-entity", "ku-sign"]
+    },
+    "root-path-3": {
+      "base": "root",
+      "extensions": ["bc-ca-path-3", "ku-ca"]
+    },
+    "ca-old-key": {
+      "base": "ca",
+      "extensions": ["bc-ca-path-0", "ku-ca", "ski-parent"]
+    },
+    "ca-new-key": {
+      "subject": "ca",
+      "key": "ca-new",
+      "issuer": "ca",
+      "signer": "ca",
+      "extensions": ["bc-ca-path-0", "ku-ca", "ski-next", "aki-parent"]
+    },
+    "leaf-below-ca-new-key": {
+      "base": "leaf-below-ca",
+      "signer": "ca-new"
+    },
+    "leaf-without-c": {
+      "base": "leaf",
+      "subject": "without-c"
+    },
+    "leaf-without-o": {
+      "base": "leaf",
+      "subject": "without-o"
+    },
+    "leaf-without-ou": {
+      "base": "leaf",
+      "subject": "without-ou"
+    },
+    "leaf-without-cn": {
+      "base": "leaf",
+      "subject": "without-cn"
+    },
+    "leaf-ou-other-text": {
+      "base": "leaf",
+      "subject": "ou-other-text"
+    },
+    "leaf-cn-only": {
+      "base": "leaf",
+      "subject": "cn-only"
+    },
+    "leaf-without-basic-constraints": {
+      "base": "leaf",
+      "extensions": ["aaguid", "ku-sign"]
+    },
+    "leaf-cn-only-other-aaguid": {
+      "base": "leaf-cn-only",
+      "extensions": ["bc-end-entity", "aaguid-other", "ku-sign"]
+    },
+    "leaf-other-aaguid": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid-other", "ku-sign"]
+    }
+  },
+  "cases": [
+    {
+      "id": "control",
+      "parent": ["leaf"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": true,
+        "statusCalls": ["leaf", "leaf"]
+      }
+    },
+    {
+      "id": "three-certificates",
+      "parent": ["leaf-below-ca", "ca", "root"],
+      "child": ["leaf-below-ca", "ca", "root"],
+      "expected": {
+        "accepted": true,
+        "statusCalls": ["leaf-below-ca", "ca", "leaf-below-ca", "ca"]
+      }
+    },
+    {
+      "id": "ca-with-a-new-key",
+      "parent": ["leaf-below-ca-new-key", "ca-new-key", "ca-old-key", "root-path-3"],
+      "child": ["leaf-below-ca-new-key", "ca-new-key", "ca-old-key", "root-path-3"],
+      "root": "root-path-3",
+      "expected": {
+        "accepted": true,
+        "statusCalls": [
+          "leaf-below-ca-new-key",
+          "ca-new-key",
+          "ca-old-key",
+          "leaf-below-ca-new-key",
+          "ca-new-key",
+          "ca-old-key"
+        ]
+      }
+    },
+    {
+      "id": "parent-leaf-without-c",
+      "parent": ["leaf-without-c"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf", "leaf-without-c"]
+      }
+    },
+    {
+      "id": "child-leaf-without-c",
+      "parent": ["leaf"],
+      "child": ["leaf-without-c"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf-without-c", "leaf"]
+      }
+    },
+    {
+      "id": "parent-leaf-without-o",
+      "parent": ["leaf-without-o"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf", "leaf-without-o"]
+      }
+    },
+    {
+      "id": "child-leaf-without-o",
+      "parent": ["leaf"],
+      "child": ["leaf-without-o"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf-without-o", "leaf"]
+      }
+    },
+    {
+      "id": "parent-leaf-without-ou",
+      "parent": ["leaf-without-ou"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf", "leaf-without-ou"]
+      }
+    },
+    {
+      "id": "child-leaf-without-ou",
+      "parent": ["leaf"],
+      "child": ["leaf-without-ou"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf-without-ou", "leaf"]
+      }
+    },
+    {
+      "id": "parent-leaf-without-cn",
+      "parent": ["leaf-without-cn"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf", "leaf-without-cn"]
+      }
+    },
+    {
+      "id": "child-leaf-without-cn",
+      "parent": ["leaf"],
+      "child": ["leaf-without-cn"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf-without-cn", "leaf"]
+      }
+    },
+    {
+      "id": "parent-leaf-ou-other-text",
+      "parent": ["leaf-ou-other-text"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf", "leaf-ou-other-text"]
+      }
+    },
+    {
+      "id": "child-leaf-ou-other-text",
+      "parent": ["leaf"],
+      "child": ["leaf-ou-other-text"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf-ou-other-text", "leaf"]
+      }
+    },
+    {
+      "id": "parent-leaf-cn-only",
+      "parent": ["leaf-cn-only"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf", "leaf-cn-only"]
+      }
+    },
+    {
+      "id": "child-leaf-cn-only",
+      "parent": ["leaf"],
+      "child": ["leaf-cn-only"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": ["leaf-cn-only", "leaf"]
+      }
+    },
+    {
+      "id": "parent-leaf-without-basic-constraints",
+      "parent": ["leaf-without-basic-constraints"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_CONSTRAINTS",
+        "statusCalls": ["leaf", "leaf-without-basic-constraints"]
+      }
+    },
+    {
+      "id": "child-leaf-without-basic-constraints",
+      "parent": ["leaf"],
+      "child": ["leaf-without-basic-constraints"],
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_CONSTRAINTS",
+        "statusCalls": ["leaf-without-basic-constraints", "leaf"]
+      }
+    },
+    {
+      "id": "child-statement-another-member",
+      "parent": ["leaf"],
+      "child": ["leaf"],
+      "childStatement": {
+        "extra": {
+          "ver": "2.0"
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "child-statement-without-sig",
+      "parent": ["leaf"],
+      "child": ["leaf"],
+      "childStatement": {
+        "omit": ["sig"]
+      },
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "child-statement-sig-text",
+      "parent": ["leaf"],
+      "child": ["leaf"],
+      "childStatement": {
+        "sig": "text"
+      },
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "child-statement-alg-text",
+      "parent": ["leaf"],
+      "child": ["leaf"],
+      "childStatement": {
+        "alg": "ES256"
+      },
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "child-statement-empty-x5c",
+      "parent": ["leaf"],
+      "child": ["leaf"],
+      "childStatement": {
+        "x5c": []
+      },
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "child-revoked-and-common-name-only",
+      "parent": ["leaf"],
+      "child": ["leaf-cn-only"],
+      "status": {
+        "leaf-cn-only": "revoked"
+      },
+      "expected": {
+        "accepted": false,
+        "error": "KEY_ATTESTATION_STATUS",
+        "statusCalls": ["leaf-cn-only"]
+      }
+    },
+    {
+      "id": "parent-revoked-and-common-name-only",
+      "parent": ["leaf-cn-only"],
+      "child": ["leaf"],
+      "status": {
+        "leaf-cn-only": "revoked"
+      },
+      "expected": {
+        "accepted": false,
+        "error": "KEY_ATTESTATION_STATUS",
+        "statusCalls": ["leaf", "leaf-cn-only"]
+      }
+    },
+    {
+      "id": "child-other-aaguid-and-common-name-only",
+      "parent": ["leaf"],
+      "child": ["leaf-cn-only-other-aaguid"],
+      "expected": {
+        "accepted": false,
+        "error": "RAW_CERTIFICATE_AAGUID",
+        "statusCalls": ["leaf-cn-only-other-aaguid", "leaf"]
+      }
+    },
+    {
+      "id": "parent-other-aaguid-and-common-name-only",
+      "parent": ["leaf-cn-only-other-aaguid"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "RAW_PARENT_CERTIFICATE_AAGUID",
+        "statusCalls": ["leaf", "leaf-cn-only-other-aaguid"]
+      }
+    },
+    {
+      "id": "child-ed448-algorithm-and-common-name-only",
+      "parent": ["leaf"],
+      "child": ["leaf-cn-only"],
+      "childStatement": {
+        "alg": -53
+      },
+      "expected": {
+        "accepted": false,
+        "error": "RAW_ATTESTATION_ALGORITHM",
+        "statusCalls": ["leaf-cn-only", "leaf"]
+      }
+    },
+    {
+      "id": "parent-other-aaguid",
+      "parent": ["leaf-other-aaguid"],
+      "child": ["leaf"],
+      "expected": {
+        "accepted": false,
+        "error": "RAW_PARENT_CERTIFICATE_AAGUID",
+        "statusCalls": ["leaf", "leaf-other-aaguid"]
+      }
+    },
+    {
+      "id": "parent-statement-another-member",
+      "parent": ["leaf"],
+      "child": ["leaf"],
+      "statement": {
+        "extra": {
+          "ver": "2.0"
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    }
+  ],
+  "superseded": [
+    {
+      "file": "attestation-extension-admission.json",
+      "sha256": "03f24bff4babaf5f5dd24f96a79ab273aac05b33fe6de47655c4bc568e06a3e2",
+      "case": "pscp-valid",
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT"
+      },
+      "replacement": "three-certificates"
+    },
+    {
+      "file": "attestation-pathlen.json",
+      "sha256": "1222b052bd3ebcec35ad9d7d51c75f280beaa493a97fdf3972a266bc88c11df1",
+      "case": "pscp-both-rollovers",
+      "before": {
+        "accepted": true
+      },
+      "after": {
+        "accepted": false,
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT"
+      },
+      "replacement": "ca-with-a-new-key"
+    }
+  ]
+}

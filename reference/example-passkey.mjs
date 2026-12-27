@@ -13,6 +13,10 @@ import {
   sign,
   equal,
   requireThat,
+  der,
+  oid,
+  seq,
+  set,
 } from './core.mjs';
 import { issueCertificate, name } from './pki.mjs';
 import { encode, decode } from './cose.mjs';
@@ -24,6 +28,16 @@ import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
 const authenticatorKey = () =>
   generate('ec', { classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR });
 
+// The subject that WebAuthn 8.2.1 requires of a packed attestation certificate.
+const attestationSubject = seq(
+  ...[
+    ['2.5.4.6', 19, 'ZZ'],
+    ['2.5.4.10', 12, 'Synthetic authenticator'],
+    ['2.5.4.11', 12, 'Authenticator Attestation'],
+    ['2.5.4.3', 12, 'Synthetic authenticator attestation'],
+  ].map(([type, tag, value]) => set(seq(oid(type), der(tag, Buffer.from(value))))),
+);
+
 // Software authenticator for protocol examples and negative tests. All keys are ephemeral test keys.
 export function examplePasskey({
   rpID = 'website.example',
@@ -31,6 +45,7 @@ export function examplePasskey({
   version = 'previewSign5-2026-09-09',
   algorithm = -9,
   handle = random(),
+  subject = attestationSubject,
 } = {}) {
   const parent = authenticatorKey(),
     document = authenticatorKey(),
@@ -46,16 +61,19 @@ export function examplePasskey({
     { publicKey: root.publicKey, subject: rootName, issuer: rootName, serial: 1, ca: true },
     root.privateKey,
   );
-  const attestationCertificate = issueCertificate(
-    {
-      publicKey: attestor.publicKey,
-      subject: name('Synthetic authenticator attestation'),
-      issuer: rootName,
-      serial: 2,
-      profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
-    },
-    root.privateKey,
-  );
+  const issueAttestationCertificate = (changes) =>
+    issueCertificate(
+      {
+        publicKey: attestor.publicKey,
+        subject,
+        issuer: rootName,
+        serial: 2,
+        profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+        ...changes,
+      },
+      root.privateKey,
+    );
+  const attestationCertificate = issueAttestationCertificate();
   const cose = (publicKey, alg = -9) => {
     const j = publicKey.export({ format: 'jwk' });
     return new Map([
@@ -257,6 +275,7 @@ export function examplePasskey({
     assertion,
     publicKeyBytes,
     attestationCertificate,
+    issueAttestationCertificate,
     rootCertificate,
     setFixedFlags: (value) => {
       fixedFlags = value;

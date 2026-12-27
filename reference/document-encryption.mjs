@@ -20,6 +20,7 @@ import { encryptCMS, decryptCMS, documentDecryptionKey } from './protection.mjs'
 import { snapshotIssuanceScope, issuanceAuthorityScope } from './enrollment-scope.mjs';
 import { requireAuthorities } from './control-authority.mjs';
 import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 
 export { documentDecryptionKey };
 
@@ -50,7 +51,14 @@ function recipientBinding(certificate, subjectID) {
   };
 }
 
-export function admitDocumentRecipient({ certificate, rar, status }, trust, at = now()) {
+/**
+ * Admit the certificate of a document recipient. One that contradicts itself about revocation is
+ * refused after its status, so a revocation keeps its own reason.
+ */
+export function admitDocumentRecipient(evidence, trust, at = now()) {
+  return reportingFaults(undefined, (hold) => admittedRecipient(evidence, trust, at, hold));
+}
+function admittedRecipient({ certificate, rar, status }, trust, at, hold) {
   const profileID = 'CERTCONCORD-DOC-ENC-v1',
     cert = parseCertificate(certificate),
     knowledgeTime = trust.knowledgeTime ?? at;
@@ -66,10 +74,14 @@ export function admitDocumentRecipient({ certificate, rar, status }, trust, at =
   let mtcProof;
   if (cert.algorithm === OID.mtc) {
     requireThat(trust.mtc, 'DOCUMENT_RECIPIENT_MTC_TRUST');
-    mtcProof = verifyMTC(certificate, { ...trust.mtc, at, profileID, trustedSubtrees: [] });
+    mtcProof = verifyMTC(
+      certificate,
+      { ...trust.mtc, at, profileID, trustedSubtrees: [] },
+      hold,
+    );
   } else {
     requireThat(trust.issuerPublicKey, 'DOCUMENT_RECIPIENT_ISSUER_TRUST');
-    validateCertificate(certificate, trust.issuerPublicKey, { at, profileID });
+    validateCertificate(certificate, trust.issuerPublicKey, { at, profileID }, hold);
   }
   const authorization = verifyRegistrationBinding(rar, certificate, {
     raCertificate: trust.raCertificate,

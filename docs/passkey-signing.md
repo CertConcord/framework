@@ -55,6 +55,32 @@ The examples generate synthetic identities, test CA/attestation keys and softwar
 
 `PasskeySigningRegistry.begin()` returns a short-lived generation challenge. `stage()` checks both attestations and returns a real CSR input and possession challenge. `finish()` verifies the raw CSR signature and parent assertion and returns an admitted binding. `RegistrationAuthority` and `AuthorizedIssuer`/`MTCIssuer` require the configured registry for the new profile. `IdentityAdmission` and `PersonalMdocCA` use the same registry after external identity qualification.
 
+`verifySigningKeyGeneration` checks the attestation of the parent only when the key is generated during a registration. For a key generated during an assertion it reads `attestationVerified` from the `registration` that its caller passes, so that record must come from the registrations that the server has admitted. `PasskeySigningRegistry` takes it from its own journal, never from the request.
+
+The certificate path of this profile is stricter than that of [packed attestation](adapters.md#webauthn-packed-attestation) alone: the leaf certificate must have `keyUsage`, and the root must have `keyUsage` and mark `basicConstraints` as critical. An authenticator whose certificates do not meet this is refused. Of the 20 distinct packed attestation leaves in the test data of three public WebAuthn libraries and in the examples of WebAuthn Level 3, 12 have no `keyUsage`, and the root that issued 10 of these does not mark `basicConstraints` as critical.
+
+The attestation of the parent credential and that of the signing key must both have a statement with exactly `alg`, `sig` and `x5c`, and a leaf certificate that meets WebAuthn section 8.2.1. `verifySigningKeyGeneration` checks these leaf certificates after their path and status, so a certificate that is revoked is refused for its status. The [recorded cases](../reference/vectors/signing-key-attestation.json) are recipes for `signing-key-attestation.test.mjs`.
+
+`PasskeySigningRegistry` keeps the evidence of a completed enrollment and checks it again, under the rules and the policy of that moment, before issuance, at activation and each time the binding is used. A binding that does not pass is refused. This concerns bindings from before these checks, in which:
+
+- the statement of the parent or of the signing key has another member,
+- the certificate of the parent names another AAGUID, or
+- the certificate of the parent or of the signing key lacks the subject or the `basicConstraints` of section 8.2.1.
+
+The authenticator supplies these certificates and statements, so another enrollment with the same device usually has the same result. The holder needs an authenticator that meets the requirements.
+
+A refusal does not change what exists already. A signature made with the binding keeps its verification result. An issued certificate or mdoc is not revoked and its published status stays the same; the operator decides whether to revoke it, with `change()`, which works for a refused binding too. An operation that was dispatched but not completed when the new checks are installed cannot be completed: `complete()` refuses it, its result is `UNKNOWN_EXECUTION`, and the binding stays locked until `abandon()` resolves the operation. Let dispatched operations finish before an upgrade.
+
+The record of a parent credential in `passkey-parent-registration` holds only the result of its registration. A parent is therefore not checked again when it generates another key during an assertion, and a binding made that way is judged by the attestation of its own key only. To check a parent again:
+
+1. Go through the `passkey-enrollment` records with `journal.list()` and find the one whose `parent.credentialID` is that credential and whose `evidence.ceremony.response` has an `attestationObject`.
+2. Call `verifySigningKeyGeneration` with its `evidence`, with `H('PasskeyKeyEnrollment', context)` as the challenge, where `context` is that of the record, and with the origin, RP ID, versions, algorithms and attestation policy of the registry.
+3. If the attestation does not meet the requirements, sign a `PasskeyBindingChange` with status `REVOKED` and `cascadeParent: true` for a binding of the parent. It stops the parent and every binding made with it.
+
+The binding in step 3, whether from the record of step 1 or another of the same parent, must be completed and must not be revoked; a suspended one can be used. Set `cascadeParent` in the first command that revokes such a binding, because it cannot be added later. A parent whose bindings are all incomplete, or revoked without `cascadeParent`, has no usable signing key, but it cannot be stopped and can still enroll a new key. When it does, stop the parent as soon as that enrollment is completed.
+
+The check in step 2 uses the current time and the current status. A certificate that has expired since, or a status that is not known, also makes it fail, and says nothing about the registration at its time. `ATTESTATION_STATEMENT`, `ATTESTATION_CERTIFICATE_SUBJECT`, `ATTESTATION_CERTIFICATE_CONSTRAINTS` and `RAW_PARENT_CERTIFICATE_AAGUID` are the codes for the requirements above.
+
 The issuer and RA are independent trust roles even when their interfaces share a process in an example. A production registry lookup is an authenticated service boundary or an authorized local store. The client supplies evidence, never an authoritative `approved`, `attestationVerified`, `KAL2` or `GOOD` decision.
 
 After the existing DSCP activation service issues a permit, `PasskeySigningService.begin()` reserves a request. `rawSign()` invokes the selected extension. `complete()` verifies the exact raw signature, signed parent output and current authority, then persists a signed receipt. Its `authorize` callback must evaluate the application-independent signing policy and current credential authority. Identical completed responses are retrievable; unresolved operations cannot be dispatched again.

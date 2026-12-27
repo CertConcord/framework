@@ -19,6 +19,7 @@ import { inspectEvidencePackage } from './evidence-plan.mjs';
 import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
 import { verifyStatusPreservation } from './status-preservation.mjs';
 import { failureMark } from './timestamp.mjs';
+import { faultHold } from './no-revocation.mjs';
 import { verifyRegistrationBinding } from './document-evidence.mjs';
 import { verifyOrganizationExecutionEvidence } from './execution-binding.mjs';
 import {
@@ -30,6 +31,7 @@ import { connectOrganizationHistorySource, omitMissingRecord } from './organizat
 import {
   VerificationError,
   VerificationEvaluation,
+  firstWithOutcome,
   verificationOutcome,
   verificationResult,
 } from './verification-result.mjs';
@@ -118,7 +120,7 @@ class Checks {
     this.evaluation.observe(dimension, result.overall, result.reason);
   }
   result(reason, details = {}) {
-    const bad = rank.map((kind) => this.checks.find((r) => r.overall === kind)).find(Boolean);
+    const bad = rank.map((kind) => firstWithOutcome(this.checks, kind)).find(Boolean);
     // The organization seal plan selects no transparency credential.
     this.evaluation.notApplicable('transparency', 'ORG_HISTORY_TRANSPARENCY_NOT_SELECTED');
     return verificationResult({
@@ -553,6 +555,8 @@ function credentialView(
     issuerID: t.issuanceScope.issuerID,
     representation: 'X509',
   };
+  // Reported as its own check after the certificate status, which can show a revocation.
+  const { hold, faults } = faultHold();
   checks.add('original-credential', 'qualification', () => {
     need(integer(A), 'ORG_HISTORY_TIME_UNAVAILABLE', 'INDETERMINATE');
     need(
@@ -566,7 +570,8 @@ function credentialView(
       'ORG_CERTIFICATE_BINDING',
     );
     const issuer = parseCertificate(t.issuerCertificate);
-    validateCertificate(t.certificate, issuer.publicKey, { at: A, profileID: SEAL });
+    validateCertificate(t.certificate, issuer.publicKey, { at: A, profileID: SEAL }, hold);
+    hold(issuer.extensions, 'ISSUER');
     const cert = parseCertificate(t.certificate);
     need(cert.notBefore <= P && P < cert.notAfter, 'ORG_CERTIFICATE_TIME');
     const reg = verifyRegistrationBinding(t.registrationAuthorization, t.certificate, {
@@ -725,6 +730,8 @@ function credentialView(
       decision.overall,
     );
   });
+  for (const fault of faults)
+    checks.absorb('original-credential-no-revocation', 'qualification', verificationOutcome(fault));
   return { statements, currentStatements };
 }
 

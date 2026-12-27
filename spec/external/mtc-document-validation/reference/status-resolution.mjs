@@ -1,10 +1,11 @@
 import {X509Certificate, createHash} from 'node:crypto';
 import {capturePremises, captureHead, headObservation, laterHeadEntries, witnessHead, capturePublicationPolicy} from './history-resolution.mjs';
-import {assessRawStatus, isHold, mtcStatusForHistory, statementTime, statusForHistory} from './raw-status.mjs';
+import {isHold, mtcStatusForHistory, statementTime, statusForHistory} from './raw-status.mjs';
 import {carriedDelegates, ocspCertificates, ocspSignedBy} from './ocsp-der.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 import {certificate, checkClassicalCoverage, checkClassicalDeadlines, classicalEntry, formFault} from './cert-der.mjs';
 import {DerError} from './der.mjs';
+import {crlIssuerField, issuerNaming} from './crl-der.mjs';
 
 const fail = code => { const e = new Error(code); e.code = code; throw e; };
 const instant = value => Number.isSafeInteger(value) && value >= 0;
@@ -21,6 +22,7 @@ function captureStream(value) {
     scope: value.scope, sourceId: value.sourceId, kind: value.kind,
     issuerSha256: value.issuerSha256, crlDistributionPoint: value.crlDistributionPoint,
     compromiseMode: value.compromiseMode,
+    ...(value.targetSha256 === undefined ? {} : {targetSha256: value.targetSha256}),
     // An indirect CRL stream names its admitted CRL issuer certificate.
     ...(value.crlIssuerSha256 === undefined ? {} : {crlIssuerSha256: value.crlIssuerSha256}),
     // An indirect CRL stream may name that issuer's new key after its own rollover.
@@ -34,7 +36,8 @@ function captureStream(value) {
   if (![stream.profileId, stream.subjectId, stream.scope, stream.sourceId].every(printable) ||
       stream.role !== 'certificate-status' || !['OCSP', 'CRL'].includes(stream.kind) ||
       !['use-invalidity-date', 'revocation-time-only'].includes(stream.compromiseMode) ||
-      (stream.crlIssuerSignerSha256 !== undefined && (stream.crlIssuerSha256 === undefined || stream.kind !== 'CRL')))
+      (stream.crlIssuerSignerSha256 !== undefined && (stream.crlIssuerSha256 === undefined || stream.kind !== 'CRL')) ||
+      (stream.targetSha256 !== undefined && (typeof stream.targetSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(stream.targetSha256))))
     fail('HISTORY_INPUT');
   return stream;
 }
@@ -97,6 +100,17 @@ function captureResponderCertificates(value, kind) {
   return certificates;
 }
 
+const issuerIncomparable = (recordDer, issuerDer) => {
+  const field = crlIssuerField(recordDer);
+  if (field === null) return false;
+  try {
+    return issuerNaming(field, certificate(issuerDer).subject) === 'INCOMPARABLE';
+  } catch (error) {
+    if (error instanceof DerError) return false;
+    throw error;
+  }
+};
+
 // Each logged entry is one original DER record of the stream's admitted kind.
 function observe(entry, context) {
   const {stream, targetDer, issuerDer, crlIssuerDer, crlIssuerProof, crlIssuerSignerDer, crlIssuerSignerProof, responderCrlDer, crlSignerDer, ocspSignerDer, mtcPolicy, relative, responderProofs, responderCertificates, evaluatedAt, classical} = context;
@@ -141,14 +155,19 @@ function observe(entry, context) {
     // One record of each same-key judgement per call (context is made once per call, for its head and later heads), so a
     // certificate many records carry is verified once.
     const memo = context.keyMemo ??= new Map();
-    return relative !== undefined ? mtcStatusForHistory({...one, relative}, keyCertificates, counted, memo)
-      : mtcPolicy === undefined ? (responderDer === undefined ? assessRawStatus(one) : statusForHistory(one, keyCertificates, memo))
-      : mtcStatusForHistory({...one, mtcPolicy}, keyCertificates, counted, memo);
+    // A held fault of the target is carried on the result of the record (heldForm), which the history decides.
+    const carry = {carryHeld: true};
+    return relative !== undefined ? mtcStatusForHistory({...one, relative}, keyCertificates, counted, memo, carry)
+      : mtcPolicy === undefined ? statusForHistory(one, keyCertificates, memo, carry)
+      : mtcStatusForHistory({...one, mtcPolicy}, keyCertificates, counted, memo, carry);
   };
   let result = assess(undefined);
   // A stream that names a rolled-over CA key reads each CRL under the target's issuer first and, when
   // that key did not sign it, under the new-key signer, so CRLs of both keys in one stream each resolve.
-  if (stream.kind === 'CRL' && crlSignerDer !== undefined && result.reasons[0] === 'CRL_SIGNATURE_INVALID')
+  // A CRL whose issuer field cannot be compared and that the old key did not sign (CRL_ISSUER_MISMATCH) is tried
+  // under the new key too: it is another issuer's CRL only when neither key signed it.
+  if (stream.kind === 'CRL' && crlSignerDer !== undefined && (result.reasons[0] === 'CRL_SIGNATURE_INVALID' ||
+      (result.reasons[0] === 'CRL_ISSUER_MISMATCH' && issuerIncomparable(entry, issuerDer))))
     result = assess(undefined, {}, crlSignerDer);
   // Likewise an OCSP stream that names a rolled-over CA key tries that key after the old one and before
   // any carried delegate; when the new key signed the record, its own result stands, whatever rule it fails.
@@ -211,6 +230,12 @@ function observe(entry, context) {
         ? (context.streamByKey.get(key.toString('hex')) ?? []).filter(x => x.id !== self).map(x => x.der) : [];
       result = assess(selected.der, proof, undefined, others);
     }
+  }
+  // A held fault of the target does not stop the reading (profile section P1.2.19): the record is read as for the same target
+  // without the fault, and the history decides once every head is read.
+  if (result.heldForm !== undefined) {
+    context.heldForm ??= result.heldForm;
+    if (result.decision !== 'REVOKED') context.heldUnrevoked = true;
   }
   // An issuance that lacks only a cosigner key leaves the history open; the caller reports it after every failure.
   if (result.issuanceOpenFor) {
@@ -316,13 +341,20 @@ function resolveStatusHistory_unchecked(input, classical) {
     ...(stream.ocspSignerSha256 === undefined || !Buffer.isBuffer(input.ocspSignerDer) ? {} : {ocspSignerDer: Buffer.from(input.ocspSignerDer)}),
     ...(stream.responderCrlSha256 === undefined || !Buffer.isBuffer(input.responderCrlDer) ? {} : {responderCrlDer: Buffer.from(input.responderCrlDer)}),
     evaluatedAt};
+  const targetSha256 = createHash('sha256').update(context.targetDer).digest('hex');
+  if (stream.targetSha256 !== undefined && stream.targetSha256 !== targetSha256) fail('HISTORY_INPUT');
 
   const logged = witnessHead(publicationPolicy, resolutionHead, evaluatedAt);
   // The certificates every logged OCSP response of the head carries, in log order.
   context.streamCertificates = stream.kind !== 'OCSP' ? [] : logged.entries.flatMap(entry => {
     try { return ocspCertificates(entry); } catch { return []; }
   });
-  const bounded = reason => ({decision: 'BOUNDED', reason, publication: logged.result});
+  // A held target whose records do not all state a revocation is not BOUNDED: where the same certificate without the fault is,
+  // the held code is the result, as before (profile section P1.2.19).
+  const bounded = reason => {
+    if (context.heldUnrevoked) fail(context.heldForm);
+    return {decision: 'BOUNDED', reason, publication: logged.result};
+  };
   if (!premises) return bounded('HISTORY_PREMISES_NOT_ADMITTED');
   if (!premises.sourceRoster.includes(stream.sourceId)) return bounded('HISTORY_ROSTER_INCOMPLETE');
   if (premises.sourceRoster.length !== 1) return bounded('HISTORY_ROSTER_MISMATCH');
@@ -354,7 +386,7 @@ function resolveStatusHistory_unchecked(input, classical) {
   if (knowledgeThrough < selected.issuedAt || thisUpdate >= nextUpdate) return bounded('HISTORY_CUTOFF_BEFORE_RECORD');
 
   const base = {profileId: stream.profileId, role: stream.role, subjectId: stream.subjectId,
-    scope: stream.scope, sourceId: stream.sourceId};
+    scope: stream.scope, sourceId: stream.sourceId, targetSha256};
   // The earliest revocation of all records of the head decides.
   const revokedFrom = Math.min(...revoked.map(effective));
   // The first good record issued after the record of a hold shows its release.
@@ -390,10 +422,14 @@ function resolveStatusHistory_unchecked(input, classical) {
         knowledgeFrom: record.issuedAt, knowledgeThrough: FOREVER, decision: 'DENY'});
   }
   if (context.issuanceOpen) return bounded(context.issuanceOpen);
+  // A held target never gives ALLOW: unless a revocation is selected, only the DENY facts of later revocations are kept, and
+  // without a DENY fact the held code is the result, after the last head.
+  const kept = context.heldForm === undefined || selected.status === 'REVOKED' ? facts : facts.filter(f => f.decision === 'DENY');
+  if (context.heldForm !== undefined && !kept.some(f => f.decision === 'DENY')) fail(context.heldForm);
   return {decision: 'HISTORY_FACTS_RESOLVED', reason: null, premises,
     stream: {...base, kind: stream.kind, recordSha256: selected.recordSha256,
       nextUpdate, knowledgeThrough},
-    facts, publication: logged.result,
+    facts: kept, publication: logged.result,
     // An undecided same-key certificate from another record is carried: it changes no fact and is counted once. The bounded and
     // failed returns above carry no count.
     ...(context.undecidedCarried?.size ? {undecidedCarriedKeyCertificates: context.undecidedCarried.size} : {})};

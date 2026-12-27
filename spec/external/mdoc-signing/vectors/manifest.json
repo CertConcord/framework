@@ -97,6 +97,12 @@
     "vectors/pqc-json-depth.json": "60b298171c9f7ea76ecc489e058acff8a25faa6bfb84aa02a9f70b2cb98d623d",
     "vectors/pqc-status-trust-point-usage.json": "b4996881ebac022b1f5c4d485fafd57aebbf056c707ab82e56cd466341b26c2e",
     "vectors/pqc-status-critical-extension.json": "67538376a7735097ed6e6dbfe5a35a555bc39847c756c8747b64861eb884c5b6",
-    "vectors/pqc-status-list-streams.json": "0a6b9270f4b2ad000e9f4e424842eea9542a981eacd168e91fecfe58c03ece1b"
+    "vectors/pqc-status-list-streams.json": "0a6b9270f4b2ad000e9f4e424842eea9542a981eacd168e91fecfe58c03ece1b",
+    "vectors/pqc-check-order.json": "16624627739575fe2e76da793fbe0d786bba6d27e0c9b631cbde349f12e69b81",
+    "vectors/pqc-no-revocation-available.json": "b386b9e54a517c517a541170f57f9ab29d699ab97f4d62566e7ba8fe0da7f434",
+    "vectors/pqc-algorithm-parameters.json": "492756cc1724802e703676acde66639feae25d02e8a0dfa6a58f16de55b645bf",
+    "vectors/pqc-empty-names.json": "1ab62279f4c81481a05fabfc84e1e6f7a1cb2c0f21f173b667cf03ba16396b83",
+    "vectors/pqc-path-constraints.json": "be4678536c1321b87ab69552838d96ae19638e04f7d15ee30f3ecfbcf868f1c3",
+    "vectors/pqc-extension-forms.json": "124fa7543ed2a3401f768f81ed7384f0fe13fb8cffee059ad51dec96fa549555"
   }
 }

@@ -1,0 +1,559 @@
+{
+  "scope": "Synthetic maps of the pinned v6 sign extension with heads that are not the shortest. The key handle, the content and the signature are placeholders; no authenticator, browser or signature is involved.",
+  "rules": {
+    "map-size": "The map has a size, and its head is one byte.",
+    "map-key": "The key of a member is one byte with the expected value.",
+    "support-request": "After the byte strings, a request has nothing or the key 8 in one byte and true.",
+    "support-key": "The second member of a response has the key 8 in one byte.",
+    "byte-string-type": "A byte string has a length, in the first byte or in one or two bytes after it.",
+    "byte-string-shortest": "The length of a byte string is in the shortest head.",
+    "support-shortest": "A number or the size of an array in a support list is in the shortest head.",
+    "support-argument": "An array in a support list has a size."
+  },
+  "cases": [
+    {
+      "id": "request",
+      "call": "request",
+      "hex": "a20244a1b2c3d40643616263",
+      "expected": "read"
+    },
+    {
+      "id": "request-with-support",
+      "call": "request",
+      "hex": "a30244a1b2c3d4064361626308f5",
+      "expected": "read"
+    },
+    {
+      "id": "request-with-a-key-handle-of-23-bytes",
+      "call": "request",
+      "hex": "a2025701010101010101010101010101010101010101010101010643616263",
+      "expected": "read"
+    },
+    {
+      "id": "request-with-a-key-handle-of-255-bytes",
+      "call": "request",
+      "hex": "a20258ff0101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010643616263",
+      "expected": "read"
+    },
+    {
+      "id": "framing",
+      "call": "framing",
+      "hex": "a20244a1b2c3d40643616263",
+      "expected": "read"
+    },
+    {
+      "id": "framing-with-args-and-support",
+      "call": "framing",
+      "hex": "a40244a1b2c3d406436162630741a008f5",
+      "expected": "read"
+    },
+    {
+      "id": "response",
+      "call": "response",
+      "hex": "a10644e5f60718",
+      "expected": "read"
+    },
+    {
+      "id": "response-with-a-signature-of-64-bytes",
+      "call": "response",
+      "hex": "a106584002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202",
+      "expected": "read"
+    },
+    {
+      "id": "response-with-support",
+      "call": "response",
+      "hex": "a20644e5f6071808818126",
+      "expected": "read"
+    },
+    {
+      "id": "key-handle-in-two-chunks",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a2025f42a1b242c3d4ff0643616263",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "key-handle-in-one-chunk",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a2025f44a1b2c3d4ff0643616263",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "content-in-two-chunks",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d4065f4161426263ff",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "signature-in-two-chunks",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a1065f42e5f6420718ff",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "signature-in-one-chunk",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a1065f44e5f60718ff",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "framing-key-handle-in-two-chunks",
+      "call": "framing",
+      "shortest": "framing",
+      "hex": "a2025f42a1b242c3d4ff0643616263",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "framing-args-in-one-chunk",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "a40244a1b2c3d40643616263075f41a0ff08f5",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "request-map-size-in-one-byte",
+      "call": "request",
+      "shortest": "request",
+      "hex": "b8020244a1b2c3d40643616263",
+      "expected": "map-size"
+    },
+    {
+      "id": "request-map-size-in-two-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "b900020244a1b2c3d40643616263",
+      "expected": "map-size"
+    },
+    {
+      "id": "request-map-size-in-four-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "ba000000020244a1b2c3d40643616263",
+      "expected": "map-size"
+    },
+    {
+      "id": "request-map-size-in-eight-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "bb00000000000000020244a1b2c3d40643616263",
+      "expected": "map-size"
+    },
+    {
+      "id": "request-map-of-unlimited-length",
+      "call": "request",
+      "shortest": "request",
+      "hex": "bf0244a1b2c3d40643616263ff",
+      "expected": "map-size"
+    },
+    {
+      "id": "request-with-support-map-size-in-one-byte",
+      "call": "request",
+      "shortest": "request-with-support",
+      "hex": "b8030244a1b2c3d4064361626308f5",
+      "expected": "map-size"
+    },
+    {
+      "id": "request-with-support-map-of-unlimited-length",
+      "call": "request",
+      "shortest": "request-with-support",
+      "hex": "bf0244a1b2c3d4064361626308f5ff",
+      "expected": "map-size"
+    },
+    {
+      "id": "framing-map-size-in-one-byte",
+      "call": "framing",
+      "shortest": "framing",
+      "hex": "b8020244a1b2c3d40643616263",
+      "expected": "map-size"
+    },
+    {
+      "id": "framing-map-of-unlimited-length",
+      "call": "framing",
+      "shortest": "framing",
+      "hex": "bf0244a1b2c3d40643616263ff",
+      "expected": "map-size"
+    },
+    {
+      "id": "framing-with-args-and-support-map-size-in-one-byte",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "b8040244a1b2c3d406436162630741a008f5",
+      "expected": "map-size"
+    },
+    {
+      "id": "framing-with-args-and-support-map-size-in-two-bytes",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "b900040244a1b2c3d406436162630741a008f5",
+      "expected": "map-size"
+    },
+    {
+      "id": "framing-with-args-and-support-map-size-in-four-bytes",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "ba000000040244a1b2c3d406436162630741a008f5",
+      "expected": "map-size"
+    },
+    {
+      "id": "framing-with-args-and-support-map-size-in-eight-bytes",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "bb00000000000000040244a1b2c3d406436162630741a008f5",
+      "expected": "map-size"
+    },
+    {
+      "id": "framing-with-args-and-support-map-of-unlimited-length",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "bf0244a1b2c3d406436162630741a008f5ff",
+      "expected": "map-size"
+    },
+    {
+      "id": "response-map-size-in-one-byte",
+      "call": "response",
+      "shortest": "response",
+      "hex": "b8010644e5f60718",
+      "expected": "map-size"
+    },
+    {
+      "id": "response-map-size-in-two-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "b900010644e5f60718",
+      "expected": "map-size"
+    },
+    {
+      "id": "response-map-size-in-four-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "ba000000010644e5f60718",
+      "expected": "map-size"
+    },
+    {
+      "id": "response-map-size-in-eight-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "bb00000000000000010644e5f60718",
+      "expected": "map-size"
+    },
+    {
+      "id": "response-map-of-unlimited-length",
+      "call": "response",
+      "shortest": "response",
+      "hex": "bf0644e5f60718ff",
+      "expected": "map-size"
+    },
+    {
+      "id": "response-with-support-map-size-in-one-byte",
+      "call": "response",
+      "shortest": "response-with-support",
+      "hex": "b8020644e5f6071808818126",
+      "expected": "map-size"
+    },
+    {
+      "id": "response-with-support-map-of-unlimited-length",
+      "call": "response",
+      "shortest": "response-with-support",
+      "hex": "bf0644e5f6071808818126ff",
+      "expected": "map-size"
+    },
+    {
+      "id": "key-2-in-one-byte",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a2180244a1b2c3d40643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-6-of-the-content-in-one-byte",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d4180643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-6-of-the-signature-in-one-byte",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a1180644e5f60718",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-2-in-two-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a219000244a1b2c3d40643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-6-of-the-content-in-two-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d419000643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-6-of-the-signature-in-two-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a119000644e5f60718",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-2-in-four-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a21a0000000244a1b2c3d40643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-6-of-the-content-in-four-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d41a0000000643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-6-of-the-signature-in-four-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a11a0000000644e5f60718",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-2-in-eight-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a21b000000000000000244a1b2c3d40643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-6-of-the-content-in-eight-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d41b000000000000000643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "key-6-of-the-signature-in-eight-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a11b000000000000000644e5f60718",
+      "expected": "map-key"
+    },
+    {
+      "id": "framing-key-2-in-one-byte",
+      "call": "framing",
+      "shortest": "framing",
+      "hex": "a2180244a1b2c3d40643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "framing-key-6-in-one-byte",
+      "call": "framing",
+      "shortest": "framing",
+      "hex": "a20244a1b2c3d4180643616263",
+      "expected": "map-key"
+    },
+    {
+      "id": "framing-key-7-in-one-byte",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "a40244a1b2c3d40643616263180741a008f5",
+      "expected": "support-request"
+    },
+    {
+      "id": "framing-key-8-in-one-byte",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "a40244a1b2c3d406436162630741a01808f5",
+      "expected": "support-request"
+    },
+    {
+      "id": "request-key-8-in-one-byte",
+      "call": "request",
+      "shortest": "request-with-support",
+      "hex": "a30244a1b2c3d406436162631808f5",
+      "expected": "support-request"
+    },
+    {
+      "id": "response-key-8-in-one-byte",
+      "call": "response",
+      "shortest": "response-with-support",
+      "hex": "a20644e5f607181808818126",
+      "expected": "support-key"
+    },
+    {
+      "id": "key-handle-length-in-one-byte",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a2025804a1b2c3d40643616263",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "content-length-in-one-byte",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d4065803616263",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "signature-length-in-one-byte",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a1065804e5f60718",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "framing-args-length-in-one-byte",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "a40244a1b2c3d40643616263075801a008f5",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "key-handle-length-in-two-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a202590004a1b2c3d40643616263",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "content-length-in-two-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d406590003616263",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "signature-length-in-two-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a106590004e5f60718",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "framing-args-length-in-two-bytes",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "a40244a1b2c3d4064361626307590001a008f5",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "key-handle-length-in-four-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a2025a00000004a1b2c3d40643616263",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "content-length-in-four-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d4065a00000003616263",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "signature-length-in-four-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a1065a00000004e5f60718",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "framing-args-length-in-four-bytes",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "a40244a1b2c3d40643616263075a00000001a008f5",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "key-handle-length-in-eight-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a2025b0000000000000004a1b2c3d40643616263",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "content-length-in-eight-bytes",
+      "call": "request",
+      "shortest": "request",
+      "hex": "a20244a1b2c3d4065b0000000000000003616263",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "signature-length-in-eight-bytes",
+      "call": "response",
+      "shortest": "response",
+      "hex": "a1065b0000000000000004e5f60718",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "framing-args-length-in-eight-bytes",
+      "call": "framing",
+      "shortest": "framing-with-args-and-support",
+      "hex": "a40244a1b2c3d40643616263075b0000000000000001a008f5",
+      "expected": "byte-string-type"
+    },
+    {
+      "id": "framing-key-handle-length-in-one-byte",
+      "call": "framing",
+      "shortest": "framing",
+      "hex": "a2025804a1b2c3d40643616263",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "key-handle-of-23-bytes-length-in-one-byte",
+      "call": "request",
+      "shortest": "request-with-a-key-handle-of-23-bytes",
+      "hex": "a202581701010101010101010101010101010101010101010101010643616263",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "key-handle-of-255-bytes-length-in-two-bytes",
+      "call": "request",
+      "shortest": "request-with-a-key-handle-of-255-bytes",
+      "hex": "a2025900ff0101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010643616263",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "signature-of-64-bytes-length-in-two-bytes",
+      "call": "response",
+      "shortest": "response-with-a-signature-of-64-bytes",
+      "hex": "a10659004002020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202",
+      "expected": "byte-string-shortest"
+    },
+    {
+      "id": "algorithm-in-one-byte",
+      "call": "response",
+      "shortest": "response-with-support",
+      "hex": "a20644e5f607180881813806",
+      "expected": "support-shortest"
+    },
+    {
+      "id": "algorithm-in-two-bytes",
+      "call": "response",
+      "shortest": "response-with-support",
+      "hex": "a20644e5f60718088181390006",
+      "expected": "support-shortest"
+    },
+    {
+      "id": "support-list-size-in-one-byte",
+      "call": "response",
+      "shortest": "response-with-support",
+      "hex": "a20644e5f607180898018126",
+      "expected": "support-shortest"
+    },
+    {
+      "id": "support-list-of-unlimited-length",
+      "call": "response",
+      "shortest": "response-with-support",
+      "hex": "a20644e5f60718089f8126ff",
+      "expected": "support-argument"
+    }
+  ]
+}

@@ -21,12 +21,11 @@ import {
 } from './core.mjs';
 import {
   OID,
-  RRA,
-  algID,
   parseCertificate,
   prepareCMS,
   signCMS,
   validateCertificate,
+  checkSignerWithoutContent,
   verifyCMS,
 } from './pki.mjs';
 import { activationContext, readControl, evaluateStatus, validateActivation } from './state.mjs';
@@ -35,6 +34,7 @@ import { createSignaturePackage } from './evidence.mjs';
 import { evidenceLeaf, verifyEvidencePackage } from './evidence-plan.mjs';
 import { organizationEvidenceTypes, verifyRegistrationBinding } from './document-evidence.mjs';
 import { snapshotIssuanceScope } from './enrollment-scope.mjs';
+import { faultHold } from './no-revocation.mjs';
 import {
   evaluateOrganizationRequest,
   verifyOrganizationApproval,
@@ -341,10 +341,19 @@ function credentialChecks(run, context, document, sim, retainedStatus) {
     );
     return value;
   });
-  if (issuer)
+  // Reported as its own check after the certificate status, which can show a revocation.
+  const { hold, faults } = faultHold();
+  if (issuer) {
     addCheck(run.checks, 'credential-signature', () =>
-      validateCertificate(trust.certificate, issuer.publicKey, { at: K, profileID: SEAL_PROFILE }),
+      validateCertificate(
+        trust.certificate,
+        issuer.publicKey,
+        { at: K, profileID: SEAL_PROFILE },
+        hold,
+      ),
     );
+    hold(issuer.extensions, 'ISSUER');
+  }
   const registration = addCheck(run.checks, 'credential-registration', () =>
     verifyRegistrationBinding(trust.registrationAuthorization, trust.certificate, {
       raCertificate: trust.raCertificate,
@@ -437,6 +446,10 @@ function credentialChecks(run, context, document, sim, retainedStatus) {
     }
     authority(run, context, trust.statusCertificate, 'STATUS_AUTHORITY', credentialScope);
   }
+  for (const fault of faults)
+    addCheck(run.checks, 'credential-no-revocation', () => {
+      throw fault;
+    });
   authority(run, context, trust.certificate, 'DOCUMENT_SEAL', scope(context, 'ORGANIZATION_SEAL'));
   return {
     certificate,
@@ -1433,7 +1446,8 @@ function retainedLeaves(current, bundle) {
 }
 
 // Check only available signature mathematics when the detached document is absent.
-// This mirrors verifyCMS's selected structure and suites; it returns no content or trust facts.
+// The signer has the result that verifyCMS gives it. Nothing here compares the digest attribute with
+// a document, so no result of this check says that the content is the signed one.
 function checkRetainedCMSMath(raw, expectedCertificate) {
   const root = parseDER(raw);
   insist(
@@ -1470,33 +1484,22 @@ function checkRetainedCMSMath(raw, expectedCertificate) {
       'CMS_ENCAP_STRUCTURE',
     );
   insist(equal(sd[3].children[0].raw, expectedCertificate), 'CERTIFICATE_REPRESENTATION');
-  const cert = parseCertificate(expectedCertificate),
-    algorithm = cert.publicKey.asymmetricKeyType;
-  if (algorithm === 'ec')
-    insist(
-      cert.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&
-        cert.extensions.get(RRA['id-pe-certconcordPasskeyBinding'])?.critical,
-      'CMS_ALGORITHM',
-    );
-  else insist(['ml-dsa-65', 'ml-dsa-87'].includes(algorithm), 'CMS_ALGORITHM');
-  const digest = algID(algorithm === 'ec' ? OID.sha256 : OID.sha512),
+  const cert = parseCertificate(expectedCertificate, { deferUnsupported: true }),
     si = sd[4].children[0].children;
   insist(
-    equal(sd[1].children[0].raw, digest) &&
-      si &&
+    si &&
       [6, 7].includes(si.length) &&
       intValue(si[0]) === 1n &&
       equal(si[1].raw, seq(cert.issuer, integer(cert.serial))) &&
-      equal(si[2].raw, digest) &&
       si[3].tag === 0xa0 &&
-      equal(si[4].raw, algID(algorithm)) &&
       si[5].tag === 4 &&
       (!si[6] || si[6].tag === 0xa1),
     'CMS_SIGNER_ID_OR_ALGORITHM',
   );
   const tbs = der(0x31, si[3].value);
   parseDER(tbs);
-  insist(verify(tbs, si[5].value, cert.publicKey), 'CMS_SIGNATURE');
+  const unsupported = checkSignerWithoutContent(sd[1].children[0], si, tbs, cert);
+  if (unsupported) throw orgError(unsupported, 'UNSUPPORTED');
 }
 
 /** Independently validate retained raw evidence against constructor-bound current trust. */

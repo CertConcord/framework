@@ -22,6 +22,7 @@ import { verifyAssertion } from './webauthn.mjs';
 import { executionRequirement, EXECUTION_BINDING_PROFILE } from './execution-binding.mjs';
 import { verifyStatusPreservation } from './status-preservation.mjs';
 import { observePromise } from './organization-delegation-state.mjs';
+import { firstWithOutcome } from './verification-result.mjs';
 
 const PROFILE = 'certconcord-organization-delegation-v1';
 const SEAL_PROFILE = 'CERTCONCORD-ORG-SEAL-v1';
@@ -256,7 +257,7 @@ class Evaluation {
   }
   complete(facts) {
     const bad = ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']
-      .map((o) => this.checks.find((c) => c.overall === o))
+      .map((o) => firstWithOutcome(this.checks, o))
       .find(Boolean);
     const overall = bad?.overall ?? (facts ? 'VALID' : 'INDETERMINATE');
     return snapshot(
@@ -306,7 +307,6 @@ class Evaluation {
         );
         this.controls.set(k, { body });
       } catch (error) {
-        if (error.code === 'CMS_ALGORITHM') error.overall = 'UNSUPPORTED';
         this.controls.set(k, { error });
       }
     }

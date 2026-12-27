@@ -155,6 +155,19 @@ Both `postAddCheckpoint` and `getMonitorCheckpoint` compare signed timestamps wi
 
 The monitor path helper and HTTP retrieval client admit a log origin only when it is a 1–255-byte C2SP UTF-8 name under Section 3. They hash exactly those admitted UTF-8 bytes for the lowercase origin path, before any GET is sent. Invalid origin strings fail locally, including unpaired UTF-16 surrogates, 256-byte names, Unicode spaces, plus and controls. The monitor-origin vectors pin four admitted paths and six zero-send rejections; composed and decomposed strings remain distinct. The client retains its `MONITOR_HTTP_URL` error class for invalid direct URL inputs, while the path helper uses `MONITOR_ORIGIN`.
 
+An Ed25519 log signature `(R, S)` by the key `A` over the note text is valid if `S < L` and `S * B = R + k * A`, without the factor 8, where `k` is the SHA-512 hash of RFC 8032 modulo `L`. It is invalid if `R` has small order, that is, if `R` is one of the eight points for which `8 * R` is the identity. A log key of small order is refused when it is admitted: for the identity as key, one signature is valid for every checkpoint. Versions of Node differ on both, so this component decides it before the call of `verify`. It drops the sign bit, reduces y modulo `2^255 - 19` and compares it with the five y values of these points, so an encoding that is not reduced is found too. A point of mixed order is accepted as a key and as `R` if the equation holds.
+
+| Entry | Code for a key of small order |
+|---|---|
+| `parseVerifierKey`, `parseTlogPolicy` | `VERIFIER_KEY` |
+| `processAddCheckpoint`, `logSignatureStatus` | `ADD_CHECKPOINT_POLICY` |
+| `getMonitorCheckpoint` | `MONITOR_POLICY`, before the request |
+| `checkWitnessState` | `WITNESS_RESTORE_SETTINGS` |
+
+A signature with `R` of small order gives the result of every other line that does not verify. There are two kinds of entries. Those that accept a checkpoint, such as `processAddCheckpoint`, `verifyCheckpointPolicy` and `publishCheckpoint`, refuse it if one line of an admitted log key does not verify. Those that compare checkpoints, such as `compareCheckpoints`, `verifyInconsistency` and `checkLogState`, need one valid log line and ignore the others. So every checkpoint that is accepted can be used as evidence of a fork, and a bad line that someone adds does not make evidence useless.
+
+The ed25519-small-order vectors contain 156 cases. They cover the 14 encodings of the eight points as a key and as `R`, keys and `R` of mixed order, each entry with a good line, a line with `R` of small order and a line with a changed bit, and the repair of a stored checkpoint (section 9). They hold parameters and results only. Node makes the test signatures in memory from fixed public scalars, and Python makes them again and finds the points by multiplication by 8.
+
 When the same admitted Ed25519 log key appears more than once in a caller's trusted-key list, `logSignatureStatus` verifies each matching occurrence and retains its authenticated note line once. This keeps `record.monitorNote` parseable after a successful `add-checkpoint` exchange without changing the returned witness signature or accepting an invalid matching log signature. The duplicate-key vectors fix the 6,417-byte valid monitor note and the 6,541-byte historical duplicate-line note; the latter fails `CHECKPOINT_DUPLICATE_SIGNATURE`. Node replays the signed request with one, two and three copies of the same admitted key and checks monitor retrieval over HTTP. Python independently reconstructs the note bytes and verifies the Ed25519 and ML-DSA-87 signatures.
 
 An `add-checkpoint` input can carry 64 distinct verified log signatures under the reference checkpoint envelope limit. The witness retains those 64 lines and adds its own signature, so the corresponding monitor response has 65 signature lines. `parseMonitorCheckpointEnvelope` structurally admits at most 65 lines; `getMonitorCheckpoint` uses caller-admitted log keys and the selected ML-DSA-87 witness key to authenticate the returned note. Preserved unknown signature lines carry no authentication conclusion. The generic checkpoint parser and `add-checkpoint` request retain their 64-line limit; a 65-log-signature request fails before signing, and a 66-line monitor response fails before signature decoding. The monitor-65 vectors freeze an 8,018-byte accepted POST, an 8,142-byte rejected POST, the unchanged 6,218-byte witness reply, a 14,229-byte accepted GET body and a 14,353-byte rejected GET body. Node replays the actual POST and GET with all 64 distinct keys; Python independently derives each Ed25519 key and signature from its test seed, rebuilds every wire byte and verifies the frozen ML-DSA-87 witness signature. This one-line capacity is specific to the selected reference monitor response, not a general C2SP signature-count assignment.
@@ -245,7 +258,7 @@ The steps are:
 
 `attempts` limits the calls of `replace`. It is 4 by default and at most 16. After the last one the call fails with `ADD_CHECKPOINT_BUSY`. A server can answer 503; a 409 needs a known size, and there is none.
 
-If a method of the store fails, or `replace` returns a value other than true or false, the call fails with `ADD_CHECKPOINT_STORE`. The same code applies if `read` returns a record of another origin or of the wrong form. The outcome of a failed write can be unknown, so a server must not send a success for it. A client that repeats its request then gets an answer that fits the stored state. The error does not include the error of the store, which can hold the new record.
+If a method of the store fails, or `replace` returns a value other than true or false, the call fails with `ADD_CHECKPOINT_STORE`. The same code applies if `read` returns a record of another origin or of the wrong form: size and timestamp must be unsigned 64-bit `BigInt` values, the timestamp greater than 0, and the root 32 bytes long and, for size 0, the root of the empty tree. The outcome of a failed write can be unknown, so a server must not send a success for it. A client that repeats its request then gets an answer that fits the stored state. The error does not include the error of the store, which can hold the new record.
 
 The store must meet these conditions:
 
@@ -321,6 +334,8 @@ Each item of `conflicts` has `note`, the place in `notes`, or null for the recor
 | `WITNESS_RESTORE_ORIGIN` | The checkpoint at `note` has another origin than the first one, or `logKeys` does not know the origin. |
 | `WITNESS_RESTORE_RECORD` | The record has the wrong form or another origin. |
 | `WITNESS_RESTORE_READ` | `readTile` failed. The error has the `path`. |
+
+Log lines have no effect on what the witness knows it has signed. A checkpoint whose only log line does not verify, for example because its `R` has small order, still gives its size, root and time. Only `monitorNote` is then null.
 
 The witness-restore vectors contain 80 cases. They cover each result, a record that is behind in size, in time or in both, one or two forks among the record and the checkpoints, with and without the tiles, the lines of two witness keys, damaged and missing log lines, wrong tiles, and notes and records of the wrong form. The trees, the log lines and all ML-DSA-44 and Ed25519 lines come from earlier vectors, and the new signatures are ML-DSA-87. Node also restores a witness with each of the two commit functions and shows the faults without the check and none with it. Python derives the same results with its own model. It also runs 5,000 random orders of requests, stops, copies and restores, and checks the property above in each one.
 
@@ -426,7 +441,7 @@ C2SP `tlog-policy` is a text file that lists known logs, known witnesses, groups
 | ML-DSA-44, `0x06` | C2SP key ID | C2SP key ID |
 | ML-DSA-87, `0xff` and the identifier of section 6 | C2SP key ID of section 6 | key hint of section 2 |
 
-signed-note requires the name and ID of a verifier key to match those in the signature lines and only recommends a formula for the ID. An ML-DSA-87 witness line carries the key hint, so its verifier key carries the hint as well; `mlDsa87WitnessVerifierKey` produces it. A client that computes the ID with the recommended formula, and does not take it from the verifier key, does not select an ML-DSA-87 witness line or refuses its verifier key. If C2SP assigns a type to ML-DSA-87, the ID for that type replaces the key hint of the witness line as well. An ML-DSA-87 key whose ID belongs to the other role fails as `VERIFIER_KEY_ID`. Every other key type, including the Ed25519 cosignature type `0x04`, fails as `VERIFIER_KEY_UNSUPPORTED`; malformed text fails as `VERIFIER_KEY`.
+signed-note requires the name and ID of a verifier key to match those in the signature lines and only recommends a formula for the ID. An ML-DSA-87 witness line carries the key hint, so its verifier key carries the hint as well; `mlDsa87WitnessVerifierKey` produces it. A client that computes the ID with the recommended formula, and does not take it from the verifier key, does not select an ML-DSA-87 witness line or refuses its verifier key. If C2SP assigns a type to ML-DSA-87, the ID for that type replaces the key hint of the witness line as well. An ML-DSA-87 key whose ID belongs to the other role fails as `VERIFIER_KEY_ID`. Every other key type, including the Ed25519 cosignature type `0x04`, fails as `VERIFIER_KEY_UNSUPPORTED`; malformed text and an Ed25519 key of small order (section 4) fail as `VERIFIER_KEY`.
 
 ### Policy file
 
@@ -971,7 +986,7 @@ If `replace` returns false, the steps repeat from `read`, so the lines of two pr
 | `TLOG_PUBLISH_STORE` | `replace` failed, or returned a value other than true or false. The note can be written or not. |
 | `TLOG_PUBLISH_BUSY` | The last attempt also lost. |
 
-A stored note with a fault is never replaced, because its size and quorum are then not known. Someone has to look at it and remove it. A policy that no longer lists the log key of the stored note has the same effect. A log that changes its key therefore lists both keys at least until a checkpoint with a line of the new key is published, and as long as it signs with both (section 5).
+`publishCheckpoint` never replaces a stored note with a fault, because its size and quorum are then not known. The stored note must not be deleted, and `read` must not return null for it: a smaller checkpoint could then be published. A person repairs it with the steps below. A policy that no longer lists the log key of the stored note has the same effect. A log that changes its key therefore lists both keys at least until a checkpoint with a line of the new key is published, and as long as it signs with both (section 5).
 
 The rule holds only if everything that writes the public checkpoint uses this function with one store and one policy, and the clock does not go back. It does not consider the age of a line, so a client with a `maxAge` can refuse a note that was accepted before.
 
@@ -980,6 +995,23 @@ The function does not check that a larger checkpoint is consistent with the stor
 A log can use the two functions together. `publish` of `commitAppend` calls `publishCheckpoint` and returns its `published`. The log then gives the `checkpoint` of `commitAppend` to `collectWitnessLines`, and publishes the result with `publishCheckpoint`. If the quorum is not met, it stores the `note` of the result and gives it to `collectWitnessLines` again with `keepLines: true`. If a step fails, a call of `commitAppend` without entries gives a new checkpoint to continue from.
 
 The tlog-publish vectors contain 72 cases with a fixed order of the store operations. They cover each row of the first table, lines with earlier, later and future times, two collectors, changed extension lines, lines that do not fit, unusable notes and faults of the store. ML-DSA-44 and Ed25519 lines come from the tlog-policy vectors, and the new signatures are ML-DSA-87. Python derives the same results with its own model. It also runs 5,000 random orders with faults and checks the rule after each write.
+
+#### Repairing the stored checkpoint
+
+These steps apply if a line of a configured log key in the stored checkpoint does not verify, for example because its `R` has small order:
+
+1. Keep a separate copy of the original bytes. If a later step gives `INCONSISTENT`, this copy is the record of the incident.
+2. Keep the text of the checkpoint and all valid lines, and remove the bad line. If no other line of a listed log key verifies, add a line by an ML-DSA-87 log key that the policy lists and whose name is the origin. Do not release this new line yet.
+3. Call `checkLogState` with the state of the log and the repaired checkpoint. It needs a valid log line, so it cannot check the original first.
+4. If the result is `CURRENT`, call `replace(original, repaired)`. If this returns false, read again and do not overwrite. Only now can the new line leave the log. If the result is `BEHIND`, store `next` and check again. If it is `INCONSISTENT`, do not put the checkpoint back, do not release the new line, and do not sign again.
+
+An ML-DSA-87 line does not cover extension lines and is not counted with them. A checkpoint with extension lines can therefore be repaired only if another Ed25519 log line in it is valid; then the bad line is removed and no line is added.
+
+If a line of a listed witness does not verify, only this line is removed, and it stays in the copy. The repaired checkpoint can then have fewer witness lines than the quorum needs. `publishCheckpoint` accepts it as the stored one, but it then no longer holds back a larger checkpoint that does not satisfy the policy. So after it is put back, and before a larger checkpoint is published, the log gets a new line of that witness and publishes the same tree with it. The lines are joined, and the rule for larger checkpoints holds again.
+
+Until then the log gives `publishCheckpoint` only checkpoints that satisfy the policy. `commitAppend` needs its `publish` callback, so the callback writes nothing and returns false. The entries are then in the log, and only the checkpoint is not published. The log keeps the returned `checkpoint`, collects witness lines for it, and calls `publishCheckpoint` when the quorum is met. If `checkpoint` is null, a larger state was stored first, and a call without entries gives a new checkpoint. If a witness gives `WITNESS_AHEAD`, the log does not wait for a line for the old tree. It collects lines for the larger checkpoint and publishes that one.
+
+A stored text that cannot be read as a checkpoint has no text to sign, so these steps do not apply. It must not be treated as if no checkpoint had been published. A person recovers the checkpoint from another place, such as the witnesses or the state of the log, and `checkLogState` must give `CURRENT` for it before it is put back.
 
 ### Comparing checkpoints
 
@@ -1006,7 +1038,7 @@ Both functions of this part read a checkpoint within the limits of a monitor che
 
 An `INCONSISTENT` result has `evidence`: both notes, `computedRoot` and `proof`. `verifyInconsistency(evidence, policy)` checks it without tiles, under the log keys in the reader's own policy. It verifies a log signature on each note and that the origins are equal. Then there are three forms:
 
-1. The sizes differ and the smaller one is not zero. The proof must hold from `computedRoot` at the smaller size to the signed root of the larger checkpoint, and `computedRoot` must differ from the signed root of the smaller one. The proof can have 64 hashes.
+1. The sizes differ and the smaller one is not zero. The proof must hold from `computedRoot` at the smaller size to the signed root of the larger checkpoint, and `computedRoot` must differ from the signed root of the smaller one. The proof has at most 65 hashes: one for each level of the larger tree, which has at most 64 levels above its leaves, and one for the last complete subtree of the smaller tree. A longer proof is refused before a hash is read.
 2. The sizes are equal and the roots differ. The two notes are the evidence, `computedRoot` is null and `proof` is empty.
 3. A checkpoint of size zero has a root other than the SHA-256 hash of the empty string. `computedRoot` is null and `proof` is empty here too.
 
@@ -1015,6 +1047,12 @@ Anything else fails as `CHECKPOINT_FOLLOW_EVIDENCE`. A proof that does not hold 
 The two functions open no connection, store nothing and send no report.
 
 The checkpoint-follow vectors contain 49 comparisons and 38 evidence checks. The trees have 0 to 70,000 records, or 2^63+1 equal entries. The forks include damaged, old and missing witness lines, log timestamps in the future, a changed witness list, two log keys and a line of another listed log. Python rebuilds the trees, derives every result, tile read and proof, and checks the evidence from its own fields. New signatures are ML-DSA-87; the Ed25519 and ML-DSA-44 lines come from earlier vectors.
+
+The fork-proof-limit vectors contain 137 calls. Sixty of them make evidence for forks between trees of 2^63, 2^63+1 and 2^64-1 leaves and smaller trees, with proofs of 63 to 65 hashes, and check it with each function that takes evidence. Others change a proof or give it 66 hashes, or have key IDs that differ in one byte, at each place that compares two key IDs. Python derives the limit from the recursion of RFC 6962 and computes each root and proof.
+
+The refusal-conditions vectors contain 11 calls. Eight have input that only one condition of the code refuses, such as a reply with one more character after the last line, and three have good input to compare. Python derives each result from its own rules and shows that each refusal depends on one rule.
+
+The refusal-parts vectors contain 33 calls for conditions with several parts. Twenty-one have input that only one part refuses or handles, such as a URL prefix with a password and no user, or a new checkpoint whose 64 log lines leave no space for the witness line. Twelve have good input to compare. Values that no text can show, such as a `Uint8Array` where a `Buffer` is needed, are in a test file.
 
 ### Witness keys that signed both checkpoints
 

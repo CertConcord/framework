@@ -66,6 +66,16 @@ A status token is valid for 300 seconds. The issuer's HTTP status route, HTTP ca
 
 A relying party holds a token only after it authenticated, and verifies the held token again on each use. A held token that no longer verifies is dropped and that use fails. When a token has expired and no new one can be retrieved, the result is `STATUS_LIST_MISSING`, which is indeterminate; the last known status is never used.
 
+A `ttl` is optional. A token with a `ttl` that is not a positive JSON number is `INVALID` with `STATUS_LIST_TTL`, whatever it states about the credential. The mdoc entries also refuse a missing `ttl`, a fraction and a value over 300, with `MDOC_STATUS_TTL`.
+
+The header and the claims of a status token are UTF-8. A token with other bytes in them is `INVALID` like a token whose JSON is malformed, also when it states a revocation. The same applies to a status token that is kept with a personal mdoc: if it has such bytes, the document no longer verifies.
+
+**A new token that cannot be held removes the held one.** This applies to a newly requested token whose signature verifies, but that has expired or is not yet valid, has a `ttl` that is not a positive number, or has other content that is refused. The held token can state that a credential is good where the new one states its revocation, so the next use requests a token again. The rule does not depend on the result for the credential that was checked, because the token speaks for the whole list.
+
+- The held token stays when the new one names another list in `iss` or `sub`, or has an earlier `iat`. It also stays when the signature of the new one does not verify, or when there is no answer.
+- A request that began before a removal does not put an earlier token back. Its result is returned as before. Its token is held only if a token of that list is held by then and has an earlier `iat`. A removal on one list counts for all lists of the holder, which can cost one more request.
+- A request that begins after a removal can still get the earlier token from an intermediary that ignores `no-cache`. This is the delay of at most 300 seconds that the next section describes.
+
 ### Requesting a new token
 
 `refreshStatus: true` in `response()` of either verifier, or in `receive()`, `preAuthorized()` and `finishAuthorization()` of the wallet, skips the held token. It does not fall back to it when retrieval fails.

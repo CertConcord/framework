@@ -6,7 +6,7 @@ import { MdocValidationError } from '../vendor/mdoc-signing/errors.mjs';
 import { decodeProof, encodeProof } from '../mtc.mjs';
 import { clientData } from '../webauthn.mjs';
 import { parseCheckpoint } from '../transparency.mjs';
-import { parseJSON } from '../json.mjs';
+import { decodeJSON } from '../json.mjs';
 // Object decoding can rename __proto__; Map preserves the original CBOR key.
 const decoder = new Decoder({ mapsAsObjects: false, useRecords: false });
 // Component validation errors are not framework ProtocolError instances. Keep
@@ -67,7 +67,7 @@ export function expectedRejection(error, parser) {
     // Client data is JSON text, and its decoder reports invalid UTF-8 with the platform error.
     (parser === 4 && error?.code === 'ERR_ENCODING_INVALID_ENCODED_DATA') ||
     error instanceof SyntaxError ||
-    /^JSON_(SIZE|DEPTH|STRING|KEY|DUPLICATE|COLON|SEPARATOR|TRUNCATED|TRAILING|NUMBER|VALUE)$/.test(
+    /^JSON_(SIZE|ENCODING|DEPTH|STRING|KEY|DUPLICATE|COLON|SEPARATOR|TRUNCATED|TRAILING|NUMBER|VALUE)$/.test(
       error?.message ?? '',
     )
   );
@@ -104,7 +104,7 @@ export function fuzz(data) {
         parseCheckpoint(bytes.toString('utf8'));
         return;
       case 6:
-        parseJSON(bytes.toString('utf8'), { maxBytes: 65536 });
+        decodeJSON(bytes, { maxBytes: 65536 });
         return;
     }
   } catch (error) {

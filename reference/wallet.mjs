@@ -1,7 +1,7 @@
 import { createPublicKey } from 'node:crypto';
 import { b64u, unb64u, random, sha256, now, requireThat, equal } from './core.mjs';
 import { requestBytes, endpoint } from './transport.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import {
   publicJWK,
   joseAlgorithm,
@@ -12,7 +12,7 @@ import {
   thumbprint,
   decryptJWE,
 } from './jose.mjs';
-import { verifyX5C, verifyStatusList, CONFIG_ID, VC_TYPE } from './openid.mjs';
+import { verifyX5C, examineStatusList, CONFIG_ID, VC_TYPE } from './openid.mjs';
 import { verifySDJWT } from './jose.mjs';
 import { MDOC_CONFIG, verifyIssuerSigned, NAMESPACE } from './mdoc.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
@@ -91,8 +91,7 @@ export class OpenIDWallet {
       !contentType.includes(',') && (compact || mediaType === 'application/json'),
       'ISSUER_METADATA_MEDIA_TYPE',
     );
-    const body = r.body.toString('utf8'),
-      signedMetadata = compact ? body : parseJSON(body)?.signed_metadata;
+    const signedMetadata = compact ? r.body.toString('utf8') : decodeJSON(r.body)?.signed_metadata;
     requireThat(typeof signedMetadata === 'string', 'SIGNED_METADATA_REQUIRED');
     const leaf = verifyX5C(
         (await import('./jose.mjs')).decodeJWS(signedMetadata).header,
@@ -175,7 +174,7 @@ export class OpenIDWallet {
       });
       this.dpopNonce = response.headers.get('dpop-nonce') ?? this.dpopNonce;
       const jwt = response.headers.get('content-type')?.split(';')[0] === 'application/jwt',
-        body = jwt ? response.body.toString('utf8') : parseJSON(response.body.toString('utf8'));
+        body = jwt ? response.body.toString('utf8') : decodeJSON(response.body);
       if (response.status >= 400) {
         if (body.error === 'use_dpop_nonce' && attempt === 0 && this.dpopNonce) continue;
         throw Error(body.error ?? 'WALLET_HTTP');
@@ -319,7 +318,7 @@ export class OpenIDWallet {
         return r.status === 200 ? r.body.toString('utf8') : undefined;
       },
       verify: (statusToken) =>
-        verifyStatusList(statusToken, {
+        examineStatusList(statusToken, {
           publicKey: this.issuerPublicKey,
           uri: status.uri,
           index: status.idx,

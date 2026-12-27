@@ -1,0 +1,62 @@
+{
+  "scope": "Synthetic public keys that only the check of the key refuses. R is the base point and S is 1, so the equation holds for every message under the identity, and nobody needs a private key for it. These signatures stand for no signer, authenticator or log. The file holds no signature.",
+  "verification": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.7",
+  "rScalar": 1,
+  "s": 1,
+  "cases": [
+    {
+      "id": "jws-identity",
+      "place": "jws",
+      "publicKeyHex": "0100000000000000000000000000000000000000000000000000000000000000",
+      "expected": "jws-not-verified"
+    },
+    {
+      "id": "jws-identity-with-y-equal-to-p-plus-1",
+      "place": "jws",
+      "publicKeyHex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "expected": "jws-not-verified"
+    },
+    {
+      "id": "jws-identity-with-the-sign-bit",
+      "place": "jws",
+      "publicKeyHex": "0100000000000000000000000000000000000000000000000000000000000080",
+      "expected": "jws-not-verified"
+    },
+    {
+      "id": "operation-identity",
+      "place": "operation",
+      "publicKeyHex": "0100000000000000000000000000000000000000000000000000000000000000",
+      "expected": "synthetic COSE_Key public key has small order"
+    },
+    {
+      "id": "operation-identity-with-y-equal-to-p-plus-1",
+      "place": "operation",
+      "publicKeyHex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "expected": "synthetic COSE_Key public key is not a canonical Ed25519 point"
+    },
+    {
+      "id": "operation-identity-with-the-sign-bit",
+      "place": "operation",
+      "publicKeyHex": "0100000000000000000000000000000000000000000000000000000000000080",
+      "expected": "synthetic COSE_Key public key is not a canonical Ed25519 point"
+    },
+    {
+      "id": "checkpoints-identity",
+      "place": "checkpoints",
+      "publicKeyHex": "0100000000000000000000000000000000000000000000000000000000000000",
+      "expected": "trusted log public key has small order"
+    },
+    {
+      "id": "checkpoints-identity-with-y-equal-to-p-plus-1",
+      "place": "checkpoints",
+      "publicKeyHex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "expected": "trusted log public key is not a canonical Ed25519 point"
+    },
+    {
+      "id": "checkpoints-identity-with-the-sign-bit",
+      "place": "checkpoints",
+      "publicKeyHex": "0100000000000000000000000000000000000000000000000000000000000080",
+      "expected": "trusted log public key is not a canonical Ed25519 point"
+    }
+  ]
+}

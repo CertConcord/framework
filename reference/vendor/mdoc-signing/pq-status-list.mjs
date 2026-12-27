@@ -1,7 +1,7 @@
 import { createPublicKey, verify, X509Certificate } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 import { intrinsicUint8View, isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
-import { certificateRolesHold, hasUnsupportedCriticalExtension } from './certificate-extensions.mjs';
+import { certificateRolesHold, hasUnprocessedConstraint, hasUnsupportedCriticalExtension } from './certificate-extensions.mjs';
 import { selectParameterSet } from './profiles.mjs';
 
 // Rules shared by the selected status token formats. An entry module owns its encoding.
@@ -80,9 +80,13 @@ const verifiedBy = (certificate, selected) => (signed, signature) => {
 //                            leaf first; a format without it refuses certificateSource
 //   referenceTrustPoint      true when a certificate in the reference may be the trust point
 export function evaluateStatusToken(format, request, options) {
-  const found = { documentUnsupported: false }, result = judgeStatusToken(format, request, options, found);
+  const found = { documentUnsupported: false, constrained: false }, result = judgeStatusToken(format, request, options, found);
   // The authority of the token holds without the document certificates, so a proved revocation stands. Nothing else does.
-  return found.documentUnsupported && result.status !== 'REVOKED' ? decision('UNSUPPORTED') : result;
+  if (found.documentUnsupported && result.status !== 'REVOKED') return decision('UNSUPPORTED');
+  // A constraint that is not critical does not replace a proved fault. The member keeps the status without the constraint,
+  // so that a complete entry can still find a fault that it checks later. It is not a result.
+  return found.constrained && ['VALID', 'INDETERMINATE'].includes(result.overall) ?
+    { ...decision('UNSUPPORTED', result.algorithm), unprocessedConstraint: result.status } : result;
 }
 function judgeStatusToken(format, request, options, found) {
   try {
@@ -212,6 +216,7 @@ function judgeStatusToken(format, request, options, found) {
       ...(external ? [[statusLeaf, external.statusTrustPoint ?? external.intermediate]] : [])]
       .map(path => path.filter(Boolean).map(value => value.bytes));
     insist(paths.every(certificateRolesHold));
+    found.constrained = paths.some(hasUnprocessedConstraint);
     const claims = format.open(evidence, verifiedBy(statusLeaf.certificate, selected), selected);
     insist(object(claims) && claims.iss === selectedIssuer && claims.sub === selectedURI &&
       safeTime(claims.iat) && safeTime(claims.exp) && claims.exp > claims.iat &&

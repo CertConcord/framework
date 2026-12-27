@@ -13,7 +13,7 @@ import {
 import { b64u, random, now, unb64u, equal, H, requireThat } from './core.mjs';
 import { annexCRequest, annexCVerify, mdocActivationPresentation, NAMESPACE } from './mdoc.mjs';
 import { thumbprint } from './jose.mjs';
-import { verifyX5C, verifyStatusList } from './openid.mjs';
+import { verifyX5C, examineStatusList } from './openid.mjs';
 import { statusURIAllowed } from './status-uri.mjs';
 import { StatusTokenCache, assessStatus } from './status-cache.mjs';
 
@@ -182,7 +182,7 @@ export class AnnexCVerifier {
         refresh: refreshStatus ?? r.activationHash?.length > 0,
         retrieve: (options) => issuer.fetchStatus(status.uri, options),
         verify: (statusToken) =>
-          verifyStatusList(statusToken, {
+          examineStatusList(statusToken, {
             publicKey: issuer.publicKey,
             uri: status.uri,
             index: status.idx,

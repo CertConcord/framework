@@ -1,5 +1,5 @@
 import { requireThat } from './core.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 // Connection establishment failures: no request byte can have reached the server.
 // A reset or timeout on an established or reused connection is not included.
 const CONNECT_FAILURES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EAI_NONAME']);
@@ -81,7 +81,7 @@ export async function requestJSON(url, options = {}) {
     (r.headers.get('content-type') ?? '').split(';')[0] === 'application/json',
     'HTTP_MEDIA_TYPE',
   );
-  return parseJSON(r.body.toString('utf8'));
+  return decodeJSON(r.body);
 }
 export const postJSON = (url, value, options = {}) =>
   requestJSON(url, {

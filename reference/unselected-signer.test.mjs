@@ -131,7 +131,7 @@ function resign(raw, certificate, privateKey, change = (signature) => signature)
   signer[3] = c.der(0xa0, c.parseDER(attributes).value);
   const type = privateKey.asymmetricKeyType,
     digest = ['rsa', 'dsa'].includes(type) ? 'sha512' : null;
-  signer[4] = c.seq(c.oid(signatureOIDs[type] ?? refusedOIDs[type]));
+  signer[4] = c.seq(c.oid(signatureOIDs[type] ?? classicalOIDs[type]));
   signer[5] = c.octet(change(sign(digest, attributes, privateKey)));
   signedData[signedData.length - 1] = c.set(c.seq(...signer));
   signedData[signedData.findIndex((node) => node[0] === 0xa0)] = c.der(0xa0, certificate);
@@ -141,8 +141,8 @@ const signatureOIDs = {
   'ml-dsa-44': '2.16.840.1.101.3.4.3.17',
   'slh-dsa-sha2-128f': '2.16.840.1.101.3.4.3.21',
 };
-/** Signers that verifyCMS refuses before it checks their signature. */
-const refusedOIDs = {
+/** Classical signers that no profile selects. */
+const classicalOIDs = {
   ed448: '1.3.101.113',
   rsa: '1.2.840.113549.1.1.13',
   dsa: '2.16.840.1.101.3.4.3.4',
@@ -316,9 +316,9 @@ test('a document package with an unselected signer does not report its certifica
   }
 });
 
-// The certificate alone reports an unselected key, but the CMS verifier refuses these signers before
-// it checks the signature, so a package has the same result for a correct and a wrong one.
-test('a document package with an RSA, DSA or Ed448 signer is refused by its algorithm', async (t) => {
+// The certificate alone reports an unselected key. A package reports its signature first: a wrong one
+// is INVALID and a correct one UNSUPPORTED.
+test('a document package with an RSA, DSA or Ed448 signer has its signature checked', async (t) => {
   // A fixed clock one day before the tier A classical signature deadline (S2).
   t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   const f = await runDemo({ activationMode: 'HUMAN_WEBAUTHN' }),
@@ -373,7 +373,13 @@ test('a document package with an RSA, DSA or Ed448 signer is refused by its algo
               ),
           ),
           result = createVerifier({ format: 'CMS', trust }).verify(c.dcbor(bundle));
-        assert.equal(`${result.overall}/${result.reason}`, 'INVALID/CMS_ALGORITHM', type);
+        assert.equal(
+          `${result.overall}/${result.reason}`,
+          change
+            ? 'INVALID/CMS_SIGNATURE'
+            : `UNSUPPORTED/${type === 'rsa' ? 'CMS_SIGNATURE' : 'CLASSICAL'}_ALGORITHM_UNSUPPORTED`,
+          type,
+        );
       }
     }
   }

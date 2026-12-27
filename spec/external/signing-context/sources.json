@@ -231,6 +231,96 @@
       "url": "https://www.rfc-editor.org/rfc/rfc5321.txt",
       "sha256": "7d560eddff1b213c17d4e1e5f95005728b2f05bc2b3947f0fcc91717c6707634",
       "bytes": 225929
+    },
+    {
+      "id": "rfc4512",
+      "url": "https://www.rfc-editor.org/rfc/rfc4512.txt",
+      "sha256": "c3380501eaa81d93a2bcc4d9e8c38e9fdcef20d2ac4fa52759124bb2d2edd5bf",
+      "bytes": 108377
+    },
+    {
+      "id": "rfc4514",
+      "url": "https://www.rfc-editor.org/rfc/rfc4514.txt",
+      "sha256": "b272176d48a231b28e478c30c59c4bee6073883a0ca25bafd93ea3526702b7de",
+      "bytes": 31859
+    },
+    {
+      "id": "rfc3739",
+      "url": "https://www.rfc-editor.org/rfc/rfc3739.txt",
+      "sha256": "1862b088f0f96eecdfc368aa54efa2656663077acdcbd1fc1a2b04baabc63d5d",
+      "bytes": 67436
+    },
+    {
+      "id": "rfc1345",
+      "url": "https://www.rfc-editor.org/rfc/rfc1345.txt",
+      "sha256": "d1a4b6a3d6514f8ea96b74e49af40edae5c8edfcc1b1e7d9d7caebc9d622e3b0",
+      "bytes": 249737
+    },
+    {
+      "id": "etsiEn31941205",
+      "url": "https://www.etsi.org/deliver/etsi_en/319400_319499/31941205/02.05.01_60/en_31941205v020501p.pdf",
+      "sha256": "debadfb156172fdab49c500a4be707ec79cb41afc3a31a59196435b2f92146ea",
+      "bytes": 150780
+    },
+    {
+      "id": "rfc9608",
+      "url": "https://www.rfc-editor.org/rfc/rfc9608.txt",
+      "sha256": "4952984e5b76585753daf6bf7fc83ad891e6fc40488a2df19752fa90c9abb0c5",
+      "bytes": 20344
+    },
+    {
+      "id": "rfc3280",
+      "url": "https://www.rfc-editor.org/rfc/rfc3280.txt",
+      "sha256": "65a813a366fb71ab237d960af11b50801fbca690ec57c6624d3217f4612823df",
+      "bytes": 295556
+    },
+    {
+      "id": "rfc9882",
+      "url": "https://www.rfc-editor.org/rfc/rfc9882.txt",
+      "sha256": "0f37a65c11978081e6b648e8e13e6b95b8d1d6f45cdcdf3623312d65628c4ea3",
+      "bytes": 71043
+    },
+    {
+      "id": "rfc5652",
+      "url": "https://www.rfc-editor.org/rfc/rfc5652.txt",
+      "sha256": "dbd209ae7844031f51722c4d9e2d1fa3fff3081319851d581f914f5f0147f918",
+      "bytes": 126813
+    },
+    {
+      "id": "rfc8702",
+      "url": "https://www.rfc-editor.org/rfc/rfc8702.txt",
+      "sha256": "c03eb24f7d443d9ddb3d6cd45a80877d1f0ed054ad451df2998aed9aa63ac495",
+      "bytes": 32243
+    },
+    {
+      "id": "rfc5035",
+      "url": "https://www.rfc-editor.org/rfc/rfc5035.txt",
+      "sha256": "7c4a793911463367bd777e6d6104e52ec709f0c553da237cdf6782ee49b6d32b",
+      "bytes": 32674
+    },
+    {
+      "id": "rfc5754",
+      "url": "https://www.rfc-editor.org/rfc/rfc5754.txt",
+      "sha256": "13d095299ffec21ba7726fa6626f9bc4f9e24654bb9a96d70bbc3c78ee51575e",
+      "bytes": 21543
+    },
+    {
+      "id": "rfc9688",
+      "url": "https://www.rfc-editor.org/rfc/rfc9688.txt",
+      "sha256": "bfa5151a8e67a363f0dcd94ac8a4562248d17c7565f8befcee827449c929db37",
+      "bytes": 34358
+    },
+    {
+      "id": "rfc6211",
+      "url": "https://www.rfc-editor.org/rfc/rfc6211.txt",
+      "sha256": "d2c431d3529ce01a8bdea3706e88e39c130896dd8d845cfba3a06664c10e6afe",
+      "bytes": 22646
+    },
+    {
+      "id": "draft-ietf-lamps-rfc6211-update-05",
+      "url": "https://www.ietf.org/archive/id/draft-ietf-lamps-rfc6211-update-05.txt",
+      "sha256": "2ac5f57279f4da3d5a492d01fdf082b957d817f30f00f7aef8b4989ce907e1cb",
+      "bytes": 8265
     }
   ]
 }

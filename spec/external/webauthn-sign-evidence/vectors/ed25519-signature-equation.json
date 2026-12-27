@@ -1,0 +1,559 @@
+{
+  "scope": "Parameters of synthetic Ed25519 signatures for the two signature checks of this repository. The private scalar is the public number 1, so these signatures stand for no signer, authenticator or log. The file holds no signature.",
+  "verification": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1.7",
+  "privateScalar": 1,
+  "torsionGeneratorHex": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+  "cases": [
+    {
+      "id": "ordinary-key-and-r",
+      "keyTorsion": 0,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": true
+    },
+    {
+      "id": "ordinary-key-and-identity-r",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rTorsion": 0,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-small-order-r-1",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rTorsion": 1,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-small-order-r-2",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rTorsion": 2,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-small-order-r-3",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rTorsion": 3,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-small-order-r-4",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rTorsion": 4,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-small-order-r-5",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rTorsion": 5,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-small-order-r-6",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rTorsion": 6,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-small-order-r-7",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rTorsion": 7,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-mixed-order-r-1",
+      "keyTorsion": 0,
+      "rScalar": 2,
+      "rTorsion": 1,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-mixed-order-r-2",
+      "keyTorsion": 0,
+      "rScalar": 2,
+      "rTorsion": 2,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "ordinary-key-and-mixed-order-r-4",
+      "keyTorsion": 0,
+      "rScalar": 2,
+      "rTorsion": 4,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-and-small-order-r-1",
+      "keyTorsion": 1,
+      "rScalar": 0,
+      "rTorsion": 1,
+      "message": "case 35",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-and-small-order-r-2",
+      "keyTorsion": 1,
+      "rScalar": 0,
+      "rTorsion": 2,
+      "message": "case 48",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-and-small-order-r-3",
+      "keyTorsion": 1,
+      "rScalar": 0,
+      "rTorsion": 3,
+      "message": "case 98",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-and-small-order-r-4",
+      "keyTorsion": 1,
+      "rScalar": 0,
+      "rTorsion": 4,
+      "message": "case 21",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-and-small-order-r-5",
+      "keyTorsion": 1,
+      "rScalar": 0,
+      "rTorsion": 5,
+      "message": "case 9",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-and-small-order-r-6",
+      "keyTorsion": 1,
+      "rScalar": 0,
+      "rTorsion": 6,
+      "message": "case 152",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-and-small-order-r-7",
+      "keyTorsion": 1,
+      "rScalar": 0,
+      "rTorsion": 7,
+      "message": "case 65",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-1-without-the-cofactor",
+      "keyTorsion": 1,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 5",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": true
+    },
+    {
+      "id": "mixed-order-key-2-without-the-cofactor",
+      "keyTorsion": 2,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 30",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": true
+    },
+    {
+      "id": "mixed-order-key-4-without-the-cofactor",
+      "keyTorsion": 4,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": true
+    },
+    {
+      "id": "mixed-order-key-1-only-with-the-cofactor",
+      "keyTorsion": 1,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 1",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-2-only-with-the-cofactor",
+      "keyTorsion": 2,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-4-only-with-the-cofactor",
+      "keyTorsion": 4,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 1",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "mixed-order-key-and-r-1",
+      "keyTorsion": 1,
+      "rScalar": 2,
+      "rTorsion": 1,
+      "message": "case 39",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": true
+    },
+    {
+      "id": "mixed-order-key-and-r-2",
+      "keyTorsion": 2,
+      "rScalar": 2,
+      "rTorsion": 2,
+      "message": "case 11",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": true
+    },
+    {
+      "id": "mixed-order-key-and-r-4",
+      "keyTorsion": 4,
+      "rScalar": 2,
+      "rTorsion": 4,
+      "message": "case 3",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": true
+    },
+    {
+      "id": "only-with-k-reduced",
+      "keyTorsion": 1,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": true,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": true
+      },
+      "expected": true
+    },
+    {
+      "id": "only-with-k-not-reduced",
+      "keyTorsion": 1,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 19",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": true,
+        "withCofactor": true
+      },
+      "expected": false
+    },
+    {
+      "id": "s-plus-one",
+      "keyTorsion": 0,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 0",
+      "change": "s-plus-one",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": false
+      },
+      "expected": false
+    },
+    {
+      "id": "s-plus-l",
+      "keyTorsion": 0,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 0",
+      "change": "s-plus-l",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": false
+      },
+      "expected": false
+    },
+    {
+      "id": "another-message",
+      "keyTorsion": 0,
+      "rScalar": 2,
+      "rTorsion": 0,
+      "message": "case 0",
+      "change": "another-message",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": false
+      },
+      "expected": false
+    },
+    {
+      "id": "r-y-equal-to-p",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rEncodingHex": "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": false
+      },
+      "expected": false
+    },
+    {
+      "id": "r-identity-with-y-equal-to-p-plus-1",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rEncodingHex": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": false
+      },
+      "expected": false
+    },
+    {
+      "id": "r-identity-with-the-sign-bit",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rEncodingHex": "0100000000000000000000000000000000000000000000000000000000000080",
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": false
+      },
+      "expected": false
+    },
+    {
+      "id": "r-off-the-curve",
+      "keyTorsion": 0,
+      "rScalar": 0,
+      "rEncodingHex": "0200000000000000000000000000000000000000000000000000000000000000",
+      "message": "case 0",
+      "equations": {
+        "withoutCofactor": false,
+        "withoutCofactorAndReduction": false,
+        "withCofactor": false
+      },
+      "expected": false
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "ordinary-key-and-r",
+      "keyTorsion": 0,
+      "current": {
+        "rScalar": 2,
+        "rTorsion": 0
+      },
+      "previous": {
+        "rScalar": 2,
+        "rTorsion": 0
+      },
+      "expected": "verified"
+    },
+    {
+      "id": "identity-r-in-the-current-checkpoint",
+      "keyTorsion": 0,
+      "current": {
+        "rScalar": 0,
+        "rTorsion": 0
+      },
+      "previous": {
+        "rScalar": 2,
+        "rTorsion": 0
+      },
+      "expected": "Invalid trusted checkpoint signature"
+    },
+    {
+      "id": "identity-r-in-the-previous-checkpoint",
+      "keyTorsion": 0,
+      "current": {
+        "rScalar": 2,
+        "rTorsion": 0
+      },
+      "previous": {
+        "rScalar": 0,
+        "rTorsion": 0
+      },
+      "expected": "Invalid trusted checkpoint signature"
+    },
+    {
+      "id": "mixed-order-r-only-with-the-cofactor",
+      "keyTorsion": 0,
+      "current": {
+        "rScalar": 2,
+        "rTorsion": 1
+      },
+      "previous": {
+        "rScalar": 2,
+        "rTorsion": 0
+      },
+      "expected": "Invalid trusted checkpoint signature"
+    },
+    {
+      "id": "mixed-order-key-and-r",
+      "keyTorsion": 1,
+      "current": {
+        "rScalar": 8,
+        "rTorsion": 1
+      },
+      "previous": {
+        "rScalar": 16,
+        "rTorsion": 1
+      },
+      "expected": "verified"
+    }
+  ]
+}

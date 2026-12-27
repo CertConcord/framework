@@ -23,6 +23,7 @@ import {
 } from './evidence-plan.mjs';
 import { availableChecks } from './available-checks.mjs';
 import { verifyMTC } from './mtc.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { snapshotIssuanceScope } from './enrollment-scope.mjs';
 import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
 import {
@@ -187,7 +188,13 @@ export function verifySignaturePackage(bundle, trust, evaluation, { reportAvaila
       throw reportAvailableChecks ? incompletePackage(error, bundle, trust, evaluation) : error;
     }
   };
-  return verifyCompletePackage(bundle, trust, evaluation, complete);
+  // The state is verified at more than one time. A certificate that contradicts itself about
+  // revocation is reported after all of them, so a revocation found at any time comes first.
+  return reportingFaults(
+    undefined,
+    (hold) => verifyCompletePackage(bundle, trust, evaluation, complete, hold),
+    evaluation,
+  );
 }
 
 function verifyCompletePackage(
@@ -216,6 +223,7 @@ function verifyCompletePackage(
   },
   evaluation,
   complete,
+  hold,
 ) {
   // The permit and receipt control certificates are mandatory relying-party pins.
   requireOperationControlPins({ permitCertificate, receiptCertificate });
@@ -454,12 +462,11 @@ function verifyCompletePackage(
     if (cert.algorithm === OID.mtc) {
       requireThat(mtc, 'ECP_MTC_TRUST_REQUIRED');
       const proof = evaluatedCheck(evaluation, 'transparency', () =>
-        verifyMTC(values.Certificate, {
-          ...mtc,
-          at: stateTime,
-          profileID: sim.profileID,
-          trustedSubtrees: [],
-        }),
+        verifyMTC(
+          values.Certificate,
+          { ...mtc, at: stateTime, profileID: sim.profileID, trustedSubtrees: [] },
+          hold,
+        ),
       );
       authorityQuorums.push({
         members: proof.verifiedCosigners,
@@ -474,10 +481,12 @@ function verifyCompletePackage(
       });
     } else {
       requireThat(issuerPublicKey, 'ECP_ISSUER_REQUIRED');
-      validateCertificate(values.Certificate, issuerPublicKey, {
-        at: stateTime,
-        profileID: sim.profileID,
-      });
+      validateCertificate(
+        values.Certificate,
+        issuerPublicKey,
+        { at: stateTime, profileID: sim.profileID },
+        hold,
+      );
     }
     evaluationPhase(evaluation, 'status');
     requireThat(
@@ -631,6 +640,7 @@ function verifyCompletePackage(
           knowledgeTime,
           verifyState,
           classical,
+          hold,
         },
         { ...documentTrust, issuanceScope, authorityResolver, statusExistenceUpperBound },
         evaluation,

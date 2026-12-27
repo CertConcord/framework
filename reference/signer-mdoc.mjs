@@ -23,7 +23,7 @@ import {
 import { encode, decode, get, coseJWK, sign1SignatureValue } from './cose.mjs';
 import { importPublicJWK, decodeJWS, thumbprint } from './jose.mjs';
 import { intervalBound } from './timestamp.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import { derToP1363, p1363ToDER } from './ecdsa.mjs';
 import { validateAdmissionAssessment } from './key-attestation.mjs';
 import { issueMdoc, verifyIssuerSigned, verifyMdocStatusList, MDOC_CONFIG } from './mdoc.mjs';
@@ -44,6 +44,7 @@ import {
   requireOperationControlPins,
 } from './control-authority.mjs';
 import { signCMS, parseCertificate } from './pki.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { readControl, validateActivation } from './state.mjs';
 import { evidenceLeaf, createEvidencePackage, verifyEvidencePackage } from './evidence-plan.mjs';
 import {
@@ -618,7 +619,7 @@ export class PersonalMdocCA extends CredentialIssuer {
 }
 
 function inspectPersonalMdoc(
-  credential, trust, evaluation, proofUpperMicros, currentStatusAtKnowledgeTime = false,
+  credential, trust, hold, evaluation, proofUpperMicros, currentStatusAtKnowledgeTime = false,
 ) {
   // The historical selection is read from the relying party's own trust fields only;
   // an inherited value cannot select a classical profile.
@@ -631,6 +632,7 @@ function inspectPersonalMdoc(
     evaluation,
     proofUpperMicros,
     currentStatusAtKnowledgeTime,
+    hold,
   );
 }
 function inspectSelectedPersonalMdoc(
@@ -658,6 +660,7 @@ function inspectSelectedPersonalMdoc(
   evaluation,
   proofUpperMicros,
   currentStatusAtKnowledgeTime,
+  hold,
 ) {
   // Only the document verifier supplies a signed bound. Public times and the
   // execution receipt still use whole seconds. Keep the outward projection
@@ -688,10 +691,12 @@ function inspectSelectedPersonalMdoc(
     parseCertificate(sealCertificate).publicKey.asymmetricKeyType === 'ml-dsa-87',
     'PERSONAL_MDOC_SEAL_AUTHORITY',
   );
-  verifyX5C({ x5c: [issuerCertificate.toString('base64')] }, issuerRoots, {
-    at,
-    expectedLeaf: issuerCertificate,
-  });
+  verifyX5C(
+    { x5c: [issuerCertificate.toString('base64')] },
+    issuerRoots,
+    { at, expectedLeaf: issuerCertificate },
+    hold,
+  );
   const v = evaluatedCheck(evaluation, 'integrity', () => {
       const verified = verifyIssuerSigned(credential, {
         issuerKey: issuerPublicKey,
@@ -702,7 +707,7 @@ function inspectSelectedPersonalMdoc(
         at: Number(stateMicros / 1000000n),
         allowPartial: false,
         certificateProfile,
-      });
+      }, hold);
       const { validFrom, validUntil } = verified.validity;
       requireThat(covers(validFrom, validUntil, stateMicros), 'MDOC_EXPIRED');
       return verified;
@@ -834,7 +839,7 @@ function inspectSelectedPersonalMdoc(
   // A verified GOOD at knowledge time establishes historical GOOD only while
   // its signed effective interval covers the selected state time.
   if (assessment.status === 'GOOD') {
-    const { iat, nbf, exp } = parseJSON(decodeJWS(statusToken).payload.toString('utf8'));
+    const { iat, nbf, exp } = decodeJSON(decodeJWS(statusToken).payload);
     if (!covers(iat, exp, statusMicros) ||
         (nbf !== undefined && !covers(nbf, exp, statusMicros)))
       assessment = Object.freeze({
@@ -885,7 +890,7 @@ function inspectSelectedPersonalMdoc(
       : []),
   ];
   if (statusToken !== undefined && statusToken !== null) {
-    const publishedAt = parseJSON(decodeJWS(statusToken).payload.toString('utf8')).iat;
+    const publishedAt = decodeJSON(decodeJWS(statusToken).payload).iat;
     authorityQueries.push(...statusAuthorityQueries(issuerCertificate, scope, publishedAt,
       knowledgeTime, statusExistenceUpperBound));
   }
@@ -925,9 +930,12 @@ function inspectSelectedPersonalMdoc(
 }
 
 export function verifyPersonalMdoc(credential, trust) {
+  return reportingFaults(undefined, (hold) => personalMdocResult(credential, trust, hold));
+}
+function personalMdocResult(credential, trust, hold) {
   // Relying-party S2 configuration: per-algorithm deadlines of classical signatures.
   const policy = classicalDeadlinePolicy(trust),
-    result = inspectPersonalMdoc(credential, trust);
+    result = inspectPersonalMdoc(credential, trust, hold);
   requireAuthorities(
     trust.authorityResolver,
     result.authorityQueries,
@@ -990,7 +998,15 @@ function documentSignatureOptions({ credential, publicKey, context, simHash, pol
     ]),
   };
 }
-export function prepareMdocDocument(document, { classicalException, ...options }) {
+/**
+ * `credentialCheck` is required and goes to the mdoc component as it is: an object that selects the
+ * check of the credential before the signature, or `'NOT_CHECKED'` when the caller has it checked
+ * elsewhere or not at all.
+ */
+export function prepareMdocDocument(
+  document,
+  { classicalException, credentialCheck, ...options },
+) {
   const classical = options.publicKey.asymmetricKeyType === 'ec',
     signatureOptions = documentSignatureOptions(options);
   // DEVICE_KEY and PASSKEY_KEY ES256 document signatures are removed (inventory P05, P08); a
@@ -1000,7 +1016,7 @@ export function prepareMdocDocument(document, { classicalException, ...options }
       'signer-mdoc.prepareMdocDocument',
       classicalException ?? classicalExceptionOf(options.publicKey),
     );
-  const prepared = prepareDocumentSignature(document, signatureOptions);
+  const prepared = prepareDocumentSignature(document, { ...signatureOptions, credentialCheck });
   return {
     tbs: prepared.tbs,
     finish(signature) {
@@ -1125,8 +1141,17 @@ export function createMdocSignaturePackage({
     objects,
   );
 }
-export function verifyMdocSignaturePackage(
-  bundle, trust, evaluation, { currentStatusAtKnowledgeTime = false } = {},
+export function verifyMdocSignaturePackage(bundle, trust, evaluation, options) {
+  // The state is verified at more than one time. A certificate that contradicts itself about
+  // revocation is reported after all of them, so a revocation found at any time comes first.
+  return reportingFaults(
+    undefined,
+    (hold) => mdocSignaturePackage(bundle, trust, evaluation, options, hold),
+    evaluation,
+  );
+}
+function mdocSignaturePackage(
+  bundle, trust, evaluation, { currentStatusAtKnowledgeTime = false } = {}, hold,
 ) {
   // The permit and receipt control certificates are mandatory relying-party pins.
   requireOperationControlPins(trust);
@@ -1199,6 +1224,7 @@ export function verifyMdocSignaturePackage(
         at: stateTime,
         knowledgeTime,
       },
+      hold,
       evaluation,
       proof?.proofUpperMicros,
       currentStatusAtKnowledgeTime,
@@ -1454,6 +1480,7 @@ export function verifyMdocSignaturePackage(
               verifyState,
               credential: v,
               classical,
+              hold,
             },
             trust,
             evaluation,

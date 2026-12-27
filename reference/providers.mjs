@@ -31,7 +31,7 @@ import {
 } from './core.mjs';
 import { CSC_REMOTE_SIGNING, GOOGLE_CLOUD_KMS } from './classical-exceptions.mjs';
 import { postJSON, requestJSON, requestBytes, endpoint } from './transport.mjs';
-import { parseJSON } from './json.mjs';
+import { decodeJSON } from './json.mjs';
 import { readControl, validateActivation } from './state.mjs';
 
 export class SoftwareProvider {
@@ -269,7 +269,7 @@ export class CSCProvider {
       (r.headers.get('content-type') ?? '').split(';')[0] === 'application/json',
       'CSC_MEDIA_TYPE',
     );
-    const value = parseJSON(r.body.toString('utf8'));
+    const value = decodeJSON(r.body);
     requireThat(value && typeof value === 'object' && !Array.isArray(value), 'CSC_RESPONSE');
     return value;
   }

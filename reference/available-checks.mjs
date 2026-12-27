@@ -1,3 +1,4 @@
+import { X509Certificate } from 'node:crypto';
 import {
   decodeCBOR,
   requireThat,
@@ -23,6 +24,7 @@ import {
 } from './document-evidence.mjs';
 import { readControl, evaluateStatus, validateActivation } from './state.mjs';
 import { verifyCMS, parseCertificate, OID } from './pki.mjs';
+import { classicalAlgorithmFailure, classicalKeyAlgorithm } from './classical-deadline.mjs';
 import { inspectIssuerSigned, verifyIssuerSigned } from './mdoc.mjs';
 import { verifyExternalCMS } from './external-cms.mjs';
 import {
@@ -45,10 +47,12 @@ import {
 import {
   VerificationError,
   VerificationEvaluation,
+  isNoRevocationConflict,
   evaluatedCheck,
   evaluatedTimestampMark,
 } from './verification-result.mjs';
 import { snapshotTrust } from './sdk/trust-snapshot.mjs';
+import { faultHold } from './no-revocation.mjs';
 
 export function protectedAuthorityResolver(resolver) {
   return typeof resolver === 'function'
@@ -72,15 +76,52 @@ export function availableChecks(
   const authorityResolver =
     evaluation instanceof VerificationEvaluation ? evaluation.authority(resolver) : resolver;
   const failures = [],
+    conflicts = [],
     controls = {};
   const check = (dimension, callback) => {
     try {
       return evaluatedCheck(evaluation, dimension, callback);
     } catch (error) {
-      failures.push(error);
+      // A certificate that contradicts itself about revocation does not hide a revocation.
+      (isNoRevocationConflict(error?.code) ? conflicts : failures).push(error);
       return undefined;
     }
   };
+  const safe = (callback) => {
+    try {
+      return callback();
+    } catch {
+      return undefined;
+    }
+  };
+  // The certificates that the complete check reads for a contradiction about revocation.
+  const { hold, faults } = faultHold();
+  if (format === 'CMS' && values.Certificate)
+    safe(() => {
+      const signer = parseCertificate(values.Certificate, { deferUnsupported: true });
+      if (signer.algorithm === OID.mtc) hold(signer.extensions, 'MTC', 'MTC_CERTIFICATE_PROFILE');
+      else hold(signer.extensions, 'TARGET');
+    });
+  if (format === 'MDOC' && values.PersonalMdoc && trust.issuerCertificate)
+    safe(() => {
+      const leaf = new X509Certificate(trust.issuerCertificate),
+        root = trust.issuerRoots?.find(
+          (candidate) => leaf.issuer === candidate.subject && leaf.verify(candidate.publicKey),
+        );
+      for (const certificate of root ? [leaf, root] : [leaf])
+        hold(parseCertificate(certificate.raw, { deferUnsupported: true }).extensions, 'X5C');
+    });
+  if (values.DocumentTimestamp && trust.timestamp?.certificate)
+    safe(() => {
+      const { extensions } = parseCertificate(trust.timestamp.certificate, {
+        deferUnsupported: true,
+      });
+      hold(extensions, 'TSA');
+    });
+  for (const fault of faults)
+    check(fault.dimension, () => {
+      throw fault;
+    });
   for (const [type, certificate, dimension] of [
     ['RegistrationAuthorization', trust.raCertificate, 'integrity'],
     ['OperationPermit', trust.permitCertificate, 'integrity'],
@@ -220,6 +261,7 @@ export function availableChecks(
         return verifyCMS(values.DocumentTimestamp, {
           expectedCertificate: trust.timestamp.certificate,
           expectedContentType: OID.tstInfo,
+          refuseClassicalSigner: true,
         });
       } catch (error) {
         // A token outside the closed CMS profile is classified by verifyTimestampToken.
@@ -242,6 +284,18 @@ export function availableChecks(
           maxFutureSkew: 0,
         }),
       );
+    // The signature of the token has been checked above, so its algorithm can be judged. Its
+    // deadline is not: whether the token is covered depends on the complete package.
+    if (math)
+      check('integrity', () => {
+        const { publicKey } = parseCertificate(trust.timestamp.certificate, {
+            deferUnsupported: true,
+          }),
+          failure =
+            publicKey &&
+            classicalAlgorithmFailure([{ algorithm: classicalKeyAlgorithm(publicKey) }]);
+        if (failure) throw failure;
+      });
   }
   const receipt = controls.ExecutionReceipt;
   const permit = controls.OperationPermit;
@@ -491,13 +545,6 @@ export function availableChecks(
   // when its signed leaf is authenticated and its scope agrees with the relying-party
   // selection; a disagreement is left to the complete path and nothing is guessed.
   const knowledgeTime = trust.knowledgeTime ?? now();
-  const safe = (callback) => {
-    try {
-      return callback();
-    } catch {
-      return undefined;
-    }
-  };
   const selected = safe(() => snapshotIssuanceScope(trust.issuanceScope));
   const registration = controls.RegistrationAuthorization;
   const registered =
@@ -585,5 +632,5 @@ export function availableChecks(
     check('authorization', () => {
       throw undefinedActivationBody;
     });
-  return failures;
+  return [...failures, ...conflicts];
 }

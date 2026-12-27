@@ -1,0 +1,2648 @@
+{
+  "format": "certconcord-webauthn-packed-attestation-v1",
+  "qualification": "SYNTHETIC_RECIPES_ONLY",
+  "contract": "Recipes for packed attestation statements. The keys and certificates are made in memory by the test. Times are seconds relative to at. A case without roots uses root, one without key uses attestation, and one without alg uses -7. statusCalls lists the certificates whose status is asked for, in order.",
+  "at": 1796000000,
+  "aaguid": "00112233445566778899aabbccddeeff",
+  "keys": {
+    "root": "P-256",
+    "intermediate": "P-256",
+    "second": "P-256",
+    "attestation": "P-256",
+    "credential": "P-256",
+    "credential-ed25519": "ed25519",
+    "p384": "P-384",
+    "p521": "P-521",
+    "secp256k1": "secp256k1",
+    "rsa": "rsa",
+    "ed25519": "ed25519",
+    "ed448": "ed448",
+    "ml-dsa-65": "ml-dsa-65",
+    "ml-dsa-87": "ml-dsa-87",
+    "composite": {
+      "algorithm": "1.3.6.1.5.5.7.6.37",
+      "octets": 1584
+    },
+    "ca1": "P-256",
+    "ca2": "P-256",
+    "ca3": "P-256",
+    "ca4": "P-256",
+    "ca5": "P-256",
+    "ca6": "P-256",
+    "ca7": "P-256",
+    "ca8": "P-256"
+  },
+  "names": {
+    "leaf": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "root": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.3", 12, "Synthetic root"]]
+    ],
+    "intermediate": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.3", 12, "Synthetic intermediate"]]
+    ],
+    "second": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.3", 12, "Synthetic second intermediate"]]
+    ],
+    "other": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.3", 12, "Another name"]]
+    ],
+    "other-order": [
+      [["2.5.4.3", 12, "Synthetic attestation"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.6", 19, "CA"]]
+    ],
+    "one-rdn": [
+      [
+        ["2.5.4.6", 19, "CA"],
+        ["2.5.4.10", 12, "Synthetic vendor"],
+        ["2.5.4.11", 12, "Authenticator Attestation"],
+        ["2.5.4.3", 12, "Synthetic attestation"]
+      ]
+    ],
+    "with-serial-number": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]],
+      [["2.5.4.5", 19, "42"]]
+    ],
+    "without-c": [
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "without-o": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "without-ou": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "without-cn": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]]
+    ],
+    "two-o": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.10", 12, "Second"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "two-ou": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.11", 12, "Second"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "two-c": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "two-cn": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "c-utf8": [
+      [["2.5.4.6", 12, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "c-three-letters": [
+      [["2.5.4.6", 19, "CAN"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "c-digits": [
+      [["2.5.4.6", 19, "12"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "o-printable": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 19, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "o-empty": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, ""]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "o-not-utf8": [
+      [["2.5.4.6", 19, "CA"]],
+      [
+        [
+          "2.5.4.10",
+          12,
+          {
+            "hex": "ff"
+          }
+        ]
+      ],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "ou-printable": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 19, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "ou-other-text": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "cn-printable": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 19, "Synthetic attestation"]]
+    ],
+    "cn-empty": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, ""]]
+    ],
+    "cn-only": [[["2.5.4.3", 12, "Synthetic attestation"]]],
+    "empty": [],
+    "ca1": [[["2.5.4.3", 12, "Synthetic CA 1"]]],
+    "ca2": [[["2.5.4.3", 12, "Synthetic CA 2"]]],
+    "ca3": [[["2.5.4.3", 12, "Synthetic CA 3"]]],
+    "ca4": [[["2.5.4.3", 12, "Synthetic CA 4"]]],
+    "ca5": [[["2.5.4.3", 12, "Synthetic CA 5"]]],
+    "ca6": [[["2.5.4.3", 12, "Synthetic CA 6"]]],
+    "ca7": [[["2.5.4.3", 12, "Synthetic CA 7"]]],
+    "ca8": [[["2.5.4.3", 12, "Synthetic CA 8"]]]
+  },
+  "extensions": {
+    "bc-end-entity": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "3000"
+    },
+    "bc-end-entity-not-critical": {
+      "oid": "2.5.29.19",
+      "critical": false,
+      "value": "3000"
+    },
+    "bc-explicit-false": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "3003010100"
+    },
+    "bc-ca": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "30030101ff"
+    },
+    "bc-ca-not-critical": {
+      "oid": "2.5.29.19",
+      "critical": false,
+      "value": "30030101ff"
+    },
+    "bc-ca-path-0": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "30060101ff020100"
+    },
+    "bc-ca-path-1": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "30060101ff020101"
+    },
+    "ku-sign": {
+      "oid": "2.5.29.15",
+      "critical": true,
+      "value": "03020780"
+    },
+    "ku-ca": {
+      "oid": "2.5.29.15",
+      "critical": true,
+      "value": "03020106"
+    },
+    "ku-key-agreement": {
+      "oid": "2.5.29.15",
+      "critical": true,
+      "value": "03020308"
+    },
+    "ku-crl-only": {
+      "oid": "2.5.29.15",
+      "critical": true,
+      "value": "03020102"
+    },
+    "aaguid": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": false,
+      "value": "041000112233445566778899aabbccddeeff"
+    },
+    "aaguid-critical": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": true,
+      "value": "041000112233445566778899aabbccddeeff"
+    },
+    "aaguid-other": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": false,
+      "value": "0410ff112233445566778899aabbccddeeff"
+    },
+    "aaguid-single-wrapped": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": false,
+      "value": "00112233445566778899aabbccddeeff"
+    },
+    "aaguid-15-bytes": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": false,
+      "value": "040f112233445566778899aabbccddeeff"
+    },
+    "aaguid-bit-string": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": false,
+      "value": "031000112233445566778899aabbccddeeff"
+    },
+    "firmware": {
+      "oid": "1.3.6.1.4.1.45724.1.1.5",
+      "critical": false,
+      "value": "020101"
+    },
+    "firmware-critical": {
+      "oid": "1.3.6.1.4.1.45724.1.1.5",
+      "critical": true,
+      "value": "020101"
+    },
+    "unknown-critical": {
+      "oid": "1.3.6.1.4.1.55555.1",
+      "critical": true,
+      "value": "0500"
+    },
+    "unknown-long": {
+      "oid": "1.3.6.1.4.1.55555.1",
+      "critical": false,
+      "value": {
+        "octets": 20000
+      }
+    }
+  },
+  "certificates": {
+    "leaf": {
+      "subject": "leaf",
+      "key": "attestation",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-end-entity", "aaguid", "ku-sign"]
+    },
+    "root": {
+      "subject": "root",
+      "key": "root",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "intermediate": {
+      "subject": "intermediate",
+      "key": "intermediate",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-ca-path-0", "ku-ca"]
+    },
+    "leaf-below-intermediate": {
+      "base": "leaf",
+      "issuer": "intermediate",
+      "signer": "intermediate"
+    },
+    "leaf-ed25519": {
+      "base": "leaf",
+      "key": "ed25519"
+    },
+    "leaf-ml-dsa-65": {
+      "base": "leaf",
+      "key": "ml-dsa-65"
+    },
+    "leaf-p384": {
+      "base": "leaf",
+      "key": "p384"
+    },
+    "leaf-p521": {
+      "base": "leaf",
+      "key": "p521"
+    },
+    "leaf-secp256k1": {
+      "base": "leaf",
+      "key": "secp256k1"
+    },
+    "leaf-rsa": {
+      "base": "leaf",
+      "key": "rsa"
+    },
+    "leaf-ed448": {
+      "base": "leaf",
+      "key": "ed448"
+    },
+    "leaf-ml-dsa-87": {
+      "base": "leaf",
+      "key": "ml-dsa-87"
+    },
+    "leaf-composite-as-es256": {
+      "base": "leaf",
+      "key": "composite"
+    },
+    "leaf-composite-as-eddsa": {
+      "base": "leaf",
+      "key": "composite"
+    },
+    "intermediate-ca-false": {
+      "base": "intermediate",
+      "extensions": ["bc-end-entity", "ku-ca"]
+    },
+    "intermediate-without-basic-constraints": {
+      "base": "intermediate",
+      "extensions": ["ku-ca"]
+    },
+    "intermediate-without-key-cert-sign": {
+      "base": "intermediate",
+      "extensions": ["bc-ca", "ku-sign"]
+    },
+    "intermediate-without-key-usage": {
+      "base": "intermediate",
+      "extensions": ["bc-ca"]
+    },
+    "intermediate-basic-constraints-not-critical": {
+      "base": "intermediate",
+      "extensions": ["bc-ca-not-critical", "ku-ca"]
+    },
+    "intermediate-unknown-critical-extension": {
+      "base": "intermediate",
+      "extensions": ["bc-ca", "ku-ca", "unknown-critical"]
+    },
+    "intermediate-expired": {
+      "base": "intermediate",
+      "notBefore": -7200,
+      "notAfter": 0
+    },
+    "intermediate-trailing-byte": {
+      "base": "intermediate",
+      "form": "trailing-byte"
+    },
+    "intermediate-not-a-certificate": {
+      "base": "intermediate",
+      "form": "text"
+    },
+    "second": {
+      "subject": "second",
+      "key": "second",
+      "issuer": "intermediate",
+      "signer": "intermediate",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "leaf-below-second": {
+      "base": "leaf",
+      "issuer": "second",
+      "signer": "second"
+    },
+    "intermediate-path-1": {
+      "base": "intermediate",
+      "extensions": ["bc-ca-path-1", "ku-ca"]
+    },
+    "leaf-other-issuer-name": {
+      "base": "leaf",
+      "issuer": "other",
+      "signer": "intermediate"
+    },
+    "leaf-other-root-name": {
+      "base": "leaf",
+      "issuer": "other"
+    },
+    "leaf-aaguid-other": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid-other", "ku-sign"]
+    },
+    "leaf-aaguid-critical": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid-critical", "ku-sign"]
+    },
+    "leaf-aaguid-single-wrapped": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid-single-wrapped", "ku-sign"]
+    },
+    "leaf-aaguid-15-bytes": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid-15-bytes", "ku-sign"]
+    },
+    "leaf-aaguid-bit-string": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid-bit-string", "ku-sign"]
+    },
+    "leaf-aaguid-twice": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid", "aaguid", "ku-sign"]
+    },
+    "leaf-aaguid-absent": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "ku-sign"]
+    },
+    "leaf-firmware-version": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid", "firmware", "ku-sign"]
+    },
+    "leaf-firmware-version-critical": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid", "firmware-critical", "ku-sign"]
+    },
+    "leaf-trailing-byte": {
+      "base": "leaf",
+      "form": "trailing-byte"
+    },
+    "leaf-pem": {
+      "base": "leaf",
+      "form": "pem"
+    },
+    "ca1": {
+      "subject": "ca1",
+      "key": "ca1",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "ca2": {
+      "subject": "ca2",
+      "key": "ca2",
+      "issuer": "ca1",
+      "signer": "ca1",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "ca3": {
+      "subject": "ca3",
+      "key": "ca3",
+      "issuer": "ca2",
+      "signer": "ca2",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "ca4": {
+      "subject": "ca4",
+      "key": "ca4",
+      "issuer": "ca3",
+      "signer": "ca3",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "ca5": {
+      "subject": "ca5",
+      "key": "ca5",
+      "issuer": "ca4",
+      "signer": "ca4",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "ca6": {
+      "subject": "ca6",
+      "key": "ca6",
+      "issuer": "ca5",
+      "signer": "ca5",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "ca7": {
+      "subject": "ca7",
+      "key": "ca7",
+      "issuer": "ca6",
+      "signer": "ca6",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "ca8": {
+      "subject": "ca8",
+      "key": "ca8",
+      "issuer": "ca7",
+      "signer": "ca7",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "leaf-below-ca5": {
+      "base": "leaf",
+      "issuer": "ca5",
+      "signer": "ca5"
+    },
+    "leaf-below-ca6": {
+      "base": "leaf",
+      "issuer": "ca6",
+      "signer": "ca6"
+    },
+    "leaf-below-ca7": {
+      "base": "leaf",
+      "issuer": "ca7",
+      "signer": "ca7"
+    },
+    "leaf-below-ca8": {
+      "base": "leaf",
+      "issuer": "ca8",
+      "signer": "ca8"
+    },
+    "leaf-ca-true": {
+      "base": "leaf",
+      "extensions": ["bc-ca", "aaguid", "ku-sign"]
+    },
+    "leaf-without-basic-constraints": {
+      "base": "leaf",
+      "extensions": ["aaguid", "ku-sign"]
+    },
+    "leaf-basic-constraints-explicit-false": {
+      "base": "leaf",
+      "extensions": ["bc-explicit-false", "aaguid", "ku-sign"]
+    },
+    "leaf-basic-constraints-not-critical": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity-not-critical", "aaguid", "ku-sign"]
+    },
+    "leaf-without-key-usage": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid"]
+    },
+    "leaf-key-usage-without-digital-signature": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid", "ku-key-agreement"]
+    },
+    "leaf-version-1": {
+      "base": "leaf",
+      "version": null,
+      "extensions": []
+    },
+    "leaf-version-2": {
+      "base": "leaf",
+      "version": 1,
+      "extensions": []
+    },
+    "leaf-unknown-critical-extension": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid", "ku-sign", "unknown-critical"]
+    },
+    "leaf-long-certificate": {
+      "base": "leaf",
+      "extensions": ["bc-end-entity", "aaguid", "ku-sign", "unknown-long"]
+    },
+    "leaf-expires-now": {
+      "base": "leaf",
+      "notAfter": 0
+    },
+    "leaf-expires-in-one-second": {
+      "base": "leaf",
+      "notAfter": 1
+    },
+    "leaf-valid-from-now": {
+      "base": "leaf",
+      "notBefore": 0
+    },
+    "leaf-valid-in-one-second": {
+      "base": "leaf",
+      "notBefore": 1
+    },
+    "leaf-subject-without-c": {
+      "base": "leaf",
+      "subject": "without-c"
+    },
+    "leaf-subject-without-o": {
+      "base": "leaf",
+      "subject": "without-o"
+    },
+    "leaf-subject-without-ou": {
+      "base": "leaf",
+      "subject": "without-ou"
+    },
+    "leaf-subject-without-cn": {
+      "base": "leaf",
+      "subject": "without-cn"
+    },
+    "leaf-subject-two-c": {
+      "base": "leaf",
+      "subject": "two-c"
+    },
+    "leaf-subject-two-o": {
+      "base": "leaf",
+      "subject": "two-o"
+    },
+    "leaf-subject-two-ou": {
+      "base": "leaf",
+      "subject": "two-ou"
+    },
+    "leaf-subject-two-cn": {
+      "base": "leaf",
+      "subject": "two-cn"
+    },
+    "leaf-subject-c-utf8": {
+      "base": "leaf",
+      "subject": "c-utf8"
+    },
+    "leaf-subject-c-three-letters": {
+      "base": "leaf",
+      "subject": "c-three-letters"
+    },
+    "leaf-subject-c-digits": {
+      "base": "leaf",
+      "subject": "c-digits"
+    },
+    "leaf-subject-o-printable": {
+      "base": "leaf",
+      "subject": "o-printable"
+    },
+    "leaf-subject-o-empty": {
+      "base": "leaf",
+      "subject": "o-empty"
+    },
+    "leaf-subject-o-not-utf8": {
+      "base": "leaf",
+      "subject": "o-not-utf8"
+    },
+    "leaf-subject-ou-printable": {
+      "base": "leaf",
+      "subject": "ou-printable"
+    },
+    "leaf-subject-ou-other-text": {
+      "base": "leaf",
+      "subject": "ou-other-text"
+    },
+    "leaf-subject-cn-printable": {
+      "base": "leaf",
+      "subject": "cn-printable"
+    },
+    "leaf-subject-cn-empty": {
+      "base": "leaf",
+      "subject": "cn-empty"
+    },
+    "leaf-subject-cn-only": {
+      "base": "leaf",
+      "subject": "cn-only"
+    },
+    "leaf-subject-empty": {
+      "base": "leaf",
+      "subject": "empty"
+    },
+    "leaf-subject-other-order": {
+      "base": "leaf",
+      "subject": "other-order"
+    },
+    "leaf-subject-one-rdn": {
+      "base": "leaf",
+      "subject": "one-rdn"
+    },
+    "leaf-subject-with-serial-number": {
+      "base": "leaf",
+      "subject": "with-serial-number"
+    },
+    "root-expired": {
+      "base": "root",
+      "notBefore": -7200,
+      "notAfter": 0
+    },
+    "root-end-entity": {
+      "base": "root",
+      "extensions": ["bc-end-entity", "ku-ca"]
+    },
+    "root-not-critical": {
+      "base": "root",
+      "extensions": ["bc-ca-not-critical", "ku-ca"]
+    },
+    "root-without-key-usage": {
+      "base": "root",
+      "extensions": ["bc-ca"]
+    },
+    "root-without-key-cert-sign": {
+      "base": "root",
+      "extensions": ["bc-ca", "ku-crl-only"]
+    },
+    "root-without-extensions": {
+      "base": "root",
+      "extensions": []
+    },
+    "root-renamed": {
+      "base": "root",
+      "subject": "other",
+      "issuer": "other"
+    },
+    "root-other-key": {
+      "base": "root",
+      "key": "second",
+      "signer": "second"
+    },
+    "leaf-self-signed": {
+      "base": "leaf",
+      "issuer": "leaf",
+      "signer": "attestation"
+    },
+    "leaf-self-signed-without-key-usage": {
+      "base": "leaf",
+      "issuer": "leaf",
+      "signer": "attestation",
+      "extensions": ["bc-end-entity", "aaguid"]
+    }
+  },
+  "cases": [
+    {
+      "id": "leaf-below-root",
+      "group": "control",
+      "chain": ["leaf"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "leaf-below-intermediate",
+      "group": "control",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-below-intermediate", "intermediate"]
+      }
+    },
+    {
+      "id": "root-sent-too",
+      "group": "control",
+      "chain": ["leaf", "root"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "ed25519-attestation-key",
+      "group": "control",
+      "chain": ["leaf-ed25519"],
+      "key": "ed25519",
+      "alg": -8,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-ed25519"]
+      }
+    },
+    {
+      "id": "wrong-signature",
+      "group": "control",
+      "chain": ["leaf"],
+      "signature": "other-key",
+      "expected": {
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-as-eddsa",
+      "group": "algorithm",
+      "chain": ["leaf-ml-dsa-65"],
+      "key": "ml-dsa-65",
+      "alg": -8,
+      "hash": null,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "p384-as-es256",
+      "group": "algorithm",
+      "chain": ["leaf-p384"],
+      "key": "p384",
+      "alg": -7,
+      "hash": "sha256",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "p521-as-es256",
+      "group": "algorithm",
+      "chain": ["leaf-p521"],
+      "key": "p521",
+      "alg": -7,
+      "hash": "sha256",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "secp256k1-as-es256",
+      "group": "algorithm",
+      "chain": ["leaf-secp256k1"],
+      "key": "secp256k1",
+      "alg": -7,
+      "hash": "sha256",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "rsa-as-eddsa",
+      "group": "algorithm",
+      "chain": ["leaf-rsa"],
+      "key": "rsa",
+      "alg": -8,
+      "hash": "sha256",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ed448-as-eddsa",
+      "group": "algorithm",
+      "chain": ["leaf-ed448"],
+      "key": "ed448",
+      "alg": -8,
+      "hash": null,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ed25519-as-es256",
+      "group": "algorithm",
+      "chain": ["leaf-ed25519"],
+      "key": "ed25519",
+      "alg": -7,
+      "hash": null,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "p256-as-eddsa",
+      "group": "algorithm",
+      "chain": ["leaf"],
+      "alg": -8,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "es384",
+      "group": "algorithm",
+      "chain": ["leaf-p384"],
+      "key": "p384",
+      "alg": -35,
+      "hash": "sha384",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "es512",
+      "group": "algorithm",
+      "chain": ["leaf-p521"],
+      "key": "p521",
+      "alg": -36,
+      "hash": "sha512",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "rs256",
+      "group": "algorithm",
+      "chain": ["leaf-rsa"],
+      "key": "rsa",
+      "alg": -257,
+      "hash": "sha256",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ed448",
+      "group": "algorithm",
+      "chain": ["leaf-ed448"],
+      "key": "ed448",
+      "alg": -53,
+      "hash": null,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ed25519-fully-specified",
+      "group": "algorithm",
+      "chain": ["leaf-ed25519"],
+      "key": "ed25519",
+      "alg": -19,
+      "hash": null,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65",
+      "group": "algorithm",
+      "chain": ["leaf-ml-dsa-65"],
+      "key": "ml-dsa-65",
+      "alg": -49,
+      "hash": null,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87",
+      "group": "algorithm",
+      "chain": ["leaf-ml-dsa-87"],
+      "key": "ml-dsa-87",
+      "alg": -50,
+      "hash": null,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "esp256",
+      "group": "algorithm",
+      "chain": ["leaf"],
+      "alg": -9,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "composite-as-es256",
+      "group": "algorithm",
+      "chain": ["leaf-composite-as-es256"],
+      "alg": -7,
+      "signature": "other-key",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "composite-as-eddsa",
+      "group": "algorithm",
+      "chain": ["leaf-composite-as-eddsa"],
+      "alg": -8,
+      "signature": "other-key",
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-ca-false",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-ca-false"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CA_USAGE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-without-basic-constraints",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-without-basic-constraints"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CA_USAGE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-without-key-cert-sign",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-without-key-cert-sign"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CHAIN_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-without-key-usage",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-without-key-usage"],
+      "expected": {
+        "error": "KEY_ATTESTATION_KEY_USAGE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-basic-constraints-not-critical",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-basic-constraints-not-critical"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CA_CONSTRAINTS",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-unknown-critical-extension",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-unknown-critical-extension"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CRITICAL_EXTENSION",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-expired",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-expired"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CERTIFICATE_TIME",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-trailing-byte",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-trailing-byte"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CHAIN_ENCODING",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-not-a-certificate",
+      "group": "intermediate",
+      "chain": ["leaf-below-intermediate", "intermediate-not-a-certificate"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CHAIN_ENCODING",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-path-length-0-with-one-ca-below",
+      "group": "intermediate",
+      "chain": ["leaf-below-second", "second", "intermediate"],
+      "expected": {
+        "error": "KEY_ATTESTATION_PATH_LENGTH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-path-length-1-with-one-ca-below",
+      "group": "intermediate",
+      "chain": ["leaf-below-second", "second", "intermediate-path-1"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-below-second", "second", "intermediate-path-1"]
+      }
+    },
+    {
+      "id": "intermediate-issuer-name-is-not-the-intermediate",
+      "group": "intermediate",
+      "chain": ["leaf-other-issuer-name", "intermediate"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CHAIN_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-issuer-name-is-not-the-root",
+      "group": "intermediate",
+      "chain": ["leaf-other-root-name"],
+      "expected": {
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "intermediate-wrong-order",
+      "group": "intermediate",
+      "chain": ["intermediate", "leaf-below-intermediate"],
+      "key": "intermediate",
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "aaguid-other",
+      "group": "aaguid",
+      "chain": ["leaf-aaguid-other"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_AAGUID",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "aaguid-critical",
+      "group": "aaguid",
+      "chain": ["leaf-aaguid-critical"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_AAGUID",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "aaguid-single-wrapped",
+      "group": "aaguid",
+      "chain": ["leaf-aaguid-single-wrapped"],
+      "expected": {
+        "error": "DER_TRUNCATED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "aaguid-15-bytes",
+      "group": "aaguid",
+      "chain": ["leaf-aaguid-15-bytes"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_AAGUID",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "aaguid-bit-string",
+      "group": "aaguid",
+      "chain": ["leaf-aaguid-bit-string"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_AAGUID",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "aaguid-twice",
+      "group": "aaguid",
+      "chain": ["leaf-aaguid-twice"],
+      "expected": {
+        "error": "DUPLICATE_EXTENSION",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "aaguid-absent",
+      "group": "aaguid",
+      "chain": ["leaf-aaguid-absent"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-aaguid-absent"]
+      }
+    },
+    {
+      "id": "firmware-version",
+      "group": "aaguid",
+      "chain": ["leaf-firmware-version"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-firmware-version"]
+      }
+    },
+    {
+      "id": "firmware-version-critical",
+      "group": "aaguid",
+      "chain": ["leaf-firmware-version-critical"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CRITICAL_EXTENSION",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "x5c-null",
+      "group": "x5c",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "x5c": null
+      },
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "x5c-zero",
+      "group": "x5c",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "x5c": 0
+      },
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "x5c-empty-text",
+      "group": "x5c",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "x5c": ""
+      },
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "x5c-false",
+      "group": "x5c",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "x5c": false
+      },
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "x5c-true",
+      "group": "x5c",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "x5c": true
+      },
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "x5c-text",
+      "group": "x5c",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "x5c": "x"
+      },
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "x5c-empty-array",
+      "group": "x5c",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "x5c": []
+      },
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "x5c-array-of-text",
+      "group": "x5c",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "x5c": ["x"]
+      },
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "certificate-trailing-byte",
+      "group": "x5c",
+      "chain": ["leaf-trailing-byte"],
+      "expected": {
+        "error": "DER_TRAILING",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "certificate-pem",
+      "group": "x5c",
+      "chain": ["leaf-pem"],
+      "expected": {
+        "error": "DER_TRUNCATED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "chain-of-6",
+      "group": "x5c",
+      "chain": ["leaf-below-ca5", "ca5", "ca4", "ca3", "ca2", "ca1"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-below-ca5", "ca5", "ca4", "ca3", "ca2", "ca1"]
+      }
+    },
+    {
+      "id": "chain-of-7",
+      "group": "x5c",
+      "chain": ["leaf-below-ca6", "ca6", "ca5", "ca4", "ca3", "ca2", "ca1"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-below-ca6", "ca6", "ca5", "ca4", "ca3", "ca2", "ca1"]
+      }
+    },
+    {
+      "id": "chain-of-8",
+      "group": "x5c",
+      "chain": ["leaf-below-ca7", "ca7", "ca6", "ca5", "ca4", "ca3", "ca2", "ca1"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-below-ca7", "ca7", "ca6", "ca5", "ca4", "ca3", "ca2", "ca1"]
+      }
+    },
+    {
+      "id": "chain-of-9",
+      "group": "x5c",
+      "chain": ["leaf-below-ca8", "ca8", "ca7", "ca6", "ca5", "ca4", "ca3", "ca2", "ca1"],
+      "expected": {
+        "error": "ATTESTATION_CHAIN",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "statement-array",
+      "group": "statement",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "form": "array"
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "statement-null",
+      "group": "statement",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "form": "null"
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "statement-empty-map",
+      "group": "statement",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "form": "empty-map"
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "chain-alg-missing",
+      "group": "statement",
+      "chain": ["leaf"],
+      "statement": {
+        "omit": ["alg"]
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "chain-alg-text",
+      "group": "statement",
+      "chain": ["leaf"],
+      "statement": {
+        "alg": "-7"
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "chain-sig-missing",
+      "group": "statement",
+      "chain": ["leaf"],
+      "statement": {
+        "omit": ["sig"]
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "chain-sig-text",
+      "group": "statement",
+      "chain": ["leaf"],
+      "statement": {
+        "sig": "x"
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "chain-extra-member",
+      "group": "statement",
+      "chain": ["leaf"],
+      "statement": {
+        "extra": {
+          "ecdaaKeyId": 1
+        }
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-alg-missing",
+      "group": "statement",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "omit": ["alg"]
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-alg-text",
+      "group": "statement",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "alg": "-7"
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-sig-missing",
+      "group": "statement",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "omit": ["sig"]
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-sig-text",
+      "group": "statement",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "sig": "x"
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-extra-member",
+      "group": "statement",
+      "chain": null,
+      "key": "credential",
+      "statement": {
+        "extra": {
+          "ecdaaKeyId": 1
+        }
+      },
+      "expected": {
+        "error": "ATTESTATION_STATEMENT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-ca-true",
+      "group": "leaf",
+      "chain": ["leaf-ca-true"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_CONSTRAINTS",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-without-basic-constraints",
+      "group": "leaf",
+      "chain": ["leaf-without-basic-constraints"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_CONSTRAINTS",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-basic-constraints-explicit-false",
+      "group": "leaf",
+      "chain": ["leaf-basic-constraints-explicit-false"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_CONSTRAINTS",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-basic-constraints-not-critical",
+      "group": "leaf",
+      "chain": ["leaf-basic-constraints-not-critical"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-basic-constraints-not-critical"]
+      }
+    },
+    {
+      "id": "leaf-without-key-usage",
+      "group": "leaf",
+      "chain": ["leaf-without-key-usage"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-without-key-usage"]
+      }
+    },
+    {
+      "id": "leaf-key-usage-without-digital-signature",
+      "group": "leaf",
+      "chain": ["leaf-key-usage-without-digital-signature"],
+      "expected": {
+        "error": "KEY_ATTESTATION_LEAF_USAGE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-version-1",
+      "group": "leaf",
+      "chain": ["leaf-version-1"],
+      "expected": {
+        "error": "CERTIFICATE_VERSION",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-version-2",
+      "group": "leaf",
+      "chain": ["leaf-version-2"],
+      "expected": {
+        "error": "CERTIFICATE_VERSION",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-unknown-critical-extension",
+      "group": "leaf",
+      "chain": ["leaf-unknown-critical-extension"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CRITICAL_EXTENSION",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-long-certificate",
+      "group": "leaf",
+      "chain": ["leaf-long-certificate"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-long-certificate"]
+      }
+    },
+    {
+      "id": "leaf-expires-now",
+      "group": "leaf",
+      "chain": ["leaf-expires-now"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CERTIFICATE_TIME",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-expires-in-one-second",
+      "group": "leaf",
+      "chain": ["leaf-expires-in-one-second"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-expires-in-one-second"]
+      }
+    },
+    {
+      "id": "leaf-valid-from-now",
+      "group": "leaf",
+      "chain": ["leaf-valid-from-now"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-valid-from-now"]
+      }
+    },
+    {
+      "id": "leaf-valid-in-one-second",
+      "group": "leaf",
+      "chain": ["leaf-valid-in-one-second"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CERTIFICATE_TIME",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-without-c",
+      "group": "leaf",
+      "chain": ["leaf-subject-without-c"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-without-o",
+      "group": "leaf",
+      "chain": ["leaf-subject-without-o"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-without-ou",
+      "group": "leaf",
+      "chain": ["leaf-subject-without-ou"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-without-cn",
+      "group": "leaf",
+      "chain": ["leaf-subject-without-cn"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-two-c",
+      "group": "leaf",
+      "chain": ["leaf-subject-two-c"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-two-o",
+      "group": "leaf",
+      "chain": ["leaf-subject-two-o"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-two-ou",
+      "group": "leaf",
+      "chain": ["leaf-subject-two-ou"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-two-cn",
+      "group": "leaf",
+      "chain": ["leaf-subject-two-cn"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-c-utf8",
+      "group": "leaf",
+      "chain": ["leaf-subject-c-utf8"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-c-three-letters",
+      "group": "leaf",
+      "chain": ["leaf-subject-c-three-letters"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-c-digits",
+      "group": "leaf",
+      "chain": ["leaf-subject-c-digits"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-o-printable",
+      "group": "leaf",
+      "chain": ["leaf-subject-o-printable"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-o-empty",
+      "group": "leaf",
+      "chain": ["leaf-subject-o-empty"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-o-not-utf8",
+      "group": "leaf",
+      "chain": ["leaf-subject-o-not-utf8"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-ou-printable",
+      "group": "leaf",
+      "chain": ["leaf-subject-ou-printable"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-ou-other-text",
+      "group": "leaf",
+      "chain": ["leaf-subject-ou-other-text"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-cn-printable",
+      "group": "leaf",
+      "chain": ["leaf-subject-cn-printable"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-cn-empty",
+      "group": "leaf",
+      "chain": ["leaf-subject-cn-empty"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-cn-only",
+      "group": "leaf",
+      "chain": ["leaf-subject-cn-only"],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-empty",
+      "group": "leaf",
+      "chain": ["leaf-subject-empty"],
+      "expected": {
+        "error": "CERTIFICATE_EMPTY_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "leaf-subject-other-order",
+      "group": "leaf",
+      "chain": ["leaf-subject-other-order"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-subject-other-order"]
+      }
+    },
+    {
+      "id": "leaf-subject-one-rdn",
+      "group": "leaf",
+      "chain": ["leaf-subject-one-rdn"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-subject-one-rdn"]
+      }
+    },
+    {
+      "id": "leaf-subject-with-serial-number",
+      "group": "leaf",
+      "chain": ["leaf-subject-with-serial-number"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-subject-with-serial-number"]
+      }
+    },
+    {
+      "id": "root-expired",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-expired"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CERTIFICATE_TIME",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-expired-first",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-expired", "root"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "root-expired-last",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root", "root-expired"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "root-not-a-ca",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-end-entity"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CA_USAGE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-basic-constraints-not-critical",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-not-critical"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "root-without-key-usage",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-without-key-usage"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "root-without-key-cert-sign",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-without-key-cert-sign"],
+      "expected": {
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-without-extensions",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-without-extensions"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CA_USAGE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-same-key-other-name",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-renamed"],
+      "expected": {
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-same-name-other-key",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-other-key"],
+      "expected": {
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-same-certificate-twice",
+      "group": "root",
+      "chain": ["leaf", "root", "root"],
+      "roots": ["root"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CHAIN_LOOP",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-leaf-is-the-anchor",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["leaf"],
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_IS_LEAF",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-self-signed-leaf-is-the-anchor",
+      "group": "root",
+      "chain": ["leaf-self-signed"],
+      "roots": ["leaf-self-signed"],
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_IS_LEAF",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-self-signed-leaf-without-key-usage-is-the-anchor",
+      "group": "root",
+      "chain": ["leaf-self-signed-without-key-usage"],
+      "roots": ["leaf-self-signed-without-key-usage"],
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_IS_LEAF",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-self-signed-leaf-not-trusted",
+      "group": "root",
+      "chain": ["leaf-self-signed"],
+      "roots": ["root"],
+      "expected": {
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-leaf-and-root-are-anchors",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["leaf", "root"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "root-leaf-is-the-anchor-of-a-longer-chain",
+      "group": "root",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "roots": ["leaf-below-intermediate"],
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_IS_LEAF",
+        "statusCalls": ["leaf-below-intermediate"]
+      }
+    },
+    {
+      "id": "root-intermediate-is-the-anchor",
+      "group": "root",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "roots": ["intermediate"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-below-intermediate"]
+      }
+    },
+    {
+      "id": "root-intermediate-and-root-are-anchors",
+      "group": "root",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "roots": ["root", "intermediate"],
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-below-intermediate"]
+      }
+    },
+    {
+      "id": "root-two-unusable",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-expired", "root-end-entity"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CERTIFICATE_TIME",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-two-unusable-other-order",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": ["root-end-entity", "root-expired"],
+      "expected": {
+        "error": "KEY_ATTESTATION_CA_USAGE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-no-roots-and-no-status-function",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": [],
+      "statusFunction": false,
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_MISSING",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-no-roots",
+      "group": "root",
+      "chain": ["leaf"],
+      "roots": [],
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_MISSING",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-no-roots-with-intermediate",
+      "group": "root",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "roots": [],
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_MISSING",
+        "statusCalls": ["leaf-below-intermediate"]
+      }
+    },
+    {
+      "id": "root-no-roots-and-revoked",
+      "group": "root",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "roots": [],
+      "status": {
+        "leaf-below-intermediate": "revoked"
+      },
+      "expected": {
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-below-intermediate"]
+      }
+    },
+    {
+      "id": "root-no-roots-and-wrong-certificate",
+      "group": "root",
+      "chain": ["leaf-aaguid-other"],
+      "roots": [],
+      "expected": {
+        "error": "ATTESTATION_CERTIFICATE_AAGUID",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "root-no-roots-and-wrong-path",
+      "group": "root",
+      "chain": ["leaf-below-intermediate", "intermediate-expired"],
+      "roots": [],
+      "expected": {
+        "error": "KEY_ATTESTATION_CERTIFICATE_TIME",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "no-status-function",
+      "group": "status",
+      "chain": ["leaf"],
+      "statusFunction": false,
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_MISSING",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "no-status-function-and-expired",
+      "group": "status",
+      "chain": ["leaf-expires-now"],
+      "statusFunction": false,
+      "expected": {
+        "error": "KEY_ATTESTATION_CERTIFICATE_TIME",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "null",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "null"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_UNKNOWN",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "unknown",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "unknown"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_UNKNOWN",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "suspended",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "suspended"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_UNKNOWN",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "throws",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "throws"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_UNKNOWN",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "promise",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "promise"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_UNKNOWN",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "checked-86401-seconds-ago",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "checked-86401-seconds-ago"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_NOT_CURRENT",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "checked-in-one-second",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "checked-in-one-second"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_NOT_CURRENT",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "next-update-now",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "next-update-now"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_NOT_CURRENT",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "without-evidence-hash",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "without-evidence-hash"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_NOT_CURRENT",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "short-evidence-hash",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "short-evidence-hash"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_NOT_CURRENT",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "text-evidence-hash",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "text-evidence-hash"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_NOT_CURRENT",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "checked-86400-seconds-ago",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "checked-86400-seconds-ago"
+      },
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "next-update-in-one-second",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "next-update-in-one-second"
+      },
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "revoked",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "revoked"
+      },
+      "expected": {
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "revoked-long-ago-checked",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "revoked-stale"
+      },
+      "expected": {
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "intermediate-revoked",
+      "group": "status",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "status": {
+        "intermediate": "revoked"
+      },
+      "expected": {
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-below-intermediate", "intermediate"]
+      }
+    },
+    {
+      "id": "leaf-unknown-intermediate-revoked",
+      "group": "status",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "status": {
+        "leaf-below-intermediate": "unknown",
+        "intermediate": "revoked"
+      },
+      "expected": {
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-below-intermediate", "intermediate"]
+      }
+    },
+    {
+      "id": "leaf-throws-intermediate-revoked",
+      "group": "status",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "status": {
+        "leaf-below-intermediate": "throws",
+        "intermediate": "revoked"
+      },
+      "expected": {
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-below-intermediate", "intermediate"]
+      }
+    },
+    {
+      "id": "leaf-revoked-intermediate-unknown",
+      "group": "status",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "status": {
+        "leaf-below-intermediate": "revoked",
+        "intermediate": "unknown"
+      },
+      "expected": {
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-below-intermediate"]
+      }
+    },
+    {
+      "id": "intermediate-unknown",
+      "group": "status",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "status": {
+        "intermediate": "unknown"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_UNKNOWN",
+        "statusCalls": ["leaf-below-intermediate", "intermediate"]
+      }
+    },
+    {
+      "id": "leaf-not-current-intermediate-unknown",
+      "group": "status",
+      "chain": ["leaf-below-intermediate", "intermediate"],
+      "status": {
+        "leaf-below-intermediate": "next-update-now",
+        "intermediate": "unknown"
+      },
+      "expected": {
+        "attestationVerified": false,
+        "reason": "STATUS_NOT_CURRENT",
+        "statusCalls": ["leaf-below-intermediate", "intermediate"]
+      }
+    },
+    {
+      "id": "unknown-and-wrong-signature",
+      "group": "status",
+      "chain": ["leaf"],
+      "status": {
+        "leaf": "unknown"
+      },
+      "signature": "other-key",
+      "expected": {
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "none",
+      "group": "no-chain",
+      "chain": null,
+      "fmt": "none",
+      "expected": {
+        "attestationVerified": false,
+        "reason": "NONE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-p256",
+      "group": "no-chain",
+      "chain": null,
+      "key": "credential",
+      "expected": {
+        "attestationVerified": false,
+        "reason": "SELF",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ed25519",
+      "group": "no-chain",
+      "chain": null,
+      "key": "credential-ed25519",
+      "alg": -8,
+      "expected": {
+        "attestationVerified": false,
+        "reason": "SELF",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-wrong-signature",
+      "group": "no-chain",
+      "chain": null,
+      "key": "credential",
+      "signature": "other-key",
+      "expected": {
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-p256-as-eddsa",
+      "group": "no-chain",
+      "chain": null,
+      "key": "credential",
+      "alg": -8,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-es384",
+      "group": "no-chain",
+      "chain": null,
+      "key": "credential",
+      "alg": -35,
+      "expected": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    }
+  ],
+  "creation": [
+    {
+      "id": "control",
+      "parent": "leaf",
+      "child": "leaf",
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "different-leaves-with-one-key",
+      "parent": "leaf-subject-other-order",
+      "child": "leaf",
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "id": "parent-leaf-names-another-aaguid",
+      "parent": "leaf-aaguid-other",
+      "child": "leaf",
+      "expected": {
+        "accepted": false,
+        "error": "RAW_PARENT_CERTIFICATE_AAGUID"
+      }
+    },
+    {
+      "id": "child-leaf-names-another-aaguid",
+      "parent": "leaf",
+      "child": "leaf-aaguid-other",
+      "expected": {
+        "accepted": false,
+        "error": "RAW_CERTIFICATE_AAGUID"
+      }
+    },
+    {
+      "id": "parent-statement-has-another-member",
+      "parent": "leaf",
+      "child": "leaf",
+      "statement": {
+        "extra": {
+          "ecdaaKeyId": 1
+        }
+      },
+      "expected": {
+        "accepted": false,
+        "error": "ATTESTATION_STATEMENT"
+      }
+    },
+    {
+      "id": "parent-self-attestation",
+      "parent": null,
+      "child": "leaf",
+      "expected": {
+        "accepted": false,
+        "error": "RAW_PARENT_REGISTRATION"
+      }
+    },
+    {
+      "id": "leaf-without-key-usage",
+      "parent": "leaf-without-key-usage",
+      "child": "leaf-without-key-usage",
+      "expected": {
+        "accepted": false,
+        "error": "KEY_ATTESTATION_KEY_USAGE"
+      }
+    },
+    {
+      "id": "root-basic-constraints-not-critical",
+      "parent": "leaf",
+      "child": "leaf",
+      "root": "root-not-critical",
+      "expected": {
+        "accepted": false,
+        "error": "KEY_ATTESTATION_CA_CONSTRAINTS"
+      }
+    }
+  ]
+}

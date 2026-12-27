@@ -9,6 +9,7 @@ import {
   proofProtectionDeadline,
 } from './ades-cms.mjs';
 import { validateCAdESMaterial } from './cades-validation.mjs';
+import { firstWithOutcome } from './verification-result.mjs';
 import { preparePAdESContainer, appendPAdESDSS, inspectPAdESContainer } from './pades-io.mjs';
 
 const LEVELS = ['B', 'T', 'LT', 'LTA'];
@@ -45,7 +46,7 @@ function attempt(failures, operation) {
 }
 function outcome(failures) {
   for (const kind of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {
-    const found = failures.find((item) => item?.overall === kind);
+    const found = firstWithOutcome(failures, kind);
     if (found) return found;
   }
   return result('VALID', 'PADES_VALID');

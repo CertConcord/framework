@@ -3998,6 +3998,2671 @@
       "vector": "vectors/number-limits.json"
     },
     {
+      "id": "names-and-comparisons-log-name-smaller-ed25519-text",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-ed25519-bytes",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-ed25519-commit",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-ed25519-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-ed25519-broken-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa44-text",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa44-bytes",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa44-commit",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa44-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa44-broken-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa87-text",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa87-bytes",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa87-commit",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa87-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-mldsa87-broken-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-monitor-client",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-tlog-policy",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-subtree-collect",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-witness-collect",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-smaller-witness-views",
+      "expected": "CONSISTENT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-ed25519-text",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-ed25519-bytes",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-ed25519-commit",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-ed25519-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-ed25519-broken-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa44-text",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa44-bytes",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa44-commit",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa44-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa44-broken-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa87-text",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa87-bytes",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa87-commit",
+      "expected": "HTTP_403",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa87-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-mldsa87-broken-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-monitor-client",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-tlog-policy",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-subtree-collect",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-witness-collect",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-name-larger-witness-views",
+      "expected": "CONSISTENT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-ed25519-at-2-53",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-ed25519-at-2-63",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-ed25519-at-string",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-ed25519-at-bigint",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-sign-then-read-smaller-size",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-sign-then-read-same-size",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-attempts-16",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-attempts-17",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-sign-attempts-16",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-sign-attempts-17",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-log-keys-throw",
+      "expected": "TypeError",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-text-log-keys-not-a-function",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-text-latest-not-a-function",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-text-sign-not-a-function",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-signer-long",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-signer-short",
+      "expected": "ADD_CHECKPOINT_SIGNER_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-size-minus-1",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-size-max",
+      "expected": "HTTP_409",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-size-2-64",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-size-0",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-size-0-other-root",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-time-0",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-time-1",
+      "expected": "HTTP_409",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-time-max",
+      "expected": "HTTP_409",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-time-2-64",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-time-number",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-root-31",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-root-33",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-proxy",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-function",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-origin-smaller",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-record-origin-larger",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-at-2-53",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-at-string",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-at-minus-1",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-at-0",
+      "expected": "INVALID",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-at-0-skew-2-53",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-skew-2-53",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-skew-string",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-skew-minus-1",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa44-skew-0",
+      "expected": "VERIFIED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-at-2-53",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-at-string",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-at-minus-1",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-at-0",
+      "expected": "INVALID",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-at-0-skew-2-53",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-skew-2-53",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-skew-string",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-skew-minus-1",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-mldsa87-skew-0",
+      "expected": "VERIFIED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-key-null",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-name-number",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-x25519",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-status-key-without-type",
+      "expected": "ADD_CHECKPOINT_POLICY",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-response-base64-larger",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-response-base64-smaller",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-proof-base64-larger",
+      "expected": "ADD_CHECKPOINT_PROOF",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-root-base64-larger",
+      "expected": "SUBTREE_BASE64",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-proof-base64-smaller",
+      "expected": "ADD_CHECKPOINT_PROOF",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-root-base64-smaller",
+      "expected": "SUBTREE_BASE64",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-proof-base64-right",
+      "expected": "VALID",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-extension-lone-surrogate",
+      "expected": "CHECKPOINT_ENCODING",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-proof-header-smaller",
+      "expected": "TLOG_PROOF_SYNTAX",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-proof-header-larger",
+      "expected": "TLOG_PROOF_SYNTAX",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-response-name-smaller",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-response-name-smaller-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-select-name-smaller",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-select-name-smaller-and-own-name",
+      "expected": "SELECTED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-monitor-witness-name-smaller",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-monitor-witness-name-smaller-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-policy-witness-name-smaller",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-subtree-witness-name-smaller",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-collect-witness-name-smaller",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-collect-kept-witness-name-smaller",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-witness-name-smaller",
+      "expected": "PUBLISHED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-witness-name-smaller",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-restore-witness-name-smaller",
+      "expected": "WITNESS_RESTORE_NOTE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-response-name-larger",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-response-name-larger-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-select-name-larger",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-select-name-larger-and-own-name",
+      "expected": "SELECTED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-monitor-witness-name-larger",
+      "expected": "MONITOR_WITNESS_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-monitor-witness-name-larger-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-policy-witness-name-larger",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-subtree-witness-name-larger",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-collect-witness-name-larger",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-collect-kept-witness-name-larger",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-witness-name-larger",
+      "expected": "PUBLISHED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-witness-name-larger",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-restore-witness-name-larger",
+      "expected": "WITNESS_RESTORE_NOTE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-log-name-smaller",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-assert-log-name-smaller",
+      "expected": "CHECKPOINT_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-log-name-larger",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-assert-log-name-larger",
+      "expected": "CHECKPOINT_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-short-log-line-mldsa87",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-short-log-line-mldsa44",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-policy-other-log-smaller",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-other-log-smaller",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-subtree-other-log-smaller",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-views-other-log-bad-line-smaller",
+      "expected": "CONSISTENT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-origin-smaller",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-origin-smaller",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-origin-not-listed-smaller",
+      "expected": "WITNESS_FAULTS_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-restore-origin-smaller",
+      "expected": "TLOG_RESTORE_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-restore-origin-smaller",
+      "expected": "WITNESS_RESTORE_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-origin-smaller",
+      "expected": "TLOG_PUBLISH_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-monitor-origin-smaller",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-subtree-signatures-origin-smaller",
+      "expected": "SUBTREE_SIGNATURES_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-views-origin-smaller",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-policy-other-log-larger",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-other-log-larger",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-subtree-other-log-larger",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-views-other-log-bad-line-larger",
+      "expected": "CONSISTENT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-origin-larger",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-origin-larger",
+      "expected": "CHECKPOINT_FOLLOW_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-origin-not-listed-larger",
+      "expected": "WITNESS_FAULTS_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-restore-origin-larger",
+      "expected": "TLOG_RESTORE_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-restore-origin-larger",
+      "expected": "WITNESS_RESTORE_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-origin-larger",
+      "expected": "TLOG_PUBLISH_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-monitor-origin-larger",
+      "expected": "MONITOR_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-subtree-signatures-origin-larger",
+      "expected": "SUBTREE_SIGNATURES_ORIGIN",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-views-origin-larger",
+      "expected": "INCOMPLETE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-two-roots",
+      "expected": "HOLDS",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-follow-two-roots-and-a-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-two-sizes",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-two-sizes-and-a-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-same-root-larger-size",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-faults-same-root-smaller-size",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-views-same-root-larger-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-views-same-root-smaller-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-views-two-roots-of-size-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-repeat-same-root-larger-size",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-repeat-same-root-smaller-size",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-repeat-from-size-1",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-state-size-minus-1",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-state-size-max",
+      "expected": "TLOG_TILES_RANGE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-state-size-2-64",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-clock-0",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-commit-clock-1",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-log-restore-same-root-smaller-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-append-to-size-1",
+      "expected": "VALID",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-append-to-size-1-changed-tile",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-append-to-size-1-changed-bundle",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-bundle-of-the-empty-entry",
+      "expected": "VALID",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-bundle-of-the-longest-entry",
+      "expected": "VALID",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-tile-level-minus-1",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-tile-level-0",
+      "expected": "VALID",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-partial-tile-gone-with-cut-body",
+      "expected": "VALID",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-subtree-clock-0",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-clock-0",
+      "expected": "PUBLISHED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-attempts-16",
+      "expected": "PUBLISHED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-attempts-17",
+      "expected": "TLOG_PUBLISH_SETTINGS",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-larger-size-with-later-quorum",
+      "expected": "KEPT",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-lines-at-the-limit",
+      "expected": "PUBLISHED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-publish-lines-over-the-limit",
+      "expected": "PUBLISHED",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "names-and-comparisons-quorum-names-in-two-groups",
+      "expected": "DONE",
+      "vector": "vectors/names-and-comparisons.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-63-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-63-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-63-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-63-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-63-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-63-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-63-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-63-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-plus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-63-plus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-plus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-plus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-63-plus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-plus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-63-plus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-plus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-plus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-63-plus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-plus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-63-plus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-plus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-plus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-63-plus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-plus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-63-plus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-plus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-plus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-63-plus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-64-minus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-64-minus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-64-minus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-64-minus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-64-minus-1-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-64-minus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-64-minus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-64-minus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-64-minus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-64-minus-1-3",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-64-minus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-64-minus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-64-minus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-64-minus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-64-minus-1-5",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-64-minus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-older-2-64-minus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-64-minus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-64-minus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-log-restore-2-64-minus-1-2-63-minus-1",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-compare-2-63-plus-1-3-same-log",
+      "expected": "NEWER",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-views-2-63-plus-1-3-same-log",
+      "expected": "CONSISTENT",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witness-restore-2-63-plus-1-3-same-log",
+      "expected": "BEHIND",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-as-it-is",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-as-it-is",
+      "expected": "HOLDS",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-as-it-is",
+      "expected": "DONE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-one-more-hash",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-one-more-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-one-more-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-plus-1-as-it-is",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-plus-1-as-it-is",
+      "expected": "HOLDS",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-plus-1-as-it-is",
+      "expected": "DONE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-plus-1-one-more-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-plus-1-one-more-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-plus-1-one-more-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-plus-1-without-the-first",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-plus-1-without-the-first",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-plus-1-without-the-first",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-plus-1-without-the-last",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-plus-1-without-the-last",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-plus-1-without-the-last",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-plus-1-first-changed",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-plus-1-first-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-plus-1-first-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-plus-1-middle-changed",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-plus-1-middle-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-plus-1-middle-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-plus-1-last-changed",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-plus-1-last-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-plus-1-last-changed",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-63-plus-1-no-fork",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-63-plus-1-no-fork",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-63-plus-1-no-fork",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-64-minus-1-as-it-is",
+      "expected": "RETURNED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-64-minus-1-as-it-is",
+      "expected": "HOLDS",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-64-minus-1-as-it-is",
+      "expected": "DONE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-readEvidence-2-64-minus-1-one-more-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifyInconsistency-2-64-minus-1-one-more-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-witnessFaults-2-64-minus-1-one-more-hash",
+      "expected": "CHECKPOINT_FOLLOW_EVIDENCE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-record-origin-object",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-record-origin-array",
+      "expected": "ADD_CHECKPOINT_STORE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-key-id-byte-0",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-key-id-byte-0-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-follow-log-key-id-byte-0",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-key-id-byte-1",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-key-id-byte-1-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-follow-log-key-id-byte-1",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-key-id-byte-2",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-key-id-byte-2-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-follow-log-key-id-byte-2",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-key-id-byte-3",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-key-id-byte-3-and-own-line",
+      "expected": "HTTP_200",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-follow-log-key-id-byte-3",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-own-line-twice",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-collect-own-line-twice",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-response-two-valid-lines",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-collect-two-valid-lines",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-add-log-key-id-byte-3",
+      "expected": "HTTP_403",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-add-previous-key-with-near-id",
+      "expected": "HTTP_200",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-select-key-id-byte-3",
+      "expected": "NOTE_KEY_UNKNOWN",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-sign-subtree-with-near-previous-id",
+      "expected": "HTTP_200",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-monitor-own-line-and-key-id-byte-3",
+      "expected": "HTTP_200",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-subtree-collect-key-id-byte-3",
+      "expected": "DONE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-append-with-near-previous-id",
+      "expected": "DONE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-verifier-key-id-byte-3",
+      "expected": "VERIFIER_KEY_ID",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-policy-witness-key-id-byte-3",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-publish-witness-key-id-byte-3",
+      "expected": "PUBLISHED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-assert-log-key-id-byte-3",
+      "expected": "CHECKPOINT_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-subtree-request-44-key-id-byte-3",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-subtree-request-87-key-id-byte-3",
+      "expected": "SUBTREE_WITNESS_KEY",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-collect-listed-key-id-byte-3",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-collect-kept-key-id-byte-3",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-faults-broken-key-id-byte-3-and-own-line",
+      "expected": "DONE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-restore-witness-key-id-byte-3",
+      "expected": "WITNESS_RESTORE_NOTE",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-parse-own-line-and-key-id-byte-3",
+      "expected": "VALID",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-policy-witness-keys-with-near-ids",
+      "expected": "VALID",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "fork-proof-limit-subtree-signatures-key-id-byte-3",
+      "expected": "VALID",
+      "vector": "vectors/fork-proof-limit.json"
+    },
+    {
+      "id": "refusal-parts-add-prefix",
+      "expected": "ADD_CHECKPOINT_REQUEST",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-add-prefix-with-password-only",
+      "expected": "ADD_CHECKPOINT_HTTP_URL",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-add-prefix-with-query",
+      "expected": "ADD_CHECKPOINT_HTTP_URL",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-add-prefix-with-fragment",
+      "expected": "ADD_CHECKPOINT_HTTP_URL",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-add-time-with-fraction",
+      "expected": "ADD_CHECKPOINT_TIME",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-add-future-skew-with-fraction",
+      "expected": "ADD_CHECKPOINT_TIME",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-add-reply-with-bad-line-first",
+      "expected": "VERIFIED",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-subtree-prefix",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-subtree-prefix-with-password-only",
+      "expected": "SUBTREE_HTTP_URL",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-monitor-prefix",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-monitor-prefix-with-password-only",
+      "expected": "MONITOR_HTTP_URL",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-monitor-time-with-fraction",
+      "expected": "MONITOR_TIME",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-monitor-future-skew-with-fraction",
+      "expected": "MONITOR_TIME",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-subtree-checkpoint",
+      "expected": "size 14",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-subtree-checkpoint-time-with-fraction",
+      "expected": "CHECKPOINT_TIME",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-subtree-checkpoint-future-skew-with-fraction",
+      "expected": "CHECKPOINT_TIME",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-consistency-of-one-tree",
+      "expected": "ACCEPTED",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-consistency-with-larger-old-size",
+      "expected": "REFUSED",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-signed-input",
+      "expected": "ENCODED",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-signed-input-with-end-before-start",
+      "expected": "SUBTREE_CONTEXT",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-tile-path",
+      "expected": "tile/0/000.p/2",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-tile-path-width-with-fraction",
+      "expected": "TLOG_TILES_PATH",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-checkpoint",
+      "expected": "size 1",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-checkpoint-size-with-leading-zero",
+      "expected": "SUBTREE_RANGE",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-checkpoint-cr-in-origin",
+      "expected": "CHECKPOINT_ENCODING",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-add-request",
+      "expected": "old size 0",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-add-request-cr-after-old-size",
+      "expected": "ADD_CHECKPOINT_REQUEST",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-log-signature",
+      "expected": "size 1",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-log-signature-name-with-space",
+      "expected": "CHECKPOINT_LOG_KEY",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-monitor-note",
+      "expected": "status 200",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-monitor-note-without-last-lf",
+      "expected": "MONITOR_POLICY",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-publish-63-log-lines",
+      "expected": "published, 64 lines, changed",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-parts-publish-64-log-lines-without-space-for-the-witness",
+      "expected": "kept, 2 lines, unchanged",
+      "vector": "vectors/refusal-parts.json"
+    },
+    {
+      "id": "refusal-conditions-proof-file-without-empty-line",
+      "expected": "TLOG_PROOF_SYNTAX",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-subtree-request-without-root-line",
+      "expected": "SUBTREE_BASE64",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-witness-reply",
+      "expected": "VERIFIED",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-witness-reply-with-one-more-character",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-witness-reply-with-cr-in-the-line-of-another-key",
+      "expected": "ADD_CHECKPOINT_RESPONSE",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-subtree-reply",
+      "expected": "VERIFIED",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-subtree-reply-with-high-bit-in-first-byte",
+      "expected": "SUBTREE_RESPONSE_ENCODING",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-subtree-reply-with-high-bit-in-last-base64-byte",
+      "expected": "SUBTREE_RESPONSE_ENCODING",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-verifier-key-with-one-plus-sign",
+      "expected": "VERIFIER_KEY",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-consistency-of-empty-trees",
+      "expected": "ACCEPTED",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "refusal-conditions-consistency-of-empty-trees-with-one-wrong-root",
+      "expected": "REFUSED",
+      "vector": "vectors/refusal-conditions.json"
+    },
+    {
+      "id": "ed25519-small-order-key-point-0",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-point-1",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-point-2",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-point-3",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-point-4",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-point-5",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-point-6",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-point-7",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-y-1-with-sign",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-y-p-minus-1-with-sign",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-y-p",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-y-p-with-sign",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-y-p-plus-1",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-y-p-plus-1-with-sign",
+      "expected": "REFUSED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-of-prime-order",
+      "expected": "ADMITTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-of-mixed-order-1",
+      "expected": "ADMITTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-of-mixed-order-2",
+      "expected": "ADMITTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-of-mixed-order-3",
+      "expected": "ADMITTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-of-mixed-order-4",
+      "expected": "ADMITTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-of-mixed-order-5",
+      "expected": "ADMITTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-of-mixed-order-6",
+      "expected": "ADMITTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-key-of-mixed-order-7",
+      "expected": "ADMITTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-point-0",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-point-1",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-point-2",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-point-3",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-point-4",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-point-5",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-point-6",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-point-7",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-y-1-with-sign",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-y-p-minus-1-with-sign",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-y-p",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-y-p-with-sign",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-y-p-plus-1",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-y-p-plus-1-with-sign",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-of-mixed-order-1",
+      "expected": "VERIFIED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-of-mixed-order-2",
+      "expected": "VERIFIED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-of-mixed-order-3",
+      "expected": "VERIFIED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-of-mixed-order-4",
+      "expected": "VERIFIED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-of-mixed-order-5",
+      "expected": "VERIFIED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-of-mixed-order-6",
+      "expected": "VERIFIED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-r-of-mixed-order-7",
+      "expected": "VERIFIED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-only-the-equation-with-factor-8",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-ordinary-signature",
+      "expected": "VERIFIED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-ordinary-signature-with-changed-bit",
+      "expected": "INVALID",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-log-signature-status-good",
+      "expected": "verified",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-log-signature-status-small-r",
+      "expected": "invalid",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-log-signature-status-changed-bit",
+      "expected": "invalid",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-log-signature-status-small-r-and-good",
+      "expected": "invalid",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-log-signature-status-changed-bit-and-good",
+      "expected": "invalid",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-good",
+      "expected": "200",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-small-r",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-changed-bit",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-small-r-and-good",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-changed-bit-and-good",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-bytes-good",
+      "expected": "200",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-bytes-small-r",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-bytes-changed-bit",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-bytes-small-r-and-good",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-process-add-checkpoint-bytes-changed-bit-and-good",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-add-checkpoint-good",
+      "expected": "200",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-add-checkpoint-small-r",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-add-checkpoint-changed-bit",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-add-checkpoint-small-r-and-good",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-add-checkpoint-changed-bit-and-good",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-then-sign-good",
+      "expected": "200",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-then-sign-small-r",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-then-sign-changed-bit",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-then-sign-small-r-and-good",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-commit-then-sign-changed-bit-and-good",
+      "expected": "403",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-get-monitor-checkpoint-good",
+      "expected": "200",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-get-monitor-checkpoint-small-r",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-get-monitor-checkpoint-changed-bit",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-get-monitor-checkpoint-small-r-and-good",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-get-monitor-checkpoint-changed-bit-and-good",
+      "expected": "MONITOR_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-checkpoint-policy-good",
+      "expected": "ACCEPTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-checkpoint-policy-small-r",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-checkpoint-policy-changed-bit",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-checkpoint-policy-small-r-and-good",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-checkpoint-policy-changed-bit-and-good",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-tlog-proof-good",
+      "expected": "ACCEPTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-tlog-proof-small-r",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-tlog-proof-changed-bit",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-tlog-proof-small-r-and-good",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-tlog-proof-changed-bit-and-good",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-witness-lines-good",
+      "expected": "ACCEPTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-witness-lines-small-r",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-witness-lines-changed-bit",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-witness-lines-small-r-and-good",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-witness-lines-changed-bit-and-good",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-given-good",
+      "expected": "true",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-given-small-r",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-given-changed-bit",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-given-small-r-and-good",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-given-changed-bit-and-good",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-stored-good",
+      "expected": "true",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-stored-small-r",
+      "expected": "TLOG_PUBLISH_STORED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-stored-changed-bit",
+      "expected": "TLOG_PUBLISH_STORED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-stored-small-r-and-good",
+      "expected": "TLOG_PUBLISH_STORED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-publish-checkpoint-stored-changed-bit-and-good",
+      "expected": "TLOG_PUBLISH_STORED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-subtree-signatures-good",
+      "expected": "ACCEPTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-subtree-signatures-small-r",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-subtree-signatures-changed-bit",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-subtree-signatures-small-r-and-good",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-collect-subtree-signatures-changed-bit-and-good",
+      "expected": "SUBTREE_COLLECT_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-checkpoints-good",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-checkpoints-small-r",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-checkpoints-changed-bit",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-checkpoints-small-r-and-good",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-checkpoints-changed-bit-and-good",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-inconsistency-good",
+      "expected": "ACCEPTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-inconsistency-small-r",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-inconsistency-changed-bit",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-inconsistency-small-r-and-good",
+      "expected": "ACCEPTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-verify-inconsistency-changed-bit-and-good",
+      "expected": "ACCEPTED",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-stored-good",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-stored-small-r",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-stored-changed-bit",
+      "expected": "CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-stored-small-r-and-good",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-stored-changed-bit-and-good",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-served-good",
+      "expected": "VALID 3 other, INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-served-small-r",
+      "expected": "MONITOR_LOG_SIGNATURE without size, INCOMPLETE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-served-changed-bit",
+      "expected": "MONITOR_LOG_SIGNATURE without size, INCOMPLETE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-served-small-r-and-good",
+      "expected": "MONITOR_LOG_SIGNATURE 3 other, INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-compare-witness-views-served-changed-bit-and-good",
+      "expected": "MONITOR_LOG_SIGNATURE 3 other, INCONSISTENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-log-state-good",
+      "expected": "CURRENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-log-state-small-r",
+      "expected": "TLOG_RESTORE_NOTE CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-log-state-changed-bit",
+      "expected": "TLOG_RESTORE_NOTE CHECKPOINT_FOLLOW_LOG_SIGNATURE",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-log-state-small-r-and-good",
+      "expected": "CURRENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-log-state-changed-bit-and-good",
+      "expected": "CURRENT",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-witness-faults-good",
+      "expected": "INCONSISTENT_TREES",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-witness-faults-small-r",
+      "expected": "INCONSISTENT_TREES",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-witness-faults-changed-bit",
+      "expected": "INCONSISTENT_TREES",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-witness-faults-small-r-and-good",
+      "expected": "INCONSISTENT_TREES",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-witness-faults-changed-bit-and-good",
+      "expected": "INCONSISTENT_TREES",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-good",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-small-r",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 null",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-changed-bit",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 null",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-small-r-and-good",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-changed-bit-and-good",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-older-record-good",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-older-record-small-r",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 null",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-older-record-changed-bit",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 null",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-older-record-small-r-and-good",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-check-witness-state-older-record-changed-bit-and-good",
+      "expected": "BEHIND 5 large, next 5 large 1700000000 good+witness",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-repair-small-r",
+      "expected": "published true, quorumMet true, gives the stored note, the new one",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-repair-changed-bit",
+      "expected": "published true, quorumMet true, gives the stored note, the new one",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-repair-changed-ml-dsa-bit",
+      "expected": "published true, quorumMet true, gives the stored note, the new one",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-repair-with-extension-line-by-ml-dsa",
+      "expected": "0",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-repair-with-extension-line-by-removal",
+      "expected": "1",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-repair-witness-line-quorum-stays",
+      "expected": "published true, quorumMet true, gives the stored note, the new one",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-repair-witness-line-quorum-lost",
+      "expected": "published true, quorumMet true, gives the stored note, the new one",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-stored-text-that-cannot-be-read",
+      "expected": "0",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-append-without-publication",
+      "expected": "published true, quorumMet true, gives the stored note, the new one",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
+      "id": "ed25519-small-order-append-without-publish-callback",
+      "expected": "unchanged",
+      "vector": "vectors/ed25519-small-order.json"
+    },
+    {
       "id": "sign-public-stable",
       "expected": "VALID",
       "vector": "vectors/http-key-snapshot.json"

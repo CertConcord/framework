@@ -11,6 +11,7 @@ import {
   ProtocolError,
 } from './core.mjs';
 import { parseCertificate, validateKeyUsage, generalizedTime } from './pki.mjs';
+import { noRevocationFault } from './no-revocation.mjs';
 import { checkSignature } from './signature-algorithms.mjs';
 import { sameDistinguishedName } from './x509-name.mjs';
 
@@ -893,6 +894,15 @@ function validateMaterial({
     }
   };
   const finish = () => {
+    // Last, whatever stopped the evaluation, so that a revocation found above is reported first.
+    for (const [cert, role] of [
+      [leaf, purpose === 'TSA' ? 'TSA' : 'TARGET'],
+      [root, 'CADES_ROOT'],
+    ]) {
+      const fault =
+        cert && noRevocationFault(cert.extensions, role, 'CADES_EXTENSION_STRUCTURE');
+      if (fault) checks.push(outcome(fault.overall, fault.code));
+    }
     const failure = ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']
       .map((kind) => checks.find((check) => check.overall === kind))
       .find(Boolean);
