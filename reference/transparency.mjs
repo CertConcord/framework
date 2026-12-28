@@ -35,6 +35,8 @@ import {
   inclusionProof,
   requireMTCTBS,
 } from './mtc.mjs';
+import { hasSmallOrderPoint, isSmallOrderKey } from './ed25519-order.mjs';
+import { reportingFaults } from './no-revocation.mjs';
 import { requestBytes, readBody } from './transport.mjs';
 import { certificateFromTBS, OID } from './pki.mjs';
 import { IndexedMerkleLog } from './storage/merkle.mjs';
@@ -171,7 +173,10 @@ export function verifyNote(
     : signer.scheme === 'mldsa44-cosign'
       ? 'ml-dsa-44'
       : 'ml-dsa-87';
-  requireThat(signer.publicKey?.asymmetricKeyType === expectedType, 'NOTE_KEY_SCHEME');
+  requireThat(
+    signer.publicKey?.asymmetricKeyType === expectedType && !isSmallOrderKey(signer.publicKey),
+    'NOTE_KEY_SCHEME',
+  );
   const cp = parseCheckpoint(note),
     id = noteKeyID(signer.name, signer.publicKey, signer.scheme),
     matches = cp.signatures.filter((s) => s.name === signer.name && equal(s.keyID, id));
@@ -193,6 +198,7 @@ export function verifyNote(
     }
     if (
       timestamp <= BigInt(knowledgeTime + maxFutureSkew) &&
+      !hasSmallOrderPoint(signer.publicKey, sig) &&
       verifyCrypto(null, signingInput(cp.body, signer, timestamp), signer.publicKey, sig)
     ) {
       good = true;
@@ -232,7 +238,9 @@ function mergeSignatureBlock(note, signatures, identity) {
 function requireLogSignedBody(note, log) {
   const mldsa = log.scheme === 'mldsa87-log';
   requireThat(
-    (log.scheme === 'ed25519-log' && log.publicKey?.asymmetricKeyType === 'ed25519') ||
+    (log.scheme === 'ed25519-log' &&
+      log.publicKey?.asymmetricKeyType === 'ed25519' &&
+      !isSmallOrderKey(log.publicKey)) ||
       (mldsa && log.publicKey?.asymmetricKeyType === 'ml-dsa-87'),
     'NOTE_KEY_SCHEME',
   );
@@ -258,6 +266,7 @@ function requireLogSignedBody(note, log) {
       return (
         value.length === 68 &&
         equal(value.subarray(0, 4), keyID) &&
+        !hasSmallOrderPoint(log.publicKey, value.subarray(4)) &&
         verifyCrypto(null, body, log.publicKey, value.subarray(4))
       );
     });
@@ -658,17 +667,11 @@ export class TlogMirror {
 }
 export function landmarkRelativeCertificate(tbs, { entries, index, start, end, caID, profileID }) {
   // The same TBS check as issueMTC, including the binding to entries[index].
-  requireMTCTBS(tbs, { caID, profileID, entries, index });
-  return certificateFromTBS(
-    tbs,
-    OID.mtc,
-    encodeProof({
-      start,
-      end,
-      inclusion: inclusionProof(entries, index, start, end),
-      signatures: [],
-    }),
-  );
+  const inclusion = reportingFaults(undefined, (hold) => {
+    requireMTCTBS(tbs, { caID, profileID, entries, index }, hold);
+    return inclusionProof(entries, index, start, end);
+  });
+  return certificateFromTBS(tbs, OID.mtc, encodeProof({ start, end, inclusion, signatures: [] }));
 }
 
 export function subtreeRequest({ start, end, root, proof, checkpoint }) {

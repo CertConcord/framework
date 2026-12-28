@@ -1,4 +1,3 @@
-import { X509Certificate } from 'node:crypto';
 import {
   H,
   b64u,
@@ -6,6 +5,7 @@ import {
   decodeCBOR,
   equal,
   fields,
+  certificateFromDER,
   publicFromDER,
   requireThat,
   sha512,
@@ -24,6 +24,7 @@ import {
 import { MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
 import { verifyAssertionBytes, webauthnActivationCommitment } from './webauthn.mjs';
 import { makeBatch } from './lifecycle.mjs';
+import { reportingConstraints } from './no-revocation.mjs';
 import { VerificationError } from './verification-result.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
 import { classicalKeyAlgorithm } from './classical-deadline.mjs';
@@ -382,6 +383,7 @@ const issuerProfile = (entry, publicKey) =>
 function verifyMdocBody(
   evidence,
   { permit, policy, qualificationIssuers, personalMdoc, classicalDeadlines, classicalCoverage },
+  hold,
 ) {
   const activationHash = H('ActivationContext', permit.activation),
     sessionTranscript = mdocSessionTranscript(evidence.transcript),
@@ -412,7 +414,7 @@ function verifyMdocBody(
       ? qualificationIssuers.find((candidate) => equal(candidate?.certificate, certificate))
       : { certificate };
     requireThat(entry, 'UNTRUSTED_ISSUER');
-    const issuerKey = new X509Certificate(entry.certificate).publicKey,
+    const issuerKey = certificateFromDER(entry.certificate).publicKey,
       namespace = evidence.issuer.nameSpace,
       response = encode({
         version: '1.0',
@@ -428,22 +430,26 @@ function verifyMdocBody(
         ],
         status: 0,
       }),
-      verified = verifyMdoc(response, {
-        issuerKey,
-        certificate: entry.certificate,
-        certificateProfile: issuerProfile(entry, issuerKey),
-        sessionTranscript,
-        requested: new Map([[namespace, [...MDOC_ACTIVATION_ELEMENTS]]]),
-        docType: evidence.docType,
-        at: permit.issuedAt,
-        expectedDeviceClaims,
-        // A certificate-bound ES256 issuerAuth is verified at the permit time and judged by
-        // the package verifier (S2); any other ES256 issuerAuth meets the relying party's
-        // deadlines at the permit time.
-        deferClassical: true,
-        ...(classicalDeadlines === undefined ? {} : { classicalDeadlines }),
-        ...(classicalCoverage === undefined ? {} : { classicalCoverage }),
-      }),
+      verified = verifyMdoc(
+        response,
+        {
+          issuerKey,
+          certificate: entry.certificate,
+          certificateProfile: issuerProfile(entry, issuerKey),
+          sessionTranscript,
+          requested: new Map([[namespace, [...MDOC_ACTIVATION_ELEMENTS]]]),
+          docType: evidence.docType,
+          at: permit.issuedAt,
+          expectedDeviceClaims,
+          // A certificate-bound ES256 issuerAuth is verified at the permit time and judged by
+          // the package verifier (S2); any other ES256 issuerAuth meets the relying party's
+          // deadlines at the permit time.
+          deferClassical: true,
+          ...(classicalDeadlines === undefined ? {} : { classicalDeadlines }),
+          ...(classicalCoverage === undefined ? {} : { classicalCoverage }),
+        },
+        hold,
+      ),
       values = verified.claims.get(namespace);
     claims = Object.fromEntries(MDOC_ACTIVATION_ELEMENTS.map((name) => [name, values.get(name)]));
     holderPublicKey = verified.holderPublicKey;
@@ -478,6 +484,7 @@ function verifyMdocEvidence(
   evidence,
   { permit, policy, qualificationIssuers, format, personalMdoc, classicalDeadlines, classicalCoverage },
   signaturesOut,
+  hold,
 ) {
   // The PERSONAL_MDOC form exists only in an mdoc plan, and an mdoc plan requires it
   // whenever the presented issuerAuth is the PersonalMdoc's own.
@@ -502,14 +509,20 @@ function verifyMdocEvidence(
   )
     failures.push(authorization('ACTIVATION_EVIDENCE_HASH'));
   try {
-    const { issuerConfigured, signatures } = verifyMdocBody(evidence, {
-      permit,
-      policy,
-      qualificationIssuers,
-      personalMdoc,
-      classicalDeadlines,
-      classicalCoverage,
-    });
+    const { issuerConfigured, signatures } = reportingConstraints(hold, (hold) =>
+      verifyMdocBody(
+        evidence,
+        {
+          permit,
+          policy,
+          qualificationIssuers,
+          personalMdoc,
+          classicalDeadlines,
+          classicalCoverage,
+        },
+        hold,
+      ),
+    );
     signaturesOut.push(...signatures);
     // Ranked after every established INVALID or UNSUPPORTED failure of this body.
     if (!issuerConfigured)
@@ -528,7 +541,8 @@ function verifyMdocEvidence(
  * `qualificationIssuers` ([{certificate, certificateProfile?}]) for a disclosed credential
  * and, in an mdoc plan, the `personalMdoc` facts {issuerAuth, docType, claims,
  * holderPublicKey}. A failed commitment and a failed body are both evaluated; the error
- * names the first and lists every failure in `failures`.
+ * names the first and lists every failure in `failures`. A path constraint of the qualification
+ * issuer certificate that is not processed is noted with `hold`.
  */
 export function verifyActivationEvidence(
   payload,
@@ -542,6 +556,7 @@ export function verifyActivationEvidence(
     classicalDeadlines,
     classicalCoverage,
   },
+  hold,
 ) {
   if (!Object.hasOwn(proofKinds, permit.proofMode))
     throw authorization('ACTIVATION_EVIDENCE_UNSUPPORTED', 'UNSUPPORTED');
@@ -559,6 +574,7 @@ export function verifyActivationEvidence(
       evidence,
       { permit, policy, qualificationIssuers, format, personalMdoc, classicalDeadlines, classicalCoverage },
       signatures,
+      hold,
     );
     if (failures.length) {
       const error = failures[0];
@@ -624,11 +640,11 @@ export function verifyActivationEvidence(
  * an INDETERMINATE result of a verified body (missing verifier configuration). A malformed
  * body, a body of the wrong kind and every other INVALID body failure are thrown at once.
  */
-export function packageActivationOutcome(payload, options) {
+export function packageActivationOutcome(payload, options, hold) {
   const deferred = deferredActivationOutcome(options.permit, { present: payload !== undefined });
   if (deferred) return { deferred };
   try {
-    return { activated: verifyActivationEvidence(payload, options) };
+    return { activated: verifyActivationEvidence(payload, options, hold) };
   } catch (error) {
     if (error instanceof VerificationError && error.overall === 'INDETERMINATE')
       return { deferred: error };

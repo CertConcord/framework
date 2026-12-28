@@ -13,21 +13,24 @@ export const verificationDimensions = Object.freeze([
   'transparency',
 ]);
 const outcomes = ['VALID', 'INDETERMINATE', 'UNSUPPORTED', 'INVALID'];
-// A certificate that contradicts itself about revocation (RFC 9608 section 3) is reported after
-// every other INVALID result, so that it does not hide a revocation.
-export const isNoRevocationConflict = (reason) =>
-  typeof reason === 'string' && reason.endsWith('_NO_REVOCATION_CONFLICT');
-/** The first entry with this outcome; a noRevAvail conflict only where there is no other one. */
+// Two faults of a certificate are reported after every other result with the same outcome: a
+// contradiction about revocation (RFC 9608 section 3, INVALID), so that it does not hide a
+// revocation, and a path constraint that is not processed (UNSUPPORTED).
+export const isReportedLast = (reason) =>
+  typeof reason === 'string' &&
+  (reason.endsWith('_NO_REVOCATION_CONFLICT') ||
+    /^(?:(?:X5C|KEY_ATTESTATION|TSA|MTC)_)?CERTIFICATE_CONSTRAINTS_UNSUPPORTED$/.test(reason));
+/** The first entry with this outcome; one that is reported last only where there is no other. */
 export function firstWithOutcome(entries, overall) {
   const found = entries.filter((entry) => entry?.overall === overall);
-  return found.find((entry) => !isNoRevocationConflict(entry.reason)) ?? found[0];
+  return found.find((entry) => !isReportedLast(entry.reason)) ?? found[0];
 }
 /** Whether an outcome replaces an earlier one: a worse one does, and so does another reason. */
 export const outranks = (next, previous) =>
   outcomes.indexOf(next.overall) > outcomes.indexOf(previous.overall) ||
   (next.overall === previous.overall &&
-    isNoRevocationConflict(previous.reason) &&
-    !isNoRevocationConflict(next.reason));
+    isReportedLast(previous.reason) &&
+    !isReportedLast(next.reason));
 // A dimension the selected path does not produce. It is reported, never folded into overall.
 export const NOT_APPLICABLE = 'NOT_APPLICABLE';
 const dimensionValues = [...outcomes, NOT_APPLICABLE];

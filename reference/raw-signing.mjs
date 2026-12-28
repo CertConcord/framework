@@ -1,4 +1,3 @@
-import { createPublicKey } from 'node:crypto';
 import { decode } from './cose.mjs';
 import {
   H,
@@ -13,6 +12,7 @@ import {
   now,
   verify,
   parseDER,
+  publicFromJWK,
 } from './core.mjs';
 import { authenticatorData, verifyAssertion } from './webauthn.mjs';
 import {
@@ -22,6 +22,7 @@ import {
   requirePackedCertificate,
 } from './webauthn-registration.mjs';
 import { verifiedChain } from './key-attestation.mjs';
+import { reportingConstraints } from './no-revocation.mjs';
 import { arkgSeedPublicKeys, ARKG_OPERATION } from './arkg.mjs';
 
 export const PASSKEY_SIGN_PROFILE = 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1';
@@ -84,18 +85,26 @@ function signingPublicKey(raw, algorithm) {
       key.get(-3).length === 32,
     'RAW_SIGNING_PUBLIC_KEY',
   );
-  return createPublicKey({
-    format: 'jwk',
-    key: { kty: 'EC', crv: 'P-256', x: b64u(key.get(-2)), y: b64u(key.get(-3)) },
+  return publicFromJWK({
+    kty: 'EC',
+    crv: 'P-256',
+    x: b64u(key.get(-2)),
+    y: b64u(key.get(-3)),
   });
 }
 
 // The model policy is installed by the trust operator; it is not supplied by the enrolling client.
 // For a key generated during an assertion, `registration` must be the record of a parent that the
 // server admitted: its `attestationVerified` is read here and cannot be checked again.
-export function verifySigningKeyGeneration(
+// A path constraint of an attestation certificate that is not processed is reported last, or noted
+// with the `hold` of a caller that checks more.
+export function verifySigningKeyGeneration(evidence, options, hold) {
+  return reportingConstraints(hold, (hold) => generatedKeyFacts(evidence, options, hold));
+}
+function generatedKeyFacts(
   { ceremony, generatedKey, registration },
   { challenge, origin, rpID, version, algorithms, attestationPolicy, at = now() },
+  hold,
 ) {
   rawExtension(version);
   const isCreate = Boolean(ceremony.response?.attestationObject);
@@ -157,7 +166,7 @@ export function verifySigningKeyGeneration(
   );
   const aaguid = auth.subarray(37, 53);
   requireThat(equal(aaguid, parent.aaguid), 'RAW_ATTESTATION_AAGUID');
-  const trust = verifiedChain(statement.get('x5c'), attestationPolicy, at);
+  const trust = verifiedChain(statement.get('x5c'), attestationPolicy, at, hold);
   const attestationKey = trust.leaf.publicKey,
     leaves = [trust.leaf];
   if (isCreate) {
@@ -166,6 +175,7 @@ export function verifySigningKeyGeneration(
       parentObject.get('attStmt').get('x5c'),
       attestationPolicy,
       at,
+      hold,
     );
     requireThat(
       equal(parentTrust.rootHash, trust.rootHash) && equal(parentTrust.leaf.spki, trust.leaf.spki),

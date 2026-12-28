@@ -20,7 +20,7 @@ import { encryptCMS, decryptCMS, documentDecryptionKey } from './protection.mjs'
 import { snapshotIssuanceScope, issuanceAuthorityScope } from './enrollment-scope.mjs';
 import { requireAuthorities } from './control-authority.mjs';
 import { AuthorityError, statusAuthorityQueries } from './authority-history.mjs';
-import { reportingFaults } from './no-revocation.mjs';
+import { reportingConstraints, reportingFaults } from './no-revocation.mjs';
 
 export { documentDecryptionKey };
 
@@ -56,8 +56,10 @@ function recipientBinding(certificate, subjectID) {
  * refused after its status, so a revocation keeps its own reason.
  */
 export function admitDocumentRecipient(evidence, trust, at = now()) {
-  return reportingFaults(undefined, (hold) => admittedRecipient(evidence, trust, at, hold));
+  return admitting(evidence, trust, at);
 }
+const admitting = (evidence, trust, at, hold) =>
+  reportingFaults(hold, (hold) => admittedRecipient(evidence, trust, at, hold));
 function admittedRecipient({ certificate, rar, status }, trust, at, hold) {
   const profileID = 'CERTCONCORD-DOC-ENC-v1',
     cert = parseCertificate(certificate),
@@ -187,14 +189,18 @@ export function encryptDocument(
       deliveryID.length === 32,
     'DOCUMENT_ENCRYPTION_INPUT',
   );
-  const admitted = recipients.map(({ evidence, trust }) => {
-    requireThat(equal(trust.trustDomainID, trustDomainID), 'DOCUMENT_RECIPIENT_DOMAIN');
-    return admitDocumentRecipient(evidence, trust, at);
+  // A path constraint of one recipient is reported after the checks of all of them.
+  const admitted = reportingConstraints(undefined, (hold) => {
+    const admitted = recipients.map(({ evidence, trust }) => {
+      requireThat(equal(trust.trustDomainID, trustDomainID), 'DOCUMENT_RECIPIENT_DOMAIN');
+      return admitting(evidence, trust, at, hold);
+    });
+    requireThat(
+      new Set(admitted.map((r) => r.binding.keyID.toString('hex'))).size === admitted.length,
+      'DOCUMENT_DUPLICATE_RECIPIENT',
+    );
+    return admitted;
   });
-  requireThat(
-    new Set(admitted.map((r) => r.binding.keyID.toString('hex'))).size === admitted.length,
-    'DOCUMENT_DUPLICATE_RECIPIENT',
-  );
   const header = {
     schemaVersion: 1,
     profile: DOCUMENT_ENCRYPTION_PROFILE,

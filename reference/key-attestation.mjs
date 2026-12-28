@@ -1,4 +1,4 @@
-import { X509Certificate, createPublicKey, verify as cryptoVerify } from 'node:crypto';
+import { X509Certificate, verify as cryptoVerify } from 'node:crypto';
 import {
   D,
   H,
@@ -11,9 +11,18 @@ import {
   intValue,
   spki,
   b64u,
+  certificateFromDER,
+  publicFromJWK,
 } from './core.mjs';
-import { parseCertificate, validateKeyUsage } from './pki.mjs';
-import { reportingFaults } from './no-revocation.mjs';
+import {
+  certificateSignedBy,
+  issuingRoot,
+  issuingRoots,
+  isEndEntity,
+  parseCertificate,
+  validateKeyUsage,
+} from './pki.mjs';
+import { reportingConstraints, reportingFaults } from './no-revocation.mjs';
 import { p1363ToDER } from './ecdsa.mjs';
 import { decodeJSON } from './json.mjs';
 
@@ -124,8 +133,9 @@ const webauthn = Object.freeze({
   criticalAnchorConstraints: false,
 });
 const trustAnchors = (roots) =>
-  roots.map((b) => (b instanceof X509Certificate ? b : new X509Certificate(b)));
-const issuedBy = (cert, issuer) => cert.checkIssued(issuer) && cert.verify(issuer.publicKey);
+  roots.map((b) => (b instanceof X509Certificate ? b : certificateFromDER(b)));
+const issuedBy = (cert, issuer) =>
+  cert.checkIssued(issuer) && certificateSignedBy(cert, issuer.publicKey);
 function distinctCertificates(chain, x5c) {
   // The evidence hash covers the submitted bytes, so each entry must be exactly one certificate.
   fail(
@@ -134,8 +144,12 @@ function distinctCertificates(chain, x5c) {
   );
   fail(new Set(chain.map((c) => c.fingerprint256)).size === chain.length, 'CHAIN_LOOP');
 }
-const noteFaults = (chain, hold) => {
-  for (const cert of chain) hold(parseCertificate(cert.raw).extensions, 'KEY_ATTESTATION');
+// The path constraints of `anchor` are not read.
+const noteFaults = (chain, hold, anchor) => {
+  for (const [i, cert] of chain.entries())
+    hold(parseCertificate(cert.raw).extensions, 'KEY_ATTESTATION', {
+      place: cert === anchor ? undefined : i === 0 ? 'LEAF' : 'CA',
+    });
 };
 const currentStatus = (s, at) =>
   s?.status === 'GOOD' &&
@@ -145,7 +159,7 @@ const currentStatus = (s, at) =>
   Buffer.isBuffer(s.evidenceHash) &&
   s.evidenceHash.length === 64;
 /** Checks the certificates of a path, leaf first, and returns the earliest end of their validity. */
-function checkPath(chain, at, rules, visit) {
+function checkPath(chain, at, rules, visit, selected) {
   let expiry = Infinity;
   let nonSelfIssuedCAsBelow = 0;
   for (let i = 0; i < chain.length; i++) {
@@ -176,7 +190,11 @@ function checkPath(chain, at, rules, visit) {
       );
       if (fields.length === 2) pathLength = intValue(fields[1]);
     }
-    if (i === 0) fail(!cert.ca && (!bits || bits[0] & 128), 'LEAF_USAGE');
+    if (i === 0)
+      fail(
+        !cert.ca && isEndEntity(parsed.extensions) && (!bits || bits[0] & 128),
+        'LEAF_USAGE',
+      );
     else {
       fail(cert.ca && (!bits || bits[0] & 4), 'CA_USAGE');
       fail(bc?.critical || (anchor && !rules.criticalAnchorConstraints), 'CA_CONSTRAINTS');
@@ -184,7 +202,8 @@ function checkPath(chain, at, rules, visit) {
         fail(pathLength >= BigInt(nonSelfIssuedCAsBelow), 'PATH_LENGTH');
     }
     if (i + 1 < chain.length) {
-      fail(issuedBy(cert, chain[i + 1]), 'CHAIN_SIGNATURE');
+      // The search for the root has verified the signature under the one that it selected.
+      fail(chain[i + 1] === selected || issuedBy(cert, chain[i + 1]), 'CHAIN_SIGNATURE');
       visit?.(cert, chain[i + 1]);
     }
     if (i > 0 && !equal(parsed.issuer, parsed.subject)) nonSelfIssuedCAsBelow++;
@@ -193,10 +212,11 @@ function checkPath(chain, at, rules, visit) {
 }
 /**
  * The path of an Android, Apple or PSCP attestation up to a selected root. A certificate that
- * contradicts itself about revocation, the root included, is refused after every status.
+ * contradicts itself about revocation, the root included, is refused after every status. So is a
+ * path constraint below the root that is not processed, or it is noted with the `hold` of a caller.
  */
-export function verifiedChain(x5c, policy, at) {
-  return reportingFaults(undefined, (hold) => chainFacts(x5c, policy, at, hold));
+export function verifiedChain(x5c, policy, at, hold) {
+  return reportingFaults(hold, (hold) => chainFacts(x5c, policy, at, hold));
 }
 function chainFacts(x5c, { roots, status }, at, hold) {
   fail(
@@ -207,24 +227,31 @@ function chainFacts(x5c, { roots, status }, at, hold) {
     'CHAIN',
   );
   fail(Array.isArray(roots) && roots.length > 0 && typeof status === 'function', 'TRUST_POLICY');
-  const chain = x5c.map((b) => new X509Certificate(b)),
+  const chain = x5c.map((b) => certificateFromDER(b)),
     anchors = trustAnchors(roots);
   distinctCertificates(chain, x5c);
-  let root = anchors.find((r) => equal(r.raw, chain.at(-1).raw));
+  let root = anchors.find((r) => equal(r.raw, chain.at(-1).raw)),
+    selected;
   if (!root) {
-    root = anchors.find((r) => issuedBy(chain.at(-1), r));
+    root = selected = issuingRoot(chain.at(-1), anchors, (r) => chain.at(-1).checkIssued(r));
     fail(root, 'UNTRUSTED_ROOT');
     chain.push(root);
   }
   fail(chain.length >= 2, 'SELF_ATTESTED');
   const evidence = [];
-  const expiry = checkPath(chain, at, strict, (cert, issuer) => {
-    // Status is fetched or validated by the trusted server adapter, never supplied as a client claim.
-    const s = status(cert, { at, issuer });
-    fail(currentStatus(s, at), 'STATUS');
-    evidence.push(s.evidenceHash);
-  });
-  noteFaults(chain, hold);
+  const expiry = checkPath(
+    chain,
+    at,
+    strict,
+    (cert, issuer) => {
+      // Status is fetched or validated by the trusted server adapter, never supplied as a client claim.
+      const s = status(cert, { at, issuer });
+      fail(currentStatus(s, at), 'STATUS');
+      evidence.push(s.evidenceHash);
+    },
+    selected,
+  );
+  noteFaults(chain, hold, chain.at(-1));
   return {
     chain,
     leaf: parseCertificate(chain[0].raw),
@@ -239,15 +266,21 @@ function chainFacts(x5c, { roots, status }, at, hold) {
  * why it could not be decided: a trust anchor or a status is missing. Every status is asked for
  * before that answer, so that one unknown status does not hide the revocation of another one. A
  * certificate below the trust anchor that contradicts itself about revocation is refused after them.
+ * A path constraint there that is not processed is the reason before any missing input.
  */
 export function attestationPathReason(x5c, policy, at) {
-  return reportingFaults(undefined, (hold) => undecidedPathReason(x5c, policy, at, hold));
+  try {
+    return reportingFaults(undefined, (hold) => undecidedPathReason(x5c, policy, at, hold));
+  } catch (error) {
+    if (error.code !== 'KEY_ATTESTATION_CERTIFICATE_CONSTRAINTS_UNSUPPORTED') throw error;
+    return 'CERTIFICATE_CONSTRAINTS_UNSUPPORTED';
+  }
 }
 function undecidedPathReason(x5c, { roots, status }, at, hold) {
   fail(Array.isArray(roots), 'TRUST_POLICY');
   let sent;
   try {
-    sent = x5c.map((b) => new X509Certificate(b));
+    sent = x5c.map((b) => certificateFromDER(b));
   } catch {
     fail(false, 'CHAIN_ENCODING');
   }
@@ -256,9 +289,12 @@ function undecidedPathReason(x5c, { roots, status }, at, hold) {
     last = sent.at(-1),
     leafIsAnchor = anchors.some((r) => equal(r.raw, sent[0].raw));
   // Several anchors can have the name and key of the issuer, for example a renewed root.
-  const paths = anchors
-    .filter((r) => !equal(r.raw, last.raw) && issuedBy(last, r))
-    .map((r) => [...sent, r]);
+  const { issuers } = issuingRoots(
+      last,
+      anchors,
+      (r) => !equal(r.raw, last.raw) && last.checkIssued(r),
+    ),
+    paths = issuers.map((r) => [...sent, r]);
   if (sent.length > 1 && anchors.some((r) => equal(r.raw, last.raw))) paths.unshift(sent);
   const anchored = paths.length > 0;
   if (!anchored) {
@@ -275,7 +311,11 @@ function undecidedPathReason(x5c, { roots, status }, at, hold) {
       refusal ??= error;
     }
   if (!path) throw refusal;
-  noteFaults(anchored ? path.slice(0, -1) : path, hold);
+  // An anchor that is sent as the leaf is an anchor. A certificate that issued itself is the root of
+  // the sender, also when no anchor is configured.
+  const top = leafIsAnchor ? path[0] : issuedBy(last, last) ? last : undefined;
+  if (anchored) noteFaults(path.slice(0, -1), hold);
+  else noteFaults(path, hold, top);
   let reason = anchored ? null : leafIsAnchor ? 'TRUST_ANCHOR_IS_LEAF' : 'TRUST_ANCHOR_MISSING';
   if (typeof status !== 'function') return reason ?? 'STATUS_MISSING';
   for (let i = 0; i + 1 < path.length; i++) {
@@ -300,11 +340,11 @@ function matchesKey(leaf, holderPublicKey) {
     'SUBJECT_KEY',
   );
 }
-export function verifyAndroidKeyAttestation(
-  evidence,
-  { holderPublicKey, challenge, at = now(), policy },
-) {
-  const chain = verifiedChain(evidence.x5c, policy, at);
+export function verifyAndroidKeyAttestation(evidence, options, hold) {
+  return reportingConstraints(hold, (hold) => androidKeyFacts(evidence, options, hold));
+}
+function androidKeyFacts(evidence, { holderPublicKey, challenge, at = now(), policy }, hold) {
+  const chain = verifiedChain(evidence.x5c, policy, at, hold);
   matchesKey(chain.leaf, holderPublicKey);
   // Only the first attestation extension walking from the trusted root is authoritative.
   // This profile requires that certificate to be the submitted holder leaf.
@@ -411,11 +451,11 @@ export function verifyAndroidKeyAttestation(
     statusEvidenceHash: chain.statusEvidenceHash,
   };
 }
-export function verifyAppleManagedAttestation(
-  evidence,
-  { holderPublicKey, challenge, at = now(), policy },
-) {
-  const chain = verifiedChain(evidence.x5c, policy, at);
+export function verifyAppleManagedAttestation(evidence, options, hold) {
+  return reportingConstraints(hold, (hold) => appleManagedFacts(evidence, options, hold));
+}
+function appleManagedFacts(evidence, { holderPublicKey, challenge, at = now(), policy }, hold) {
+  const chain = verifiedChain(evidence.x5c, policy, at, hold);
   matchesKey(chain.leaf, holderPublicKey);
   fail(
     equal(
@@ -520,10 +560,7 @@ export function verifyTPMCertify(evidence, { holderPublicKey, challenge, at = no
     y = pub.sized();
   pub.end();
   fail(x.length === 32 && y.length === 32, 'TPM_POINT');
-  const publicKey = createPublicKey({
-    format: 'jwk',
-    key: { kty: 'EC', crv: 'P-256', x: b64u(x), y: b64u(y) },
-  });
+  const publicKey = publicFromJWK({ kty: 'EC', crv: 'P-256', x: b64u(x), y: b64u(y) });
   fail(equal(spki(publicKey), spki(holderPublicKey)), 'SUBJECT_KEY');
   const info = new TPMReader(evidence.certInfo);
   fail(info.u32() === 0xff544347 && info.u16() === 0x8017, 'TPM_CERTIFY_TYPE');
@@ -578,7 +615,11 @@ export function verifyTPMCertify(evidence, { holderPublicKey, challenge, at = no
     enrollmentEvidenceHash: ak.enrollmentEvidenceHash,
   };
 }
-export function assessKeyAttestation(evidence, options) {
+/**
+ * Checks one key attestation under the policy of its format. A path constraint of its certificates
+ * that is not processed is reported last, or noted with the `hold` of a caller that checks more.
+ */
+export function assessKeyAttestation(evidence, options, hold) {
   const { holderPublicKey, policy, allowUnattested = false, at = now() } = options;
   evidence ??= { format: 'none' };
   const fields = {
@@ -616,7 +657,11 @@ export function assessKeyAttestation(evidence, options) {
     },
     validate = validators[evidence.format];
   fail(validate, 'UNSUPPORTED_FORMAT');
-  const result = validate(evidence, { ...options, policy: policy.formats[evidence.format], at });
+  const result = validate(
+    evidence,
+    { ...options, policy: policy.formats[evidence.format], at },
+    hold,
+  );
   return {
     schemaVersion: 1,
     format: evidence.format,

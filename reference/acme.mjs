@@ -1,5 +1,5 @@
 import { resolveTxt } from 'node:dns/promises';
-import { X509Certificate, createPublicKey } from 'node:crypto';
+import { createPublicKey } from 'node:crypto';
 import {
   random,
   b64u,
@@ -12,6 +12,7 @@ import {
   spki,
   parseDER,
   oidText,
+  certificateFromDER,
 } from './core.mjs';
 import { decodeJSON } from './json.mjs';
 import { signJWS, verifyJWS, decodeJWS, publicJWK, importPublicJWK, thumbprint } from './jose.mjs';
@@ -238,7 +239,7 @@ export class ACMEClient {
     // reports, as a non-enumerable classicalTier, the tier of a classical end-entity key.
     let tier;
     try {
-      tier = classicalKeyTier(new X509Certificate(chain).publicKey);
+      tier = classicalKeyTier(certificateFromDER(chain).publicKey);
     } catch {
       // A chain whose leaf key Node cannot read reports no tier; the bytes are unchanged.
     }
@@ -668,7 +669,7 @@ export class ACMEService {
         const approval = await this.authorizeFinalize({ csr, order, accountID: kid, deviceProofs });
         requireThat(approval, 'ACME_RA_DENIED');
         certificate = await this.issue({ csr, approval, profile: order.profile });
-        x = new X509Certificate(certificate);
+        x = certificateFromDER(certificate);
         requireThat(
           x.publicKey.export({ type: 'spki', format: 'der' }).equals(parsed.spki),
           'ACME_CERTIFICATE_KEY',

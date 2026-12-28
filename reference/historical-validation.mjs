@@ -10,6 +10,7 @@ import { requireAuthorities } from './control-authority.mjs';
 import { isRevocationProbe } from './authority-history.mjs';
 import { copyStatusQuery, requireStatusDecision } from './status-result.mjs';
 import { failureMark } from './timestamp.mjs';
+import { constraintsOnly, faultHold } from './no-revocation.mjs';
 import {
   VerificationError,
   VerificationEvaluation,
@@ -101,6 +102,16 @@ export function verifyPreservedDocument({
       },
     };
   };
+  // A path constraint of a TSA certificate is reported after what the proofs show at their bounds.
+  // The result still names the timestamps with unevaluated revocation records.
+  const recordFaults = faultHold(),
+    statusFaults = faultHold(),
+    constrained = (result, { faults }) => {
+      const fault = faults.length ? verificationOutcome(faults[0]) : undefined;
+      if (!fault || !outranks(fault, result)) return result;
+      const { unevaluatedRevocation } = result;
+      return unevaluatedRevocation ? Object.freeze({ ...fault, unevaluatedRevocation }) : fault;
+    };
   const timestampStatuses = [];
   let firstLayerCountsAt;
   const originalProof = evaluate(() => {
@@ -109,24 +120,29 @@ export function verifyPreservedDocument({
       (evidenceRecord instanceof Uint8Array && evidenceRecord.length === 0)
     )
       throw new VerificationError('HISTORICAL_BYTES_UNPROVEN', 'INDETERMINATE', 'time');
-    const { result, countsAt } = evaluateERSOriginalProof(evidenceRecord, originalBytes, {
-      ...preservationPolicy,
-      resolveTimestamp(token) {
-        const selected = preservationPolicy.resolveTimestamp(token);
-        if (typeof selected?.status !== 'function') return selected;
-        return {
-          ...selected,
-          status(query) {
-            timestampStatuses.push({
-              evaluate: selected.status,
-              postQuantumSubset: selected.postQuantumSubset,
-              query: copyStatusQuery(query),
-            });
-            return selected.status(query);
-          },
-        };
+    const { result, countsAt } = evaluateERSOriginalProof(
+      evidenceRecord,
+      originalBytes,
+      {
+        ...preservationPolicy,
+        resolveTimestamp(token) {
+          const selected = preservationPolicy.resolveTimestamp(token);
+          if (typeof selected?.status !== 'function') return selected;
+          return {
+            ...selected,
+            status(query) {
+              timestampStatuses.push({
+                evaluate: selected.status,
+                postQuantumSubset: selected.postQuantumSubset,
+                query: copyStatusQuery(query),
+              });
+              return selected.status(query);
+            },
+          };
+        },
       },
-    });
+      constraintsOnly(recordFaults.hold),
+    );
     firstLayerCountsAt = countsAt;
     return { overall: 'VALID', ...result };
   });
@@ -142,6 +158,7 @@ export function verifyPreservedDocument({
           originalStatusProof,
           historicalKnowledgeTime,
           currentKnowledgeTime,
+          constraintsOnly(statusFaults.hold),
         ),
       )
     : undefined;
@@ -149,7 +166,7 @@ export function verifyPreservedDocument({
   const selectedResolver = selectedStatusProof
     ? new VerificationEvaluation().authority(authorityResolver)
     : undefined;
-  const historicalBytesVisibility = evaluate(() => {
+  const visibility = evaluate(() => {
     if (originalProof.overall !== 'VALID')
       return { overall: originalProof.overall, reason: originalProof.reason };
     if (P > historicalKnowledgeTime)
@@ -166,6 +183,7 @@ export function verifyPreservedDocument({
       );
     return { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' };
   });
+  const historicalBytesVisibility = constrained(visibility, recordFaults);
   // The record covers the document timestamp token inside the original bytes at P. It is offered
   // only when the evaluated package still carries that token and P is before the end of its TSA
   // certificate. Otherwise the relying party's own proof is passed on unchanged, and so is a
@@ -249,15 +267,13 @@ export function verifyPreservedDocument({
               proofFailures.push(
                 new VerificationError(statusProof.reason, statusProof.overall, 'status'),
               );
+            proofFailures.push(...statusFaults.faults);
             if (originalProof.overall === 'VALID' && P <= historicalKnowledgeTime) {
               if (query.stateTime > P)
                 proofFailures.push(
                   new VerificationError('HISTORICAL_STATUS_PROOF_TIME', 'INVALID', 'status'),
                 );
-              else if (
-                historicalBytesVisibility.overall === 'VALID' &&
-                statusProof.overall === 'VALID'
-              )
+              else if (visibility.overall === 'VALID' && statusProof.overall === 'VALID')
                 queries.push({
                   ...query,
                   stateTime: Math.min(P, statusProof.proofOfExistenceUpperBound),
@@ -277,7 +293,7 @@ export function verifyPreservedDocument({
               S: query.stateTime,
               H: query.knowledgeTime,
               B: queries[1]?.stateTime ?? null,
-              proof: statusProof,
+              proof: constrained(statusProof, statusFaults),
               authority: authorityFailure
                 ? verificationOutcome(authorityFailure)
                 : { overall: 'VALID', reason: 'ORIGINAL_STATUS_AUTHORITY_ADMITTED' },
@@ -357,7 +373,7 @@ export function verifyPreservedDocument({
     preservation,
     historicalAuthorization,
     currentAdmissibility,
-    ...(selectedStatusProof ? [statusProof] : []),
+    ...(selectedStatusProof ? [constrained(statusProof, statusFaults)] : []),
     // An established original status-authority failure is part of the decision itself.
     ...(selectedStatusProof ? statusAdmission.map((row) => row.authority) : []),
   ];
@@ -367,11 +383,14 @@ export function verifyPreservedDocument({
     ) ?? 'VALID';
   return Object.freeze({
     ...(selectedStatusProof
-      ? { originalStatusProof: statusProof, originalStatusAdmission: statusAdmission }
+      ? {
+          originalStatusProof: constrained(statusProof, statusFaults),
+          originalStatusAdmission: statusAdmission,
+        }
       : {}),
     overall,
     preservation,
-    originalProof,
+    originalProof: constrained(originalProof, recordFaults),
     historicalBytesVisibility,
     historicalAuthorization,
     currentAdmissibility,

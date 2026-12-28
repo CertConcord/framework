@@ -1,5 +1,4 @@
 import koffi from 'koffi';
-import { createPublicKey } from 'node:crypto';
 import {
   requireThat,
   b64u,
@@ -8,6 +7,7 @@ import {
   spki,
   verify,
   requireClassicalPrimitive,
+  publicFromJWK,
 } from './core.mjs';
 import { p1363ToDER } from './providers.mjs';
 import {
@@ -90,9 +90,11 @@ export class WindowsTPMProvider {
     const b = Buffer.alloc(size[0]);
     this.check(this.api.ExportKey(handle, 0, 'ECCPUBLICBLOB', null, b, b.length, size, 0));
     requireThat(b.readUInt32LE(0) === 0x31534345 && b.readUInt32LE(4) === 32, 'TPM_CURVE');
-    return createPublicKey({
-      key: { kty: 'EC', crv: 'P-256', x: b64u(b.subarray(8, 40)), y: b64u(b.subarray(40, 72)) },
-      format: 'jwk',
+    return publicFromJWK({
+      kty: 'EC',
+      crv: 'P-256',
+      x: b64u(b.subarray(8, 40)),
+      y: b64u(b.subarray(40, 72)),
     });
   }
   property(handle, name) {

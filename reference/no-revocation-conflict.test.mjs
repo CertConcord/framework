@@ -310,7 +310,7 @@ test('a source without a store verifies a refused history again with another ver
       ['EXAMPLE_REVOKED', [1]],
       ['TSA_NO_REVOCATION_CONFLICT', [1, 2]],
       ['EXAMPLE_REVOKED', [1]],
-      ['TSA_NO_REVOCATION_CONFLICT', [1, 2]],
+      ['TSA_NO_REVOCATION_CONFLICT', [1, 3]],
     ]) {
       reason = next;
       calls.length = 0;
@@ -318,7 +318,7 @@ test('a source without a store verifies a refused history again with another ver
       // The first verifier keeps what it accepts, so it never sees the refused history.
       assert.deepEqual(calls, expected, next);
     }
-    assert.equal(made, 2);
+    assert.equal(made, 3);
     // Only an INVALID result of the second verification is added.
     for (const [value, overall, expected] of [
       [second, 'STATUS_REVOKED', 'INVALID/STATUS_REVOKED'],
@@ -339,7 +339,7 @@ test('a source without a store verifies a refused history again with another ver
     second = ['INVALID', 'STATUS_REVOKED'];
     calls.length = 0;
     const result = verifier.verify({ originalBytes, evidenceRecord });
-    assert.deepEqual(calls, [1, 2]);
+    assert.deepEqual(calls, [1, made]);
     assert.equal(result.reason, 'EXAMPLE_REVOKED');
     assert.equal(result.currentAdmissibility.reason, 'STATUS_REVOKED');
   } finally {

@@ -22,6 +22,7 @@ import {
 import { requireAuthorityQuorum } from './control-authority.mjs';
 import { verifyCSR } from './enrollment.mjs';
 import { readControl } from './state.mjs';
+import { reportingConstraints } from './no-revocation.mjs';
 import {
   RRA,
   OID,
@@ -56,6 +57,7 @@ const voidingFailures = new Set([
   'MTC_UNKNOWN_CRITICAL_EXTENSION',
   'MTC_CERTIFICATE_PROFILE',
   'MTC_NO_REVOCATION_CONFLICT',
+  'MTC_CERTIFICATE_CONSTRAINTS_UNSUPPORTED',
   'MTC_DOCUMENT_KEY_ALGORITHM',
   'CERTIFICATE_PROFILE_KEY_ALGORITHM',
   'CERTIFICATE_KEY_ALGORITHM_UNSUPPORTED',
@@ -79,6 +81,8 @@ const requestRefusals = new Set([
   'PASSKEY_ATTESTATION_POLICY_CHANGED',
   'PASSKEY_ISSUANCE_ALREADY_ACTIVE',
   'PASSKEY_ISSUANCE_BINDING',
+  // The stored attestation of the binding does not change, so a retry gets the same answer.
+  'KEY_ATTESTATION_CERTIFICATE_CONSTRAINTS_UNSUPPORTED',
 ]);
 const refusesRequest = (error) =>
   error instanceof AuthorityError ? error.overall === 'INVALID' : requestRefusals.has(error?.code);
@@ -174,12 +178,12 @@ export class MTCIssuer {
           (this.keyBindings && a.keyBindingID),
         'PASSKEY_ADMISSION_REQUIRED',
       );
-      const admitted =
-        a.profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1'
-          ? this.keyBindings.forIssuance(a.keyBindingID, { ...a, csr })
-          : null;
-      if (admitted) requireThat(equal(admitted.hash, a.keyBindingHash), 'PASSKEY_RA_BINDING');
-      return admitted;
+      if (a.profileID !== 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1') return null;
+      return reportingConstraints(undefined, (hold) => {
+        const admitted = this.keyBindings.forIssuance(a.keyBindingID, { ...a, csr }, hold);
+        requireThat(equal(admitted.hash, a.keyBindingHash), 'PASSKEY_RA_BINDING');
+        return admitted;
+      });
     };
     let admission;
     try {

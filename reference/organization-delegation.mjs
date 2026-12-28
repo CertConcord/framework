@@ -447,9 +447,13 @@ function credentialChecks(run, context, document, sim, retainedStatus) {
     authority(run, context, trust.statusCertificate, 'STATUS_AUTHORITY', credentialScope);
   }
   for (const fault of faults)
-    addCheck(run.checks, 'credential-no-revocation', () => {
-      throw fault;
-    });
+    addCheck(
+      run.checks,
+      fault.overall === 'INVALID' ? 'credential-no-revocation' : 'credential-path-constraint',
+      () => {
+        throw fault;
+      },
+    );
   authority(run, context, trust.certificate, 'DOCUMENT_SEAL', scope(context, 'ORGANIZATION_SEAL'));
   return {
     certificate,

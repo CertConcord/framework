@@ -19,7 +19,7 @@ import { inspectEvidencePackage } from './evidence-plan.mjs';
 import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
 import { verifyStatusPreservation } from './status-preservation.mjs';
 import { failureMark } from './timestamp.mjs';
-import { faultHold } from './no-revocation.mjs';
+import { constraintsOnly, faultHold } from './no-revocation.mjs';
 import { verifyRegistrationBinding } from './document-evidence.mjs';
 import { verifyOrganizationExecutionEvidence } from './execution-binding.mjs';
 import {
@@ -403,9 +403,12 @@ class HistoricalKnowledge {
     this.full = false;
     this.durable = durable;
   }
+  get size() {
+    return this.targets.size + this.statuses.size + this.certificates.size;
+  }
   keep(map, id, value) {
     if (map.has(id)) return;
-    if (this.targets.size + this.statuses.size + this.certificates.size >= 4096) {
+    if (this.size >= 4096) {
       this.full = true;
       return;
     }
@@ -421,21 +424,23 @@ class HistoricalKnowledge {
     const hashes = new Set(raw.map((v) => sha512(v).toString('hex')));
     return [...this.targets.values()].filter((v) => hashes.has(v.objectHash.toString('hex')));
   }
-  organization(result, P, checks, retainedTargets = []) {
+  // What `withheld` names is compared with the retained observations but not retained.
+  organization(result, P, checks, withheld, retainedTargets = []) {
     const targetID = (v) => v.objectType + ':' + v.objectID.toString('hex');
     const usedKeys = new Set(result.usedKeyIDs ?? []);
     const targets = result.targetObservations ?? [],
       incoming = result.statusObservations ?? [];
     for (const target of retainedTargets) usedKeys.add(target.subjectKeyID.toString('hex'));
-    for (const value of targets)
+    for (const value of targets.filter((v) => !withheld(v.semanticHash)))
       this.keep(this.targets, targetID(value) + ':' + value.semanticHash.toString('hex'), value);
-    for (const value of incoming)
+    for (const value of incoming.filter((v) => !withheld(v.semanticHash)))
       this.keep(
         this.statuses,
         targetID(value) + ':' + value.epoch + ':' + value.semanticHash.toString('hex'),
         value,
       );
-    const rows = [...this.statuses.values()];
+    const known = [...this.targets.values(), ...targets.filter((v) => withheld(v.semanticHash))],
+      rows = [...this.statuses.values(), ...incoming.filter((v) => withheld(v.semanticHash))];
     checks.add('retained-organization-incidents', 'status', () => {
       const epochs = new Map();
       for (const row of rows) {
@@ -462,7 +467,7 @@ class HistoricalKnowledge {
         }
       }
       for (const target of targets) {
-        for (const old of this.targets.values())
+        for (const old of known)
           need(
             targetID(old) !== targetID(target) || equal(old.semanticHash, target.semanticHash),
             'ORG_TARGET_CONFLICT',
@@ -485,7 +490,8 @@ class HistoricalKnowledge {
         reason: 'ORG_HISTORY_KNOWLEDGE_LIMIT',
       });
   }
-  certificate(statements, P, K, checks, currentStatements = statements) {
+  certificate(statements, P, K, checks, withheld, currentStatements = statements) {
+    const semanticHash = (body) => H('CertificateStatus', body);
     let publicationRollback = false;
     if (this.durable) {
       for (const body of currentStatements) {
@@ -503,14 +509,17 @@ class HistoricalKnowledge {
           publicationRollback = true;
       }
     }
-    for (const body of statements)
-      this.keep(this.certificates, H('CertificateStatus', body).toString('hex'), body);
+    for (const body of statements.filter((v) => !withheld(semanticHash(v))))
+      this.keep(this.certificates, semanticHash(body).toString('hex'), body);
     checks.add('retained-certificate-incidents', 'status', () => {
       need(!publicationRollback, 'ORG_CERTIFICATE_STATUS_ROLLBACK');
       const publications = new Map();
-      for (const body of this.certificates.values()) {
+      for (const body of [
+        ...this.certificates.values(),
+        ...statements.filter((v) => withheld(semanticHash(v))),
+      ]) {
         const id = body.certificateID.toString('hex') + ':' + body.publishedAt;
-        const semantic = H('CertificateStatus', body);
+        const semantic = semanticHash(body);
         need(
           !publications.has(id) || equal(publications.get(id), semantic),
           'ORG_CERTIFICATE_STATUS_CONFLICT',
@@ -662,22 +671,20 @@ function credentialView(
       // the separately supplied preservation material is unavailable.
       admitAt(body.publishedAt);
       const separatelyPreserved = !member.original && Object.hasOwn(member, 'evidenceRecord');
-      admitAt(
-        member.original
-          ? P
-          : separatelyPreserved
-            ? preservation.carried('CERTIFICATE_STATUS', position(i), () =>
-                verifyStatusPreservation(
-                  member,
-                  body.publishedAt,
-                  trust,
-                  K,
-                  preservation,
-                  'ORG_CERTIFICATE_STATUS',
-                ),
-              )
-            : K,
-      );
+      const { proofTime, constrained } = separatelyPreserved
+        ? preservation.carried('CERTIFICATE_STATUS', position(i), () =>
+            verifyStatusPreservation(
+              member,
+              body.publishedAt,
+              trust,
+              K,
+              preservation,
+              'ORG_CERTIFICATE_STATUS',
+              preservation.hold,
+            ),
+          )
+        : { proofTime: member.original ? P : K, constrained: false };
+      admitAt(proofTime);
       const decision = evaluateStatus(body, {
         stateTime: statusTime,
         knowledgeTime: K,
@@ -690,6 +697,11 @@ function credentialView(
           decision.overall,
         );
       statements.push(body);
+      preservation.place(H('CertificateStatus', body), {
+        status: body.status,
+        constrained,
+        original: member.original,
+      });
       if (!member.original) currentStatements.push(body);
       if (decision.overall !== 'INVALID' || decision.reason === 'STATUS_REVOKED')
         onAdmission?.({
@@ -731,7 +743,13 @@ function credentialView(
     );
   });
   for (const fault of faults)
-    checks.absorb('original-credential-no-revocation', 'qualification', verificationOutcome(fault));
+    checks.absorb(
+      fault.overall === 'INVALID'
+        ? 'original-credential-no-revocation'
+        : 'original-credential-path-constraint',
+      'qualification',
+      verificationOutcome(fault),
+    );
   return { statements, currentStatements };
 }
 
@@ -745,7 +763,9 @@ export function createOrganizationHistoryVerifier(options) {
 }
 
 // The admission observer is supplied only by the opaque source implementation.
-// It reports authenticated raw material; it cannot supply an authorization. `publications` is the
+// It reports authenticated raw material; it cannot supply an authorization. The observer is told
+// with `withheld` what a new record does not keep, and returns whether it keeps the material.
+// `publications` is the
 // source's map with the serial and the revocation record counts of each publication token that
 // carries any. The source empties and fills it.
 function createHistoryVerifier(options, onAdmission, publications) {
@@ -784,18 +804,52 @@ function createHistoryVerifier(options, onAdmission, publications) {
       let original, knowledge, protection, proof, initialProof;
       // A preserved statement can be verified more than once; its place is reported once.
       const carriedStatus = new Map();
+      // Path constraints of the TSA certificates of preserved statements. They are reported with the
+      // current view, the only one that reads such statements, after what the statements show.
+      const statusFaults = faultHold(),
+        proofFaults = faultHold();
+      // Whether an observation, by its semantic hash, is not retained. One that says that something
+      // is good is not when a timestamp that dates it has a TSA certificate with a path constraint:
+      // the result is refused, so it must not decide a later one. A revocation is retained. The
+      // timestamp of the original dates the original statements and every organization object.
+      const places = new Map(),
+        withheld = (hash) => places.get(hash.toString('hex')) === true,
+        place = (hash, { status, constrained = false, original }) => {
+          const id = hash.toString('hex'),
+            refused = constrained || (original && proofFaults.faults.length > 0);
+          places.set(id, refused && status !== 'REVOKED' && places.get(id) !== false);
+        },
+        placeTargets = (observations) => {
+          for (const { semanticHash } of observations) place(semanticHash, { original: true });
+        },
+        observe =
+          onAdmission &&
+          ((event) => {
+            if (event.kind === 'organization-target') placeTargets([event.observation]);
+            const hash =
+              event.kind === 'certificate-status'
+                ? H('CertificateStatus', event.body)
+                : event.observation.semanticHash;
+            if (onAdmission({ ...event, withheld: withheld(hash) }))
+              places.set(hash.toString('hex'), false);
+          }),
+        previous = { knowledge: lastKnowledge, retained: retainedKnowledge.size };
       const statusPreservation = {
+        place,
+        hold: constraintsOnly(statusFaults.hold),
         hashValidUntil: preservation.hashValidUntil,
         resolveTimestamp: timestampResolver,
-        // Runs verifyStatusPreservation and keeps its list, also when it fails.
+        // Runs verifyStatusPreservation and keeps its list, also when it fails. `constrained` is
+        // whether a TSA certificate of the record has a path constraint.
         carried(evidence, index, verify) {
           const keep = (list) => {
             if (list) carriedStatus.set(evidence + ':' + index, { evidence, index, list });
           };
           try {
-            const { proofTime, unevaluatedRevocation } = verify();
+            const noted = statusFaults.faults.length,
+              { proofTime, unevaluatedRevocation } = verify();
             keep(unevaluatedRevocation);
-            return proofTime;
+            return { proofTime, constrained: statusFaults.faults.length > noted };
           } catch (error) {
             keep(failureMark(error));
             throw error;
@@ -841,12 +895,20 @@ function createHistoryVerifier(options, onAdmission, publications) {
           const bound = preservation.dataValidUntil ?? protection.validUntil;
           need(integer(bound) && bound > 0, 'ORG_HISTORY_PROTECTION_POLICY');
           requireRecord();
-          return verifyERSOriginalProof(input.evidenceRecord, input.originalBytes, {
-            ...preservation,
-            dataValidUntil: Math.min(bound, protection.validUntil),
-            resolveTimestamp: timestampResolver,
-          });
+          return verifyERSOriginalProof(
+            input.evidenceRecord,
+            input.originalBytes,
+            {
+              ...preservation,
+              dataValidUntil: Math.min(bound, protection.validUntil),
+              resolveTimestamp: timestampResolver,
+            },
+            constraintsOnly(proofFaults.hold),
+          );
         });
+      // The bound of the first timestamp still serves to find a revocation.
+      if (proofFaults.faults.length)
+        checks.absorb('original-proof', 'time', verificationOutcome(proofFaults.faults[0]));
       const archiveChecks = new Checks();
       if (original && knowledge && protection)
         proof = archiveChecks.add('preservation', 'time', () => {
@@ -916,7 +978,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
               : {}),
           },
           P,
-          onAdmission,
+          observe,
           statusPreservation,
         );
       }
@@ -932,21 +994,27 @@ function createHistoryVerifier(options, onAdmission, publications) {
           P,
           resolve,
           new Checks(),
-          onAdmission,
+          observe,
           statusPreservation,
         );
         if (!Number.isFinite(P))
           for (const body of independentCertificates.statements)
-            retainedKnowledge.keep(
-              retainedKnowledge.certificates,
-              H('CertificateStatus', body).toString('hex'),
-              body,
-            );
+            if (!withheld(H('CertificateStatus', body)))
+              retainedKnowledge.keep(
+                retainedKnowledge.certificates,
+                H('CertificateStatus', body).toString('hex'),
+                body,
+              );
       }
       const view = (latest) => {
         const run = new Checks();
         let admissionChecks,
           organizationKnowledgeChecked = false;
+        const finish = (details) => {
+          if (latest && statusFaults.faults.length)
+            run.absorb('status-preservation', 'time', verificationOutcome(statusFaults.faults[0]));
+          return run.result('ORG_HISTORY_AUTHORIZED', details);
+        };
         const includeIndependentFailures = () => {
           if (!organizationKnowledgeChecked)
             for (const check of admissionChecks?.checks ?? [])
@@ -958,6 +1026,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
             independent,
             P,
             admissionChecks,
+            withheld,
             retainedKnowledge.matchingTargets(original),
           );
         }
@@ -967,6 +1036,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
             P,
             K,
             run,
+            withheld,
             independentCertificates.currentStatements,
           );
         for (const row of checks.checks)
@@ -982,7 +1052,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
             overall: 'INDETERMINATE',
             reason: 'ORG_HISTORY_TIME_UNAVAILABLE',
           });
-          return run.result('ORG_HISTORY_AUTHORIZED', {
+          return finish({
             scope,
             stateTime: P ?? null,
             knowledgeTime: time ?? null,
@@ -999,7 +1069,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
             overall: 'INDETERMINATE',
             reason: 'ORG_HISTORY_KNOWLEDGE_UNAVAILABLE',
           });
-          return run.result('ORG_HISTORY_AUTHORIZED', { scope, stateTime: P, knowledgeTime: null });
+          return finish({ scope, stateTime: P, knowledgeTime: null });
         }
         const selected = latest
           ? knowledge
@@ -1062,10 +1132,12 @@ function createHistoryVerifier(options, onAdmission, publications) {
                   currentStatusObservations: independent?.currentStatusObservations ?? [],
                 }
               : result;
+            placeTargets(admitted.targetObservations ?? []);
             retainedKnowledge.organization(
               admitted,
               P,
               run,
+              withheld,
               retainedKnowledge.matchingTargets(original),
             );
             organizationKnowledgeChecked = true;
@@ -1080,7 +1152,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
             P,
             resolve,
             run,
-            latest ? onAdmission : undefined,
+            latest ? observe : undefined,
             statusPreservation,
           ),
         );
@@ -1091,13 +1163,17 @@ function createHistoryVerifier(options, onAdmission, publications) {
               P,
               K,
               run,
+              withheld,
               certificateStatements.currentStatements,
             ),
           );
-        return run.result('ORG_HISTORY_AUTHORIZED', { scope, stateTime: P, knowledgeTime: time });
+        return finish({ scope, stateTime: P, knowledgeTime: time });
       };
       const historicalAuthorization = view(false),
         currentAdmissibility = view(true);
+      // What is not retained does not set the earliest time of the next verification either.
+      if ([...places.values()].includes(true) && retainedKnowledge.size === previous.retained)
+        lastKnowledge = previous.knowledge;
       checks.absorb('preservation', 'time', preserved);
       checks.absorb('historical-authorization', 'authorization', historicalAuthorization);
       checks.absorb('current-admissibility', 'authorization', currentAdmissibility);

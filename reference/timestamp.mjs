@@ -15,6 +15,8 @@ import {
   now,
 } from './core.mjs';
 import {
+  certificateSignedBy,
+  isEndEntity,
   algID,
   OID,
   generalizedTime,
@@ -586,9 +588,11 @@ function evaluatedToken(token, options, { collectProfileFailure = false } = {}, 
 }
 
 export function verifyTimestampToken(token, options, hold) {
-  const { info, subsetFailure } = evaluateTimestampToken(token, options, {}, hold);
-  if (subsetFailure) throw subsetFailure;
-  return info;
+  return reportingFaults(hold, (hold) => {
+    const { info, subsetFailure } = evaluateTimestampToken(token, options, {}, hold);
+    if (subsetFailure) throw subsetFailure;
+    return info;
+  });
 }
 
 function verifySelectedTimestampToken(
@@ -751,7 +755,7 @@ function externalTokenInfo(
   const anchorName = parseDER(trustedIssuerName),
     parsedCertificate = parseCertificate(certificate, { deferUnsupported: true }),
     compositeSignature = compositeSignatureAlgorithms.has(parsedCertificate.algorithm);
-  hold(parsedCertificate.extensions, 'TSA');
+  hold(parsedCertificate.extensions, 'TSA', { place: 'LEAF' });
   requireThat(
     anchorName.tag === 0x30 && anchorName.children?.length > 0 &&
       equal(anchorName.raw, trustedIssuerName) &&
@@ -767,9 +771,10 @@ function externalTokenInfo(
   requireThat((usage[0] & 0xc0) !== 0, 'TSA_KEY_USAGE');
   requireThat(
     !cert.ca &&
+      isEndEntity(parsedCertificate.extensions) &&
       cert.keyUsage?.length === 1 &&
       cert.keyUsage[0] === '1.3.6.1.5.5.7.3.8' &&
-      (compositeSignature || cert.verify(issuerKey)),
+      (compositeSignature || certificateSignedBy(cert, issuerKey)),
     'TSA_TRUST_OR_EKU',
   );
   const t = parseDER(certificate).children[0].children,

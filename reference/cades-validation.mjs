@@ -1,7 +1,7 @@
-import { X509Certificate } from 'node:crypto';
 import { isIP } from 'node:net';
 import { domainToASCII, domainToUnicode } from 'node:url';
 import {
+  certificateFromDER,
   parseDER,
   oidText,
   intValue,
@@ -10,7 +10,12 @@ import {
   requireThat,
   ProtocolError,
 } from './core.mjs';
-import { parseCertificate, validateKeyUsage, generalizedTime } from './pki.mjs';
+import {
+  certificateSignedBy,
+  parseCertificate,
+  validateKeyUsage,
+  generalizedTime,
+} from './pki.mjs';
 import { noRevocationFault } from './no-revocation.mjs';
 import { checkSignature } from './signature-algorithms.mjs';
 import { sameDistinguishedName } from './x509-name.mjs';
@@ -116,7 +121,7 @@ function p256(key) {
 function certificate(raw) {
   requireThat(Buffer.isBuffer(raw), 'CADES_CERTIFICATE_STRUCTURE');
   const parsed = parseCertificate(raw),
-    native = new X509Certificate(raw);
+    native = certificateFromDER(raw);
   if (parsed.serial === 0n)
     throw Object.assign(new ProtocolError('CADES_CERTIFICATE_SERIAL_UNSUPPORTED'), {
       overall: 'UNSUPPORTED',
@@ -1014,11 +1019,13 @@ function validateMaterial({
   capture(() => certificateUsage(root, 'ROOT'));
   capture(() =>
     requireThat(
-      equal(root.subject, root.issuer) && root.native.verify(root.publicKey),
+      equal(root.subject, root.issuer) && certificateSignedBy(root.native, root.publicKey),
       'CADES_ROOT_SIGNATURE',
     ),
   );
-  capture(() => requireThat(leaf.native.verify(root.publicKey), 'CADES_CERTIFICATE_SIGNATURE'));
+  capture(() =>
+    requireThat(certificateSignedBy(leaf.native, root.publicKey), 'CADES_CERTIFICATE_SIGNATURE'),
+  );
   capture(() => authorityKeyBinding(leaf.extensions.get('2.5.29.35'), root));
   within(root, 'CADES_ROOT_TIME');
   const issuerCheck = authority(policy, root, 'ISSUER', stateTime, knowledgeTime);

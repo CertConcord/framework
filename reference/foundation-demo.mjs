@@ -965,6 +965,13 @@ export async function runFoundationDemo({
         binding,
         verification,
         authorities,
+        // Signs a control body (OperationPermit, ExecutionReceipt) under the demo's activation
+        // authority, for synthetic negative fixtures.
+        signControl: (label, body) =>
+          p.signCMS(
+            { content: c.D(label, body), certificate: activationAuthority.certificate },
+            activationAuthority.privateKey,
+          ),
       });
     return {
       bundle,

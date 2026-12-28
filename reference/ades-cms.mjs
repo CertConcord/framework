@@ -1,4 +1,4 @@
-import { X509Certificate, createHash, verify as verifySignature } from 'node:crypto';
+import { createHash, verify as verifySignature } from 'node:crypto';
 import {
   ProtocolError,
   parseDER,
@@ -12,6 +12,7 @@ import {
   intValue,
   equal,
   keyID,
+  certificateFromDER,
 } from './core.mjs';
 import { OID, algID, attribute } from './pki.mjs';
 import { classicalExceptionKnown, classicalExceptionCovers } from './classical-exceptions.mjs';
@@ -326,7 +327,7 @@ function one(parsed, id) {
   return attrs[0]?.values[0];
 }
 function certificateIdentity(raw) {
-  const x509 = new X509Certificate(raw),
+  const x509 = certificateFromDER(raw),
     tbs = parseDER(raw).children[0].children;
   const offset = tbs[0].tag === 0xa0 ? 1 : 0;
   return { x509, sid: seq(tbs[offset + 2].raw, tbs[offset].raw) };
@@ -529,7 +530,7 @@ function inspectSignature(parsed, failures, profile = 'CADES', externalCertifica
       signatureOID === ECDSA_SHA256 &&
       certificateCandidates.some((raw) => {
         try {
-          const key = new X509Certificate(raw).publicKey;
+          const key = certificateFromDER(raw).publicKey;
           return (
             key.asymmetricKeyType === 'ec' &&
             verifySignature('sha256', parsed.tbs, key, parsed.si[5].value)
@@ -984,7 +985,7 @@ export function inspectRFC3161Token(token, { request, externalCertificates = [] 
         .replace(/(\.\d*?[1-9])0+Z$/, '$1Z');
       check(canonical === timeText, 'CADES_TIMESTAMP_TIME_ENCODING');
       const tsaName = encoded.children.slice(5).find((n) => n.tag === 0xa0);
-      if (tsaName && signature.certificate) {
+      if (tsaName && signature?.certificate) {
         check(
           tsaName.children.length === 1 && tsaName.children[0].tag === 0xa4,
           'CADES_TSA_NAME_UNSUPPORTED',

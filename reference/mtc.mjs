@@ -556,7 +556,7 @@ function checkedMTCTBS(
   hold,
 ) {
   const c = Buffer.isBuffer(certificate) ? parseTBS(certificate) : certificate;
-  hold(c.extensions, 'MTC', 'MTC_CERTIFICATE_PROFILE');
+  hold(c.extensions, 'MTC', { malformed: 'MTC_CERTIFICATE_PROFILE', place: 'LEAF' });
   requireThat(
     (caID === undefined || equal(c.issuer, anchorName(caID))) &&
       c.algorithm === OID.mtc &&
@@ -618,10 +618,14 @@ export function issueMTC(
 ) {
   mtcLogID(caID, logNumber);
   for (const cosigner of cosigners) trustAnchorID(cosigner.id);
-  requireMTCTBS(tbs, { caID, profileID, entries, index });
-  entries.slice(start, end).forEach(requireRecognizedLogEntry);
-  const root = treeHash(entries.slice(start, end)),
-    inclusion = inclusionProof(entries, index, start, end);
+  const { root, inclusion } = reportingFaults(undefined, (hold) => {
+    requireMTCTBS(tbs, { caID, profileID, entries, index }, hold);
+    entries.slice(start, end).forEach(requireRecognizedLogEntry);
+    return {
+      root: treeHash(entries.slice(start, end)),
+      inclusion: inclusionProof(entries, index, start, end),
+    };
+  });
   const signatures = cosigners.map((c) => ({
     cosignerID: c.id,
     signature: sign(

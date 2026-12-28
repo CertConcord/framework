@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { historyCases, matrix, storedHistoryCases } from './no-revocation-fixtures.mjs';
+import {
+  historyCases,
+  matrix,
+  selectFault,
+  storedHistoryCases,
+} from './no-revocation-fixtures.mjs';
 
 // The organization history with every status of the certificate, and with the RFC 9608 conflict in
 // each certificate that it reads and in none. `results` and `roles` are those of the other entries.
@@ -108,5 +113,64 @@ test('a source that stores its records refuses the conflict, also in older recor
     [changed]: 'TSA_REQUEST_BINDING',
     'good, in a store written before': CONFLICT,
     'revoked in a store written before, now missing': 'STATUS_REVOKED',
+  });
+});
+
+test('an organization history with a path constraint is unsupported and still reports a revocation', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
+  t.after(() => selectFault('noRevAvail'));
+  selectFault('policyConstraints');
+  const delegations = [];
+  const cases = async function* () {
+    for await (const row of historyCases())
+      if (row.status === 'good, delegation revoked') delegations.push(row);
+      else yield row;
+  };
+  await matrix(cases(), expected, {
+    inspect({ entry, where, status, result }, constraint) {
+      if (!constraint) return;
+      const label = `${entry} | ${where} | ${status}`;
+      assert(
+        [
+          ...result.checks,
+          ...['preservation', 'currentAdmissibility'].flatMap((view) => result[view].checks ?? []),
+        ].some(({ overall, reason }) => overall === 'UNSUPPORTED' && reason === constraint),
+        label,
+      );
+      // The first archive timestamp and the credential have checks of their own.
+      const { checks } = where === archive ? result : result.currentAdmissibility,
+        own = {
+          [archive]: 'original-proof',
+          leaf: 'original-credential-path-constraint',
+        }[where];
+      if (own)
+        assert(
+          checks.some(({ check, reason }) => check === own && reason === constraint),
+          label,
+        );
+      if (status === 'revoked')
+        assert.equal(result.currentAdmissibility.reason, 'STATUS_REVOKED', label);
+    },
+  });
+  assert.deepEqual(
+    delegations.map(({ where, result }) => [where, result.overall, result.reason]),
+    ['none', renewal].map((where) => [where, 'INVALID', 'ORG_STATUS_REVOKED']),
+  );
+});
+
+test('a source that stores its records reads a revocation behind a path constraint', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
+  t.after(() => selectFault('noRevAvail'));
+  selectFault('policyConstraints');
+  const results = {},
+    refused = 'UNSUPPORTED/TSA_CERTIFICATE_CONSTRAINTS_UNSUPPORTED';
+  for await (const { status, result } of storedHistoryCases())
+    results[status] = `${result.overall}/${result.reason}`;
+  assert.deepEqual(results, {
+    'revoked, new store': 'INVALID/STATUS_REVOKED',
+    'good, after a refused history': refused,
+    [changed]: 'INVALID/TSA_REQUEST_BINDING',
+    'good, in a store written before': refused,
+    'revoked in a store written before, now missing': 'INVALID/STATUS_REVOKED',
   });
 });

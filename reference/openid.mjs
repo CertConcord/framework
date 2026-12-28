@@ -1,8 +1,16 @@
-import { createPublicKey, createPrivateKey, X509Certificate, randomInt } from 'node:crypto';
+import { createPublicKey, createPrivateKey, randomInt } from 'node:crypto';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { decodeJSON } from './json.mjs';
 import { evaluateStatusEvidence } from './status-result.mjs';
-import { reportingFaults } from './no-revocation.mjs';
+import {
+  constraintsOnly,
+  faultHold,
+  hasFaults,
+  noteFaults,
+  reportingConstraints,
+  reportingConstraintsAsync,
+  reportingFaults,
+} from './no-revocation.mjs';
 import { statusURIAllowed } from './status-uri.mjs';
 import { StatusTokenCache, admitsTTL, assessStatus } from './status-cache.mjs';
 import {
@@ -33,6 +41,7 @@ import {
   parseDER,
   intValue,
   requireClassicalPrimitive,
+  certificateFromDER,
 } from './core.mjs';
 import {
   signJWS,
@@ -45,11 +54,12 @@ import {
   issueSDJWT,
   verifySDJWT,
   presentSDJWT,
+  selectSDJWT,
   verifyDPoP,
   encryptJWE,
   decryptJWE,
 } from './jose.mjs';
-import { parseCertificate } from './pki.mjs';
+import { certificateSignedBy, isEndEntity, issuingRoot, parseCertificate } from './pki.mjs';
 import { ISO_18013_IDENTITY, OPENID_TRANSPORT } from './classical-exceptions.mjs';
 import {
   MDOC_CONFIG,
@@ -59,6 +69,7 @@ import {
   issuerCertificate,
   verifyMdoc,
   presentMdoc,
+  selectMdocItems,
   openidTranscript,
   mdocActivationPresentation,
 } from './mdoc.mjs';
@@ -80,6 +91,14 @@ const CODE_LIFETIME = 60,
   REPLAY_SKEW = 30;
 const CLIENT_AUTH_METHODS = ['private_key_jwt', 'attest_jwt_client_auth'];
 const commitBeforeThrow = new WeakSet();
+/**
+ * What a status token shows whose signer has a path constraint that is not processed (`faults`). A
+ * revocation counts for this presentation. No cache holds the token (`withheld`), because it proves
+ * no other status. It removes an older held token, which can lack a revocation that the new one has.
+ */
+export function constrainedStatus(examined, faults) {
+  return faults.length ? { ...examined, withheld: true } : examined;
+}
 // Pre-authorized codes, issuer_state values and authorization codes are bearer values. The
 // journal keys their rows by a hash, as it does for access and refresh tokens.
 export function grantKey(value) {
@@ -92,8 +111,10 @@ function txCodeHash(salt, txCode) {
 }
 /**
  * Check an x5c path and its selected root. A certificate of the path, or the root, that contradicts
- * itself about revocation is refused last, or noted with the `hold` of a caller that reports it. No
- * status is read here, so no reason of this function says whether the credential was revoked.
+ * itself about revocation is refused last, or noted with the `hold` of a caller that reports it. So
+ * is a path constraint of a certificate of the path that is not processed; those of the root are
+ * not read. No status is read here, so no reason of this function says whether the credential was
+ * revoked.
  */
 export function verifyX5C(header, roots, options, hold) {
   return reportingFaults(hold, (hold) => verifiedX5C(header, roots, options, hold));
@@ -105,13 +126,13 @@ function verifiedX5C(header, roots, { at = now(), expectedLeaf } = {}, hold) {
   );
   const chain = header.x5c.map((s) => {
     requireThat(typeof s === 'string' && s.length <= 65536, 'X5C_SIZE');
-    return new X509Certificate(Buffer.from(s, 'base64'));
+    return certificateFromDER(Buffer.from(s, 'base64'));
   });
-  const constraints = (cert, isCA, caBelow) => {
+  const constraints = (cert, isCA, caBelow, place = isCA ? 'CA' : 'LEAF') => {
     const parsed = parseCertificate(cert.raw),
       basic = parsed.extensions.get('2.5.29.19'),
       usage = parsed.extensions.get('2.5.29.15');
-    hold(parsed.extensions, 'X5C');
+    hold(parsed.extensions, 'X5C', { place });
     requireThat(basic?.critical && usage?.critical, 'X5C_CONSTRAINTS_REQUIRED');
     const bc = parseDER(basic.value),
       ku = parseDER(usage.value);
@@ -120,7 +141,8 @@ function verifiedX5C(header, roots, { at = now(), expectedLeaf } = {}, hold) {
         ku.tag === 3 &&
         ku.value.length >= 2 &&
         (ku.value[1] & (isCA ? 4 : 128)) !== 0 &&
-        cert.ca === isCA,
+        cert.ca === isCA &&
+        (isCA || isEndEntity(parsed.extensions)),
       'X5C_KEY_USAGE',
     );
     if (isCA && bc.children.length === 2)
@@ -133,6 +155,7 @@ function verifiedX5C(header, roots, { at = now(), expectedLeaf } = {}, hold) {
     requireThat(at >= parsed.notBefore && at < parsed.notAfter, 'X5C_TIME');
   };
   if (expectedLeaf) requireThat(equal(chain[0].raw, expectedLeaf), 'X5C_PIN');
+  // Success refuses the leaf here, so the rule about points of small order does not apply.
   requireThat(!chain[0].verify(chain[0].publicKey), 'X5C_SELF_SIGNED_LEAF');
   for (let i = 0; i < chain.length; i++) {
     const cert = chain[i];
@@ -142,50 +165,54 @@ function verifiedX5C(header, roots, { at = now(), expectedLeaf } = {}, hold) {
       'X5C_TIME',
     );
     if (i > 0) requireThat(cert.ca, 'X5C_NOT_CA');
-    const issuer =
-      chain[i + 1] ?? roots.find((r) => cert.issuer === r.subject && cert.verify(r.publicKey));
+    const issuer = chain[i + 1] ?? issuingRoot(cert, roots, (r) => cert.issuer === r.subject);
     requireThat(
-      issuer && cert.issuer === issuer.subject && cert.verify(issuer.publicKey),
+      issuer && cert.issuer === issuer.subject && certificateSignedBy(cert, issuer.publicKey),
       'X5C_TRUST',
     );
-    if (i === chain.length - 1) constraints(issuer, true, i);
+    if (i === chain.length - 1) constraints(issuer, true, i, 'ANCHOR');
     if (i === chain.length - 1)
       requireThat(!roots.some((r) => equal(r.raw, cert.raw)), 'X5C_ROOT_INCLUDED');
   }
   return chain[0];
 }
 export function verifyWalletAttestation(attestation, pop, { roots, clientID, issuer, journal }) {
-  const leaf = verifyX5C(decodeJWS(attestation).header, roots),
-    a = verifyJWT(attestation, leaf.publicKey, { typ: 'oauth-client-attestation+jwt' }).claims;
-  requireThat(
-    a.sub === clientID && typeof a.iss === 'string' && a.exp > now() && a.cnf?.jwk,
-    'WALLET_ATTESTATION',
-  );
-  const k = importPublicJWK(a.cnf.jwk),
-    p = verifyJWT(pop, k, {
-      typ: 'oauth-client-attestation-pop+jwt',
-      audience: issuer,
-      maxAge: 120,
-    }).claims;
-  requireThat(
-    p.iss === clientID && typeof p.jti === 'string' && !journal.get('wallet-pop', p.jti),
-    'WALLET_POP',
-  );
-  journal.put('wallet-pop', p.jti, { expiresAt: now() + 120 });
-  return a;
+  const { claims, jti } = reportingConstraints(undefined, (hold) => {
+    const leaf = verifyX5C(decodeJWS(attestation).header, roots, undefined, hold),
+      a = verifyJWT(attestation, leaf.publicKey, { typ: 'oauth-client-attestation+jwt' }).claims;
+    requireThat(
+      a.sub === clientID && typeof a.iss === 'string' && a.exp > now() && a.cnf?.jwk,
+      'WALLET_ATTESTATION',
+    );
+    const k = importPublicJWK(a.cnf.jwk),
+      p = verifyJWT(pop, k, {
+        typ: 'oauth-client-attestation-pop+jwt',
+        audience: issuer,
+        maxAge: 120,
+      }).claims;
+    requireThat(
+      p.iss === clientID && typeof p.jti === 'string' && !journal.get('wallet-pop', p.jti),
+      'WALLET_POP',
+    );
+    return { claims: a, jti: p.jti };
+  });
+  journal.put('wallet-pop', jti, { expiresAt: now() + 120 });
+  return claims;
 }
-export function verifyKeyAttestation(attestation, { roots, nonce, holderJWK }) {
-  const leaf = verifyX5C(decodeJWS(attestation).header, roots),
-    a = verifyJWT(attestation, leaf.publicKey, { typ: 'key-attestation+jwt', maxAge: 300 }).claims;
-  requireThat(
-    a.exp > now() &&
-      a.nonce === nonce &&
-      Array.isArray(a.attested_keys) &&
-      a.attested_keys.length > 0 &&
-      a.attested_keys.some((k) => thumbprint(k) === thumbprint(holderJWK)),
-    'KEY_ATTESTATION',
-  );
-  return a;
+export function verifyKeyAttestation(attestation, { roots, nonce, holderJWK }, hold) {
+  return reportingConstraints(hold, (hold) => {
+    const leaf = verifyX5C(decodeJWS(attestation).header, roots, undefined, hold),
+      a = verifyJWT(attestation, leaf.publicKey, { typ: 'key-attestation+jwt', maxAge: 300 }).claims;
+    requireThat(
+      a.exp > now() &&
+        a.nonce === nonce &&
+        Array.isArray(a.attested_keys) &&
+        a.attested_keys.length > 0 &&
+        a.attested_keys.some((k) => thumbprint(k) === thumbprint(holderJWK)),
+      'KEY_ATTESTATION',
+    );
+    return a;
+  });
 }
 
 // The status lists of one issuer. `uri` names the first list. `uriFor(n)` names list n for
@@ -901,7 +928,10 @@ export class CredentialIssuer {
     });
     return r.value;
   }
-  credential(params, headers = {}, { defer = false } = {}) {
+  // The holder keys and the grant of a credential request, or the stored result of a retry. A path
+  // constraint of a key attestation is reported after every other check of the request. The
+  // transaction around the endpoint then keeps nothing, not even the use of the nonce.
+  admittedRequest(params, headers, defer, hold) {
     const access = this.access(headers, this.issuer + '/credential');
     requireThat(
       [CONFIG_ID, MDOC_CONFIG].includes(params.credential_configuration_id) &&
@@ -928,11 +958,11 @@ export class CredentialIssuer {
       requireThat(!p.iss || p.iss === access.clientID, 'invalid_proof');
       requireThat(typeof p.nonce === 'string', 'invalid_nonce');
       if (this.requireKeyAttestation || h.key_attestation)
-        verifyKeyAttestation(h.key_attestation, {
-          roots: this.keyAttestationRoots,
-          nonce: p.nonce,
-          holderJWK: h.jwk,
-        });
+        verifyKeyAttestation(
+          h.key_attestation,
+          { roots: this.keyAttestationRoots, nonce: p.nonce, holderJWK: h.jwk },
+          hold,
+        );
       if (params.credential_configuration_id === MDOC_CONFIG)
         requireThat(
           this.mdocProofAlgorithms.includes(h.alg) &&
@@ -974,13 +1004,9 @@ export class CredentialIssuer {
       // A stored result is returned only while its authorization still holds, so an identical
       // retry after a device binding is revoked is refused like a new request.
       authorize();
-      return previous.value.result;
+      return { previous };
     }
     requireThat(!offer.value.issued, 'invalid_credential_request');
-    const remember = (result) => {
-      this.journal.put('credential-results', access.offerID, { requestHash, result });
-      return result;
-    };
     this.journal.put('offers', access.offerID, { ...offer.value, issued: true }, offer.revision);
     authorize();
     // Every check of the request comes before the first mint: a mint may append to a credential
@@ -993,6 +1019,18 @@ export class CredentialIssuer {
         throw new ProtocolError('invalid_encryption_parameters');
       }
     }
+    return { access, holderKeys, offer, requestHash };
+  }
+  credential(params, headers = {}, { defer = false } = {}) {
+    const { access, holderKeys, offer, requestHash, previous } = reportingConstraints(
+      undefined,
+      (hold) => this.admittedRequest(params, headers, defer, hold),
+    );
+    if (previous) return previous.value.result;
+    const remember = (result) => {
+      this.journal.put('credential-results', access.offerID, { requestHash, result });
+      return result;
+    };
     const credentials = holderKeys.map((k) => {
       const status = this.status.allocate(this.statusReservations(offer.value));
       if (this.mintCredential)
@@ -1354,7 +1392,19 @@ export class PresentationVerifier {
   }
   // `refreshStatus` requests a new status token instead of using a held one. It defaults to true
   // for an activation, whose result becomes signing evidence.
-  async response(id, jwe, { sessionID, mode = 'direct_post.jwt', refreshStatus } = {}) {
+  async response(id, jwe, options) {
+    const { row, answered, responseCode, result } = await reportingConstraintsAsync((hold) =>
+      this.#presented(id, jwe, options, hold),
+    );
+    this.journal.put('vp', id, { ...answered, responseCode, result }, row.revision);
+    return { redirect_uri: this.baseURL + '/complete/' + id + '?response_code=' + responseCode };
+  }
+  async #presented(
+    id,
+    jwe,
+    { sessionID, mode = 'direct_post.jwt', refreshStatus } = {},
+    hold,
+  ) {
     const row = this.journal.get('vp', id),
       r = row?.value;
     requireThat(
@@ -1392,9 +1442,12 @@ export class PresentationVerifier {
             equal(r.identityProfileHash, identityProfileHash(issuer.identityProfile)),
           'IDENTITY_ISSUER_POLICY',
         );
-      verifyX5C({ x5c: [certificate.toString('base64')] }, this.trustRoots, {
-        expectedLeaf: issuer.certificate,
-      });
+      verifyX5C(
+        { x5c: [certificate.toString('base64')] },
+        this.trustRoots,
+        { expectedLeaf: issuer.certificate },
+        hold,
+      );
       const recipient = r.request.client_metadata.jwks.keys[0],
         sessionTranscript = openidTranscript({
           clientID: this.clientID,
@@ -1407,18 +1460,22 @@ export class PresentationVerifier {
         ? new Map([[NAMESPACE, new Map([['activation_hash', r.activationHash]])]])
         : new Map();
       // A live OpenID4VP presentation: the named ISO 18013 identity live-use exception.
-      const v = verifyMdoc(bytes, {
-        issuerKey: issuer.publicKey,
-        certificate,
-        classicalException: ISO_18013_IDENTITY,
-        sessionTranscript,
-        requested: requestedNamespaces(query.claims.map((c) => c.path)),
-        docType: query.meta.doctype_value,
-        certificateProfile: r.identityIssuerID
-          ? issuer.identityProfile.certificateProfile
-          : issuer.certificateProfile,
-        expectedDeviceClaims,
-      });
+      const v = verifyMdoc(
+        bytes,
+        {
+          issuerKey: issuer.publicKey,
+          certificate,
+          classicalException: ISO_18013_IDENTITY,
+          sessionTranscript,
+          requested: requestedNamespaces(query.claims.map((c) => c.path)),
+          docType: query.meta.doctype_value,
+          certificateProfile: r.identityIssuerID
+            ? issuer.identityProfile.certificateProfile
+            : issuer.certificateProfile,
+          expectedDeviceClaims,
+        },
+        hold,
+      );
       credential = {
         mso: v.mso,
         claims: isoPlain(
@@ -1466,7 +1523,12 @@ export class PresentationVerifier {
         untrusted = decodeJSON(decodeJWS(issuerJWT).payload);
       issuer = this.issuerRegistry.get(untrusted.iss);
       requireThat(issuer, 'UNTRUSTED_ISSUER');
-      verifyX5C(decodeJWS(issuerJWT).header, this.trustRoots, { expectedLeaf: issuer.certificate });
+      verifyX5C(
+        decodeJWS(issuerJWT).header,
+        this.trustRoots,
+        { expectedLeaf: issuer.certificate },
+        hold,
+      );
       credential = verifySDJWT(token, issuer.publicKey, {
         issuer: untrusted.iss,
         vct: VC_TYPE,
@@ -1526,15 +1588,23 @@ export class PresentationVerifier {
         refresh: refreshStatus ?? r.activationHash.length > 0,
         retrieve: (options) => issuer.fetchStatus(status.uri, options),
         verify: (statusToken) => {
+          const chain = faultHold();
           if (statusToken !== undefined)
-            verifyX5C(decodeJWS(statusToken).header, this.trustRoots, {
-              expectedLeaf: issuer.certificate,
-            });
-          return examineStatusList(statusToken, {
-            publicKey: issuer.publicKey,
-            uri: status.uri,
-            index: status.idx,
-          });
+            verifyX5C(
+              decodeJWS(statusToken).header,
+              this.trustRoots,
+              { expectedLeaf: issuer.certificate },
+              constraintsOnly(chain.hold),
+            );
+          noteFaults(hold, chain.faults);
+          return constrainedStatus(
+            examineStatusList(statusToken, {
+              publicKey: issuer.publicKey,
+              uri: status.uri,
+              index: status.idx,
+            }),
+            chain.faults,
+          );
         },
       });
       requireThat(assessment.overall === 'VALID', assessment.reason);
@@ -1562,20 +1632,9 @@ export class PresentationVerifier {
           : {}),
       };
     // The one-time response decryption key has served its purpose once the row leaves REQUESTED.
-    const answered = { ...r };
+    const answered = { ...r, status: mode === 'dc_api.jwt' ? 'COMPLETED' : 'AWAITING_REDIRECT' };
     delete answered.privateKey;
-    this.journal.put(
-      'vp',
-      id,
-      {
-        ...answered,
-        status: mode === 'dc_api.jwt' ? 'COMPLETED' : 'AWAITING_REDIRECT',
-        responseCode,
-        result,
-      },
-      row.revision,
-    );
-    return { redirect_uri: this.baseURL + '/complete/' + id + '?response_code=' + responseCode };
+    return { row, answered, responseCode, result };
   }
   complete(id, { sessionID, responseCode }) {
     const row = this.journal.get('vp', id),
@@ -1641,54 +1700,69 @@ export function walletPresentation(
   signedRequest,
   { credential, holderKey, verifierRoots, expectedResponseOrigin, origin, approveTransaction },
 ) {
-  const r = parseVPRequest(signedRequest, { verifierRoots, expectedResponseOrigin, origin });
-  const queries = r.dcql_query?.credentials;
-  requireThat(
-    queries?.length === 1 &&
-      queries[0].format === 'dc+sd-jwt' &&
-      Array.isArray(queries[0].meta?.vct_values) &&
-      queries[0].meta.vct_values.some((value) => value === VC_TYPE),
-    'DCQL_QUERY',
-  );
-  const q = queries[0];
-  requireThat(
-    q.claims?.every((c) => c.path.length === 1 && typeof c.path[0] === 'string'),
-    'DCQL_CLAIM_PATH',
-  );
-  const keys = r.client_metadata?.jwks?.keys,
-    recipient = keys?.find((k) => k.alg === 'ECDH-ES' && k.use === 'enc' && k.crv === 'P-256');
-  requireThat(recipient && recipient.kid, 'VP_ENCRYPTION_KEY');
-  if (r.transaction_data) {
-    requireThat(typeof approveTransaction === 'function', 'TRANSACTION_CONSENT_REQUIRED');
-    for (const encoded of r.transaction_data) {
-      const t = decodeJSON(unb64u(encoded));
-      requireThat(
+  const { r, q, claimNames, encrypt, known } = reportingConstraints(undefined, (hold) => {
+    const r = parseVPRequest(
+      signedRequest,
+      { verifierRoots, expectedResponseOrigin, origin },
+      hold,
+    );
+    const queries = r.dcql_query?.credentials;
+    requireThat(
+      queries?.length === 1 &&
+        queries[0].format === 'dc+sd-jwt' &&
+        Array.isArray(queries[0].meta?.vct_values) &&
+        queries[0].meta.vct_values.some((value) => value === VC_TYPE),
+      'DCQL_QUERY',
+    );
+    const q = queries[0];
+    requireThat(
+      q.claims?.every((c) => c.path.length === 1 && typeof c.path[0] === 'string'),
+      'DCQL_CLAIM_PATH',
+    );
+    const keys = r.client_metadata?.jwks?.keys,
+      recipient = keys?.find((k) => k.alg === 'ECDH-ES' && k.use === 'enc' && k.crv === 'P-256');
+    requireThat(recipient && recipient.kid, 'VP_ENCRYPTION_KEY');
+    if (r.transaction_data)
+      requireThat(typeof approveTransaction === 'function', 'TRANSACTION_CONSENT_REQUIRED');
+    const claimNames = q.claims.map((c) => c.path[0]),
+      encrypt = responseEncryption(r, recipient),
+      known = (t) =>
         t.type === 'urn:certconcord:activation:1' &&
-          t.credential_ids?.includes(q.id) &&
-          (!t.transaction_data_hashes_alg || t.transaction_data_hashes_alg.includes('sha-256')) &&
-          approveTransaction(t) === true,
-        'TRANSACTION_DECLINED',
-      );
+        t.credential_ids?.includes(q.id) &&
+        (!t.transaction_data_hashes_alg || t.transaction_data_hashes_alg.includes('sha-256'));
+    if (hasFaults(hold)) {
+      // The holder is not asked about a request that is refused, and nothing is signed for it.
+      for (const encoded of r.transaction_data || [])
+        requireThat(known(decodeJSON(unb64u(encoded))), 'TRANSACTION_DECLINED');
+      selectSDJWT(credential, claimNames);
+      encrypt({});
     }
+    return { r, q, claimNames, encrypt, known };
+  });
+  for (const encoded of r.transaction_data || []) {
+    const t = decodeJSON(unb64u(encoded));
+    requireThat(known(t) && approveTransaction(t) === true, 'TRANSACTION_DECLINED');
   }
   const vp = presentSDJWT(credential, holderKey, {
     audience: r.response_mode === 'dc_api.jwt' ? 'origin:' + origin : r.client_id,
     nonce: r.nonce,
-    claimNames: q.claims.map((c) => c.path[0]),
+    claimNames,
     transactionData: r.transaction_data,
   });
-  const enc = r.client_metadata.encrypted_response_enc_values_supported.includes('A256GCM')
-    ? 'A256GCM'
-    : 'A128GCM';
   return {
-    response: encryptJWE({ state: r.state, vp_token: { [q.id]: [vp] } }, recipient, {
-      enc,
-      kid: recipient.kid,
-      classicalException: OPENID_TRANSPORT,
-    }),
+    response: encrypt({ state: r.state, vp_token: { [q.id]: [vp] } }),
     responseURI: r.response_uri,
   };
 }
+/** Encrypts a response to the key and with the algorithm that the request selects. */
+const responseEncryption = (r, recipient) => (response) =>
+  encryptJWE(response, recipient, {
+    enc: r.client_metadata.encrypted_response_enc_values_supported.includes('A256GCM')
+      ? 'A256GCM'
+      : 'A128GCM',
+    kid: recipient.kid,
+    classicalException: OPENID_TRANSPORT,
+  });
 
 function isoPlain(v) {
   if (v instanceof Map) return Object.fromEntries([...v].map(([k, x]) => [k, isoPlain(x)]));
@@ -1711,82 +1785,113 @@ export async function walletMdocPresentation(
     namespaces = [namespace],
   },
 ) {
-  const r = parseVPRequest(signedRequest, { verifierRoots, expectedResponseOrigin, origin });
-  const q = r.dcql_query?.credentials?.[0];
-  requireThat(
-    r.dcql_query.credentials.length === 1 &&
-      q.format === 'mso_mdoc' &&
-      q.meta.doctype_value === docType &&
-      q.claims.every((c) => c.path.length === 2 && namespaces.includes(c.path[0])),
-    'DCQL_QUERY',
+  const { r, q, transaction, requested, sessionTranscript, encrypt } = reportingConstraints(
+    undefined,
+    (hold) => {
+      const r = parseVPRequest(
+        signedRequest,
+        { verifierRoots, expectedResponseOrigin, origin },
+        hold,
+      );
+      const q = r.dcql_query?.credentials?.[0];
+      requireThat(
+        r.dcql_query.credentials.length === 1 &&
+          q.format === 'mso_mdoc' &&
+          q.meta.doctype_value === docType &&
+          q.claims.every((c) => c.path.length === 2 && namespaces.includes(c.path[0])),
+        'DCQL_QUERY',
+      );
+      const recipient = r.client_metadata.jwks.keys.find(
+        (k) => k.alg === 'ECDH-ES' && k.use === 'enc' && k.crv === 'P-256',
+      );
+      requireThat(recipient?.kid, 'VP_ENCRYPTION_KEY');
+      if (q.trusted_authorities) {
+        const cert = parseCertificate(issuerCertificate(unb64u(credential))),
+          ext = cert.extensions.get('2.5.29.35'),
+          aki = ext && parseDER(ext.value).children.find((n) => n.tag === 0x80)?.value;
+        requireThat(
+          aki &&
+            q.trusted_authorities.some((a) => a.type === 'aki' && a.values.includes(b64u(aki))),
+          'DCQL_TRUSTED_AUTHORITY',
+        );
+      }
+      let transaction;
+      if (r.transaction_data) {
+        requireThat(
+          r.transaction_data.length === 1 && typeof approveTransaction === 'function',
+          'TRANSACTION_CONSENT_REQUIRED',
+        );
+        const t = (transaction = decodeJSON(unb64u(r.transaction_data[0])));
+        requireThat(
+          t.type === 'urn:certconcord:activation:1' &&
+            t.credential_ids?.length === 1 &&
+            t.credential_ids[0] === q.id &&
+            unb64u(t.activation_hash).length === 64,
+          'TRANSACTION_DATA',
+        );
+      }
+      const requested = () => requestedNamespaces(q.claims.map((c) => c.path)),
+        sessionTranscript = () =>
+          openidTranscript({
+            clientID: r.client_id,
+            nonce: r.nonce,
+            responseURI: r.response_uri,
+            origin: r.response_mode === 'dc_api.jwt' ? origin : undefined,
+            encryptionJWK: recipient,
+          }),
+        encrypt = responseEncryption(r, recipient);
+      if (hasFaults(hold)) {
+        // The holder is not asked about a request that is refused, and nothing is signed for it.
+        sessionTranscript();
+        selectMdocItems(unb64u(credential), requested());
+        encrypt({});
+      }
+      return { r, q, transaction, requested, sessionTranscript, encrypt };
+    },
   );
-  const recipient = r.client_metadata.jwks.keys.find(
-    (k) => k.alg === 'ECDH-ES' && k.use === 'enc' && k.crv === 'P-256',
-  );
-  requireThat(recipient?.kid, 'VP_ENCRYPTION_KEY');
-  if (q.trusted_authorities) {
-    const cert = parseCertificate(issuerCertificate(unb64u(credential))),
-      ext = cert.extensions.get('2.5.29.35'),
-      aki = ext && parseDER(ext.value).children.find((n) => n.tag === 0x80)?.value;
-    requireThat(
-      aki && q.trusted_authorities.some((a) => a.type === 'aki' && a.values.includes(b64u(aki))),
-      'DCQL_TRUSTED_AUTHORITY',
-    );
-  }
   const deviceClaims = new Map();
   if (r.transaction_data) {
-    requireThat(
-      r.transaction_data.length === 1 && typeof approveTransaction === 'function',
-      'TRANSACTION_CONSENT_REQUIRED',
+    requireThat(await approveTransaction(transaction), 'TRANSACTION_DECLINED');
+    deviceClaims.set(
+      NAMESPACE,
+      new Map([['activation_hash', unb64u(transaction.activation_hash)]]),
     );
-    const t = decodeJSON(unb64u(r.transaction_data[0]));
-    requireThat(
-      t.type === 'urn:certconcord:activation:1' &&
-        t.credential_ids?.length === 1 &&
-        t.credential_ids[0] === q.id &&
-        unb64u(t.activation_hash).length === 64,
-      'TRANSACTION_DATA',
-    );
-    requireThat(await approveTransaction(t), 'TRANSACTION_DECLINED');
-    deviceClaims.set(NAMESPACE, new Map([['activation_hash', unb64u(t.activation_hash)]]));
   }
-  const sessionTranscript = openidTranscript({
-    clientID: r.client_id,
-    nonce: r.nonce,
-    responseURI: r.response_uri,
-    origin: r.response_mode === 'dc_api.jwt' ? origin : undefined,
-    encryptionJWK: recipient,
-  });
   const vp = await presentMdoc(unb64u(credential), {
     holderKey,
     signer,
-    sessionTranscript,
-    requested: requestedNamespaces(q.claims.map((c) => c.path)),
+    sessionTranscript: sessionTranscript(),
+    requested: requested(),
     docType,
     deviceClaims,
   });
   return {
-    response: encryptJWE({ state: r.state, vp_token: { [q.id]: [b64u(vp)] } }, recipient, {
-      enc: r.client_metadata.encrypted_response_enc_values_supported.includes('A256GCM')
-        ? 'A256GCM'
-        : 'A128GCM',
-      kid: recipient.kid,
-      classicalException: OPENID_TRANSPORT,
-    }),
+    response: encrypt({ state: r.state, vp_token: { [q.id]: [b64u(vp)] } }),
     responseURI: r.response_uri,
   };
 }
 
-export function parseVPRequest(input, { verifierRoots, expectedResponseOrigin, origin }) {
+/**
+ * A path constraint of the certificate that signed a request is reported last, or noted with the
+ * `hold` of a caller that checks more.
+ */
+export function parseVPRequest(input, options, hold) {
+  return reportingConstraints(hold, (hold) => checkedVPRequest(input, options, hold));
+}
+function checkedVPRequest(input, { verifierRoots, expectedResponseOrigin, origin }, hold) {
   let r,
     signed = true;
   if (typeof input === 'string') {
-    const leaf = verifyX5C(decodeJWS(input).header, verifierRoots);
+    const leaf = verifyX5C(decodeJWS(input).header, verifierRoots, undefined, hold);
     r = verifyJWT(input, leaf.publicKey, { typ: 'oauth-authz-req+jwt', maxAge: 120 }).claims;
     requireThat(r.client_id === 'x509_hash:' + b64u(sha256(leaf.raw)), 'VP_CLIENT_ID');
   } else if (input?.protocol === 'openid4vp-v1-signed') {
     requireThat(typeof input.data?.request === 'string', 'VP_REQUEST_PROTOCOL');
-    return parseVPRequest(input.data.request, { verifierRoots, expectedResponseOrigin, origin });
+    return parseVPRequest(
+      input.data.request,
+      { verifierRoots, expectedResponseOrigin, origin },
+      hold,
+    );
   } else if (input?.protocol === 'openid4vp-v1-unsigned') {
     signed = false;
     requireThat(
@@ -1819,6 +1924,7 @@ export function parseVPRequest(input, { verifierRoots, expectedResponseOrigin, o
       !Object.hasOwn(payload, 'client_id') && !Object.hasOwn(payload, 'verifier_info'),
       'VP_MULTISIGNATURE_PARAMETERS',
     );
+    // A signature whose certificate path has a constraint that is not processed does not count.
     for (const sig of jws.signatures) {
       try {
         requireThat(!sig.header, 'VP_UNPROTECTED_HEADER');

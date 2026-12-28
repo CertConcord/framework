@@ -1,5 +1,6 @@
 import { constants, verify } from 'node:crypto';
 import { oidText } from './core.mjs';
+import { hasSmallOrderPoint } from './ed25519-order.mjs';
 import { unselectedSignatureOIDs } from './pki.mjs';
 
 // The closed list of signature algorithms that can be checked, with the key type and the digest
@@ -42,5 +43,7 @@ export function checkSignature(algorithm, tbs, signature, key, { anyParameters =
       (type === 'rsa' && parameters.tag === 5 && parameters.value.length === 0);
   if (!fits || key.asymmetricKeyType !== type) return 'MISFIT';
   const options = type === 'rsa' ? { key, padding: constants.RSA_PKCS1_PADDING } : key;
-  return verify(hash, tbs, options, signature) ? 'SOUND' : 'WRONG';
+  return !hasSmallOrderPoint(key, signature) && verify(hash, tbs, options, signature)
+    ? 'SOUND'
+    : 'WRONG';
 }

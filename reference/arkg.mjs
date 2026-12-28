@@ -1,8 +1,8 @@
-import { createPublicKey, hkdfSync, createHmac } from 'node:crypto';
+import { hkdfSync, createHmac } from 'node:crypto';
 import { p256 } from '@noble/curves/nist.js';
 import { hash_to_field } from '@noble/curves/abstract/hash-to-curve.js';
 import { sha256 as nobleSHA256 } from '@noble/hashes/sha2.js';
-import { requireThat, b64u } from './core.mjs';
+import { requireThat, b64u, publicFromJWK } from './core.mjs';
 import { encode, decode } from './cose.mjs';
 
 export const ARKG_OPERATION = -65539;
@@ -45,14 +45,11 @@ export function arkgSeedPublicKeys(raw) {
 }
 export function p256PublicKey(bytes) {
   const p = p256.Point.fromBytes(bytes).toBytes(false);
-  return createPublicKey({
-    format: 'jwk',
-    key: {
-      kty: 'EC',
-      crv: 'P-256',
-      x: b64u(p.slice(1, 33)),
-      y: b64u(p.slice(33)),
-    },
+  return publicFromJWK({
+    kty: 'EC',
+    crv: 'P-256',
+    x: b64u(p.slice(1, 33)),
+    y: b64u(p.slice(33)),
   });
 }
 

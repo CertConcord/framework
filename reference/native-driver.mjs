@@ -1,7 +1,6 @@
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { isAbsolute } from 'node:path';
-import { createPublicKey } from 'node:crypto';
 import {
   requireThat,
   b64u,
@@ -11,6 +10,7 @@ import {
   equal,
   verify,
   requireClassicalPrimitive,
+  publicFromJWK,
 } from './core.mjs';
 import { decodeJSON } from './json.mjs';
 import { p1363ToDER, derToP1363 } from './providers.mjs';
@@ -74,7 +74,7 @@ export class AppleNativeProvider {
   async generate({ keyRef }) {
     requireThat(!this.keys.has(keyRef), 'NATIVE_DUPLICATE_KEY');
     const r = await this.call({ action: 'generate', alias: keyRef }),
-      publicKey = createPublicKey({ key: r.jwk, format: 'jwk' });
+      publicKey = publicFromJWK(r.jwk);
     this.keys.set(keyRef, publicKey);
     return publicKey;
   }
@@ -82,7 +82,7 @@ export class AppleNativeProvider {
     const pin = this.keys.get(keyRef);
     requireThat(pin, 'NATIVE_KEY_PIN');
     const r = await this.call({ action: 'public', alias: keyRef }),
-      publicKey = createPublicKey({ key: r.jwk, format: 'jwk' });
+      publicKey = publicFromJWK(r.jwk);
     requireThat(equal(spki(pin), spki(publicKey)), 'NATIVE_KEY_REPLACED');
     return {
       publicKey,

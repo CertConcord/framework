@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { entryCases, matrix } from './no-revocation-fixtures.mjs';
+import { entryCases, matrix, pathConstraints, selectFault } from './no-revocation-fixtures.mjs';
 
 // Every entry that a caller uses directly, with the RFC 9608 conflict in every certificate that
 // the entry reads and in none. `results` is the result without a conflict. `roles` has the prefix
@@ -215,12 +215,27 @@ const expected = [
   },
 ];
 
+// The views and the overall result of a preserved document agree.
+const inspect = ({ entry, where, status, result, overall }) => {
+  if (overall) assert.equal(overall, result.overall, `${entry} | ${where} | ${status}`);
+};
 test('a certificate with the conflict is refused at every entry', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
-  await matrix(entryCases(), expected, {
-    // The views and the overall result of a preserved document agree.
-    inspect({ entry, where, status, result, overall }) {
-      if (overall) assert.equal(overall, result.overall, `${entry} | ${where} | ${status}`);
-    },
-  });
+  await matrix(entryCases(), expected, { inspect });
 });
+for (const name of pathConstraints)
+  test(`${name}, not marked critical, is unsupported at every entry that reads it`, async (t) => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
+    t.after(() => selectFault('noRevAvail'));
+    selectFault(name);
+    // Adding a timestamp to a CAdES or PAdES signature already verifies it, so no such signature
+    // is made. path-constraints.test.mjs has the cases without a timestamp.
+    const signature = (entry) => /^verify[CP]AdES/.test(entry);
+    await matrix(
+      (async function* () {
+        for await (const row of entryCases()) if (!signature(row.entry)) yield row;
+      })(),
+      expected.filter(({ entries }) => !entries.some(signature)),
+      { inspect },
+    );
+  });

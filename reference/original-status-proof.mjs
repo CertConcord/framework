@@ -3,7 +3,8 @@ import { parseCertificate, OID } from './pki.mjs';
 import { readControl } from './state.mjs';
 import { verifyStatusPreservation } from './status-preservation.mjs';
 import { copyStatusQuery, requireStatusDecision } from './status-result.mjs';
-import { markingFailure } from './timestamp.mjs';
+import { reportingConstraints } from './no-revocation.mjs';
+import { failureMark, markingFailure } from './timestamp.mjs';
 import { VerificationError } from './verification-result.mjs';
 
 const need = (ok, reason, overall = 'INVALID') => {
@@ -62,7 +63,8 @@ export function originalStatusContext(format, originalBytes, trust) {
 }
 
 /** Admit the selected exact CMS proof under H knowledge and preserve its chain through K. */
-export function verifyOriginalStatusProof(context, selection, H, K) {
+// A path constraint of a TSA certificate is reported after the status at H, or noted with `hold`.
+export function verifyOriginalStatusProof(context, selection, H, K, hold) {
   need(
     selection &&
       typeof selection === 'object' &&
@@ -99,35 +101,40 @@ export function verifyOriginalStatusProof(context, selection, H, K) {
           },
         }
       : preservation;
-  const { proofTime, unevaluatedRevocation } = verifyStatusPreservation(
-    {
-      cms: context.cms,
-      issuerCertificate: context.certificate,
-      evidenceRecord: selection.evidenceRecord,
-    },
-    context.body.publishedAt,
-    selection.protectionTrust ?? {},
-    K,
-    policy,
-    'ORIGINAL_STATUS',
-  );
-  markingFailure(
-    () => unevaluatedRevocation,
-    () => {
-      need(proofTime <= H, 'ORIGINAL_STATUS_PROOF_NOT_YET_VISIBLE', 'INDETERMINATE');
-      need(
-        initialStatus?.query.stateTime === proofTime &&
-          initialStatus.query.knowledgeTime === proofTime,
-        'ORIGINAL_STATUS_INITIAL_QUERY',
-      );
-      requireStatusDecision(
-        initialStatus.evaluate,
-        { ...initialStatus.query, knowledgeTime: H },
-        'ORIGINAL_STATUS_TSA',
-        'time',
-        { postQuantumSubset: initialStatus.postQuantumSubset },
-      );
-    },
+  let preserved;
+  const { proofTime, unevaluatedRevocation } = markingFailure(
+    (error) => (preserved ? preserved.unevaluatedRevocation : failureMark(error)),
+    () =>
+      reportingConstraints(hold, (hold) => {
+        preserved = verifyStatusPreservation(
+          {
+            cms: context.cms,
+            issuerCertificate: context.certificate,
+            evidenceRecord: selection.evidenceRecord,
+          },
+          context.body.publishedAt,
+          selection.protectionTrust ?? {},
+          K,
+          policy,
+          'ORIGINAL_STATUS',
+          hold,
+        );
+        const { proofTime } = preserved;
+        need(proofTime <= H, 'ORIGINAL_STATUS_PROOF_NOT_YET_VISIBLE', 'INDETERMINATE');
+        need(
+          initialStatus?.query.stateTime === proofTime &&
+            initialStatus.query.knowledgeTime === proofTime,
+          'ORIGINAL_STATUS_INITIAL_QUERY',
+        );
+        requireStatusDecision(
+          initialStatus.evaluate,
+          { ...initialStatus.query, knowledgeTime: H },
+          'ORIGINAL_STATUS_TSA',
+          'time',
+          { postQuantumSubset: initialStatus.postQuantumSubset },
+        );
+        return preserved;
+      }),
   );
   return {
     overall: 'VALID',

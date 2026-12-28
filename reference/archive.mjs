@@ -419,8 +419,8 @@ function ersIntegrity(raw, data, trust, hold) {
 }
 
 /** Authenticate only the original complete-data proof at its exact upper bound. */
-export function verifyERSOriginalProof(raw, data, policy) {
-  return evaluateERSOriginalProof(raw, data, policy).result;
+export function verifyERSOriginalProof(raw, data, policy, hold) {
+  return evaluateERSOriginalProof(raw, data, policy, hold).result;
 }
 
 /**
@@ -429,10 +429,10 @@ export function verifyERSOriginalProof(raw, data, policy) {
  * certificate, its `validUntil`, its `revokedAt` and the end of its hash algorithm, and a
  * classical signature counts under the deadlines and the coverage source of the relying party.
  */
-export function evaluateERSOriginalProof(raw, data, policy) {
+export function evaluateERSOriginalProof(raw, data, policy, hold) {
   const carried = carriedRevocation();
   return carried.keep(() =>
-    reportingFaults(undefined, (hold) => originalProof(raw, data, policy, carried, hold)),
+    reportingFaults(hold, (hold) => originalProof(raw, data, policy, carried, hold)),
   );
 }
 
@@ -571,8 +571,8 @@ function originalProof(
 }
 
 /** Evaluate preservation under externally supplied authority and security lifetimes. */
-export function verifyERSPreservation(raw, data, policy) {
-  return verifyPreservation(walkERS, raw, data, policy).result;
+export function verifyERSPreservation(raw, data, policy, hold) {
+  return verifyPreservation(walkERS, raw, data, policy, hold).result;
 }
 
 /**
@@ -582,14 +582,14 @@ export function verifyERSPreservation(raw, data, policy) {
  * post-quantum proof of existence of the data and of every signature value inside it. It is
  * undefined when no such layer exists.
  */
-export function evaluateERSPreservation(raw, data, policy) {
-  return verifyPreservation(walkERS, raw, data, policy);
+export function evaluateERSPreservation(raw, data, policy, hold) {
+  return verifyPreservation(walkERS, raw, data, policy, hold);
 }
 
-function verifyPreservation(walk, raw, data, policy) {
+function verifyPreservation(walk, raw, data, policy, hold) {
   const carried = carriedRevocation();
   return carried.keep(() =>
-    reportingFaults(undefined, (hold) =>
+    reportingFaults(hold, (hold) =>
       preservationResult(walk, raw, data, policy, carried, hold),
     ),
   );

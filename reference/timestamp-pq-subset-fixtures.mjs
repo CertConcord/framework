@@ -217,6 +217,8 @@ export function classicalTimestampAuthority({
     );
   };
   return {
+    root,
+    key,
     certificate,
     issue,
     trust: {

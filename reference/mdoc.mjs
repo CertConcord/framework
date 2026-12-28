@@ -5,7 +5,7 @@ import {
   verifyIssuerSignedDeferred as verifyBaseIssuerSignedDeferred,
 } from './vendor/mdoc-signing/base.mjs';
 import { validateMdocCertificate, MDOC_SIGNING_PQ_CERTIFICATE_PROFILE } from './mdoc-pki.mjs';
-import { createPublicKey, webcrypto } from 'node:crypto';
+import { webcrypto } from 'node:crypto';
 import { CipherSuite, DhkemP256HkdfSha256, HkdfSha256, Aes128Gcm } from '@hpke/core';
 import {
   encode,
@@ -20,6 +20,7 @@ import {
   prepareSign1,
 } from './cose.mjs';
 import {
+  certificateFromDER,
   random,
   sha256,
   now,
@@ -29,13 +30,19 @@ import {
   unb64u,
   generate,
   requireClassicalOutput,
+  publicFromJWK,
 } from './core.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { classicalTier } from './classical-deadline.mjs';
 import { issueClassicalIdentityIssuerSigned } from './mdoc-classical-issuer.mjs';
 import { publicJWK, thumbprint, decodeJWS } from './jose.mjs';
 import { decodeJSON } from './json.mjs';
-import { reportingFaults } from './no-revocation.mjs';
+import {
+  hasFaults,
+  reportingConstraints,
+  reportingConstraintsAsync,
+  reportingFaults,
+} from './no-revocation.mjs';
 
 export const DOCTYPE = 'org.certconcord.rra.1';
 export const NAMESPACE = 'org.certconcord.rra.1';
@@ -60,13 +67,16 @@ export function issueMdoc({
   const classicalException = requireClassicalOutput(privateKey, 'mdoc.issueMdoc');
   const signed = now(),
     beginsAt = validFrom ?? signed,
-    ds = validateMdocCertificate(certificate, { certificateProfile, at: signed }),
-    expiresAt = Math.min(validUntil ?? beginsAt + 86400, ds.notAfter);
-  requireThat(
-    signed <= beginsAt && expiresAt > beginsAt && expiresAt - beginsAt <= 86400 * 30,
-    'MDOC_VALIDITY',
-  );
-  requireThat(!Object.hasOwn(additionalNamespaces, namespace), 'MDOC_NAMESPACE_COLLISION');
+    expiresAt = reportingConstraints(undefined, (hold) => {
+      const ds = validateMdocCertificate(certificate, { certificateProfile, at: signed }, hold),
+        expiresAt = Math.min(validUntil ?? beginsAt + 86400, ds.notAfter);
+      requireThat(
+        signed <= beginsAt && expiresAt > beginsAt && expiresAt - beginsAt <= 86400 * 30,
+        'MDOC_VALIDITY',
+      );
+      requireThat(!Object.hasOwn(additionalNamespaces, namespace), 'MDOC_NAMESPACE_COLLISION');
+      return expiresAt;
+    });
   const input = {
     namespaces: { ...additionalNamespaces, [namespace]: claims },
     holderJWK,
@@ -184,6 +194,17 @@ export function inspectIssuerSigned(
   credential,
   { issuerKey, certificate, docType = DOCTYPE, allowPartial = false } = {},
 ) {
+  // The component imports this key itself, so the key is read here first. A value that is no
+  // certificate is left to the component, which has the same code for it.
+  let leaf;
+  try {
+    leaf = certificateFromDER(certificate);
+  } catch {}
+  try {
+    void leaf?.publicKey;
+  } catch {
+    requireThat(false, 'MDOC_CERTIFICATE');
+  }
   return inspectBaseIssuerSigned(credential, { issuerKey, certificate, docType, allowPartial });
 }
 // The application supplies its status verifier explicitly to avoid a dependency
@@ -311,10 +332,8 @@ export function mdocActivationPresentation(response, { transcript, namespace }) 
     },
   };
 }
-export async function presentMdoc(
-  credential,
-  { holderKey, signer, sessionTranscript, requested, deviceClaims = new Map(), docType = DOCTYPE },
-) {
+/** The items of the credential that `requested` names, by namespace. */
+export function selectMdocItems(credential, requested) {
   const is = decode(credential),
     names = new Map();
   for (const [ns, wanted] of requested) {
@@ -324,6 +343,13 @@ export async function presentMdoc(
     requireThat(selected.length === new Set(wanted).size, 'MDOC_REQUESTED_CLAIM');
     names.set(ns, selected);
   }
+  return names;
+}
+export async function presentMdoc(
+  credential,
+  { holderKey, signer, sessionTranscript, requested, deviceClaims = new Map(), docType = DOCTYPE },
+) {
+  const names = selectMdocItems(credential, requested);
   const deviceNameSpaces = embedded(deviceClaims),
     payload = encode(
       embedded(['DeviceAuthentication', sessionTranscript, docType, deviceNameSpaces]),
@@ -337,14 +363,18 @@ export async function presentMdoc(
     documents: [
       {
         docType,
-        issuerSigned: { nameSpaces: names, issuerAuth: get(is, 'issuerAuth') },
+        issuerSigned: { nameSpaces: names, issuerAuth: get(decode(credential), 'issuerAuth') },
         deviceSigned: { nameSpaces: deviceNameSpaces, deviceAuth: { deviceSignature } },
       },
     ],
     status: 0,
   });
 }
-export function verifyMdoc(
+/** A path constraint of the issuer certificate is reported last, or noted with `hold`. */
+export function verifyMdoc(response, options, hold) {
+  return reportingConstraints(hold, (hold) => presentedMdoc(response, options, hold));
+}
+function presentedMdoc(
   response,
   {
     issuerKey,
@@ -361,6 +391,7 @@ export function verifyMdoc(
     classicalCoverage,
     deferClassical = false,
   },
+  hold,
 ) {
   const r = decode(response);
   requireThat(
@@ -369,22 +400,26 @@ export function verifyMdoc(
   );
   const doc = get(r, 'documents')[0];
   requireThat(get(doc, 'docType') === docType && !doc.has('errors'), 'MDOC_DOCUMENT');
-  const signed = verifyIssuerSigned(get(doc, 'issuerSigned'), {
-    issuerKey,
-    certificate,
-    docType,
-    at,
-    certificateProfile,
-    allowLegacyClassical,
-    classicalException,
-    classicalDeadlines,
-    classicalCoverage,
-    deferClassical,
-  });
+  const signed = verifyIssuerSigned(
+    get(doc, 'issuerSigned'),
+    {
+      issuerKey,
+      certificate,
+      docType,
+      at,
+      certificateProfile,
+      allowLegacyClassical,
+      classicalException,
+      classicalDeadlines,
+      classicalCoverage,
+      deferClassical,
+    },
+    hold,
+  );
   for (const [ns, names] of requested)
     for (const name of names) requireThat(signed.claims.get(ns)?.has(name), 'MDOC_CLAIM_MISSING');
   const deviceClaims = verifyDeviceSigned(get(doc, 'deviceSigned'), {
-    holderPublicKey: createPublicKey({ key: signed.holderJWK, format: 'jwk' }),
+    holderPublicKey: publicFromJWK(signed.holderJWK),
     sessionTranscript,
     docType,
     expectedDeviceClaims,
@@ -472,6 +507,16 @@ export function annexCRequest({
 }
 const hpke = () =>
   new CipherSuite({ kem: new DhkemP256HkdfSha256(), kdf: new HkdfSha256(), aead: new Aes128Gcm() });
+function validTransaction(transaction) {
+  const activationHash = get(transaction, 'activation_hash'),
+    displayText = get(transaction, 'display_text');
+  return (
+    Buffer.isBuffer(activationHash) &&
+    activationHash.length === 64 &&
+    typeof displayText === 'string' &&
+    displayText.length > 0
+  );
+}
 export async function annexCPresent(
   request,
   {
@@ -486,37 +531,70 @@ export async function annexCPresent(
     approveTransaction,
   },
 ) {
-  validateMdocCertificate(readerCertificate, {
-    reader: true,
-    certificateProfile: readerCertificateProfile,
-  });
-  const transcript = annexCTranscript(request.encryptionInfo, origin),
-    info = decode(unb64u(request.encryptionInfo));
-  requireThat(
-    info.length === 2 && info[0] === 'dcapi' && get(info[1], 'nonce').length >= 16,
-    'ANNEX_C_ENCRYPTION_INFO',
-  );
-  const dr = decode(unb64u(request.deviceRequest));
-  requireThat(
-    get(dr, 'version') === '1.0' && get(dr, 'docRequests').length === 1,
-    'ANNEX_C_REQUEST',
-  );
-  const doc = get(dr, 'docRequests')[0],
-    items = get(doc, 'itemsRequest'),
-    req = unembed(items),
-    auth = verify1(get(doc, 'readerAuth'), readerPublicKey, {
-      detached: encode(embedded(['ReaderAuthentication', transcript, items])),
+  const { transcript, req, transaction, requestedElements, encryption } =
+    await reportingConstraintsAsync(async (hold) => {
+      validateMdocCertificate(
+        readerCertificate,
+        { reader: true, certificateProfile: readerCertificateProfile },
+        hold,
+      );
+      const transcript = annexCTranscript(request.encryptionInfo, origin),
+        info = decode(unb64u(request.encryptionInfo));
+      requireThat(
+        info.length === 2 && info[0] === 'dcapi' && get(info[1], 'nonce').length >= 16,
+        'ANNEX_C_ENCRYPTION_INFO',
+      );
+      const dr = decode(unb64u(request.deviceRequest));
+      requireThat(
+        get(dr, 'version') === '1.0' && get(dr, 'docRequests').length === 1,
+        'ANNEX_C_REQUEST',
+      );
+      const doc = get(dr, 'docRequests')[0],
+        items = get(doc, 'itemsRequest'),
+        req = unembed(items),
+        auth = verify1(get(doc, 'readerAuth'), readerPublicKey, {
+          detached: encode(embedded(['ReaderAuthentication', transcript, items])),
+        });
+      requireThat(equal(auth.certificate, readerCertificate), 'ANNEX_C_READER_PIN');
+      const requestedElements = () =>
+          new Map(
+            [...get(req, 'nameSpaces')].map(([ns, values]) => {
+              requireThat(
+                [...values.values()].every((v) => v === false),
+                'MDOC_RETENTION_POLICY',
+              );
+              return [ns, [...values.keys()]];
+            }),
+          ),
+        encryption = async () => {
+          const recipientPublicKey = await webcrypto.subtle.importKey(
+            'jwk',
+            coseJWK(get(info[1], 'recipientPublicKey')),
+            { name: 'ECDH', namedCurve: 'P-256' },
+            true,
+            [],
+          );
+          return hpke().createSenderContext({ recipientPublicKey, info: encode(transcript) });
+        },
+        transaction = req.get('requestInfo')?.get('org.certconcord.rra.1');
+      if (hasFaults(hold)) {
+        // The holder is not asked about a request that is refused, and nothing is signed for it.
+        requireThat(
+          !transaction ||
+            (validTransaction(transaction) && typeof approveTransaction === 'function'),
+          'ANNEX_C_TRANSACTION_CONSENT',
+        );
+        selectMdocItems(credential, requestedElements());
+        get(req, 'docType');
+        await encryption();
+      }
+      return { transcript, req, transaction, requestedElements, encryption };
     });
-  requireThat(equal(auth.certificate, readerCertificate), 'ANNEX_C_READER_PIN');
-  const transaction = req.get('requestInfo')?.get('org.certconcord.rra.1');
   if (transaction) {
     const activationHash = get(transaction, 'activation_hash'),
       displayText = get(transaction, 'display_text');
     requireThat(
-      Buffer.isBuffer(activationHash) &&
-        activationHash.length === 64 &&
-        typeof displayText === 'string' &&
-        displayText.length > 0 &&
+      validTransaction(transaction) &&
         typeof approveTransaction === 'function' &&
         (await approveTransaction({ activationHash, displayText })) === true,
       'ANNEX_C_TRANSACTION_CONSENT',
@@ -524,15 +602,7 @@ export async function annexCPresent(
     deviceClaims = new Map(deviceClaims);
     deviceClaims.set(NAMESPACE, new Map([['activation_hash', activationHash]]));
   }
-  const requested = new Map(
-    [...get(req, 'nameSpaces')].map(([ns, values]) => {
-      requireThat(
-        [...values.values()].every((v) => v === false),
-        'MDOC_RETENTION_POLICY',
-      );
-      return [ns, [...values.keys()]];
-    }),
-  );
+  const requested = requestedElements();
   const plaintext = await presentMdoc(credential, {
     holderKey,
     signer,
@@ -541,20 +611,13 @@ export async function annexCPresent(
     deviceClaims,
     docType: get(req, 'docType'),
   });
-  const key = await webcrypto.subtle.importKey(
-      'jwk',
-      coseJWK(get(info[1], 'recipientPublicKey')),
-      { name: 'ECDH', namedCurve: 'P-256' },
-      true,
-      [],
-    ),
-    ctx = await hpke().createSenderContext({ recipientPublicKey: key, info: encode(transcript) });
+  const ctx = await encryption();
   const ciphertext = Buffer.from(await ctx.seal(plaintext, new Uint8Array()));
   return {
     response: b64u(encode(['dcapi', { enc: Buffer.from(ctx.enc), cipherText: ciphertext }])),
   };
 }
-export async function annexCVerify(response, session, issuer) {
+export async function annexCVerify(response, session, issuer, hold) {
   const v = decode(unb64u(response.response));
   requireThat(Array.isArray(v) && v.length === 2 && v[0] === 'dcapi', 'ANNEX_C_RESPONSE');
   const key = await webcrypto.subtle.importKey(
@@ -571,20 +634,24 @@ export async function annexCVerify(response, session, issuer) {
     }),
     plain = Buffer.from(await ctx.open(get(v[1], 'cipherText'), new Uint8Array()));
   // A live Annex C presentation: the named ISO 18013 identity live-use exception.
-  const verified = verifyMdoc(plain, {
-    ...issuer,
-    classicalException: ISO_18013_IDENTITY,
-    sessionTranscript: session.sessionTranscript,
-    requested: session.requested,
-    docType: session.docType ?? DOCTYPE,
-    ...(session.activationHash
-      ? {
-          expectedDeviceClaims: new Map([
-            [NAMESPACE, new Map([['activation_hash', session.activationHash]])],
-          ]),
-        }
-      : {}),
-  });
+  const verified = verifyMdoc(
+    plain,
+    {
+      ...issuer,
+      classicalException: ISO_18013_IDENTITY,
+      sessionTranscript: session.sessionTranscript,
+      requested: session.requested,
+      docType: session.docType ?? DOCTYPE,
+      ...(session.activationHash
+        ? {
+            expectedDeviceClaims: new Map([
+              [NAMESPACE, new Map([['activation_hash', session.activationHash]])],
+            ]),
+          }
+        : {}),
+    },
+    hold,
+  );
   // The opened DeviceResponse lets the verifier retain the activation presentation.
   return { ...verified, response: plain };
 }

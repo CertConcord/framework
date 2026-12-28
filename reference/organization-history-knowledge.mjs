@@ -244,7 +244,10 @@ export class OrganizationHistoryKnowledgeStore {
       admitted.observations.some((id) => !old.observations.includes(id)) ||
       admitted.historySemantics.some((id) => !old.historySemantics.includes(id));
     if (old.overflow || !hasNewKnowledge) {
-      const selectedKnowledge = Math.max(old.selectedKnowledge ?? 0, knowledgeTime);
+      const selectedKnowledge =
+        admitted.withheld && !hasNewKnowledge
+          ? old.selectedKnowledge
+          : Math.max(old.selectedKnowledge ?? 0, knowledgeTime);
       const revision =
         selectedKnowledge === old.selectedKnowledge
           ? row.revision

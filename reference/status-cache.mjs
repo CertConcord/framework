@@ -80,7 +80,8 @@ export class StatusTokenCache {
  * none is held or `refresh` is true. `retrieve({ refresh })` returns the token, and `verify(token)`
  * the result of `examineStatusList`; it runs on every use and receives undefined when no token
  * could be retrieved. A held token that no longer authenticates is removed, and that use fails. A
- * new token whose signature verified is held or removes the held one; see `supersede`.
+ * new token whose signature verified is held or removes the held one; see `supersede`. One that
+ * `verify` marks as `withheld` is never held.
  */
 export async function assessStatus(cache, { issuer, uri, refresh = false, retrieve, verify }) {
   const held = refresh ? undefined : cache.get(issuer, uri),
@@ -99,7 +100,7 @@ export async function assessStatus(cache, { issuer, uri, refresh = false, retrie
     examined = verify(token);
     return examined.assessment;
   } finally {
-    const usable = ['GOOD', 'REVOKED'].includes(examined?.assessment.status),
+    const usable = !examined?.withheld && ['GOOD', 'REVOKED'].includes(examined?.assessment.status),
       at = now();
     if (held !== undefined) {
       if (!usable) cache.remove(issuer, uri);

@@ -1373,7 +1373,7 @@ function mdocSignaturePackage(
           personalMdoc: personalMdocFacts(value.PersonalMdoc, v, trust),
           classicalDeadlines: trust.classicalDeadlines,
           classicalCoverage: trust.classicalCoverage,
-        })
+        }, hold)
       : {};
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
   let signatureCounters = activated?.counter !== undefined && { activation: activated.counter },

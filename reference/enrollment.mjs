@@ -35,6 +35,7 @@ import {
   RRA,
 } from './pki.mjs';
 import { readControl } from './state.mjs';
+import { reportingConstraints } from './no-revocation.mjs';
 import { kemChallenge } from './protection.mjs';
 import { requireMTCSubjectKey } from './mtc.mjs';
 import { snapshotIssuanceScope, issuanceRequestID, requireIssuanceAuthority } from './enrollment-scope.mjs';
@@ -421,9 +422,12 @@ export class AuthorizedIssuer {
     );
     const admission =
       r.profileID === 'CERTCONCORD-PERSON-PASSKEY-SIGN-v1'
-        ? this.keyBindings.forIssuance(r.keyBindingID, { ...r, csr })
+        ? reportingConstraints(undefined, (hold) => {
+            const admitted = this.keyBindings.forIssuance(r.keyBindingID, { ...r, csr }, hold);
+            requireThat(equal(admitted.hash, r.keyBindingHash), 'PASSKEY_RA_BINDING');
+            return admitted;
+          })
         : null;
-    if (admission) requireThat(equal(admission.hash, r.keyBindingHash), 'PASSKEY_RA_BINDING');
     return this.journal.transaction(() => {
       const id = issuanceRequestID(r),
         prior = this.journal.get('issuance', id);

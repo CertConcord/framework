@@ -13,11 +13,82 @@ import {
   decryptJWE,
 } from './jose.mjs';
 import { verifyX5C, examineStatusList, CONFIG_ID, VC_TYPE } from './openid.mjs';
-import { verifySDJWT } from './jose.mjs';
+import { decodeJWS, verifySDJWT } from './jose.mjs';
+import { hasFaults, reportingConstraints, reportingConstraintsAsync } from './no-revocation.mjs';
 import { MDOC_CONFIG, verifyIssuerSigned, NAMESPACE } from './mdoc.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { statusURIAllowed, statusListEndpoint } from './status-uri.mjs';
 import { StatusTokenCache, assessStatus } from './status-cache.mjs';
+
+// Checks a received credential and its status, and returns the holder key.
+async function checkedCredential(wallet, credential, { configurationID, refreshStatus }, hold) {
+  let claims, holderJWK;
+  if (configurationID === MDOC_CONFIG) {
+    // Accepting a freshly issued credential is a live ISO 18013 flow: the named live-use
+    // exception. The wallet does not retain this verification as evidence.
+    const verified = verifyIssuerSigned(
+      unb64u(credential),
+      {
+        issuerKey: wallet.issuerPublicKey,
+        certificate: wallet.issuerCertificate,
+        classicalException: ISO_18013_IDENTITY,
+        allowPartial: false,
+        certificateProfile: wallet.mdocCertificateProfile,
+        ...(wallet.mdocDocType ? { docType: wallet.mdocDocType } : {}),
+      },
+      hold,
+    );
+    claims = Object.fromEntries(verified.claims.get(wallet.mdocNamespace));
+    holderJWK = verified.holderJWK;
+    requireThat(claims.issuer === wallet.issuer, 'CREDENTIAL_ISSUER');
+  } else {
+    requireThat(configurationID === CONFIG_ID, 'CREDENTIAL_FORMAT');
+    const verified = verifySDJWT(credential, wallet.issuerPublicKey, {
+      issuer: wallet.issuer,
+      vct: VC_TYPE,
+      primaryVctOnly: true,
+    });
+    claims = verified.claims;
+    holderJWK = verified.holderJWK;
+  }
+  requireThat(
+    thumbprint(holderJWK) === thumbprint(publicJWK(wallet.holderPublicKey)),
+    'CREDENTIAL_HOLDER',
+  );
+  const rawStatus =
+      claims.status instanceof Map ? Object.fromEntries(claims.status) : claims.status,
+    status =
+      rawStatus?.status_list instanceof Map
+        ? Object.fromEntries(rawStatus.status_list)
+        : rawStatus?.status_list;
+  requireThat(statusURIAllowed(status?.uri, wallet), 'CREDENTIAL_STATUS_URI');
+  const statusEndpoint = statusListEndpoint(status.uri, wallet);
+  requireThat(typeof statusEndpoint === 'string', 'STATUS_LIST_ENDPOINT');
+  const assessment = await assessStatus(wallet.statusCache, {
+    issuer: wallet.issuer,
+    uri: status.uri,
+    refresh: refreshStatus,
+    retrieve: async ({ refresh }) => {
+      const r = await requestBytes(statusEndpoint, {
+        allowLoopback: wallet.allowLoopback,
+        // An HTTP cache between the wallet and the issuer must not answer a refresh.
+        headers: refresh ? { 'cache-control': 'no-cache' } : {},
+      });
+      return r.status === 200 ? r.body.toString('utf8') : undefined;
+    },
+    verify: (statusToken) => ({
+      ...examineStatusList(statusToken, {
+        publicKey: wallet.issuerPublicKey,
+        uri: status.uri,
+        index: status.idx,
+      }),
+      // The token has the key of the credential, so a path constraint of its issuer counts here too.
+      withheld: hasFaults(hold),
+    }),
+  });
+  requireThat(assessment.overall === 'VALID', assessment.reason);
+  return holderJWK;
+}
 
 export class OpenIDWallet {
   constructor({
@@ -93,36 +164,40 @@ export class OpenIDWallet {
     );
     const signedMetadata = compact ? r.body.toString('utf8') : decodeJSON(r.body)?.signed_metadata;
     requireThat(typeof signedMetadata === 'string', 'SIGNED_METADATA_REQUIRED');
-    const leaf = verifyX5C(
-        (await import('./jose.mjs')).decodeJWS(signedMetadata).header,
-        this.issuerRoots,
-        { expectedLeaf: this.issuerCertificate },
-      ),
-      signed = verifyJWT(signedMetadata, leaf.publicKey, {
-        typ: 'openidvci-issuer-metadata+jwt',
-        issuer: this.issuer,
-        maxAge: 300,
-      }).claims;
-    requireThat(
-      signed.sub === this.issuer && signed.credential_issuer === this.issuer,
-      'ISSUER_METADATA_BINDING',
-    );
-    // credential_endpoint is required; the other endpoints are optional (OpenID4VCI 1.0
-    // section 12.2.4) and checked only when present.
-    for (const field of [
-      'credential_endpoint',
-      'nonce_endpoint',
-      'deferred_credential_endpoint',
-      'notification_endpoint',
-    ]) {
-      if (field !== 'credential_endpoint' && signed[field] === undefined) continue;
+    const { leaf, signed } = reportingConstraints(undefined, (hold) => {
+      const leaf = verifyX5C(
+          decodeJWS(signedMetadata).header,
+          this.issuerRoots,
+          { expectedLeaf: this.issuerCertificate },
+          hold,
+        ),
+        signed = verifyJWT(signedMetadata, leaf.publicKey, {
+          typ: 'openidvci-issuer-metadata+jwt',
+          issuer: this.issuer,
+          maxAge: 300,
+        }).claims;
       requireThat(
-        typeof signed[field] === 'string' && URL.canParse(signed[field]),
-        'ISSUER_METADATA_ENDPOINT',
+        signed.sub === this.issuer && signed.credential_issuer === this.issuer,
+        'ISSUER_METADATA_BINDING',
       );
-      endpoint(signed[field], { allowLoopback: this.allowLoopback });
-      requireThat(new URL(signed[field]).origin === u.origin, 'ISSUER_ENDPOINT_ORIGIN');
-    }
+      // credential_endpoint is required; the other endpoints are optional (OpenID4VCI 1.0
+      // section 12.2.4) and checked only when present.
+      for (const field of [
+        'credential_endpoint',
+        'nonce_endpoint',
+        'deferred_credential_endpoint',
+        'notification_endpoint',
+      ]) {
+        if (field !== 'credential_endpoint' && signed[field] === undefined) continue;
+        requireThat(
+          typeof signed[field] === 'string' && URL.canParse(signed[field]),
+          'ISSUER_METADATA_ENDPOINT',
+        );
+        endpoint(signed[field], { allowLoopback: this.allowLoopback });
+        requireThat(new URL(signed[field]).origin === u.origin, 'ISSUER_ENDPOINT_ORIGIN');
+      }
+      return { leaf, signed };
+    });
     this.metadata = signed;
     this.issuerPublicKey = leaf.publicKey;
     return signed;
@@ -260,7 +335,6 @@ export class OpenIDWallet {
     }
     requireThat(response.credentials?.length === 1, 'CREDENTIAL_COUNT');
     const credential = response.credentials[0].credential;
-    let claims, holderJWK;
     // A CertConcord credential seal is verified and stored before acceptance. Without the
     // extension verifier the wallet refuses a sealed response instead of passing the seal on.
     requireThat(
@@ -268,63 +342,10 @@ export class OpenIDWallet {
         !Object.hasOwn(response.credentials[0], 'certconcord_credential_seal'),
       'CREDENTIAL_EXTENSION_VERIFIER',
     );
-    if (configurationID === MDOC_CONFIG) {
-      // Accepting a freshly issued credential is a live ISO 18013 flow: the named live-use
-      // exception. The wallet does not retain this verification as evidence.
-      const verified = verifyIssuerSigned(unb64u(credential), {
-        issuerKey: this.issuerPublicKey,
-        certificate: this.issuerCertificate,
-        classicalException: ISO_18013_IDENTITY,
-        allowPartial: false,
-        certificateProfile: this.mdocCertificateProfile,
-        ...(this.mdocDocType ? { docType: this.mdocDocType } : {}),
-      });
-      claims = Object.fromEntries(verified.claims.get(this.mdocNamespace));
-      holderJWK = verified.holderJWK;
-      requireThat(claims.issuer === this.issuer, 'CREDENTIAL_ISSUER');
-    } else {
-      requireThat(configurationID === CONFIG_ID, 'CREDENTIAL_FORMAT');
-      const verified = verifySDJWT(credential, this.issuerPublicKey, {
-        issuer: this.issuer,
-        vct: VC_TYPE,
-        primaryVctOnly: true,
-      });
-      claims = verified.claims;
-      holderJWK = verified.holderJWK;
-    }
-    requireThat(
-      thumbprint(holderJWK) === thumbprint(publicJWK(this.holderPublicKey)),
-      'CREDENTIAL_HOLDER',
+    // The extension verifier can store what it accepts, so it does not get a refused credential.
+    const holderJWK = await reportingConstraintsAsync((hold) =>
+      checkedCredential(this, credential, { configurationID, refreshStatus }, hold),
     );
-    const rawStatus =
-        claims.status instanceof Map ? Object.fromEntries(claims.status) : claims.status,
-      status =
-        rawStatus?.status_list instanceof Map
-          ? Object.fromEntries(rawStatus.status_list)
-          : rawStatus?.status_list;
-    requireThat(statusURIAllowed(status?.uri, this), 'CREDENTIAL_STATUS_URI');
-    const statusEndpoint = statusListEndpoint(status.uri, this);
-    requireThat(typeof statusEndpoint === 'string', 'STATUS_LIST_ENDPOINT');
-    const assessment = await assessStatus(this.statusCache, {
-      issuer: this.issuer,
-      uri: status.uri,
-      refresh: refreshStatus,
-      retrieve: async ({ refresh }) => {
-        const r = await requestBytes(statusEndpoint, {
-          allowLoopback: this.allowLoopback,
-          // An HTTP cache between the wallet and the issuer must not answer a refresh.
-          headers: refresh ? { 'cache-control': 'no-cache' } : {},
-        });
-        return r.status === 200 ? r.body.toString('utf8') : undefined;
-      },
-      verify: (statusToken) =>
-        examineStatusList(statusToken, {
-          publicKey: this.issuerPublicKey,
-          uri: status.uri,
-          index: status.idx,
-        }),
-    });
-    requireThat(assessment.overall === 'VALID', assessment.reason);
     if (this.verifyCredentialExtension)
       await this.verifyCredentialExtension(response.credentials[0]);
     // OpenID4VCI 1.0 section 11: a notification names the notification_id the issuer

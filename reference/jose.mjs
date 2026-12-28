@@ -1,4 +1,5 @@
 import * as crypto from 'node:crypto';
+import { hasSmallOrderPoint } from './ed25519-order.mjs';
 import { decodeJSON } from './json.mjs';
 import {
   ALG,
@@ -15,6 +16,7 @@ import {
   oid,
   bit,
   publicFromDER,
+  publicFromJWK,
   equal,
   seal,
   open,
@@ -66,7 +68,7 @@ export function importPublicJWK(jwk) {
     unb64u(jwk.x).length === 32 && (jwk.kty === 'OKP' || unb64u(jwk.y).length === 32),
     'JWK_COORDINATES',
   );
-  return crypto.createPublicKey({ key: jwk, format: 'jwk' });
+  return publicFromJWK(jwk);
 }
 export function thumbprint(value) {
   // The members come from the imported key, so one key has one thumbprint.
@@ -95,6 +97,7 @@ function verifyBytes(data, sig, key) {
   const alg = joseAlgorithm(key);
   return (
     (alg !== 'ES256' || sig.length === 64) &&
+    !hasSmallOrderPoint(key, sig) &&
     crypto.verify(
       alg === 'ES256' ? 'sha256' : null,
       data,
@@ -499,11 +502,8 @@ export function verifySDJWT(
   }
   return { claims, header: r.header, holderJWK: r.claims.cnf.jwk };
 }
-export function presentSDJWT(
-  credential,
-  holderKey,
-  { audience, nonce, claimNames, transactionData },
-) {
+/** The credential with the disclosures of `claimNames`, without the proof of the holder. */
+export function selectSDJWT(credential, claimNames) {
   const p = credential.split('~');
   requireThat(p.pop() === '', 'SD_ISSUANCE_FORM');
   const signed = p.shift(),
@@ -513,7 +513,14 @@ export function presentSDJWT(
           return a.length === 3 && claimNames.includes(a[1]);
         })
       : p;
-  const base = [signed, ...selected, ''].join('~');
+  return [signed, ...selected, ''].join('~');
+}
+export function presentSDJWT(
+  credential,
+  holderKey,
+  { audience, nonce, claimNames, transactionData },
+) {
+  const base = selectSDJWT(credential, claimNames);
   return (
     base +
     signJWS(

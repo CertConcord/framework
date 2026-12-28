@@ -1,4 +1,5 @@
 import * as crypto from 'node:crypto';
+import { hasSmallOrderPoint } from './ed25519-order.mjs';
 import {
   CLASSICAL_OUTPUT_UNSUPPORTED,
   CLASSICAL_EXCEPTION_UNKNOWN,
@@ -385,7 +386,7 @@ export function sign(data, key, { primitive = 'core.sign', classicalException } 
 export function verify(data, signature, key) {
   const a = ALG[key.asymmetricKeyType];
   requireThat(a && Object.hasOwn(a, 'hash'), 'NOT_SIGNING_KEY');
-  return crypto.verify(a.hash, data, key, signature);
+  return !hasSmallOrderPoint(key, signature) && crypto.verify(a.hash, data, key, signature);
 }
 export const hkdf = (secret, salt, info, len = 32) =>
   Buffer.from(crypto.hkdfSync('sha256', secret, salt, info, len));
@@ -444,12 +445,56 @@ export function unwrapAES(key, ciphertext, padded = false) {
 }
 export const encapsulate = (publicKey) => crypto.encapsulate(publicKey);
 export const decapsulate = (privateKey, ciphertext) => crypto.decapsulate(privateKey, ciphertext);
+// The octets of one coordinate on the curves P-256, P-384, P-521 and secp256k1.
+const coordinateOctets = new Map([
+  ['1.2.840.10045.3.1.7', 32],
+  ['1.3.132.0.34', 48],
+  ['1.3.132.0.35', 66],
+  ['1.3.132.0.10', 32],
+]);
+// RFC 5480 section 2.2: the point of an EC key has the compressed or the uncompressed form. The point
+// at infinity has neither, and native import accepts it, so the octets are checked here. So is the
+// number of unused bits of the BIT STRING, which is zero. Native import checks the length on other
+// curves and that the point is on the curve.
+function requirePointForm(spki, code) {
+  const [algorithm, key] = spki?.children ?? [],
+    [id, curve] = algorithm?.children ?? [];
+  if (id?.tag !== 6 || oidText(id) !== '1.2.840.10045.2.1') return;
+  requireThat(key?.tag === 3 && key.value[0] === 0, code);
+  const point = key.value.subarray(1),
+    coordinates = { 2: 1, 3: 1, 4: 2 }[point[0]],
+    octets = curve?.tag === 6 ? coordinateOctets.get(oidText(curve)) : undefined;
+  requireThat(
+    coordinates && (octets ? point.length === 1 + coordinates * octets : point.length > 1),
+    code,
+  );
+}
 /** Import one DER SubjectPublicKeyInfo. Native import ignores bytes after it, so check them here. */
-export function publicFromDER(value) {
+export function publicFromDER(value, code = 'PUBLIC_KEY_ENCODING') {
+  let spki;
   try {
-    parseDER(value);
+    spki = parseDER(value);
   } catch {
     throw new ProtocolError('PUBLIC_KEY_ENCODING');
   }
+  requirePointForm(spki, code);
   return crypto.createPublicKey({ key: value, type: 'spki', format: 'der' });
 }
+/** Import one public JWK. Its two coordinates cannot name the point at infinity. */
+export const publicFromJWK = (key) => crypto.createPublicKey({ key, format: 'jwk' });
+class Certificate extends crypto.X509Certificate {
+  get publicKey() {
+    const fields = parseDER(this.raw).children[0].children;
+    requirePointForm(fields[fields[0].tag === 0xa0 ? 6 : 5], 'CERTIFICATE_SPKI');
+    return super.publicKey;
+  }
+  /** The key without the check of its point, only to find the root whose key verifies a signature. */
+  get uncheckedKey() {
+    return super.publicKey;
+  }
+}
+/**
+ * An X509Certificate that checks the point of an EC key when the key is read, as publicFromDER does.
+ * The encoding of the certificate is not checked before that.
+ */
+export const certificateFromDER = (raw) => new Certificate(raw);

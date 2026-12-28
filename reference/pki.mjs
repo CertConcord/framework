@@ -1,10 +1,12 @@
-import { X509Certificate, verify as verifySignature } from 'node:crypto';
+import { verify as verifySignature } from 'node:crypto';
 import registry from './registry.json' with { type: 'json' };
 import { signerDigestAlgorithm } from './cms-digest.mjs';
 import { checkClassicalSignature } from './cms-signature.mjs';
 import { checkAlgorithmProtection, checkUnsignedAttributes } from './cms-signer-attributes.mjs';
+import { hasSmallOrderPoint } from './ed25519-order.mjs';
 import { VerificationError } from './verification-result.mjs';
 import { reportingFaults } from './no-revocation.mjs';
+import { issuedConstraintFault } from './path-constraints.mjs';
 import {
   ALG,
   requireThat,
@@ -26,6 +28,7 @@ import {
   verify,
   equal,
   publicFromDER,
+  certificateFromDER,
   now,
   D,
   H,
@@ -226,10 +229,20 @@ export function tbsCertificate({
 export function certificateFromTBS(tbs, signatureAlgorithm, signature) {
   return seq(tbs, algID(signatureAlgorithm), bit(signature));
 }
+// No verifier here accepts such a certificate, so none is signed.
+function requireNoPathConstraint(tbs, algorithm) {
+  const unsigned = certificateFromTBS(tbs, algorithm, Buffer.alloc(0)),
+    { extensions } = parseCertificate(unsigned, { deferUnsupported: true }),
+    fault = issuedConstraintFault(extensions);
+  if (fault) throw fault;
+}
 export function issueCertificate(options, issuerKey) {
   const algorithm = issuerKey.asymmetricKeyType;
   requireClassicalOutput(issuerKey, 'pki.issueCertificate');
-  const tbs = tbsCertificate({ ...options, signatureAlgorithm: algorithm });
+  // Each own property is read once, so the check sees the value that the certificate is made with.
+  const own = { ...options },
+    tbs = tbsCertificate({ ...own, signatureAlgorithm: algorithm });
+  if (!own.ca) requireNoPathConstraint(tbs, algorithm);
   return certificateFromTBS(tbs, algorithm, sign(tbs, issuerKey, { primitive: 'pki.issueCertificate' }));
 }
 /** An X.509 Time (UTCTime or GeneralizedTime, whole seconds, Z) as Unix seconds. */
@@ -416,7 +429,7 @@ export function parseCertificate(raw, { deferUnsupported = false } = {}) {
     issuer: t[3].raw,
     subject: t[5].raw,
     spki: t[6].raw,
-    publicKey: compositeKey ? undefined : publicFromDER(t[6].raw),
+    publicKey: compositeKey ? undefined : publicFromDER(t[6].raw, 'CERTIFICATE_SPKI'),
     compositeKey,
     algorithm: oidText(alg.children[0]),
     algorithmRaw: alg.raw,
@@ -454,6 +467,34 @@ export function validateKeyUsage(extension, expected, code = 'CERTIFICATE_KEY_US
     code,
   );
   return node.value.subarray(1);
+}
+
+/**
+ * Whether a certificate can be the last one of a path. It cannot be a CA certificate: one with cA
+ * TRUE and with no keyUsage or a keyUsage with keyCertSign. With cA TRUE and a keyUsage without
+ * keyCertSign its key cannot sign certificates (RFC 5280 section 4.2.1.3). Any other octet than zero
+ * is TRUE, and a basicConstraints or keyUsage value that cannot be read gives false.
+ * X509Certificate.ca alone does not tell: it is false for a CA certificate that has another
+ * extension with a malformed value.
+ */
+export function isEndEntity(extensions) {
+  const read = (id, tag) => {
+    try {
+      const node = parseDER(extensions.get(id).value);
+      return node.tag === tag ? node : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  const hasUsage = extensions.has('2.5.29.15'),
+    usage = hasUsage ? read('2.5.29.15', 3)?.value : undefined;
+  if (hasUsage && !(usage?.length >= 2 && usage[0] <= 7)) return false;
+  if (!extensions.has('2.5.29.19')) return true;
+  const fields = [...(read('2.5.29.19', 0x30)?.children ?? [undefined])],
+    ca = fields[0]?.tag === 1 ? fields.shift().value : Buffer.from([0]);
+  if (fields[0]?.tag === 2) fields.shift();
+  if (fields.length || ca.length !== 1) return false;
+  return ca[0] === 0 || (hasUsage && (usage[1] & 4) === 0);
 }
 
 // Key types that cannot sign, and key types that can only sign. RSA can do both.
@@ -508,7 +549,7 @@ function certificateFacts(
     compositeSignature = compositeSignatureAlgorithms.has(c.algorithm),
     unselectedSignature = unselectedSignatureOID(issuerKey),
     unselectedKey = c.compositeKey ?? unselectedSignatureOID(c.publicKey);
-  hold(c.extensions, profileID === 'CERTCONCORD-TSA-v1' ? 'TSA' : 'TARGET');
+  hold(c.extensions, profileID === 'CERTCONCORD-TSA-v1' ? 'TSA' : 'TARGET', { place: 'LEAF' });
   requireThat(
     compositeSignature
       ? equal(c.algorithmRaw, algID(c.algorithm))
@@ -593,6 +634,47 @@ export const unselectedSignatureOIDs = Object.freeze({
       .map((set, index) => [`slh-dsa-${set}`, `2.16.840.1.101.3.4.3.${20 + index}`]),
   ),
 });
+/**
+ * Whether `key` signed the certificate. X509Certificate.verify accepts Ed25519 signatures with a
+ * point of small order, so those are refused here.
+ */
+export const certificateSignedBy = (certificate, key) =>
+  !(
+    key?.asymmetricKeyType === 'ed25519' &&
+    hasSmallOrderPoint(key, parseDER(certificate.raw).children[2].value.subarray(1))
+  ) && certificate.verify(key);
+/**
+ * The trust roots that issued `certificate`, by their name, which `named` compares, and by its
+ * signature. The point of their keys is not checked here, and such a key only verifies this signature.
+ * The caller reads the root that it uses with every check. `unread` is the error of the first root
+ * with this name whose key native import refuses. It is no issuer and hides no other root.
+ */
+export function issuingRoots(certificate, roots, named, verified = certificateSignedBy) {
+  const issuers = [];
+  let unread;
+  for (const root of roots) {
+    if (!named(root)) continue;
+    try {
+      if (verified(certificate, certificateFromDER(root.raw).uncheckedKey)) issuers.push(root);
+    } catch (error) {
+      unread ??= error;
+    }
+  }
+  return { issuers, unread };
+}
+const hasReadableKey = (root) => {
+  try {
+    return Boolean(certificateFromDER(root.raw).publicKey);
+  } catch {
+    return false;
+  }
+};
+/** The first of `issuingRoots` whose key can be read, or else the first one, which is then refused. */
+export function issuingRoot(...search) {
+  const { issuers, unread } = issuingRoots(...search);
+  if (!issuers.length && unread) throw unread;
+  return issuers.find(hasReadableKey) ?? issuers[0];
+}
 const unselectedSignatureOID = (key) =>
   Object.hasOwn(unselectedSignatureOIDs, key?.asymmetricKeyType ?? '')
     ? unselectedSignatureOIDs[key.asymmetricKeyType]
@@ -967,5 +1049,5 @@ function signedDataFacts(
 }
 
 export function nativeCertificate(raw) {
-  return new X509Certificate(raw);
+  return certificateFromDER(raw);
 }

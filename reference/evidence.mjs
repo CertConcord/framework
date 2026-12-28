@@ -405,7 +405,7 @@ function verifyCompletePackage(
           qualificationIssuers,
           classicalDeadlines,
           classicalCoverage,
-        })
+        }, hold)
       : {};
   if (activationGap) evaluated(evaluation, 'authorization', activationGap.overall, activationGap.code);
   let signatureCounters = activated?.counter !== undefined && { activation: activated.counter },

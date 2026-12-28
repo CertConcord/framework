@@ -1,4 +1,5 @@
 import { oidText, parseDER } from './core.mjs';
+import { pathConstraintFault } from './path-constraints.mjs';
 import { VerificationError, evaluated, verificationOutcome } from './verification-result.mjs';
 
 const BASIC_CONSTRAINTS = '2.5.29.19',
@@ -58,20 +59,48 @@ export function noRevocationFault(extensions, role, malformed = 'CERTIFICATE_EXT
     : undefined;
 }
 
-const holds = new WeakSet();
+// Each hold with the list that it writes to, and whether it notes path constraints only.
+const holds = new WeakMap();
+function noting(faults, constraintsOnly) {
+  const hold = (extensions, role, { malformed, place } = {}) => {
+    const contradiction = noRevocationFault(extensions, role, malformed),
+      constraint = pathConstraintFault(extensions, role, place);
+    if (constraint) faults.push(constraint);
+    if (contradiction && constraintsOnly) throw contradiction;
+    if (contradiction) faults.push(contradiction);
+  };
+  holds.set(hold, { faults, constraintsOnly });
+  return hold;
+}
+const isHold = (hold) => {
+  if (!holds.has(hold)) throw new TypeError('A hold comes from faultHold or reportingFaults');
+  return holds.get(hold);
+};
 /**
- * `hold(extensions, role, malformed)` notes the fault of one certificate in `faults` instead of
- * raising it. The owner of `faults` has to report them. Use reportingFaults unless the faults are
- * reported as separate checks.
+ * `hold(extensions, role, { malformed, place })` notes the faults of one certificate in `faults`
+ * instead of raising them: a contradiction about revocation, and with `place` a path constraint
+ * that is not processed (path-constraints.mjs). The owner of `faults` has to report them. Use
+ * reportingFaults unless the faults are reported as separate checks.
  */
 export function faultHold() {
   const faults = [];
-  const hold = (...certificate) => {
-    const fault = noRevocationFault(...certificate);
-    if (fault) faults.push(fault);
-  };
-  holds.add(hold);
-  return { hold, faults };
+  return { hold: noting(faults, false), faults };
+}
+/** Notes faults of another list with `hold`. */
+export const noteFaults = (hold, faults) => isHold(hold).faults.push(...faults);
+/** Whether a fault is noted, so that the caller does not ask or sign for what it will refuse. */
+export const hasFaults = (hold) => isHold(hold).faults.length > 0;
+/** A hold for the same list that raises a contradiction about revocation at once. */
+export const constraintsOnly = (hold) => noting(isHold(hold).faults, true);
+
+/** The fault to report first: a contradiction is INVALID, a path constraint is UNSUPPORTED. */
+export const firstFault = (faults) =>
+  faults.find(({ overall }) => overall === 'INVALID') ?? faults[0];
+// An INVALID result keeps its reason, and so does one with the same outcome as the fault.
+function reported(faults, error) {
+  const fault = firstFault(faults),
+    { overall } = verificationOutcome(error);
+  return !fault || overall === 'INVALID' || overall === fault.overall ? error : fault;
 }
 
 /**
@@ -81,21 +110,42 @@ export function faultHold() {
  * a caller, the faults go to that caller, which reports them the same way.
  */
 export function reportingFaults(outer, verify, evaluation) {
-  if (outer !== undefined) {
-    if (!holds.has(outer)) throw new TypeError('A hold comes from faultHold or reportingFaults');
-    return verify(outer);
-  }
-  const { hold, faults } = faultHold();
+  const target = outer === undefined ? undefined : isHold(outer);
+  if (target && !target.constraintsOnly) return verify(outer);
+  const { hold, faults } = faultHold(),
+    own = () => (target ? faults.filter(({ overall }) => overall === 'INVALID') : faults);
   let value;
   try {
     value = verify(hold);
   } catch (error) {
-    if (!faults.length || verificationOutcome(error).overall === 'INVALID') throw error;
-    throw faults[0];
+    throw reported(own(), error);
   } finally {
-    for (const { dimension, overall, code } of faults)
+    target?.faults.push(...faults.filter((fault) => !own().includes(fault)));
+    for (const { dimension, overall, code } of own())
       evaluated(evaluation, dimension, overall, code);
   }
-  if (faults.length) throw faults[0];
+  if (own().length) throw firstFault(own());
+  return value;
+}
+
+/**
+ * As reportingFaults for path constraints only, for a verification whose certificate check raises a
+ * contradiction about revocation at once. `verify` returns before anything is stored or accepted.
+ */
+export function reportingConstraints(outer, verify) {
+  return outer === undefined
+    ? reportingFaults(undefined, (hold) => verify(constraintsOnly(hold)))
+    : verify(constraintsOnly(outer));
+}
+/** reportingConstraints for an asynchronous verification. */
+export async function reportingConstraintsAsync(verify) {
+  const { hold, faults } = faultHold();
+  let value;
+  try {
+    value = await verify(constraintsOnly(hold));
+  } catch (error) {
+    throw reported(faults, error);
+  }
+  if (faults.length) throw firstFault(faults);
   return value;
 }

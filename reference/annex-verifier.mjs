@@ -13,7 +13,13 @@ import {
 import { b64u, random, now, unb64u, equal, H, requireThat } from './core.mjs';
 import { annexCRequest, annexCVerify, mdocActivationPresentation, NAMESPACE } from './mdoc.mjs';
 import { thumbprint } from './jose.mjs';
-import { verifyX5C, examineStatusList } from './openid.mjs';
+import { constrainedStatus, verifyX5C, examineStatusList } from './openid.mjs';
+import {
+  constraintsOnly,
+  faultHold,
+  noteFaults,
+  reportingConstraintsAsync,
+} from './no-revocation.mjs';
 import { statusURIAllowed } from './status-uri.mjs';
 import { StatusTokenCache, assessStatus } from './status-cache.mjs';
 
@@ -91,7 +97,19 @@ export class AnnexCVerifier {
   }
   // `refreshStatus` requests a new status token instead of using a held one. It defaults to true
   // for an activation, whose result becomes signing evidence.
-  async response(id, response, { sessionID, origin, refreshStatus }) {
+  async response(id, response, options) {
+    const { row, answered, qualification } = await reportingConstraintsAsync((hold) =>
+      this.#presented(id, response, options, hold),
+    );
+    this.journal.put(
+      'annex-c',
+      id,
+      { ...answered, status: 'COMPLETED', result: qualification },
+      row.revision,
+    );
+    return qualification;
+  }
+  async #presented(id, response, { sessionID, origin, refreshStatus }, hold) {
     const row = this.journal.get('annex-c', id),
       r = row?.value;
     requireThat(
@@ -109,9 +127,14 @@ export class AnnexCVerifier {
         equal(r.identityProfileHash, identityProfileHash(issuer.identityProfile)),
         'IDENTITY_ISSUER_POLICY',
       );
-    verifyX5C({ x5c: [issuer.certificate.toString('base64')] }, this.trustRoots, {
-      expectedLeaf: issuer.certificate,
-    });
+    const chain = faultHold();
+    verifyX5C(
+      { x5c: [issuer.certificate.toString('base64')] },
+      this.trustRoots,
+      { expectedLeaf: issuer.certificate },
+      constraintsOnly(chain.hold),
+    );
+    noteFaults(hold, chain.faults);
     const result = await annexCVerify(
       response,
       {
@@ -137,6 +160,7 @@ export class AnnexCVerifier {
           ? issuer.identityProfile.certificateProfile
           : issuer.certificateProfile,
       },
+      hold,
     );
     const claims = plain(result.claims.get(r.namespace) ?? new Map());
     const namespaces = r.identityIssuerID
@@ -182,11 +206,14 @@ export class AnnexCVerifier {
         refresh: refreshStatus ?? r.activationHash?.length > 0,
         retrieve: (options) => issuer.fetchStatus(status.uri, options),
         verify: (statusToken) =>
-          examineStatusList(statusToken, {
-            publicKey: issuer.publicKey,
-            uri: status.uri,
-            index: status.idx,
-          }),
+          constrainedStatus(
+            examineStatusList(statusToken, {
+              publicKey: issuer.publicKey,
+              uri: status.uri,
+              index: status.idx,
+            }),
+            chain.faults,
+          ),
       });
       requireThat(assessment.overall === 'VALID', assessment.reason);
     }
@@ -226,13 +253,7 @@ export class AnnexCVerifier {
     // The one-time HPKE recipient key has served its purpose once the row leaves REQUESTED.
     const answered = { ...r };
     delete answered.privateKey;
-    this.journal.put(
-      'annex-c',
-      id,
-      { ...answered, status: 'COMPLETED', result: qualification },
-      row.revision,
-    );
-    return qualification;
+    return { row, answered, qualification };
   }
   consumeQualification(id, { sessionID, activationHash }) {
     const row = this.journal.get('annex-c', id),

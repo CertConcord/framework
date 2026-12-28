@@ -1,4 +1,3 @@
-import { X509Certificate } from 'node:crypto';
 import { types } from 'node:util';
 import {
   evaluateSignedDocument,
@@ -16,7 +15,7 @@ import { verifyMdocStatusList } from './mdoc.mjs';
 import { decodeJWS } from './jose.mjs';
 import { decodeJSON } from './json.mjs';
 import { decode, get, sign1SignatureValue } from './cose.mjs';
-import { parseDER } from './core.mjs';
+import { parseDER, certificateFromDER } from './core.mjs';
 import {
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
@@ -57,7 +56,7 @@ const exactCertificate = (value) => {
   if (!types.isUint8Array(value)) return false;
   try {
     const bytes = nativeUint8Copy(value);
-    return new X509Certificate(bytes).raw.equals(Buffer.from(bytes));
+    return certificateFromDER(bytes).raw.equals(Buffer.from(bytes));
   } catch {
     return false;
   }
@@ -126,7 +125,7 @@ export function verifyPqMdocStatusList(
     // mdoc-signing #55: a token issued outside its signing leaf's validity is INVALID, ahead of
     // any freshness result, so an expired TTL cannot turn it into STALE.
     if (signingCertificate !== undefined) {
-      const leaf = new X509Certificate(nativeUint8Copy(signingCertificate));
+      const leaf = certificateFromDER(nativeUint8Copy(signingCertificate));
       if (
         !Number.isSafeInteger(claims.iat) ||
         claims.iat < leaf.validFromDate.getTime() / 1000 ||
@@ -218,7 +217,7 @@ function pathCertificates({ certificate, credential }) {
     path.push(...(Array.isArray(chain) ? chain : [chain]));
   } catch { /* The component reports the credential. */ }
   return path.flatMap((bytes) => {
-    try { return [new X509Certificate(bytes).raw]; }
+    try { return [certificateFromDER(bytes).raw]; }
     catch { return []; }
   });
 }
@@ -305,10 +304,9 @@ export function evaluateMdocSigningDocument(input) {
           ? undefined
           : ownedBytes(trustAnchorCertificate, 'MDOC_PQC_TRUST_PATH'),
     };
-    let issuerKey, issuerPurposes;
+    let leaf, issuerKey, issuerPurposes;
     try {
-      const leaf = new X509Certificate(retained.certificate);
-      issuerKey = leaf.publicKey;
+      leaf = certificateFromDER(retained.certificate);
       // Node reports the extended key usage under this name.
       issuerPurposes = leaf.keyUsage ?? [];
     } catch {
@@ -320,6 +318,11 @@ export function evaluateMdocSigningDocument(input) {
       for (const bytes of pathCertificates(retained)) parseDER(bytes);
     } catch (error) {
       return { overall: 'INVALID', reason: error.code };
+    }
+    try {
+      issuerKey = leaf.publicKey;
+    } catch {
+      requireThat(false, 'MDOC_CERTIFICATE');
     }
     if (legacy) {
       // The component verifies every signature, including the holder proof, at H and

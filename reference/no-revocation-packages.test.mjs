@@ -102,6 +102,36 @@ const expected = [
     },
   })),
 ];
+test('a package with a path constraint is unsupported and still reports a proven revocation', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
+  t.after(() => selectFault('noRevAvail'));
+  selectFault('policyConstraints');
+  await matrix(packageCases(), expected, {
+    inspect({ entry, where, status, result }, constraint) {
+      const label = `${entry}, ${where}, ${status}`,
+        { dimensions, checks } = result;
+      if (entry.startsWith('organization delegation')) {
+        assert.equal(
+          checks.some(({ reason }) => reason === 'CERTIFICATE_CONSTRAINTS_UNSUPPORTED'),
+          Boolean(constraint),
+          label,
+        );
+        return;
+      }
+      // An entry other than a package has no dimensions.
+      if (!dimensions) return;
+      if (/revoked/.test(status) && !result.reason.startsWith('EXAMPLE'))
+        assert.equal(dimensions.status.reason, result.reason, label);
+      if (!constraint) return;
+      const found = dimensions[constraint.startsWith('TSA') ? 'time' : 'issuerTrust'];
+      // An mdoc package that is refused before its timestamp has no result for the time.
+      if (!found) assert.equal(result.overall, 'INVALID', label);
+      // Another reason for the same dimension comes first.
+      else if (found.reason !== constraint) assert.equal(found.reason, result.reason, label);
+      else assert.equal(found.overall, 'UNSUPPORTED', label);
+    },
+  });
+});
 test('a package with the conflict is refused and still reports a proven revocation', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_796_083_200_000 });
   await matrix(packageCases(), expected, {

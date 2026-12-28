@@ -1122,19 +1122,24 @@ function statuses(e, retained) {
       need(target && equal(target.subjectKeyID, body.subjectKeyID), 'ORG_STATUS_TARGET_BINDING');
       e.authority(member.issuerCertificate, 'STATUS', body.publishedAt, body.objectType);
       const original = retained?.statements.some((value) => equal(value.cms, member.cms));
-      let proofTime;
+      let proofTime,
+        constrained = false;
       if (external && own(member, 'evidenceRecord')) {
         // External members come first, so `i` is the position in statusMaterial.
-        proofTime = e.history.statusPreservation.carried('ORGANIZATION_STATUS', i, () =>
-          verifyStatusPreservation(
-            member,
-            body.publishedAt,
-            e.context,
-            e.K,
-            e.history.statusPreservation,
-            'ORG_STATUS',
-          ),
-        );
+        ({ proofTime, constrained } = e.history.statusPreservation.carried(
+          'ORGANIZATION_STATUS',
+          i,
+          () =>
+            verifyStatusPreservation(
+              member,
+              body.publishedAt,
+              e.context,
+              e.K,
+              e.history.statusPreservation,
+              'ORG_STATUS',
+              e.history.statusPreservation.hold,
+            ),
+        ));
         e.authority(member.issuerCertificate, 'STATUS', proofTime, body.objectType);
       }
       e.authority(
@@ -1166,6 +1171,11 @@ function statuses(e, retained) {
         observedAt: e.K,
       };
       e.statusObservations.push(observation);
+      e.history?.statusPreservation?.place(observation.semanticHash, {
+        status: body.status,
+        constrained,
+        original: true,
+      });
       e.history?.onAdmission?.({
         kind: 'organization-status',
         material: snapshot(member),

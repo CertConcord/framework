@@ -18,6 +18,7 @@ import { publicJWK, thumbprint } from './jose.mjs';
 import { CredentialIssuer } from './openid.mjs';
 import { assessKeyAttestation } from './key-attestation.mjs';
 import { mdocActivationCommitment } from './activation-evidence.mjs';
+import { reportingConstraints } from './no-revocation.mjs';
 
 // Registration authority, credential issuer, verifier and signing gateway share these bindings.
 export class DeviceBindingRegistry {
@@ -73,7 +74,9 @@ export class DeviceBindingRegistry {
     });
     return nonce;
   }
-  assess({ holderPublicKey, nonce, evidence, sessionID }) {
+  // A path constraint of an attestation certificate that is not processed is reported last, or noted
+  // with the `hold` of a caller that checks more.
+  assess({ holderPublicKey, nonce, evidence, sessionID }, hold) {
     const request = this.journal.get('key-admission-challenge', nonce)?.value;
     requireThat(
       request &&
@@ -82,14 +85,18 @@ export class DeviceBindingRegistry {
         request.sessionID === sessionID,
       'KEY_ADMISSION_SESSION',
     );
-    return assessKeyAttestation(evidence, {
-      holderPublicKey,
-      challenge: nonce,
-      policy: this.attestationPolicy,
-      allowUnattested: this.allowUnattested,
-    });
+    return assessKeyAttestation(
+      evidence,
+      {
+        holderPublicKey,
+        challenge: nonce,
+        policy: this.attestationPolicy,
+        allowUnattested: this.allowUnattested,
+      },
+      hold,
+    );
   }
-  enroll({ authorization, holderPublicKey, nonce, proof, attestation, sessionID }) {
+  admitted({ authorization, holderPublicKey, nonce, proof, attestation, sessionID }, hold) {
     const a = readControl(
       authorization,
       'DeviceRegistrationAuthorization',
@@ -114,7 +121,7 @@ export class DeviceBindingRegistry {
       'DEVICE_REGISTRATION_AUTHORITY',
     );
     const request = this.journal.get('key-admission-challenge', nonce)?.value,
-      assessment = this.assess({ holderPublicKey, nonce, evidence: attestation, sessionID });
+      assessment = this.assess({ holderPublicKey, nonce, evidence: attestation, sessionID }, hold);
     requireThat(
       equal(request.subjectID, a.subjectID) &&
         (request.profileID === 'CERTCONCORD-PERSON-DEVICE-SIGN-v1'
@@ -142,8 +149,17 @@ export class DeviceBindingRegistry {
       bindingExpiresAt > now() && bindingExpiresAt - now() <= this.maxBindingLifetime,
       'DEVICE_BINDING_LIFETIME',
     );
+    return { a, assessment, bindingExpiresAt };
+  }
+  enroll(registration) {
+    const { authorization, holderPublicKey, nonce, attestation } = registration;
     return this.journal.transaction(() => {
-      this.journal.consumeNonce('device-registration', nonce);
+      // Every check comes before a path constraint of the attestation, and nothing is stored with one.
+      const { a, assessment, bindingExpiresAt } = reportingConstraints(undefined, (hold) => {
+        const admitted = this.admitted(registration, hold);
+        this.journal.consumeNonce('device-registration', nonce);
+        return admitted;
+      });
       this.journal.put('device-registration-authorization', b64u(sha512(authorization)), {
         usedAt: now(),
       });
@@ -207,17 +223,23 @@ export class DeviceBindingRegistry {
     );
     const evidence = this.journal.get('key-admission-evidence', b64u(row.value.bindingID))?.value;
     requireThat(evidence, 'KEY_ADMISSION_RECORD');
-    const current = assessKeyAttestation(evidence.evidence, {
-      holderPublicKey: publicFromDER(row.value.holderSPKI),
-      challenge: evidence.nonce,
-      policy: this.attestationPolicy,
-      allowUnattested: this.allowUnattested,
+    reportingConstraints(undefined, (hold) => {
+      const current = assessKeyAttestation(
+        evidence.evidence,
+        {
+          holderPublicKey: publicFromDER(row.value.holderSPKI),
+          challenge: evidence.nonce,
+          policy: this.attestationPolicy,
+          allowUnattested: this.allowUnattested,
+        },
+        hold,
+      );
+      requireThat(
+        equal(current.evidenceHash, row.value.attestationEvidenceHash) &&
+          current.assurance === row.value.keyAdmission.assurance,
+        'KEY_ADMISSION_CHANGED',
+      );
     });
-    requireThat(
-      equal(current.evidenceHash, row.value.attestationEvidenceHash) &&
-        current.assurance === row.value.keyAdmission.assurance,
-      'KEY_ADMISSION_CHANGED',
-    );
     return row.value;
   }
   revoke(bindingID, { authorization }) {

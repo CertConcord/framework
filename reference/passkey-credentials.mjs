@@ -20,6 +20,7 @@ import {
   requireClassicalPrimitive,
 } from './core.mjs';
 import { prepareCSR, completeCSR, verifyCSR } from './enrollment.mjs';
+import { hasFaults, reportingConstraints } from './no-revocation.mjs';
 import { RRA, extension, parseCertificate, signCMS } from './pki.mjs';
 import { readControl, validateActivation } from './state.mjs';
 import {
@@ -149,7 +150,12 @@ export class PasskeySigningRegistry {
     this.journal.put('passkey-enrollment', b64u(context.requestID), { state: 'PENDING', context });
     return { context, challenge: H('PasskeyKeyEnrollment', context) };
   }
-  generation(evidence, context) {
+  // Runs one step of an enrollment. A path constraint of its attestation is reported after every
+  // check of the step, and the step then stores nothing.
+  step(run) {
+    return this.journal.transaction(() => reportingConstraints(undefined, run));
+  }
+  generation(evidence, context, hold) {
     return verifySigningKeyGeneration(
       { ...evidence, registration: evidence.registration && restoredParent(evidence.registration) },
       {
@@ -160,9 +166,13 @@ export class PasskeySigningRegistry {
         algorithms: context.algorithms,
         attestationPolicy: this.attestationPolicy,
       },
+      hold,
     );
   }
-  stage({ requestID, ceremony, generatedKey, registration, derivationIKM }) {
+  stage(request) {
+    return this.step((hold) => this.staged(request, hold));
+  }
+  staged({ requestID, ceremony, generatedKey, registration, derivationIKM }, hold) {
     const id = idText(requestID),
       row = this.journal.get('passkey-enrollment', id);
     requireThat(
@@ -180,7 +190,7 @@ export class PasskeySigningRegistry {
     }
     const context = row.value.context,
       evidence = { ceremony, generatedKey, ...(knownParent ? { registration: knownParent } : {}) };
-    const g = this.generation(evidence, context);
+    const g = this.generation(evidence, context, hold);
     let publicKey = g.publicKey,
       additionalArgs,
       derivation;
@@ -252,7 +262,10 @@ export class PasskeySigningRegistry {
       ...(additionalArgs ? { additionalArgs } : {}),
     };
   }
-  finish({ bindingID, assertion, signature }) {
+  finish(response) {
+    return this.step((hold) => this.finished(response, hold));
+  }
+  finished({ bindingID, assertion, signature }, hold) {
     const id = idText(bindingID),
       row = this.journal.get('passkey-enrollment', id),
       r = row?.value;
@@ -260,7 +273,7 @@ export class PasskeySigningRegistry {
       r?.state === 'POSSESSION_REQUIRED' && r.context.expiresAt > now(),
       'PASSKEY_ENROLLMENT_STATE',
     );
-    const g = this.generation(r.evidence, r.context),
+    const g = this.generation(r.evidence, r.context, hold),
       publicKey = publicFromDER(r.documentSPKI);
     const proof = verifyRawSigningAssertion({ assertion, signature }, restoredParent(r.parent), {
       challenge: H('PasskeyKeyPossession', r.possession),
@@ -318,7 +331,8 @@ export class PasskeySigningRegistry {
     });
     return { csr, binding, bindingHash: H('PasskeySigningBinding', binding) };
   }
-  admitted(bindingID) {
+  // A path constraint of the stored attestation is noted with `outer`, or reported here without it.
+  admitted(bindingID, outer) {
     const row = this.journal.get('passkey-enrollment', idText(bindingID)),
       r = row?.value;
     requireThat(
@@ -327,80 +341,23 @@ export class PasskeySigningRegistry {
     );
     const status = this.journal.get('passkey-parent-status', b64u(r.parent.credentialID));
     requireThat(!status || status.value.status === 'ACTIVE', 'PASSKEY_PARENT_INACTIVE');
-    const g = this.generation(r.evidence, r.context);
-    requireThat(
-      equal(g.attestationHash, r.binding.attestationHash) &&
-        equal(g.modelPolicyHash, r.binding.modelPolicyHash),
-      'PASSKEY_ATTESTATION_POLICY_CHANGED',
-    );
+    reportingConstraints(outer, (hold) => {
+      const g = this.generation(r.evidence, r.context, hold);
+      requireThat(
+        equal(g.attestationHash, r.binding.attestationHash) &&
+          equal(g.modelPolicyHash, r.binding.modelPolicyHash),
+        'PASSKEY_ATTESTATION_POLICY_CHANGED',
+      );
+    });
     return r;
   }
-  forIssuance(
-    bindingID,
-    { csr, subjectID, policyHash, profileID, identityEvidenceHash, requestID },
-  ) {
-    const r = this.admitted(bindingID),
-      binding = r.binding;
-    if (r.state === 'ACTIVE') {
-      const original = readControl(
-        r.rar,
-        'RegistrationAuthorization',
-        this.registrationAuthorityCertificate,
-      );
-      requireThat(original.schemaVersion === 2, 'PASSKEY_RA_BINDING');
-      requireThat(
-        requestID && equal(requestID, original.requestID),
-        'PASSKEY_ISSUANCE_ALREADY_ACTIVE',
-      );
-    }
-    requireThat(
-      equal(sha512(csr), binding.csrHash) &&
-        equal(subjectID, binding.subjectID) &&
-        equal(policyHash, binding.policyHash) &&
-        profileID === binding.profileID &&
-        Buffer.isBuffer(identityEvidenceHash) &&
-        identityEvidenceHash.length === 64 &&
-        (!binding.identityEvidenceHash ||
-          equal(identityEvidenceHash, binding.identityEvidenceHash)),
-      'PASSKEY_ISSUANCE_BINDING',
-    );
-    verifyCSR(csr, { expectedSPKI: binding.documentSPKI });
-    return { binding, hash: H('PasskeySigningBinding', binding), assurance: binding.keyAssurance };
+  forIssuance(bindingID, request, outer) {
+    return reportingConstraints(outer, (hold) => admissionForIssuance(this, bindingID, request, hold));
   }
-  activate(bindingID, { certificate, rar }) {
-    const r = this.admitted(bindingID);
-    requireThat(!r.credential, 'PASSKEY_CERTIFICATE_CONFLICT');
-    const a = readControl(rar, 'RegistrationAuthorization', this.registrationAuthorityCertificate);
-    requireThat(a.schemaVersion === 2, 'PASSKEY_RA_BINDING');
-    const admission = this.forIssuance(bindingID, { ...a, csr: r.csr });
-    requireThat(equal(a.keyBindingHash, admission.hash), 'PASSKEY_RA_BINDING');
-    requireThat(
-      this.certificateVerifier(certificate, { profileID: PASSKEY_SIGN_PROFILE }) === true,
-      'PASSKEY_CERTIFICATE_TRUST',
+  activate(bindingID, representation) {
+    return reportingConstraints(undefined, (hold) =>
+      activationOfCertificate(this, bindingID, representation, hold),
     );
-    const cert = parseCertificate(certificate);
-    checkPasskeyCertificate(cert, admission.binding);
-    requireThat(
-      equal(
-        parseDER(cert.extensions.get(RRA['id-pe-certconcordAuthorizationID']).value).value,
-        H('RegistrationAuthorization', a),
-      ),
-      'PASSKEY_CERTIFICATE_RA',
-    );
-    const row = this.journal.get('passkey-enrollment', idText(bindingID));
-    requireThat(
-      !row.value.credential &&
-        (!row.value.certificate || equal(row.value.certificate, certificate)),
-      'PASSKEY_CERTIFICATE_CONFLICT',
-    );
-    if (row.value.state === 'ACTIVE') return admission.binding;
-    this.journal.put(
-      'passkey-enrollment',
-      idText(bindingID),
-      { ...row.value, state: 'ACTIVE', certificate, rar },
-      row.revision,
-    );
-    return admission.binding;
   }
   active(bindingID) {
     const r = this.admitted(bindingID);
@@ -408,36 +365,10 @@ export class PasskeySigningRegistry {
     this.credentialInfo(r);
     return r;
   }
-  activateMdoc(bindingID, { credential, seal, rar }) {
-    const r = this.admitted(bindingID);
-    requireThat(!r.certificate, 'PASSKEY_CERTIFICATE_CONFLICT');
-    const a = readControl(rar, 'RegistrationAuthorization', this.registrationAuthorityCertificate);
-    requireThat(a.schemaVersion === 2, 'PASSKEY_RA_BINDING');
-    const admission = this.forIssuance(bindingID, { ...a, csr: r.csr });
-    requireThat(equal(a.keyBindingHash, admission.hash), 'PASSKEY_RA_BINDING');
-    const info = this.credentialInfo({ ...r, credential, seal });
-    requireThat(equal(info.claims.ra_authorization_hash, sha512(rar)), 'PASSKEY_CERTIFICATE_RA');
-    const row = this.journal.get('passkey-enrollment', idText(bindingID));
-    requireThat(
-      !row.value.certificate &&
-        (!row.value.credential ||
-          (equal(row.value.credential, credential) && equal(row.value.seal, seal))),
-      'PASSKEY_CERTIFICATE_CONFLICT',
+  activateMdoc(bindingID, representation) {
+    return reportingConstraints(undefined, (hold) =>
+      activationOfMdoc(this, bindingID, representation, hold),
     );
-    if (row.value.state !== 'ACTIVE')
-      this.journal.put(
-        'passkey-enrollment',
-        idText(bindingID),
-        {
-          ...row.value,
-          state: 'ACTIVE',
-          credential,
-          seal,
-          rar,
-        },
-        row.revision,
-      );
-    return admission.binding;
   }
   credentialInfo(r) {
     if (r.credential) {
@@ -553,6 +484,116 @@ export function checkPasskeyCertificate(cert, binding) {
       binding.profileID === PASSKEY_SIGN_PROFILE,
     'PASSKEY_CERTIFICATE_BINDING',
   );
+}
+// The steps of PasskeySigningRegistry.forIssuance, activate and activateMdoc. A path constraint of the
+// stored attestation is noted with `hold`.
+function admissionForIssuance(
+  registry,
+  bindingID,
+  { csr, subjectID, policyHash, profileID, identityEvidenceHash, requestID },
+  hold,
+) {
+  const r = registry.admitted(bindingID, hold),
+    binding = r.binding;
+  if (r.state === 'ACTIVE') {
+    const original = readControl(
+      r.rar,
+      'RegistrationAuthorization',
+      registry.registrationAuthorityCertificate,
+    );
+    requireThat(original.schemaVersion === 2, 'PASSKEY_RA_BINDING');
+    requireThat(
+      requestID && equal(requestID, original.requestID),
+      'PASSKEY_ISSUANCE_ALREADY_ACTIVE',
+    );
+  }
+  requireThat(
+    equal(sha512(csr), binding.csrHash) &&
+      equal(subjectID, binding.subjectID) &&
+      equal(policyHash, binding.policyHash) &&
+      profileID === binding.profileID &&
+      Buffer.isBuffer(identityEvidenceHash) &&
+      identityEvidenceHash.length === 64 &&
+      (!binding.identityEvidenceHash || equal(identityEvidenceHash, binding.identityEvidenceHash)),
+    'PASSKEY_ISSUANCE_BINDING',
+  );
+  verifyCSR(csr, { expectedSPKI: binding.documentSPKI });
+  return { binding, hash: H('PasskeySigningBinding', binding), assurance: binding.keyAssurance };
+}
+function activationOfCertificate(registry, bindingID, { certificate, rar }, hold) {
+  const r = registry.admitted(bindingID, hold);
+  requireThat(!r.credential, 'PASSKEY_CERTIFICATE_CONFLICT');
+  const a = readControl(
+    rar,
+    'RegistrationAuthorization',
+    registry.registrationAuthorityCertificate,
+  );
+  requireThat(a.schemaVersion === 2, 'PASSKEY_RA_BINDING');
+  const admission = registry.forIssuance(bindingID, { ...a, csr: r.csr }, hold);
+  requireThat(equal(a.keyBindingHash, admission.hash), 'PASSKEY_RA_BINDING');
+  requireThat(
+    registry.certificateVerifier(certificate, { profileID: PASSKEY_SIGN_PROFILE }) === true,
+    'PASSKEY_CERTIFICATE_TRUST',
+  );
+  const cert = parseCertificate(certificate);
+  checkPasskeyCertificate(cert, admission.binding);
+  requireThat(
+    equal(
+      parseDER(cert.extensions.get(RRA['id-pe-certconcordAuthorizationID']).value).value,
+      H('RegistrationAuthorization', a),
+    ),
+    'PASSKEY_CERTIFICATE_RA',
+  );
+  const row = registry.journal.get('passkey-enrollment', idText(bindingID));
+  requireThat(
+    !row.value.credential && (!row.value.certificate || equal(row.value.certificate, certificate)),
+    'PASSKEY_CERTIFICATE_CONFLICT',
+  );
+  // A noted path constraint is reported after this, and nothing is stored.
+  if (row.value.state === 'ACTIVE' || hasFaults(hold)) return admission.binding;
+  registry.journal.put(
+    'passkey-enrollment',
+    idText(bindingID),
+    { ...row.value, state: 'ACTIVE', certificate, rar },
+    row.revision,
+  );
+  return admission.binding;
+}
+function activationOfMdoc(registry, bindingID, { credential, seal, rar }, hold) {
+  const r = registry.admitted(bindingID, hold);
+  requireThat(!r.certificate, 'PASSKEY_CERTIFICATE_CONFLICT');
+  const a = readControl(
+    rar,
+    'RegistrationAuthorization',
+    registry.registrationAuthorityCertificate,
+  );
+  requireThat(a.schemaVersion === 2, 'PASSKEY_RA_BINDING');
+  const admission = registry.forIssuance(bindingID, { ...a, csr: r.csr }, hold);
+  requireThat(equal(a.keyBindingHash, admission.hash), 'PASSKEY_RA_BINDING');
+  const info = registry.credentialInfo({ ...r, credential, seal });
+  requireThat(equal(info.claims.ra_authorization_hash, sha512(rar)), 'PASSKEY_CERTIFICATE_RA');
+  const row = registry.journal.get('passkey-enrollment', idText(bindingID));
+  requireThat(
+    !row.value.certificate &&
+      (!row.value.credential ||
+        (equal(row.value.credential, credential) && equal(row.value.seal, seal))),
+    'PASSKEY_CERTIFICATE_CONFLICT',
+  );
+  // A noted path constraint is reported after this, and nothing is stored.
+  if (row.value.state !== 'ACTIVE' && !hasFaults(hold))
+    registry.journal.put(
+      'passkey-enrollment',
+      idText(bindingID),
+      {
+        ...row.value,
+        state: 'ACTIVE',
+        credential,
+        seal,
+        rar,
+      },
+      row.revision,
+    );
+  return admission.binding;
 }
 export function checkPasskeyMdoc(v, binding) {
   requireThat(

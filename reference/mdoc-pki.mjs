@@ -128,7 +128,9 @@ function mdocCertificateFacts(
   hold,
 ) {
   const profileID = roleProfile(certificateProfile, reader);
-  hold(parseCertificate(certificate, { deferUnsupported: true }).extensions, 'MDOC');
+  hold(parseCertificate(certificate, { deferUnsupported: true }).extensions, 'MDOC', {
+    place: 'LEAF',
+  });
   const c = issuerKey
     ? validateCertificate(certificate, issuerKey, { profileID, at }, hold)
     : parseCertificate(certificate);

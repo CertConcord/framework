@@ -1,8 +1,8 @@
-import { X509Certificate } from 'node:crypto';
 import {
   decodeCBOR,
   requireThat,
   H,
+  certificateFromDER,
   publicFromDER,
   equal,
   now,
@@ -23,7 +23,7 @@ import {
   verifyOrganizationAuthorizationBinding,
 } from './document-evidence.mjs';
 import { readControl, evaluateStatus, validateActivation } from './state.mjs';
-import { verifyCMS, parseCertificate, OID } from './pki.mjs';
+import { issuingRoot, verifyCMS, parseCertificate, OID } from './pki.mjs';
 import { classicalAlgorithmFailure, classicalKeyAlgorithm } from './classical-deadline.mjs';
 import { inspectIssuerSigned, verifyIssuerSigned } from './mdoc.mjs';
 import { verifyExternalCMS } from './external-cms.mjs';
@@ -47,7 +47,7 @@ import {
 import {
   VerificationError,
   VerificationEvaluation,
-  isNoRevocationConflict,
+  isReportedLast,
   evaluatedCheck,
   evaluatedTimestampMark,
 } from './verification-result.mjs';
@@ -76,14 +76,15 @@ export function availableChecks(
   const authorityResolver =
     evaluation instanceof VerificationEvaluation ? evaluation.authority(resolver) : resolver;
   const failures = [],
-    conflicts = [],
+    last = [],
     controls = {};
   const check = (dimension, callback) => {
     try {
       return evaluatedCheck(evaluation, dimension, callback);
     } catch (error) {
-      // A certificate that contradicts itself about revocation does not hide a revocation.
-      (isNoRevocationConflict(error?.code) ? conflicts : failures).push(error);
+      // A certificate that contradicts itself about revocation does not hide a revocation, and a
+      // path constraint that is not processed hides nothing.
+      (isReportedLast(error?.code) ? last : failures).push(error);
       return undefined;
     }
   };
@@ -94,29 +95,37 @@ export function availableChecks(
       return undefined;
     }
   };
-  // The certificates that the complete check reads for a contradiction about revocation.
+  // The certificates whose faults the complete check reports last.
   const { hold, faults } = faultHold();
   if (format === 'CMS' && values.Certificate)
     safe(() => {
       const signer = parseCertificate(values.Certificate, { deferUnsupported: true });
-      if (signer.algorithm === OID.mtc) hold(signer.extensions, 'MTC', 'MTC_CERTIFICATE_PROFILE');
-      else hold(signer.extensions, 'TARGET');
+      if (signer.algorithm === OID.mtc)
+        hold(signer.extensions, 'MTC', { malformed: 'MTC_CERTIFICATE_PROFILE', place: 'LEAF' });
+      else hold(signer.extensions, 'TARGET', { place: 'LEAF' });
     });
   if (format === 'MDOC' && values.PersonalMdoc && trust.issuerCertificate)
     safe(() => {
-      const leaf = new X509Certificate(trust.issuerCertificate),
-        root = trust.issuerRoots?.find(
-          (candidate) => leaf.issuer === candidate.subject && leaf.verify(candidate.publicKey),
+      const leaf = certificateFromDER(trust.issuerCertificate),
+        // This only selects the root whose extensions are read. It accepts nothing, so a signature
+        // with a point of small order selects it too and does not hide a fault of the root.
+        root = issuingRoot(
+          leaf,
+          trust.issuerRoots ?? [],
+          (candidate) => leaf.issuer === candidate.subject,
+          (certificate, key) => certificate.verify(key),
         );
       for (const certificate of root ? [leaf, root] : [leaf])
-        hold(parseCertificate(certificate.raw, { deferUnsupported: true }).extensions, 'X5C');
+        hold(parseCertificate(certificate.raw, { deferUnsupported: true }).extensions, 'X5C', {
+          place: certificate === leaf ? 'LEAF' : undefined,
+        });
     });
   if (values.DocumentTimestamp && trust.timestamp?.certificate)
     safe(() => {
       const { extensions } = parseCertificate(trust.timestamp.certificate, {
         deferUnsupported: true,
       });
-      hold(extensions, 'TSA');
+      hold(extensions, 'TSA', { place: 'LEAF' });
     });
   for (const fault of faults)
     check(fault.dimension, () => {
@@ -632,5 +641,5 @@ export function availableChecks(
     check('authorization', () => {
       throw undefinedActivationBody;
     });
-  return [...failures, ...conflicts];
+  return [...failures, ...last];
 }

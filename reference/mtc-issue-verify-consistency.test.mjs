@@ -369,6 +369,10 @@ test('a retained appended entry with noRevAvail and CRL distribution points is v
     p.extension('2.5.29.56', c.der(5, Buffer.alloc(0))),
     p.extension('2.5.29.31', c.seq(c.seq(c.der(0xa0, c.der(0xa0, c.der(0x86, Buffer.from('http://crl.example/a'))))))),
   ]), 'MTC_NO_REVOCATION_CONFLICT'));
+test('a retained appended entry with policyConstraints that is not critical is voided', (t) =>
+  voidedDurably(t, retained(c.generate('ml-dsa-65'), [
+    p.extension('2.5.29.36', c.seq(c.der(0x80, Buffer.from([0])))),
+  ]), 'MTC_CERTIFICATE_CONSTRAINTS_UNSUPPORTED'));
 
 // A mirror that is unavailable or returns an invalid cosignature is a mirror-side fault a retry
 // can cure: the quorum is short, and the request stays APPENDED for reconciliation.

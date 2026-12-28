@@ -1,4 +1,4 @@
-import { X509Certificate, createHash, verify as cryptoVerify } from 'node:crypto';
+import { createHash, verify as cryptoVerify } from 'node:crypto';
 import {
   parseDER,
   oidText,
@@ -10,6 +10,7 @@ import {
   der,
   equal,
   requireThat,
+  certificateFromDER,
 } from './core.mjs';
 import { OID, compositeSignatureAlgorithms } from './pki.mjs';
 import { SHAKE256, hashAlgorithm, signerDigestAlgorithm } from './cms-digest.mjs';
@@ -252,7 +253,7 @@ export function verifyExternalCMS(
     certSet && certSet.children.some((n) => equal(n.raw, certificate)),
     'CMS_CERTIFICATE_PIN',
   );
-  const x509 = new X509Certificate(certificate),
+  const x509 = certificateFromDER(certificate),
     cert = parseDER(certificate).children[0].children,
     shift = cert[0].tag === 0xa0 ? 1 : 0,
     serial = cert[shift],

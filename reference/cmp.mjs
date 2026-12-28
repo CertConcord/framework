@@ -20,6 +20,7 @@ import {
 } from './core.mjs';
 import { algID, OID, parseCertificate, generalizedTime, validateCertificate } from './pki.mjs';
 import { verifyCSR } from './enrollment.mjs';
+import { reportingConstraints } from './no-revocation.mjs';
 import { requestBytes } from './transport.mjs';
 
 const PROFILE = '1.3.6.1.5.5.7.4.21';
@@ -430,12 +431,19 @@ export class CMPClient {
       );
     };
     try {
-      const cert = validateCertificate(certificate, this.issuerPublicKey, { profileID: profile }),
-        requested = verifyCSR(csr);
-      requireThat(
-        equal(cert.spki, requested.spki) && equal(cert.subject, requested.subject),
-        'CMP_CERTIFICATE_BINDING',
-      );
+      reportingConstraints(undefined, (hold) => {
+        const cert = validateCertificate(
+            certificate,
+            this.issuerPublicKey,
+            { profileID: profile },
+            hold,
+          ),
+          requested = verifyCSR(csr);
+        requireThat(
+          equal(cert.spki, requested.spki) && equal(cert.subject, requested.subject),
+          'CMP_CERTIFICATE_BINDING',
+        );
+      });
     } catch (error) {
       // RFC 9810 section 5.3.18: reject the certificate explicitly so the RA revokes it.
       await confirm(seq(integer(2))).catch(() => {});

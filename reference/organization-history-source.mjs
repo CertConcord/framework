@@ -25,7 +25,7 @@ import {
 import { observePromise, record, snapshot } from './organization-delegation-state.mjs';
 import {
   VerificationError,
-  isNoRevocationConflict,
+  isReportedLast,
   outranks,
   verificationOutcome,
   verificationResult,
@@ -427,6 +427,7 @@ export function createOrganizationHistorySource(options) {
     poisoned: false,
     publications: new Map(),
     hold: undefined,
+    refused: false,
   };
   const source = Object.freeze({
     close() {
@@ -466,18 +467,15 @@ export function connectOrganizationHistorySource(source, createVerifier) {
     undefined,
     state.publications,
   );
-  // Used by withKnownReason only, so that `verifier` keeps nothing from a refused history.
-  let made;
+  // Used by withKnownReason only. It is made for one result, so that nothing is kept from it.
   const other = {
-    verify(input) {
-      made ??= createVerifier(
+    verify: (input) =>
+      createVerifier(
         verifierOptions(state, () => {
           const { authorityHistory: ignored, ...current } = state.active.value;
           return current;
         }),
-      );
-      return made.verify(input);
-    },
+      ).verify(input),
   };
   state.verifier = Object.freeze({
     verify(input) {
@@ -488,16 +486,16 @@ export function connectOrganizationHistorySource(source, createVerifier) {
   return state.verifier;
 }
 // Without the history that a refused publication timestamp dates, a status statement has no
-// authority, and its revocation is not reported. When a result has the contradiction of a TSA
-// certificate as its reason, the same evidence is therefore verified again with the contradiction
-// of a publication TSA noted only. That run stores nothing and adds only INVALID results.
+// authority, and its revocation is not reported. When a publication timestamp was refused for a
+// fault that is reported last, or the result has such a fault as its reason, the same evidence is
+// therefore verified again with the faults of a publication TSA noted only. That run stores nothing
+// and adds only INVALID results.
 const views = ['historicalAuthorization', 'currentAdmissibility', 'preservation'];
 function withKnownReason(state, verifier, input, result, active) {
-  if (
-    !active ||
-    ![result, ...views.map((name) => result[name])].some((r) => isNoRevocationConflict(r?.reason))
-  )
-    return result;
+  const refused =
+    state.refused ||
+    [result, ...views.map((name) => result[name])].some((r) => isReportedLast(r?.reason));
+  if (!active || !refused) return result;
   state.active = active;
   state.hold = faultHold().hold;
   try {
@@ -748,7 +746,10 @@ class RetainedHistory {
     return null;
   }
 }
-function collector() {
+// Material that the verifier withholds, and the time of a verification that adds nothing else, are
+// not stored. A replay admits what the store lists in `listed`, also from a version that stored it.
+function collector(listed = []) {
+  let withheld = false;
   const status = new Map(),
     certificate = new Map(),
     observations = new Set(),
@@ -758,11 +759,19 @@ function collector() {
       const semantic =
         event.kind === 'certificate-status' ? event.body : event.observation.semanticHash;
       const id = rawID({ kind: event.kind, semantic });
+      if (event.withheld && !listed.includes(id)) {
+        withheld = true;
+        return false;
+      }
       observations.add(id);
       if (event.kind === 'certificate-status' && !event.original) independent.add(id);
-      if (event.original || !event.material) return;
+      if (event.original || !event.material) return true;
       const map = event.kind === 'organization-status' ? status : certificate;
       map.set(rawID(event.material), event.material);
+      return true;
+    },
+    get withheld() {
+      return withheld;
     },
     get statusMaterial() {
       return [...status.values()];
@@ -841,6 +850,7 @@ function durableVerifier(state, createVerifier) {
       };
       state.active = null;
       state.ledger = null;
+      state.refused = false;
       state.publications.clear();
       try {
         need(!state.closed && !state.poisoned, 'ORG_HISTORY_SOURCE_UNAVAILABLE', 'INDETERMINATE');
@@ -902,7 +912,7 @@ function durableVerifier(state, createVerifier) {
               },
               history: ledger.chain(),
             };
-            observed = collector();
+            observed = collector(head.observations);
             // An authority/selected-credential-only frame has no original to
             // replay. Empty input cannot admit an original target or status.
             const artifact = frame.evidenceID
@@ -934,6 +944,7 @@ function durableVerifier(state, createVerifier) {
           );
           state.hold = undefined;
           const authenticated = ledger.add(captured.value.authorityHistory, K);
+          state.refused ||= authenticated.failures.some(({ reason }) => isReportedLast(reason));
           state.active = { value: captured.value, history: ledger.chain() };
           observed = collector();
           result = verifier.verify(input);
@@ -946,6 +957,7 @@ function durableVerifier(state, createVerifier) {
             observations: observed.observations,
             historySemantics: [...ledger.nodes.values()].map((n) => rawID(n.manifest)),
             originalRequired,
+            withheld: observed.withheld,
           });
           if (commit.overflow)
             result = addFailure(result, {

@@ -1,4 +1,4 @@
-import { X509Certificate, createHash } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import {
   ProtocolError,
   parseDER,
@@ -12,6 +12,7 @@ import {
   intValue,
   equal,
   keyID,
+  certificateFromDER,
 } from './core.mjs';
 import { OID, algID, attribute } from './pki.mjs';
 import { timestampRequest } from './timestamp.mjs';
@@ -87,7 +88,7 @@ function hashAlgorithm(node) {
   return id;
 }
 function certificateIdentity(raw) {
-  const x509 = new X509Certificate(raw),
+  const x509 = certificateFromDER(raw),
     tbs = parseDER(raw).children[0].children;
   const offset = tbs[0].tag === 0xa0 ? 1 : 0;
   return { x509, sid: seq(tbs[offset + 2].raw, tbs[offset].raw) };
@@ -214,6 +215,8 @@ function matchIndex(index, parsed, info, token) {
 }
 
 function protection(signature, policy, failures, imprintHash) {
+  // Without a readable signer certificate, the inspection has already recorded the failure.
+  if (!signature) return undefined;
   const checked = proofProtectionDeadline(signature, { policy, imprintHashOID: imprintHash });
   failures.push(...checked.failures);
   return checked.validUntil;
@@ -310,7 +313,9 @@ function originalLink(parsed, originalCMS, content, failures) {
     );
     const currentFailures = [],
       current = inspectSignature(parsed, currentFailures);
-    check(equal(prior.certificate, current.certificate), 'CADES_ORIGINAL_CERTIFICATE_MISMATCH');
+    // A signer certificate that cannot be read is a failure of its own. Nothing is compared with it.
+    if (prior && current)
+      check(equal(prior.certificate, current.certificate), 'CADES_ORIGINAL_CERTIFICATE_MISMATCH');
     // AttributeValue instances may be appended to an existing unsigned Attribute
     // (5.5.2 notes 4 and 5), but every old type/value pair must remain byte exact.
     const currentValues = unsignedValues(parsed),
@@ -326,7 +331,7 @@ function originalLink(parsed, originalCMS, content, failures) {
       }),
       'CADES_ORIGINAL_UNSIGNED_ATTRIBUTE_MISMATCH',
     );
-    return 'MATCHED';
+    return prior && current ? 'MATCHED' : undefined;
   });
 }
 function materialFor(
@@ -340,7 +345,7 @@ function materialFor(
   coverage,
   unprovenSignerTime = false,
 ) {
-  if (!signature.certificate || !instant(stateTime) || stateTime > times.knowledgeTime)
+  if (!signature?.certificate || !instant(stateTime) || stateTime > times.knowledgeTime)
     return undefined;
   const evaluate = (covered) => {
     // Preserve all original CMS Choice TLVs for ATS coverage, but do not hand
@@ -498,7 +503,7 @@ export function verifyCAdES(
         attempt(local, () =>
           check(item.info.poeUpperBound <= next.info.poeLowerBound, 'CADES_ARCHIVE_TIME_ORDER'),
         );
-      if (item.info && item.signature.certificate) {
+      if (item.info && item.signature?.certificate) {
         const low = materialFor(
           item.signature,
           'TSA',
@@ -554,7 +559,7 @@ export function verifyCAdES(
       const local = [],
         nextArchive = coveringArchive(item, archives),
         coverage = coveredBy(item, nextArchive);
-      if (item.info && item.signature.certificate) {
+      if (item.info && item.signature?.certificate) {
         const low = materialFor(
           item.signature,
           'TSA',

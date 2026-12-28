@@ -1,6 +1,14 @@
-import { X509Certificate, createHash, createPublicKey } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { firstWithOutcome, verificationResult } from './verification-result.mjs';
-import { ProtocolError, parseDER, intValue, equal, dcbor } from './core.mjs';
+import {
+  ProtocolError,
+  parseDER,
+  intValue,
+  equal,
+  dcbor,
+  certificateFromDER,
+  publicFromDER,
+} from './core.mjs';
 import { OID } from './pki.mjs';
 import { classicalExceptionCovers } from './classical-exceptions.mjs';
 import {
@@ -94,7 +102,7 @@ function result(checks, details = {}) {
   );
 }
 function parseCertificate(certificate) {
-  const x509 = new X509Certificate(certificate),
+  const x509 = certificateFromDER(certificate),
     spki = x509.publicKey.export({ format: 'der', type: 'spki' });
   check(
     x509.publicKey.asymmetricKeyType === 'ec' &&
@@ -693,7 +701,7 @@ export class TimestampService {
     );
     const { spki } = parseCertificate(this.#certificate),
       publicKeyDER = bytes(options.signer.publicKeyDER, 1048576, 'PUBLIC_KEY');
-    createPublicKey({ key: publicKeyDER, type: 'spki', format: 'der' });
+    publicFromDER(publicKeyDER);
     check(equal(spki, publicKeyDER), 'TSP_SIGNER_KEY_BINDING');
     check(typeof options.signer.sign === 'function', 'TSP_SIGNER_REQUIRED');
     check(options.clock && typeof options.clock.read === 'function', 'TSP_CLOCK_REQUIRED');
@@ -815,7 +823,7 @@ export class TimestampService {
       const lower = BigInt(reading.genTime) * MICRO - BigInt(reading.accuracyMicros),
         upper = BigInt(reading.genTime) * MICRO + BigInt(reading.accuracyMicros);
       for (const raw of material.usedCertificates) {
-        const cert = new X509Certificate(raw),
+        const cert = certificateFromDER(raw),
           from = Math.floor(cert.validFromDate.getTime() / 1000),
           until = Math.floor(cert.validToDate.getTime() / 1000);
         check(

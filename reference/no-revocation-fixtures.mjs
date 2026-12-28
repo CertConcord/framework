@@ -1,8 +1,9 @@
-// Test-only packages whose certificates carry noRevAvail beside what RFC 9608 section 3 forbids.
-// No issuer here makes such a certificate and the demos verify what they make, so this module
-// changes five lines while other modules are loaded: tbsCertificate adds the extensions that
-// `making` selects, and the rules about noRevAvail are off until `making` ends or `judging`
-// runs. A test imports this module before the ones it tests, which it has to import dynamically.
+// Test-only packages whose certificates carry noRevAvail beside what RFC 9608 section 3 forbids, or
+// a constraint on the certification path that is not marked critical (selectFault). No issuer here
+// makes such a certificate and the demos verify what they make, so this module changes six lines
+// while other modules are loaded: tbsCertificate adds the extensions that `making` selects, and the
+// rules about these extensions are off until `making` ends or `judging` runs. A test imports this
+// module before the ones it tests, which it has to import dynamically.
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -21,6 +22,10 @@ const SWITCH = Symbol.for('certconcord.test.no-revocation'),
     'no-revocation.mjs': [
       '  if (!entry) return undefined;\n',
       `  if (!entry || ${access}.select) return undefined;\n`,
+    ],
+    'path-constraints.mjs': [
+      '  if (!processed[place]?.some(',
+      `  if (${access}.select || !processed[place]?.some(`,
     ],
     'status-result.mjs': [
       '  return (extensions?.children ?? []).some(',
@@ -87,17 +92,45 @@ export const extensions = {
   caIssuers: p.extension('1.3.6.1.5.5.7.1.1', location('1.3.6.1.5.5.7.48.2', 'http://ca.example')),
 };
 const { noRevAvail, points: distribution } = extensions,
+  constraint = (id, value) => ({
+    id,
+    conflict: [p.extension(id, value)],
+    alone: [p.extension(id, value)],
+    lines: {
+      both: `${id}=DER:${value.toString('hex')}\n`,
+      alone: `${id}=DER:${value.toString('hex')}\n`,
+    },
+  }),
   faults = {
-    noRevAvail: [noRevAvail, distribution],
+    noRevAvail: {
+      id: '2.5.29.56',
+      conflict: [noRevAvail, distribution],
+      alone: [noRevAvail],
+      lines: {
+        both: '2.5.29.56=ASN1:NULL\ncrlDistributionPoints=URI:http://crl.example/a.crl\n',
+        alone: '2.5.29.56=ASN1:NULL\n',
+      },
+    },
     // Not a value of the extension: it is NULL or malformed.
-    noRevAvailValue: [p.extension('2.5.29.56', Buffer.from('0400', 'hex'))],
-  },
-  has = (raw) => p.parseCertificate(raw).extensions.has('2.5.29.56');
-let conflict = faults.noRevAvail;
-/** Selects what the certificates carry: noRevAvail with a conflict, or a malformed value of it. */
+    noRevAvailValue: constraint('2.5.29.56', Buffer.from('0400', 'hex')),
+    nameConstraints: constraint(
+      '2.5.29.30',
+      c.seq(c.der(0xa0, c.seq(c.der(0x82, Buffer.from('example.test'))))),
+    ),
+    policyConstraints: constraint('2.5.29.36', c.seq(c.der(0x80, Buffer.from([0])))),
+    inhibitAnyPolicy: constraint('2.5.29.54', c.integer(0)),
+  };
+export const pathConstraints = ['nameConstraints', 'policyConstraints', 'inhibitAnyPolicy'];
+// `alone` is for a certificate that already has what noRevAvail contradicts.
+let selected, id, conflict, alone, lines;
+/** Selects what the certificates carry: noRevAvail with a conflict, a malformed value of it, or one
+ * of pathConstraints. */
 export function selectFault(name) {
-  conflict = faults[name];
+  selected = name;
+  ({ id, conflict, alone, lines } = faults[name]);
 }
+selectFault('noRevAvail');
+const has = (raw) => p.parseCertificate(raw).extensions.has(id);
 
 const payload = (bundle, type) => bundle.objects.find((entry) => entry.type === type).payload,
   // Without a payload the object is left out.
@@ -350,7 +383,7 @@ async function* mdocPackage(trustedTime) {
   for (const [where, select] of Object.entries(selected)) {
     const rows = [];
     await making(
-      (options) => (select(options) ? (where === STAMP ? conflict : [noRevAvail]) : []),
+      (options) => (select(options) ? (where === STAMP ? conflict : alone) : []),
       () =>
         runFoundationDemo({
           trustedTime,
@@ -517,8 +550,18 @@ async function judged(check) {
     return { overall, reason };
   }
 }
+// issueCertificate refuses a path constraint in the certificate of a signer.
+const issueAny = (options, privateKey) => {
+  const { select } = state;
+  state.select = () => [];
+  try {
+    return p.issueCertificate(options, privateKey);
+  } finally {
+    state.select = select;
+  }
+};
 const issue = (key, issuer, subject, publicKey, options) =>
-  p.issueCertificate(
+  issueAny(
     {
       publicKey,
       issuer: p.name(issuer),
@@ -613,7 +656,7 @@ async function* certificates() {
       issue(middle, 'CA', 'Leaf', leaf.publicKey, { extraExtensions: on(where, LEAF) }),
       issue(root, 'Root', 'CA', middle.publicKey, {
         ca: true,
-        extraExtensions: on(where, INTERMEDIATE, [noRevAvail]),
+        extraExtensions: on(where, INTERMEDIATE, alone),
       }),
     ],
     roots: [
@@ -621,7 +664,7 @@ async function* certificates() {
         unlimited(
           issue(root, 'Root', 'Root', root.publicKey, {
             ca: true,
-            extraExtensions: on(where, ROOT, [noRevAvail]),
+            extraExtensions: on(where, ROOT, alone),
           }),
         ),
       ),
@@ -684,7 +727,7 @@ async function* certificates() {
     // The profile requires CRL distribution points, so noRevAvail alone is the contradiction.
     documentSigner = (where) =>
       making(
-        ({ ca }) => (ca ? [] : on(where, LEAF, [noRevAvail])),
+        ({ ca }) => (ca ? [] : on(where, LEAF, alone)),
         () =>
           mdocPKI.issueMdocCertificate({
             publicKey: signer.publicKey,
@@ -946,15 +989,13 @@ async function* timestamps() {
 async function* cadesMaterial() {
   const { fixture, epoch, loadCAdES, decision } = await load('cades-fixtures.mjs'),
     { validateCAdESMaterial } = await load('cades-validation.mjs'),
-    both = '2.5.29.56=ASN1:NULL\ncrlDistributionPoints=URI:http://crl.example/a.crl\n',
-    alone = '2.5.29.56=ASN1:NULL\n',
     use = async (where, purpose, run) => {
       const f = fixture({
         signerNotAfter: epoch + 1000,
         ...(where === LEAF
-          ? { [purpose === 'TSA' ? 'tsaExtensions' : 'signerExtensions']: both }
+          ? { [purpose === 'TSA' ? 'tsaExtensions' : 'signerExtensions']: lines.both }
           : {}),
-        ...(where === ROOT ? { rootValidity: { extraExtensions: alone } } : {}),
+        ...(where === ROOT ? { rootValidity: { extraExtensions: lines.alone } } : {}),
       });
       try {
         return await run(f);
@@ -990,8 +1031,8 @@ async function* cadesMaterial() {
     ['good', 'revoked', 'revoked during the interval of the token', 'missing'],
     async (where, status) => {
       const f = applicationFixture({
-        ...(where === LEAF ? { tsaExtensions: both } : {}),
-        ...(where === ROOT ? { rootValidity: { extraExtensions: alone } } : {}),
+        ...(where === LEAF ? { tsaExtensions: lines.both } : {}),
+        ...(where === ROOT ? { rootValidity: { extraExtensions: lines.alone } } : {}),
       });
       try {
         const request = f.request(),
@@ -1070,8 +1111,8 @@ async function* cadesMaterial() {
       ),
     options = (where) => ({
       signerNotAfter: epoch + 1000,
-      ...(where === LEAF ? { signerExtensions: both } : {}),
-      ...(where === 'timestamp certificate' ? { tsaExtensions: both } : {}),
+      ...(where === LEAF ? { signerExtensions: lines.both } : {}),
+      ...(where === 'timestamp certificate' ? { tsaExtensions: lines.both } : {}),
     });
   yield* rows(
     'verifyCAdES, level T',
@@ -1127,7 +1168,7 @@ async function* online() {
         const { status: found, reason } = await identityCRLValidator({
           issuerCertificate: issue(root, name, name, root.publicKey, {
             ca: true,
-            extraExtensions: on(where, ISSUER, [noRevAvail]),
+            extraExtensions: on(where, ISSUER, alone),
           }),
           journal,
           ...(status === 'list too old' ? { maxPublicationAge: 30 } : {}),
@@ -1212,7 +1253,7 @@ async function* recipient() {
     [LEAF],
     ['good', 'revoked', 'missing', 'unsupported'],
     (where, status) => {
-      const certificate = p.issueCertificate(
+      const certificate = issueAny(
         {
           publicKey: old.publicKey,
           issuer: p.name('Issuer'),
@@ -1498,10 +1539,23 @@ export async function* storedHistoryCases() {
   }
 }
 
+const cadesEntry = /CAdES|PAdES|TimestampResponseVerifier/;
+/** The result that a path constraint leads to, or undefined where the entry does not read it. */
+function constrained(entry, where, role) {
+  if (cadesEntry.test(entry)) return 'UNSUPPORTED/CADES_CERTIFICATE_CONSTRAINTS_UNSUPPORTED';
+  // It answers the status only. The caller has verified the certificate before.
+  if (entry === 'identityCRLValidator' || where === ROOT || where === ISSUER) return undefined;
+  if (where !== 'intermediate CA' && selected !== 'policyConstraints') return undefined;
+  const code = 'CERTIFICATE_CONSTRAINTS_UNSUPPORTED';
+  if (entry === 'attestationPathReason') return 'UNDECIDED/' + code;
+  return 'UNSUPPORTED/' + (['TARGET', 'MDOC'].includes(role) ? '' : role + '_') + code;
+}
 /**
- * Compares every row of `cases` with `expected`. Without a conflict the result is the listed one.
- * With a conflict a certificate that was refused or shown as revoked keeps that reason, and every
- * other result becomes INVALID with the conflict. Every listed row has to be there once.
+ * Compares every row of `cases` with `expected`. Without a fault the result is the listed one. With
+ * the conflict about noRevAvail a certificate that was refused or shown as revoked keeps that
+ * reason, and every other result becomes INVALID with the conflict. With a path constraint that the
+ * entry reads, VALID and INDETERMINATE become UNSUPPORTED and other results keep their reason.
+ * Every listed row has to be there once. `inspect` gets the reason of the fault.
  */
 export async function matrix(cases, expected, { unproven = () => false, inspect } = {}) {
   const left = new Set(
@@ -1519,14 +1573,19 @@ export async function matrix(cases, expected, { unproven = () => false, inspect 
       { roles, results } = expected.find(({ entries }) => entries.includes(entry)) ?? {};
     assert(left.delete(label), 'unexpected row: ' + label);
     const role = where === NONE ? undefined : roles[where],
-      conflict = role && role + '_NO_REVOCATION_CONFLICT',
-      proven = /^(INVALID|REVOKED)/.test(results[status]) && !unproven(row);
+      conflicting = selected === 'noRevAvail',
+      refusal = !role
+        ? undefined
+        : conflicting
+          ? `INVALID/${role}_NO_REVOCATION_CONFLICT`
+          : constrained(entry, where, role),
+      kept = conflicting ? /^(INVALID|REVOKED)/ : /^(INVALID|REVOKED|UNSUPPORTED)/;
     assert.equal(
       result.overall + (result.reason ? '/' + result.reason : ''),
-      conflict && !proven ? 'INVALID/' + conflict : results[status],
-      label,
+      refusal && !(kept.test(results[status]) && !unproven(row)) ? refusal : results[status],
+      `${selected} | ${label}`,
     );
-    inspect?.(row, conflict);
+    inspect?.(row, refusal?.split('/')[1]);
   }
   assert.deepEqual([...left], []);
 }

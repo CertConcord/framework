@@ -1,6 +1,7 @@
 import { constants, verify } from 'node:crypto';
 import { equal, intValue, oidText, requireThat } from './core.mjs';
 import { signerDigestAlgorithm } from './cms-digest.mjs';
+import { hasSmallOrderPoint } from './ed25519-order.mjs';
 
 // PKCS #1 v1.5 signatures that name their digest (RFC 4055 section 5), verified only.
 const rsaWithDigest = new Map([
@@ -146,6 +147,7 @@ export function checkClassicalSignature({
   if (scheme === undefined) return undefined;
   requireThat(
     signatureValue.tag === 4 &&
+      !hasSmallOrderPoint(key, signatureValue.value) &&
       (!scheme.computable || verify(scheme.hash, tbs, scheme.options, signatureValue.value)),
     'CMS_SIGNATURE',
   );

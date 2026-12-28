@@ -1,8 +1,18 @@
-import { X509Certificate, randomUUID } from 'node:crypto';
-import { b64u, unb64u, requireThat, spki, equal, now, fields } from './core.mjs';
+import { randomUUID } from 'node:crypto';
+import {
+  b64u,
+  unb64u,
+  requireThat,
+  spki,
+  equal,
+  now,
+  fields,
+  certificateFromDER,
+} from './core.mjs';
 import { decode as decodeISO } from './cose.mjs';
 import { parseCertificate } from './pki.mjs';
 import { assessKeyAttestation } from './key-attestation.mjs';
+import { reportingConstraints } from './no-revocation.mjs';
 
 // The authorization callback resolves an authenticated enrollment reservation.
 // Its challenge is also the DeviceBindingRegistry challenge for this exact session.
@@ -43,18 +53,25 @@ export function appleACMEAttestation({ policy, profiles, authorizeOrder }) {
         'APPLE_ACME_CHAIN',
       );
       const leaf = parseCertificate(x5c[0]),
-        holderPublicKey = new X509Certificate(x5c[0]).publicKey,
+        holderPublicKey = certificateFromDER(x5c[0]).publicKey,
         evidence = { format: 'apple-managed-acme', x5c },
-        assessment = assessKeyAttestation(evidence, { holderPublicKey, challenge: token, policy });
-      // This profile uses an attested serial number or UDID as ClientIdentifier.
-      // Arbitrary opaque ClientIdentifier values require a separately registered identifier profile.
-      requireThat(
-        identifier.type === 'permanent-identifier' &&
-          ['1.2.840.113635.100.8.9.1', '1.2.840.113635.100.8.9.2'].some((oid) =>
-            equal(leaf.extensions.get(oid)?.value, Buffer.from(identifier.value, 'utf8')),
-          ),
-        'APPLE_ACME_IDENTIFIER',
-      );
+        assessment = reportingConstraints(undefined, (hold) => {
+          const assessed = assessKeyAttestation(
+            evidence,
+            { holderPublicKey, challenge: token, policy },
+            hold,
+          );
+          // This profile uses an attested serial number or UDID as ClientIdentifier. Arbitrary
+          // opaque ClientIdentifier values require a separately registered identifier profile.
+          requireThat(
+            identifier.type === 'permanent-identifier' &&
+              ['1.2.840.113635.100.8.9.1', '1.2.840.113635.100.8.9.2'].some((oid) =>
+                equal(leaf.extensions.get(oid)?.value, Buffer.from(identifier.value, 'utf8')),
+              ),
+            'APPLE_ACME_IDENTIFIER',
+          );
+          return assessed;
+        });
       return { attestedSPKI: spki(holderPublicKey), evidence, assessment, nonce: token };
     },
   };

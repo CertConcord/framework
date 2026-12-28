@@ -1,5 +1,4 @@
 import koffi from 'koffi';
-import { createPublicKey } from 'node:crypto';
 import {
   requireThat,
   sha256,
@@ -10,6 +9,7 @@ import {
   bit,
   parseDER,
   requireClassicalPrimitive,
+  publicFromDER,
 } from './core.mjs';
 import { p1363ToDER } from './providers.mjs';
 
@@ -240,18 +240,12 @@ export class PKCS11Provider {
     const h = this.find(id, 2);
     if (algorithm === 'ec') {
       const point = parseDER(this.attribute(h, 0x181)).value;
-      return createPublicKey({
-        key: seq(seq(oid('1.2.840.10045.2.1'), oid('1.2.840.10045.3.1.7')), bit(point)),
-        type: 'spki',
-        format: 'der',
-      });
+      return publicFromDER(
+        seq(seq(oid('1.2.840.10045.2.1'), oid('1.2.840.10045.3.1.7')), bit(point)),
+      );
     }
     requireThat(['ml-dsa-65', 'ml-dsa-87'].includes(algorithm), 'PKCS11_ALGORITHM');
-    return createPublicKey({
-      key: seq(seq(oid(ALG[algorithm].oid)), bit(this.attribute(h, 0x11))),
-      type: 'spki',
-      format: 'der',
-    });
+    return publicFromDER(seq(seq(oid(ALG[algorithm].oid)), bit(this.attribute(h, 0x11))));
   }
   generate({ keyRef, id, algorithm }) {
     requireThat(this.session !== undefined, 'PKCS11_CLOSED');

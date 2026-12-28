@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, resolve, relative, extname, join } from 'node:path';
 import { createManifest, repositoryRoot as root } from './manifest.mjs';
+import { directKeyImports } from './key-imports.mjs';
 import { validateRegistry } from '../reference/governance/registry.mjs';
 import { sources as sourceURLs } from '../reference/sources.mjs';
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -126,6 +127,15 @@ function walk(dir = '') {
   }
 }
 walk();
+assert.deepEqual(
+  directKeyImports(
+    manifest.files
+      .filter(({ path }) => path.startsWith('reference/') && path.endsWith('.mjs'))
+      .map(({ path }) => [path.slice('reference/'.length), read(path)]),
+  ),
+  [],
+  'Import a received public key with publicFromDER, publicFromJWK or certificateFromDER',
+);
 const components = json('components.lock.json').components;
 assert.equal(new Set(components.map(c => c.name)).size, components.length);
 for (const component of components) {

@@ -13,8 +13,7 @@ import {
   PDFRawStream,
 } from 'pdf-lib';
 import { inflateSync } from 'node:zlib';
-import { X509Certificate } from 'node:crypto';
-import { ProtocolError, parseDER, intValue, oidText, random } from './core.mjs';
+import { ProtocolError, parseDER, intValue, oidText, random, certificateFromDER } from './core.mjs';
 
 // pdf-lib supplies the object model and lexical parser. This selected-profile
 // layer does not invoke its recovery scanner: every indirect object is reached
@@ -1776,7 +1775,7 @@ function materialSchema(bytes, kind) {
   const root = parseDER(bytes);
   if (kind === 'Certs') {
     try {
-      check(new X509Certificate(bytes).raw.equals(bytes), 'PADES_DSS_CERTIFICATE_STRUCTURE');
+      check(certificateFromDER(bytes).raw.equals(bytes), 'PADES_DSS_CERTIFICATE_STRUCTURE');
     } catch {
       throw failure('PADES_DSS_CERTIFICATE_STRUCTURE');
     }

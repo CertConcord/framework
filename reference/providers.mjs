@@ -1,7 +1,6 @@
 import { requirePermitAuthority } from './control-authority.mjs';
 import {
   KeyObject,
-  X509Certificate,
   createPublicKey,
   sign as cryptoSign,
   verify as cryptoVerify,
@@ -25,6 +24,7 @@ import {
   decodeCBOR,
   now,
   keyID,
+  certificateFromDER,
   publicFromDER,
   fields,
   requireClassicalPrimitive,
@@ -305,7 +305,7 @@ export class CSCProvider {
         equal(cscBase64(r.cert.certificates[0]), pin.certificate),
       'CSC_CERTIFICATE_PIN',
     );
-    const publicKey = new X509Certificate(pin.certificate).publicKey;
+    const publicKey = certificateFromDER(pin.certificate).publicKey;
     requireThat(
       publicKey.asymmetricKeyType === 'ec' &&
         publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1' &&

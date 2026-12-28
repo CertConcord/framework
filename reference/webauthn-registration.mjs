@@ -1,6 +1,6 @@
 import { isUtf8 } from 'node:buffer';
-import { createPublicKey } from 'node:crypto';
 import { decode as decodeISO } from './cose.mjs';
+import { isSmallOrderKey } from './ed25519-order.mjs';
 import { parseJSON } from './json.mjs';
 import {
   requireThat,
@@ -12,6 +12,7 @@ import {
   spki,
   parseDER,
   oidText,
+  publicFromJWK,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 
@@ -43,7 +44,7 @@ export function cosePublicKey(cose) {
     requireThat(get(1) === 1 && get(-1) === 6 && get(-2)?.length === 32, 'COSE_OKP');
     jwk = { kty: 'OKP', crv: 'Ed25519', x: b64u(get(-2)) };
   } else throw Error('UNSUPPORTED_CREDENTIAL_ALGORITHM');
-  return createPublicKey({ key: jwk, format: 'jwk' });
+  return publicFromJWK(jwk);
 }
 export function clientData(raw, { type, challenge, origin }) {
   const json = parseJSON(new TextDecoder('utf-8', { fatal: true }).decode(raw), { maxBytes: 8192 });
@@ -167,8 +168,9 @@ export function readRegistration(response, { challenge, origin, rpID, uv = true 
   );
   const encodedKeys = decoder.decodeMultiple(auth.subarray(55 + len));
   requireThat(encodedKeys.length === (data.flags & 128 ? 2 : 1), 'ATTESTATION_TRAILING');
-  const publicKey = cosePublicKey(encodedKeys[0]),
-    fmt = attestation.get('fmt'),
+  const publicKey = cosePublicKey(encodedKeys[0]);
+  requireThat(!isSmallOrderKey(publicKey), 'COSE_OKP');
+  const fmt = attestation.get('fmt'),
     statement = attestation.get('attStmt');
   if (data.flags & 128) authenticatorExtensions(encodedKeys[1]);
   let chain, certificate;

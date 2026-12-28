@@ -5,7 +5,7 @@ import { verifyExternalCMS } from './external-cms.mjs';
 import { evaluateTimestampToken, unevaluatedRevocationQuery } from './timestamp.mjs';
 import { evaluateERSPreservation } from './archive.mjs';
 import { requireStatusDecision } from './status-result.mjs';
-import { reportingFaults } from './no-revocation.mjs';
+import { constraintsOnly, reportingFaults } from './no-revocation.mjs';
 import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import {
@@ -167,12 +167,12 @@ function classicalCMSResult(
   if (evidenceRecord !== undefined)
     collect(() => {
       requireThat(Buffer.isBuffer(evidenceRecord?.record), 'CLASSICAL_CMS_RECORD_REQUIRED');
-      const evaluated = evaluateERSPreservation(evidenceRecord.record, cms, {
-        ...evidenceRecord.policy,
-        classicalDeadlines,
-        classicalCoverage,
-        at,
-      });
+      const evaluated = evaluateERSPreservation(
+        evidenceRecord.record,
+        cms,
+        { ...evidenceRecord.policy, classicalDeadlines, classicalCoverage, at },
+        constraintsOnly(hold),
+      );
       preservation = evaluated.result;
       cover = earlier(cover, evaluated.postQuantumCoverMicros);
     });

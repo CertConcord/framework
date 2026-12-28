@@ -1,5 +1,6 @@
 import { KeyObject, X509Certificate } from 'node:crypto';
 import { types } from 'node:util';
+import { certificateFromDER } from '../core.mjs';
 
 const typedArrayConstructors = new Map([
   [Int8Array.prototype, Int8Array],
@@ -23,7 +24,7 @@ export function snapshotTrust(value, seen = new WeakMap()) {
   if (typeof value === 'function') return value;
   if (seen.has(value)) return seen.get(value);
   if (value instanceof KeyObject) return value;
-  if (value instanceof X509Certificate) return new X509Certificate(value.raw);
+  if (value instanceof X509Certificate) return certificateFromDER(value.raw);
   if (Buffer.isBuffer(value)) {
     const result = Buffer.from(value);
     seen.set(value, result);

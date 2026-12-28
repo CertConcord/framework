@@ -1,10 +1,10 @@
-import { createHash, createPublicKey, randomBytes, sign, X509Certificate } from 'node:crypto';
+import { createHash, createPublicKey, randomBytes, sign } from 'node:crypto';
 import { types } from 'node:util';
 import { Tag, coseKey, coseJWK, embedded, encode } from './vendor/mdoc-signing/cbor.mjs';
 import { verifyIssuerSigned } from './vendor/mdoc-signing/base.mjs';
 import { requireThat } from './vendor/mdoc-signing/errors.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
-import { requireClassicalOutput } from './core.mjs';
+import { certificateFromDER, publicFromJWK, requireClassicalOutput } from './core.mjs';
 import { identityProfiles } from './identity-profiles.mjs';
 
 // The selected component owns PQ issuance. This Framework adapter retains the
@@ -52,13 +52,13 @@ export function issueClassicalIdentityIssuerSigned({
   requireThat(integer(signed) && integer(validFrom) && integer(validUntil) &&
     signed <= validFrom && validFrom < validUntil && text(docType), 'MDOC_VALIDITY');
   let certificateKey;
-  try { certificateKey = new X509Certificate(certificate).publicKey; }
+  try { certificateKey = certificateFromDER(certificate).publicKey; }
   catch { requireThat(false, 'MDOC_CERTIFICATE'); }
   const issuerKey = createPublicKey(privateKey);
   requireThat(p256(issuerKey) && p256(certificateKey) &&
     spki(certificateKey).equals(spki(issuerKey)), 'MDOC_ISSUER_KEY');
   const deviceKey = coseKey(holderJWK);
-  const holderKey = createPublicKey({ key: coseJWK(deviceKey), format: 'jwk' });
+  const holderKey = publicFromJWK(coseJWK(deviceKey));
   requireThat(p256(holderKey), 'MDOC_LEGACY_AUTHENTICATION_REQUIRED');
 
   const nameSpaces = new Map(), valueDigests = new Map();
