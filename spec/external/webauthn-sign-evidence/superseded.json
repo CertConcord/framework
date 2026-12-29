@@ -4,6 +4,45 @@
     {
       "file": "vectors/rsa-timestamp-root-form.json",
       "array": "/roots",
+      "id": "key-exponent-one",
+      "earlier": {
+        "condition": "root-signature"
+      },
+      "now": {
+        "condition": "signed-fields"
+      },
+      "since": "Draft 01 snapshot: the exponent of an RSA key",
+      "heldBy": "vectors/rsa-timestamp-key-exponent.json"
+    },
+    {
+      "file": "vectors/rsa-timestamp-root-form.json",
+      "array": "/roots",
+      "id": "key-modulus-one",
+      "earlier": {
+        "condition": "root-signature"
+      },
+      "now": {
+        "condition": "signed-fields"
+      },
+      "since": "Draft 01 snapshot: the exponent of an RSA key",
+      "heldBy": "vectors/rsa-timestamp-key-exponent.json"
+    },
+    {
+      "file": "vectors/rsa-timestamp-root-form.json",
+      "array": "/roots",
+      "id": "key-with-another-last-byte",
+      "earlier": {
+        "condition": "root-signature"
+      },
+      "now": {
+        "condition": "signed-fields"
+      },
+      "since": "Draft 01 snapshot: the exponent of an RSA key",
+      "heldBy": "vectors/rsa-timestamp-key-exponent.json"
+    },
+    {
+      "file": "vectors/rsa-timestamp-root-form.json",
+      "array": "/roots",
       "id": "usage-certificate-signing-with-zero-bits",
       "earlier": {
         "expected": "read"

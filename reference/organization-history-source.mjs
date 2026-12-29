@@ -315,23 +315,32 @@ function publicationFacts(hold, proof, imprint, knowledgeTime, selected, serial,
   const note = (mark) => {
     if (mark) publications.set(sha256(proof).toString('hex'), { serial, ...mark });
   };
-  const { info, subsetFailure } = notingRevocation(proof, note, () =>
-    evaluateTimestampToken(proof, { ...pin, imprint, at: Infinity }, {}, hold),
-  );
+  const { info, subsetFailure, revocation } = notingRevocation(proof, note, () =>
+      evaluateTimestampToken(
+        proof,
+        { ...pin, imprint, at: Infinity },
+        { known: { at: knowledgeTime } },
+        hold,
+      ),
+    ),
+    embedded = revocation(),
+    revokedAt = Math.min(pin.revokedAt ?? Infinity, embedded.revokedAt);
   // A classical token under the post-quantum subset is reported after the publication checks:
   // an INVALID result still wins, and the subset outranks missing information.
   let result;
   try {
-    result = publicationChecks(pin, info, knowledgeTime, selected);
+    result = publicationChecks(pin, info, knowledgeTime, selected, revokedAt);
   } catch (error) {
     throw subsetFailure && verificationOutcome(error).overall === 'INDETERMINATE'
       ? subsetFailure
       : error;
   }
   if (subsetFailure) throw subsetFailure;
+  // The retained resolver skips an entry that is later than the knowledge time.
+  if (embedded.failure && info.poeUpperBound <= knowledgeTime) throw embedded.failure;
   return result;
 }
-function publicationChecks(pin, info, knowledgeTime, selected) {
+function publicationChecks(pin, info, knowledgeTime, selected, revokedAt) {
   need(
     Number.isFinite(info.accuracy) && info.accuracy >= 0 && Number.isFinite(info.poeUpperBound),
     'ORG_HISTORY_PUBLICATION_ACCURACY',
@@ -341,12 +350,13 @@ function publicationChecks(pin, info, knowledgeTime, selected) {
     last = info.poeUpperBound;
   need(
     first >= Math.max(pin.parsed.notBefore, pin.validFrom) &&
-      last < Math.min(pin.parsed.notAfter, pin.validUntil, pin.revokedAt ?? Infinity),
+      last < Math.min(pin.parsed.notAfter, pin.validUntil, revokedAt),
     'ORG_HISTORY_PUBLICATION_INTERVAL',
   );
   // Authenticated future publications are skipped by the retained resolver.
   // Their later appointment/coverage cannot erase an already supported P view.
   if (last <= knowledgeTime) {
+    need(knowledgeTime < revokedAt, 'ORG_HISTORY_PUBLICATION_REVOKED');
     const deadline = selected.value.retainedAuthorities.publication.hashValidUntil[info.hashOID];
     need(
       instant(deadline) && deadline > 0,
@@ -359,7 +369,6 @@ function publicationChecks(pin, info, knowledgeTime, selected) {
       'ORG_HISTORY_PUBLICATION_COVERAGE',
       'INDETERMINATE',
     );
-    need(knowledgeTime < (pin.revokedAt ?? Infinity), 'ORG_HISTORY_PUBLICATION_REVOKED');
   }
   return { overall: 'VALID', certificate: Buffer.from(pin.certificate), ...info };
 }
@@ -479,6 +488,7 @@ export function connectOrganizationHistorySource(source, createVerifier) {
   };
   state.verifier = Object.freeze({
     verify(input) {
+      state.refused = false;
       const result = verifier.verify(input);
       return withKnownReason(state, other, input, result, state.active);
     },
@@ -574,7 +584,10 @@ function verifierOptions(state, readKnowledge) {
               state.publications,
             );
           } catch (error) {
-            return verificationOutcome(error);
+            const refusal = verificationOutcome(error);
+            // Another failure can hide this reason in every view of the result.
+            state.refused ||= isReportedLast(refusal.reason);
+            return refusal;
           }
         },
         publicationAuthorityResolver: selected.publicationAuthorityResolver,

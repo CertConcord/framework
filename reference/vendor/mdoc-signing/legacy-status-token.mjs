@@ -1,6 +1,7 @@
 import { createHash, verify, X509Certificate } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 import { base64url, uniqueJson } from './pq-status-token.mjs';
+import { isP256 } from './key-relation.mjs';
 import { intrinsicUint8View, isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 
 const MAX_TOKEN_CHARS = 2 * 1024 * 1024;
@@ -28,9 +29,7 @@ export function verifyLegacyStatusToken({ evidence, reference, certificate, stat
     insist(certificateView.byteLength <= MAX_CERTIFICATE_BYTES);
     const certificateBytes = nativeUint8Copy(certificateView);
     const signer = new X509Certificate(certificateBytes);
-    insist(signer.raw.equals(certificateBytes) &&
-      signer.publicKey.asymmetricKeyType === 'ec' &&
-      signer.publicKey.asymmetricKeyDetails.namedCurve === 'prime256v1');
+    insist(signer.raw.equals(certificateBytes) && isP256(signer.publicKey));
     const segments = evidence.split('.');
     insist(segments.length === 3);
     const header = uniqueJson(base64url(segments[0]));

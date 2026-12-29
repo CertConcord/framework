@@ -1,0 +1,360 @@
+{
+ "scope": "The public exponent of the RSA keys in the two certificates of an RSA timestamp response. A case in roots or signers is the stored certificate with the exponent 65537 or a changed copy of it, and asks only whether it has the form of the draft. A case in responses reads a whole response. In the forged response both certificates have the exponent 1 and are changed copies of the stored ones, and the two signatures that a reader verifies are padded digests, computed from public data without a private key. No TSA took part.",
+ "issuedByTsa": false,
+ "signaturesMadeForThisVector": false,
+ "rules": {
+  "certificate-chain": "Both certificates have the form of the draft, and the root has issued the certificate in the token."
+ },
+ "conditions": {
+  "signed-fields": "The signed fields are those of the draft. The exponent of the RSA key is odd, at least 3 and below the modulus."
+ },
+ "superseded": [
+  {
+   "vector": "rsa-timestamp-root-form.json",
+   "group": "roots",
+   "id": "key-exponent-one",
+   "member": "condition",
+   "stated": "root-signature",
+   "expected": "signed-fields"
+  },
+  {
+   "vector": "rsa-timestamp-root-form.json",
+   "group": "roots",
+   "id": "key-modulus-one",
+   "member": "condition",
+   "stated": "root-signature",
+   "expected": "signed-fields"
+  },
+  {
+   "vector": "rsa-timestamp-root-form.json",
+   "group": "roots",
+   "id": "key-with-another-last-byte",
+   "member": "condition",
+   "stated": "root-signature",
+   "expected": "signed-fields"
+  }
+ ],
+ "rootSha256": "a97ea7667c7c401d384c7287c0911f351bf144a5d99b6b80bc4d06d8331b7878",
+ "signerSha256": "94c784d1b783bf9c62d4234a06c4e04b3eeb3edc344d86849f6b1dd63ff97c3b",
+ "roots": [
+  {
+   "id": "one",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 290,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170201"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "two",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717020102"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "three",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717020103"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "four",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082032f30820217"
+    },
+    {
+     "at": 153,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717020104"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "65536",
+   "changes": [
+    {
+     "at": 443,
+     "remove": 1,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "65537",
+   "changes": [],
+   "expected": "read"
+  },
+  {
+   "id": "two-below-the-modulus",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082043130820319"
+    },
+    {
+     "at": 152,
+     "remove": 292,
+     "insertHex": "0222300d06092a864886f70d01010105000382020f003082020a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5715"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "one-below-the-modulus",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082043130820319"
+    },
+    {
+     "at": 152,
+     "remove": 292,
+     "insertHex": "0222300d06092a864886f70d01010105000382020f003082020a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5716"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "the-modulus",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082043130820319"
+    },
+    {
+     "at": 152,
+     "remove": 292,
+     "insertHex": "0222300d06092a864886f70d01010105000382020f003082020a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5717"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "two-above-the-modulus",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082043130820319"
+    },
+    {
+     "at": 152,
+     "remove": 292,
+     "insertHex": "0222300d06092a864886f70d01010105000382020f003082020a0282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d57170282010100b8aa7fc64f104d8ebce2b08894e1915c650a3ef036b0a4158efebf4409d734c0ee94a5fcd1190a56c0687534f59295d4e2ba812b57a00c019727cc32b452998911979f745be3243d3d4147b1be7f77ba937183f5d8ae0ca0385c223c59776645062f6a0815f04601552faf3623e54e0fb1a0165c58d0d71d9c5345f4718f78ef5b405b35d52aec60326fed4a4f38f708f126d1b54e76f2f13db4a771129e683ec54c7e7bc4e9a71d1b281e3310902105474b2646ef31bf6e22aaf7e62704e213ab3fb86152ca7fac64e9d7e647ac3484651d16a213d4c0868c4bb9f19c53b56d4f5bda988d8cc918edf802534836250efa7a6cae5cc66e8ca97371f24a4d5719"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  }
+ ],
+ "signers": [
+  {
+   "id": "one",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033f30820227"
+    },
+    {
+     "at": 148,
+     "remove": 290,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf0201"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "two",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033f30820227"
+    },
+    {
+     "at": 148,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf020102"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "three",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033f30820227"
+    },
+    {
+     "at": 148,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf020103"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "four",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082033f30820227"
+    },
+    {
+     "at": 148,
+     "remove": 291,
+     "insertHex": "20300d06092a864886f70d01010105000382010d00308201080282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf020104"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "65536",
+   "changes": [
+    {
+     "at": 438,
+     "remove": 1,
+     "insertHex": "00"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "65537",
+   "changes": [],
+   "expected": "read"
+  },
+  {
+   "id": "two-below-the-modulus",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082044130820329"
+    },
+    {
+     "at": 147,
+     "remove": 292,
+     "insertHex": "0222300d06092a864886f70d01010105000382020f003082020a0282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf0282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cd"
+    }
+   ],
+   "expected": "read"
+  },
+  {
+   "id": "one-below-the-modulus",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082044130820329"
+    },
+    {
+     "at": 147,
+     "remove": 292,
+     "insertHex": "0222300d06092a864886f70d01010105000382020f003082020a0282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf0282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45ce"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "the-modulus",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082044130820329"
+    },
+    {
+     "at": 147,
+     "remove": 292,
+     "insertHex": "0222300d06092a864886f70d01010105000382020f003082020a0282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf0282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  },
+  {
+   "id": "two-above-the-modulus",
+   "changes": [
+    {
+     "at": 0,
+     "remove": 8,
+     "insertHex": "3082044130820329"
+    },
+    {
+     "at": 147,
+     "remove": 292,
+     "insertHex": "0222300d06092a864886f70d01010105000382020f003082020a0282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45cf0282010100d4255e203cfcd8a3bc0019c0b0d94178993041e2500006a424a3df049ac28bdcb3b86e3c561f4d720497d872e3568e791faaf451cf03c2abe7aa5c5a765495e65bc316c6995b138cd2e4e393c0535e7714e5fbde40f98ee7a05c435521920d65606bbc59be5cda6b99c955ddf3712876f26736f6c0bf6918d6b082c0aeef8e80a3e53fb7b743a86afcede1db00e1cd6c7d9cf6828a5a69087d4cc3aa2f2e9244cc09129e95ad4fc8d48836aba8b75b6f35ff5bbc7516d7671cf98bced7e978ac636153a19c14104630ed66aefbac358b53970084ab54ed67c1d1decdcd686d7f7d9a58d612d2bc295477b4be561dbd9ed1cb93fb0b87f31eb5b923fadb1d45d1"
+    }
+   ],
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  }
+ ],
+ "responses": [
+  {
+   "id": "stored",
+   "responseDerBase64": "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",
+   "rootDerBase64": "MIIDMTCCAhmgAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwKTEnMCUGA1UEAwweQ2VydENvbmNvcmQgU3ludGhldGljIFRTQSBSb290MB4XDTI2MTEyNzAxMzMxN1oXDTM2MTEyNDAxMzMxN1owKTEnMCUGA1UEAwweQ2VydENvbmNvcmQgU3ludGhldGljIFRTQSBSb290MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuKp/xk8QTY684rCIlOGRXGUKPvA2sKQVjv6/RAnXNMDulKX80RkKVsBodTT1kpXU4rqBK1egDAGXJ8wytFKZiRGXn3Rb4yQ9PUFHsb5/d7qTcYP12K4MoDhcIjxZd2ZFBi9qCBXwRgFVL682I+VOD7GgFlxY0NcdnFNF9HGPeO9bQFs11SrsYDJv7UpPOPcI8SbRtU528vE9tKdxEp5oPsVMfnvE6acdGygeMxCQIQVHSyZG7zG/biKq9+YnBOITqz+4YVLKf6xk6dfmR6w0hGUdFqIT1MCGjEu58ZxTtW1PW9qYjYzJGO34AlNINiUO+npsrlzGboypc3HySk1XFwIDAQABo2MwYTAdBgNVHQ4EFgQUntLUtDR8Up+Yr/lxreyHD38/RuwwHwYDVR0jBBgwFoAUntLUtDR8Up+Yr/lxreyHD38/RuwwDwYDVR0TAQH/BAUwAwEB/zAOBgNVHQ8BAf8EBAMCAQYwDQYJKoZIhvcNAQELBQADggEBAH5ET8fJMBrSppjZszPXEuUC8oMXGitpSLkL+8C241o9vAq99F4/8+LSqKU60BbhUHUgwXbXZAZyOPzruj7Y5C3CbaPTpBh3XYJ9aQQeZNTQ+7XLit/aadpgGhfn528moLkYFNQ5iD5F85mShfu63bKT7WtjOLrwglOL+xUjQebugb+t9y2+Xiu9y+hvS2ApV/VESXSVdYgrLxEa3kz6sh51irV/N/fgKwEVfBL+rMmEgx4cz8uz3CwVQov6kB4XX8BFQA2mdHiKDGdUtGpfnLl9Mca11pgLGplDKJrXr7165E3HzpvqtW17tIKJKC7Bix4jlVmMAurlAjypDOL95Ks=",
+   "expected": "read"
+  },
+  {
+   "id": "forged-under-exponent-one",
+   "responseDerBase64": "MIIGETADAgEAMIIGCAYJKoZIhvcNAQcCoIIF+TCCBfUCAQMxDzANBglghkgBZQMEAgEFADCBngYLKoZIhvcNAQkQAQSggY4EgYswgYgCAQEGCisGAQQBg7IDAQEwMTANBglghkgBZQMEAgEFAAQgj8+anqXxkbVGPUPCwiP4bPljQcYrXBRUUEWm1SrsK/cCAQEYDzIwMjYxMTI3MDEzMzQwWjADAgEBAQH/oCikJjAkMSIwIAYDVQQDDBlDZXJ0Q29uY29yZCBTeW50aGV0aWMgVFNBoIIDQzCCAz8wggInoAMCAQICAiABMA0GCSqGSIb3DQEBCwUAMCkxJzAlBgNVBAMMHkNlcnRDb25jb3JkIFN5bnRoZXRpYyBUU0EgUm9vdDAeFw0yNjExMjcwMTMzMzNaFw0zNjExMjQwMTMzMzNaMCQxIjAgBgNVBAMMGUNlcnRDb25jb3JkIFN5bnRoZXRpYyBUU0EwggEgMA0GCSqGSIb3DQEBAQUAA4IBDQAwggEIAoIBAQDUJV4gPPzYo7wAGcCw2UF4mTBB4lAABqQko98EmsKL3LO4bjxWH01yBJfYcuNWjnkfqvRRzwPCq+eqXFp2VJXmW8MWxplbE4zS5OOTwFNedxTl+95A+Y7noFxDVSGSDWVga7xZvlzaa5nJVd3zcSh28mc29sC/aRjWsILAru+OgKPlP7e3Q6hq/O3h2wDhzWx9nPaCilppCH1Mw6ovLpJEzAkSnpWtT8jUiDarqLdbbzX/W7x1FtdnHPmLztfpeKxjYVOhnBQQRjDtZq77rDWLU5cAhKtU7WfB0d7NzWhtf32aWNYS0rwpVHe0vlYdvZ7Ry5P7C4fzHrW5I/rbHUXPAgEBo3gwdjAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB/wQEAwIHgDAWBgNVHSUBAf8EDDAKBggrBgEFBQcDCDAdBgNVHQ4EFgQU79aLyFmiwXkYR3Z5qkPW1/MA9FMwHwYDVR0jBBgwFoAUntLUtDR8Up+Yr/lxreyHD38/RuwwDQYJKoZIhvcNAQELBQADggEBAAAB/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAwMTANBglghkgBZQMEAgEFAAQg2gmxPBO5sLKEExOjo6y7BarVuo62c13tI1N/A9neEiMxggH1MIIB8QIBATAvMCkxJzAlBgNVBAMMHkNlcnRDb25jb3JkIFN5bnRoZXRpYyBUU0EgUm9vdAICIAEwDQYJYIZIAWUDBAIBBQCggZgwGgYJKoZIhvcNAQkDMQ0GCyqGSIb3DQEJEAEEMBwGCSqGSIb3DQEJBTEPFw0yNjExMjcwMTMzNDBaMCsGCyqGSIb3DQEJEAIMMRwwGjAYMBYEFOceQgb9zPi69BtQBkbWkEInEa3lMC8GCSqGSIb3DQEJBDEiBCCCWEhabiLb+jrVQs+wLdVKjGTj3qANXfK4M6IKd9gi6DANBgkqhkiG9w0BAQEFAASCAQAAAf////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AMDEwDQYJYIZIAWUDBAIBBQAEINa5OfVTJSEvtuQcp73l8xlCRPknYdUn64aDYLmgywUT",
+   "rootDerBase64": "MIIDLzCCAhegAwIBAgICEAEwDQYJKoZIhvcNAQELBQAwKTEnMCUGA1UEAwweQ2VydENvbmNvcmQgU3ludGhldGljIFRTQSBSb290MB4XDTI2MTEyNzAxMzMxN1oXDTM2MTEyNDAxMzMxN1owKTEnMCUGA1UEAwweQ2VydENvbmNvcmQgU3ludGhldGljIFRTQSBSb290MIIBIDANBgkqhkiG9w0BAQEFAAOCAQ0AMIIBCAKCAQEAuKp/xk8QTY684rCIlOGRXGUKPvA2sKQVjv6/RAnXNMDulKX80RkKVsBodTT1kpXU4rqBK1egDAGXJ8wytFKZiRGXn3Rb4yQ9PUFHsb5/d7qTcYP12K4MoDhcIjxZd2ZFBi9qCBXwRgFVL682I+VOD7GgFlxY0NcdnFNF9HGPeO9bQFs11SrsYDJv7UpPOPcI8SbRtU528vE9tKdxEp5oPsVMfnvE6acdGygeMxCQIQVHSyZG7zG/biKq9+YnBOITqz+4YVLKf6xk6dfmR6w0hGUdFqIT1MCGjEu58ZxTtW1PW9qYjYzJGO34AlNINiUO+npsrlzGboypc3HySk1XFwIBAaNjMGEwHQYDVR0OBBYEFJ7S1LQ0fFKfmK/5ca3shw9/P0bsMB8GA1UdIwQYMBaAFJ7S1LQ0fFKfmK/5ca3shw9/P0bsMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQDAgEGMA0GCSqGSIb3DQEBCwUAA4IBAQB+RE/HyTAa0qaY2bMz1xLlAvKDFxoraUi5C/vAtuNaPbwKvfReP/Pi0qilOtAW4VB1IMF212QGcjj867o+2OQtwm2j06QYd12CfWkEHmTU0Pu1y4rf2mnaYBoX5+dvJqC5GBTUOYg+RfOZkoX7ut2yk+1rYzi68IJTi/sVI0Hm7oG/rfctvl4rvcvob0tgKVf1REl0lXWIKy8RGt5M+rIedYq1fzf34CsBFXwS/qzJhIMeHM/Ls9wsFUKL+pAeF1/ARUANpnR4igxnVLRqX5y5fTHGtdaYCxqZQyia16+9euRNx86b6rVte7SCiSguwYseI5VZjALq5QI8qQzi/eSr",
+   "expected": "certificate-chain",
+   "condition": "signed-fields"
+  }
+ ]
+}

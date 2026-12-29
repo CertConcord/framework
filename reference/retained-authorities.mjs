@@ -7,7 +7,7 @@ import {
   createAuthorityResolver, authorityStatus, AuthorityError, requireAuthority, equivalentPublicKey,
   revocationProbe,
 } from './authority-history.mjs';
-import { parseTimestampRequest, verifyTimestampToken } from './timestamp.mjs';
+import { evaluateTimestampToken, parseTimestampRequest } from './timestamp.mjs';
 import { reportingConstraints, reportingFaults } from './no-revocation.mjs';
 import { isPromise, isProxy, isUint8Array, isSharedArrayBuffer } from 'node:util/types';
 
@@ -438,8 +438,9 @@ export class ArchiveRenewalCoordinator {
     const token = Buffer.from(rawToken), parsed = parseTimestampRequest(request.timestampRequest);
     const { time, publication } = reportingConstraints(undefined, (constraints) => {
       const time = reportingFaults(constraints, (hold) => {
-        const time = verifyTimestampToken(token,
-          { ...this.timestampTrust, ...parsed, at: this.clock(), maxFutureSkew: 0 }, hold);
+        const { info: time, subsetFailure, revocation } = evaluateTimestampToken(token,
+          { ...this.timestampTrust, ...parsed, at: this.clock(), maxFutureSkew: 0 }, undefined, hold);
+        if (subsetFailure) throw subsetFailure;
         requireAuthority(this.timestampTrust.authorityResolver, {
           certificate: this.timestampTrust.certificate, role: 'TIMESTAMP_AUTHORITY',
           scope: { trustDomainID: this.timestampTrust.trustDomainID, purpose: 'ARCHIVE_PRESERVATION' },
@@ -447,6 +448,9 @@ export class ArchiveRenewalCoordinator {
         });
         requireThat(Number.isFinite(time.poeUpperBound) && time.poeUpperBound < request.protectionDeadline,
           'ARCHIVE_RENEWAL_LATE');
+        // INDETERMINATE: what is INVALID has been raised with the token.
+        const { failure } = revocation();
+        if (failure) throw failure;
         return time;
       });
       const publication = copy(this.buildPublication(copy(request), Buffer.from(token)));

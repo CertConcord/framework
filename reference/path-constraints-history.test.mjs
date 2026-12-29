@@ -12,6 +12,7 @@ const c = await load('core.mjs'),
   { createIndependentOrganizationHistoryFixture } = await load('fixtures-history-independent.mjs'),
   { createOrganizationHistorySource, createOrganizationHistoryVerifier } =
     await load('sdk/index.mjs'),
+  { connectOrganizationHistorySource } = await load('organization-history-source.mjs'),
   { createERS } = await load('archive.mjs'),
   { Journal } = await load('state.mjs');
 
@@ -147,6 +148,14 @@ test('path constraints: a revocation is reported beside another unsupported part
       assert.deepEqual(both(f, [{ input, certificateStatusMaterial: revoked }]).shown, [
         'INVALID/STATUS_REVOKED',
       ]);
+      // A record with a wrong signature hides the constraint in the other parts of the result.
+      const evidenceRecord = Buffer.from(input.evidenceRecord);
+      evidenceRecord[evidenceRecord.length - 1] ^= 1;
+      const damaged = { originalBytes, evidenceRecord };
+      assert.deepEqual(both(f, [{ input: damaged }]).shown, ['UNSUPPORTED/ECP_UNSUPPORTED_SCHEMA']);
+      assert.deepEqual(both(f, [{ input: damaged, certificateStatusMaterial: revoked }]).shown, [
+        'INVALID/STATUS_REVOKED',
+      ]);
       // The answer to one knowledge does not depend on an earlier one that was refused.
       const good = (nextUpdate) => ({
         input,
@@ -155,6 +164,30 @@ test('path constraints: a revocation is reported beside another unsupported part
       both(f, [good(f.K + 200), good(f.K + 299)]);
       both(f, [good(f.K + 299), good(f.K + 200), { input, knowledgeTime: f.K + 2 }]);
       both(f, [{ input, certificateStatusMaterial: revoked }, { input }]);
+      // Only the verification that refused a publication timestamp is run again.
+      let made = 0,
+        authorityHistory = f.history.map((entry) => ({
+          ...entry,
+          manifest: c.dcbor(entry.manifest),
+        }));
+      const source = createOrganizationHistorySource({
+        configuration: f.publicSourceConfiguration,
+        readKnowledge: () => ({ ...f.knowledge, authorityHistory }),
+        publicationAuthorityResolver: f.publicationAuthorityResolver,
+      });
+      try {
+        const verifier = connectOrganizationHistorySource(source, (options) => {
+          made++;
+          return createOrganizationHistoryVerifier(options);
+        });
+        verifier.verify(damaged);
+        assert.equal(made, constrained ? 2 : 1);
+        authorityHistory = [];
+        verifier.verify(damaged);
+        assert.equal(made, constrained ? 2 : 1);
+      } finally {
+        source.close();
+      }
     } finally {
       f.close();
     }

@@ -172,8 +172,46 @@ export function classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage 
   return Object.freeze({
     deadlines,
     deadline: (algorithm) => deadlines[algorithm],
-    coverage: classicalCoverage,
+    coverage: classicalCoverage && crlAskedOnce(classicalCoverage),
   });
+}
+
+/**
+ * The same coverage source, asked once for each CRL inside a timestamp token: such a CRL is judged
+ * again when more is known about the token that carries it. Another query goes to it unchanged.
+ */
+export function crlAskedOnce(coverage) {
+  const answers = new Map();
+  return (query) => {
+    if (query.role !== 'TSA_REVOCATION_LIST') return coverage(query);
+    const key = query.signatureHash + ':' + query.deadline;
+    if (!answers.has(key)) {
+      // A source that fails gives no coverage.
+      let answer;
+      try {
+        answer = coverage(query);
+      } catch {
+        answer = undefined;
+      }
+      answers.set(key, answer);
+    }
+    return answers.get(key);
+  };
+}
+
+/**
+ * For a verification that reads several policies: returns a function that gives a policy or a trust
+ * entry back with its own coverage source asked once, also when another one names the same source.
+ */
+export function coverageAskedOnce() {
+  const sources = new Map();
+  return (policy) => {
+    const source = policy?.classicalCoverage;
+    // A malformed source is refused where it is read.
+    if (typeof source !== 'function') return policy;
+    if (!sources.has(source)) sources.set(source, crlAskedOnce(source));
+    return { ...policy, classicalCoverage: sources.get(source) };
+  };
 }
 
 /**

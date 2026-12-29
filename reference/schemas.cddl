@@ -492,12 +492,14 @@ passkey-raw-evidence = {
 ; the key and backup eligibility from the retained PasskeyRawEvidence registration; it is
 ; required in passkey plans and forbidden elsewhere. MDOC_PRESENTATION is the HUMAN_MDOC
 ; body; HUMAN_SESSION and WORKLOAD have no body here.
+; The upper limits of signature and publicKeyDER are those of ML-DSA-87. With a classical key
+; each has at most 1024 octets: the verifier knows the key and checks this limit.
 webauthn-assertion-body = {
   credentialID: bstr .size (1..1023), clientDataJSON: bstr .size (1..8192),
-  authenticatorData: bstr .size (37..65536), signature: bstr .size (1..1024)
+  authenticatorData: bstr .size (37..65536), signature: bstr .size (1..4627)
 }
 webauthn-activation-credential = {
-  publicKeyDER: bstr .size (1..1024), backupEligible: bool
+  publicKeyDER: bstr .size (1..2614), backupEligible: bool
 }
 activation-batch-manifest = {schemaVersion: 1, contexts: [1*100 activation-context]}
 activation-evidence = webauthn-activation-evidence / webauthn-batch-activation-evidence /

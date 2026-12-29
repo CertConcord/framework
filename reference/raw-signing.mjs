@@ -14,14 +14,14 @@ import {
   parseDER,
   publicFromJWK,
 } from './core.mjs';
-import { authenticatorData, verifyAssertion } from './webauthn.mjs';
+import { authenticatorData, verifyAssertion, webauthnAssertionBody } from './webauthn.mjs';
 import {
   certificateNamesAAGUID,
   packedStatement,
   readRegistration,
   requirePackedCertificate,
 } from './webauthn-registration.mjs';
-import { verifiedChain } from './key-attestation.mjs';
+import { refuseWrongChain, verifiedChain } from './key-attestation.mjs';
 import { reportingConstraints } from './no-revocation.mjs';
 import { arkgSeedPublicKeys, ARKG_OPERATION } from './arkg.mjs';
 
@@ -93,6 +93,22 @@ function signingPublicKey(raw, algorithm) {
   });
 }
 
+/** The packed statement of a generated key, with the certificate chain that this profile needs. */
+function generatedStatement({ attestationObject }) {
+  requireThat(
+    Buffer.isBuffer(attestationObject) && attestationObject.length <= 65536,
+    'RAW_ATTESTATION_SIZE',
+  );
+  const object = decode(attestationObject),
+    statement = object.get('attStmt');
+  requireThat(
+    object.get('fmt') === 'packed' && statement instanceof Map && statement.has('x5c'),
+    'RAW_ATTESTATION_FORMAT',
+  );
+  packedStatement(statement);
+  return { auth: object.get('authData'), statement };
+}
+
 // The model policy is installed by the trust operator; it is not supplied by the enrolling client.
 // For a key generated during an assertion, `registration` must be the record of a parent that the
 // server admitted: its `attestationVerified` is read here and cannot be checked again.
@@ -113,10 +129,29 @@ function generatedKeyFacts(
   const parentAuth = isCreate
     ? parentObject.get('authData')
     : unb64u(ceremony.response.authenticatorData);
+  // An algorithm of the parent that is not supported is reported after the checks that do not need
+  // it. No signature of the parent is then verified, and nothing is concluded from its counter.
+  let created, unsupported;
+  const orUnsupported = (verify) => {
+    try {
+      return verify();
+    } catch (error) {
+      if (error.overall !== 'UNSUPPORTED') throw error;
+      unsupported = error;
+      return undefined;
+    }
+  };
   // The chain of a new parent is checked below, after the chain of the generated key.
-  const created = isCreate
-    ? readRegistration(ceremony, { challenge, origin, rpID, uv: true })
-    : undefined;
+  if (isCreate) {
+    created =
+      orUnsupported(() =>
+        readRegistration(ceremony, { challenge, origin, rpID, uv: true }, (read) => {
+          created = read;
+        }),
+      ) ?? created;
+    // What is not supported was found before the registration was read.
+    if (!created) throw unsupported;
+  }
   const parent = isCreate ? created.registration : registration;
   requireThat(
     parent &&
@@ -126,8 +161,8 @@ function generatedKeyFacts(
     'RAW_PARENT_REGISTRATION',
   );
   const parentProof = isCreate
-    ? null
-    : verifyAssertion(ceremony, parent, { challenge, origin, rpID, uv: true });
+    ? undefined
+    : orUnsupported(() => verifyAssertion(ceremony, parent, { challenge, origin, rpID, uv: true }));
   requireThat(!parent.backupEligible && !parent.backedUp, 'RAW_PARENT_DEVICE_BOUND_REQUIRED');
   const output = extensionOutputs(parentAuth, version, isCreate);
   requireThat(
@@ -138,16 +173,8 @@ function generatedKeyFacts(
     'RAW_SIGNING_ALGORITHM_BINDING',
   );
   const algorithm = output.get(3),
-    objectBytes = generatedKey.attestationObject;
-  requireThat(Buffer.isBuffer(objectBytes) && objectBytes.length <= 65536, 'RAW_ATTESTATION_SIZE');
-  const object = decode(objectBytes),
-    auth = object.get('authData'),
-    statement = object.get('attStmt');
-  requireThat(
-    object.get('fmt') === 'packed' && statement instanceof Map && statement.has('x5c'),
-    'RAW_ATTESTATION_FORMAT',
-  );
-  packedStatement(statement);
+    objectBytes = generatedKey.attestationObject,
+    { auth, statement } = generatedStatement(generatedKey);
   const flags = authenticatorData(auth, { rpID, uv: true });
   requireThat(
     auth.length >= 55 && flags.flags === (parentAuth[32] | 192) && flags.counter === 0,
@@ -166,12 +193,14 @@ function generatedKeyFacts(
   );
   const aaguid = auth.subarray(37, 53);
   requireThat(equal(aaguid, parent.aaguid), 'RAW_ATTESTATION_AAGUID');
-  const trust = verifiedChain(statement.get('x5c'), attestationPolicy, at, hold);
+  // A status that is not known does not hide that the algorithm of the parent is not supported.
+  const checkChain = unsupported ? refuseWrongChain : verifiedChain,
+    trust = checkChain(statement.get('x5c'), attestationPolicy, at, hold);
   const attestationKey = trust.leaf.publicKey,
     leaves = [trust.leaf];
   if (isCreate) {
     requireThat(parentObject.get('fmt') === 'packed', 'RAW_PARENT_ATTESTATION');
-    const parentTrust = verifiedChain(
+    const parentTrust = checkChain(
       parentObject.get('attStmt').get('x5c'),
       attestationPolicy,
       at,
@@ -221,10 +250,11 @@ function generatedKeyFacts(
   const publicKey = signingPublicKey(publicKeyBytes, algorithm);
   requireThat(
     !publicKey ||
-      (!equal(spki(publicKey), spki(parent.publicKey)) &&
+      (!(parent.publicKey && equal(spki(publicKey), spki(parent.publicKey))) &&
         !equal(spki(publicKey), spki(attestationKey))),
     'RAW_KEY_ROLE_COLLISION',
   );
+  if (unsupported) throw unsupported;
   return {
     registration: isCreate
       ? { ...parent, attestationVerified: true, attestationReason: null }
@@ -250,7 +280,17 @@ function generatedKeyFacts(
   };
 }
 
-export function verifyRawSigningAssertion(
+export function verifyRawSigningAssertion(evidence, registration, options) {
+  const { unsupported, ...proof } = rawSigningFacts(evidence, registration, options);
+  if (unsupported) throw unsupported;
+  return proof;
+}
+/**
+ * The checks of verifyRawSigningAssertion. When the algorithm of the parent credential is not
+ * supported, its assertion is not verified: `unsupported` is then the error that the caller has to
+ * report after its other checks, and the facts have no signature counter.
+ */
+export function rawSigningFacts(
   { assertion, signature },
   registration,
   {
@@ -264,7 +304,19 @@ export function verifyRawSigningAssertion(
   },
 ) {
   rawInput(tbs, algorithm);
-  const proof = verifyAssertion(assertion, registration, { challenge, origin, rpID, uv: true });
+  let proof, unsupported;
+  try {
+    proof = verifyAssertion(assertion, registration, { challenge, origin, rpID, uv: true });
+  } catch (error) {
+    if (error.overall !== 'UNSUPPORTED') throw error;
+    unsupported = error;
+    proof = {
+      assertionHash: H(
+        'WebAuthnAssertion',
+        webauthnAssertionBody(assertion, registration.credentialID),
+      ),
+    };
+  }
   const output = extensionOutputs(unb64u(assertion.response.authenticatorData), version);
   requireThat(
     output.size === 1 && Buffer.isBuffer(output.get(6)) && equal(output.get(6), signature),
@@ -287,6 +339,7 @@ export function verifyRawSigningAssertion(
   );
   return {
     ...proof,
+    ...(unsupported ? { unsupported } : {}),
     documentKeyID: keyID(publicKey),
     signatureHash: sha512(signature),
     evidenceHash: H('PasskeyRawProof', {

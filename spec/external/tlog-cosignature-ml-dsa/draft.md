@@ -710,7 +710,7 @@ The tlog-entries vectors contain 11 paths and 62 ranges in trees of 0 to 70,000 
 
 `createTileReader(prefix, { signal })` reads tiles and entry bundles from the URL prefix of a log. It checks no hash. What it returns means nothing before a function of this section, or one that takes `readTile`, has checked it against a signed root.
 
-- `readTile(path)` gives the hashes that the path names. It is the `readTile` that `compareCheckpoints`, `compareWitnessViews`, `collectWitnessLines`, `collectSubtreeSignatures` and `checkWitnessState` take.
+- `readTile(path)` gives the hashes that the path names. It is the `readTile` that `compareCheckpoints`, `compareWitnessViews`, `collectWitnessLines`, `collectSubtreeSignatures`, `checkWitnessState` and `publishCheckpoint` take.
 - `readEntries(path)` gives `{ path, bytes }`, where `path` is the file that the log served. The caller puts the bytes under this path into the map for `entriesFromTiles`.
 
 The pinned `tlog-tiles` text says that clients "MUST NOT fetch arbitrary partial tiles without verifying a checkpoint with a size that requires their existence, and MAY fetch the full tile in parallel as a fallback". Choosing the paths is the duty of the caller. `requiredTiles` and `requiredEntryFiles` list those that a verified checkpoint needs, and the functions that take `readTile` ask for no others. The reader sends one request for each call. If a partial file gets the status 404 or 410, it sends one more, for the full file:
@@ -722,6 +722,8 @@ The pinned `tlog-tiles` text says that clients "MUST NOT fetch arbitrary partial
 | any other, also 403, 500 or a redirect | `TILE_READER_STATUS` | `TILE_READER_STATUS` |
 
 From a full tile, `readTile` returns the first hashes, as many as the path names. A full bundle is not cut, because its entries have no fixed length; `entriesFromTiles` uses the ones that it needs. A log therefore has to answer 404 or 410 for a partial file that it removed. The status 403 can also mean that access is refused, so it is an error.
+
+A function that takes `readTile` or `readFile` can ask for a file while it still needs the bytes of an earlier one. Each call of these two therefore gives a Buffer of its own, and the caller does not change it before the function ends. With one buffer for all files, good tiles can be refused. `publishCheckpoint` and `checkLogFiles` are the exceptions: they copy each file before they ask for the next one. `createTileReader` gives a new Buffer in each call.
 
 The reader follows no redirect, repeats no request and keeps no file. A tile must have exactly 32 octets for each hash of its width. An entry bundle can have at most 65,537 octets for each entry, which is 16,777,472 for a full one. The octets are counted after decoding while they arrive, and the reader stops at the first one over the limit. It sets no time limit. `signal` is required, ends all reads of this reader and is the only way to end a response that does not go on.
 
@@ -906,7 +908,7 @@ The largest tree is that of the largest checkpoint, or of the state if the state
 2. For each other smaller size, the root is computed from the hash tiles of the largest tree and compared. If the state has the largest tree, the files in the state are used in place of the public ones, since they can still be unwritten.
 3. For `BEHIND`, the partial files at the size of `next` are checked against its root, as `appendEntries` does. An append can then continue from `next`. A log that removes files by the size of its published checkpoint still has them.
 
-A missing or wrong file gives the `TLOG_TILES` errors above, and there is no result. The full files that these steps do not need are not read.
+A missing or wrong file gives the `TLOG_TILES` errors above, and there is no result. The full files that these steps do not need are not read. `checkLogFiles`, described below, checks them.
 
 A state that was never signed can be from another tree, or its files can be missing. If the checkpoints agree with each other, the log can drop this state: it repeats the call with null as `state` and continues from `next`. In `replace`, `previous` is then still the stored state. If an item of `conflicts` has `evidence`, the log key has signed two trees, and no state repairs that.
 
@@ -926,11 +928,56 @@ Entries that were stored in a lost state and not signed are lost with it, and th
 
 The tlog-restore vectors contain 68 cases with trees of 0 to 600 entries. They cover each result, states without files at their public paths, one or two forks among the state and the checkpoints, each fault of the partial files, faulty checkpoints and states of the wrong form. The tlog-restore-same-size vectors contain 5 cases with two roots of one smaller size, with and without the files. The tlog-restore-null-state vectors contain 2 cases for the second call without the state. The tlog-restore-removed-files vectors, described below, contain 8 cases. ML-DSA-44 and Ed25519 lines come from the tlog-policy vectors, and the new signatures are ML-DSA-87. Python rebuilds the files and derives the same results with its own model. It also runs 5,000 random orders of appends, stops, copies and restores, and checks the property above in each one.
 
+### Checking all files of a log
+
+`checkLogState` reads the files that its comparison needs, and an append reads those at the end of the log. If a full tile or a full entry bundle is lost or damaged, for example after a restore from a backup, both still succeed. The log then signs and publishes, and only a reader of these entries finds the fault.
+
+`checkLogFiles({ size, root }, { readFile, onFinding }, { signal })` checks each file that `requiredEntryFiles(size, 0n, size)` lists. A log calls it after `checkLogState`, with the `largest` of that result. `readFile(path)` gives the bytes at a public path, or null if there is no file. `onFinding(finding)` gets each file with a fault, and the next file is read after it has ended. The function writes nothing and signs nothing.
+
+A tree has at most one partial tile at each level, and the partial tiles together give the root. If they do not, the root does not name the wrong one. These rules of this component decide:
+
+1. For each tile there are up to three candidates: the stored one, one computed from the stored tiles below it, and one computed from the entries below it. Where the tiles or the entries for a hash are missing, the other ones are used.
+2. If a set with one candidate for each partial tile gives the root, all tiles of the set are right. Each hash in a right tile proves the full tile or the entry bundle below it, down to the entries.
+3. A stored file that differs from a proven one is wrong. So is a full tile whose hash is not the one in a proven tile, and a file that cannot have the right length.
+
+| `status` | Meaning |
+|---|---|
+| `MISSING` | There is no file. |
+| `WRONG` | The file is not the one that the root commits to. |
+| `UNDETERMINED` | The file is there, but the root proves nothing about it. It can be good. |
+
+`bytes` is the right content of a missing or wrong tile if the root proves it, and the log can write it to `path`. Otherwise it is null. It is always null for an entry bundle, because no hash gives an entry back. The log needs a copy from a mirror or a backup, and calls the function again with it. `start` and `end` are the entries that the file covers.
+
+`result` is `GOOD` if there is no finding. Then `entriesFromTiles` gives every entry. Otherwise it is `FAULTY`. `files`, `missing`, `wrong` and `undetermined` are numbers of files.
+
+If one file is missing or damaged, the finding is that file and no other. The same holds for two files, except for an entry bundle and the level 0 tile of the same entries. Then no `bytes` are given for the tile, and the bundle is `UNDETERMINED` unless it is missing or cannot be split into its entries. If the two are the partial ones at the end of the log, nothing gives the root, and every other stored file is `UNDETERMINED` too. More faults can also leave files undetermined. If all hash tiles are lost and the entry bundles are good, all tiles are computed again.
+
+A damaged full entry bundle does not stop an append, because an append needs only the partial one. The log then goes on to sign trees with entries that nobody can get from it. The operator decides whether to stop.
+
+No append may run during the check, and no file may be removed. If the state still has files that were not written, a call of `commitAppend` without entries writes them first. The function does not read the partial files of earlier sizes. They are the first part of a full file, and a log can remove them.
+
+The function keeps no list of files. It holds one entry bundle and a few tiles for each level. Each file of a good log is read once. Below a tile that is missing or wrong, files are read again, once or more for each such level. If the partial tiles do not give the root, good files are read again too: first the files directly below each partial tile, and if that does not help, all files below them. Other work can run between two files. If `signal` is given and aborts, the call fails before the next read. It does not end a read that has begun.
+
+| Code | Fault |
+|---|---|
+| `TLOG_FILES_SETTINGS` | A callback is missing, or `signal` is no `AbortSignal`. |
+| `TLOG_FILES_TREE` | `size` or `root` has the wrong form, or the size is zero and the root is not that of the empty tree. |
+| `TLOG_FILES_READ` | `readFile` failed. |
+| `TLOG_FILES_VALUE` | `readFile` gave a value that is neither bytes nor null, for example undefined. |
+| `TLOG_FILES_REPORT` | `onFinding` failed. |
+| `TLOG_FILES_ABORTED` | `signal` ended the check. Findings can have been given before, but there is no result. |
+
+The errors of the two callbacks and `TLOG_FILES_VALUE` have the `path`.
+
+The tlog-files vectors contain 151 cases without a signature: 11 good logs of up to 70,000 entries, three roots of other trees, one fault in each file of a log of 600 entries and in each kind of file of three larger ones, all pairs of files of the first log and of the kinds of the largest, lost folders, and three cases with more faults. Python makes the good files from the entries and derives the reports for one and two faults and for lost folders from the rules above. Node also runs all pairs of files with several faults in small logs, 250 random sets of faults, and a tree of 2^64-1 equal entries until the report on its first partial tile.
+
 ### Removing partial files
 
 An append leaves the partial files of earlier sizes in place. The pinned `tlog-tiles` text requires that a log serves them for "tree sizes for which a checkpoint was produced", and allows it to "delete any partial tile once the corresponding full tile is available". An older checkpoint, which a client or a witness can still have, needs these files for its last entries. After the removal its reader takes the full file, as `createTileReader` does if the log answers 404 or 410 for the partial one.
 
 `removablePartialFiles(size, paths)` names the files that a log can remove. `paths` lists files at public paths. The result has each partial tile or bundle among them whose full file is in `paths` too and belongs to a tree of `size` entries. Any other path is left out. The function removes nothing.
+
+The function sees only paths and not whether the full file is good. A partial entry bundle can be the last good copy of its entries. A log MUST NOT remove one before `checkLogFiles` has found the files `GOOD`, for a tree of at least the `size` that is given here. That check has to run after the last append that wrote one of the full files in question. A check of an earlier tree says nothing about the full files that were written after it.
 
 `size` MUST be that of the checkpoint that clients read, not that of the state. The state can be larger, for example if a call stopped before it published. If the state store then goes back to an old copy, `checkLogState` continues from the largest checkpoint that it gets, and needs the partial files of that size. A removal by the size of the state can have deleted them. The result is then `TLOG_TILES_MISSING`, and the log cannot continue from this checkpoint until they are made again from the full files. A removal by the published size keeps the partial files of this checkpoint, of every larger one and of the state. The size can be read before the files are listed, because the published size only grows.
 
@@ -946,7 +993,7 @@ The tlog-commit-removed-file vectors contain 36 cases of the read after a missin
 
 A log signs a checkpoint first and gets the witness lines later. A client that applies a policy needs both. If the log replaces its public checkpoint by each new one that it signs, the client gets a note without witness lines, also when the tree has not changed. If two processes each add the line of another witness, the later write removes the line of the earlier one.
 
-`publishCheckpoint(note, policy, { clock, maxFutureSkew, attempts }, { read, replace })` writes the checkpoint that clients read. `read()` gives the text of this checkpoint, or null if there is none. `replace(previous, next)` returns true after `next` is durable, or false without a write if the stored text is not `previous`. The function keeps one rule:
+`publishCheckpoint(note, policy, { clock, maxFutureSkew, attempts, readTile }, { read, replace })` writes the checkpoint that clients read. `read()` gives the text of this checkpoint, or null if there is none. `replace(previous, next)` returns true after `next` is durable, or false without a write if the stored text is not `previous`. The function keeps one rule:
 
 After a checkpoint that satisfies the policy is published, every later published one satisfies it and has no smaller size.
 
@@ -983,6 +1030,8 @@ If `replace` returns false, the steps repeat from `read`, so the lines of two pr
 | `TLOG_PUBLISH_STORED` | The stored note has the wrong form, a line of a listed key that does not verify, or no valid line of a listed log key. |
 | `TLOG_PUBLISH_ORIGIN` | The stored note is of another log. |
 | `TLOG_PUBLISH_ROOT` | The stored note has the same size and another root. |
+| `TLOG_PUBLISH_FORK` | With `readTile` only: the new checkpoint is larger and not consistent with the stored one. `evidence` is for `verifyInconsistency`. |
+| `TLOG_PUBLISH_TILE` | With `readTile` only: a tile could not be read, or does not fit the new checkpoint. `path` names it if it is known. `fault` is the code of the check that failed, and is missing if `readTile` failed. |
 | `TLOG_PUBLISH_STORE` | `replace` failed, or returned a value other than true or false. The note can be written or not. |
 | `TLOG_PUBLISH_BUSY` | The last attempt also lost. |
 
@@ -990,11 +1039,24 @@ If `replace` returns false, the steps repeat from `read`, so the lines of two pr
 
 The rule holds only if everything that writes the public checkpoint uses this function with one store and one policy, and the clock does not go back. It does not consider the age of a line, so a client with a `maxAge` can refuse a note that was accepted before.
 
-The function does not check that a larger checkpoint is consistent with the stored one, because this needs hash tiles. `commitAppend` signs only consistent trees as long as the log has one state store, and checks the state after each restore. If the log and enough witnesses sign another larger tree, it is published. `compareCheckpoints` shows this fork to a client that has the earlier checkpoint.
+The check that a larger checkpoint is consistent with the stored one needs hash tiles, so it is made only if the caller gives `readTile(path)`. `commitAppend` signs only consistent trees as long as the log has one state store, and checks the state after each restore. Without `readTile`, if the log and enough witnesses sign another larger tree, it is published. `compareCheckpoints` shows this fork to a client that has the earlier checkpoint.
+
+With `readTile`, a larger checkpoint that would be written is first compared with the stored one, by the rules of `compareCheckpoints`. The tiles are those of the new tree. They are checked against its root first, so a wrong tile is a fault and never a fork. If the trees do not fit together, nothing is written and the call fails with `TLOG_PUBLISH_FORK`. A repeated call fails in the same way, and a person has to find out which tree is right. These rules apply:
+
+- Tiles are read only for this comparison. A stored checkpoint that is kept for its size or its quorum is not compared, so a fork is not found then. It is found when a checkpoint of the fork would be written.
+- A stored checkpoint of size zero is consistent with every tree and needs no tile. If its root is not the root of the empty tree, it is a fork. Without `readTile` such a checkpoint is replaced.
+- After `replace` returned false, the new stored checkpoint is compared only if its size or root is another one.
+- `clock()` is read again after the tiles, and both notes are checked at this time. The result therefore describes the time of the write. If the clock went back and the new note has lost its quorum, the stored note can be kept.
+- The tiles are read one after the other, and each is copied when it is given. A reader can therefore use one buffer for all. A comparison needs at most 5 tiles for a tree of fewer than 2^24 entries, and at most 15 for any size. If they come from the network, their requests follow each other. A tile needs two requests if the log has removed the partial tile and the reader then asks for the full one, as that of `createTileReader` does. `compareCheckpoints` and `compareWitnessViews` ask for all tiles of a comparison at once.
+- The function sets no time limit for `readTile`. A caller that needs one gives a reader that fails when its own signal fires. No other tile is then read, nothing is written, and the call fails with `TLOG_PUBLISH_TILE`.
+
+Every published checkpoint is then consistent with all earlier ones, if every writer gives `readTile`, all use one store, and `replace` writes only if the stored text is still `previous`. There is one exception. A checkpoint of size zero whose root is not that of the empty tree can be published as the first one, and again at this size with more lines. `compareCheckpoints` gives `INCONSISTENT` for it, and a larger checkpoint then fails with `TLOG_PUBLISH_FORK`. `commitAppend` calls `publish` after it has written all files of the new size, so its `readFile` can be this `readTile`.
 
 A log can use the two functions together. `publish` of `commitAppend` calls `publishCheckpoint` and returns its `published`. The log then gives the `checkpoint` of `commitAppend` to `collectWitnessLines`, and publishes the result with `publishCheckpoint`. If the quorum is not met, it stores the `note` of the result and gives it to `collectWitnessLines` again with `keepLines: true`. If a step fails, a call of `commitAppend` without entries gives a new checkpoint to continue from.
 
 The tlog-publish vectors contain 72 cases with a fixed order of the store operations. They cover each row of the first table, lines with earlier, later and future times, two collectors, changed extension lines, lines that do not fit, unusable notes and faults of the store. ML-DSA-44 and Ed25519 lines come from the tlog-policy vectors, and the new signatures are ML-DSA-87. Python derives the same results with its own model. It also runs 5,000 random orders with faults and checks the rule after each write.
+
+The tlog-publish-consistency vectors contain 49 cases with `readTile` or without it, in trees of up to 70,000 entries. They include forks in a full and in a partial tile, a store that changes between the read and the write, tiles with a fault, one buffer for all tiles and a clock that moves while tiles are read. Each case lists the tiles that were read. Python rebuilds the trees and derives the same results and evidence.
 
 #### Repairing the stored checkpoint
 
@@ -1083,7 +1145,7 @@ The witness-faults vectors contain 56 pairs. They cover both faults alone and to
 
 A log can show one tree to some witnesses and another tree to others. Each checkpoint can then be consistent with the one that a monitor has stored, although the two are not consistent with each other. The pinned `tlog-witness` text says that some logs need monitors to coordinate directly with witnesses, and each witness SHOULD serve a recent checkpoint of every log that it cosigned.
 
-`compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew, maxAge, readTile, signal })` requests these checkpoints and compares all of them with the stored checkpoint and with each other. `prefixes` is a `Map` from a witness name in the policy to its monitoring prefix. The URL in a policy is not used, because the `tlog-policy` text recommends the submission prefix there. An empty map, or a name that is not a witness of the policy, fails as `WITNESS_VIEWS_SETTINGS`. Each address gets one GET, even if it serves several witnesses. Redirects are not followed. `clock` returns the time in seconds and is read for each response. `signal` is required and ends the open requests, and the views received so far are still compared. It does not end a tile read.
+`compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew, maxAge, readTile, signal, compareSignal })` requests these checkpoints and compares all of them with the stored checkpoint and with each other. `prefixes` is a `Map` from a witness name in the policy to its monitoring prefix. The URL in a policy is not used, because the `tlog-policy` text recommends the submission prefix there. An empty map, or a name that is not a witness of the policy, fails as `WITNESS_VIEWS_SETTINGS`. Each address gets one GET, even if it serves several witnesses. Redirects are not followed. `clock` returns the time in seconds and is read for each response. `signal` is required and ends the open requests, and the views received so far are still compared. It does not end a tile read.
 
 The three results are defined by this component:
 
@@ -1111,7 +1173,11 @@ A view is compared if its origin is right and a listed log key signed it, by the
 
 Checkpoints of one size are compared by root, without tiles. The others are compared in the order of their sizes, each with the next larger size. If each tree is a prefix of the next one, it is also a prefix of all later ones. A log that forks often serves the tiles of one tree only. If the tiles of a checkpoint are missing or wrong, it is listed in `unverified` with its code, and the smaller checkpoint is compared with the next larger one whose tiles verify.
 
-`readTile(path, { source, size, root })` gets the checkpoint that the tile is for, since the two trees of a fork can have different tiles at one path. A reader that ignores the second argument supplies the tiles of one tree. Each path is read once for each checkpoint, and a read that fails is not repeated. `compareCheckpoints` passes the path only.
+`readTile(path, { source, size, root })` gets the checkpoint that the tile is for, since the two trees of a fork can have different tiles at one path. A reader that ignores the second argument supplies the tiles of one tree. Each path is read once for each checkpoint, and a read that fails is not repeated. `compareCheckpoints` passes the path only. `source` and `root` are copies, so a reader that changes them does not change the result.
+
+With good tiles, each checkpoint is compared only with those of the next larger size. A checkpoint of size zero is not compared. If each larger size has one root, the number of comparisons is at most one less than the number of different checkpoints. If a size above zero has several roots, it is the sum, over each two neighbouring sizes above zero, of the product of their numbers of roots. If the tiles of every checkpoint are wrong, all pairs are compared. The work then grows with the square of the number of checkpoints: 64 witnesses and the stored checkpoint give 2,080 pairs. Other work of the process gets a turn after each pair. A caller that does not trust the log to serve good tiles limits the number of witnesses in one call, or makes the call in a thread of its own.
+
+`compareSignal` is an optional `AbortSignal` that ends the comparison. It is looked at before each pair. The evidence found until then is returned with `INCONSISTENT`; without evidence the result is `INCOMPLETE`. Two roots of one size are found before the first pair, so they give `INCONSISTENT` also if the signal has fired at the start. The checkpoints that were not compared to the end are listed in `unverified` with `WITNESS_ABORTED`, unless they already have a code there. If all pairs were compared before it fires, it changes nothing. It does not end the requests, and it does not end a call of `readTile` that has started. `signal` does not end the comparison, because one witness that does not answer could then hide a fork between two others.
 
 Each item of `evidence` has `sources`, the two origins of the notes, and `evidence` for `verifyInconsistency`. A source is the name of a witness as octets, or null for the stored checkpoint. If several sources have the same size and root, the first one stands for them, with the stored checkpoint before the witnesses in policy order. If the result is `CONSISTENT`, `newest` is the largest checkpoint with its source and its policy result. `maxAge` is not applied to the stored checkpoint. The rule above decides whether it replaces the stored one: only if it is larger and the policy result is `MET`. The function stores nothing and sends no report.
 

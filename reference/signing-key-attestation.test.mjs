@@ -148,7 +148,9 @@ test('Signing key attestation: a key made during an assertion needs a complete s
   const first = { ceremony: created.registration, generatedKey: binary(created.key) };
   assert.throws(() => generate(first, challenge, attestationPolicy), refused);
   // A server that admitted this parent before its certificate was checked holds such a record.
-  const read = readRegistration(created.registration, { challenge, origin, rpID, uv: true }),
+  const read = readRegistration(created.registration, { challenge, origin, rpID, uv: true }, () =>
+      assert.fail('the algorithm is supported'),
+    ),
     registration = { ...read.registration, attestationVerified: true };
   const next = await generateRawSigningKey(
     { challenge, rpId: rpID, allowCredentials: [{ type: 'public-key', id: credentialID }] },

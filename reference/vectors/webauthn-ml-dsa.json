@@ -1,0 +1,3322 @@
+{
+  "format": "certconcord-webauthn-ml-dsa-v1",
+  "qualification": "SYNTHETIC_RECIPES_ONLY",
+  "contract": "Recipes for WebAuthn credentials and packed attestation statements with ML-DSA keys. The keys, certificates and signatures are made in memory by the test. The certificates and cases have the form of webauthn-packed-attestation.json. In addition, credential names the credential key, signer the key that signs in place of the right one, and context a context string of the signature in hex. credentialKeys changes members of the COSE key of a key, where null removes one. activations are retained activation bodies: octets replaces the signature by one of that length, parent takes the key from a parent credential, and commitment other gives the permit another commitment. creation names the certificates of the parent credential and of the key that is generated with it. superseded lists the results of older files that no longer hold, by the hash of the file.",
+  "at": 1796000000,
+  "aaguid": "00112233445566778899aabbccddeeff",
+  "keys": {
+    "other": "P-256",
+    "P-256": "P-256",
+    "ed25519": "ed25519",
+    "P-384": "P-384",
+    "P-384-other": "P-384",
+    "P-521": "P-521",
+    "ed448": "ed448",
+    "rsa": "rsa",
+    "attestation": "P-256",
+    "composite": {
+      "algorithm": "1.3.6.1.5.5.7.6.37",
+      "octets": 1584
+    },
+    "credential": "P-256",
+    "ml-dsa-44": "ml-dsa-44",
+    "ml-dsa-44-other": "ml-dsa-44",
+    "ml-dsa-44-root": "ml-dsa-44",
+    "ml-dsa-44-credential": "ml-dsa-44",
+    "ml-dsa-65": "ml-dsa-65",
+    "ml-dsa-65-other": "ml-dsa-65",
+    "ml-dsa-65-root": "ml-dsa-65",
+    "ml-dsa-65-credential": "ml-dsa-65",
+    "ml-dsa-87": "ml-dsa-87",
+    "ml-dsa-87-other": "ml-dsa-87",
+    "ml-dsa-87-root": "ml-dsa-87",
+    "ml-dsa-87-credential": "ml-dsa-87",
+    "root": "P-256"
+  },
+  "names": {
+    "leaf": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Authenticator Attestation"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ],
+    "root": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.3", 12, "Synthetic root"]]
+    ],
+    "another-unit": [
+      [["2.5.4.6", 19, "CA"]],
+      [["2.5.4.10", 12, "Synthetic vendor"]],
+      [["2.5.4.11", 12, "Another unit"]],
+      [["2.5.4.3", 12, "Synthetic attestation"]]
+    ]
+  },
+  "extensions": {
+    "bc-end-entity": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "3000"
+    },
+    "bc-ca": {
+      "oid": "2.5.29.19",
+      "critical": true,
+      "value": "30030101ff"
+    },
+    "ku-sign": {
+      "oid": "2.5.29.15",
+      "critical": true,
+      "value": "03020780"
+    },
+    "ku-ca": {
+      "oid": "2.5.29.15",
+      "critical": true,
+      "value": "03020106"
+    },
+    "aaguid": {
+      "oid": "1.3.6.1.4.1.45724.1.1.4",
+      "critical": false,
+      "value": "041000112233445566778899aabbccddeeff"
+    }
+  },
+  "certificates": {
+    "root": {
+      "subject": "root",
+      "key": "root",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-ca", "ku-ca"]
+    },
+    "leaf": {
+      "subject": "leaf",
+      "key": "P-256",
+      "issuer": "root",
+      "signer": "root",
+      "extensions": ["bc-end-entity", "aaguid", "ku-sign"]
+    },
+    "root-44": {
+      "base": "root",
+      "key": "ml-dsa-44-root",
+      "signer": "ml-dsa-44-root"
+    },
+    "root-65": {
+      "base": "root",
+      "key": "ml-dsa-65-root",
+      "signer": "ml-dsa-65-root"
+    },
+    "root-87": {
+      "base": "root",
+      "key": "ml-dsa-87-root",
+      "signer": "ml-dsa-87-root"
+    },
+    "leaf-ed25519": {
+      "base": "leaf",
+      "key": "ed25519"
+    },
+    "leaf-P-384": {
+      "base": "leaf",
+      "key": "P-384"
+    },
+    "leaf-P-521": {
+      "base": "leaf",
+      "key": "P-521"
+    },
+    "leaf-ed448": {
+      "base": "leaf",
+      "key": "ed448"
+    },
+    "leaf-rsa": {
+      "base": "leaf",
+      "key": "rsa"
+    },
+    "leaf-composite": {
+      "base": "leaf",
+      "key": "composite"
+    },
+    "leaf-attestation": {
+      "base": "leaf",
+      "key": "attestation"
+    },
+    "leaf-44": {
+      "base": "leaf",
+      "key": "ml-dsa-44"
+    },
+    "leaf-44-below-44": {
+      "base": "leaf",
+      "key": "ml-dsa-44",
+      "signer": "ml-dsa-44-root"
+    },
+    "leaf-44-below-65": {
+      "base": "leaf",
+      "key": "ml-dsa-44",
+      "signer": "ml-dsa-65-root"
+    },
+    "leaf-44-below-87": {
+      "base": "leaf",
+      "key": "ml-dsa-44",
+      "signer": "ml-dsa-87-root"
+    },
+    "leaf-65": {
+      "base": "leaf",
+      "key": "ml-dsa-65"
+    },
+    "leaf-65-below-44": {
+      "base": "leaf",
+      "key": "ml-dsa-65",
+      "signer": "ml-dsa-44-root"
+    },
+    "leaf-65-below-65": {
+      "base": "leaf",
+      "key": "ml-dsa-65",
+      "signer": "ml-dsa-65-root"
+    },
+    "leaf-65-below-87": {
+      "base": "leaf",
+      "key": "ml-dsa-65",
+      "signer": "ml-dsa-87-root"
+    },
+    "leaf-87": {
+      "base": "leaf",
+      "key": "ml-dsa-87"
+    },
+    "leaf-87-below-44": {
+      "base": "leaf",
+      "key": "ml-dsa-87",
+      "signer": "ml-dsa-44-root"
+    },
+    "leaf-87-below-65": {
+      "base": "leaf",
+      "key": "ml-dsa-87",
+      "signer": "ml-dsa-65-root"
+    },
+    "leaf-87-below-87": {
+      "base": "leaf",
+      "key": "ml-dsa-87",
+      "signer": "ml-dsa-87-root"
+    },
+    "leaf-44-another-unit": {
+      "base": "leaf-44",
+      "subject": "another-unit"
+    },
+    "leaf-attestation-other": {
+      "base": "leaf-attestation"
+    },
+    "leaf-attestation-below-65": {
+      "base": "leaf-attestation",
+      "signer": "ml-dsa-65-root"
+    }
+  },
+  "cases": [
+    {
+      "id": "ml-dsa-65-below-P-256",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "alg": -49,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-65"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-below-ml-dsa-44",
+      "group": "certificate",
+      "chain": ["leaf-65-below-44"],
+      "roots": ["root-44"],
+      "key": "ml-dsa-65",
+      "alg": -49,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-65-below-44"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-below-ml-dsa-65",
+      "group": "certificate",
+      "chain": ["leaf-65-below-65"],
+      "roots": ["root-65"],
+      "key": "ml-dsa-65",
+      "alg": -49,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-65-below-65"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-below-ml-dsa-87",
+      "group": "certificate",
+      "chain": ["leaf-65-below-87"],
+      "roots": ["root-87"],
+      "key": "ml-dsa-65",
+      "alg": -49,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-65-below-87"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-wrong-signature",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "signer": "ml-dsa-65-other",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-with-a-context",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "context": "776562",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-revoked",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "alg": -49,
+      "status": {
+        "leaf-65": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-65"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-without-a-root",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "alg": -49,
+      "roots": [],
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_MISSING",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-as-P-256",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "alg": -7,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-as-ed25519",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "alg": -8,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-as-ml-dsa-87",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-as-ml-dsa-44",
+      "group": "certificate",
+      "chain": ["leaf-65"],
+      "key": "ml-dsa-65",
+      "alg": -48,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-below-P-256",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "alg": -50,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-87"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-below-ml-dsa-44",
+      "group": "certificate",
+      "chain": ["leaf-87-below-44"],
+      "roots": ["root-44"],
+      "key": "ml-dsa-87",
+      "alg": -50,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-87-below-44"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-below-ml-dsa-65",
+      "group": "certificate",
+      "chain": ["leaf-87-below-65"],
+      "roots": ["root-65"],
+      "key": "ml-dsa-87",
+      "alg": -50,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-87-below-65"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-below-ml-dsa-87",
+      "group": "certificate",
+      "chain": ["leaf-87-below-87"],
+      "roots": ["root-87"],
+      "key": "ml-dsa-87",
+      "alg": -50,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-87-below-87"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-wrong-signature",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "signer": "ml-dsa-87-other",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-with-a-context",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "context": "776562",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-revoked",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "alg": -50,
+      "status": {
+        "leaf-87": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-87"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-without-a-root",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "alg": -50,
+      "roots": [],
+      "expected": {
+        "attestationVerified": false,
+        "reason": "TRUST_ANCHOR_MISSING",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-as-P-256",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "alg": -7,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-as-ed25519",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "alg": -8,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-as-ml-dsa-65",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-as-ml-dsa-44",
+      "group": "certificate",
+      "chain": ["leaf-87"],
+      "key": "ml-dsa-87",
+      "alg": -48,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "P-256-as-ml-dsa-65",
+      "group": "certificate",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "P-256-as-ml-dsa-87",
+      "group": "certificate",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ed25519-as-ml-dsa-65",
+      "group": "certificate",
+      "chain": ["leaf-ed25519"],
+      "key": "ed25519",
+      "alg": -49,
+      "hash": null,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ed25519-as-ml-dsa-87",
+      "group": "certificate",
+      "chain": ["leaf-ed25519"],
+      "key": "ed25519",
+      "alg": -50,
+      "hash": null,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-as-ml-dsa-65",
+      "group": "certificate",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-as-ml-dsa-87",
+      "group": "certificate",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "composite-as-ml-dsa-65",
+      "group": "certificate",
+      "chain": ["leaf-composite"],
+      "key": "other",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "composite-as-ml-dsa-87",
+      "group": "certificate",
+      "chain": ["leaf-composite"],
+      "key": "other",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "P-256-as-ml-dsa-44",
+      "group": "unsupported",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -48,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "P-256-as-rs256",
+      "group": "unsupported",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -257,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "es384",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-P-384"]
+      }
+    },
+    {
+      "id": "es512",
+      "group": "unsupported",
+      "chain": ["leaf-P-521"],
+      "key": "P-521",
+      "alg": -36,
+      "hash": "sha512",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-P-521"]
+      }
+    },
+    {
+      "id": "rs256",
+      "group": "unsupported",
+      "chain": ["leaf-rsa"],
+      "key": "rsa",
+      "alg": -257,
+      "hash": "sha256",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-rsa"]
+      }
+    },
+    {
+      "id": "ed448",
+      "group": "unsupported",
+      "chain": ["leaf-ed448"],
+      "key": "ed448",
+      "alg": -53,
+      "hash": null,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-ed448"]
+      }
+    },
+    {
+      "id": "ed25519-fully-specified",
+      "group": "unsupported",
+      "chain": ["leaf-ed25519"],
+      "key": "ed25519",
+      "alg": -19,
+      "hash": null,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-ed25519"]
+      }
+    },
+    {
+      "id": "esp256",
+      "group": "unsupported",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -9,
+      "hash": "sha256",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "ml-dsa-44",
+      "group": "unsupported",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-44"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-wrong-signature",
+      "group": "unsupported",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "signer": "ml-dsa-44-other",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-44"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-revoked",
+      "group": "unsupported",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "status": {
+        "leaf-44": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-44"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-below-another-root",
+      "group": "unsupported",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "roots": ["root-65"],
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-revoked-below-another-root",
+      "group": "unsupported",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "roots": ["root-65"],
+      "status": {
+        "leaf-44": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-status-unknown",
+      "group": "unsupported",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "status": {
+        "leaf-44": "unknown"
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-44"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-without-a-status-function",
+      "group": "unsupported",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "statusFunction": false,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-without-a-root",
+      "group": "unsupported",
+      "chain": ["leaf-44"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "roots": [],
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "es384-wrong-signature",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "signer": "P-384-other",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-P-384"]
+      }
+    },
+    {
+      "id": "es384-revoked",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "status": {
+        "leaf-P-384": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-P-384"]
+      }
+    },
+    {
+      "id": "es384-below-another-root",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "roots": ["root-65"],
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "es384-revoked-below-another-root",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "roots": ["root-65"],
+      "status": {
+        "leaf-P-384": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "es384-status-unknown",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "status": {
+        "leaf-P-384": "unknown"
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-P-384"]
+      }
+    },
+    {
+      "id": "es384-without-a-status-function",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "statusFunction": false,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "es384-without-a-root",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "roots": [],
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-another-unit",
+      "group": "unsupported",
+      "chain": ["leaf-44-another-unit"],
+      "key": "ml-dsa-44",
+      "alg": -48,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_CERTIFICATE_SUBJECT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-65",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-65-credential",
+      "credential": "ml-dsa-65-credential",
+      "alg": -49,
+      "expected": {
+        "attestationVerified": false,
+        "reason": "SELF",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-65-wrong-signature",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-65-credential",
+      "credential": "ml-dsa-65-credential",
+      "signer": "ml-dsa-65-other",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-65-with-a-context",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-65-credential",
+      "credential": "ml-dsa-65-credential",
+      "context": "776562",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-65-as-P-256",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-65-credential",
+      "credential": "ml-dsa-65-credential",
+      "alg": -7,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-65-as-ed25519",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-65-credential",
+      "credential": "ml-dsa-65-credential",
+      "alg": -8,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-65-as-ml-dsa-44",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-65-credential",
+      "credential": "ml-dsa-65-credential",
+      "alg": -48,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-65-as-ml-dsa-87",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-65-credential",
+      "credential": "ml-dsa-65-credential",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-P-256-as-ml-dsa-65",
+      "group": "self",
+      "chain": null,
+      "key": "credential",
+      "credential": "credential",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "none-ml-dsa-65",
+      "group": "self",
+      "fmt": "none",
+      "chain": null,
+      "credential": "ml-dsa-65-credential",
+      "expected": {
+        "attestationVerified": false,
+        "reason": "NONE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-credential-below-a-P-256-certificate",
+      "group": "self",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "credential": "ml-dsa-65-credential",
+      "alg": -7,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "self-ml-dsa-87",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-87-credential",
+      "credential": "ml-dsa-87-credential",
+      "alg": -50,
+      "expected": {
+        "attestationVerified": false,
+        "reason": "SELF",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-87-wrong-signature",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-87-credential",
+      "credential": "ml-dsa-87-credential",
+      "signer": "ml-dsa-87-other",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-87-with-a-context",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-87-credential",
+      "credential": "ml-dsa-87-credential",
+      "context": "776562",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-87-as-P-256",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-87-credential",
+      "credential": "ml-dsa-87-credential",
+      "alg": -7,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-87-as-ed25519",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-87-credential",
+      "credential": "ml-dsa-87-credential",
+      "alg": -8,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-87-as-ml-dsa-44",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-87-credential",
+      "credential": "ml-dsa-87-credential",
+      "alg": -48,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-87-as-ml-dsa-65",
+      "group": "self",
+      "chain": null,
+      "key": "ml-dsa-87-credential",
+      "credential": "ml-dsa-87-credential",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-P-256-as-ml-dsa-87",
+      "group": "self",
+      "chain": null,
+      "key": "credential",
+      "credential": "credential",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "none-ml-dsa-87",
+      "group": "self",
+      "fmt": "none",
+      "chain": null,
+      "credential": "ml-dsa-87-credential",
+      "expected": {
+        "attestationVerified": false,
+        "reason": "NONE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-credential-below-a-P-256-certificate",
+      "group": "self",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "credential": "ml-dsa-87-credential",
+      "alg": -7,
+      "expected": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "self-P-256-as-esp256",
+      "group": "self",
+      "chain": null,
+      "key": "credential",
+      "credential": "credential",
+      "alg": -9,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ed25519-fully-specified",
+      "group": "self",
+      "chain": null,
+      "key": "ed25519",
+      "credential": "ed25519",
+      "alg": -19,
+      "hash": null,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "none-ml-dsa-44",
+      "group": "self",
+      "fmt": "none",
+      "chain": null,
+      "credential": "ml-dsa-44-credential",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "rsa-as-ml-dsa-44",
+      "group": "unsupported",
+      "chain": ["leaf-rsa"],
+      "key": "rsa",
+      "alg": -48,
+      "hash": "sha256",
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "rsa-as-P-256",
+      "group": "unsupported",
+      "chain": ["leaf-rsa"],
+      "key": "rsa",
+      "alg": -7,
+      "hash": "sha256",
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "P-384-as-rs256",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -257,
+      "hash": "sha256",
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "P-384-as-esp256",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -9,
+      "hash": "sha256",
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "P-384-as-P-256",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -7,
+      "hash": "sha256",
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ed25519-as-ed448",
+      "group": "unsupported",
+      "chain": ["leaf-ed25519"],
+      "key": "ed25519",
+      "alg": -53,
+      "hash": null,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "esp384",
+      "group": "unsupported",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -51,
+      "hash": "sha384",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-P-384"]
+      }
+    },
+    {
+      "id": "ps256",
+      "group": "unsupported",
+      "chain": ["leaf-rsa"],
+      "key": "rsa",
+      "alg": -37,
+      "hash": "sha256",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-rsa"]
+      }
+    },
+    {
+      "id": "unknown-algorithm",
+      "group": "unsupported",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -70000,
+      "hash": "sha256",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-credential-below-a-P-256-certificate",
+      "group": "credential",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -7,
+      "credential": "ml-dsa-44-credential",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-credential-below-a-P-256-certificate-wrong-signature",
+      "group": "credential",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -7,
+      "credential": "ml-dsa-44-credential",
+      "signer": "other",
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_SIGNATURE",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-credential-below-a-P-256-certificate-revoked",
+      "group": "credential",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -7,
+      "credential": "ml-dsa-44-credential",
+      "status": {
+        "leaf": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-credential-below-a-P-256-certificate-below-another-root",
+      "group": "credential",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -7,
+      "credential": "ml-dsa-44-credential",
+      "roots": ["root-65"],
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-credential-below-a-P-256-certificate-status-unknown",
+      "group": "credential",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -7,
+      "credential": "ml-dsa-44-credential",
+      "status": {
+        "leaf": "unknown"
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": ["leaf"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-credential-below-a-P-256-certificate-without-a-root",
+      "group": "credential",
+      "chain": ["leaf"],
+      "key": "P-256",
+      "alg": -7,
+      "credential": "ml-dsa-44-credential",
+      "roots": [],
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-credential-below-a-P-384-certificate",
+      "group": "credential",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "credential": "ml-dsa-44-credential",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": ["leaf-P-384"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-credential-below-a-P-384-certificate-revoked",
+      "group": "credential",
+      "chain": ["leaf-P-384"],
+      "key": "P-384",
+      "alg": -35,
+      "hash": "sha384",
+      "credential": "ml-dsa-44-credential",
+      "status": {
+        "leaf-P-384": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-P-384"]
+      }
+    },
+    {
+      "id": "self-ml-dsa-44",
+      "group": "credential",
+      "chain": null,
+      "key": "ml-dsa-44-credential",
+      "credential": "ml-dsa-44-credential",
+      "alg": -48,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-44-wrong-signature",
+      "group": "credential",
+      "chain": null,
+      "key": "ml-dsa-44-credential",
+      "credential": "ml-dsa-44-credential",
+      "signer": "ml-dsa-44-other",
+      "alg": -48,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-44-as-P-256",
+      "group": "credential",
+      "chain": null,
+      "key": "ml-dsa-44-credential",
+      "credential": "ml-dsa-44-credential",
+      "alg": -7,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-44-as-ed25519",
+      "group": "credential",
+      "chain": null,
+      "key": "ml-dsa-44-credential",
+      "credential": "ml-dsa-44-credential",
+      "alg": -8,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-44-as-ml-dsa-65",
+      "group": "credential",
+      "chain": null,
+      "key": "ml-dsa-44-credential",
+      "credential": "ml-dsa-44-credential",
+      "alg": -49,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-44-as-ml-dsa-87",
+      "group": "credential",
+      "chain": null,
+      "key": "ml-dsa-44-credential",
+      "credential": "ml-dsa-44-credential",
+      "alg": -50,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_MISMATCH",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "self-ml-dsa-44-as-es384",
+      "group": "credential",
+      "chain": null,
+      "key": "ml-dsa-44-credential",
+      "credential": "ml-dsa-44-credential",
+      "alg": -35,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      }
+    }
+  ],
+  "credentialKeys": [
+    {
+      "id": "ml-dsa-65",
+      "key": "ml-dsa-65",
+      "expected": {
+        "type": "ml-dsa-65"
+      }
+    },
+    {
+      "id": "ml-dsa-65-one-octet-short",
+      "key": "ml-dsa-65",
+      "members": {
+        "-1": {
+          "octets": 1951
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-one-octet-long",
+      "key": "ml-dsa-65",
+      "members": {
+        "-1": {
+          "octets": 1953
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-text-as-the-key",
+      "key": "ml-dsa-65",
+      "members": {
+        "-1": {
+          "text": 1952
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-without-the-key",
+      "key": "ml-dsa-65",
+      "members": {
+        "-1": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-with-a-private-key",
+      "key": "ml-dsa-65",
+      "members": {
+        "-2": {
+          "octets": 32
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-with-a-key-identifier",
+      "key": "ml-dsa-65",
+      "members": {
+        "2": {
+          "octets": 4
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-without-an-algorithm",
+      "key": "ml-dsa-65",
+      "members": {
+        "3": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-algorithm-as-text",
+      "key": "ml-dsa-65",
+      "members": {
+        "3": {
+          "text": 9
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-type-EC2",
+      "key": "ml-dsa-65",
+      "members": {
+        "1": 2
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-type-OKP",
+      "key": "ml-dsa-65",
+      "members": {
+        "1": 1
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-without-a-type",
+      "key": "ml-dsa-65",
+      "members": {
+        "1": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-with-the-algorithm-of-the-other",
+      "key": "ml-dsa-65",
+      "members": {
+        "3": -50
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-with-the-algorithm-of-ml-dsa-44",
+      "key": "ml-dsa-65",
+      "members": {
+        "3": -48
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-65-with-the-algorithm-of-P-256",
+      "key": "ml-dsa-65",
+      "members": {
+        "3": -7
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_EC"
+      }
+    },
+    {
+      "id": "P-256-with-the-algorithm-of-ml-dsa-65",
+      "key": "P-256",
+      "members": {
+        "3": -49
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-with-the-algorithm-of-ml-dsa-65",
+      "key": "ml-dsa-44",
+      "members": {
+        "3": -49
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87",
+      "key": "ml-dsa-87",
+      "expected": {
+        "type": "ml-dsa-87"
+      }
+    },
+    {
+      "id": "ml-dsa-87-one-octet-short",
+      "key": "ml-dsa-87",
+      "members": {
+        "-1": {
+          "octets": 2591
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-one-octet-long",
+      "key": "ml-dsa-87",
+      "members": {
+        "-1": {
+          "octets": 2593
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-text-as-the-key",
+      "key": "ml-dsa-87",
+      "members": {
+        "-1": {
+          "text": 2592
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-without-the-key",
+      "key": "ml-dsa-87",
+      "members": {
+        "-1": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-with-a-private-key",
+      "key": "ml-dsa-87",
+      "members": {
+        "-2": {
+          "octets": 32
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-with-a-key-identifier",
+      "key": "ml-dsa-87",
+      "members": {
+        "2": {
+          "octets": 4
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-without-an-algorithm",
+      "key": "ml-dsa-87",
+      "members": {
+        "3": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-algorithm-as-text",
+      "key": "ml-dsa-87",
+      "members": {
+        "3": {
+          "text": 9
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-type-EC2",
+      "key": "ml-dsa-87",
+      "members": {
+        "1": 2
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-type-OKP",
+      "key": "ml-dsa-87",
+      "members": {
+        "1": 1
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-without-a-type",
+      "key": "ml-dsa-87",
+      "members": {
+        "1": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-with-the-algorithm-of-the-other",
+      "key": "ml-dsa-87",
+      "members": {
+        "3": -49
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-with-the-algorithm-of-ml-dsa-44",
+      "key": "ml-dsa-87",
+      "members": {
+        "3": -48
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-87-with-the-algorithm-of-P-256",
+      "key": "ml-dsa-87",
+      "members": {
+        "3": -7
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_EC"
+      }
+    },
+    {
+      "id": "P-256-with-the-algorithm-of-ml-dsa-87",
+      "key": "P-256",
+      "members": {
+        "3": -50
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-with-the-algorithm-of-ml-dsa-87",
+      "key": "ml-dsa-44",
+      "members": {
+        "3": -50
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44",
+      "key": "ml-dsa-44",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM"
+      }
+    },
+    {
+      "id": "ml-dsa-44-without-an-algorithm",
+      "key": "ml-dsa-44",
+      "members": {
+        "3": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "P-256",
+      "key": "P-256",
+      "expected": {
+        "type": "ec"
+      }
+    },
+    {
+      "id": "ed25519",
+      "key": "ed25519",
+      "expected": {
+        "type": "ed25519"
+      }
+    },
+    {
+      "id": "P-256-with-the-algorithm-of-RSA",
+      "key": "P-256",
+      "members": {
+        "3": -257
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_RSA"
+      }
+    },
+    {
+      "id": "ml-dsa-44-one-octet-short",
+      "key": "ml-dsa-44",
+      "members": {
+        "-1": {
+          "octets": 1311
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-one-octet-long",
+      "key": "ml-dsa-44",
+      "members": {
+        "-1": {
+          "octets": 1313
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-text-as-the-key",
+      "key": "ml-dsa-44",
+      "members": {
+        "-1": {
+          "text": 1312
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-without-the-key",
+      "key": "ml-dsa-44",
+      "members": {
+        "-1": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-with-a-private-key",
+      "key": "ml-dsa-44",
+      "members": {
+        "-2": {
+          "octets": 32
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-with-a-key-identifier",
+      "key": "ml-dsa-44",
+      "members": {
+        "2": {
+          "octets": 4
+        }
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-type-EC2",
+      "key": "ml-dsa-44",
+      "members": {
+        "1": 2
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "ml-dsa-44-without-a-type",
+      "key": "ml-dsa-44",
+      "members": {
+        "1": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "P-256-with-the-curve-of-P-384",
+      "key": "P-256",
+      "members": {
+        "-1": 2
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_EC"
+      }
+    },
+    {
+      "id": "P-256-with-the-algorithm-of-P-384",
+      "key": "P-256",
+      "members": {
+        "3": -35
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_EC"
+      }
+    },
+    {
+      "id": "algorithm-and-curve-of-P-384",
+      "key": "P-256",
+      "members": {
+        "3": -35,
+        "-1": 2
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM"
+      }
+    },
+    {
+      "id": "P-256-fully-specified",
+      "key": "P-256",
+      "members": {
+        "3": -9
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM"
+      }
+    },
+    {
+      "id": "P-256-with-the-algorithm-of-ml-dsa-44",
+      "key": "P-256",
+      "members": {
+        "3": -48
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_AKP"
+      }
+    },
+    {
+      "id": "algorithm-and-type-of-RSA",
+      "key": "P-256",
+      "members": {
+        "1": 3,
+        "3": -257
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_RSA"
+      }
+    },
+    {
+      "id": "ed25519-fully-specified",
+      "key": "ed25519",
+      "members": {
+        "3": -19
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM"
+      }
+    },
+    {
+      "id": "ed25519-with-the-algorithm-of-ed448",
+      "key": "ed25519",
+      "members": {
+        "3": -53
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_OKP"
+      }
+    },
+    {
+      "id": "an-algorithm-that-is-not-registered",
+      "key": "P-256",
+      "members": {
+        "3": -70000
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM"
+      }
+    },
+    {
+      "id": "an-algorithm-that-is-not-registered-without-a-type",
+      "key": "P-256",
+      "members": {
+        "3": -70000,
+        "1": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "COSE_KEY"
+      }
+    },
+    {
+      "id": "P-256-without-an-algorithm",
+      "key": "P-256",
+      "members": {
+        "3": null
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM"
+      }
+    },
+    {
+      "id": "P-256-with-a-key-identifier",
+      "key": "P-256",
+      "members": {
+        "2": {
+          "octets": 4
+        }
+      },
+      "expected": {
+        "type": "ec"
+      }
+    }
+  ],
+  "activations": [
+    {
+      "id": "P-256",
+      "key": "P-256",
+      "expected": {
+        "classical": ["ecdsa-p256"]
+      }
+    },
+    {
+      "id": "P-256-signature-of-1024",
+      "key": "P-256",
+      "octets": 1024,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "P-256-signature-of-1025",
+      "key": "P-256",
+      "octets": 1025,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-256-signature-of-4627",
+      "key": "P-256",
+      "octets": 4627,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-256-signature-of-4628",
+      "key": "P-256",
+      "octets": 4628,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-256-signature-of-1025-and-another-commitment",
+      "key": "P-256",
+      "octets": 1025,
+      "commitment": "other",
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ed25519",
+      "key": "ed25519",
+      "expected": {
+        "classical": ["ed25519"]
+      }
+    },
+    {
+      "id": "ed25519-signature-of-1024",
+      "key": "ed25519",
+      "octets": 1024,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ed25519-signature-of-1025",
+      "key": "ed25519",
+      "octets": 1025,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ed25519-signature-of-4627",
+      "key": "ed25519",
+      "octets": 4627,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ed25519-signature-of-4628",
+      "key": "ed25519",
+      "octets": 4628,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ed25519-signature-of-1025-and-another-commitment",
+      "key": "ed25519",
+      "octets": 1025,
+      "commitment": "other",
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ml-dsa-65",
+      "key": "ml-dsa-65",
+      "expected": {
+        "classical": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-of-another-key",
+      "key": "ml-dsa-65",
+      "signer": "ml-dsa-65-other",
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-with-a-context",
+      "key": "ml-dsa-65",
+      "context": "776562",
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-another-commitment",
+      "key": "ml-dsa-65",
+      "commitment": "other",
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ACTIVATION_EVIDENCE_HASH"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-backup-eligibility-changed",
+      "key": "ml-dsa-65",
+      "flags": 13,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["BACKUP_ELIGIBILITY_CHANGED"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-signature-of-1025",
+      "key": "ml-dsa-65",
+      "octets": 1025,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-signature-of-4627",
+      "key": "ml-dsa-65",
+      "octets": 4627,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-signature-of-4628",
+      "key": "ml-dsa-65",
+      "octets": 4628,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ml-dsa-87",
+      "key": "ml-dsa-87",
+      "expected": {
+        "classical": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-of-another-key",
+      "key": "ml-dsa-87",
+      "signer": "ml-dsa-87-other",
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-with-a-context",
+      "key": "ml-dsa-87",
+      "context": "776562",
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-another-commitment",
+      "key": "ml-dsa-87",
+      "commitment": "other",
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ACTIVATION_EVIDENCE_HASH"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-backup-eligibility-changed",
+      "key": "ml-dsa-87",
+      "flags": 13,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["BACKUP_ELIGIBILITY_CHANGED"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-signature-of-1025",
+      "key": "ml-dsa-87",
+      "octets": 1025,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-signature-of-4627",
+      "key": "ml-dsa-87",
+      "octets": 4627,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-signature-of-4628",
+      "key": "ml-dsa-87",
+      "octets": 4628,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ml-dsa-44",
+      "key": "ml-dsa-44",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-of-another-key",
+      "key": "ml-dsa-44",
+      "signer": "ml-dsa-44-other",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-another-commitment",
+      "key": "ml-dsa-44",
+      "commitment": "other",
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ACTIVATION_EVIDENCE_HASH", "UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-backup-eligibility-changed",
+      "key": "ml-dsa-44",
+      "flags": 13,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["BACKUP_ELIGIBILITY_CHANGED"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-signature-of-4628",
+      "key": "ml-dsa-44",
+      "octets": 4628,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-384",
+      "key": "P-384",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "P-521",
+      "key": "P-521",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "ed448",
+      "key": "ed448",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "P-384-of-another-key",
+      "key": "P-384",
+      "signer": "P-384-other",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "P-384-another-commitment",
+      "key": "P-384",
+      "commitment": "other",
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ACTIVATION_EVIDENCE_HASH", "UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "rsa",
+      "key": "rsa",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "rsa-signature-of-1025",
+      "key": "rsa",
+      "octets": 1025,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-256-parent",
+      "key": "P-256",
+      "parent": true,
+      "expected": {
+        "classical": ["ecdsa-p256"]
+      }
+    },
+    {
+      "id": "P-256-parent-signature-of-1024",
+      "key": "P-256",
+      "octets": 1024,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "P-256-parent-signature-of-1025",
+      "key": "P-256",
+      "octets": 1025,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-256-parent-signature-of-4627",
+      "key": "P-256",
+      "octets": 4627,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-256-parent-signature-of-4628",
+      "key": "P-256",
+      "octets": 4628,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-256-parent-signature-of-1025-and-another-commitment",
+      "key": "P-256",
+      "octets": 1025,
+      "commitment": "other",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ed25519-parent",
+      "key": "ed25519",
+      "parent": true,
+      "expected": {
+        "classical": ["ed25519"]
+      }
+    },
+    {
+      "id": "ed25519-parent-signature-of-1024",
+      "key": "ed25519",
+      "octets": 1024,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ed25519-parent-signature-of-1025",
+      "key": "ed25519",
+      "octets": 1025,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ed25519-parent-signature-of-4627",
+      "key": "ed25519",
+      "octets": 4627,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ed25519-parent-signature-of-4628",
+      "key": "ed25519",
+      "octets": 4628,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ed25519-parent-signature-of-1025-and-another-commitment",
+      "key": "ed25519",
+      "octets": 1025,
+      "commitment": "other",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent",
+      "key": "ml-dsa-65",
+      "parent": true,
+      "expected": {
+        "classical": []
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent-of-another-key",
+      "key": "ml-dsa-65",
+      "signer": "ml-dsa-65-other",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent-with-a-context",
+      "key": "ml-dsa-65",
+      "context": "776562",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent-another-commitment",
+      "key": "ml-dsa-65",
+      "commitment": "other",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ACTIVATION_EVIDENCE_HASH"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent-backup-eligibility-changed",
+      "key": "ml-dsa-65",
+      "flags": 13,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["BACKUP_ELIGIBILITY_CHANGED"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent-signature-of-1025",
+      "key": "ml-dsa-65",
+      "octets": 1025,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent-signature-of-4627",
+      "key": "ml-dsa-65",
+      "octets": 4627,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent-signature-of-4628",
+      "key": "ml-dsa-65",
+      "octets": 4628,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent",
+      "key": "ml-dsa-87",
+      "parent": true,
+      "expected": {
+        "classical": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent-of-another-key",
+      "key": "ml-dsa-87",
+      "signer": "ml-dsa-87-other",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent-with-a-context",
+      "key": "ml-dsa-87",
+      "context": "776562",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent-another-commitment",
+      "key": "ml-dsa-87",
+      "commitment": "other",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ACTIVATION_EVIDENCE_HASH"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent-backup-eligibility-changed",
+      "key": "ml-dsa-87",
+      "flags": 13,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["BACKUP_ELIGIBILITY_CHANGED"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent-signature-of-1025",
+      "key": "ml-dsa-87",
+      "octets": 1025,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent-signature-of-4627",
+      "key": "ml-dsa-87",
+      "octets": 4627,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ASSERTION_SIGNATURE"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent-signature-of-4628",
+      "key": "ml-dsa-87",
+      "octets": 4628,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent",
+      "key": "ml-dsa-44",
+      "parent": true,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-of-another-key",
+      "key": "ml-dsa-44",
+      "signer": "ml-dsa-44-other",
+      "parent": true,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-another-commitment",
+      "key": "ml-dsa-44",
+      "commitment": "other",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ACTIVATION_EVIDENCE_HASH", "UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-backup-eligibility-changed",
+      "key": "ml-dsa-44",
+      "flags": 13,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["BACKUP_ELIGIBILITY_CHANGED"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-signature-of-4628",
+      "key": "ml-dsa-44",
+      "octets": 4628,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "P-384-parent",
+      "key": "P-384",
+      "parent": true,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "P-521-parent",
+      "key": "P-521",
+      "parent": true,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "ed448-parent",
+      "key": "ed448",
+      "parent": true,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "P-384-parent-of-another-key",
+      "key": "P-384",
+      "signer": "P-384-other",
+      "parent": true,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "P-384-parent-another-commitment",
+      "key": "P-384",
+      "commitment": "other",
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "failures": ["ACTIVATION_EVIDENCE_HASH", "UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "rsa-parent",
+      "key": "rsa",
+      "parent": true,
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "failures": ["UNSUPPORTED_CREDENTIAL_ALGORITHM"]
+      }
+    },
+    {
+      "id": "rsa-parent-signature-of-1025",
+      "key": "rsa",
+      "octets": 1025,
+      "parent": true,
+      "expected": {
+        "overall": "INVALID",
+        "error": "ACTIVATION_EVIDENCE_SHAPE"
+      }
+    },
+    {
+      "id": "ml-dsa-65-batch",
+      "key": "ml-dsa-65",
+      "batch": true,
+      "expected": {
+        "classical": []
+      }
+    },
+    {
+      "id": "ml-dsa-87-batch",
+      "key": "ml-dsa-87",
+      "batch": true,
+      "expected": {
+        "classical": []
+      }
+    }
+  ],
+  "creation": [
+    {
+      "id": "P-256-parent-credential",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "expected": {
+        "accepted": true,
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "ml-dsa-65-parent-credential",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "credential": "ml-dsa-65-credential",
+      "expected": {
+        "accepted": true,
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "ml-dsa-87-parent-credential",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "credential": "ml-dsa-87-credential",
+      "expected": {
+        "accepted": true,
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "esp256-parent-attestation",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "statement": {
+        "alg": -9
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "esp256-parent-attestation-parent-revoked",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "statement": {
+        "alg": -9
+      },
+      "status": {
+        "leaf-attestation": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "esp256-parent-attestation-generated-key-revoked",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "statement": {
+        "alg": -9
+      },
+      "status": {
+        "leaf-attestation-other": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-attestation-other"]
+      }
+    },
+    {
+      "id": "esp256-parent-attestation-parent-below-another-root",
+      "parent": "leaf-attestation-below-65",
+      "child": "leaf-attestation-other",
+      "statement": {
+        "alg": -9
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": ["leaf-attestation-other"]
+      }
+    },
+    {
+      "id": "esp256-parent-attestation-generated-key-below-another-root",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-below-65",
+      "statement": {
+        "alg": -9
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "esp256-parent-attestation-status-unknown",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "statement": {
+        "alg": -9
+      },
+      "status": {
+        "leaf-attestation": "unknown",
+        "leaf-attestation-other": "unknown"
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-credential",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "credential": "ml-dsa-44-credential",
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-credential-parent-revoked",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "credential": "ml-dsa-44-credential",
+      "status": {
+        "leaf-attestation": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-credential-generated-key-revoked",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "credential": "ml-dsa-44-credential",
+      "status": {
+        "leaf-attestation-other": "revoked"
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_REVOKED",
+        "statusCalls": ["leaf-attestation-other"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-credential-parent-below-another-root",
+      "parent": "leaf-attestation-below-65",
+      "child": "leaf-attestation-other",
+      "credential": "ml-dsa-44-credential",
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": ["leaf-attestation-other"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-credential-generated-key-below-another-root",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-below-65",
+      "credential": "ml-dsa-44-credential",
+      "expected": {
+        "overall": "INVALID",
+        "error": "KEY_ATTESTATION_UNTRUSTED_ROOT",
+        "statusCalls": []
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-credential-status-unknown",
+      "parent": "leaf-attestation",
+      "child": "leaf-attestation-other",
+      "credential": "ml-dsa-44-credential",
+      "status": {
+        "leaf-attestation": "unknown",
+        "leaf-attestation-other": "unknown"
+      },
+      "expected": {
+        "overall": "UNSUPPORTED",
+        "error": "UNSUPPORTED_CREDENTIAL_ALGORITHM",
+        "statusCalls": ["leaf-attestation-other", "leaf-attestation"]
+      }
+    },
+    {
+      "id": "ml-dsa-44-parent-credential-with-self-attestation",
+      "child": "leaf-attestation-other",
+      "credential": "ml-dsa-44-credential",
+      "statement": {
+        "alg": -48
+      },
+      "expected": {
+        "overall": "INVALID",
+        "error": "RAW_PARENT_REGISTRATION",
+        "statusCalls": []
+      }
+    }
+  ],
+  "superseded": [
+    {
+      "file": "webauthn-packed-attestation.json",
+      "sha256": "3f94ed91bfa5d9e56d537b425c41b2b410809dde6f0b4960a8b3f2d16cc9e6df",
+      "case": "ml-dsa-65",
+      "before": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      },
+      "after": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-ml-dsa-65"]
+      },
+      "replacement": "ml-dsa-65-below-P-256"
+    },
+    {
+      "file": "webauthn-packed-attestation.json",
+      "sha256": "3f94ed91bfa5d9e56d537b425c41b2b410809dde6f0b4960a8b3f2d16cc9e6df",
+      "case": "ml-dsa-87",
+      "before": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      },
+      "after": {
+        "attestationVerified": true,
+        "reason": null,
+        "statusCalls": ["leaf-ml-dsa-87"]
+      },
+      "replacement": "ml-dsa-87-below-P-256"
+    },
+    {
+      "file": "webauthn-packed-attestation.json",
+      "sha256": "3f94ed91bfa5d9e56d537b425c41b2b410809dde6f0b4960a8b3f2d16cc9e6df",
+      "case": "es384",
+      "before": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      },
+      "after": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-p384"]
+      },
+      "replacement": "es384"
+    },
+    {
+      "file": "webauthn-packed-attestation.json",
+      "sha256": "3f94ed91bfa5d9e56d537b425c41b2b410809dde6f0b4960a8b3f2d16cc9e6df",
+      "case": "es512",
+      "before": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      },
+      "after": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-p521"]
+      },
+      "replacement": "es512"
+    },
+    {
+      "file": "webauthn-packed-attestation.json",
+      "sha256": "3f94ed91bfa5d9e56d537b425c41b2b410809dde6f0b4960a8b3f2d16cc9e6df",
+      "case": "rs256",
+      "before": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      },
+      "after": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-rsa"]
+      },
+      "replacement": "rs256"
+    },
+    {
+      "file": "webauthn-packed-attestation.json",
+      "sha256": "3f94ed91bfa5d9e56d537b425c41b2b410809dde6f0b4960a8b3f2d16cc9e6df",
+      "case": "ed448",
+      "before": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      },
+      "after": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-ed448"]
+      },
+      "replacement": "ed448"
+    },
+    {
+      "file": "webauthn-packed-attestation.json",
+      "sha256": "3f94ed91bfa5d9e56d537b425c41b2b410809dde6f0b4960a8b3f2d16cc9e6df",
+      "case": "ed25519-fully-specified",
+      "before": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      },
+      "after": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf-ed25519"]
+      },
+      "replacement": "ed25519-fully-specified"
+    },
+    {
+      "file": "webauthn-packed-attestation.json",
+      "sha256": "3f94ed91bfa5d9e56d537b425c41b2b410809dde6f0b4960a8b3f2d16cc9e6df",
+      "case": "esp256",
+      "before": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": []
+      },
+      "after": {
+        "error": "ATTESTATION_ALGORITHM_UNSUPPORTED",
+        "statusCalls": ["leaf"]
+      },
+      "replacement": "esp256"
+    }
+  ]
+}

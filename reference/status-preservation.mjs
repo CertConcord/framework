@@ -1,6 +1,7 @@
 import { ALG, keyID } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
+import { coverageAskedOnce } from './classical-deadline.mjs';
 import { reportingConstraints } from './no-revocation.mjs';
 import { failureMark, markingFailure } from './timestamp.mjs';
 import { VerificationError } from './verification-result.mjs';
@@ -14,8 +15,8 @@ const need = (ok, reason, overall = 'INVALID') => {
 
 // The caller authenticates the typed CMS and its exact embedded signer first.
 // This proof protects the complete CMS independently of the original package. Returns the upper
-// bound of the first timestamp and, when tokens of the record carry revocation records that were
-// not evaluated, the list that verifyERSPreservation reports. An error carries that list too. A path
+// bound of the first timestamp and, when tokens of the record carry revocation records, the list that
+// verifyERSPreservation reports. An error carries that list too. A path
 // constraint of a TSA certificate is reported after every other check, or noted with `hold`, so that
 // the caller still reads a revocation.
 export function verifyStatusPreservation(
@@ -50,7 +51,10 @@ export function verifyStatusPreservation(
     need(integer(map?.[id]), 'ORG_PROTECTION_DEADLINE_MISSING', 'INDETERMINATE');
     bounds.push(map[id]);
   }
-  const policy = { ...preservation, dataValidUntil: Math.min(...bounds) };
+  const policy = {
+    ...coverageAskedOnce()(preservation),
+    dataValidUntil: Math.min(...bounds),
+  };
   let first;
   return markingFailure(
     (error) => failureMark(error) ?? first?.unevaluatedRevocation,

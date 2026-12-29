@@ -28,6 +28,7 @@ import {
   compositeSignatureAlgorithms,
 } from './pki.mjs';
 import { carriedRevocationRecords, verifyExternalCMS } from './external-cms.mjs';
+import { embeddedRevocation } from './embedded-crl.mjs';
 import { readBody } from './transport.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import { reportingFaults } from './no-revocation.mjs';
@@ -77,9 +78,9 @@ function classifyTimestampSignature({ selected, external, certificate, subset = 
 // with the same pinned certificate, issuer key and trusted issuer name. Without a configured
 // name, the pinned certificate's own issuer name is the trusted name; the issuer key still
 // has to verify the certificate signature. Trust is never relaxed.
-// Returns { failure, info }. For TSA_SIGNATURE_PROFILE_NOT_SELECTED, info is the TSTInfo that the
-// external verifier read under that trust.
-function outsideSelectedProfile(error, token, options, hold) {
+// Returns { failure, info, revocation }. For TSA_SIGNATURE_PROFILE_NOT_SELECTED, info is the TSTInfo
+// that the external verifier read under that trust.
+function outsideSelectedProfile(error, token, options, known, hold) {
   const { certificate, issuerKey, certReq, trustedIssuerName } = options;
   if (
     !profileShapeFailure(error) ||
@@ -90,7 +91,7 @@ function outsideSelectedProfile(error, token, options, hold) {
     return { failure: error };
   let external, info;
   try {
-    info = verifyExternalTimestampToken(
+    ({ info } = externalToken(
       token,
       {
         ...options,
@@ -98,8 +99,9 @@ function outsideSelectedProfile(error, token, options, hold) {
           trustedIssuerName ??
           Buffer.from(parseCertificate(certificate, { deferUnsupported: true }).issuer),
       },
+      known,
       hold,
-    );
+    ));
   } catch (failure) {
     external = failure;
   }
@@ -436,10 +438,42 @@ function rejectKnownRevocation(info, revokedAt) {
 // other check of the token passed, mapped to the TSTInfo those checks authenticated except for
 // the signature itself.
 const deferredSignatureAlgorithm = new WeakMap();
+// What the CRLs in a token show, for an error that was raised after they were read. An error from
+// before, such as an unsupported name, says nothing about them.
+const shownRevocation = new WeakMap(),
+  nothingShown = () => ({ revokedAt: Infinity }),
+  shownBy = (error) => shownRevocation.get(error) ?? nothingShown;
+const isInvalid = (error) => verificationOutcome(error).overall === 'INVALID';
+/** The INVALID failure that the CRLs in a token show, or else `failure`. */
+const revokedOr = (revocation, failure) => {
+  const { failure: revoked } = revocation();
+  return revoked && isInvalid(revoked) ? revoked : failure;
+};
+
+/**
+ * The key of a TSA as { publicKey, from }, when a CRL inside this token, which has to be verified
+ * elsewhere, puts it in doubt for what was made at `from` or later, or undefined. `trust` is the
+ * trust entry of the token, and `known` has the time `at` and the deadlines `policy`.
+ */
+export function timestampKeyInDoubt(token, trust, known) {
+  if (trust.signatureProfile !== 'EXTERNAL-RFC3161') return undefined;
+  const { publicKey, serial } = parseCertificate(trust.certificate, { deferUnsupported: true }),
+    { keyAtRiskFrom: from } = embeddedRevocation({
+      crls: carriedRevocationRecords(token).crls,
+      serial,
+      issuerName: trust.trustedIssuerName,
+      issuerKey: trust.issuerKey,
+      info: timestampTokenInfo(token, trust),
+      revokedAt: trust.revokedAt ?? Infinity,
+      ...known,
+    })();
+  return from === undefined ? undefined : { publicKey, from };
+}
 
 /**
  * The status query field for a verified token: copies of the revocation records that the token
- * carries and this verifier has not evaluated. Empty when `info` has no such mark.
+ * carries. This verifier uses only the CRLs among them that list the certificate of the TSA. Empty
+ * when `info` has no such mark.
  */
 export function unevaluatedRevocationQuery(info, token) {
   return info.unevaluatedRevocation
@@ -543,11 +577,18 @@ export function timestampTokenInfo(token, { certificate, signatureProfile = 'CER
  * Verify a token as verifyTimestampToken does, but return a post-quantum subset failure
  * instead of raising it, so that a caller can finish its own algorithm-independent checks
  * first: INVALID still outranks it, and it outranks INDETERMINATE.
- * Returns { info, subsetFailure }.
+ * Returns { info, subsetFailure, revocation }.
+ *
+ * `revocation` judges the token by the CRLs that it carries, see embeddedRevocation. The caller
+ * calls it with its own evidence of when the token existed, reports its `failure`, and treats its
+ * `revokedAt` as one that is configured. A failure that is INVALID without such evidence, and
+ * without the coverage source of the relying party, is raised here. The caller asks that source,
+ * because it may have evidence of its own: the `failure` can still be INVALID. `known` has the time
+ * and the deadlines of the caller: `at`, by default that of the options, and `policy`.
  *
  * With `collectProfileFailure`, a token outside the selected CERTCONCORD-PQ profile that the
  * external verifier accepts, or rejects only for its signature algorithm, is returned as
- * { info, profileFailure } instead of raising TSA_SIGNATURE_PROFILE_NOT_SELECTED, so that an
+ * { info, profileFailure, revocation } instead of raising TSA_SIGNATURE_PROFILE_NOT_SELECTED, so that an
  * evidence-record walk can verify its later layers first. Under EXTERNAL-RFC3161, a token whose
  * only failure is an unselected signature algorithm is returned the same way, with that
  * UNSUPPORTED result as profileFailure.
@@ -558,40 +599,55 @@ export function timestampTokenInfo(token, { certificate, signatureProfile = 'CER
 export function evaluateTimestampToken(token, options, selection, hold) {
   return reportingFaults(hold, (hold) => evaluatedToken(token, options, selection, hold));
 }
-function evaluatedToken(token, options, { collectProfileFailure = false } = {}, hold) {
+function evaluatedToken(token, options, { collectProfileFailure = false, known } = {}, hold) {
   const { signatureProfile = 'CERTCONCORD-PQ', postQuantumSubset, certificate } = options;
   const subset = postQuantumSubsetSelected(postQuantumSubset, 'TSA_POST_QUANTUM_SUBSET');
-  let info, external;
+  let info,
+    external,
+    // The selected profile refuses a token with CRLs before it reads them.
+    revocation = nothingShown;
   if (signatureProfile === 'EXTERNAL-RFC3161') {
     try {
-      info = verifyExternalTimestampToken(token, options, hold);
+      ({ info, revocation } = externalToken(token, options, known, hold));
     } catch (error) {
       if (collectProfileFailure && deferredSignatureAlgorithm.has(error))
-        return { info: deferredSignatureAlgorithm.get(error), profileFailure: error };
+        return {
+          info: deferredSignatureAlgorithm.get(error),
+          profileFailure: error,
+          revocation: shownBy(error),
+        };
       external = error;
+      revocation = shownBy(error);
     }
   } else {
     requireThat(signatureProfile === 'CERTCONCORD-PQ', 'TSA_SIGNATURE_PROFILE');
     try {
       info = verifySelectedTimestampToken(token, options, hold);
     } catch (error) {
-      const { failure, info: outside } = outsideSelectedProfile(error, token, options, hold);
+      const outside = outsideSelectedProfile(error, token, options, known, hold),
+        { failure } = outside;
       if (collectProfileFailure && failure.code === 'TSA_SIGNATURE_PROFILE_NOT_SELECTED')
-        return { info: outside, profileFailure: failure };
+        return { info: outside.info, profileFailure: failure, revocation };
       throw failure;
     }
   }
   const failure = classifyTimestampSignature({ external, certificate, subset });
-  if (failure?.code === 'PQ_SUBSET_CLASSICAL_TIMESTAMP') return { info, subsetFailure: failure };
-  if (failure) throw failure;
-  return { info };
+  if (failure?.code === 'PQ_SUBSET_CLASSICAL_TIMESTAMP')
+    return { info, subsetFailure: failure, revocation };
+  if (failure) throw isInvalid(failure) ? failure : revokedOr(revocation, failure);
+  return { info, revocation };
 }
 
-export function verifyTimestampToken(token, options, hold) {
+export function verifyTimestampToken(token, options, hold, known) {
   return reportingFaults(hold, (hold) => {
-    const { info, subsetFailure } = evaluateTimestampToken(token, options, {}, hold);
-    if (subsetFailure) throw subsetFailure;
-    return info;
+    const { info, subsetFailure, revocation } = evaluateTimestampToken(
+      token,
+      options,
+      { known },
+      hold,
+    );
+    if (subsetFailure) throw revokedOr(revocation, subsetFailure);
+    return unlessRevoked(info, revocation);
   });
 }
 
@@ -704,8 +760,19 @@ export function cmsTimestampAttribute(token) {
   return attribute(OID.timestamp, token);
 }
 export function verifyExternalTimestampToken(token, options, hold) {
-  return reportingFaults(hold, (hold) => externalTokenInfo(token, options, hold));
+  return reportingFaults(hold, (hold) => {
+    const { info, revocation } = externalToken(token, options, {}, hold);
+    return unlessRevoked(info, revocation);
+  });
 }
+// A token on its own: nothing else shows when it existed.
+function unlessRevoked(info, revocation) {
+  const { failure } = revocation();
+  if (failure) throw failure;
+  return info;
+}
+const externalToken = (token, options, known, hold) =>
+  reportingFaults(hold, (hold) => externalTokenInfo(token, options, known, hold));
 function externalTokenInfo(
   token,
   {
@@ -721,6 +788,7 @@ function externalTokenInfo(
     revokedAt = Infinity,
     signatureProfile = 'CERTCONCORD-PQ',
   },
+  { at: knownAt = at, policy: deadlines } = {},
   hold,
 ) {
   // As in the selected profile, an unselected signature algorithm is reported last.
@@ -732,8 +800,8 @@ function externalTokenInfo(
     info = parseTSTInfo(result.content),
     cert = result.x509,
     carried = unevaluatedRevocationCounts(token);
-  // Records in SignedData.crls change no result here. The mark says that this verifier has not
-  // evaluated them; it reaches the final result of every caller.
+  // The mark reaches the final result of every caller. It says that a good status does not follow
+  // from these records: only a CRL that lists the certificate as revoked is used, below.
   if (carried) info.unevaluatedRevocation = carried;
   verifyTSAName(info, result.certificate);
   requireThat(
@@ -785,14 +853,33 @@ function externalTokenInfo(
     'TSA_EKU_NOT_CRITICAL',
   );
   rejectKnownRevocation(info, revokedAt);
+  const revocation = embeddedRevocation({
+      crls: carried?.crls ? carriedRevocationRecords(token).crls : [],
+      serial: parsedCertificate.serial,
+      issuerName: trustedIssuerName,
+      issuerKey,
+      info,
+      revokedAt,
+      at: knownAt,
+      policy: deadlines,
+    }),
+    // Whether the caller has evidence that covers the CRL is not known here.
+    { failure } = revocation({ ask: false });
+  if (failure && isInvalid(failure)) throw failure;
   const unsupported =
     result.unsupported ??
     (compositeSignature ? 'CERTIFICATE_SIGNATURE_ALGORITHM_UNSUPPORTED' : undefined);
   if (unsupported) {
     const error = new VerificationError(unsupported, 'UNSUPPORTED');
     deferredSignatureAlgorithm.set(error, info);
+    shownRevocation.set(error, revocation);
     throw error;
   }
-  finishTimestamp(info, revokedAt);
-  return info;
+  try {
+    finishTimestamp(info, revokedAt);
+  } catch (error) {
+    shownRevocation.set(error, revocation);
+    throw error;
+  }
+  return { info, revocation };
 }

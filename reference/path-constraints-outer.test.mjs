@@ -585,7 +585,9 @@ test('path constraints: every recipient of a document is checked first', async (
 async function issuers({ journals, keyBindings, csr, body }) {
   const { AuthorizedIssuer, issueRAR, verifyCSR } = await load('enrollment.mjs'),
     { MTCIssuer } = await load('issuance.mjs'),
-    { Mirror } = await load('mtc.mjs'),
+    { issuanceRequestID } = await load('enrollment-scope.mjs'),
+    { Mirror, logEntryFromTBS } = await load('mtc.mjs'),
+    { rawMTCTBS } = await load('mtc-raw-fixtures.mjs'),
     { exampleAuthorityResolver } = await load('example-authorities.mjs'),
     journal = () => {
       const value = new Journal();
@@ -642,26 +644,55 @@ async function issuers({ journals, keyBindings, csr, body }) {
           representation,
         },
         authority = new Issuer({ ...common, journal: journal(), issuanceScope, ...options }),
-        { spki, possessionMode } = verifyCSR(csr);
-      return (changes) =>
-        authority.issue({
+        { spki, possessionMode, publicKey } = verifyCSR(csr);
+      const request = (changes) => {
+        const authorization = {
+          schemaVersion: 2,
+          requestID: c.random(),
+          ...body,
+          issuanceScope,
+          spkiHash: c.sha512(spki),
+          csrHash: c.sha512(csr),
+          possessionMode,
+          issuedAt: c.now(),
+          expiresAt: c.now() + 120,
+          ...changes,
+        };
+        return {
+          id: issuanceRequestID(authorization),
           csr,
-          rar: issueRAR(
-            {
-              schemaVersion: 2,
-              requestID: c.random(),
-              ...body,
-              issuanceScope,
-              spkiHash: c.sha512(spki),
-              csrHash: c.sha512(csr),
-              possessionMode,
-              issuedAt: c.now(),
-              expiresAt: c.now() + 120,
-              ...changes,
-            },
-            { privateKey: raKey.privateKey, certificate: raCertificate },
-          ),
+          rar: issueRAR(authorization, {
+            privateKey: raKey.privateKey,
+            certificate: raCertificate,
+          }),
+        };
+      };
+      const issue = (changes) => {
+        const { csr, rar } = request(changes);
+        return authority.issue({ csr, rar });
+      };
+      /** Issues a request that is in the log already. Returns the outcome and the stored request. */
+      issue.logged = async (changes) => {
+        const { id, csr, rar } = request(changes),
+          index = authority.log.head().size,
+          tbs = rawMTCTBS(
+            { publicKey, subject: p.name('Example subject'), profileID: body.profileID },
+            { caID: issuanceScope.issuerID, logNumber: 1, index },
+          );
+        assert.equal(authority.log.append(logEntryFromTBS(tbs), id), index);
+        authority.journal.put('mtc-issuance', id, {
+          state: 'APPENDED',
+          tbs,
+          index,
+          rarHash: c.sha512(rar),
+          profileID: body.profileID,
+          appendedAt: c.now(),
         });
+        const result = await outcome(() => authority.issue({ csr, rar })),
+          { state, reason } = authority.journal.get('mtc-issuance', id).value;
+        return [result, state, reason];
+      };
+      return issue;
     };
   return [
     issue('X509', AuthorizedIssuer, { issuer }),
@@ -779,13 +810,23 @@ test('path constraints: each step of a passkey enrollment is checked whole and t
           keyBindingID: staged.bindingID,
         },
         { hash } = await unchecked(() => registry.forIssuance(staged.bindingID, { ...body, csr }));
-      for (const issue of await issuers({ journals, keyBindings: registry, csr, body })) {
+      const made = await issuers({ journals, keyBindings: registry, csr, body });
+      for (const issue of made) {
         assert.equal(
           await outcome(() => issue({ keyBindingHash: c.random(64) })),
           'INVALID/PASSKEY_RA_BINDING',
         );
         assert.equal(await outcome(() => issue({ keyBindingHash: hash })), clean);
       }
+      // A request in the log is voided with the reason that the issuer reports.
+      const { logged } = made.at(-1);
+      assert.deepEqual(await logged({ keyBindingHash: c.random(64) }), [
+        'INVALID/PASSKEY_RA_BINDING',
+        'VOIDED',
+        'PASSKEY_RA_BINDING',
+      ]);
+      if (constrained)
+        assert.deepEqual(await logged({ keyBindingHash: hash }), [clean, 'VOIDED', ATTESTATION]);
     } finally {
       journals.forEach((value) => value.close());
     }

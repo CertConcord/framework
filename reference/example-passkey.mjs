@@ -17,6 +17,8 @@ import {
   oid,
   seq,
   set,
+  spki,
+  parseDER,
 } from './core.mjs';
 import { issueCertificate, name } from './pki.mjs';
 import { encode, decode } from './cose.mjs';
@@ -38,16 +40,25 @@ const attestationSubject = seq(
   ].map(([type, tag, value]) => set(seq(oid(type), der(tag, Buffer.from(value))))),
 );
 
+// The COSE key of an ML-DSA credential (RFC 9964).
+export const mlDSACredentialKey = (publicKey) =>
+  new Map([
+    [1, 7],
+    [3, { 'ml-dsa-44': -48, 'ml-dsa-65': -49, 'ml-dsa-87': -50 }[publicKey.asymmetricKeyType]],
+    [-1, parseDER(spki(publicKey)).children[1].value.subarray(1)],
+  ]);
+
 // Software authenticator for protocol examples and negative tests. All keys are ephemeral test keys.
 export function examplePasskey({
   rpID = 'website.example',
   origin = 'https://website.example',
   version = 'previewSign5-2026-09-09',
   algorithm = -9,
+  credentialAlgorithm = 'ec',
   handle = random(),
   subject = attestationSubject,
 } = {}) {
-  const parent = authenticatorKey(),
+  const parent = credentialAlgorithm === 'ec' ? authenticatorKey() : generate(credentialAlgorithm),
     document = authenticatorKey(),
     kem = authenticatorKey();
   const root = authenticatorKey(),
@@ -84,6 +95,10 @@ export function examplePasskey({
       [-3, unb64u(j.y)],
     ]);
   };
+  const credentialKey =
+    credentialAlgorithm === 'ec'
+      ? cose(parent.publicKey, -7)
+      : mlDSACredentialKey(parent.publicKey);
   const publicKeyBytes =
     algorithm === -65539
       ? encode(
@@ -227,7 +242,7 @@ export function examplePasskey({
       const data = client('webauthn.create', options.challenge);
       const parentAuth = auth(197, new Map([[extensionID, new Map([[3, algorithm]])]]), {
         id: credentialID,
-        key: encode(cose(parent.publicKey, -7)),
+        key: encode(credentialKey),
       });
       return {
         type: 'public-key',

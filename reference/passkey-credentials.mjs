@@ -28,6 +28,7 @@ import {
   rawExtension,
   verifySigningKeyGeneration,
   verifyRawSigningAssertion,
+  rawSigningFacts,
   storeParentCounter,
 } from './raw-signing.mjs';
 import { deriveARKG, ARKG_OPERATION } from './arkg.mjs';
@@ -39,6 +40,7 @@ import {
   requireParentCounterOrder,
 } from './activation-evidence.mjs';
 import { requireCallerStatus } from './status-result.mjs';
+import { verificationOutcome } from './verification-result.mjs';
 import {
   classicalDeadlineFailure,
   classicalDeadlinePolicy,
@@ -977,14 +979,21 @@ export function verifyPasskeyOperation(
   );
   // Both assertions of the parent credential are retained and verified: the activation
   // assertion that produced the permit, then the raw-signing assertion over the permit.
-  const activated =
-    activationEvidence === undefined && deferMissingActivation
-      ? undefined
-      : verifyActivationEvidence(activationEvidence, {
-          permit: p,
-          parent: { registration, binding },
-        });
-  const proof = verifyRawSigningAssertion({ assertion, signature }, registration, {
+  // A credential algorithm that is not supported is reported after the checks that do not need
+  // these assertions. Both are made with the same credential key, so neither is verified then, and
+  // their counters are not compared: a counter without a verified signature proves nothing.
+  let activated, unsupported;
+  if (activationEvidence !== undefined || !deferMissingActivation)
+    try {
+      activated = verifyActivationEvidence(activationEvidence, {
+        permit: p,
+        parent: { registration, binding },
+      });
+    } catch (error) {
+      if (error.overall !== 'UNSUPPORTED') throw error;
+      unsupported = error;
+    }
+  const { unsupported: unverified, ...proof } = rawSigningFacts({ assertion, signature }, registration, {
     challenge: rawOperationChallenge(permit, binding),
     version: binding.version,
     algorithm: binding.algorithm,
@@ -993,6 +1002,7 @@ export function verifyPasskeyOperation(
     publicKey: cert.publicKey,
     tbs,
   });
+  unsupported ??= unverified;
   if (activated) requireParentCounterOrder(activated.counter, proof.counter);
   const r = readControl(receipt, 'ExecutionReceipt', receiptCertificate);
   requireThat(
@@ -1012,8 +1022,13 @@ export function verifyPasskeyOperation(
       r.executedAt < p.expiresAt,
     'PASSKEY_EXECUTION_RECEIPT',
   );
-  requireOperationAuthorities({ permitCertificate, receiptCertificate, authorityResolver },
-    { trustDomainID: binding.trustDomainID, profileID: PASSKEY_SIGN_PROFILE }, at, knowledgeTime);
+  try {
+    requireOperationAuthorities({ permitCertificate, receiptCertificate, authorityResolver },
+      { trustDomainID: binding.trustDomainID, profileID: PASSKEY_SIGN_PROFILE }, at, knowledgeTime);
+  } catch (error) {
+    throw unsupported && verificationOutcome(error).overall === 'INDETERMINATE' ? unsupported : error;
+  }
+  if (unsupported) throw unsupported;
   // S2 at the validation time knowledgeTime, after every other check of the operation. This
   // entry holds no post-quantum evidence over the raw signature or the retained activation
   // assertion, so after the deadline only the relying party's coverage source can show that

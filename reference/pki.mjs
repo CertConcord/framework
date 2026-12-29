@@ -498,7 +498,7 @@ export function isEndEntity(extensions) {
 }
 
 // Key types that cannot sign, and key types that can only sign. RSA can do both.
-const establishmentKeys = /^(?:ml-kem-.+|x25519|x448|dh)$/;
+export const establishmentKeys = /^(?:ml-kem-.+|x25519|x448|dh)$/;
 const signatureOnlyKeys = /^(?:ml-dsa-.+|slh-dsa-.+|ec|ed25519|ed448|dsa|rsa-pss)$/;
 const selectedSubjectKeys = {
   signature: /^(?:ml-dsa-65|ml-dsa-87|ec|ed25519)$/,

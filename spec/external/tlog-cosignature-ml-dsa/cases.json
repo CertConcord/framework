@@ -5663,6 +5663,251 @@
       "vector": "vectors/fork-proof-limit.json"
     },
     {
+      "id": "tlog-publish-consistency-larger",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-larger-from-a-full-tile",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-larger-with-three-levels",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-larger-with-one-buffer-for-all-tiles",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-larger-with-tiles-cleared-after-the-read",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-larger-without-a-quorum-on-both-sides",
+      "expected": "PUBLISHED_UNMET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork-in-a-full-tile",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork-in-the-last-entry-of-the-stored-tree",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork-with-one-buffer-for-all-tiles",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork-after-the-size-of-the-stored-tree",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork-with-the-quorum-none",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork-without-a-quorum-on-both-sides",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork-of-an-empty-tree-with-another-root",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-first",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-smaller",
+      "expected": "KEPT_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-smaller-of-another-tree",
+      "expected": "KEPT_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-same-tree",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-same-size-and-another-root",
+      "expected": "TLOG_PUBLISH_ROOT",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-kept-for-its-quorum",
+      "expected": "KEPT_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-kept-for-its-quorum-and-a-fork",
+      "expected": "KEPT_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-stored-line-is-damaged",
+      "expected": "TLOG_PUBLISH_STORED",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-stored-of-another-log",
+      "expected": "TLOG_PUBLISH_ORIGIN",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-after-the-empty-tree",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-fork-without-tiles",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-empty-tree-with-another-root-without-tiles",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-lost-to-the-same-tree",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-lost-to-another-size",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-lost-to-a-fork-of-another-size",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-lost-to-a-fork-of-the-same-size",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-lost-to-an-empty-tree-with-the-same-root",
+      "expected": "TLOG_PUBLISH_FORK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-lost-to-a-larger-tree",
+      "expected": "KEPT_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-lost-after-the-first-was-compared",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-tile-read-fails",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-last-tile-read-fails",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-tile-is-absent",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-tile-is-one-byte-short",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-full-tile-in-the-place-of-a-partial-one",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-tile-is-damaged",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-full-tile-is-damaged",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-tiles-of-the-other-tree",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-tile-is-damaged-in-a-fork",
+      "expected": "TLOG_PUBLISH_TILE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-witness-time-is-reached-while-tiles-are-read",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-witness-time-is-not-reached",
+      "expected": "PUBLISHED_UNMET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-clock-goes-back-and-the-stored-quorum-is-kept",
+      "expected": "KEPT_UNMET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-clock-goes-back-by-the-skew",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-clock-goes-back-before-the-new-log-line",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-clock-goes-back-before-the-stored-log-line",
+      "expected": "TLOG_PUBLISH_STORED",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
+      "id": "tlog-publish-consistency-clock-fails-after-the-tiles",
+      "expected": "TLOG_PUBLISH_CLOCK",
+      "vector": "vectors/tlog-publish-consistency.json"
+    },
+    {
       "id": "refusal-parts-add-prefix",
       "expected": "ADD_CHECKPOINT_REQUEST",
       "vector": "vectors/refusal-parts.json"
@@ -20421,6 +20666,761 @@
       "id": "witness-restore-record-with-no-value",
       "expected": "WITNESS_RESTORE_RECORD",
       "vector": "vectors/witness-restore.json"
+    },
+    {
+      "id": "tlog-files-good-0",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-1",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-2",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-255",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-256",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-257",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-600",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-65535",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-65536",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-65537",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-good-70000",
+      "expected": "GOOD",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-no-entries-and-another-root",
+      "expected": "TLOG_FILES_TREE",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-another-root",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-root-of-one-entry-less",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-first-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-one-byte-short",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-one-byte-long",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-first-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-one-byte-short",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-one-byte-long",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-first-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-one-byte-short",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-one-byte-long",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-first-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-one-byte-short",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-one-byte-long",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-first-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-one-byte-short",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-one-byte-long",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-002-of-width-88-first-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-002-of-width-88-one-byte-short",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-002-of-width-88-one-byte-long",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-1-000-of-width-2-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-1-000-of-width-2-first-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-1-000-of-width-2-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-1-000-of-width-2-one-byte-short",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-1-000-of-width-2-one-byte-long",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-entries-007-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-entries-007-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-entries-255-of-width-255-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-entries-255-of-width-255-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-0-007-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-0-007-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-0-255-of-width-255-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-0-255-of-width-255-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-1-000-of-width-255-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65535-1-000-of-width-255-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65536-entries-255-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65536-entries-255-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65536-0-255-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65536-0-255-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65536-1-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65536-1-000-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65536-2-000-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65536-2-000-of-width-1-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-007-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-007-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-256-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-256-of-width-1-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-007-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-007-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-256-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-256-of-width-1-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-1-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-1-000-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-2-000-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-2-000-of-width-1-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-last-bit-and-entries-001-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-missing-and-entries-001-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-last-bit-and-entries-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-missing-and-entries-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-last-bit-and-0-000-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-missing-and-0-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-last-bit-and-0-001-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-missing-and-0-001-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-last-bit-and-0-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-missing-and-0-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-last-bit-and-1-000-of-width-2-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-000-missing-and-1-000-of-width-2-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-last-bit-and-entries-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-missing-and-entries-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-last-bit-and-0-000-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-missing-and-0-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-last-bit-and-0-001-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-missing-and-0-001-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-last-bit-and-0-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-missing-and-0-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-last-bit-and-1-000-of-width-2-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-001-missing-and-1-000-of-width-2-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-last-bit-and-0-000-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-missing-and-0-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-last-bit-and-0-001-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-missing-and-0-001-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-last-bit-and-0-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-missing-and-0-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-last-bit-and-1-000-of-width-2-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-entries-002-of-width-88-missing-and-1-000-of-width-2-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-last-bit-and-0-001-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-missing-and-0-001-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-last-bit-and-0-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-missing-and-0-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-last-bit-and-1-000-of-width-2-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-000-missing-and-1-000-of-width-2-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-last-bit-and-0-002-of-width-88-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-missing-and-0-002-of-width-88-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-last-bit-and-1-000-of-width-2-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-001-missing-and-1-000-of-width-2-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-002-of-width-88-last-bit-and-1-000-of-width-2-last-bit",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-0-002-of-width-88-missing-and-1-000-of-width-2-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-007-last-bit-and-entries-256-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-007-last-bit-and-0-007-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-007-last-bit-and-0-256-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-007-last-bit-and-1-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-007-last-bit-and-2-000-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-256-of-width-1-last-bit-and-0-007-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-256-of-width-1-last-bit-and-0-256-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-256-of-width-1-last-bit-and-1-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-entries-256-of-width-1-last-bit-and-2-000-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-007-last-bit-and-0-256-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-007-last-bit-and-1-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-007-last-bit-and-2-000-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-256-of-width-1-last-bit-and-1-000-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-0-256-of-width-1-last-bit-and-2-000-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-1-000-last-bit-and-2-000-of-width-1-missing",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-bundle-short-and-its-tile",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-last-bundle-short-and-its-tile-long",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-level-0-lost",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-all-hashes-lost",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-all-hashes-damaged",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-all-bundles-lost",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-all-files-lost",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-level-0-lost",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-all-hashes-lost",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-all-hashes-damaged",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-all-bundles-lost",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-all-files-lost",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-600-upper-tile-lost-one-tile-and-another-bundle-damaged",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-upper-tiles-and-one-bundle",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-files-65537-two-tiles-with-their-bundles",
+      "expected": "FAULTY",
+      "vector": "vectors/tlog-files.json"
     }
   ]
 }

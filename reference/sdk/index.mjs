@@ -7,7 +7,11 @@ import { inspectEvidencePackage } from '../evidence-plan.mjs';
 import { documentPlans, documentEvidenceTypes } from '../document-evidence.mjs';
 import { availableChecks, protectedAuthorityResolver } from '../available-checks.mjs';
 import { postQuantumSubsetSelected } from '../post-quantum-subset.mjs';
-import { classicalDeadlinePolicy, documentTimestampProof } from '../classical-deadline.mjs';
+import {
+  classicalDeadlinePolicy,
+  coverageAskedOnce,
+  documentTimestampProof,
+} from '../classical-deadline.mjs';
 import { nativeUint8Copy } from '../vendor/mdoc-signing/native-bytes.mjs';
 import {
   VerificationEvaluation,
@@ -125,7 +129,8 @@ function createVerifierInternal(
   const selectedTrust = trust;
   return Object.freeze({
     verify(bytes) {
-      const trust = snapshotTrust(selectedTrust);
+      // The available checks below can read the CRLs of the document timestamp again.
+      const trust = coverageAskedOnce()(snapshotTrust(selectedTrust));
       const evaluation = new VerificationEvaluation();
       let inspected,
         profile = null;

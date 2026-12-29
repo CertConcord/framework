@@ -321,6 +321,42 @@
       "url": "https://www.ietf.org/archive/id/draft-ietf-lamps-rfc6211-update-05.txt",
       "sha256": "2ac5f57279f4da3d5a492d01fdf082b957d817f30f00f7aef8b4989ce907e1cb",
       "bytes": 8265
+    },
+    {
+      "id": "etsi-en-319-122-1-v1.3.1",
+      "url": "https://www.etsi.org/deliver/etsi_en/319100_319199/31912201/01.03.01_60/en_31912201v010301p.pdf",
+      "sha256": "e99e76e519d9bd8e1410775bccedb1a588021e5e7c705c9fcc1f91c6a6227c21",
+      "bytes": 557208
+    },
+    {
+      "id": "rfc8550",
+      "url": "https://www.rfc-editor.org/rfc/rfc8550.txt",
+      "sha256": "adf5aa630e6fd10f75de524e4af249302548a68d6cb7254bf3bfb99b544d6c7a",
+      "bytes": 63210
+    },
+    {
+      "id": "rfc8551",
+      "url": "https://www.rfc-editor.org/rfc/rfc8551.txt",
+      "sha256": "dac39f749a08d3422bd78d4e492195067e7bc03f5fc2d0dac515f0d7ed884ae2",
+      "bytes": 136849
+    },
+    {
+      "id": "etsi-en-319-102-1-v1.4.1",
+      "url": "https://www.etsi.org/deliver/etsi_en/319100_319199/31910201/01.04.01_60/en_31910201v010401p.pdf",
+      "sha256": "11168f0059997cb58915c83ec1347fc66fdbabcd827e5ca7c23ecaf3cf457b3d",
+      "bytes": 1695899
+    },
+    {
+      "id": "rfc2634",
+      "url": "https://www.rfc-editor.org/rfc/rfc2634.txt",
+      "sha256": "821cf38ae96ff02ce2f036fdf77400646dbc25db5dfb24df7970f1a3f1b8e897",
+      "bytes": 131153
+    },
+    {
+      "id": "rfc5126",
+      "url": "https://www.rfc-editor.org/rfc/rfc5126.txt",
+      "sha256": "07d822ec1f060dd485f3d998355fe8e736c15d8a09491e933e75c9bea6751d18",
+      "bytes": 309173
     }
   ]
 }

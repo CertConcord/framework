@@ -1,3 +1,5 @@
+import { types } from 'node:util';
+
 // The eight Ed25519 points of small order have five values of y. An encoded point holds y and, in the
 // top bit, the sign of x. The sign does not matter here, and a y that is not reduced names the same
 // point.
@@ -14,12 +16,19 @@ export function isSmallOrder(encoding) {
 export const isSmallOrderKey = (key) =>
   key?.asymmetricKeyType === 'ed25519' &&
   isSmallOrder(key.export({ type: 'spki', format: 'der' }).subarray(-32));
+// Every form of bytes that `verify` of node:crypto takes as a signature.
+function bytesOf(value) {
+  if (ArrayBuffer.isView(value))
+    return Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+  return types.isAnyArrayBuffer(value) ? Buffer.from(value) : Buffer.alloc(0);
+}
 /**
  * Whether the public key or the point R of an Ed25519 signature has small order. Such a signature
  * does not count as verified: anyone can make one for such a key, and Node.js versions differ in
  * whether they accept it. False for a key of another type.
  */
-export const hasSmallOrderPoint = (key, signature) =>
-  key?.asymmetricKeyType === 'ed25519' &&
-  (isSmallOrderKey(key) ||
-    (signature instanceof Uint8Array && isSmallOrder(signature.subarray(0, 32))));
+export function hasSmallOrderPoint(key, signature) {
+  if (key?.asymmetricKeyType !== 'ed25519') return false;
+  const point = bytesOf(signature).subarray(0, 32);
+  return isSmallOrderKey(key) || (point.length === 32 && isSmallOrder(point));
+}

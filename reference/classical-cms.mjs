@@ -10,6 +10,7 @@ import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import {
   classicalDeadlinePolicy,
+  coverageAskedOnce,
   classicalKeyAlgorithm,
   classicalAlgorithmFailure,
   classicalSignatureCounts,
@@ -60,7 +61,9 @@ function classicalCMSResult(
   } = {},
   hold,
 ) {
-  const s2 = classicalDeadlinePolicy({ classicalDeadlines, classicalCoverage });
+  // The signature timestamp and the evidence record can carry the same CRL.
+  const deadlinePolicy = coverageAskedOnce()({ classicalDeadlines, classicalCoverage }),
+    s2 = classicalDeadlinePolicy(deadlinePolicy);
   requireThat(Number.isSafeInteger(at) && at >= 0, 'CLASSICAL_CMS_TIME');
   requireThat(Buffer.isBuffer(certificate), 'CLASSICAL_CMS_TRUST_REQUIRED');
   const verified = verifyExternalCMS(cms, {
@@ -108,7 +111,7 @@ function classicalCMSResult(
       );
       const hashOID = trust.hashOID ?? OID.sha512;
       requireThat(imprintHashes[hashOID], 'SIGNATURE_TIMESTAMP_TRUST_REQUIRED');
-      const { info, subsetFailure } = evaluateTimestampToken(
+      const { info, subsetFailure, revocation } = evaluateTimestampToken(
         token,
         {
           ...trust,
@@ -117,10 +120,13 @@ function classicalCMSResult(
           at,
           maxFutureSkew: 0,
         },
-        {},
+        { known: { policy: s2 } },
         hold,
       );
       if (subsetFailure) failures.push(subsetFailure);
+      // The record does not contain this token, so nothing here shows when the token existed.
+      const { failure: revoked } = revocation();
+      if (revoked) failures.push(revoked);
       if (info.accuracy === undefined)
         throw new VerificationError('SIGNATURE_TIMESTAMP_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
       const tsa = parseCertificate(trust.certificate);
@@ -170,7 +176,7 @@ function classicalCMSResult(
       const evaluated = evaluateERSPreservation(
         evidenceRecord.record,
         cms,
-        { ...evidenceRecord.policy, classicalDeadlines, classicalCoverage, at },
+        { ...evidenceRecord.policy, ...deadlinePolicy, at },
         constraintsOnly(hold),
       );
       preservation = evaluated.result;

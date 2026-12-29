@@ -54,6 +54,8 @@ const SPKI = 'INVALID/CERTIFICATE_SPKI',
     'an mdoc certificate': ['VALID/', SPKI],
     'the certificate of an mdoc signing document': ['VALID/', 'INVALID/MDOC_CERTIFICATE'],
     'the certificate of an mdoc whose structure is read': ['VALID/', 'INVALID/MDOC_CERTIFICATE'],
+    'the key of an mdoc document signature': ['VALID/', 'INVALID/MDOC_DOCUMENT_KEY'],
+    'the signing key in an mdoc credential': ['VALID/', 'INVALID/MDOC_DOCUMENT_KEY'],
     'a JWK': ['VALID/', MALFORMED],
     'a COSE key': ['VALID/', MALFORMED],
   };
@@ -158,6 +160,7 @@ for (const entry of [
   'an external CMS signature',
   'the inspection of an RFC 3161 token',
   'the key in retained activation evidence',
+  'the key of an mdoc document signature',
 ])
   test(`EC point encoding: ${entry}, with its own signature`, () =>
     assert.deepEqual(child(entry, 'its own signature'), entries[entry]));

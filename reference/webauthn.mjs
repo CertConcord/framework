@@ -16,13 +16,16 @@ import { issuePermit, readControl } from './state.mjs';
 import { requireAuthority } from './authority-history.mjs';
 import { classicalKeyTier } from './classical-deadline.mjs';
 import { attestationPathReason } from './key-attestation.mjs';
+import { establishmentKeys } from './pki.mjs';
 import {
   cosePublicKey,
   clientData,
   authenticatorData,
   authenticatorExtensions,
+  isSupportedKey,
   readRegistration,
   requirePackedCertificate,
+  unsupportedCredential,
 } from './webauthn-registration.mjs';
 export { cosePublicKey, clientData, authenticatorData };
 /**
@@ -36,19 +39,15 @@ export function verifyRegistration(
   response,
   { challenge, origin, rpID, uv = true, attestationRoots = [], attestationStatus, at = now() },
 ) {
-  const { registration, chain, certificate } = readRegistration(response, {
-    challenge,
-    origin,
-    rpID,
-    uv,
-  });
+  const pathReason = ({ chain, certificate, registration }) => {
+    if (!chain) return undefined;
+    requirePackedCertificate(certificate, registration.aaguid);
+    return attestationPathReason(chain, { roots: attestationRoots, status: attestationStatus }, at);
+  };
+  const read = readRegistration(response, { challenge, origin, rpID, uv }, pathReason),
+    { registration, chain } = read;
   if (!chain) return registration;
-  requirePackedCertificate(certificate, registration.aaguid);
-  const attestationReason = attestationPathReason(
-    chain,
-    { roots: attestationRoots, status: attestationStatus },
-    at,
-  );
+  const attestationReason = pathReason(read);
   return { ...registration, attestationVerified: attestationReason === null, attestationReason };
 }
 /** The exact bytes committed by H("WebAuthnAssertion", ...) and retained as activation evidence. */
@@ -62,7 +61,8 @@ export function webauthnAssertionBody(response, credentialID) {
 }
 /**
  * Verify retained assertion bytes against a credential key. It reads no server state,
- * so it applies no signature-counter rule; the stateful wrapper below applies that rule.
+ * so it applies no signature-counter rule; the stateful wrapper below applies that rule. A key
+ * whose signature algorithm is not supported gives UNSUPPORTED after the other checks.
  */
 export function verifyAssertionBytes(
   { credentialID, clientDataJSON, authenticatorData: auth, signature },
@@ -76,11 +76,15 @@ export function verifyAssertionBytes(
     'ASSERTION_AUTH_DATA',
   );
   if (data.flags & 128) authenticatorExtensions(decode(auth.subarray(37)));
+  const supported = isSupportedKey(publicKey);
   requireThat(
-    verify(Buffer.concat([auth, sha256(clientDataJSON)]), signature, publicKey),
+    // A key that cannot sign is wrong, not unsupported: verify() refuses it.
+    !(supported || establishmentKeys.test(publicKey.asymmetricKeyType)) ||
+      verify(Buffer.concat([auth, sha256(clientDataJSON)]), signature, publicKey),
     'ASSERTION_SIGNATURE',
   );
   requireThat(data.backupEligible === backupEligible, 'BACKUP_ELIGIBILITY_CHANGED');
+  if (!supported) throw unsupportedCredential();
   // WebAuthn authentication is a named live use: no classical deadline applies, and the
   // result reports the tier of a classical credential key.
   const tier = classicalKeyTier(publicKey);

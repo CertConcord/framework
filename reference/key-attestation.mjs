@@ -218,7 +218,29 @@ function checkPath(chain, at, rules, visit, selected) {
 export function verifiedChain(x5c, policy, at, hold) {
   return reportingFaults(hold, (hold) => chainFacts(x5c, policy, at, hold));
 }
-function chainFacts(x5c, { roots, status }, at, hold) {
+/**
+ * For evidence that is not accepted in any case, because an algorithm is not supported: refuses the
+ * path that verifiedChain refuses, and then a revoked certificate. A status that is missing or not
+ * current is not refused.
+ */
+export function refuseWrongChain(x5c, policy, at, hold) {
+  return reportingFaults(hold, (hold) => {
+    const { chain, selected } = selectedChain(x5c, policy);
+    checkPath(chain, at, strict, undefined, selected);
+    for (const [i, cert] of chain.slice(0, -1).entries()) {
+      let s;
+      try {
+        s = policy.status(cert, { at, issuer: chain[i + 1] });
+      } catch {
+        // A failed lookup says nothing about the certificate.
+      }
+      fail(s?.status !== 'REVOKED', 'REVOKED');
+    }
+    noteFaults(chain, hold, chain.at(-1));
+    return { leaf: parseCertificate(chain[0].raw), rootHash: sha256(chain.at(-1).raw) };
+  });
+}
+function selectedChain(x5c, { roots, status }) {
   fail(
     Array.isArray(x5c) &&
       x5c.length >= 1 &&
@@ -238,14 +260,18 @@ function chainFacts(x5c, { roots, status }, at, hold) {
     chain.push(root);
   }
   fail(chain.length >= 2, 'SELF_ATTESTED');
-  const evidence = [];
+  return { chain, selected };
+}
+function chainFacts(x5c, policy, at, hold) {
+  const { chain, selected } = selectedChain(x5c, policy),
+    evidence = [];
   const expiry = checkPath(
     chain,
     at,
     strict,
     (cert, issuer) => {
       // Status is fetched or validated by the trusted server adapter, never supplied as a client claim.
-      const s = status(cert, { at, issuer });
+      const s = policy.status(cert, { at, issuer });
       fail(currentStatus(s, at), 'STATUS');
       evidence.push(s.evidenceHash);
     },
@@ -257,7 +283,7 @@ function chainFacts(x5c, { roots, status }, at, hold) {
     leaf: parseCertificate(chain[0].raw),
     expiresAt: expiry,
     statusEvidenceHash: H('AttestationStatus', evidence),
-    rootHash: sha256(root.raw),
+    rootHash: sha256(chain.at(-1).raw),
   };
 }
 /**

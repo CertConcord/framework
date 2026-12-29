@@ -49,6 +49,8 @@ npm run demo:passkey -- --arkg
 
 The raw signature is the authenticator's own output under the `WEBAUTHN-EXTERNAL-AUTHENTICATOR` exception ([classical output](../spec/profiles.md#classical-output)): it is bound by the tier A `ecdsa-p256` deadline and carries no post-quantum claim. The command runs the whole example at a fixed instant, `PASSKEY_DEMO_TIME`, one day before that deadline, since the example makes and verifies the signature without post-quantum cover. The former `npm run demo -- --raw-passkey` variants issued a historical v2 signer mdoc for the Passkey key; they now refuse with `CLASSICAL_OUTPUT_UNSUPPORTED`, and existing mdocs of that kind still verify.
 
+The parent credential can have an ML-DSA-65 or ML-DSA-87 key. Then only the authorization step has no classical deadline: the signature of the signing key is still P-256 and keeps its own deadline.
+
 The examples generate synthetic identities, test CA/attestation keys and software authenticator responses. They execute actual cryptographic verification, exact CSR construction, RA approval, MTC or X.509 issuance, and CMS or mdoc/COSE evidence verification. Device integrations replace `examplePasskey().credentials` with the supported browser/SDK interface and install the corresponding trusted attestation roots, model policy and status provider. The issuer never substitutes a software signing key when the platform API is unavailable.
 
 ## Integrate the boundaries

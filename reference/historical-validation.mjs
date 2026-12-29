@@ -1,9 +1,13 @@
 import { originalStatusContext, verifyOriginalStatusProof } from './original-status-proof.mjs';
 import { decodeCBOR, equal, requireThat } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
-import { documentTimestampProof } from './classical-deadline.mjs';
+import {
+  classicalDeadlinePolicy,
+  coverageAskedOnce,
+  documentTimestampProof,
+} from './classical-deadline.mjs';
 import { evaluateERSOriginalProof, evaluateERSPreservation } from './archive.mjs';
-import { intervalBound } from './timestamp.mjs';
+import { intervalBound, timestampKeyInDoubt } from './timestamp.mjs';
 import { createPreservedCurrentVerifier, createVerifier } from './sdk/index.mjs';
 import { documentTimestampImprint } from './document-evidence.mjs';
 import { requireAuthorities } from './control-authority.mjs';
@@ -66,14 +70,42 @@ export function verifyPreservedDocument({
       typeof authorityResolver === 'function',
     'HISTORICAL_POLICY',
   );
+  // A source that several of the policies name is asked once about a CRL inside a token.
+  const askingOnce = coverageAskedOnce();
+  preservationPolicy = askingOnce(preservationPolicy);
+  historicalTrust = askingOnce(historicalTrust);
+  currentTrust = askingOnce(currentTrust);
+  const timestampToken = (raw) =>
+    decodeCBOR(raw).objects.find((item) => item.type === 'DocumentTimestamp')?.payload;
+  // The keys of document timestamps that a CRL inside such a token puts in doubt by `at`. What
+  // cannot be read here is refused where the package is verified.
+  const keysInDoubt = (at, packages) =>
+    packages.flatMap(([trust, raw]) => {
+      const doubt = evaluate(() => ({
+        key: timestampKeyInDoubt(timestampToken(raw), trust.timestamp, {
+          at,
+          policy: classicalDeadlinePolicy(trust),
+        }),
+      }));
+      return doubt.key ? [doubt.key] : [];
+    });
+  const doubtsAtH = keysInDoubt(historicalKnowledgeTime, [[historicalTrust, originalBytes]]),
+    doubtsAtK = keysInDoubt(currentKnowledgeTime, [
+      [historicalTrust, originalBytes],
+      [currentTrust, originalBytes],
+      [currentTrust, currentBytes],
+    ]);
   const record = {};
   const preservation = evaluate(() => {
-    const { result, postQuantumCoverMicros } = evaluateERSPreservation(
+    const { result, postQuantumCoverMicros, ...evaluated } = evaluateERSPreservation(
       evidenceRecord,
       originalBytes,
       { ...preservationPolicy, at: currentKnowledgeTime },
+      undefined,
+      doubtsAtK,
     );
     record.cover = postQuantumCoverMicros;
+    record.evaluated = evaluated;
     return { overall: 'VALID', ...result };
   });
   // S2: a valid evidence record with a post-quantum layer bound before a deadline covers every
@@ -113,14 +145,14 @@ export function verifyPreservedDocument({
       return unevaluatedRevocation ? Object.freeze({ ...fault, unevaluatedRevocation }) : fault;
     };
   const timestampStatuses = [];
-  let firstLayerCountsAt;
+  let firstLayerCountsAt, firstLayer;
   const originalProof = evaluate(() => {
     if (
       evidenceRecord == null ||
       (evidenceRecord instanceof Uint8Array && evidenceRecord.length === 0)
     )
       throw new VerificationError('HISTORICAL_BYTES_UNPROVEN', 'INDETERMINATE', 'time');
-    const { result, countsAt } = evaluateERSOriginalProof(
+    const { result, countsAt, ...evaluated } = evaluateERSOriginalProof(
       evidenceRecord,
       originalBytes,
       {
@@ -144,6 +176,7 @@ export function verifyPreservedDocument({
       constraintsOnly(recordFaults.hold),
     );
     firstLayerCountsAt = countsAt;
+    firstLayer = evaluated;
     return { overall: 'VALID', ...result };
   });
   const P = originalProof.proofOfExistenceUpperBound;
@@ -159,6 +192,7 @@ export function verifyPreservedDocument({
           historicalKnowledgeTime,
           currentKnowledgeTime,
           constraintsOnly(statusFaults.hold),
+          askingOnce,
         ),
       )
     : undefined;
@@ -173,6 +207,12 @@ export function verifyPreservedDocument({
       throw new VerificationError('HISTORICAL_BYTES_NOT_YET_PROVEN', 'INDETERMINATE', 'time');
     // Initial mathematics and its P-based admission remain independent of later
     // renewal. Historical knowledge must also retain TSA incidents known by H.
+    // The CRLs in its token are judged at H too, with the evidence that the record gives by then.
+    const revoked = (record.evaluated ?? firstLayer).firstFailure(
+      historicalKnowledgeTime,
+      doubtsAtH,
+    );
+    if (revoked && verificationOutcome(revoked).overall === 'INVALID') throw revoked;
     for (const status of timestampStatuses)
       requireStatusDecision(
         status.evaluate,
@@ -181,16 +221,16 @@ export function verifyPreservedDocument({
         'time',
         { postQuantumSubset: status.postQuantumSubset },
       );
+    if (revoked) throw revoked;
     return { overall: 'VALID', reason: 'HISTORICAL_BYTES_PROVEN' };
   });
   const historicalBytesVisibility = constrained(visibility, recordFaults);
   // The record covers the document timestamp token inside the original bytes at P. It is offered
   // only when the evaluated package still carries that token and P is before the end of its TSA
   // certificate. Otherwise the relying party's own proof is passed on unchanged, and so is a
-  // malformed one, which is still refused.
-  const timestampToken = (raw) =>
-    decodeCBOR(raw).objects.find((item) => item.type === 'DocumentTimestamp')?.payload;
-  const withTimestampProof = (trust, raw, accepted) => {
+  // malformed one, which is still refused. When the key of the document timestamp is in doubt,
+  // only the archive timestamps that prove something without that key count.
+  const withTimestampProof = (trust, raw, accepted, knowledgeTime, doubts) => {
     if (!accepted || !trust?.timestamp) return trust;
     const token = evaluate(() => {
       documentTimestampProof(trust.timestamp);
@@ -203,9 +243,19 @@ export function verifyPreservedDocument({
       );
     });
     if (!Buffer.isBuffer(token)) return trust;
+    const own = documentTimestampProof(trust.timestamp);
     return {
       ...trust,
-      timestamp: { ...trust.timestamp, proofOfExistence: { token, upperBound: P } },
+      timestamp: {
+        ...trust.timestamp,
+        proofOfExistence: { token, upperBound: P },
+        // `doubts` has the key of this token when a CRL puts it in doubt.
+        existedWithout: () =>
+          [
+            (record.evaluated ?? firstLayer).existedBy(knowledgeTime, doubts),
+            own && equal(own.token, token) ? own.upperBound : undefined,
+          ].filter((bound) => bound <= knowledgeTime),
+      },
     };
   };
   // At H the first proof stands on its own while its timestamp still counts: a renewal that
@@ -241,6 +291,8 @@ export function verifyPreservedDocument({
           withRecordCoverage(historicalTrust, historicalKnowledgeTime),
           originalBytes,
           provenAtH,
+          historicalKnowledgeTime,
+          doubtsAtH,
         ),
         knowledgeTime: historicalKnowledgeTime,
         // The preserved original bytes, or a selected earlier status proof, bound the
@@ -362,6 +414,8 @@ export function verifyPreservedDocument({
                 withRecordCoverage(currentTrust, currentKnowledgeTime),
                 currentBytes,
                 provenAtK,
+                currentKnowledgeTime,
+                doubtsAtK,
               ),
               authorityResolver,
               knowledgeTime: currentKnowledgeTime,

@@ -141,6 +141,50 @@
    "holder-prepare-original-before-option-getter-mutation / preparation"
   ]
  },
+ "pqc-check-order": {
+  "judged": 39,
+  "outside": [
+   "pqc-check-order-version-missing-member / order",
+   "pqc-check-order-digest-document-type / order",
+   "pqc-check-order-thumbprint-payload / order",
+   "pqc-check-order-extension-validity-label / order",
+   "pqc-check-order-extension-key-info-label / order",
+   "pqc-check-order-item-extension-item-label / order",
+   "pqc-check-order-claimed-profile-historical-mode / selection",
+   "pqc-check-order-historical-resolver-legacy / selection",
+   "pqc-check-order-holder-signature-header / order",
+   "pqc-check-order-presentation-signature-header / order",
+   "pqc-check-order-presentation-missing-signature-header / order",
+   "pqc-check-order-presentation-missing-signature-only / order",
+   "pqc-check-order-presentation-missing-header-only / presentation",
+   "pqc-check-order-presentation-missing-header-only / order",
+   "pqc-check-order-holder-claims-device-auth / order",
+   "pqc-check-order-presentation-claims-device-auth / order",
+   "pqc-check-order-holder-claimed-profile-unknown-profile / holder",
+   "pqc-check-order-holder-unknown-profile-only / holder",
+   "pqc-check-order-issuance-certificate-field-short / issuance",
+   "pqc-check-order-complete-certificate-field-short / complete",
+   "pqc-check-order-issuance-certificate-field-control / issuance",
+   "pqc-check-order-complete-certificate-field-control / complete",
+   "pqc-check-order-status-object-empty / status",
+   "pqc-check-order-status-object-space / status",
+   "pqc-check-order-status-object-space-array / status",
+   "pqc-check-order-status-object-space-colon / status"
+  ]
+ },
+ "pqc-closed-forms": {
+  "judged": 40,
+  "outside": [
+   "pqc-closed-form-binding-none-and-wrong-signature / order",
+   "pqc-closed-form-binding-none-and-critical / order",
+   "pqc-closed-form-binding-none-and-extension / order",
+   "pqc-closed-form-binding-none-and-status-member / order",
+   "pqc-closed-form-status-member-only / credential",
+   "pqc-closed-form-binding-none-and-revoked / order",
+   "pqc-closed-form-binding-none-and-key-id / order",
+   "pqc-closed-form-revoked-only / credential"
+  ]
+ },
  "pqc-comparison-sides": {
   "judged": 35,
   "outside": [
@@ -630,6 +674,17 @@
   "outside": [
    "pqc-refused-proof-holder-v2-profile / holder",
    "pqc-refused-proof-holder-v2-profile-p256-device-key / holder"
+  ]
+ },
+ "pqc-value-forms": {
+  "judged": 28,
+  "outside": [
+   "pqc-value-form-date-november-31 / issuer",
+   "pqc-value-form-date-hour-24 / issuer",
+   "pqc-value-form-signed-after-valid-from / inspect",
+   "pqc-value-form-signed-after-valid-from-at-time / issuer",
+   "pqc-value-form-window-empty / inspect",
+   "pqc-value-form-signing-key-ed25519 / credential"
   ]
  }
 }

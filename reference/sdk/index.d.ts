@@ -89,8 +89,9 @@ export interface TimestampStatusDecision extends AuthorityDecision {
   evidenceAlgorithms?: string[];
 }
 /**
- * Copies of the revocation records in SignedData.crls of an EXTERNAL-RFC3161 token. This verifier
- * has not read them and no signature covers them: a good record here proves nothing.
+ * Copies of the revocation records in SignedData.crls of an EXTERNAL-RFC3161 token. No signature of
+ * the token covers them: a good record here proves nothing. This verifier uses only a CRL that lists
+ * the TSA certificate of the token.
  */
 export interface CarriedRevocationRecords {
   crls: Buffer[];
@@ -99,7 +100,7 @@ export interface CarriedRevocationRecords {
   /** Whole elements of any other format. */
   other: Buffer[];
 }
-/** How many such records a token carries. The mark changes no result. */
+/** How many such records a token carries. The count itself changes no result. */
 export interface UnevaluatedRevocationCounts {
   readonly crls: number;
   readonly ocsp: number;
@@ -142,7 +143,9 @@ export interface CommonTrust {
      * `upperBound`, in Unix seconds, for example from an evidence record it has verified. At or
      * after the notAfter of the TSA certificate a token counts only with such a bound, earlier
      * than that end and no earlier than the token's own lower bound; otherwise the result is
-     * INDETERMINATE DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE. A proof for another token is ignored. Any other
+     * INDETERMINATE DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE. When a CRL inside the token puts the TSA
+     * key in doubt, the bound has to be earlier than that revocation too, or the result is
+     * INDETERMINATE TSA_REVOKED_NO_POE. A proof for another token is ignored. Any other
      * shape is refused when the verifier is created, also when the proof is not needed.
      */
     proofOfExistence?: { token: Buffer; upperBound: number };

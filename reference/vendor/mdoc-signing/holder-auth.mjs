@@ -7,6 +7,7 @@ import { BASE_PROFILE, HOLDER_APPROVAL_ELEMENT, HOLDER_APPROVAL_NAMESPACE, SIGNI
   verifyIssuerSigned, verifyIssuerSignedDeferred, verifyIssuerSignedForApproval,
   reportConstraintLast, verifySignedDocumentPart } from './base.mjs';
 import { requireThat, validationFailure } from './errors.mjs';
+import { isP256 } from './key-relation.mjs';
 import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 import { requireClassicalCoverage, selectClassicalOptions } from './classical-deadline.mjs';
 import { selectPqProfile } from './profiles.mjs';
@@ -29,7 +30,7 @@ function requireApproval(deviceNameSpaces, granted, signatureInput) {
   requireThat(signatureInput !== undefined &&
     same(items.get(HOLDER_APPROVAL_ELEMENT), approvalDigest(signatureInput)), 'MDOC_HOLDER_APPROVAL');
 }
-const holderAlgorithm = key => ({ ec: key?.asymmetricKeyDetails?.namedCurve === 'prime256v1' ? -7 : undefined,
+const holderAlgorithm = key => ({ ec: isP256(key) ? -7 : undefined,
   'ml-dsa-65': -49, 'ml-dsa-87': -50 })[key?.asymmetricKeyType];
 const signatureLength = algorithm => ({ '-7': 64, '-49': 3309, '-50': 4627 })[algorithm];
 const protectedBytes = algorithm => encode(new Map([[1, algorithm]]));
@@ -148,9 +149,7 @@ function holderAuthentication(deviceSigned, credential, options, knowledgeTime, 
     'MDOC_HOLDER_PROFILE_UNSUPPORTED', 'UNSUPPORTED');
   if (pqProfile) requireThat(facts.issuerAlgorithm === pqProfile.algorithm &&
     facts.holderPublicKey.asymmetricKeyType === pqProfile.keyType, 'MDOC_HOLDER_PQC_REQUIRED');
-  else requireThat(facts.issuerAlgorithm === -7 &&
-    facts.holderPublicKey.asymmetricKeyType === 'ec' &&
-    facts.holderPublicKey.asymmetricKeyDetails.namedCurve === 'prime256v1',
+  else requireThat(facts.issuerAlgorithm === -7 && isP256(facts.holderPublicKey),
     'MDOC_LEGACY_AUTHENTICATION_REQUIRED');
   const value = decode(retainedDeviceSigned);
   requireThat(value instanceof Map && value.size === 2 && value.has('nameSpaces') && value.has('deviceAuth'), 'MDOC_DEVICE_SIGNED');

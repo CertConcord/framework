@@ -54,12 +54,20 @@ carries the same token:
 - at the historical knowledge time H, when the original bytes were proven by H and
   either preservation is VALID or the first archive timestamp still counts at H
   alone. H is then before the end of its TSA certificate, its `validUntil`, its
-  `revokedAt` and the `hashValidUntil` of its hash. A classical signature of that
+  `revokedAt` and the `hashValidUntil` of its hash, and no
+  [CRL inside the token](timestamp-time.md#what-a-crl-in-the-token-shows) that is known at H
+  speaks against it. A classical signature of that
   timestamp also has to count at H under the `classicalDeadlines` and the
   `classicalCoverage` of `preservationPolicy`; the default deadlines apply. A later
   post-quantum layer does not cover it here, because the record that contains this
   layer is not VALID. A renewal that came too late after H does not change the
   historical result.
+
+When a CRL puts the key of the document timestamp in doubt, the same proof is used, also for the end
+of the TSA certificate, but only from
+archive timestamps [that prove something without that key](timestamp-time.md#evidence-that-the-token-existed-before-the-revocation).
+The CRLs inside the first archive timestamp are judged at H too, so a revocation that is known
+by then is also in `historicalBytesVisibility`.
 
 Without it the result is `INDETERMINATE/DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE`. When
 another reason decides the overall result, the `time` dimension can be absent, so its

@@ -161,7 +161,7 @@ test('CMS rejects tag substitution in nested SignedData and encapsulated content
     sd.children[4],
   ]) {
     const changed = Buffer.from(cms),
-      offset = node.raw.byteOffset - cms.byteOffset;
+      offset = node.raw.byteOffset - root.raw.byteOffset;
     changed[offset] = node.tag === 0x30 ? 0xa2 : 0x30;
     assert.throws(() => verifyCMS(changed), /CMS_/);
   }
@@ -183,9 +183,10 @@ test('CMS SignedData rejects version substitution for data and non-data content'
     const cms = signCMS({ content, certificate, contentType }, key.privateKey),
       options = { expectedCertificate: certificate, expectedContentType: contentType };
     assert.equal(verifyCMS(cms, options).cryptographicValidity, 'VALID');
-    const version = parseDER(cms).children[1].children[0].children[0],
+    const root = parseDER(cms),
+      version = root.children[1].children[0].children[0],
       mutated = Buffer.from(cms);
-    mutated[version.value.byteOffset - cms.byteOffset] = contentType === OID.data ? 3 : 1;
+    mutated[version.value.byteOffset - root.raw.byteOffset] = contentType === OID.data ? 3 : 1;
     assert.throws(() => verifyCMS(mutated, options), /CMS_VERSION/);
   }
   const { fuzz } = await import('./fuzz/containers.mjs');

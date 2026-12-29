@@ -822,10 +822,10 @@
     },
     {
       "id": "cryptoSuites",
-      "url": "https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.01.01_60/ts_119312v020101p.pdf",
-      "sha256": "7d8428f6433221fae87525507ec204f39ef31a1d5547338444708a801ed18f72",
-      "bytes": 303240,
-      "retrievedAt": "2026-10-07T18:19:31.126Z"
+      "url": "https://www.etsi.org/deliver/etsi_ts/119300_119399/119312/02.02.01_60/ts_119312v020201p.pdf",
+      "sha256": "82186872b93bc7c57c9710da390fd123098aa70fae1d3381a7c00299856ad43b",
+      "bytes": 332197,
+      "retrievedAt": "2026-12-28T17:06:00.000Z"
     },
     {
       "id": "rfc6211",

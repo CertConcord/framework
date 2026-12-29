@@ -4,12 +4,20 @@ import { readFileSync } from 'node:fs';
 import { X509Certificate, generateKeyPairSync, randomBytes, sign } from 'node:crypto';
 import * as c from './core.mjs';
 import { encode } from './cose.mjs';
+import { mlDSACredentialKey } from './example-passkey.mjs';
 
 const curves = new Set(['P-256', 'P-384', 'P-521', 'secp256k1']);
 const generated = (type) =>
   curves.has(type)
     ? generateKeyPairSync('ec', { namedCurve: type })
     : generateKeyPairSync(type, type === 'rsa' ? { modulusLength: 2048 } : {});
+const signatureAlgorithms = {
+  ec: '1.2.840.10045.4.3.2',
+  'ml-dsa-44': '2.16.840.1.101.3.4.3.17',
+  'ml-dsa-65': '2.16.840.1.101.3.4.3.18',
+  'ml-dsa-87': '2.16.840.1.101.3.4.3.19',
+};
+const isMLDSA = (key) => key.asymmetricKeyType.startsWith('ml-dsa-');
 const hex = (value) => Buffer.from(value, 'hex');
 const evidenceHash = c.H('SyntheticAttestationStatus', {});
 const statuses = {
@@ -94,7 +102,8 @@ export function packedAttestations(corpus, { rpID, origin }) {
   function certificate(id) {
     if (certificates.has(id)) return certificates.get(id);
     const r = { version: 2, notBefore: -3600, notAfter: 3600, ...recipe(id) },
-      algorithm = c.seq(c.oid('1.2.840.10045.4.3.2')),
+      signer = key(r.signer).privateKey,
+      algorithm = c.seq(c.oid(signatureAlgorithms[signer.asymmetricKeyType])),
       tbs = c.seq(
         ...(r.version === null ? [] : [c.der(0xa0, c.integer(r.version))]),
         c.integer(Object.keys(corpus.certificates).indexOf(id) + 1),
@@ -105,7 +114,7 @@ export function packedAttestations(corpus, { rpID, origin }) {
         subjectKey(r.key),
         ...(r.extensions.length ? [c.der(0xa3, c.seq(...r.extensions.map(extension)))] : []),
       ),
-      signature = sign('sha256', tbs, key(r.signer).privateKey),
+      signature = sign(isMLDSA(signer) ? null : 'sha256', tbs, signer),
       raw = c.seq(tbs, algorithm, c.der(3, Buffer.concat([Buffer.alloc(1), signature])));
     const result =
       r.form === 'trailing-byte'
@@ -147,6 +156,7 @@ export function packedAttestations(corpus, { rpID, origin }) {
       }),
     );
   function coseKey(publicKey, algorithm) {
+    if (isMLDSA(publicKey)) return mlDSACredentialKey(publicKey);
     const jwk = publicKey.export({ format: 'jwk' });
     return new Map(
       jwk.kty === 'OKP'
@@ -183,13 +193,24 @@ export function packedAttestations(corpus, { rpID, origin }) {
   function statement(row, auth, clientDataJSON) {
     if (row.fmt === 'none') return new Map();
     const changes = row.statement ?? {},
-      signer = key(row.signature === 'other-key' ? 'second' : (row.key ?? 'attestation')),
-      hash = row.hash === undefined && row.alg !== -8 ? 'sha256' : (row.hash ?? null),
+      signer = key(
+        row.signature === 'other-key' ? 'second' : (row.signer ?? row.key ?? 'attestation'),
+      ),
+      hash =
+        row.hash === undefined && row.alg !== -8 && !isMLDSA(signer.publicKey)
+          ? 'sha256'
+          : (row.hash ?? null),
       data = Buffer.concat([auth, c.sha256(clientDataJSON)]);
     if (changes.form) return { array: [], null: null, 'empty-map': new Map() }[changes.form];
     const members = {
       alg: changes.alg ?? row.alg ?? -7,
-      sig: changes.sig ?? sign(row.signature ? 'sha256' : hash, data, signer.privateKey),
+      sig:
+        changes.sig ??
+        sign(
+          row.signature ? 'sha256' : hash,
+          data,
+          row.context ? { key: signer.privateKey, context: hex(row.context) } : signer.privateKey,
+        ),
       ...(row.chain ? { x5c: row.chain.map(certificate) } : {}),
       ...(Object.hasOwn(changes, 'x5c') ? { x5c: changes.x5c } : {}),
       ...changes.extra,
@@ -216,7 +237,7 @@ export function packedAttestations(corpus, { rpID, origin }) {
   });
   function registration(row, challenge) {
     const id = randomBytes(32),
-      own = row.key?.startsWith('credential') ? row.key : 'credential';
+      own = row.credential ?? (row.key?.startsWith('credential') ? row.key : 'credential');
     return credential(
       id,
       client(challenge),
@@ -232,13 +253,14 @@ export function packedAttestations(corpus, { rpID, origin }) {
       parentAuth = authenticatorData(
         0xc5,
         id,
-        coseKey(key('credential').publicKey, -7),
+        coseKey(key(row.credential ?? 'credential').publicKey, -7),
         new Map([[extensionID, new Map([[3, -9]])]]),
       ),
       parent = { statement: row.statement, chain: row.parent && [row.parent].flat() },
       child = { statement: row.childStatement, chain: [row.child].flat() };
     if (!row.parent) parent.key = 'credential';
-    const cose = coseKey(generated('P-256').publicKey, -9),
+    const made = row.generated ? key(row.generated) : generated('P-256'),
+      cose = coseKey(made.publicKey, -9),
       childAuth = authenticatorData(
         0xc5,
         handle,
@@ -282,5 +304,5 @@ export function packedAttestations(corpus, { rpID, origin }) {
       },
     };
   }
-  return { certificate, roots, statusAdapter, registration, creation };
+  return { key, coseKey, certificate, roots, statusAdapter, registration, creation };
 }

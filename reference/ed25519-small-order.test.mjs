@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash, createPublicKey, X509Certificate } from 'node:crypto';
+import { createHash, createPublicKey, verify, X509Certificate } from 'node:crypto';
 import * as c from './core.mjs';
 import { encode } from './cose.mjs';
 import { validateCAdESMaterial } from './cades-validation.mjs';
 import { checkClassicalSignature } from './cms-signature.mjs';
-import { isSmallOrder } from './ed25519-order.mjs';
+import { hasSmallOrderPoint, isSmallOrder, isSmallOrderKey } from './ed25519-order.mjs';
 import { importPublicJWK, verifyJWS } from './jose.mjs';
 import { attestationPathReason, verifiedChain } from './key-attestation.mjs';
 import { verifyX5C } from './openid.mjs';
@@ -244,6 +244,7 @@ function registration(x, format) {
       },
     },
     ceremony,
+    () => assert.fail('the algorithm is supported'),
   );
 }
 const tsaTime = c.now() - 5,
@@ -596,4 +597,55 @@ test('a key of small order can still be read, so a record that names one stays r
     );
     assert(publicKey.equals(expected));
   }
+});
+
+test('the point R is read from every form of bytes that verify takes', () => {
+  const { key, sign } = inputs[onlyR],
+    tbs = Buffer.from('signed bytes'),
+    small = sign(tbs),
+    good = inputs[normal].sign(tbs);
+  const forms = {
+    Buffer: (value) => Buffer.from(value),
+    Uint8Array: (value) => new Uint8Array(value),
+    'a view that starts inside its buffer': (value) =>
+      Buffer.concat([Buffer.alloc(3, 7), value]).subarray(3),
+    ArrayBuffer: (value) => new Uint8Array(value).buffer,
+    SharedArrayBuffer: (value) => {
+      const shared = new SharedArrayBuffer(value.length);
+      new Uint8Array(shared).set(value);
+      return shared;
+    },
+    DataView: (value) => new DataView(new Uint8Array(value).buffer),
+    'a DataView that starts inside its buffer': (value) =>
+      new DataView(new Uint8Array([7, 7, 7, ...value]).buffer, 3),
+    Uint16Array: (value) => new Uint16Array(new Uint8Array(value).buffer),
+  };
+  for (const [label, form] of Object.entries(forms)) {
+    // Node.js 24.15.0 does not take the two array buffers.
+    const taken = outcome(() => verify(null, tbs, key, form(good)));
+    assert(
+      taken === true || (/^(Shared)?ArrayBuffer$/.test(label) && taken === 'ERR_INVALID_ARG_TYPE'),
+    );
+    assert.equal(hasSmallOrderPoint(key, form(small)), true, label);
+    assert.equal(hasSmallOrderPoint(key, form(good)), false, label);
+  }
+  // Neither is a signature.
+  for (const value of [undefined, 'text', Buffer.alloc(0), Buffer.alloc(31)])
+    assert.equal(hasSmallOrderPoint(key, value), false);
+});
+
+test('an x5c path finds its root beside one of the same name with a key of small order', (t) => {
+  const [small, issuer] = [onlyKey, normal].map((label) => inputs[label]),
+    roots = [small, issuer].map((x) => new X509Certificate(rootOf(x))),
+    header = { x5c: [leafOf(issuer).toString('base64')] };
+  assert.equal(roots[0].subject, roots[1].subject);
+  // No signature verifies under both keys. Node.js versions differ in what they accept under a key of
+  // small order, so here `verify` accepts everything under it.
+  const own = X509Certificate.prototype.verify;
+  t.mock.method(X509Certificate.prototype, 'verify', function (key) {
+    return isSmallOrderKey(key) || own.call(this, key);
+  });
+  for (const order of [roots, roots.toReversed()])
+    assert.equal(verifyX5C(header, order, { at }).subject, 'CN=leaf');
+  assert.throws(() => verifyX5C(header, roots.slice(0, 1), { at }), { code: 'X5C_TRUST' });
 });

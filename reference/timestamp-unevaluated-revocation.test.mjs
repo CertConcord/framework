@@ -47,8 +47,8 @@ import {
   verifyTimestampToken,
 } from './timestamp.mjs';
 
-// Records in SignedData.crls of an EXTERNAL-RFC3161 token. No verifier reads them, so any DER
-// element will do: what matters is that every result says that they are there and were not evaluated.
+// Records in SignedData.crls of an EXTERNAL-RFC3161 token. None of these lists the TSA, so any DER
+// element will do: what matters is that every result says that they are there.
 const OCSP = '1.3.6.1.5.5.7.16.2',
   crl = (label) => c.seq(c.octet(Buffer.from(label))),
   otherFormat = (oid, value) => c.der(0xa1, Buffer.concat([c.oid(oid), value])),

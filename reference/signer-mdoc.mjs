@@ -1,4 +1,4 @@
-import { documentKeyRelation } from './vendor/mdoc-signing/key-relation.mjs';
+import { documentKeyRelation, hasPublicPoint } from './vendor/mdoc-signing/key-relation.mjs';
 import { prepareDocumentSignature, verifyDocumentSignature } from './vendor/mdoc-signing/base.mjs';
 import {
   D,
@@ -980,6 +980,8 @@ function documentSignatureOptions({ credential, publicKey, context, simHash, pol
   // Application key-purpose restrictions remain here. The component owns the
   // detached COSE encoding, critical-header order and signature mathematics.
   const classical = publicKey.asymmetricKeyType === 'ec';
+  // The component checks this too, but the curve is read here first.
+  requireThat(!classical || hasPublicPoint(publicKey), 'MDOC_DOCUMENT_KEY');
   requireThat(
     classical
       ? [DEVICE_SIGN_PROFILE, PASSKEY_SIGN_PROFILE].includes(context.profileID) &&
@@ -1160,6 +1162,7 @@ function mdocSignaturePackage(
     classical = {
       signatures: [],
       cover: undefined,
+      policy: s2,
       timestampProof: documentTimestampProof(trust.timestamp),
     };
   evaluationPhase(evaluation, 'integrity');
@@ -1359,9 +1362,9 @@ function mdocSignaturePackage(
     'MDOC_ECP_PERMIT',
   );
   // verifyPasskeyOperation verifies the PSCP body against the certified parent credential.
-  // A missing body, a body under a proofMode without a defined body of its kind, and an
-  // INDETERMINATE body result (missing verifier configuration) are deferred and raised after
-  // every other selected check. A retained assertion has no live counter state: the result
+  // A missing body, a body under a proofMode without a defined body of its kind, a body whose
+  // credential algorithm is not supported, and an INDETERMINATE body result (missing verifier
+  // configuration) are deferred and raised after every other selected check. A retained assertion has no live counter state: the result
   // reports the asserted signature counters so a stateful caller can apply its counter rule.
   const { activated, deferred: activationGap } =
     activationMissing || !passkey

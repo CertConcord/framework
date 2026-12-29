@@ -234,6 +234,7 @@ function verifyCompletePackage(
     classical = {
       signatures: [],
       cover: undefined,
+      policy: s2,
       timestampProof: documentTimestampProof(documentTrust.timestamp),
     };
   evaluationPhase(evaluation, 'integrity');
@@ -392,9 +393,9 @@ function verifyCompletePackage(
   );
   // The PSCP parent credential is anchored by the certified binding; verifyPasskeyOperation
   // verifies that body below together with the raw-signing assertion of the same credential.
-  // A missing body, a body under a proofMode without a defined body of its kind, and an
-  // INDETERMINATE body result (missing verifier configuration) are deferred and raised after
-  // every other selected check. A retained assertion has no live counter state: the result
+  // A missing body, a body under a proofMode without a defined body of its kind, a body whose
+  // credential algorithm is not supported, and an INDETERMINATE body result (missing verifier
+  // configuration) are deferred and raised after every other selected check. A retained assertion has no live counter state: the result
   // reports the asserted signature counters so a stateful caller can apply its counter rule.
   const { activated, deferred: activationGap } =
     activationMissing || !(organizationActivationBody(policy) || passkey)

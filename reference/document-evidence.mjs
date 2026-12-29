@@ -363,6 +363,7 @@ function documentEvidence(
     time = 'DECLARED_EXECUTION_TIME',
     timeResult,
     subsetFailure,
+    revocation,
     heldFailure;
   // A classical token under the post-quantum subset, or a token without accuracy, is reported
   // after every remaining check: an INVALID result still wins, and the held result comes
@@ -386,7 +387,7 @@ function documentEvidence(
       'DOCUMENT_TIMESTAMP_TRUST_REQUIRED',
     );
     const objects = Object.entries(values).map(([type, payload]) => ({ type, payload }));
-    ({ info: timeResult, subsetFailure } = notingRevocation(
+    ({ info: timeResult, subsetFailure, revocation } = notingRevocation(
       values.DocumentTimestamp,
       evaluatedTimestampMark(evaluation),
       () =>
@@ -398,7 +399,7 @@ function documentEvidence(
             at: knowledgeTime,
             maxFutureSkew: 0,
           },
-          {},
+          { known: { policy: classical?.policy } },
           hold,
         ),
     ));
@@ -410,8 +411,26 @@ function documentEvidence(
     const bounded = timeResult.accuracy !== undefined,
       lower = bounded ? timeResult.poeLowerBound : timeResult.genTime,
       upper = bounded ? timeResult.poeUpperBound : timeResult.genTime;
+    // The relying party's own proof of when these token bytes existed. A bound before the token's
+    // own lower bound contradicts the token. A preserved document gives the bounds that hold
+    // without the keys in doubt as `existedWithout`.
+    const earliestProof = (read) => {
+      const proof = classical
+          ? classical.timestampProof
+          : documentTimestampProof(trust.timestamp),
+        bounds = proof && equal(proof.token, values.DocumentTimestamp) ? read(proof) : [];
+      return Math.min(...bounds.filter((bound) => bound >= lower));
+    };
+    const existedBy = () => earliestProof((proof) => [proof.upperBound]),
+      { existedWithout } = trust.timestamp,
+      { failure: revoked, keyAtRiskFrom } = revocation({
+        existedBy: existedWithout ? () => earliestProof(existedWithout) : existedBy,
+      });
+    // With the relying party's coverage source.
+    if (revoked && verificationOutcome(revoked).overall === 'INVALID') throw revoked;
     heldFailure =
       subsetFailure ??
+      revoked ??
       (bounded
         ? undefined
         : new VerificationError('DOCUMENT_TIMESTAMP_ACCURACY_REQUIRED', 'INDETERMINATE', 'time'));
@@ -423,29 +442,21 @@ function documentEvidence(
       'DOCUMENT_TIMESTAMP_INTERVAL',
     );
     // At or after the end of the TSA certificate the token counts only with a proof that these
-    // token bytes existed before that end. Such a bound is also before knowledgeTime. A bound
-    // before the token's own lower bound contradicts the token. The caller raises this result
-    // after every other one, where the package would otherwise be VALID.
-    if (knowledgeTime >= tsa.notAfter) {
-      const proof = classical
-        ? classical.timestampProof
-        : documentTimestampProof(trust.timestamp);
-      if (
-        !(
-          proof &&
-          equal(proof.token, values.DocumentTimestamp) &&
-          proof.upperBound >= lower &&
-          proof.upperBound < tsa.notAfter
-        )
-      ) {
-        const expired = new VerificationError(
-          'DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE',
-          'INDETERMINATE',
-          'time',
-        );
-        if (classical) classical.timestampExpired = expired;
-        else heldFailure ??= expired;
-      }
+    // token bytes existed before that end. Such a bound is also before knowledgeTime. When a CRL
+    // puts the key in doubt, a bound under that key proves nothing here either. The caller
+    // raises this result after every other one, where the package would otherwise be VALID.
+    const provenBy =
+      existedWithout && keyAtRiskFrom !== undefined
+        ? earliestProof(existedWithout)
+        : existedBy();
+    if (knowledgeTime >= tsa.notAfter && !(provenBy < tsa.notAfter)) {
+      const expired = new VerificationError(
+        'DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE',
+        'INDETERMINATE',
+        'time',
+      );
+      if (classical) classical.timestampExpired = expired;
+      else heldFailure ??= expired;
     }
     // S2 inputs for the caller. The imprint covers every leaf except the mutable ones, so a
     // post-quantum token covers the signature values inside them at its exact upper bound;

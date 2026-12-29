@@ -6,6 +6,7 @@ import * as c from './core.mjs';
 import { createAuthorityResolver } from './authority-history.mjs';
 import * as cades from './cades.mjs';
 import { validateCAdESMaterial } from './cades-validation.mjs';
+import { classicalDeadlinePolicy } from './classical-deadline.mjs';
 import { verificationOutcome } from './verification-result.mjs';
 import * as pades from './pades.mjs';
 import { extension, issueCertificate, name as distinguishedName } from './pki.mjs';
@@ -643,7 +644,7 @@ test('an upgrade to LT is refused for a CRL in the timestamp token that counts a
     );
 });
 
-test('a timestamp on its own: CRLs under an equivalent name count, the token helpers read no status', async (t) => {
+test('a timestamp on its own: CRLs under an equivalent name count, the token helpers read them but no OCSP response', async (t) => {
   const g = applicationFixture();
   t.after(() => g.close());
   const names = issuers(g),
@@ -667,7 +668,7 @@ test('a timestamp on its own: CRLs under an equivalent name count, the token hel
     'INVALID/CADES_CERTIFICATE_REVOKED',
   );
   assert.equal(await verify(token, [good, flip(revoking(g, 'tsa', names.equivalent))]), accepted);
-  // The helpers have no status input besides revokedAt, so the caller has to evaluate these records.
+  // The helpers read a CRL in the token. An OCSP response is for the caller to evaluate.
   const carrying = rewriteCMS(token, { crls: [revoking(g, 'tsa', names.same)] });
   assert.equal(cmsView(carrying).crls.length, 1);
   const trust = {
@@ -716,19 +717,38 @@ test('a timestamp on its own: CRLs under an equivalent name count, the token hel
     const { genTime } = helper(token, options);
     assert(Number.isInteger(genTime));
     for (const [value, unevaluatedRevocation] of [
-      [carrying, { crls: 1, ocsp: 0, other: 0 }],
+      [carrying],
       [answered, { crls: 0, ocsp: 1, other: 0 }],
     ]) {
-      // Both records revoke the TSA. The result says only that they were not evaluated.
-      assert.deepEqual(helper(value, options), {
-        ...helper(token, options),
-        unevaluatedRevocation,
-      });
+      // Both records revoke the TSA. For the OCSP response the result says only that it was not
+      // evaluated. The CRL counts until the deadline of its signature.
+      if (unevaluatedRevocation)
+        assert.deepEqual(helper(value, options), {
+          ...helper(token, options),
+          unevaluatedRevocation,
+        });
+      else
+        assert.throws(
+          () => helper(value, options),
+          (error) =>
+            summary(verificationOutcome(error)) ===
+            'INDETERMINATE/TSA_REVOCATION_AUTHENTICITY_UNPROVEN',
+        );
       assert.throws(() => helper(value, { ...options, revokedAt: epoch }), {
         code: 'TSA_TIME_OR_REVOCATION',
       });
     }
   }
+  // Before the deadline, here a later one that the caller gives, the same CRL revokes the TSA.
+  const external = { ...trust, signatureProfile: 'EXTERNAL-RFC3161' },
+    known = { policy: classicalDeadlinePolicy({ classicalDeadlines: { 'ecdsa-p256': at + 1 } }) };
+  assert.equal(
+    verifyTimestampToken(token, external, undefined, known).genTime,
+    verifyTimestampToken(token, external).genTime,
+  );
+  assert.throws(() => verifyTimestampToken(carrying, external, undefined, known), {
+    code: 'TSA_TIME_OR_REVOCATION',
+  });
 });
 
 test('a CERTCONCORD-PQ timestamp token that carries revocation records is refused', () => {

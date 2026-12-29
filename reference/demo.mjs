@@ -36,6 +36,7 @@ export async function runDemo({
   presentationTransport = 'openid4vp',
   grantType = 'pre-authorized',
   activationMode = 'HUMAN_WEBAUTHN',
+  credentialAlgorithm = 'ec',
   executionBinding = false,
   trustedTime = false,
   journalFactory = () => new Journal(),
@@ -505,6 +506,7 @@ export async function runDemo({
         rpID: policy.rpID,
         keyID: c.keyID(documentKey.publicKey),
         subjectID,
+        credentialAlgorithm,
       });
       bindings.active(binding.bindingID);
       ({ permit, activationEvidence } = authorizeHumanActivation({

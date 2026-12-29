@@ -1,0 +1,2099 @@
+{
+  "description": "The SignedData that a client assembles around its SignerInfo, against the held state: the three published ones, the same without the content, with the certificate and with a key identifier as the signer, each fault of the form and of each field, and the order of the rules.",
+  "note": "A source has a document, the member cms, a signature and the other parts of a right SignerInfo; those that are not here are the ones of signer-info-cases.json. tree writes the value as elements: a list is an element, with its tag in hexadecimal and then its members, or with an empty text for octets that only follow each other; another item is a part of the source by name, octets in hexadecimal or a number of zero octets. The parts signerInfo and signerInfoByKey are the SignerInfo with issuer and serial number and with the key identifier, signedDataType and contentType are object identifiers, content is the OCTET STRING of the content and certificate is the selected certificate. value is the argument itself, and characters is one character and how often it occurs. The values whole-ml-dsa-44, whole-ml-dsa-65 and whole-ml-dsa-87 are the examples of RFC 9882 Appendix B, for the keys and certificates of RFC 9881 Appendix C. The content of a source is base64, or one character of it and how often it occurs. The signature of long-content, over the signed attributes for a content of 65538 octets, and that of other-type-empty-content, for an empty content of another type, were made for this corpus with the published key of RFC 9881 Appendix C.1. The sources other-content-type and empty-content here and sha384 have no signature over their documents, so a case with one ends at the signature at the latest. held names a change of the held state, as in signer-info-cases.json. A result signed-data-consistent says nothing about other certificates, the revocation information or the unsigned attributes, and with detached it does not show that the content goes with the value.",
+  "sources": {
+    "other-content-type": {
+      "set": "ml-dsa-44",
+      "cms": {
+        "content": "Q29udGVudCBvZiBhbm90aGVyIHR5cGU=",
+        "contentType": "1.2.840.113549.1.9.16.1.4",
+        "digestAlgorithm": "2.16.840.1.101.3.4.2.3",
+        "signedAttributes": true
+      },
+      "document": "316d301a06092a864886f70d010903310d060b2a864886f70d0109100104304f06092a864886f70d010904314204405bb4cff98cf8ff285071c3d5f68def21418ab5344c090ab422cbfc3bae0838e0938e2e7b290192d0dbc4b329f81d6db684c1e19b7f542502ad5807d0aaed0433",
+      "signature": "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",
+      "parts": {
+        "version1": "020101",
+        "version3": "020103",
+        "issuerSerial": "303a3022310d300b060355040a1304494554463111300f060355040313084c414d50532057470214159ffe6f22fd5cc42c524df6fd5e28d0de38f34e",
+        "keyIdentifier": "8014329a07b1fabb48f52a309f11a1898f848e2322ff",
+        "digest": "300b0609608648016503040203",
+        "algorithm": "300b0609608648016503040311"
+      }
+    },
+    "empty-content": {
+      "set": "ml-dsa-44",
+      "cms": {"content": "", "contentType": "1.2.840.113549.1.7.1", "digestAlgorithm": "2.16.840.1.101.3.4.2.3", "signedAttributes": true},
+      "document": "316b301806092a864886f70d010903310b06092a864886f70d010701304f06092a864886f70d01090431420440cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e",
+      "signature": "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",
+      "parts": {
+        "version1": "020101",
+        "version3": "020103",
+        "issuerSerial": "303a3022310d300b060355040a1304494554463111300f060355040313084c414d50532057470214159ffe6f22fd5cc42c524df6fd5e28d0de38f34e",
+        "keyIdentifier": "8014329a07b1fabb48f52a309f11a1898f848e2322ff",
+        "digest": "300b0609608648016503040203",
+        "algorithm": "300b0609608648016503040311"
+      }
+    },
+    "long-content": {
+      "set": "ml-dsa-44",
+      "cms": {"content": ["A", 87384], "contentType": "1.2.840.113549.1.7.1", "digestAlgorithm": "2.16.840.1.101.3.4.2.3", "signedAttributes": true},
+      "document": "316b301806092a864886f70d010903310b06092a864886f70d010701304f06092a864886f70d010904314204408b62d676c8610997bb198f8e11f41a28546a4a57b7abd48c2b49d4f77fe8a7dde7a98bc6c500aba29f7b4f61f61bc625c086cebfdc5f11d03f50d03e3ecafe95",
+      "signature": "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",
+      "parts": {
+        "version1": "020101",
+        "version3": "020103",
+        "issuerSerial": "303a3022310d300b060355040a1304494554463111300f060355040313084c414d50532057470214159ffe6f22fd5cc42c524df6fd5e28d0de38f34e",
+        "keyIdentifier": "8014329a07b1fabb48f52a309f11a1898f848e2322ff",
+        "digest": "300b0609608648016503040203",
+        "algorithm": "300b0609608648016503040311"
+      }
+    },
+    "other-type-empty-content": {
+      "set": "ml-dsa-44",
+      "cms": {"content": "", "contentType": "1.2.840.113549.1.9.16.1.4", "digestAlgorithm": "2.16.840.1.101.3.4.2.3", "signedAttributes": true},
+      "document": "316d301a06092a864886f70d010903310d060b2a864886f70d0109100104304f06092a864886f70d01090431420440cf83e1357eefb8bdf1542850d66d8007d620e4050b5715dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e",
+      "signature": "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",
+      "parts": {
+        "version1": "020101",
+        "version3": "020103",
+        "issuerSerial": "303a3022310d300b060355040a1304494554463111300f060355040313084c414d50532057470214159ffe6f22fd5cc42c524df6fd5e28d0de38f34e",
+        "keyIdentifier": "8014329a07b1fabb48f52a309f11a1898f848e2322ff",
+        "digest": "300b0609608648016503040203",
+        "algorithm": "300b0609608648016503040311"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "whole-ml-dsa-44",
+      "rule": "published",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "value": "MIIKsAYJKoZIhvcNAQcCoIIKoTCCCp0CAQExDTALBglghkgBZQMEAgMwQwYJKoZIhvcNAQcBoDYENE1MLURTQS00NCBzaWduZWQtZGF0YSBleGFtcGxlIHdpdGggc2lnbmVkIGF0dHJpYnV0ZXMxggpCMIIKPgIBATA6MCIxDTALBgNVBAoTBElFVEYxETAPBgNVBAMTCExBTVBTIFdHAhQVn/5vIv1cxCxSTfb9XijQ3jjzTjALBglghkgBZQMEAgOgazAYBgkqhkiG9w0BCQMxCwYJKoZIhvcNAQcBME8GCSqGSIb3DQEJBDFCBEALv5NoEkfE3OkMRW4rKXw97hdFLivtQ/OVU4Pc/DrfWm3d7POpIxNQ4WCwyGDTWKwidWwcHZ9E3CT0Twj2gI/UMAsGCWCGSAFlAwQDEQSCCXTzX9ZSUYiiAjJ2USF/0b1KfyTnaJTCFymSXY/ZOE0++0F6BZ9HUQweqTlrfXUmpOLlYK+8Hd/zCmyjboKZZmCAKY4rPlbI4W9ndcowgSgawGixVsOvOBimudg4B5Tbo43cORwIPW6FdDrCa9eKgcGhbMIFTYFF7f9J3suzYmcj7H99nDJd3d9POqPW0J2NWz64UoxZP8iHOu78gd46yIwBRz9VYerDOBSOkZiU2kQUXGhCKmOogOES8Vg1TfV3esn7xeLbOhn4uyrpSOBx5bdC3BLRxvWdic+haOSFQns5uSrduRjXTaLi88tnVWknzfidCzKubzIxJ/7CMcEcXxu+L+dUOVXZvATV3FIddk9re8x54Z7gb0kHEyemJnf9uq+084pGB/LrIH5x+ZyYdzlZYs1a7XqEONK/VIuwD2E7UHcYDSROZAYRMFGoyqGKdwVD6/W1ElDYND6eX7Vqss4HjDuDi7qsha2j4oHet5JQWYeCSxSUsmwp+5E9S6p3g/30w4iAlEGQLGZV1H76m+4+JYWnHapiFFPQ4nxly+C6c6+hDaX+KONzdM/lt0eaJnxq9Nzrprw/ieIqX8A7Ov9t1MLVwd7W8Gc4auZec/8WrnDI/f7qaSU0Kt+kNN0oK2maZvLYbDyaDSlUyK4IXvqAFR5fbSgFmy7SY2TDc4k8JJ/KdBqSg8k0/tRemBiXE/YfltddyZqsD+vhoz5RXhl0DvyZbQwxW67bdgr6TgRKexRuWOQTR9CAWNitmPzmZDRqIxIhtbg3jtoXuJTg4OO3/tjhr+ZxCv5zsgcbUiJBiCsHRhuc1W1erOCRu+fknwXZBgF73WtFhDfDq8u9a00ejBTW4xMAXVfv3coIaknsDP+Di9LtvsXxhLsMaRr9bFZnfhcfU4/O0w+rGWbZ8l14y8ECh//OPjYQxmFvXaqV9r2Fz6KkslzwlerMq/MjFUjt6vNcxHaGEID/m+xzSJAB5/BzW0qkIBFoWIDHTkYo9wie7QI6cbgM7qbpTxJAbauPU0VYf2VUTTuGxVtb4aNQzMDYSBjHVDjZ3/o+kmkjrlBxl+Jvx7QelOGOVNhKMP7OwMIXj50txvWqRVlTXIvmp5Qv/NFJWQTJWDv608Mt5/4lbGqJBO7v9T7gfxvd1LWXmmd1X/T8oPg9rFI6rGNPNz7xoxs8xkAa+sBcoPmNQyk9q9srER8Fwi3eBGnUFuAq8nKfn+2LXh/Iuhxk6BFca1wC4Qa5PV4uiKjsUrKyWwux12Z3dAbtLIf9HNStu1l57KaiJ/XLkCsUsDVAcq8LGJHpuT0OOY/2Ai/JkE6CjJH9nEXQLgxWHadD0gJrQA8rnwVOccex7RjX7xkhh/0db3HxLf2fOFt6lyWgFK1uZKpLrp1fk6+U1hxk+EuUfdayrTOt5poNolRXaohINP7mZZj1yqGhWlbq0xkZt7xantZ5FB1QuT9hT5FiY4TFoB1Z5LJlXvLpM/QFB/4n9ZJifqqjKA6wMCWxBpsu4+ZOfaQkwvRZ+9+O8QIMlQaRqyMoZeSVh622QmUjuAw7EyYYKRR/sPkLe1SFXwFg6mcqrnABRGy2kHs2a63j4MIpev1DonKNWPbbBSzkqncPYpb6MHXQTiL1/uqbl/vUElNucQxvzsaCIDP0ULQiZLS5PUO18rjWa3BbEOner4MyAT2sQXj5fxHYmuT69JppafV9omZa30d2mUDDtz9Wy2xGRE8MvSrawsRNE5Hucc/tXZulBzOGPARtzKB3lgrXuQU9CyYSM3T387tM1o1AXmOJO/H4bhAbAqFeFnL1Wm/gFWFrocpVPNwAWRQj7NdteRMX/qE8nWMjGl1ax7wl3BPa8pDwC+6lpnVfGDzBNlwBzTHzoXtjGTTRuFi1Zpy6BgvAPuVZcxXC6Pg8EeodO1XH4pPKtPJ+tkCWLrnxzMur7oAPi5P3UZ/AEXrLiMw/f6oltVVDWvGD9T5OeemgB4fRzSG/0Sxu1WpMBm1va1v56GymUOu59MHb6jR2NpsGBRu1J/5FVoxghvitSA4ggAhkLmlndoNcW0ThHJx67WBJH78hgVHhjqBuaXwRlfocyqdrNw4B9iVAEx/sxldvF9pIvlsnRXKore8RF9p40fYz7GGc2+cbtdgCVyfpnt2u2reyvPgOAzw/Moms+AXs+LaxzHt6mrWIJOsuNtLwrwTEJu1tGkQiBwZwDlG+wb885YvMxAoAXU9s88jSWzEyfUS4ksMgG2CVrmfewHeFuLIFR9D1LZkFSmQTgWLKwdJw73XUgFOqHxzMTBkLoTAIQasTZKjC16OzCbwZv5e/PT7hqvQkic07PJLIjA41uhGnSyaN2ELYQYKQFcTAky5eHYaDHdJgMZTTKMn+k1SHYHCBYkzHToSoodOW7ezgjzkMJMAp3A/egYFrCHpOdmiCkE6ot2OCW8Ju9vxKQMWAXXelFOa7j3tVSqIUdvTjzyAGINsVU8ihKaSStO8khnOftb/aUj7eN36FHMwMeNH2LhXbwSJI++u4GWW3woD8ZUyo1mpH7xLmBrci7Phs7gFpHtJeIZpPBeG5MuEDpvzCHHBBrvUAEk8zuLLGYdlbb2PWGM6A3M+efSnjaY6JQS3GURQLA9BWMtuS5L3+ytm0FOOwOVCAhq2BN+vNwXm1XWqlEG1sbpAUbngWkpyipUT3GBBvjp+Ak3RIlciLQGcZ1IlXeg1EW9K8YhhLo49Oh3GDuf4CZgPULsHXqKcCr9lVDpff/kcxwVeXITQiFVykwjfEllXTgnxR3zQRP61P3aisQxwsaKgHKGzD5idGAzGQuwVgAs95xA/ka1ccMe8a5da+bKP/9QqnAFFtArVZpso0Xcy2D/iusW2bcBjiSANM4GnZwsyphF0WIK89aq/411WIz3zcXflJIW80fAy47VF8W340bSgc24AOrQlz38TEGLIcvqPvSMTQRVUdl2S9PgGo8cpPJ5+lm7FzJftRSTwYsaSwtOUM1hvvXbvcWfO3g8XMJbof8cWH7QeEPcan+ygxqbttArQ5Dk+BE4Rv/MBJUVi5E30IBHxWXx6OTwSljFDjBwt8bPVk7YMaBWMMY4KZw5jUnRakavONHDQDizfy7U0IRAEjKTxKTFaRk56+y839PF2Tlp63wO0UFzAyQVVkZ2uRzs/Q7xYbHEBpepGfq7C0w9Tp7fgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADhYkNA=="
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "certificate-present-ml-dsa-44",
+      "rule": "certificate",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate"], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "key-identifier-ml-dsa-44",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "detached-ml-dsa-44",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "detached", "certificate": "absent"}
+    },
+    {
+      "id": "whole-ml-dsa-65",
+      "rule": "published",
+      "source": "published-ml-dsa-65",
+      "signedData": {
+        "value": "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"
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "certificate-present-ml-dsa-65",
+      "rule": "certificate",
+      "source": "published-ml-dsa-65",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate"], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "key-identifier-ml-dsa-65",
+      "rule": "version",
+      "source": "published-ml-dsa-65",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "detached-ml-dsa-65",
+      "rule": "content",
+      "source": "published-ml-dsa-65",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "detached", "certificate": "absent"}
+    },
+    {
+      "id": "whole-ml-dsa-87",
+      "rule": "published",
+      "source": "published-ml-dsa-87",
+      "signedData": {
+        "value": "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"
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "certificate-present-ml-dsa-87",
+      "rule": "certificate",
+      "source": "published-ml-dsa-87",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate"], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "key-identifier-ml-dsa-87",
+      "rule": "version",
+      "source": "published-ml-dsa-87",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "detached-ml-dsa-87",
+      "rule": "content",
+      "source": "published-ml-dsa-87",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "detached", "certificate": "absent"}
+    },
+    {
+      "id": "plain",
+      "rule": "content",
+      "source": "plain",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "plain-detached",
+      "rule": "content",
+      "source": "plain",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "detached", "certificate": "absent"}
+    },
+    {
+      "id": "detached-with-certificate",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType"], ["a0", "certificate"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "detached", "certificate": "present"}
+    },
+    {
+      "id": "expired",
+      "rule": "held",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "held": "expired",
+      "expect": "certificate-expired"
+    },
+    {
+      "id": "other-content",
+      "rule": "held",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "held": "other-content",
+      "expect": "message-digest-mismatch"
+    },
+    {
+      "id": "without-cms",
+      "rule": "held",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "held": "without-cms",
+      "expect": "cms-input-invalid"
+    },
+    {
+      "id": "expired-and-not-a-string",
+      "rule": "held",
+      "source": "published-ml-dsa-44",
+      "signedData": {"value": null},
+      "held": "expired",
+      "expect": "certificate-expired"
+    },
+    {
+      "id": "other-content-and-not-a-string",
+      "rule": "held",
+      "source": "published-ml-dsa-44",
+      "signedData": {"value": null},
+      "held": "other-content",
+      "expect": "message-digest-mismatch"
+    },
+    {"id": "value-null", "rule": "text", "source": "published-ml-dsa-44", "signedData": {"value": null}, "expect": "signed-data-malformed"},
+    {"id": "value-number", "rule": "text", "source": "published-ml-dsa-44", "signedData": {"value": 1}, "expect": "signed-data-malformed"},
+    {
+      "id": "value-list",
+      "rule": "text",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "value": ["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"]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {"id": "value-empty", "rule": "text", "source": "published-ml-dsa-44", "signedData": {"value": ""}, "expect": "signed-data-malformed"},
+    {
+      "id": "value-line-feed",
+      "rule": "text",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "value": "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\n"
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "value-url-alphabet",
+      "rule": "text",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "value": "MIIKsAYJKoZIhvcNAQcCoIIKoTCCCp0CAQExDTALBglghkgBZQMEAgMwQwYJKoZIhvcNAQcBoDYENE1MLURTQS00NCBzaWduZWQtZGF0YSBleGFtcGxlIHdpdGggc2lnbmVkIGF0dHJpYnV0ZXMxggpCMIIKPgIBATA6MCIxDTALBgNVBAoTBElFVEYxETAPBgNVBAMTCExBTVBTIFdHAhQVn_5vIv1cxCxSTfb9XijQ3jjzTjALBglghkgBZQMEAgOgazAYBgkqhkiG9w0BCQMxCwYJKoZIhvcNAQcBME8GCSqGSIb3DQEJBDFCBEALv5NoEkfE3OkMRW4rKXw97hdFLivtQ_OVU4Pc_DrfWm3d7POpIxNQ4WCwyGDTWKwidWwcHZ9E3CT0Twj2gI_UMAsGCWCGSAFlAwQDEQSCCXTzX9ZSUYiiAjJ2USF_0b1KfyTnaJTCFymSXY_ZOE0--0F6BZ9HUQweqTlrfXUmpOLlYK-8Hd_zCmyjboKZZmCAKY4rPlbI4W9ndcowgSgawGixVsOvOBimudg4B5Tbo43cORwIPW6FdDrCa9eKgcGhbMIFTYFF7f9J3suzYmcj7H99nDJd3d9POqPW0J2NWz64UoxZP8iHOu78gd46yIwBRz9VYerDOBSOkZiU2kQUXGhCKmOogOES8Vg1TfV3esn7xeLbOhn4uyrpSOBx5bdC3BLRxvWdic-haOSFQns5uSrduRjXTaLi88tnVWknzfidCzKubzIxJ_7CMcEcXxu-L-dUOVXZvATV3FIddk9re8x54Z7gb0kHEyemJnf9uq-084pGB_LrIH5x-ZyYdzlZYs1a7XqEONK_VIuwD2E7UHcYDSROZAYRMFGoyqGKdwVD6_W1ElDYND6eX7Vqss4HjDuDi7qsha2j4oHet5JQWYeCSxSUsmwp-5E9S6p3g_30w4iAlEGQLGZV1H76m-4-JYWnHapiFFPQ4nxly-C6c6-hDaX-KONzdM_lt0eaJnxq9Nzrprw_ieIqX8A7Ov9t1MLVwd7W8Gc4auZec_8WrnDI_f7qaSU0Kt-kNN0oK2maZvLYbDyaDSlUyK4IXvqAFR5fbSgFmy7SY2TDc4k8JJ_KdBqSg8k0_tRemBiXE_YfltddyZqsD-vhoz5RXhl0DvyZbQwxW67bdgr6TgRKexRuWOQTR9CAWNitmPzmZDRqIxIhtbg3jtoXuJTg4OO3_tjhr-ZxCv5zsgcbUiJBiCsHRhuc1W1erOCRu-fknwXZBgF73WtFhDfDq8u9a00ejBTW4xMAXVfv3coIaknsDP-Di9LtvsXxhLsMaRr9bFZnfhcfU4_O0w-rGWbZ8l14y8ECh__OPjYQxmFvXaqV9r2Fz6KkslzwlerMq_MjFUjt6vNcxHaGEID_m-xzSJAB5_BzW0qkIBFoWIDHTkYo9wie7QI6cbgM7qbpTxJAbauPU0VYf2VUTTuGxVtb4aNQzMDYSBjHVDjZ3_o-kmkjrlBxl-Jvx7QelOGOVNhKMP7OwMIXj50txvWqRVlTXIvmp5Qv_NFJWQTJWDv608Mt5_4lbGqJBO7v9T7gfxvd1LWXmmd1X_T8oPg9rFI6rGNPNz7xoxs8xkAa-sBcoPmNQyk9q9srER8Fwi3eBGnUFuAq8nKfn-2LXh_Iuhxk6BFca1wC4Qa5PV4uiKjsUrKyWwux12Z3dAbtLIf9HNStu1l57KaiJ_XLkCsUsDVAcq8LGJHpuT0OOY_2Ai_JkE6CjJH9nEXQLgxWHadD0gJrQA8rnwVOccex7RjX7xkhh_0db3HxLf2fOFt6lyWgFK1uZKpLrp1fk6-U1hxk-EuUfdayrTOt5poNolRXaohINP7mZZj1yqGhWlbq0xkZt7xantZ5FB1QuT9hT5FiY4TFoB1Z5LJlXvLpM_QFB_4n9ZJifqqjKA6wMCWxBpsu4-ZOfaQkwvRZ-9-O8QIMlQaRqyMoZeSVh622QmUjuAw7EyYYKRR_sPkLe1SFXwFg6mcqrnABRGy2kHs2a63j4MIpev1DonKNWPbbBSzkqncPYpb6MHXQTiL1_uqbl_vUElNucQxvzsaCIDP0ULQiZLS5PUO18rjWa3BbEOner4MyAT2sQXj5fxHYmuT69JppafV9omZa30d2mUDDtz9Wy2xGRE8MvSrawsRNE5Hucc_tXZulBzOGPARtzKB3lgrXuQU9CyYSM3T387tM1o1AXmOJO_H4bhAbAqFeFnL1Wm_gFWFrocpVPNwAWRQj7NdteRMX_qE8nWMjGl1ax7wl3BPa8pDwC-6lpnVfGDzBNlwBzTHzoXtjGTTRuFi1Zpy6BgvAPuVZcxXC6Pg8EeodO1XH4pPKtPJ-tkCWLrnxzMur7oAPi5P3UZ_AEXrLiMw_f6oltVVDWvGD9T5OeemgB4fRzSG_0Sxu1WpMBm1va1v56GymUOu59MHb6jR2NpsGBRu1J_5FVoxghvitSA4ggAhkLmlndoNcW0ThHJx67WBJH78hgVHhjqBuaXwRlfocyqdrNw4B9iVAEx_sxldvF9pIvlsnRXKore8RF9p40fYz7GGc2-cbtdgCVyfpnt2u2reyvPgOAzw_Moms-AXs-LaxzHt6mrWIJOsuNtLwrwTEJu1tGkQiBwZwDlG-wb885YvMxAoAXU9s88jSWzEyfUS4ksMgG2CVrmfewHeFuLIFR9D1LZkFSmQTgWLKwdJw73XUgFOqHxzMTBkLoTAIQasTZKjC16OzCbwZv5e_PT7hqvQkic07PJLIjA41uhGnSyaN2ELYQYKQFcTAky5eHYaDHdJgMZTTKMn-k1SHYHCBYkzHToSoodOW7ezgjzkMJMAp3A_egYFrCHpOdmiCkE6ot2OCW8Ju9vxKQMWAXXelFOa7j3tVSqIUdvTjzyAGINsVU8ihKaSStO8khnOftb_aUj7eN36FHMwMeNH2LhXbwSJI--u4GWW3woD8ZUyo1mpH7xLmBrci7Phs7gFpHtJeIZpPBeG5MuEDpvzCHHBBrvUAEk8zuLLGYdlbb2PWGM6A3M-efSnjaY6JQS3GURQLA9BWMtuS5L3-ytm0FOOwOVCAhq2BN-vNwXm1XWqlEG1sbpAUbngWkpyipUT3GBBvjp-Ak3RIlciLQGcZ1IlXeg1EW9K8YhhLo49Oh3GDuf4CZgPULsHXqKcCr9lVDpff_kcxwVeXITQiFVykwjfEllXTgnxR3zQRP61P3aisQxwsaKgHKGzD5idGAzGQuwVgAs95xA_ka1ccMe8a5da-bKP_9QqnAFFtArVZpso0Xcy2D_iusW2bcBjiSANM4GnZwsyphF0WIK89aq_411WIz3zcXflJIW80fAy47VF8W340bSgc24AOrQlz38TEGLIcvqPvSMTQRVUdl2S9PgGo8cpPJ5-lm7FzJftRSTwYsaSwtOUM1hvvXbvcWfO3g8XMJbof8cWH7QeEPcan-ygxqbttArQ5Dk-BE4Rv_MBJUVi5E30IBHxWXx6OTwSljFDjBwt8bPVk7YMaBWMMY4KZw5jUnRakavONHDQDizfy7U0IRAEjKTxKTFaRk56-y839PF2Tlp63wO0UFzAyQVVkZ2uRzs_Q7xYbHEBpepGfq7C0w9Tp7fgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADhYkNA=="
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "octets-at-the-limit",
+      "rule": "text",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["30", 16774465]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "octets-one-over-the-limit",
+      "rule": "text",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["30", 16774466]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-over-limit"
+    },
+    {
+      "id": "characters-at-the-limit",
+      "rule": "text",
+      "source": "published-ml-dsa-44",
+      "signedData": {"characters": ["A", 22369624]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "characters-one-over-the-limit",
+      "rule": "text",
+      "source": "published-ml-dsa-44",
+      "signedData": {"characters": ["A", 22369625]},
+      "expect": "signed-data-over-limit"
+    },
+    {
+      "id": "over-the-limit-and-not-base64",
+      "rule": "text",
+      "source": "published-ml-dsa-44",
+      "signedData": {"characters": ["*", 22369628]},
+      "expect": "signed-data-over-limit"
+    },
+    {
+      "id": "trailing-octet",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["", ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]], "00"]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "outer-set",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["31", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "type-octet-string",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "04092a864886f70d010702", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {"id": "no-members", "rule": "form", "source": "published-ml-dsa-44", "signedData": {"tree": ["30"]}, "expect": "signed-data-malformed"},
+    {"id": "type-alone", "rule": "form", "source": "published-ml-dsa-44", "signedData": {"tree": ["30", "signedDataType"]}, "expect": "signed-data-malformed"},
+    {
+      "id": "outer-another-member",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]], "0500"]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "explicit-tag-1",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a1", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "explicit-absent",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "explicit-empty",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0"]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "explicit-two",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]], "0500"]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signed-data-alone",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signed-data-a-set",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["31", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signed-data-empty",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30"]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "version-octet-string",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "040101", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "version-empty",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "0200", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "version-not-minimal",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "02020001", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "version-absent",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "digests-a-sequence",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["30", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "digest-a-set",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "310b0609608648016503040203"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "digest-identifier-octet-string",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "300b0409608648016503040203"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "digest-empty",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "3000"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "digest-two-parameters",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest", "300f060960864801650304020a05000500"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "encap-a-set",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["31", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "encap-empty",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-type-octet-string",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "04092a864886f70d010701", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-not-explicit",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", "content"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-explicit-tag-1",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a1", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-explicit-empty",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-twice",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "encap-another-member",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"], "0500"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-constructed",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", ["24", "content"]]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-constructed-tag-alone",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "24344d4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e65642061747472696275746573"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-utf8-string",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "0c344d4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e65642061747472696275746573"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signers-a-sequence",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["30", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signers-absent",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signer-a-set",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", "31820a3e020101303a3022310d300b060355040a1304494554463111300f060355040313084c414d50532057470214159ffe6f22fd5cc42c524df6fd5e28d0de38f34e300b0609608648016503040203a06b301806092a864886f70d010903310b06092a864886f70d010701304f06092a864886f70d010904314204400bbf93681247c4dce90c456e2b297c3dee17452e2bed43f3955383dcfc3adf5a6dddecf3a9231350e160b0c860d358ac22756c1c1d9f44dc24f44f08f6808fd4300b060960864801650304031104820974f35fd6525188a202327651217fd1bd4a7f24e76894c21729925d8fd9384d3efb417a059f47510c1ea9396b7d7526a4e2e560afbc1ddff30a6ca36e8299666080298e2b3e56c8e16f6775ca3081281ac068b156c3af3818a6b9d8380794dba38ddc391c083d6e85743ac26bd78a81c1a16cc2054d8145edff49decbb3626723ec7f7d9c325ddddf4f3aa3d6d09d8d5b3eb8528c593fc8873aeefc81de3ac88c01473f5561eac338148e919894da44145c68422a63a880e112f158354df5777ac9fbc5e2db3a19f8bb2ae948e071e5b742dc12d1c6f59d89cfa168e485427b39b92addb918d74da2e2f3cb67556927cdf89d0b32ae6f323127fec231c11c5f1bbe2fe7543955d9bc04d5dc521d764f6b7bcc79e19ee06f49071327a62677fdbaafb4f38a4607f2eb207e71f99c9877395962cd5aed7a8438d2bf548bb00f613b5077180d244e6406113051a8caa18a770543ebf5b51250d8343e9e5fb56ab2ce078c3b838bbaac85ada3e281deb792505987824b1494b26c29fb913d4baa7783fdf4c388809441902c6655d47efa9bee3e2585a71daa621453d0e27c65cbe0ba73afa10da5fe28e37374cfe5b7479a267c6af4dceba6bc3f89e22a5fc03b3aff6dd4c2d5c1ded6f067386ae65e73ff16ae70c8fdfeea6925342adfa434dd282b699a66f2d86c3c9a0d2954c8ae085efa80151e5f6d28059b2ed26364c373893c249fca741a9283c934fed45e98189713f61f96d75dc99aac0febe1a33e515e19740efc996d0c315baedb760afa4e044a7b146e58e41347d08058d8ad98fce664346a231221b5b8378eda17b894e0e0e3b7fed8e1afe6710afe73b2071b522241882b07461b9cd56d5eace091bbe7e49f05d906017bdd6b458437c3abcbbd6b4d1e8c14d6e313005d57efddca086a49ec0cff838bd2edbec5f184bb0c691afd6c56677e171f538fced30fab1966d9f25d78cbc10287ffce3e3610c6616f5daa95f6bd85cfa2a4b25cf095eaccabf3231548edeaf35cc476861080ff9bec73489001e7f0735b4aa42011685880c74e4628f7089eed023a71b80ceea6e94f12406dab8f5345587f65544d3b86c55b5be1a350ccc0d84818c75438d9dffa3e926923ae507197e26fc7b41e94e18e54d84a30fecec0c2178f9d2dc6f5aa4559535c8be6a7942ffcd1495904c9583bfad3c32de7fe256c6a8904eeeff53ee07f1bddd4b5979a67755ff4fca0f83dac523aac634f373ef1a31b3cc6401afac05ca0f98d43293dabdb2b111f05c22dde0469d416e02af2729f9fed8b5e1fc8ba1c64e8115c6b5c02e106b93d5e2e88a8ec52b2b25b0bb1d766777406ed2c87fd1cd4adbb5979eca6a227f5cb902b14b0354072af0b1891e9b93d0e398ff6022fc9904e828c91fd9c45d02e0c561da743d2026b400f2b9f054e71c7b1ed18d7ef192187fd1d6f71f12dfd9f385b7a9725a014ad6e64aa4bae9d5f93af94d61c64f84b947dd6b2ad33ade69a0da254576a884834fee66598f5caa1a15a56ead31919b7bc5a9ed679141d50b93f614f91626384c5a01d59e4b2655ef2e933f40507fe27f592627eaaa3280eb03025b1069b2ee3e64e7da424c2f459fbdf8ef1020c950691ab232865e49587adb6426523b80c3b13261829147fb0f90b7b54855f0160ea672aae7001446cb6907b366bade3e0c2297afd43a2728d58f6db052ce4aa770f6296fa3075d04e22f5feea9b97fbd412536e710c6fcec6822033f450b42264b4b93d43b5f2b8d66b705b10e9deaf8332013dac4178f97f11d89ae4faf49a6969f57da2665adf47769940c3b73f56cb6c46444f0cbd2adac2c44d1391ee71cfed5d9ba50733863c046dcca077960ad7b9053d0b26123374f7f3bb4cd68d405e63893bf1f86e101b02a15e1672f55a6fe015616ba1ca553cdc00591423ecd76d791317fea13c9d63231a5d5ac7bc25dc13daf290f00beea5a6755f183cc1365c01cd31f3a17b631934d1b858b5669cba060bc03ee5597315c2e8f83c11ea1d3b55c7e293cab4f27eb640962eb9f1cccbabee800f8b93f7519fc0117acb88cc3f7faa25b555435af183f53e4e79e9a00787d1cd21bfd12c6ed56a4c066d6f6b5bf9e86ca650ebb9f4c1dbea3476369b06051bb527fe45568c6086f8ad480e208008642e696776835c5b44e11c9c7aed60491fbf218151e18ea06e697c1195fa1ccaa76b370e01f62540131fecc6576f17da48be5b274572a8adef1117da78d1f633ec619cdbe71bb5d8025727e99eddaedab7b2bcf80e033c3f3289acf805ecf8b6b1cc7b7a9ab58824eb2e36d2f0af04c426ed6d1a44220706700e51bec1bf3ce58bccc40a005d4f6cf3c8d25b31327d44b892c3201b6095ae67dec07785b8b20547d0f52d99054a64138162cac1d270ef75d48053aa1f1ccc4c190ba1300841ab1364a8c2d7a3b309bc19bf97bf3d3ee1aaf42489cd3b3c92c88c0e35ba11a74b268dd842d841829015c4c0932e5e1d86831dd2603194d328c9fe935487607081624cc74e84a8a1d396edece08f390c24c029dc0fde81816b087a4e766882904ea8b763825bc26ef6fc4a40c5805d77a514e6bb8f7b554aa21476f4e3cf200620db1553c8a129a492b4ef2486739fb5bfda523ede377e851ccc0c78d1f62e15dbc12248fbebb81965b7c280fc654ca8d66a47ef12e606b722ecf86cee01691ed25e219a4f05e1b932e103a6fcc21c7041aef500124f33b8b2c661d95b6f63d618ce80dccf9e7d29e3698e89412dc651140b03d05632db92e4bdfecad9b414e3b039508086ad8137ebcdc179b55d6aa5106d6c6e90146e7816929ca2a544f718106f8e9f8093744895c88b406719d489577a0d445bd2bc62184ba38f4e877183b9fe026603d42ec1d7a8a702afd9550e97dffe4731c15797213422155ca4c237c49655d3827c51df34113fad4fdda8ac431c2c68a807286cc3e62746033190bb056002cf79c40fe46b571c31ef1ae5d6be6ca3fff50aa700516d02b559a6ca345dccb60ff8aeb16d9b7018e248034ce069d9c2cca9845d1620af3d6aaff8d75588cf7cdc5df949216f347c0cb8ed517c5b7e346d281cdb800ead0973dfc4c418b21cbea3ef48c4d045551d9764bd3e01a8f1ca4f279fa59bb17325fb51493c18b1a4b0b4e50cd61bef5dbbdc59f3b783c5cc25ba1ff1c587ed07843dc6a7fb2831a9bb6d02b4390e4f8113846ffcc0495158b9137d08047c565f1e8e4f04a58c50e3070b7c6cf564ed831a05630c638299c398d49d16a46af38d1c34038b37f2ed4d08440123293c4a4c5691939ebecbcdfd3c5d93969eb7c0ed14173032415564676b91cecfd0ef161b1c40697a919fabb0b4c3d4e9edf8000000000000000000000000000000000000000000000000000000000e162434"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "another-member-at-the-end",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"], "0500"]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signers-twice",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "crls-before-certificates",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["30", "0500"]], ["a0", "certificate"], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "certificates-twice",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate"], ["a0", "certificate"], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "member-tag-2",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a2", ["30", "0500"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "length-indefinite",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["", "3080", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"], "0000"]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "length-three-octets-not-minimal",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["", "3083000a9d", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "length-four-octets",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["", "308400000a9d", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "length-one-too-long",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["", "30820a9e", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "digests-out-of-order",
+      "rule": "order-of-sets",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest", "300b0609608648016503040201"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "certificates-out-of-order",
+      "rule": "order-of-sets",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", "3000"], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "crls-out-of-order",
+      "rule": "order-of-sets",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["30", "0101ff"], ["30", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signers-out-of-order",
+      "rule": "order-of-sets",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo", "signerInfoByKey"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "crls-in-order",
+      "rule": "order-of-sets",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["30", "0500"], ["30", "0101ff"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "certificates-equal",
+      "rule": "order-of-sets",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", "certificate"], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "type-data",
+      "rule": "type",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "06092a864886f70d010701", ["a0", "content"]]},
+      "expect": "signed-data-type-mismatch"
+    },
+    {
+      "id": "type-compressed-data",
+      "rule": "type",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "060b2a864886f70d0109100109", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-type-mismatch"
+    },
+    {
+      "id": "type-with-one-more-arc",
+      "rule": "type",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "060a2a864886f70d01070201", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-type-mismatch"
+    },
+    {
+      "id": "certificate-choice-0",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a0", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "certificate-choice-1",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a1", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "certificate-choice-2",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a2", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "certificate-choice-3",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a3", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "certificate-choice-3-version-5",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "020105", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a3", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "certificate-choice-2-version-4",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "020104", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a2", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "crl-choice-other",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["a1", "0500"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "crl-choice-other-version-5",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "020105", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["a1", "0500"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "certificate-choice-4",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a4", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "certificate-a-set",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["31", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "crl-choice-0",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["a0", "0500"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "crl-choice-2",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["a2", "0500"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "crls-empty",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "crl-content-not-read",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", ["30", "ffff"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "other-certificate-content-not-read",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", ["30", "ffff"], "certificate"], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "no-signer",
+      "rule": "signers",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31"]]]]},
+      "expect": "signed-data-signer-count"
+    },
+    {
+      "id": "two-signers",
+      "rule": "signers",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey", "signerInfo"]]]]
+      },
+      "expect": "signed-data-signer-count"
+    },
+    {
+      "id": "two-equal-signers",
+      "rule": "signers",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo", "signerInfo"]]]]},
+      "expect": "signed-data-signer-count"
+    },
+    {
+      "id": "two-signers-version-3",
+      "rule": "signers",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey", "signerInfo"]]]]
+      },
+      "expect": "signed-data-signer-count"
+    },
+    {
+      "id": "three-signers",
+      "rule": "signers",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "3003020101", "signerInfoByKey", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-signer-count"
+    },
+    {
+      "id": "issuer-version-00",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020100", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "issuer-version-02",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020102", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "issuer-version-03",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020103", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "issuer-version-04",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020104", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "issuer-version-05",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020105", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "key-identifier-version-01",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020101", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "key-identifier-version-02",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020102", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "key-identifier-version-04",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020104", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "key-identifier-version-05",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020105", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "version-257",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "02020101", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "other-content-type-version-3",
+      "rule": "version",
+      "source": "other-content-type",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "other-content-type-version-1",
+      "rule": "version",
+      "source": "other-content-type",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "other-content-type-and-key-identifier",
+      "rule": "version",
+      "source": "other-content-type",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey"]]]]},
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "signer-unreadable",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "3003040101"]]]]},
+      "expect": "signer-info-malformed"
+    },
+    {
+      "id": "signer-empty",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "3000"]]]]},
+      "expect": "signer-info-malformed"
+    },
+    {
+      "id": "signer-unreadable-and-version",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020102", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "3003040101"]]]]},
+      "expect": "signer-info-malformed"
+    },
+    {
+      "id": "signer-unreadable-and-digest",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31"], ["30", "contentType", ["a0", "content"]], ["31", "3003040101"]]]]},
+      "expect": "signer-info-malformed"
+    },
+    {
+      "id": "signer-version-2",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", ["30", "020102", "issuerSerial", "digest", "attributes", "algorithm", "signature"]]
+            ]
+          ]
+        ]
+      },
+      "expect": "signer-version-mismatch"
+    },
+    {
+      "id": "digests-empty",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-digest-missing"
+    },
+    {
+      "id": "digests-other",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "300b0609608648016503040201"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-digest-missing"
+    },
+    {
+      "id": "digests-one-more-before",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "300b0609608648016503040201", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "digests-one-more-after",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest", "300b060960864801650304020a"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "digests-twice",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "digests-null",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "300d06096086480165030402030500"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-digest-parameters"
+    },
+    {
+      "id": "digests-integer-parameters",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "300e0609608648016503040203020100"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-digest-parameters"
+    },
+    {
+      "id": "digests-with-and-without-null",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest", "300d06096086480165030402030500"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-digest-parameters"
+    },
+    {
+      "id": "digests-other-with-null",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest", "300d06096086480165030402010500"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "digests-other-with-null-alone",
+      "rule": "digests",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "300d06096086480165030402010500"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-digest-missing"
+    },
+    {
+      "id": "sha384-digest-sha384",
+      "rule": "digests",
+      "source": "sha384",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "sha384-digest-sha512",
+      "rule": "digests",
+      "source": "sha384",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "300b0609608648016503040203"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-digest-missing"
+    },
+    {
+      "id": "content-type-differs",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "060b2a864886f70d0109100104", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-content-type-mismatch"
+    },
+    {
+      "id": "content-type-data-for-another",
+      "rule": "content",
+      "source": "other-content-type",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "06092a864886f70d010701", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-content-type-mismatch"
+    },
+    {
+      "id": "content-last-octet",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "04344d4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e65642061747472696275746572"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "content-first-octet",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "04344c4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e65642061747472696275746573"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "content-shorter",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "04334d4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e656420617474726962757465"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "content-longer",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "04354d4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e6564206174747269627574657300"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "content-empty",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "0400"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "empty-content",
+      "rule": "content",
+      "source": "empty-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "empty-content-absent",
+      "rule": "content",
+      "source": "empty-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType"], ["31", "signerInfo"]]]]},
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "empty-content-one-octet",
+      "rule": "content",
+      "source": "empty-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "040100"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "certificates-empty",
+      "rule": "certificate",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-certificate-missing"
+    },
+    {
+      "id": "certificate-of-another-form",
+      "rule": "certificate",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "3000"], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-certificate-missing"
+    },
+    {
+      "id": "certificate-last-octet",
+      "rule": "certificate",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["a0", "30820f943082060aa0030201020214159ffe6f22fd5cc42c524df6fd5e28d0de38f34e300b06096086480165030403113022310d300b060355040a1304494554463111300f060355040313084c414d5053205747301e170d3230303230333034333231305a170d3430303132393034333231305a3022310d300b060355040a1304494554463111300f060355040313084c414d505320574730820532300b06096086480165030403110382052100d7b2b47254aae0db45e7930d4a98d2c97d8f1397d1789dafa17024b316e9bec94fc9946d42f19b79a7413bbaa33e7149cb42ed5115693ac041facb988adeb5fe0e1d8631184995b592c397d2294e2e14f90aa414ba3826899ac43f4cccacbc26e9a832b95118d5cb433cbef9660b00138e0817f61e762ca274c36ad554eb22aac1162e4ab01acba1e38c4efd8f80b65b333d0f72e55dfe71ce9c1ebb9889e7c56106c0fd73803a2aecfeafded7aa3cb2ceda54d12bd8cd36a78cf975943b47abd25e880ac452e5742ed1e8d1a82afa86e590c758c15ae4d2840d92bca1a5090f40496597fca7d8b9513f1a1bda6e950aaa98de467507d4a4f5a4f0599216582c3572f62eda8905ab3581670c4a02777a33e0ca7295fd8f4ff6d1a0a3a7683d65f5f5f7fc60da023e826c5f92144c02f7d1ba1075987553ea9367fcd76d990b7fa99cd45afdb8836d43e459f5187df058479709a01ea6835935fa70460990cd3dc1ba401ba94bab1dde41ac67ab3319dcaca06048d4c4eef27ee13a9c17d0538f430f2d642dc2415660de78877d8d8abc72523978c042e4285f4319846c44126242976844c10e556ba215b5a719e59d0c6b2a96d39859071fdcc2cde7524a7bedae54e85b318e854e8fe2b2f3edfac9719128270aafd1e5044c3a4fdafd9ff31f90784b8e8e4596144a0daf586511d3d9962b9ea95af197b4e5fc60f2b1ed15de3a5bef5f89bdc79d91051d9b2816e74fa54531efdc1cbe74d448857f476bcd58f21c0b653b3b76a4e076a6559a302718555cc63f74859aabab925f023861ca8cd0f7badb2871f67d55326d7451135ad45f4a1ba69118fbb2c8a30eec9392ef3f977066c9add5c710cc647b1514d217d958c7017c3e90fd20c04e674b90486e9370a31a001d32f473979e4906749e7e477fa0b74508f8a5f2378312b83c25bd388ca0b0fff7478baf42b71667edaac97c46b129643e586e5b055a0c211946d4f36e675bed5860fa042a315d9826164d6a9237c35a5fbf495490a5bd4df248b95c4aae7784b605673166ac4245b5b4b082a09e9323e62f2078c5b76783446defd736ad3a3702d49b089844900a61833397bc4419b30d7a97a0b387c1911474c4d41b53e32a977acb6f0ea75db65bb39e59e701e76957def6f2d44559c31a77122b5204e3b5c219f1688b14ed0bc0b801b3e6e82dcd43e9c0e9f41744cd9815bd1bc8820d8bb123f04facd1b1b685dd5a2b1b8dbbf3ed933670f095a180b4f192d08b10b8fabbdfcc2b24518e32eea0a5e0c904ca844780083f3b0cd2d0b8b6af67bc355b9494025dc7b0a78fa80e3a2dbfeb51328851d6078198e9493651ae787ec0251f922ba30e9f51df62a6d72784cf3dd205393176dfa324a512bd94970a36dd34a514a86791f0eb36f0145b09ab64651b4a0313b299611a2a1c48891627598768a3114060ba4443486df51522a1ce88b30985c216f8e6ed178dd567b304a0d4cafba882a28342f17a9aa26ae58db630083d2c358fdf566c3f5d62a428567bc9ea8ce95caa0f35474b0bfa8f339a250ab4dfcf2083be8eefbc1055e18fe15370eecb260566d83ff06b211aaec43ca29b54ccd00f8815a2465ef0b46515cc7e41f3124f09efff739309ab58b29a1459a00bce5038e938c9678f72eb0e4ee5fdaae66d9f8573fc97fc42b4959f4bf8b61d78433e86b0335d6e9191c4d8bf487b3905c108cfd6ac24b0ceb7dcb7cf51f84d0ed687b95eaeb1c533c06f0d97023d92a70825837b59ba6cb7d4e56b0a87c203862ae8f315ba5925e8edefa679369a2202766151f16a965f9f81ece76cc070b55869e4db9784cf05c830b3242c8312a3423040300e0603551d0f0101ff040403020186300f0603551d130101ff040530030101ff301d0603551d0e04160414329a07b1fabb48f52a309f11a1898f848e2322ff300b0609608648016503040311038209750067a8951fc308e12f6867611fdc254bf4bcb514f7f5f2fdeb72fa8e1a030061677b84cd275597d83154195966b141670cb0e88113460d978a1a7a3895c11ca41995775c09d64ddeb47bc87c4e8bf1c9327fc4afd5c3786553e17d629b0f27142765481432b5e7ccd0ba61e51cad3dd8f95938c235ebeceeaf8b16ae3366f300c5358ec7be9eb23a1ea1a3da58686704f0483f968a6e4b1f89670a0134b36a18d6c727dc9b027b12794793a48c7ab66edf57ac18113914c00d0a11b65a652f47771337bf743666fca95bcbd39121ae0750bec55ad5a8cbce98e538ae523947d6929976330fca3fc95c01d1403b49e5cba81812f43650dd01310934279ecd07ccab34c2ca30a7d3dd5092e1630e1423cc9fac43a1b4db0e3d970f0aa66d404ae87b04b4cf72ecfb67eacba4d8cd8e65baeeb47afa11cc2b8ef8992288667b8edef54a9e2767b632e1498735b28c6f60f08b5969e5e26dd7ca396b9e5cc3e12a1e73623602328d64a08ef4a29af35711cc870d26373bb1b9eb2effe12973544c44a7e2cdf203244f53b37a6d523237d89f06f6f5534ed63113c8f00eff7fdcd509a2d8c7cef29bd3fb186a4c8c362b3d442939a29076ee32716b8fae5100d81a07215cdb1c79bddfbdc14f52e37318d1e526db84d160fb8da1c06dbce15955cdc2d6fd78a2a5a58df239ce366c6d90b32e8bd47fc1fd1309e86294c0c3b51ce77e6dfb6f6722e68f4c3ff2eb4c346931506e743bb021998b80f43f6e3d3c9fe54777c0f65800e947f9043290e14b01b63f8e26c301380942866c74b4a902ce491c0c950544cf0c6938eacb32eb30266ce82c4d0a36c511ea8ff7c409549a3a8264ca983d8c6d5e035f244243a775758aac992b58844b7110d3f87c9bba19dd8a8d2ab1294e0555ec4995a548dc56cce35a05dc48aca7555b1641dde3d197fcdf35d12f09aaf3e6a72775cd18249a21e70edac6710db6a21e1c0561192dd0119133640cfff20f3187978516bfd6cbe66ce1071b1246f4ba937df901b3ed35069eebdfff65459fb9b777ae9298a7a49ac24f4020795de5dee8dbcf20a241b6e814368f4b8fa42af8be892d9e1e38ae4bf5a47cfd46a398e4b3186471e24534fb139860b25c63f2dbf85a53d86488c83dff09ae20a9bf83145f20187f0e822bd475998d3b967011964eed8db9778054efcc6ccb69074bba996624b4741c5710362de9d4f8de4b10f6db1e9f8098f4024593ea073893cb1fe7b959c50fefc401b3cacdea8c2a17135ba9df90ab7f31de339a2d6f856c71edcfb00e5a3d73201fbec4b4a79b9728ad70cda0b898121574f60d959b408c108af1ab0aa47dff372609f3186c063c572cb89089f2a218ea402cb072fcbc895a6a38478ce402d5082c3e0572c2322cc20996ca968da35d7b2edbc0623be61650901205f10271155b539f81d006db8d7b67a4edeef677e6dac9c789be55001574eeea8797f7f52e4bb021b98e2088dcc8d6934e80dc165d1c714449b0bcfaf325ab5967b7307ec2937b3492425bf63b8abbd3ed97da1d15b5483fa64cf71a49c4d3b4b78200d1f509206f2c104bfe3696e3c80036db00a5e11da05a5ff4da0ffb99567f81399e6ca969b111b6c7b6fce549e6b4d89d459381ea9166e9bb3072089db94ae0d1afe5f29fce190e77adba643494191cdaba3ead9297c3c606332b74697f19c09c4be2a341fd6145129ae856c3abbbc1bb8b05e0b7840ff164414a9da44e54146cd4c5de0c4e4ecb2591412b4e7bdc450d06a4ad3a0d1406f306e381ec291f2c3b3bc49f8b7e048c0ce2734830b48a79d35fcc5a62a9454800a30f4b3eb7a268bab64c12100d712151bf5f12163bed029e8abf1ca6e7b7b1286a733f532dae511091aab0fffcfd4464ee5663888f9859b44ba765360ffff434f12af1fc6bccdb5a71947149dc7689dff24d6ba6b63e6cc23140e32934b6e9da765b43320118b8a811f89c3d1b7ff21530e77a91cae3557ac7c784ff8263500bc82560030d6c6e74eee817fc2c63402752e59ef43916d3d83c21686436e9034dda6c974f2108b174eaa1f73121c9add500cecd8618b302bedad72b62f793bd0f70ba8c5e16cf4abeddd51196816d019517d1e25fb62c9f79d9232fdf1ceec604f8dda5f7145541c5793b9c5ae1589588a49a6e6174614ea012933a192b3b084725b465bb1a22ccb4b60cf3ca142f7683a8267fb6b0a8dc0b3a5f63ab60443f6c7ee70e9b5b067adfdc33960f88961e8b6a8a31e61cbc0096888f06346637ecece196291b95e3b8c579df27010e631eba3634c766a933d7f4e20811946bb87e97f7e7bade957e4c52d72676af91ac771ec351f36411e2b2cc8327611037cf0df4e3b947a87ef5e2b57955b137c981105af76d6251cc14cdb3f430ed6b9f514404ce7a69bb000d5f62c7e876b57f40f262e6a3e6be91ed0af7c8b5b74b160f3c661d735799d5fb47685135c5551f69a09444f5f01295f539a8227d271e4849fbc8906cf57e67ea5e150df5f13b0b412f97b21840b82e4d71739d1bec5ef9e58b047d52dfe0f3926d5d48a4bb81764e10813070436e8bfaa75dbc90ffb6ecb0604a1338206f34725c689fcb1687acb444b533d4c4da9846192825c03d9cc9a1685bcdd367b3f413b2334ff3096ebc146d7646fac3856b9ba18ed815d8ea941404f7280eeca60217c017d4f1467f3ad0e41e31c4ff351b14f59ffc9d19f3dca6c0b8c4d8b10eaa6e3b8b4c3c1f17d0786f86140d0476db3f3097308d2f3830165192235db185fdde8d19708c664927fd75529e2911e8114bf73e2e2d8e52f42bf49c62f171887442596354fca15a730c97f70b6f60a40456483017ac59f49606479ea17279b782d6e0d6f2bff01ad626236102e77f8594e179005707fb72f339b6737abab0ae8af850c380f81e5c40c539bc3bf52c57162f3bc91cc5c97c21cbe67552ba45c231ac2bf836de2a3ae4b1e1b4517d20a546d0cb4bc7207d4ada0783db1ca5dd327c8c268a3b16ff1eef8a7e4bed382b21d3b4c0f9c9d357558747beecbd470c12bcc75d63859bcf94a2621700b3b51220dba6edfc8044512e40bce1e32144142329c76695c045b268a5b7771f2287f2a6e84c4622058c891ed34cb618475056c64603f2d7d4720ba83e1d1050c3408d8b3ef086e6a7b6f074df5aca73b2a2bde084444b39be566769223373913cab3c8d3ac8cbf168719a8f052d2d6091789386fee5e1b306d7ec4be2558caa091e2fcc32c355702e971a3f3ac1da421317f3160e2d7a27b71ed2342065bbf104070c3942494a5257607798a0afb6c3c6cbd9eaf1f2ff070d233637454762767b839294a6d612282f3e3f496d939ba0b6bbd2dae5ebeeef101f232d6e97c2c4dff3f40000000000000000000000000017263842"],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-certificate-missing"
+    },
+    {
+      "id": "certificate-after-another",
+      "rule": "certificate",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "3000", "certificate"], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "certificate-before-another-of-65536-octets",
+      "rule": "certificate",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["30", 65536]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "certificate-and-crl",
+      "rule": "certificate",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate"], ["a1", ["30", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "signer-content-65535",
+      "rule": "signer",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", ["30", "version1", "issuerSerial", "digest", "attributes", "algorithm", "signature", ["", "a182f5bd", 62909]]]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "signer-content-65536",
+      "rule": "signer",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", ["30", "version1", "issuerSerial", "digest", "attributes", "algorithm", "signature", ["", "a182f5be", 62910]]]
+            ]
+          ]
+        ]
+      },
+      "expect": "signer-info-malformed"
+    },
+    {
+      "id": "signature-last-octet",
+      "rule": "signer",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              [
+                "31",
+                ["30", "version1", "issuerSerial", "digest", "attributes", "algorithm", "04820974f35fd6525188a202327651217fd1bd4a7f24e76894c21729925d8fd9384d3efb417a059f47510c1ea9396b7d7526a4e2e560afbc1ddff30a6ca36e8299666080298e2b3e56c8e16f6775ca3081281ac068b156c3af3818a6b9d8380794dba38ddc391c083d6e85743ac26bd78a81c1a16cc2054d8145edff49decbb3626723ec7f7d9c325ddddf4f3aa3d6d09d8d5b3eb8528c593fc8873aeefc81de3ac88c01473f5561eac338148e919894da44145c68422a63a880e112f158354df5777ac9fbc5e2db3a19f8bb2ae948e071e5b742dc12d1c6f59d89cfa168e485427b39b92addb918d74da2e2f3cb67556927cdf89d0b32ae6f323127fec231c11c5f1bbe2fe7543955d9bc04d5dc521d764f6b7bcc79e19ee06f49071327a62677fdbaafb4f38a4607f2eb207e71f99c9877395962cd5aed7a8438d2bf548bb00f613b5077180d244e6406113051a8caa18a770543ebf5b51250d8343e9e5fb56ab2ce078c3b838bbaac85ada3e281deb792505987824b1494b26c29fb913d4baa7783fdf4c388809441902c6655d47efa9bee3e2585a71daa621453d0e27c65cbe0ba73afa10da5fe28e37374cfe5b7479a267c6af4dceba6bc3f89e22a5fc03b3aff6dd4c2d5c1ded6f067386ae65e73ff16ae70c8fdfeea6925342adfa434dd282b699a66f2d86c3c9a0d2954c8ae085efa80151e5f6d28059b2ed26364c373893c249fca741a9283c934fed45e98189713f61f96d75dc99aac0febe1a33e515e19740efc996d0c315baedb760afa4e044a7b146e58e41347d08058d8ad98fce664346a231221b5b8378eda17b894e0e0e3b7fed8e1afe6710afe73b2071b522241882b07461b9cd56d5eace091bbe7e49f05d906017bdd6b458437c3abcbbd6b4d1e8c14d6e313005d57efddca086a49ec0cff838bd2edbec5f184bb0c691afd6c56677e171f538fced30fab1966d9f25d78cbc10287ffce3e3610c6616f5daa95f6bd85cfa2a4b25cf095eaccabf3231548edeaf35cc476861080ff9bec73489001e7f0735b4aa42011685880c74e4628f7089eed023a71b80ceea6e94f12406dab8f5345587f65544d3b86c55b5be1a350ccc0d84818c75438d9dffa3e926923ae507197e26fc7b41e94e18e54d84a30fecec0c2178f9d2dc6f5aa4559535c8be6a7942ffcd1495904c9583bfad3c32de7fe256c6a8904eeeff53ee07f1bddd4b5979a67755ff4fca0f83dac523aac634f373ef1a31b3cc6401afac05ca0f98d43293dabdb2b111f05c22dde0469d416e02af2729f9fed8b5e1fc8ba1c64e8115c6b5c02e106b93d5e2e88a8ec52b2b25b0bb1d766777406ed2c87fd1cd4adbb5979eca6a227f5cb902b14b0354072af0b1891e9b93d0e398ff6022fc9904e828c91fd9c45d02e0c561da743d2026b400f2b9f054e71c7b1ed18d7ef192187fd1d6f71f12dfd9f385b7a9725a014ad6e64aa4bae9d5f93af94d61c64f84b947dd6b2ad33ade69a0da254576a884834fee66598f5caa1a15a56ead31919b7bc5a9ed679141d50b93f614f91626384c5a01d59e4b2655ef2e933f40507fe27f592627eaaa3280eb03025b1069b2ee3e64e7da424c2f459fbdf8ef1020c950691ab232865e49587adb6426523b80c3b13261829147fb0f90b7b54855f0160ea672aae7001446cb6907b366bade3e0c2297afd43a2728d58f6db052ce4aa770f6296fa3075d04e22f5feea9b97fbd412536e710c6fcec6822033f450b42264b4b93d43b5f2b8d66b705b10e9deaf8332013dac4178f97f11d89ae4faf49a6969f57da2665adf47769940c3b73f56cb6c46444f0cbd2adac2c44d1391ee71cfed5d9ba50733863c046dcca077960ad7b9053d0b26123374f7f3bb4cd68d405e63893bf1f86e101b02a15e1672f55a6fe015616ba1ca553cdc00591423ecd76d791317fea13c9d63231a5d5ac7bc25dc13daf290f00beea5a6755f183cc1365c01cd31f3a17b631934d1b858b5669cba060bc03ee5597315c2e8f83c11ea1d3b55c7e293cab4f27eb640962eb9f1cccbabee800f8b93f7519fc0117acb88cc3f7faa25b555435af183f53e4e79e9a00787d1cd21bfd12c6ed56a4c066d6f6b5bf9e86ca650ebb9f4c1dbea3476369b06051bb527fe45568c6086f8ad480e208008642e696776835c5b44e11c9c7aed60491fbf218151e18ea06e697c1195fa1ccaa76b370e01f62540131fecc6576f17da48be5b274572a8adef1117da78d1f633ec619cdbe71bb5d8025727e99eddaedab7b2bcf80e033c3f3289acf805ecf8b6b1cc7b7a9ab58824eb2e36d2f0af04c426ed6d1a44220706700e51bec1bf3ce58bccc40a005d4f6cf3c8d25b31327d44b892c3201b6095ae67dec07785b8b20547d0f52d99054a64138162cac1d270ef75d48053aa1f1ccc4c190ba1300841ab1364a8c2d7a3b309bc19bf97bf3d3ee1aaf42489cd3b3c92c88c0e35ba11a74b268dd842d841829015c4c0932e5e1d86831dd2603194d328c9fe935487607081624cc74e84a8a1d396edece08f390c24c029dc0fde81816b087a4e766882904ea8b763825bc26ef6fc4a40c5805d77a514e6bb8f7b554aa21476f4e3cf200620db1553c8a129a492b4ef2486739fb5bfda523ede377e851ccc0c78d1f62e15dbc12248fbebb81965b7c280fc654ca8d66a47ef12e606b722ecf86cee01691ed25e219a4f05e1b932e103a6fcc21c7041aef500124f33b8b2c661d95b6f63d618ce80dccf9e7d29e3698e89412dc651140b03d05632db92e4bdfecad9b414e3b039508086ad8137ebcdc179b55d6aa5106d6c6e90146e7816929ca2a544f718106f8e9f8093744895c88b406719d489577a0d445bd2bc62184ba38f4e877183b9fe026603d42ec1d7a8a702afd9550e97dffe4731c15797213422155ca4c237c49655d3827c51df34113fad4fdda8ac431c2c68a807286cc3e62746033190bb056002cf79c40fe46b571c31ef1ae5d6be6ca3fff50aa700516d02b559a6ca345dccb60ff8aeb16d9b7018e248034ce069d9c2cca9845d1620af3d6aaff8d75588cf7cdc5df949216f347c0cb8ed517c5b7e346d281cdb800ead0973dfc4c418b21cbea3ef48c4d045551d9764bd3e01a8f1ca4f279fa59bb17325fb51493c18b1a4b0b4e50cd61bef5dbbdc59f3b783c5cc25ba1ff1c587ed07843dc6a7fb2831a9bb6d02b4390e4f8113846ffcc0495158b9137d08047c565f1e8e4f04a58c50e3070b7c6cf564ed831a05630c638299c398d49d16a46af38d1c34038b37f2ed4d08440123293c4a4c5691939ebecbcdfd3c5d93969eb7c0ed14173032415564676b91cecfd0ef161b1c40697a919fabb0b4c3d4e9edf8000000000000000000000000000000000000000000000000000000000e162435"]
+              ]
+            ]
+          ]
+        ]
+      },
+      "expect": "signature-invalid"
+    },
+    {
+      "id": "names-certificate",
+      "rule": "signer",
+      "source": "names-certificate",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate"], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "present"}
+    },
+    {
+      "id": "names-other-certificate",
+      "rule": "signer",
+      "source": "names-other-certificate",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signing-certificate-mismatch"
+    },
+    {
+      "id": "copies-other-algorithm",
+      "rule": "signer",
+      "source": "copies-other-algorithm",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "algorithm-protection-signature-mismatch"
+    },
+    {
+      "id": "type-and-form",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "06092a864886f70d010701", ["a0", "3000"], "0500"]},
+      "expect": "signed-data-type-mismatch"
+    },
+    {
+      "id": "form-and-unsupported",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["30", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a3", "0500"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "unsupported-and-signers",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "certificate", ["a3", "0500"]], ["31"]]]]
+      },
+      "expect": "signed-data-unsupported"
+    },
+    {
+      "id": "signers-and-version",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "020102", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfoByKey", "signerInfo"]]]]
+      },
+      "expect": "signed-data-signer-count"
+    },
+    {
+      "id": "version-and-digest",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "020102", ["31"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-version-mismatch"
+    },
+    {
+      "id": "digest-and-content-type",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31"], ["30", "060b2a864886f70d0109100104", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-digest-missing"
+    },
+    {
+      "id": "digest-parameters-and-content-type",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version3", ["31", "300d06096086480165030402030500"], ["30", "060b2a864886f70d0109100104", ["a0", "content"]], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-digest-parameters"
+    },
+    {
+      "id": "content-type-and-content",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version3",
+              ["31", "digest"],
+              ["30", "060b2a864886f70d0109100104", ["a0", "04344d4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e65642061747472696275746572"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-content-type-mismatch"
+    },
+    {
+      "id": "content-and-certificate",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "04344d4c2d4453412d3434207369676e65642d64617461206578616d706c652077697468207369676e65642061747472696275746572"]],
+              ["a0"],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "certificate-and-signer",
+      "rule": "order",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["a0"],
+              [
+                "31",
+                ["30", "version1", "issuerSerial", "digest", "attributes", "algorithm", "04820974f35fd6525188a202327651217fd1bd4a7f24e76894c21729925d8fd9384d3efb417a059f47510c1ea9396b7d7526a4e2e560afbc1ddff30a6ca36e8299666080298e2b3e56c8e16f6775ca3081281ac068b156c3af3818a6b9d8380794dba38ddc391c083d6e85743ac26bd78a81c1a16cc2054d8145edff49decbb3626723ec7f7d9c325ddddf4f3aa3d6d09d8d5b3eb8528c593fc8873aeefc81de3ac88c01473f5561eac338148e919894da44145c68422a63a880e112f158354df5777ac9fbc5e2db3a19f8bb2ae948e071e5b742dc12d1c6f59d89cfa168e485427b39b92addb918d74da2e2f3cb67556927cdf89d0b32ae6f323127fec231c11c5f1bbe2fe7543955d9bc04d5dc521d764f6b7bcc79e19ee06f49071327a62677fdbaafb4f38a4607f2eb207e71f99c9877395962cd5aed7a8438d2bf548bb00f613b5077180d244e6406113051a8caa18a770543ebf5b51250d8343e9e5fb56ab2ce078c3b838bbaac85ada3e281deb792505987824b1494b26c29fb913d4baa7783fdf4c388809441902c6655d47efa9bee3e2585a71daa621453d0e27c65cbe0ba73afa10da5fe28e37374cfe5b7479a267c6af4dceba6bc3f89e22a5fc03b3aff6dd4c2d5c1ded6f067386ae65e73ff16ae70c8fdfeea6925342adfa434dd282b699a66f2d86c3c9a0d2954c8ae085efa80151e5f6d28059b2ed26364c373893c249fca741a9283c934fed45e98189713f61f96d75dc99aac0febe1a33e515e19740efc996d0c315baedb760afa4e044a7b146e58e41347d08058d8ad98fce664346a231221b5b8378eda17b894e0e0e3b7fed8e1afe6710afe73b2071b522241882b07461b9cd56d5eace091bbe7e49f05d906017bdd6b458437c3abcbbd6b4d1e8c14d6e313005d57efddca086a49ec0cff838bd2edbec5f184bb0c691afd6c56677e171f538fced30fab1966d9f25d78cbc10287ffce3e3610c6616f5daa95f6bd85cfa2a4b25cf095eaccabf3231548edeaf35cc476861080ff9bec73489001e7f0735b4aa42011685880c74e4628f7089eed023a71b80ceea6e94f12406dab8f5345587f65544d3b86c55b5be1a350ccc0d84818c75438d9dffa3e926923ae507197e26fc7b41e94e18e54d84a30fecec0c2178f9d2dc6f5aa4559535c8be6a7942ffcd1495904c9583bfad3c32de7fe256c6a8904eeeff53ee07f1bddd4b5979a67755ff4fca0f83dac523aac634f373ef1a31b3cc6401afac05ca0f98d43293dabdb2b111f05c22dde0469d416e02af2729f9fed8b5e1fc8ba1c64e8115c6b5c02e106b93d5e2e88a8ec52b2b25b0bb1d766777406ed2c87fd1cd4adbb5979eca6a227f5cb902b14b0354072af0b1891e9b93d0e398ff6022fc9904e828c91fd9c45d02e0c561da743d2026b400f2b9f054e71c7b1ed18d7ef192187fd1d6f71f12dfd9f385b7a9725a014ad6e64aa4bae9d5f93af94d61c64f84b947dd6b2ad33ade69a0da254576a884834fee66598f5caa1a15a56ead31919b7bc5a9ed679141d50b93f614f91626384c5a01d59e4b2655ef2e933f40507fe27f592627eaaa3280eb03025b1069b2ee3e64e7da424c2f459fbdf8ef1020c950691ab232865e49587adb6426523b80c3b13261829147fb0f90b7b54855f0160ea672aae7001446cb6907b366bade3e0c2297afd43a2728d58f6db052ce4aa770f6296fa3075d04e22f5feea9b97fbd412536e710c6fcec6822033f450b42264b4b93d43b5f2b8d66b705b10e9deaf8332013dac4178f97f11d89ae4faf49a6969f57da2665adf47769940c3b73f56cb6c46444f0cbd2adac2c44d1391ee71cfed5d9ba50733863c046dcca077960ad7b9053d0b26123374f7f3bb4cd68d405e63893bf1f86e101b02a15e1672f55a6fe015616ba1ca553cdc00591423ecd76d791317fea13c9d63231a5d5ac7bc25dc13daf290f00beea5a6755f183cc1365c01cd31f3a17b631934d1b858b5669cba060bc03ee5597315c2e8f83c11ea1d3b55c7e293cab4f27eb640962eb9f1cccbabee800f8b93f7519fc0117acb88cc3f7faa25b555435af183f53e4e79e9a00787d1cd21bfd12c6ed56a4c066d6f6b5bf9e86ca650ebb9f4c1dbea3476369b06051bb527fe45568c6086f8ad480e208008642e696776835c5b44e11c9c7aed60491fbf218151e18ea06e697c1195fa1ccaa76b370e01f62540131fecc6576f17da48be5b274572a8adef1117da78d1f633ec619cdbe71bb5d8025727e99eddaedab7b2bcf80e033c3f3289acf805ecf8b6b1cc7b7a9ab58824eb2e36d2f0af04c426ed6d1a44220706700e51bec1bf3ce58bccc40a005d4f6cf3c8d25b31327d44b892c3201b6095ae67dec07785b8b20547d0f52d99054a64138162cac1d270ef75d48053aa1f1ccc4c190ba1300841ab1364a8c2d7a3b309bc19bf97bf3d3ee1aaf42489cd3b3c92c88c0e35ba11a74b268dd842d841829015c4c0932e5e1d86831dd2603194d328c9fe935487607081624cc74e84a8a1d396edece08f390c24c029dc0fde81816b087a4e766882904ea8b763825bc26ef6fc4a40c5805d77a514e6bb8f7b554aa21476f4e3cf200620db1553c8a129a492b4ef2486739fb5bfda523ede377e851ccc0c78d1f62e15dbc12248fbebb81965b7c280fc654ca8d66a47ef12e606b722ecf86cee01691ed25e219a4f05e1b932e103a6fcc21c7041aef500124f33b8b2c661d95b6f63d618ce80dccf9e7d29e3698e89412dc651140b03d05632db92e4bdfecad9b414e3b039508086ad8137ebcdc179b55d6aa5106d6c6e90146e7816929ca2a544f718106f8e9f8093744895c88b406719d489577a0d445bd2bc62184ba38f4e877183b9fe026603d42ec1d7a8a702afd9550e97dffe4731c15797213422155ca4c237c49655d3827c51df34113fad4fdda8ac431c2c68a807286cc3e62746033190bb056002cf79c40fe46b571c31ef1ae5d6be6ca3fff50aa700516d02b559a6ca345dccb60ff8aeb16d9b7018e248034ce069d9c2cca9845d1620af3d6aaff8d75588cf7cdc5df949216f347c0cb8ed517c5b7e346d281cdb800ead0973dfc4c418b21cbea3ef48c4d045551d9764bd3e01a8f1ca4f279fa59bb17325fb51493c18b1a4b0b4e50cd61bef5dbbdc59f3b783c5cc25ba1ff1c587ed07843dc6a7fb2831a9bb6d02b4390e4f8113846ffcc0495158b9137d08047c565f1e8e4f04a58c50e3070b7c6cf564ed831a05630c638299c398d49d16a46af38d1c34038b37f2ed4d08440123293c4a4c5691939ebecbcdfd3c5d93969eb7c0ed14173032415564676b91cecfd0ef161b1c40697a919fabb0b4c3d4e9edf8000000000000000000000000000000000000000000000000000000000e162435"]
+              ]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-certificate-missing"
+    },
+    {
+      "id": "digests-65535-octets",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", ["", "300b0609608648016503040203", "3082ffee06096086480165030402010482ffdf", 65503]],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "digests-65536-octets",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", ["", "300b0609608648016503040203", "3082ffef06096086480165030402010482ffe0", 65504]],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "outer-octet-string",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["04", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "type-relative-oid",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "0d092a864886f70d010702", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "explicit-tag-primitive",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["80", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "version-boolean",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "010101", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "digests-tag-0",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["a0", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "encap-octet-string",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["04", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-type-relative-oid",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "0d092a864886f70d010701", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "content-explicit-tag-primitive",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["80", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "certificate-null",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a0", "0500", "certificate"], ["31", "signerInfo"]]]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "crl-null",
+      "rule": "unsupported",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", "0500"], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signers-tag-2",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a2", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signer-octet-string",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", "24820a3e020101303a3022310d300b060355040a1304494554463111300f060355040313084c414d50532057470214159ffe6f22fd5cc42c524df6fd5e28d0de38f34e300b0609608648016503040203a06b301806092a864886f70d010903310b06092a864886f70d010701304f06092a864886f70d010904314204400bbf93681247c4dce90c456e2b297c3dee17452e2bed43f3955383dcfc3adf5a6dddecf3a9231350e160b0c860d358ac22756c1c1d9f44dc24f44f08f6808fd4300b060960864801650304031104820974f35fd6525188a202327651217fd1bd4a7f24e76894c21729925d8fd9384d3efb417a059f47510c1ea9396b7d7526a4e2e560afbc1ddff30a6ca36e8299666080298e2b3e56c8e16f6775ca3081281ac068b156c3af3818a6b9d8380794dba38ddc391c083d6e85743ac26bd78a81c1a16cc2054d8145edff49decbb3626723ec7f7d9c325ddddf4f3aa3d6d09d8d5b3eb8528c593fc8873aeefc81de3ac88c01473f5561eac338148e919894da44145c68422a63a880e112f158354df5777ac9fbc5e2db3a19f8bb2ae948e071e5b742dc12d1c6f59d89cfa168e485427b39b92addb918d74da2e2f3cb67556927cdf89d0b32ae6f323127fec231c11c5f1bbe2fe7543955d9bc04d5dc521d764f6b7bcc79e19ee06f49071327a62677fdbaafb4f38a4607f2eb207e71f99c9877395962cd5aed7a8438d2bf548bb00f613b5077180d244e6406113051a8caa18a770543ebf5b51250d8343e9e5fb56ab2ce078c3b838bbaac85ada3e281deb792505987824b1494b26c29fb913d4baa7783fdf4c388809441902c6655d47efa9bee3e2585a71daa621453d0e27c65cbe0ba73afa10da5fe28e37374cfe5b7479a267c6af4dceba6bc3f89e22a5fc03b3aff6dd4c2d5c1ded6f067386ae65e73ff16ae70c8fdfeea6925342adfa434dd282b699a66f2d86c3c9a0d2954c8ae085efa80151e5f6d28059b2ed26364c373893c249fca741a9283c934fed45e98189713f61f96d75dc99aac0febe1a33e515e19740efc996d0c315baedb760afa4e044a7b146e58e41347d08058d8ad98fce664346a231221b5b8378eda17b894e0e0e3b7fed8e1afe6710afe73b2071b522241882b07461b9cd56d5eace091bbe7e49f05d906017bdd6b458437c3abcbbd6b4d1e8c14d6e313005d57efddca086a49ec0cff838bd2edbec5f184bb0c691afd6c56677e171f538fced30fab1966d9f25d78cbc10287ffce3e3610c6616f5daa95f6bd85cfa2a4b25cf095eaccabf3231548edeaf35cc476861080ff9bec73489001e7f0735b4aa42011685880c74e4628f7089eed023a71b80ceea6e94f12406dab8f5345587f65544d3b86c55b5be1a350ccc0d84818c75438d9dffa3e926923ae507197e26fc7b41e94e18e54d84a30fecec0c2178f9d2dc6f5aa4559535c8be6a7942ffcd1495904c9583bfad3c32de7fe256c6a8904eeeff53ee07f1bddd4b5979a67755ff4fca0f83dac523aac634f373ef1a31b3cc6401afac05ca0f98d43293dabdb2b111f05c22dde0469d416e02af2729f9fed8b5e1fc8ba1c64e8115c6b5c02e106b93d5e2e88a8ec52b2b25b0bb1d766777406ed2c87fd1cd4adbb5979eca6a227f5cb902b14b0354072af0b1891e9b93d0e398ff6022fc9904e828c91fd9c45d02e0c561da743d2026b400f2b9f054e71c7b1ed18d7ef192187fd1d6f71f12dfd9f385b7a9725a014ad6e64aa4bae9d5f93af94d61c64f84b947dd6b2ad33ade69a0da254576a884834fee66598f5caa1a15a56ead31919b7bc5a9ed679141d50b93f614f91626384c5a01d59e4b2655ef2e933f40507fe27f592627eaaa3280eb03025b1069b2ee3e64e7da424c2f459fbdf8ef1020c950691ab232865e49587adb6426523b80c3b13261829147fb0f90b7b54855f0160ea672aae7001446cb6907b366bade3e0c2297afd43a2728d58f6db052ce4aa770f6296fa3075d04e22f5feea9b97fbd412536e710c6fcec6822033f450b42264b4b93d43b5f2b8d66b705b10e9deaf8332013dac4178f97f11d89ae4faf49a6969f57da2665adf47769940c3b73f56cb6c46444f0cbd2adac2c44d1391ee71cfed5d9ba50733863c046dcca077960ad7b9053d0b26123374f7f3bb4cd68d405e63893bf1f86e101b02a15e1672f55a6fe015616ba1ca553cdc00591423ecd76d791317fea13c9d63231a5d5ac7bc25dc13daf290f00beea5a6755f183cc1365c01cd31f3a17b631934d1b858b5669cba060bc03ee5597315c2e8f83c11ea1d3b55c7e293cab4f27eb640962eb9f1cccbabee800f8b93f7519fc0117acb88cc3f7faa25b555435af183f53e4e79e9a00787d1cd21bfd12c6ed56a4c066d6f6b5bf9e86ca650ebb9f4c1dbea3476369b06051bb527fe45568c6086f8ad480e208008642e696776835c5b44e11c9c7aed60491fbf218151e18ea06e697c1195fa1ccaa76b370e01f62540131fecc6576f17da48be5b274572a8adef1117da78d1f633ec619cdbe71bb5d8025727e99eddaedab7b2bcf80e033c3f3289acf805ecf8b6b1cc7b7a9ab58824eb2e36d2f0af04c426ed6d1a44220706700e51bec1bf3ce58bccc40a005d4f6cf3c8d25b31327d44b892c3201b6095ae67dec07785b8b20547d0f52d99054a64138162cac1d270ef75d48053aa1f1ccc4c190ba1300841ab1364a8c2d7a3b309bc19bf97bf3d3ee1aaf42489cd3b3c92c88c0e35ba11a74b268dd842d841829015c4c0932e5e1d86831dd2603194d328c9fe935487607081624cc74e84a8a1d396edece08f390c24c029dc0fde81816b087a4e766882904ea8b763825bc26ef6fc4a40c5805d77a514e6bb8f7b554aa21476f4e3cf200620db1553c8a129a492b4ef2486739fb5bfda523ede377e851ccc0c78d1f62e15dbc12248fbebb81965b7c280fc654ca8d66a47ef12e606b722ecf86cee01691ed25e219a4f05e1b932e103a6fcc21c7041aef500124f33b8b2c661d95b6f63d618ce80dccf9e7d29e3698e89412dc651140b03d05632db92e4bdfecad9b414e3b039508086ad8137ebcdc179b55d6aa5106d6c6e90146e7816929ca2a544f718106f8e9f8093744895c88b406719d489577a0d445bd2bc62184ba38f4e877183b9fe026603d42ec1d7a8a702afd9550e97dffe4731c15797213422155ca4c237c49655d3827c51df34113fad4fdda8ac431c2c68a807286cc3e62746033190bb056002cf79c40fe46b571c31ef1ae5d6be6ca3fff50aa700516d02b559a6ca345dccb60ff8aeb16d9b7018e248034ce069d9c2cca9845d1620af3d6aaff8d75588cf7cdc5df949216f347c0cb8ed517c5b7e346d281cdb800ead0973dfc4c418b21cbea3ef48c4d045551d9764bd3e01a8f1ca4f279fa59bb17325fb51493c18b1a4b0b4e50cd61bef5dbbdc59f3b783c5cc25ba1ff1c587ed07843dc6a7fb2831a9bb6d02b4390e4f8113846ffcc0495158b9137d08047c565f1e8e4f04a58c50e3070b7c6cf564ed831a05630c638299c398d49d16a46af38d1c34038b37f2ed4d08440123293c4a4c5691939ebecbcdfd3c5d93969eb7c0ed14173032415564676b91cecfd0ef161b1c40697a919fabb0b4c3d4e9edf8000000000000000000000000000000000000000000000000000000000e162434"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "signer-version-boolean-and-digest",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31"], ["30", "contentType", ["a0", "content"]], ["31", "3003010101"]]]]},
+      "expect": "signer-info-malformed"
+    },
+    {"id": "length-octets-absent", "rule": "form", "source": "published-ml-dsa-44", "signedData": {"tree": ["", "3082"]}, "expect": "signed-data-malformed"},
+    {"id": "length-octets-cut-off", "rule": "form", "source": "published-ml-dsa-44", "signedData": {"tree": ["", "308201"]}, "expect": "signed-data-malformed"},
+    {
+      "id": "crl-one-too-long",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["a1", "3001"], ["31", "signerInfo"]]]]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "version-alone",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1"]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "version-and-digests-alone",
+      "rule": "form",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "other-content-and-over-the-limit",
+      "rule": "held",
+      "source": "published-ml-dsa-44",
+      "signedData": {"characters": ["A", 22369628]},
+      "held": "other-content",
+      "expect": "message-digest-mismatch"
+    },
+    {
+      "id": "type-65535-octets",
+      "rule": "type",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", ["06", "2a", 65534], ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-type-mismatch"
+    },
+    {
+      "id": "type-65536-octets",
+      "rule": "type",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", ["06", "2a", 65535], ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "type-and-content-not-read",
+      "rule": "type",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "06092a864886f70d010701", "ffff"]},
+      "expect": "signed-data-type-mismatch"
+    },
+    {
+      "id": "content-type-65535-octets",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", ["06", "2a", 65534], ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-content-type-mismatch"
+    },
+    {
+      "id": "content-type-65536-octets",
+      "rule": "content",
+      "source": "published-ml-dsa-44",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", ["06", "2a", 65535], ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "three-digests-in-order",
+      "rule": "order-of-sets",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "300b0609608648016503040201", "digest", "300b060960864801650304020a"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "three-digests-1-3-2",
+      "rule": "order-of-sets",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "300b0609608648016503040201", "300b060960864801650304020a", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", "signerInfo"]
+            ]
+          ]
+        ]
+      },
+      "expect": "signed-data-malformed"
+    },
+    {
+      "id": "long-content",
+      "rule": "content",
+      "source": "long-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "long-content-detached",
+      "rule": "content",
+      "source": "long-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "detached", "certificate": "absent"}
+    },
+    {
+      "id": "long-content-last-octet",
+      "rule": "content",
+      "source": "long-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", ["04", 65537, "01"]]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "long-content-first-octet",
+      "rule": "content",
+      "source": "long-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version1", ["31", "digest"], ["30", "contentType", ["a0", ["04", "01", 65537]]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-content-mismatch"
+    },
+    {
+      "id": "signer-version-259",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version1",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", ["30", "02020103", "issuerSerial", "digest", "attributes", "algorithm", "signature"]]
+            ]
+          ]
+        ]
+      },
+      "expect": "signer-version-mismatch"
+    },
+    {
+      "id": "signer-version-empty",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version3",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", ["30", "0200", "issuerSerial", "digest", "attributes", "algorithm", "signature"]]
+            ]
+          ]
+        ]
+      },
+      "expect": "signer-info-malformed"
+    },
+    {
+      "id": "signer-version-not-minimal",
+      "rule": "version",
+      "source": "published-ml-dsa-44",
+      "signedData": {
+        "tree": [
+          "30",
+          "signedDataType",
+          [
+            "a0",
+            [
+              "30",
+              "version3",
+              ["31", "digest"],
+              ["30", "contentType", ["a0", "content"]],
+              ["31", ["30", "02020003", "issuerSerial", "digest", "attributes", "algorithm", "signature"]]
+            ]
+          ]
+        ]
+      },
+      "expect": "signer-info-malformed"
+    },
+    {
+      "id": "other-type-content-empty",
+      "rule": "content",
+      "source": "other-type-empty-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType", ["a0", "content"]], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "present", "certificate": "absent"}
+    },
+    {
+      "id": "other-type-content-absent",
+      "rule": "content",
+      "source": "other-type-empty-content",
+      "signedData": {"tree": ["30", "signedDataType", ["a0", ["30", "version3", ["31", "digest"], ["30", "contentType"], ["31", "signerInfo"]]]]},
+      "expect": "signed-data-consistent",
+      "report": {"content": "detached", "certificate": "absent"}
+    }
+  ]
+}

@@ -116,9 +116,11 @@ function parseCheckpoint(note, oneSignature, maxSignatures = maxCheckpointSignat
   const cut = note.indexOf('\n\n');
   requireValue(cut > 0, 'CHECKPOINT_ENCODING');
   const body = note.slice(0, cut + 1), lines = body.slice(0, -1).split('\n');
-  requireValue(lines.length >= 3 && lines.slice(3).every(line =>
-    line.length > 0 && !/[\u0000-\u001f]/u.test(line) && Buffer.from(line, 'utf8').toString('utf8') === line),
-  'CHECKPOINT_ENCODING');
+  // The extension lines are checked as one text, so the number of checks does not grow with them.
+  // None is empty, because the body ends at the first empty line.
+  requireValue(lines.length >= 3, 'CHECKPOINT_ENCODING');
+  const extension = body.slice(lines[0].length + lines[1].length + lines[2].length + 3);
+  requireValue(!/[\u0000-\u0009\u000b-\u001f]/.test(extension) && extension.isWellFormed(), 'CHECKPOINT_ENCODING');
   requireValue(nameOK(lines[0]), 'SUBTREE_NAME');
   const size = decimal(lines[1]), root = unbase64(lines[2]);
   requireValue(root.length === 32, 'CHECKPOINT_ROOT');

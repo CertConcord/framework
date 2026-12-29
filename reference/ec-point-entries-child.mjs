@@ -4,7 +4,7 @@
 // 'its own signature' the signature is one that holds for the point at infinity. The names of
 // `inspections` and `searches` give one line with everything that they return.
 import { readFileSync } from 'node:fs';
-import { X509Certificate, createECDH } from 'node:crypto';
+import { X509Certificate, createECDH, createHash, createPublicKey } from 'node:crypto';
 import { mock } from 'node:test';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
@@ -20,16 +20,17 @@ import { classicalFixtureKey } from './classical-fixtures.mjs';
 import { ISO_18013_IDENTITY } from './classical-exceptions.mjs';
 import { protectCMP, verifyCMP } from './cmp.mjs';
 import { decode, encode } from './cose.mjs';
+import { derToP1363 } from './ecdsa.mjs';
 import { createCSR, verifyCSR } from './enrollment.mjs';
 import { verifyExternalCMS } from './external-cms.mjs';
-import { importPublicJWK } from './jose.mjs';
+import { importPublicJWK, publicJWK } from './jose.mjs';
 import { assessKeyAttestation, attestationPathReason, verifiedChain } from './key-attestation.mjs';
 import { runDemo } from './demo.mjs';
 import { createEvidencePackage } from './evidence-plan.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { inspectIssuerSigned, issueMdoc, verifyIssuerSigned } from './mdoc.mjs';
 import { issueIACA, issueMdocCertificate, validateMdocCertificate } from './mdoc-pki.mjs';
-import { evaluateMdocSigningDocument } from './mdoc-signing-pq.mjs';
+import { MDOC_SIGNING_V3_PROFILE, evaluateMdocSigningDocument } from './mdoc-signing-pq.mjs';
 import { verifyX5C } from './openid.mjs';
 import { evaluateOrganizationRequest } from './organization-delegation-evidence.mjs';
 import {
@@ -40,11 +41,14 @@ import * as pades from './pades.mjs';
 import * as padesFixtures from './pades-fixtures.mjs';
 import { issueCRL, issueOCSP, ocspRequest, verifyCRL, verifyOCSP } from './revocation.mjs';
 import { createVerifier } from './sdk/index.mjs';
+import { prepareMdocDocument, verifyMdocDocument } from './signer-mdoc.mjs';
 import { snapshotTrust } from './sdk/trust-snapshot.mjs';
 import { readControl } from './state.mjs';
+import { issuerIdentity } from './status-list-fixtures.mjs';
 import { timestampRequest, verifyTimestampToken } from './timestamp.mjs';
 import { classicalTimestampAuthority } from './timestamp-pq-subset-fixtures.mjs';
 import { verificationOutcome } from './verification-result.mjs';
+import { SIGNING_NAMESPACE, issueIssuerSigned } from './vendor/mdoc-signing/base.mjs';
 import { cosePublicKey, verifyRegistration } from './webauthn.mjs';
 import { packedAttestations } from './webauthn-packed-fixtures.mjs';
 
@@ -482,6 +486,69 @@ function signedDocument(replace) {
   });
 }
 
+/** A retained ES256 document signature, with a key that the caller gives. */
+function documentSignature(replace) {
+  const [saved] = vector('./vectors/mdoc-legacy-document-frozen.json').cases,
+    native = (key) => createPublicKey({ key, format: 'der', type: 'spki' }),
+    document = hex(saved.document),
+    options = {
+      credential: hex(saved.credential),
+      publicKey: native(hex(saved.publicKeySPKI)),
+      context: { ...saved.context, trustDomainID: hex(saved.context.trustDomainID) },
+      simHash: hex(saved.simHash),
+      policyHash: hex(saved.policyHash),
+    };
+  if (!replace) return void verifyMdocDocument(hex(saved.normal), document, options);
+  const signed = decode(hex(saved.normal));
+  if (ownSignature)
+    signed[3] = derToP1363(
+      signatureForInfinity(verifyMdocDocument(hex(saved.normal), document, options).tbs),
+    );
+  verifyMdocDocument(encode(signed), document, { ...options, publicKey: native(replacement) });
+}
+/** The check of a credential before a document is signed. */
+function signingCredential(replace) {
+  const issuer = issuerIdentity(),
+    { publicKey } = c.generate('ml-dsa-65'),
+    signingKey = replace ? replacement : c.spki(publicKey),
+    at = c.now(),
+    credential = issueIssuerSigned({
+      namespaces: {
+        [SIGNING_NAMESPACE]: {
+          subject_id: Buffer.alloc(32, 3),
+          credential_id: Buffer.alloc(32, 4),
+          issuer: 'https://issuer.example',
+          signing_key: signingKey,
+          signing_key_id: createHash('sha512').update(signingKey).digest(),
+          document_key_mode: 'INDEPENDENT_PQ',
+          allowed_purposes: ['DOCUMENT_SIGN'],
+          profile_id: MDOC_SIGNING_V3_PROFILE,
+          status: { status_list: { uri: 'https://issuer.example/status/1', idx: 0 } },
+        },
+      },
+      holderJWK: publicJWK(c.generate('ml-dsa-65').publicKey),
+      certificate: issuer.certificate,
+      privateKey: issuer.privateKey,
+      signed: at,
+      validFrom: at,
+      validUntil: at + 3600,
+    });
+  prepareMdocDocument(Buffer.from('document'), {
+    credential,
+    publicKey,
+    context: { profileID: 'CERTCONCORD-PERSON-SIGN-v1' },
+    simHash: Buffer.alloc(64, 2),
+    policyHash: Buffer.alloc(64, 3),
+    credentialCheck: {
+      profileID: MDOC_SIGNING_V3_PROFILE,
+      certificate: issuer.certificate,
+      issuerKey: issuer.publicKey,
+      trustAnchorCertificate: issuer.roots[0].raw,
+      at,
+    },
+  });
+}
+
 const entries = {
   'the document signer in CAdES': cadesEntry('B', documentSigner),
   'another certificate in CAdES': cadesEntry('B', additional),
@@ -654,6 +721,8 @@ const entries = {
       docType: identityType,
     });
   },
+  'the key of an mdoc document signature': documentSignature,
+  'the signing key in an mdoc credential': signingCredential,
   'a JWK': (replace) => {
     const { crv, kty, x, y } = classicalFixtureKey('ec').publicKey.export({ format: 'jwk' }),
       zero = c.b64u(Buffer.alloc(32));

@@ -10,7 +10,7 @@ import {
   issueExecutionBinding,
 } from './execution-binding.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
-import { classicalFixtureKey, bindClassicalFixture } from './classical-fixtures.mjs';
+import { classicalFixtureKey, bindClassicalFixture, fixtureKey } from './classical-fixtures.mjs';
 
 export const ORGANIZATION_PROFILE = 'certconcord-organization-delegation-v1';
 export const ORGANIZATION_PLAN = 'certconcord-ecp-cms-organization-delegation-v1';
@@ -98,7 +98,7 @@ const numberedID = (number) => {
   return result;
 };
 
-function material({ at, pathLength, people }) {
+function material({ at, pathLength, people, approverKey }) {
   const trustDomainID = c.random(),
     organizationID = c.random(),
     operatorID = c.random(),
@@ -206,7 +206,7 @@ function material({ at, pathLength, people }) {
   );
   const persons = Array.from({ length: people }, (_, i) => {
     const name = `person${i}`,
-      key = classicalFixtureKey('ec');
+      key = fixtureKey(approverKey);
     keys[name] = key;
     const body = {
       schemaVersion: 1,
@@ -321,6 +321,7 @@ export function createOrganizationFixture({
   at = c.now(),
   pathLength = 2,
   people = 2,
+  approverKey = 'ec',
   path,
   snapshot,
 } = {}) {
@@ -339,7 +340,7 @@ export function createOrganizationFixture({
         return [name, { ...value, privateKey, publicKey: createPublicKey(privateKey) }];
       }),
     );
-  } else m = material({ at, pathLength, people });
+  } else m = material({ at, pathLength, people, approverKey });
   const journal = new Journal(path),
     { keys } = m,
     queries = [],

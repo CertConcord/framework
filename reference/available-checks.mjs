@@ -24,7 +24,11 @@ import {
 } from './document-evidence.mjs';
 import { readControl, evaluateStatus, validateActivation } from './state.mjs';
 import { issuingRoot, verifyCMS, parseCertificate, OID } from './pki.mjs';
-import { classicalAlgorithmFailure, classicalKeyAlgorithm } from './classical-deadline.mjs';
+import {
+  classicalAlgorithmFailure,
+  classicalDeadlinePolicy,
+  classicalKeyAlgorithm,
+} from './classical-deadline.mjs';
 import { inspectIssuerSigned, verifyIssuerSigned } from './mdoc.mjs';
 import { verifyExternalCMS } from './external-cms.mjs';
 import {
@@ -41,6 +45,7 @@ import {
 import { snapshotIssuanceScope, issuanceAuthorityScope } from './enrollment-scope.mjs';
 import {
   deferredActivationOutcome,
+  isDeferredActivation,
   organizationActivationBody,
   verifyActivationEvidence,
 } from './activation-evidence.mjs';
@@ -283,15 +288,20 @@ export function availableChecks(
     });
     if (math && imprintComplete)
       checkToken(() =>
-        verifyTimestampToken(values.DocumentTimestamp, {
-          ...trust.timestamp,
-          imprint: documentTimestampImprint(
-            format,
-            Object.entries(values).map(([type, payload]) => ({ type, payload })),
-          ),
-          at: trust.knowledgeTime ?? now(),
-          maxFutureSkew: 0,
-        }),
+        verifyTimestampToken(
+          values.DocumentTimestamp,
+          {
+            ...trust.timestamp,
+            imprint: documentTimestampImprint(
+              format,
+              Object.entries(values).map(([type, payload]) => ({ type, payload })),
+            ),
+            at: trust.knowledgeTime ?? now(),
+            maxFutureSkew: 0,
+          },
+          undefined,
+          { policy: classicalDeadlinePolicy(trust) },
+        ),
       );
     // The signature of the token has been checked above, so its algorithm can be judged. Its
     // deadline is not: whether the token is covered depends on the complete package.
@@ -422,9 +432,9 @@ export function availableChecks(
               personalMdoc,
             });
           } catch (error) {
-            // Missing verifier configuration ranks with the other deferred outcomes.
-            if (!(error instanceof VerificationError && error.overall === 'INDETERMINATE'))
-              throw error;
+            // Missing verifier configuration and a credential algorithm that is not supported
+            // rank with the other deferred outcomes.
+            if (!isDeferredActivation(error)) throw error;
             undefinedActivationBody = error;
           }
       }

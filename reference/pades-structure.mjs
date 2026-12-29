@@ -14,6 +14,7 @@ import {
 } from 'pdf-lib';
 import { inflateSync } from 'node:zlib';
 import { ProtocolError, parseDER, intValue, oidText, random, certificateFromDER } from './core.mjs';
+import { outranks } from './verification-result.mjs';
 
 // pdf-lib supplies the object model and lexical parser. This selected-profile
 // layer does not invoke its recovery scanner: every indirect object is reached
@@ -23,6 +24,7 @@ const MAX_OBJECTS = 20000,
   MAX_MATERIAL = 128;
 const WS = '[\\x00\\x09\\x0a\\x0c\\x0d\\x20]';
 const whitespace = (byte) => [0, 9, 10, 12, 13, 32].includes(byte);
+const newline = (byte) => byte === 10 || byte === 13;
 const delimiter = (byte) =>
   byte === undefined || whitespace(byte) || '()<>[]{}/%'.includes(String.fromCharCode(byte));
 const get = (dict, key) => dict?.get(PDFName.of(key));
@@ -53,6 +55,10 @@ function sourceInteger(value, code, integerObjects) {
   return integer(value, code);
 }
 
+/** Whether this number is written with digits only and without a leading zero. */
+const plainInteger = (value, integerObjects) =>
+  /^(?:0|[1-9]\d*)$/.test(integerObjects.get(value) ?? '');
+
 class StrictObjectParser extends PDFObjectParser {
   constructor(raw, offset, context, spans, integerObjects, budget) {
     super(PDFObjectParser.forBytes(raw, context).bytes, context);
@@ -63,6 +69,10 @@ class StrictObjectParser extends PDFObjectParser {
     this.depth = 0;
     // Comments skipped between tokens; literal strings and stream data are not scanned.
     this.comments = 0;
+    // Whether a stream has another form than an appended revision may have.
+    this.otherForm = false;
+    // The offset of the keyword that ends the stream of the object itself.
+    this.endstream = undefined;
     this.bytes.moveTo(offset);
   }
   skipComment() {
@@ -91,7 +101,7 @@ class StrictObjectParser extends PDFObjectParser {
   parseRawNumber() {
     const start = this.bytes.offset(),
       value = super.parseRawNumber();
-    const token = this.raw.subarray(start, this.bytes.offset()).toString('ascii');
+    const token = this.raw.subarray(start, this.bytes.offset()).toString('latin1');
     check(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(token) && Number.isFinite(value), 'PADES_NUMBER');
     check(Math.abs(value) <= Number.MAX_SAFE_INTEGER, 'PADES_NUMBER_LIMIT', 'UNSUPPORTED');
     return value;
@@ -103,7 +113,7 @@ class StrictObjectParser extends PDFObjectParser {
       let end = start;
       while (!delimiter(this.raw[end])) end++;
       const token = this.raw.toString('ascii', start, end);
-      if (/^[+-]?\d+$/.test(token)) this.integerObjects.add(value);
+      if (/^[+-]?\d+$/.test(token)) this.integerObjects.set(value, token);
     }
     return value;
   }
@@ -154,7 +164,7 @@ class StrictObjectParser extends PDFObjectParser {
     const dict = this.parseDict();
     this.skipWhitespaceAndComments();
     const at = this.bytes.offset();
-    if (this.raw.subarray(at, at + 6).toString('ascii') !== 'stream') return dict;
+    if (this.raw.subarray(at, at + 6).toString('latin1') !== 'stream') return dict;
     check(delimiter(this.raw[at + 6]), 'PADES_STREAM_TOKEN');
     const startLine = /^stream[ \t]*(?:\r\n|\n)/.exec(
       this.raw.subarray(at, at + 256).toString('latin1'),
@@ -173,10 +183,20 @@ class StrictObjectParser extends PDFObjectParser {
     } else if (this.bytes.peek() === 10) this.bytes.next();
     const tail = this.bytes.offset();
     check(
-      this.raw.subarray(tail, tail + 9).toString('ascii') === 'endstream' &&
+      this.raw.subarray(tail, tail + 9).toString('latin1') === 'endstream' &&
         delimiter(this.raw[tail + 9]),
       'PADES_STREAM_LENGTH',
     );
+    // A line end stands between the data and `endstream`, also when the data end with one. A stream
+    // is an indirect object and not a value in one.
+    if (
+      this.depth > 1 ||
+      tail === end ||
+      /[ \t]/.test(startLine[0]) ||
+      !plainInteger(lengthValue, this.integerObjects)
+    )
+      this.otherForm = true;
+    if (this.depth === 1) this.endstream = tail;
     this.bytes.moveTo(tail + 9);
     return PDFRawStream.of(dict, this.raw.subarray(start, end));
   }
@@ -198,27 +218,66 @@ function skipIgnored(raw, start, end = raw.length) {
 function ignored(raw, start, end) {
   return skipIgnored(raw, start, end) === end;
 }
-// Appended revisions come from known incremental writers. They carry no comments,
-// so a gap or object header in them admits whitespace only (a reader that rebuilds
-// its xref could otherwise find objects the xref-driven verifier never reads).
-const writerWhitespace = (byte) => byte === 9 || byte === 10 || byte === 13 || byte === 32;
-function whitespaceOnly(raw, start, end) {
-  for (let offset = start; offset < end; offset++) if (!writerWhitespace(raw[offset])) return false;
-  return true;
+// A reader that rebuilds the xref takes objects from the bytes of the file, also objects that the
+// xref does not name and this verifier never reads. Two limits on a revision that is appended after
+// a signature prevent this, each without the other. It is admitted in one written form only, so
+// that a reader has no reason to rebuild. And a digit, separators and `obj`, which every object
+// header has, stand in its bytes only in its own headers, and the file keywords only where it uses
+// them, so that a rebuild finds no object in its content. ISO 32000-1 permits more.
+/**
+ * At least one line end stands before this offset, and no other whitespace before the line ends. What
+ * stands there can be the end of a comment; the callers look for comments on their own.
+ */
+function startsLine(raw, offset) {
+  let at = offset;
+  while (newline(raw[at - 1])) at--;
+  return at < offset && !whitespace(raw[at - 1]);
 }
-function indirectHeader(raw, start, { strict = false } = {}) {
+const newlinesOnly = (raw, start, end) => raw.subarray(start, end).every(newline);
+// More bytes than the whitespace of ISO 32000-1, because some readers separate tokens at them too:
+// all control characters, the two other spaces of Latin-1, and the signs and the point of a number.
+const separator = (byte) => byte <= 32 || [43, 45, 46, 127, 133, 160].includes(byte);
+/**
+ * Whether these bytes contain a digit, any separators or comments, and `obj`, or a file keyword, at
+ * an offset that is not one of the revision's own. The states are followed together, so the time is
+ * linear in the length.
+ */
+function hiddenObject(raw, start, end, own) {
+  const bytes = raw.subarray(start, end);
+  for (const keyword of ['endobj', 'endstream', 'trailer', 'xref'])
+    for (let at = bytes.indexOf(keyword); at !== -1; at = bytes.indexOf(keyword, at + 1))
+      if (!own.has(start + at)) return true;
+  // After a digit: separators only, in a comment, and in the word.
+  const GAP = 1,
+    COMMENT = 2,
+    O = 4,
+    OB = 8;
+  let states = 0;
+  for (let at = 0; at < bytes.length; at++) {
+    const byte = bytes[at];
+    if (byte === 106 && states & OB && !own.has(start + at - 2)) return true;
+    let next = states & COMMENT;
+    if (byte >= 48 && byte <= 57) next |= GAP;
+    else if (newline(byte)) next = states & (GAP | COMMENT) ? GAP : 0;
+    else if (separator(byte)) next |= states & GAP;
+    else if (byte === 37 && states & GAP) next |= COMMENT;
+    else if (byte === 111 && states & GAP) next |= O;
+    else if (byte === 98 && states & O) next |= OB;
+    states = next;
+  }
+  return false;
+}
+function indirectHeader(raw, start) {
   let at = start;
   const integerToken = () => {
     const begin = at;
     while (raw[at] >= 48 && raw[at] <= 57) at++;
     if (at === begin || !delimiter(raw[at])) return undefined;
-    const value = Number(raw.subarray(begin, at).toString('ascii'));
+    const value = Number(raw.subarray(begin, at).toString('latin1'));
     return Number.isSafeInteger(value) ? value : undefined;
   };
   const separator = () => {
-    let next = at;
-    if (strict) while (writerWhitespace(raw[next])) next++;
-    else next = skipIgnored(raw, at);
+    const next = skipIgnored(raw, at);
     if (next === at) return false;
     at = next;
     return true;
@@ -227,7 +286,7 @@ function indirectHeader(raw, start, { strict = false } = {}) {
   if (id === undefined || !separator()) return undefined;
   const generation = integerToken();
   if (generation === undefined || !separator()) return undefined;
-  if (raw.subarray(at, at + 3).toString('ascii') !== 'obj' || !delimiter(raw[at + 3]))
+  if (raw.subarray(at, at + 3).toString('latin1') !== 'obj' || !delimiter(raw[at + 3]))
     return undefined;
   return { id, generation, bodyOffset: at + 3 };
 }
@@ -308,12 +367,13 @@ function parseDocument(input) {
   check(raw.length <= 64 * 1024 * 1024, 'PADES_SIZE_LIMIT', 'UNSUPPORTED');
   check(/^%PDF-\d\.\d(?:\r\n|\r|\n)/.test(raw.subarray(0, 16).toString('latin1')), 'PADES_HEADER');
   check(
-    raw.subarray(0, 8).toString('ascii') === '%PDF-1.7',
+    raw.subarray(0, 8).toString('latin1') === '%PDF-1.7',
     'PADES_VERSION_UNSUPPORTED',
     'UNSUPPORTED',
   );
   const spans = new WeakMap(),
-    integerObjects = new WeakSet(),
+    // Each number that is an integer token, with its token.
+    integerObjects = new WeakMap(),
     budget = { nodes: 0 },
     context = PDFContext.create(),
     definitions = new Map();
@@ -364,14 +424,18 @@ function parseDocument(input) {
     const entries = new Map();
     let lexicalExtra = false;
     while (true) {
-      while (whitespace(raw[at])) {
-        // Writers put only space and end-of-line bytes between xref sections.
-        if (!writerWhitespace(raw[at])) lexicalExtra = true;
-        at++;
+      const gap = at;
+      while (whitespace(raw[at])) at++;
+      if (text.startsWith('trailer', at)) {
+        // Some writers leave an empty line here.
+        if (!newlinesOnly(raw, gap, at)) lexicalExtra = true;
+        break;
       }
-      if (text.startsWith('trailer', at)) break;
-      const section = /^(\d+) (\d+)[ \t]*$/.exec(line());
+      const spaced = at !== gap,
+        heading = line(),
+        section = /^(\d+) (\d+)[ \t]*$/.exec(heading);
       check(section, 'PADES_XREF_SUBSECTION');
+      if (spaced || !/^(?:0|[1-9]\d*) [1-9]\d* ?$/.test(heading)) lexicalExtra = true;
       const first = Number(section[1]),
         count = Number(section[2]);
       check(
@@ -399,7 +463,10 @@ function parseDocument(input) {
         entries.set(id, { id, offset, generation, used: entry[3] === 'n' });
       }
     }
+    // A reader rebuilds a table without entries.
+    if (!entries.size) lexicalExtra = true;
     check(delimiter(raw[at + 7]), 'PADES_TRAILER');
+    if (!startsLine(raw, skipIgnored(raw, at + 7))) lexicalExtra = true;
     const p = parser(at + 7),
       trailer = p.parseObject();
     check(trailer instanceof PDFDict, 'PADES_TRAILER');
@@ -408,8 +475,15 @@ function parseDocument(input) {
       text.slice(p.bytes.offset()),
     );
     check(tail && Number(tail[1]) === xrefOffset, 'PADES_STARTXREF_MISMATCH');
-    const length = p.bytes.offset() + tail[0].length;
-    const markerEnd = p.bytes.offset() + tail[0].indexOf('%%EOF') + 5;
+    const startxref = p.bytes.offset(),
+      length = startxref + tail[0].length,
+      markerEnd = startxref + tail[0].indexOf('%%EOF') + 5;
+    // One line end each, because readers look for these lines only near the end of the file.
+    if (
+      !startsLine(raw, startxref) ||
+      !/^startxref(?:\r\n|\r|\n)[1-9]\d*(?:\r\n|\r|\n)%%EOF/.test(tail[0])
+    )
+      lexicalExtra = true;
     if (get(trailer, 'Encrypt')) throw failure('PADES_ENCRYPTION_UNSUPPORTED', 'UNSUPPORTED');
     if (get(trailer, 'XRefStm')) throw failure('PADES_HYBRID_XREF_UNSUPPORTED', 'UNSUPPORTED');
     const size = sourceInteger(get(trailer, 'Size'), 'PADES_TRAILER_SIZE', integerObjects);
@@ -421,9 +495,24 @@ function parseDocument(input) {
     for (const key of trailer.keys())
       if (!['Size', 'Root', 'Info', 'ID', 'Prev'].includes(key.decodeText()))
         diagnostic('PADES_TRAILER_EXTENSION_UNSUPPORTED');
-    // A comment anywhere in the trailer through startxref is not a writer form.
-    if (raw.subarray(at, markerEnd - 5).includes(37)) lexicalExtra = true;
-    revisions.push({ xrefOffset, length, markerEnd, trailer, entries, size, lexicalExtra });
+    // The parser counts the comments up to `startxref`. A percent sign in a string is none.
+    if (p.comments || p.otherForm) lexicalExtra = true;
+    for (const key of ['Size', 'Prev'])
+      if (get(trailer, key) && !plainInteger(get(trailer, key), integerObjects))
+        lexicalExtra = true;
+    const own = new Set([xrefOffset, at, startxref + 5]);
+    // A signature can extend `length` past the line end of the marker.
+    revisions.push({
+      xrefOffset,
+      length,
+      end: length,
+      markerEnd,
+      trailer,
+      entries,
+      size,
+      lexicalExtra,
+      own,
+    });
     const previous = get(trailer, 'Prev');
     if (previous === undefined) break;
     const prev = sourceInteger(previous, 'PADES_PREV', integerObjects);
@@ -432,8 +521,6 @@ function parseDocument(input) {
   }
   revisions.reverse();
   check(ignored(raw, revisions.at(-1).length, raw.length), 'PADES_TRAILING_DATA');
-  // Beyond the single end-of-line after the final %%EOF, a writer appends nothing.
-  if (revisions.at(-1).length !== raw.length) revisions.at(-1).lexicalExtra = true;
   revisions.at(-1).length = raw.length;
   let active = new Map();
   for (let i = 0; i < revisions.length; i++) {
@@ -452,7 +539,6 @@ function parseDocument(input) {
         let def = definitions.get(entry.offset);
         if (!def) {
           const header = indirectHeader(raw, entry.offset);
-          if (header && !indirectHeader(raw, entry.offset, { strict: true })) rev.lexicalExtra = true;
           check(
             header && header.id === entry.id && header.generation === entry.generation,
             'PADES_XREF_OBJECT_HEADER',
@@ -468,7 +554,16 @@ function parseDocument(input) {
             end: end + 6,
             id: entry.id,
             generation: entry.generation,
-            comments: p.comments > 0,
+            own: [header.bodyOffset - 3, end, ...(p.endstream === undefined ? [] : [p.endstream])],
+            otherForm:
+              p.comments > 0 ||
+              p.otherForm ||
+              !/^[1-9]\d* (?:0|[1-9]\d{0,4}) obj/.test(
+                text.slice(entry.offset, entry.offset + 32),
+              ) ||
+              // The gap before it is checked below. The byte can belong to the signed revision.
+              !newline(raw[entry.offset - 1]) ||
+              !startsLine(raw, end),
           };
           definitions.set(entry.offset, def);
         }
@@ -478,8 +573,8 @@ function parseDocument(input) {
         );
         if (entry.offset >= start) {
           objects.push(def);
-          // Writers emit no comments inside object bodies either.
-          if (def.comments) rev.lexicalExtra = true;
+          def.own.forEach((offset) => rev.own.add(offset));
+          if (def.otherForm) rev.lexicalExtra = true;
         }
         entry.def = def;
       }
@@ -493,11 +588,11 @@ function parseDocument(input) {
         def.offset >= end && ignored(raw, end, def.offset),
         'PADES_UNINDEXED_OR_OVERLAPPING_OBJECT',
       );
-      if (!whitespaceOnly(raw, end, def.offset)) rev.lexicalExtra = true;
+      if (!newlinesOnly(raw, end, def.offset)) rev.lexicalExtra = true;
       end = def.end;
     }
     check(ignored(raw, end, rev.xrefOffset), 'PADES_UNINDEXED_OBJECT');
-    if (!whitespaceOnly(raw, end, rev.xrefOffset)) rev.lexicalExtra = true;
+    if (!newlinesOnly(raw, end, rev.xrefOffset)) rev.lexicalExtra = true;
     rev.active = new Map(active);
     rev.resolve = (value) => {
       if (!(value instanceof PDFRef)) return value;
@@ -553,13 +648,22 @@ function parseDocument(input) {
     }
     if (i && revisions[i - 1].signatures.length) {
       try {
-        // A revision appended after a signature comes from a known writer. Lexical
-        // forms such writers never emit (comments, NUL/FF, padding after %%EOF)
-        // let xref-rebuilding readers see objects this verifier never reads.
-        check(!rev.lexicalExtra, 'PADES_APPEND_LEXICAL_FORM');
+        // First, because only this shows a change to be INVALID.
         enforceAppend(revisions[i - 1], rev, raw);
+        // Nothing but one line end follows %%EOF.
+        check(
+          !rev.lexicalExtra && rev.length === rev.end,
+          'PADES_APPEND_LEXICAL_FORM',
+          'UNSUPPORTED',
+        );
+        check(
+          !hiddenObject(raw, revisions[i - 1].length, rev.length, rev.own),
+          'PADES_APPEND_HIDDEN_OBJECT',
+          'UNSUPPORTED',
+        );
       } catch (error) {
-        modificationPolicy = report(error.overall ?? 'INVALID', error.code ?? 'PADES_MODIFICATION');
+        const result = report(error.overall ?? 'INVALID', error.code ?? 'PADES_MODIFICATION');
+        if (!outranks(modificationPolicy, result)) modificationPolicy = result;
       }
     }
   }
@@ -647,7 +751,7 @@ const CONTENT_OPERATORS = new Set([
 
 function inspectContentTextOperators(bytes, context, diagnostic, fontAvailable, resourceAvailable) {
   const raw = Buffer.from(bytes);
-  const parser = new StrictObjectParser(raw, 0, context, new WeakMap(), new WeakSet(), {
+  const parser = new StrictObjectParser(raw, 0, context, new WeakMap(), new WeakMap(), {
     nodes: 0,
   });
   let operands = [],
@@ -674,7 +778,7 @@ function inspectContentTextOperators(bytes, context, diagnostic, fontAvailable, 
     const at = parser.bytes.offset(),
       byte = raw[at];
     const keyword = (text) =>
-      raw.subarray(at, at + text.length).toString('ascii') === text &&
+      raw.subarray(at, at + text.length).toString('latin1') === text &&
       delimiter(raw[at + text.length]);
     const objectStart =
       byte === 47 ||
@@ -2094,13 +2198,12 @@ function immutableReferences(rev) {
   return protectedRefs;
 }
 
-function acceptable(document) {
-  check(document.modificationPolicy.overall === 'VALID', document.modificationPolicy.reason);
-  if (document.diagnostics.length) {
-    const first =
-      document.diagnostics.find((d) => d.overall === 'INVALID') ?? document.diagnostics[0];
-    throw failure(first.reason, first.overall);
-  }
+function acceptable({ modificationPolicy, diagnostics }) {
+  const { overall, reason } = diagnostics.reduce(
+    (worst, item) => (outranks(item, worst) ? item : worst),
+    modificationPolicy,
+  );
+  check(overall === 'VALID', reason, overall);
 }
 function catalogText(rev, updates) {
   const entries = rev.catalog
@@ -2255,6 +2358,13 @@ export function preparePAdESContainer(
     'PADES_RANGE_SPACE',
   );
   output.write(rangeText, rangeAt, 'ascii');
+  if (kind === 'TIMESTAMP') {
+    // Before a timestamp is requested: the result is an append and has to be accepted as one. An
+    // empty SEQUENCE stands for the token, whose hexadecimal digits cannot change this.
+    const filled = Buffer.from(output);
+    filled.write('3000', contentsAt, 'ascii');
+    acceptable(parseDocument(filled));
+  }
   return {
     output,
     contentsAt,

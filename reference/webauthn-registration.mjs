@@ -3,6 +3,7 @@ import { decode as decodeISO } from './cose.mjs';
 import { isSmallOrderKey } from './ed25519-order.mjs';
 import { parseJSON } from './json.mjs';
 import {
+  ALG,
   requireThat,
   unb64u,
   b64u,
@@ -12,9 +13,14 @@ import {
   spki,
   parseDER,
   oidText,
+  oid,
+  seq,
+  bit,
+  publicFromDER,
   publicFromJWK,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
+import { VerificationError } from './verification-result.mjs';
 
 const decoder = {
   decode: decodeISO,
@@ -29,22 +35,92 @@ const decoder = {
     return values;
   },
 };
+// The registered COSE signature algorithms for the key types OKP, EC2, RSA and AKP. HSS-LMS (-46) and
+// WalnutDSA (-260) have key types of their own and are not told apart. Each algorithm has the key
+// type and the curve of its COSE key, the code for a COSE key that does not fit, and a check of the
+// native key. The curves of ES256, ES384, ES512 and EdDSA are those of WebAuthn 5.8.5.
+const named = (curve) => (key) => key?.asymmetricKeyDetails?.namedCurve === curve,
+  typed =
+    (...types) =>
+    (key) =>
+      types.includes(key?.asymmetricKeyType),
+  ec = (crv, curve) => ({ kty: 2, crv, code: 'COSE_EC', fits: named(curve) }),
+  okp = (crv, type) => ({ kty: 1, crv, code: 'COSE_OKP', fits: typed(type) }),
+  rsa = (...types) => ({ kty: 3, code: 'COSE_RSA', fits: typed(...types) }),
+  // RFC 9964: `octets` is the length of the public key.
+  akp = (type, octets) => ({ kty: 7, code: 'COSE_AKP', type, octets, fits: typed(type) }),
+  registeredAlgorithms = new Map([
+    [-7, ec(1, 'prime256v1')],
+    [-9, ec(1, 'prime256v1')],
+    [-35, ec(2, 'secp384r1')],
+    [-51, ec(2, 'secp384r1')],
+    [-36, ec(3, 'secp521r1')],
+    [-52, ec(3, 'secp521r1')],
+    [-47, ec(8, 'secp256k1')],
+    [-265, ec(256, 'brainpoolP256r1')],
+    [-266, ec(257, 'brainpoolP320r1')],
+    [-267, ec(258, 'brainpoolP384r1')],
+    [-268, ec(259, 'brainpoolP512r1')],
+    [-8, okp(6, 'ed25519')],
+    [-19, okp(6, 'ed25519')],
+    [-53, okp(7, 'ed448')],
+    [-37, rsa('rsa', 'rsa-pss')],
+    [-38, rsa('rsa', 'rsa-pss')],
+    [-39, rsa('rsa', 'rsa-pss')],
+    [-257, rsa('rsa')],
+    [-258, rsa('rsa')],
+    [-259, rsa('rsa')],
+    [-65535, rsa('rsa')],
+    [-48, akp('ml-dsa-44', 1312)],
+    [-49, akp('ml-dsa-65', 1952)],
+    [-50, akp('ml-dsa-87', 2592)],
+  ]),
+  // By key type: x of OKP, x and y of EC2, n and e of RSA, pub of AKP.
+  requiredMembers = { 1: [-2], 2: [-2, -3], 3: [-1, -2], 7: [-1] },
+  supportedAlgorithms = new Set([-7, -8, -49, -50]);
+/** Whether assertions and attestations of this key are verified. */
+export const isSupportedKey = (key) =>
+  [...supportedAlgorithms].some((algorithm) => registeredAlgorithms.get(algorithm).fits(key));
+/** The error for a credential key whose algorithm is not supported: no signature was verified. */
+export const unsupportedCredential = () =>
+  new VerificationError('UNSUPPORTED_CREDENTIAL_ALGORITHM', 'UNSUPPORTED');
+/**
+ * Reads the public key of a credential. A key that does not fit its algorithm is wrong, also when
+ * the algorithm is not supported: a member that its key type requires must be a byte string that is
+ * not empty. Its length, and whether a point is on the curve, are checked for a supported algorithm.
+ * An AKP key has the members kty, alg and pub and no others, because WebAuthn 6.5.1 allows no
+ * optional parameter in a credential key.
+ */
 export function cosePublicKey(cose) {
   requireThat(cose instanceof Map, 'COSE_KEY');
   const get = (n) => cose.get(n),
     algorithm = get(3);
-  let jwk;
-  if (algorithm === -7) {
+  requireThat(
+    Number.isInteger(algorithm),
+    get(1) === 7 ? 'COSE_AKP' : 'UNSUPPORTED_CREDENTIAL_ALGORITHM',
+  );
+  const { kty, crv, code, type, octets } = registeredAlgorithms.get(algorithm) ?? {};
+  requireThat(get(1) !== undefined, code ?? 'COSE_KEY');
+  requireThat(
+    !code ||
+      (get(1) === kty &&
+        (crv === undefined || get(-1) === crv) &&
+        requiredMembers[kty].every((n) => Buffer.isBuffer(get(n)) && get(n).length > 0)),
+    code,
+  );
+  if (type)
     requireThat(
-      get(1) === 2 && get(-1) === 1 && get(-2)?.length === 32 && get(-3)?.length === 32,
-      'COSE_EC',
+      cose.size === 3 && Buffer.isBuffer(get(-1)) && get(-1).length === octets,
+      'COSE_AKP',
     );
-    jwk = { kty: 'EC', crv: 'P-256', x: b64u(get(-2)), y: b64u(get(-3)) };
-  } else if (algorithm === -8) {
-    requireThat(get(1) === 1 && get(-1) === 6 && get(-2)?.length === 32, 'COSE_OKP');
-    jwk = { kty: 'OKP', crv: 'Ed25519', x: b64u(get(-2)) };
-  } else throw Error('UNSUPPORTED_CREDENTIAL_ALGORITHM');
-  return publicFromJWK(jwk);
+  if (!supportedAlgorithms.has(algorithm)) throw unsupportedCredential();
+  if (type) return publicFromDER(seq(seq(oid(ALG[type].oid)), bit(get(-1))));
+  if (algorithm === -7) {
+    requireThat(get(-2)?.length === 32 && get(-3)?.length === 32, 'COSE_EC');
+    return publicFromJWK({ kty: 'EC', crv: 'P-256', x: b64u(get(-2)), y: b64u(get(-3)) });
+  }
+  requireThat(get(-2)?.length === 32, 'COSE_OKP');
+  return publicFromJWK({ kty: 'OKP', crv: 'Ed25519', x: b64u(get(-2)) });
 }
 export function clientData(raw, { type, challenge, origin }) {
   const json = parseJSON(new TextDecoder('utf-8', { fatal: true }).decode(raw), { maxBytes: 8192 });
@@ -137,20 +213,31 @@ export function packedStatement(statement) {
   );
   return { alg: statement.get('alg'), sig: statement.get('sig'), chain };
 }
-function packedAlgorithm(alg, key) {
-  requireThat(alg === -7 || alg === -8, 'ATTESTATION_ALGORITHM_UNSUPPORTED');
+/**
+ * Whether the signature of a packed statement can be verified. `alg` must be the one of the
+ * credential in a self attestation, and one of the key in the certificate otherwise. A registered
+ * algorithm that does not fit is wrong, also when it is not supported.
+ */
+function packedAlgorithm(alg, certificate, credentialAlgorithm) {
+  const supported = supportedAlgorithms.has(alg);
   requireThat(
-    alg === -7
-      ? key?.asymmetricKeyDetails?.namedCurve === 'prime256v1'
-      : key?.asymmetricKeyType === 'ed25519',
-    'ATTESTATION_ALGORITHM_MISMATCH',
+    certificate
+      ? registeredAlgorithms.get(alg)?.fits(certificate.publicKey) !== false
+      : alg === credentialAlgorithm,
+    supported ? 'ATTESTATION_ALGORITHM_MISMATCH' : 'ATTESTATION_ALGORITHM_UNSUPPORTED',
   );
+  return supported;
 }
 /**
  * Reads a registration and checks everything except the path of an attestation certificate, so
- * `attestationVerified` is always false here. The caller must check `chain` before it says more.
+ * `attestationVerified` is always false here. The caller must check `chain` before it says more. When
+ * the algorithm of the credential or of the attestation is not supported, that is the result after
+ * the other checks. `checkPath` then gets what is otherwise returned, without the public key of a
+ * credential that is not supported. It refuses what is wrong or revoked in the path, or a missing
+ * path that the caller needs, and `chain` is undefined without one.
  */
-export function readRegistration(response, { challenge, origin, rpID, uv = true }) {
+export function readRegistration(response, { challenge, origin, rpID, uv = true }, checkPath) {
+  if (typeof checkPath !== 'function') throw new TypeError('readRegistration needs checkPath');
   requireThat(response.type === 'public-key' && response.id === response.rawId, 'CREDENTIAL_ID');
   const rawId = unb64u(response.rawId),
     client = unb64u(response.response.clientDataJSON);
@@ -168,7 +255,13 @@ export function readRegistration(response, { challenge, origin, rpID, uv = true 
   );
   const encodedKeys = decoder.decodeMultiple(auth.subarray(55 + len));
   requireThat(encodedKeys.length === (data.flags & 128 ? 2 : 1), 'ATTESTATION_TRAILING');
-  const publicKey = cosePublicKey(encodedKeys[0]);
+  let publicKey, unsupported;
+  try {
+    publicKey = cosePublicKey(encodedKeys[0]);
+  } catch (error) {
+    if (error.overall !== 'UNSUPPORTED') throw error;
+    unsupported = error;
+  }
   requireThat(!isSmallOrderKey(publicKey), 'COSE_OKP');
   const fmt = attestation.get('fmt'),
     statement = attestation.get('attStmt');
@@ -180,20 +273,24 @@ export function readRegistration(response, { challenge, origin, rpID, uv = true 
     const packed = packedStatement(statement);
     chain = packed.chain;
     certificate = chain && parseCertificate(chain[0], { deferUnsupported: true });
-    const verifier = chain ? certificate.publicKey : publicKey;
-    packedAlgorithm(packed.alg, verifier);
-    requireThat(
-      verify(Buffer.concat([auth, sha256(client)]), packed.sig, verifier),
-      'ATTESTATION_SIGNATURE',
-    );
+    if (packedAlgorithm(packed.alg, certificate, encodedKeys[0].get(3)))
+      requireThat(
+        verify(
+          Buffer.concat([auth, sha256(client)]),
+          packed.sig,
+          chain ? certificate.publicKey : publicKey,
+        ),
+        'ATTESTATION_SIGNATURE',
+      );
+    else unsupported ??= new VerificationError('ATTESTATION_ALGORITHM_UNSUPPORTED', 'UNSUPPORTED');
   } else throw Error('UNSUPPORTED_ATTESTATION_FORMAT');
-  return {
+  const read = {
     chain,
     certificate,
     registration: {
       credentialID: rawId,
       publicKey,
-      publicKeyDER: spki(publicKey),
+      publicKeyDER: publicKey && spki(publicKey),
       aaguid: auth.subarray(37, 53),
       ...data,
       attestationVerified: false,
@@ -203,4 +300,7 @@ export function readRegistration(response, { challenge, origin, rpID, uv = true 
       origin,
     },
   };
+  if (!unsupported) return read;
+  checkPath(read);
+  throw unsupported;
 }

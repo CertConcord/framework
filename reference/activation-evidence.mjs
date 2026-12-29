@@ -6,6 +6,7 @@ import {
   equal,
   fields,
   certificateFromDER,
+  isClassicalKey,
   publicFromDER,
   requireThat,
   sha512,
@@ -76,6 +77,16 @@ const httpsOrigin = (value) => {
   } catch {
     return false;
   }
+};
+// The limits of an assertion signature and of the public key in DER, in octets. The second pair is
+// the sizes of ML-DSA-87.
+const classicalLimits = Object.freeze({ signature: 1024, publicKeyDER: 1024 }),
+  mlDSALimits = Object.freeze({ signature: 4627, publicKeyDER: 2614 });
+const withinLimits = (assertion, publicKeyDER) => {
+  const limits = isClassicalKey(publicFromDER(publicKeyDER)) ? classicalLimits : mlDSALimits;
+  return (
+    assertion.signature.length <= limits.signature && publicKeyDER.length <= limits.publicKeyDER
+  );
 };
 // Exact deterministic CBOR of one structure: the committed hashes are over these bytes.
 function canonical(bytes, max) {
@@ -165,17 +176,17 @@ function shape(payload) {
     size(a.credentialID, 1, 1023) &&
       size(a.clientDataJSON, 1, 8192) &&
       size(a.authenticatorData, 37, 65536) &&
-      size(a.signature, 1, 1024),
+      size(a.signature, 1, mlDSALimits.signature),
     'SHAPE',
   );
   if (value.credential !== 'PASSKEY_PARENT') {
     fields(value.credential, ['publicKeyDER', 'backupEligible']);
     requireThat(
-      size(value.credential.publicKeyDER, 1, 1024) &&
+      size(value.credential.publicKeyDER, 1, mlDSALimits.publicKeyDER) &&
         typeof value.credential.backupEligible === 'boolean',
       'SHAPE',
     );
-    publicFromDER(value.credential.publicKeyDER);
+    requireThat(withinLimits(a, value.credential.publicKeyDER), 'SHAPE');
   }
   if (batch) {
     fields(value.manifest, ['schemaVersion', 'contexts']);
@@ -193,7 +204,16 @@ function shape(payload) {
   return value;
 }
 
-/** Decode one leaf under the exact activation-evidence grammar. */
+// The body of a parent credential names no key, so the limit of its signature is checked here.
+function requireParentLimits(evidence, publicKeyDER) {
+  if (evidence.credential === 'PASSKEY_PARENT' && !withinLimits(evidence.assertion, publicKeyDER))
+    throw authorization('ACTIVATION_EVIDENCE_SHAPE');
+}
+
+/**
+ * Decode one leaf under the exact activation-evidence grammar. The signature of a PASSKEY_PARENT
+ * body may have the length of an ML-DSA-87 signature, because the body does not name the key.
+ */
 export function decodeActivationEvidence(payload) {
   try {
     return shape(payload);
@@ -244,7 +264,8 @@ export function activationEvidenceLeaves(
     body = { ...evidence, credential: 'PASSKEY_PARENT' };
   }
   const payload = Buffer.isBuffer(body) ? body : dcbor(body);
-  decodeActivationEvidence(payload);
+  const decoded = decodeActivationEvidence(payload);
+  if (passkeyRegistration) requireParentLimits(decoded, passkeyRegistration.publicKeyDER);
   return [evidenceLeaf(ACTIVATION_EVIDENCE, payload)];
 }
 
@@ -563,6 +584,7 @@ export function verifyActivationEvidence(
   if (payload === undefined)
     throw authorization('ECP_MISSING_OBJECT', 'INDETERMINATE');
   const evidence = decodeActivationEvidence(payload);
+  if (parent) requireParentLimits(evidence, spki(parent.registration.publicKey));
   const activation = permit.activation;
   // HUMAN_WEBAUTHN and HUMAN_MDOC both define a body, so a body of the other kind is wrong.
   if (!proofKinds[permit.proofMode].includes(evidence.kind))
@@ -632,13 +654,19 @@ export function verifyActivationEvidence(
   return result;
 }
 
+/** Whether a failure of a body verified in place is raised after every other selected check. */
+export const isDeferredActivation = (error) =>
+  error instanceof VerificationError &&
+  (error.overall === 'INDETERMINATE' || error.code === 'UNSUPPORTED_CREDENTIAL_ALGORITHM');
+
 /**
  * The activation outcome of a selected non-organization plan for a package verifier:
  * `{activated}` for a body verified in place, or `{deferred}` for an outcome the caller
  * raises after every other selected check. Deferred outcomes are the missing body, any body
- * under a proofMode without a defined body (UNSUPPORTED, see deferredActivationOutcome) and
- * an INDETERMINATE result of a verified body (missing verifier configuration). A malformed
- * body, a body of the wrong kind and every other INVALID body failure are thrown at once.
+ * under a proofMode without a defined body (UNSUPPORTED, see deferredActivationOutcome), a body
+ * whose credential algorithm is not supported and an INDETERMINATE result of a verified body
+ * (missing verifier configuration). A malformed body, a body of the wrong kind and every other
+ * INVALID body failure are thrown at once.
  */
 export function packageActivationOutcome(payload, options, hold) {
   const deferred = deferredActivationOutcome(options.permit, { present: payload !== undefined });
@@ -646,8 +674,7 @@ export function packageActivationOutcome(payload, options, hold) {
   try {
     return { activated: verifyActivationEvidence(payload, options, hold) };
   } catch (error) {
-    if (error instanceof VerificationError && error.overall === 'INDETERMINATE')
-      return { deferred: error };
+    if (isDeferredActivation(error)) return { deferred: error };
     throw error;
   }
 }

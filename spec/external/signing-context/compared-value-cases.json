@@ -1,0 +1,32 @@
+{
+  "description": "Values that a check compares, in places that no earlier corpus has: a sharp sign inside a value of a name, spaces before and around a plus sign, and an issuer and signed attributes that differ in the first octet after their outer header.",
+  "note": "A case with the rule name has the subject of the certificate, as the type and the text of each value, and the text of the reply. The certificate is the one named here with these names in place of its own, so its signature is not valid; no check here verifies it. A case with the rule signer-info is written as in signer-info-cases.json, with the sources of that file.",
+  "certificate": "rfc9881-c3-ml-dsa-44",
+  "algo": "2.16.840.1.101.3.4.3.17",
+  "serialNumber": "159ffe6f22fd5cc42c524df6fd5e28d0de38f34e",
+  "issuer": [[["2.5.4.3", "Test CA"]]],
+  "cases": [
+    {"id": "sharp-inside-escaped", "rule": "name", "subject": [[["2.5.4.3", "a#b"]]], "subjectDN": "CN=a\\#b", "expect": "selected"},
+    {"id": "sharp-inside-escaped-differs", "rule": "name", "subject": [[["2.5.4.3", "a#b"]]], "subjectDN": "CN=a\\#c", "expect": "subject-dn-mismatch"},
+    {"id": "space-before-plus", "rule": "name", "subject": [[["2.5.4.11", "x"], ["2.5.4.3", "y"]]], "subjectDN": "OU=x +CN=y", "expect": "subject-dn-malformed"},
+    {"id": "spaces-around-plus", "rule": "name", "subject": [[["2.5.4.11", "x"], ["2.5.4.3", "y"]]], "subjectDN": "OU=x + CN=y", "expect": "subject-dn-malformed"},
+    {
+      "id": "issuer-first-octet-of-content",
+      "rule": "signer-info",
+      "source": "published-ml-dsa-44",
+      "signerInfo": {
+        "members": ["version1", "303a3022300d300b060355040a1304494554463111300f060355040313084c414d50532057470214159ffe6f22fd5cc42c524df6fd5e28d0de38f34e", "digest", "attributes", "algorithm", "signature"]
+      },
+      "expect": "signer-identifier-mismatch"
+    },
+    {
+      "id": "attributes-first-octet-of-content",
+      "rule": "signer-info",
+      "source": "published-ml-dsa-44",
+      "signerInfo": {
+        "members": ["version1", "issuerSerial", "digest", "a06b311806092a864886f70d010903310b06092a864886f70d010701304f06092a864886f70d010904314204400bbf93681247c4dce90c456e2b297c3dee17452e2bed43f3955383dcfc3adf5a6dddecf3a9231350e160b0c860d358ac22756c1c1d9f44dc24f44f08f6808fd4", "algorithm", "signature"]
+      },
+      "expect": "signer-attributes-mismatch"
+    }
+  ]
+}

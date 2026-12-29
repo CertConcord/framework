@@ -1,4 +1,4 @@
-Revised BSD License for the RFC 9881 code components in cert-key-cases.json and private-key-cases.json
+Revised BSD License for the RFC 9881 and RFC 9882 code components in the files that NOTICE names
 Text from section 4.e of the IETF Trust Legal Provisions (TLP 5.0).
 
 Copyright (c) 2025 IETF Trust and the persons identified as authors of the code. All rights reserved.

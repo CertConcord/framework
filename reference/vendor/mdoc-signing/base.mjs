@@ -1,7 +1,7 @@
 import { createHash, createPublicKey, KeyObject, randomBytes, sign, verify, X509Certificate } from 'node:crypto';
 import { types } from 'node:util';
 import { Tag, DEFAULT_CBOR_MAX_ITEMS, boundedCborView, encode, encodeBounded, decode, get, embedded, unembed, coseKey, coseJWK } from './cbor.mjs';
-import { documentKeyRelation } from './key-relation.mjs';
+import { documentKeyRelation, hasPublicPoint, isP256 } from './key-relation.mjs';
 import { requireThat, validationFailure } from './errors.mjs';
 import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 import { classicalTier, requireClassicalCoverage, selectClassicalException,
@@ -45,7 +45,7 @@ function stamp(value) {
 }
 // Finite key/suite incompatibility table, not an implementation of the COSE registry.
 const knownIssuerAlgorithms = new Set([-7, -35, -36, -8, -19, -53, -48, -49, -50, -51, -52]);
-const issuerAlgorithm = key => ({ ec: p256(key) ? -7 : undefined, 'ml-dsa-65': -49, 'ml-dsa-87': -50 })[key?.asymmetricKeyType];
+const issuerAlgorithm = key => ({ ec: isP256(key) ? -7 : undefined, 'ml-dsa-65': -49, 'ml-dsa-87': -50 })[key?.asymmetricKeyType];
 const issuerSignatureLength = algorithm => ({ '-7': 64, '-49': 3309, '-50': 4627 })[algorithm];
 const issuerSignatureOptions = (key, algorithm) => algorithm === -7 ? { key, dsaEncoding: 'ieee-p1363' } : key;
 const issuerDigest = algorithm => algorithm === -7 ? 'sha256' : null;
@@ -165,15 +165,13 @@ function requireAdmittedDeviceKey(key) {
   requireThat(!(kty === 1 || kty === 3 || (kty === 2 && label(crv) && crv !== 1)),
     'MDOC_DEVICE_KEY_UNSUPPORTED', 'UNSUPPORTED');
 }
-function p256(key) {
-  return key?.asymmetricKeyType === 'ec' && key.asymmetricKeyDetails.namedCurve === 'prime256v1';
-}
 function certificateDetails(bytes) {
   requireThat(isNativeBuffer(bytes) && bytes.length > 0, 'MDOC_CERTIFICATE');
   let certificate, publicKey;
   // The parser reads the key later than the certificate, and refuses a key algorithm with parameters.
   try { certificate = new X509Certificate(bytes); publicKey = certificate.publicKey; }
   catch { requireThat(false, 'MDOC_CERTIFICATE'); }
+  requireThat(hasPublicPoint(publicKey), 'MDOC_CERTIFICATE');
   requireThat(same(certificate.raw, bytes), 'MDOC_CERTIFICATE_ENCODING');
   return { certificate, publicKey, notBefore: certificate.validFromDate.getTime() / 1000, notAfter: certificate.validToDate.getTime() / 1000 };
 }
@@ -576,7 +574,7 @@ function requireSigningClaims(validated, { namespace, profileID, pqProfile, docu
   const authorizeStatusIssuer = deferredV2 ? options.authorizeStatusIssuer : undefined;
   if (pqProfile) requireThat(validated.issuerAlgorithm === pqProfile.algorithm &&
     validated.holderPublicKey.asymmetricKeyType === pqProfile.keyType, 'MDOC_PQC_AUTHENTICATION_REQUIRED');
-  else requireThat(validated.issuerAlgorithm === -7 && p256(validated.holderPublicKey),
+  else requireThat(validated.issuerAlgorithm === -7 && isP256(validated.holderPublicKey),
     'MDOC_LEGACY_AUTHENTICATION_REQUIRED');
   const { trustAnchorCertificate, path } = issuerPath(deferredV2);
   requireThat(Array.isArray(claims.get('allowed_purposes')) && claims.get('allowed_purposes').length === 1 && claims.get('allowed_purposes')[0] === 'DOCUMENT_SIGN', 'MDOC_PURPOSE');
@@ -587,9 +585,10 @@ function requireSigningClaims(validated, { namespace, profileID, pqProfile, docu
   let publicKey;
   try { publicKey = createPublicKey({ key: keyBytes, type: 'spki', format: 'der' }); }
   catch { requireThat(false, 'MDOC_DOCUMENT_KEY'); }
+  requireThat(hasPublicPoint(publicKey), 'MDOC_DOCUMENT_KEY');
   requireThat(same(spki(publicKey), keyBytes) && same(claims.get('signing_key_id'), hash('sha512', keyBytes)), 'MDOC_DOCUMENT_KEY_ID');
   documentKeyRelation(documentKeyMode, keyBytes, spki(validated.holderPublicKey));
-  if (deferredV2) requireThat(p256(publicKey),
+  if (deferredV2) requireThat(isP256(publicKey),
     'MDOC_HISTORICAL_DOCUMENT_ALGORITHM', 'UNSUPPORTED');
   if (pqProfile) requireThat(pqProfile.documentKeyTypes.includes(publicKey.asymmetricKeyType), 'MDOC_PQC_DOCUMENT_KEY_REQUIRED');
   const issuerPathCertificates = trustAnchorCertificate ? [trustAnchorCertificate, ...path] : path;
@@ -765,7 +764,8 @@ function signatureParameters(document, options, { envelope, documentDigest }, si
   // Signing and hash envelopes are ML-DSA only; ES256 remains a verification-only suite of the default form.
   const algorithm = (signing || envelope ? { 'ml-dsa-65': -49, 'ml-dsa-87': -50 } :
     { 'ml-dsa-65': -49, 'ml-dsa-87': -50, ec: -7 })[publicKey?.asymmetricKeyType];
-  requireThat(algorithm && (algorithm !== -7 || p256(publicKey)), 'MDOC_DOCUMENT_ALGORITHM', 'UNSUPPORTED');
+  requireThat(algorithm !== -7 || hasPublicPoint(publicKey), 'MDOC_DOCUMENT_KEY');
+  requireThat(algorithm && (algorithm !== -7 || isP256(publicKey)), 'MDOC_DOCUMENT_ALGORITHM', 'UNSUPPORTED');
   // Signing retains both inputs before application headers can execute caller code.
   const selected = envelope ? envelopePayload(document, documentDigest) : undefined;
   const signedDocument = signing && !envelope ? nativeUint8Copy(document) : undefined;
@@ -975,7 +975,7 @@ function signedDocument(document, signature, credential, options, admitApprovalG
     return { ...validated, documentSignature,
       s2Pending: Object.freeze([...validated.s2Pending, documentPending]) };
   }
-  if (p256(validated.publicKey)) {
+  if (isP256(validated.publicKey)) {
     const documentCoverage = requireClassicalCoverage({ deadlines: retainedOptions.classicalDeadlines,
       coverage: retainedOptions.classicalCoverage, at: retainedOptions.knowledgeTime, algorithm: 'ecdsa-p256',
       role: 'DOCUMENT_SIGNATURE', signature: documentSignature.signature });

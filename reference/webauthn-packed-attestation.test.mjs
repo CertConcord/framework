@@ -24,6 +24,12 @@ const rpID = 'website.example',
   version = 'previewSign5-2026-09-09',
   { at } = corpus;
 const make = packedAttestations(corpus, { rpID, origin });
+// The results of this file that a later one replaces, by case.
+const superseded = new Map(
+  JSON.parse(readFileSync(new URL('./vectors/webauthn-ml-dsa.json', import.meta.url)))
+    .superseded.filter((entry) => entry.file === 'webauthn-packed-attestation.json')
+    .map((entry) => [entry.case, entry]),
+);
 const find = (id) => corpus.cases.find((row) => row.id === id);
 const evaluate = (row, changes = {}) => {
   const challenge = c.random(),
@@ -41,10 +47,23 @@ const evaluate = (row, changes = {}) => {
   return { run, calls };
 };
 
+test('Packed attestation: the superseded results are those of this file', () => {
+  const file = readFileSync(new URL('./vectors/webauthn-packed-attestation.json', import.meta.url));
+  // For the others only the status of the leaf is asked for as well.
+  const verified = ['ml-dsa-65', 'ml-dsa-87'],
+    asked = ['es384', 'es512', 'rs256', 'ed448', 'ed25519-fully-specified', 'esp256'];
+  assert.deepEqual([...superseded.keys()], [...verified, ...asked]);
+  for (const [id, { sha256, before, after }] of superseded) {
+    assert.equal(c.sha256(file).toString('hex'), sha256);
+    assert.deepEqual(find(id).expected, before);
+    if (asked.includes(id)) assert.deepEqual(after, { ...before, statusCalls: find(id).chain });
+  }
+});
+
 for (const row of corpus.cases)
   test(`Packed attestation, ${row.group}: ${row.id}`, () => {
     const { run, calls } = evaluate(row),
-      { expected } = row;
+      expected = superseded.get(row.id)?.after ?? row.expected;
     if (expected.error) assert.throws(run, { code: expected.error });
     else {
       const result = run();
@@ -98,11 +117,11 @@ test('Packed attestation: the unfinished check is internal and never reports a v
   for (const name of ['readRegistration', 'requirePackedCertificate', 'attestationPathReason'])
     assert.equal(Object.hasOwn(sdk, name), false);
   const challenge = c.random(),
-    { registration } = readRegistration(make.registration(find('leaf-below-root'), challenge), {
-      challenge,
-      origin,
-      rpID,
-    });
+    { registration } = readRegistration(
+      make.registration(find('leaf-below-root'), challenge),
+      { challenge, origin, rpID },
+      () => assert.fail('the algorithm is supported'),
+    );
   assert.equal(registration.attestationVerified, false);
   assert.equal(registration.attestationReason, 'NOT_ASSESSED');
 });

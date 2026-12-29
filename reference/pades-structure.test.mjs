@@ -330,9 +330,9 @@ test(
   },
 );
 
-// A revision appended after a signature comes from a known incremental writer. Lexical
-// forms such writers never produce let xref-rebuilding readers find objects the verifier
-// never reads, so they fail even when the xref-driven view is an allowed append.
+// A reader that rebuilds the xref can find objects that this verifier never reads. So another
+// written form than the one of pades-appended-form.test.mjs is not supported, even when the append
+// that the xref shows is allowed.
 function appendedRevision(pdf, { entries = [], gap = '', header, between = '', trailerComment = '',
   prev, tail = '' } = {}) {
   const s = fixtureState(pdf), latin = (text) => Buffer.from(text, 'latin1'), rows = [];
@@ -347,14 +347,14 @@ function appendedRevision(pdf, { entries = [], gap = '', header, between = '', t
   return Buffer.concat([output, latin(`xref\n${table}trailer\n<< /Size ${s.size} /Root ${s.root} 0 R ` +
     `/Prev ${trailerComment}${prev ?? s.xref} >>\nstartxref\n${output.length}\n%%EOF\n${tail}`)]);
 }
-for (const [name, options, reason] of [
+for (const [name, options, reason, overall = 'UNSUPPORTED'] of [
   ['padding after the final %%EOF', { tail: ' '.repeat(1100) }, 'PADES_APPEND_LEXICAL_FORM'],
   ['a comment line before the xref', { gap: '% hidden object text\n' }, 'PADES_APPEND_LEXICAL_FORM'],
   ['NUL and form feed between xref sections', { between: '\x00\x00\x0c' }, 'PADES_APPEND_LEXICAL_FORM'],
   ['a comment inside the trailer', { trailerComment: '%x\n' }, 'PADES_APPEND_LEXICAL_FORM'],
   ['a comment inside an object header', { restate: true, header: (n) => `${n} %x\n0 %y\nobj` },
     'PADES_APPEND_LEXICAL_FORM'],
-  ['a real-number /Prev token', { prev: '.0', realPrev: true }, 'PADES_PREV'],
+  ['a real-number /Prev token', { prev: '.0', realPrev: true }, 'PADES_PREV', 'INVALID'],
   ['a comment line after an object body', { restate: true,
     body: (text) => `${text}\n% 99 0 obj << /Type /Page >> endobj` }, 'PADES_APPEND_LEXICAL_FORM'],
   ['a comment inside an object dictionary', { restate: true,
@@ -376,6 +376,6 @@ for (const [name, options, reason] of [
     const variant = appendedRevision(b, { ...options, entries: edited,
       ...(options.realPrev ? { prev: `${s.xref}.0` } : {}) });
     const result = await decision(api, f, variant);
-    assert.equal(result.overall, 'INVALID', JSON.stringify(result));
+    assert.equal(result.overall, overall, JSON.stringify(result));
     assert.equal(result.reason, reason);
   });

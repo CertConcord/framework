@@ -359,7 +359,7 @@ def check_extensions(report, mso, approval):
     validityInfo. Section 6, "The issuer must grant the element": one exact grant, only by option."""
     known = {'version', 'digestAlgorithm', 'docType', 'valueDigests', 'deviceKeyInfo', 'validityInfo'}
     report.check(set(mso) <= known | {'status'}, 'MEXT', 'another MSO member')  # status is outside
-    others = dict(mso.get('deviceKeyInfo') or {})
+    others = dict(mso['deviceKeyInfo']) if isinstance(mso.get('deviceKeyInfo'), dict) else {}
     others.pop('deviceKey', None)
     if approval and others.get('keyAuthorizations') == {'dataElements': {DEVICE_NS: ['document_approval']}}:
         others.pop('keyAuthorizations')
@@ -495,6 +495,8 @@ def read_device_signed(report, device_signed, transcript, approval):
          'HNS', 'not a tag-24 item')
     elements = decode(namespaces.value)
     need(isinstance(elements, dict) and encode(elements) == namespaces.value, 'HNS', 'not a map in canonical form')
+    mso = report.facts.get('mso', {})
+    check_approval(report, elements, mso.get('deviceKeyInfo'), approval)
     need(isinstance(auth, dict) and set(auth) == {'deviceSignature'}, 'HCOSE', 'deviceAuth')
     cose = auth['deviceSignature']
     need(isinstance(cose, list) and len(cose) == 4, 'HCOSE', 'not an untagged COSE_Sign1')
@@ -502,13 +504,12 @@ def read_device_signed(report, device_signed, transcript, approval):
     # Section 6: only alg in the protected header, an empty unprotected header, a null payload.
     header = protected_map(protected, 'HCOSE')
     need(unprotected == {} and payload is None and isinstance(value, bytes), 'HCOSE', 'member values')
-    holder, mso = report.facts.get('holder'), report.facts.get('mso', {})
+    holder = report.facts.get('holder')
     need(holder is not None and isinstance(mso.get('docType'), str), 'DKEY', 'no usable holder key')
     if algorithm(report, header, 'HCOSE', holder.type):
         report.check(protected == encode({1: SET_ALG[holder.type]}), 'HCOSE', 'protected header')
         payload = device_authentication(transcript, mso['docType'], namespaces.raw)
         report.check(holder.verify(signature1(protected, payload), value), 'HSIG', 'holder signature')
-    check_approval(report, elements, mso.get('deviceKeyInfo'), approval)
 
 
 def check_approval(report, elements, key_info, selected):
@@ -524,7 +525,7 @@ def check_approval(report, elements, key_info, selected):
     report.check(not others, 'HEXT', 'another device namespace or element')
     if not report.check(isinstance(element, dict) and 'document_approval' in element, 'HAPP', 'absent'):
         return
-    report.check('keyAuthorizations' in (key_info or {}), 'HGRANT', 'no grant')  # its form: MEXT
+    report.check(isinstance(key_info, dict) and 'keyAuthorizations' in key_info, 'HGRANT', 'no grant')  # its form: MEXT
     signed = report.facts.get('document_input')
     report.check(signed is not None and element['document_approval'] == sha512(signed),
                  'HAPP', 'value is not the digest of the document signature input')

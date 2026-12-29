@@ -3,8 +3,18 @@ import { WEBAUTHN_EXTERNAL_AUTHENTICATOR } from './classical-exceptions.mjs';
 
 // Generates a software WebAuthn fixture for command-line protocol examples. It stands in for
 // an external authenticator, whose ES256 assertion is a named exception.
-export function exampleAssertion({ challenge, origin, rpID, keyID, subjectID }) {
-  const passkey = generate('ec', { classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR }),
+export function exampleAssertion({
+  challenge,
+  origin,
+  rpID,
+  keyID,
+  subjectID,
+  credentialAlgorithm = 'ec',
+}) {
+  const passkey =
+      credentialAlgorithm === 'ec'
+        ? generate('ec', { classicalException: WEBAUTHN_EXTERNAL_AUTHENTICATOR })
+        : generate(credentialAlgorithm),
     credentialID = random(),
     counter = Buffer.alloc(4);
   counter.writeUInt32BE(1);

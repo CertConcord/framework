@@ -1,6 +1,7 @@
 import { decodeCBOR, dcbor, equal } from './core.mjs';
 import { parseCertificate, OID } from './pki.mjs';
 import { readControl } from './state.mjs';
+import { coverageAskedOnce } from './classical-deadline.mjs';
 import { verifyStatusPreservation } from './status-preservation.mjs';
 import { copyStatusQuery, requireStatusDecision } from './status-result.mjs';
 import { reportingConstraints } from './no-revocation.mjs';
@@ -64,7 +65,15 @@ export function originalStatusContext(format, originalBytes, trust) {
 
 /** Admit the selected exact CMS proof under H knowledge and preserve its chain through K. */
 // A path constraint of a TSA certificate is reported after the status at H, or noted with `hold`.
-export function verifyOriginalStatusProof(context, selection, H, K, hold) {
+// `askingOnce` is a coverageAskedOnce that is shared with the other checks of one verification.
+export function verifyOriginalStatusProof(
+  context,
+  selection,
+  H,
+  K,
+  hold,
+  askingOnce = coverageAskedOnce(),
+) {
   need(
     selection &&
       typeof selection === 'object' &&
@@ -78,7 +87,7 @@ export function verifyOriginalStatusProof(context, selection, H, K, hold) {
     throw new VerificationError(context.reason, context.overall, 'status');
   need(selection.evidenceRecord != null, 'ORIGINAL_STATUS_EVIDENCE_UNAVAILABLE', 'INDETERMINATE');
   let initialStatus;
-  const preservation = selection.preservationPolicy;
+  const preservation = askingOnce(selection.preservationPolicy);
   const policy =
     typeof preservation?.resolveTimestamp === 'function'
       ? {

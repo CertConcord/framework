@@ -103,6 +103,8 @@
     "vectors/pqc-algorithm-parameters.json": "492756cc1724802e703676acde66639feae25d02e8a0dfa6a58f16de55b645bf",
     "vectors/pqc-empty-names.json": "1ab62279f4c81481a05fabfc84e1e6f7a1cb2c0f21f173b667cf03ba16396b83",
     "vectors/pqc-path-constraints.json": "be4678536c1321b87ab69552838d96ae19638e04f7d15ee30f3ecfbcf868f1c3",
-    "vectors/pqc-extension-forms.json": "124fa7543ed2a3401f768f81ed7384f0fe13fb8cffee059ad51dec96fa549555"
+    "vectors/pqc-extension-forms.json": "124fa7543ed2a3401f768f81ed7384f0fe13fb8cffee059ad51dec96fa549555",
+    "vectors/pqc-closed-forms.json": "9d94a29f4d436ea32e25d72ff2ab3e8d716ea96548cfc81b78c45ed6f0cb2a77",
+    "vectors/pqc-value-forms.json": "7cd690e5d07a948064e7a129bc4d558642b0c939ad71e45ee31e03c7b2bc33ad"
   }
 }
