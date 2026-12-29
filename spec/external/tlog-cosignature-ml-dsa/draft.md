@@ -127,6 +127,23 @@ The stateless `processAddCheckpoint` adapter implements the tlog-witness `add-ch
 
 A successful exchange also returns `record.monitorNote`: the checkpoint text, the log signature lines that verified under admitted keys, and the returned cosignature line or lines, in that order. Other signature lines from the submitted checkpoint are not retained. `processMonitorCheckpoint` serves the tlog-witness monitor retrieval call `GET <monitoring prefix>/<origin hash>/checkpoint`, where the origin hash is the lowercase hex SHA-256 of the log origin (`monitorPath`): it returns the stored monitor checkpoint with status 200, and 404 for a log the witness never cosigned or a path that is not exactly 64 lowercase hex digits followed by `/checkpoint`. `getMonitorCheckpoint` fetches that path and accepts the checkpoint only when its origin matches, a line from an admitted log key verifies over the checkpoint text, and exactly one line from the admitted witness carries a nonzero timestamp within the future skew and a verifying ML-DSA-87 cosignature over the checkpoint. A caller may pass `maxAge` in seconds; the client then rejects a witness timestamp older than `at - maxAge` with `MONITOR_STALE`. The optional `maxAge` is a caller policy on the age of the witness signature; a correctly published checkpoint can be older when its log has not advanced. It returns 400 for malformed request encoding, 422 for a well-formed but invalid subtree consistency proof, 403 when the selected witness cannot authenticate the submitted checkpoint, 404 when the caller's origin predicate rejects an otherwise verified request, and 200 with one canonical raw-signature response line on success. Error bodies are empty. It captures the admitted witness fields once, does not invoke the signer for rejected requests, and verifies the signer's emitted bytes under the same admitted witness key before returning 200. An invalid signer output throws instead of emitting a success response. Callers supply the HTTP listener, origin admission policy, durable witness state and key custody. Each status vector isolates one failure; precedence among independent faults is unspecified.
 
+The `clock` of a function is synchronous, and a promise is a wrong value. If it throws, the function fails with the same error as for a wrong value, and the caller does not get what was thrown. `collectWitnessLines` is the one exception: it passes on what its clock throws (section 7). If the clock of `compareWitnessViews` fails, a fork is still reported (section 9).
+
+The callbacks `logKeys`, `latest`, `originKnown` and `lookup` are synchronous too, and so is `sign`, also that of `previousKey`, in `processAddCheckpoint`, `processAddCheckpointBytes`, `commitAddCheckpoint`, `processSignSubtree` and `processSignSubtreeBytes`. A promise is a wrong value there. The call fails with the same error as for another wrong value, and a state, list or signature that the promise has as members is not read. If an ordinary promise is rejected, the rejection is taken up, so it does not stay unhandled. As for the clock, this does not hold for a promise whose constructor throws. An `async` signer can already have used its key when the call fails, or can use it later: the caller has no signature, but one can be made. A witness whose signer answers asynchronously uses `commitThenSign` for checkpoints. For subtrees there is no such function, so the signer of `processSignSubtree` and of an HTTP handler that calls it must be synchronous.
+
+What such a callback throws goes on to the caller as it is, with these rules:
+
+| Function | Goes on to the caller | Has an error of the function |
+|---|---|---|
+| `processAddCheckpoint`, `processAddCheckpointBytes` | `logKeys`, `latest`, `sign` | |
+| `commitAddCheckpoint` | `logKeys`, `sign` | |
+| `commitThenSign` | `logKeys` | `sign`: `ADD_CHECKPOINT_SIGNER` |
+| `processSignSubtree`, `processSignSubtreeBytes` | `originKnown`, `sign` | |
+| `processMonitorCheckpoint` | `lookup` | |
+| `checkWitnessState` | | `logKeys`: `WITNESS_RESTORE_SETTINGS` |
+
+Functions with a `signal` accept only a real `AbortSignal`. An object that only inherits from a signal or from its prototype, and a Proxy of a signal, are refused before a callback is called or a request is sent. `postSignSubtree`, `postAddCheckpoint` and `getMonitorCheckpoint` give the signal to `fetch`. For them it is optional, null means no signal, and a wrong one fails as `SUBTREE_SIGNAL`, `ADD_CHECKPOINT_SIGNAL` or `MONITOR_SIGNAL` after all other checks of the input. An error of `fetch` itself, also after the signal has fired, comes to the caller as it is. If the signal fires while `getMonitorCheckpoint` reads the body, the error is `MONITOR_RESPONSE`. An own accessor property is refused, so its code does not run. An object with this prototype and a copy of the one internal property that the `aborted` getter of Node.js reads cannot be told from a signal. A callback that is a function but fails when it is called cannot be found in this way.
+
 The client-side `postSignSubtree` helper accepts a serialized request, a submission URL prefix and the same externally admitted witness fields. It rejects prefixes with credentials, queries or fragments, including empty query and fragment delimiters, before extending the URL pathname with `/sign-subtree`. It verifies the checkpoint and subtree proof locally before sending the exact UTF-8 request bytes by one HTTP POST; invalid local requests cause no network request. It does not follow redirects, treats every received non-200 status including 302 as `SUBTREE_HTTP_STATUS`, and accepts and retains at most 8,192 response bytes before requiring ASCII and the canonical raw-signature line. A stream reader may already have received a larger chunk when the limit rejects it. An added UTF-8 byte-order mark is rejected instead of being stripped during decoding. A 200 response is returned only after `verifySubtreeResponse` authenticates those emitted bytes against the exact request and admitted witness key. The HTTP client vectors pin the 6,527-byte request and 6,173-byte success body, alternate signed and malformed response bytes, an oversized response, four non-200 statuses, and four no-send cases. The helper allows HTTP for loopback testing; callers decide endpoint and TLS policy and still own origin authorization and durable witness state.
 
 The loopback interoperability vectors compose `postSignSubtree` with `processSignSubtree` through a local HTTP peer. They pin the same exact 6,527-byte POST and 6,173-byte authenticated success body as the separate client and witness vectors. A caller-disallowed origin yields 404, a server using the wrong witness key yields 403, and an invalid proof is rejected by the client before any request. The local peer tests byte identity, the zero-timestamp signer input and the returned signature. This test composition does not add a production HTTP listener, server state or an origin policy.
@@ -319,9 +336,9 @@ A checkpoint needs a valid line of `publicKey` or `previousKey` under `name`. Th
 The largest tree is that of the largest checkpoint, or of the record if the record is larger. Every other tree must be a prefix of it:
 
 1. Two different roots of one size, of the largest or of a smaller one, show a conflict without tiles. So does a size of zero with a root other than the hash of the empty tree. If there is such a conflict, no tile is read and different sizes are not compared.
-2. For each other smaller size, the root is computed from the hash tiles of the largest tree and compared. The tiles must match the root of that tree (section 9), so `readTile` is not trusted. A missing or wrong tile gives a `TLOG_TILES` error, and there is no result.
+2. For each other smaller size, the root is computed from the hash tiles of the largest tree and compared. The tiles must match the root of that tree (section 9), so `readTile` is not trusted. If a tile cannot be read, is missing or is wrong, the other sizes are still compared. A conflict among them gives `INCONSISTENT`, and `conflicts` then does not say that the tree with the fault agrees. Without a conflict the call fails with the first fault in the order of `notes`, with the record last: `WITNESS_RESTORE_READ` or a `TLOG_TILES` error, and there is no result. A read that failed is not repeated in the call.
 
-`next` has the fields of a record. Its size and root are those of the largest tree, and its `timestamp` is the latest of the record and of all given lines of the witness. If that time is in the future, the witness fails with `ADD_CHECKPOINT_CLOCK` until its clock reaches it. `monitorNote` is a given checkpoint of the largest tree with only the lines of this witness and of the log keys that verify. If several have a log line that verifies, it is the one with the latest line of the witness. It is null if no log line verifies in any of them, or if only the record has the largest tree. The store then keeps the note that it has, which can be of a smaller size or missing. `next` is still the record to store, because the line of the witness alone decides that. A null tells the caller that monitors get no checkpoint of this size until the next cosignature, or until a copy with a valid log line is given. An ML-DSA log line of a checkpoint with extension lines is left out, because it does not cover them.
+`next` has the fields of a record. Its size and root are those of the largest tree, and its `timestamp` is the latest of the record and of all given lines of the witness. If that time is in the future, the witness fails with `ADD_CHECKPOINT_CLOCK` until its clock reaches it. A record can have a time above 2^53 - 1, for example from a line that another program signed. `clock()` cannot give such a time, so with this reference the witness key cannot cosign that log again. `monitorNote` is a given checkpoint of the largest tree with only the lines of this witness and of the log keys that verify, each line once. If several have a log line that verifies, it is the one with the latest line of the witness. It is null if no log line verifies in any of them, or if only the record has the largest tree. The store then keeps the note that it has, which can be of a smaller size or missing. `next` is still the record to store, because the line of the witness alone decides that. A null tells the caller that monitors get no checkpoint of this size until the next cosignature, or until a copy with a valid log line is given. An ML-DSA log line of a checkpoint with extension lines is left out, because it does not cover them.
 
 The caller stores `next` with `replace(origin, previous, next)`, where `previous` is the checked record or null. If this returns false, another request has changed the record, and the check has to be repeated.
 
@@ -333,7 +350,7 @@ Each item of `conflicts` has `note`, the place in `notes`, or null for the recor
 | `WITNESS_RESTORE_NOTE` | A checkpoint cannot be read or has no valid line of this witness. The error has the place as `note` and the code as `fault`. |
 | `WITNESS_RESTORE_ORIGIN` | The checkpoint at `note` has another origin than the first one, or `logKeys` does not know the origin. |
 | `WITNESS_RESTORE_RECORD` | The record has the wrong form or another origin. |
-| `WITNESS_RESTORE_READ` | `readTile` failed. The error has the `path`. |
+| `WITNESS_RESTORE_READ` | `readTile` failed, and no conflict was found. The error has the `path`. |
 
 Log lines have no effect on what the witness knows it has signed. A checkpoint whose only log line does not verify, for example because its `R` has small order, still gives its size, root and time. Only `monitorNote` is then null.
 
@@ -543,11 +560,19 @@ Each line is verified before it is added, because `verifyCheckpointPolicy` refus
 
 If one value is too large, the limit for later times moves by the same amount for the rest of the call. A line that `ADD_CHECKPOINT_RESPONSE_TIME` would refuse is then added, and `quorumMet` is the result at that larger time. A check of `note` at a smaller time does not count a witness line that is after its limit, and refuses the note if this applies to the log line. The same check succeeds when the time of the lines is reached.
 
-If `clock()` throws, the call fails with that error. If it gives a value that is not an integer from 0 to `2^53 - 1`, the call fails with `WITNESS_COLLECT_CLOCK`. At the first read, no request has been sent. At a later one, the lines received so far are not returned, although their witnesses have signed. A new call gets a new line from each of them.
+`clock` is synchronous. If it throws, the call fails with that error. If it gives a value that is not an integer from 0 to `2^53 - 1`, such as a promise, the call fails with `WITNESS_COLLECT_CLOCK`. At the first read, no request has been sent. At a later one, the lines received so far are not returned, although their witnesses have signed. A new call gets a new line from each of them.
 
 `signal` is required, because a witness might never answer. When it fires, the call returns with the lines received so far. The call does not stop at the quorum.
 
 A policy file gives no preference to the order of its lines. As a rule of this component, witness lines are added in that order, so the order of arrival does not change the result. A line that would exceed 64 signature lines or 1,048,576 bytes is left out.
+
+If the checkpoint then does not satisfy the policy, but would with all received lines, the lines are chosen again. The new lines that the quorum needs are taken first, and the others are added in policy order while they fit. Lines that are in `note` already need no space and are not removed. The set for the quorum is found as follows:
+
+1. The set with the fewest new lines is used, and of two such sets the one with fewer bytes. If this set does not fit, the one with the fewest bytes is used, and of two such sets the one with fewer lines.
+2. If the members of a group are equal in this, those that the group lists first are used.
+3. If neither set fits, the first choice stays. When the limits of lines and of bytes are both in the way, a third set can fit that is not found.
+
+With `keepLines`, a line that an earlier call added can take the space of one that the quorum needs. Without `keepLines` and with the checkpoint that has no witness lines, all lines are chosen again.
 
 The result has the new checkpoint in `note`, the policy result in `verified`, the flag `quorumMet`, and one record for each witness of the policy. A quorum that is not met is a result, not an error. A record has the result `ADDED` or `KEPT`, a code of the `add-checkpoint` client or of the tile functions, or one of these codes:
 
@@ -572,6 +597,8 @@ The witness-collect-overlap vectors contain 22 cases of the later requests for a
 
 The witness-collect-keep-lines vectors contain 33 cases of such calls. Two of them do not set `keepLines` to true and are refused. The others cover lines that stay, lines of later times, bad lines, two keys at one address, the signal, a full checkpoint and lines that were lost. ML-DSA-44 lines come from the tlog-policy vectors, and the new signatures are ML-DSA-87. Python derives the same results. It also runs 5,000 random series of calls and checks that no line is lost, that no bad line is added, and that the quorum of all witnesses is met when each has answered once.
 
+The line-limit-quorum vectors contain 47 cases in which most checkpoints have no space for all lines, 28 with `collectWitnessLines` and 19 with `publishCheckpoint` (section 9). They cover both limits, lines that are in the checkpoint already, groups in a group, and each of the three notes that `publishCheckpoint` can use, now and at a later time. The Ed25519 and ML-DSA-44 lines come from earlier vectors, and the new signatures are ML-DSA-87. Python derives the same results, and compares its choice of lines for 20,000 random policies with a search over all sets of witnesses.
+
 The witness-collect-clock vectors contain 46 cases, and each one lists the values of its clock. Ten compare a steady clock with one that goes back or gives one value that is too large. In 18 the clock throws or gives a value that is not a time, at the start, at a response or at the end. In two it gives zero or the largest value. The other 16 set `maxFutureSkew` to 10 or 40, with a line at the limit and one second after it, for a line in `note`, a received line, the final check and the log line. Python derives the same results. It also runs 20,000 random calls and checks that none fails because of a clock that goes back. The signatures are ML-DSA-87.
 
 The witness-collect-clock-keep vectors contain 20 cases with `keepLines: true`, and in 19 of them a line stays. The clock goes back at a response, at the end or both, is ahead once, or gives a negative value. Two witnesses at one address share one read. A connection that is lost or a 409 is no reason to read the clock. A line that stays is not replaced by a newer one in the response for another key. Python derives the same results. It also reads the clock in ten wrong ways, only with `keepLines` or only if a line stays, and each one changes named cases. All lines come from earlier vectors.
@@ -586,7 +613,7 @@ These steps come before the first request, and a fault in one of them fails the 
 
 1. The log signature is checked, with the code `SUBTREE_COLLECT_LOG_SIGNATURE`.
 2. The range must be a valid subtree that ends within the checkpoint, with the code `TLOG_TILES_RANGE`.
-3. `readTile(path)` supplies the tiles, once for each path. The subtree hash and its proof are built from tiles that match the signed root (section 9). A failed read gives `SUBTREE_COLLECT_TILE`, and a signal that fires before the reads end gives `SUBTREE_COLLECT_ABORTED`.
+3. `readTile(path)` supplies the tiles, once for each path. The subtree hash and its proof are built from tiles that match the signed root (section 9). A failed read gives `SUBTREE_COLLECT_TILE`, whose `cause` is the thrown value, and a signal that fires before the reads end gives `SUBTREE_COLLECT_ABORTED`.
 4. The proof can have at most 63 hashes, the limit of a request, with the code `SUBTREE_COLLECT_PROOF_LIMIT`.
 
 Settings of the wrong type fail as `SUBTREE_COLLECT_SETTINGS`. An unusable clock value fails as `SUBTREE_COLLECT_CLOCK`, also if it occurs after a request.
@@ -657,6 +684,48 @@ An inclusion proof for index `i` is the subtree consistency proof of `[i, i + 1)
 
 The tlog-proof vectors contain 80 verifications, 36 parsed files and 11 formatted files. They cover every index of trees with 1 to 8 and 13 leaves, trees of 2^63, 2^63+1 and 2^64-1 leaves with chosen sibling hashes, altered leaves, indexes and proofs, and each error above. The checkpoints of size 7 and 13 come from the add-checkpoint vectors. The other log signatures are new ML-DSA-87 signatures. Python parses the files, applies the policy and checks inclusion with RFC 9162 Section 2.1.3.2.
 
+### Renewing a file under a new log key
+
+A file is only as good as the keys that signed its checkpoint. When a log changes from an ML-DSA-44 or Ed25519 key to an ML-DSA-87 key and a verifier removes the old key from its policy, each file with only a line of the old key fails with `TLOG_POLICY_LOG_SIGNATURE_REQUIRED`. The entry is still in the log, so the holder of the file can move it to a later checkpoint:
+
+    const { file, previous, renewed } = await renewTlogProof(parseTlogProof(oldBytes), leafHash, oldPolicy, {
+      checkpoint, policy: newPolicy, at, readTile });
+
+`checkpoint` is a signed checkpoint of the same log, and `readTile` gives the hash tiles of its tree (section 9). The function signs nothing. The checks run in this order, and no tile is read before the first four are done:
+
+1. The old file is valid for `leafHash` under `oldPolicy`, as in `verifyTlogProof`. An error of this step has `part: 'previous'`.
+2. The new checkpoint satisfies `newPolicy`, with `at`, `maxFutureSkew` and `maxAge`. An error of this step has `part: 'renewed'`. `maxAge` does not apply to the old file.
+3. The origins are equal, and the new size is not smaller than the old one.
+4. If the sizes are equal, the roots are equal.
+5. If the new tree is larger, its tiles give the old root at the old size.
+6. The tiles give the inclusion proof of the entry in the new tree. The new file is written, parsed again and verified under `newPolicy`.
+
+`file` has the bytes of the new file, with the same index. The extra data is copied and is still not authenticated. A line with extra data of zero bytes is left out, since the format has no such line. `previous` and `renewed` are the results of section 7 for the two checkpoints, with the index.
+
+| Error | Meaning |
+|---|---|
+| `TLOG_PROOF_RENEWAL_SETTINGS` | `readTile` is not a function. |
+| `TLOG_PROOF_RENEWAL_ORIGIN` | The checkpoints have different origins. |
+| `TLOG_PROOF_RENEWAL_SIZE` | The new checkpoint is smaller than the old one. |
+| `TLOG_PROOF_RENEWAL_FORK` | The new tree does not continue the old one. The error has `evidence`. |
+| `TLOG_PROOF_RENEWAL_TILE` | `readTile` failed. The error has the `path` and the `cause`. |
+| `TLOG_TILES_LENGTH` | A tile has a wrong length, or `readTile` gave none. |
+| `TLOG_TILES_ROOT` | A tile does not belong to the new tree. |
+| `TLOG_PROOF_ENCODING` | The new file would have more than 2,097,152 bytes. |
+
+Only `TLOG_PROOF_RENEWAL_FORK` accuses the log. Without steps 4 and 5, a fork that does not change the entry itself would give a valid file and nobody would see it. `verifyInconsistency` (section 9) checks the evidence, under a policy that lists the log keys of both checkpoints. A policy with only one of the keys is not enough, unless that key signed both. The evidence is as strong as the weaker signature: once the old algorithm can be forged, anybody can make an old checkpoint that accuses the log.
+
+What a renewal does and does not give:
+
+- Renew while the old algorithm is still trusted. After that, step 1 proves nothing, and `previous` has no value either.
+- The new file shows that the entry is in the tree of the new checkpoint. The witness lines of the old checkpoint are not carried over, since the format has no place for them, and their times are only in `previous`. Lines that the new checkpoint has stay in the new file. It shows a time only if a witness line of the new checkpoint that was counted gives one. A holder who needs an earlier time keeps the old file too, and protects it by other means before its algorithm fails.
+- `newPolicy` decides what the new file relies on. If it accepts a checkpoint with only an Ed25519 or ML-DSA-44 log line, the file may not have moved to ML-DSA-87. A policy that lists both log keys, as is natural while a log changes its key, accepts a checkpoint whose only log line is of the old key. The call then succeeds, and the new file still needs the old key. `renewed.logs` and `renewed.witnesses` have the algorithm of each line that was counted. A witness line that verifies but is outside the time limits is in `renewed.notCounted`.
+- A log that also changes its origin is not covered.
+
+A renewal reads each tile once, one after the other, and copies it. It needs at most 7 tiles for a tree of fewer than 2^24 entries, and at most 22 for any size. The function has no time limit of its own: a limit is up to `readTile`.
+
+The tlog-proof-renewal vectors contain 83 cases in trees of up to 70,000 entries, and of 2^63+1 and 2^64-1 equal entries. In 39 a file is renewed, ten of them with a stored ML-DSA-44 or Ed25519 line or with lines of both keys. Ten are forks with evidence. The others have an old file or a new checkpoint that does not pass, a smaller tree, another origin or a tile with a fault. Each case lists the tiles that were read. Python writes both files itself and derives the same results. All new signatures are ML-DSA-87.
+
 ## 9. Proofs and entries from tlog-tiles files
 
 A C2SP `tlog-tiles` log publishes its Merkle tree as static files of up to 256 hashes. Entry bundles hold the log entries themselves. This section covers both kinds of file of the pinned `tlog-tiles` v1.0.0. From hash tiles and a verified checkpoint, the reference builds the inclusion proof of a `tlog-proof` file (section 8) and the proofs that `/sign-subtree` and `add-checkpoint` requests carry (section 4). It also returns log entries after it has checked them against the tree, and makes the files that a log writes for new entries. It works on bytes that the caller has fetched, after HTTP content decoding, or has read from the store of the log. It opens no connection. Only `commitAppend`, for the log itself, signs, with a signer that the caller supplies. Pruning is outside this section.
@@ -696,7 +765,7 @@ The tlog-tiles vectors contain 28 paths and 109 proofs. Trees with up to 70,000 
 
 `entriesFromTiles` takes the size and root of a verified checkpoint, the range and the files. It returns each entry of the range with its index. It first checks the hash tiles against the root as described above. Then it compares the RFC 6962 leaf hash of every entry in the listed bundles with the level 0 tile. This includes the entries of a bundle that lie outside the range, although only the range is returned. Nothing is returned if any check fails.
 
-A bundle is a sequence of entries, each after its length as a big-endian uint16. An entry can be empty. A bundle with another number of entries than its width, a cut entry or bytes after the last entry fails as `TLOG_TILES_ENTRIES` with its `path`. An entry that does not match its leaf hash fails as `TLOG_TILES_ENTRY_HASH`, with the `path` of the bundle and the `index` of the entry.
+A bundle is a sequence of entries, each after its length as a big-endian uint16. An entry can be empty. A bundle with another number of entries than its width, a cut entry or bytes after the last entry fails as `TLOG_TILES_ENTRIES` with its `path`. An entry that does not match its leaf hash fails as `TLOG_TILES_ENTRY_HASH`, with the `path` of the bundle in the list of `requiredEntryFiles`, also if the full file was given in its place, and the `index` of the entry.
 
 A full bundle is accepted in place of a listed partial one, as for hash tiles. It must hold exactly 256 well-formed entries. The entries after the partial width are not authenticated, are not returned and do not affect the result.
 
@@ -723,13 +792,13 @@ The pinned `tlog-tiles` text says that clients "MUST NOT fetch arbitrary partial
 
 From a full tile, `readTile` returns the first hashes, as many as the path names. A full bundle is not cut, because its entries have no fixed length; `entriesFromTiles` uses the ones that it needs. A log therefore has to answer 404 or 410 for a partial file that it removed. The status 403 can also mean that access is refused, so it is an error.
 
-A function that takes `readTile` or `readFile` can ask for a file while it still needs the bytes of an earlier one. Each call of these two therefore gives a Buffer of its own, and the caller does not change it before the function ends. With one buffer for all files, good tiles can be refused. `publishCheckpoint` and `checkLogFiles` are the exceptions: they copy each file before they ask for the next one. `createTileReader` gives a new Buffer in each call.
+A function that takes `readTile` or `readFile` can ask for a file while it still needs the bytes of an earlier one. Each call of these two therefore gives a Buffer of its own, and the caller does not change it before the function ends. With one buffer for all files, good tiles can be refused. `publishCheckpoint`, `checkLogFiles` and `renewTlogProof` are the exceptions: they copy each file before they ask for the next one. `createTileReader` gives a new Buffer in each call.
 
 The reader follows no redirect, repeats no request and keeps no file. A tile must have exactly 32 octets for each hash of its width. An entry bundle can have at most 65,537 octets for each entry, which is 16,777,472 for a full one. The octets are counted after decoding while they arrive, and the reader stops at the first one over the limit. It sets no time limit. `signal` is required, ends all reads of this reader and is the only way to end a response that does not go on.
 
 | Error | Meaning |
 | --- | --- |
-| `TILE_READER_SETTINGS` | `prefix` is no HTTP or HTTPS URL, or has a user, a query or a fragment, or there is no `signal`. |
+| `TILE_READER_SETTINGS` | `prefix` is no HTTP or HTTPS URL, or has a user, a query or a fragment, or `signal` is no `AbortSignal`. |
 | `TILE_READER_PATH` | The path is not that of a tile for `readTile`, or of an entry bundle for `readEntries`. No request is sent. |
 | `TILE_READER_STATUS` | The log gave another status than 200, in `status`. |
 | `TILE_READER_LENGTH` | A tile has another length, or an entry bundle is over the limit. There is no fallback. |
@@ -765,7 +834,7 @@ The function cannot know these things:
 - The caller has to take the old size and root from its last signed checkpoint, or from a state that it stored before the public files, as `commitAppend` does. A root that was computed from the stored tiles always agrees with them and shows no fault.
 - Two processes that append different entries to one size get two trees that contradict each other. The store has to compare the old size and root and write the new state atomically. A process that loses this comparison must not have written any file, because its partial files can have the paths of the other tree.
 
-An entry has 0 to 65,535 bytes. A longer one fails as `TLOG_TILES_ENTRIES` with its `index` in the tree. The new size must be below 2^64; otherwise the error is `TLOG_TILES_RANGE`. There is no other limit of entries in one call, so the caller has to set one.
+An entry has 0 to 65,535 bytes. A longer one fails as `TLOG_TILES_ENTRIES` with its `index` in the tree. An entry that cannot be read, because a getter throws or its buffer was transferred, fails in the same way, and the caller does not get what was thrown. The new size must be below 2^64; otherwise the error is `TLOG_TILES_RANGE`. There is no other limit of entries in one call, so the caller has to set one.
 
 The tlog-append vectors contain 69 cases without a signature. They start at sizes from 0 to 65,836 and near 2^56, 2^63 and 2^64, and include several parts, a repeated call, two appends from one size and each refused file. Node reads the new trees back with the functions above. Python derives the new files from the entries as the files that the old tree does not have, and repeats this for 400 random sizes.
 
@@ -777,7 +846,7 @@ The order of these writes matters. Two processes can append the same number of e
 
 | Method | Result |
 |---|---|
-| `read()` | The latest state, or null if there is none. |
+| `read()` | The latest state, or null if there is none. Its `files` are read by index, so no method of the array is called. |
 | `readFile(path)` | The bytes at a public path, or null if there is no file. It does not give the full file in place of a partial one; this fails as `TLOG_TILES_LENGTH` or `TLOG_TILES_ENTRIES`. |
 | `replace(previous, state)` | True after `state` is durable, or false without a write if the stored state is not `previous`. |
 | `writeFile(path, bytes)` | True after the file is durable at its public path. |
@@ -787,7 +856,7 @@ A state has `size`, `root` and `files`. `files` holds the path and bytes of each
 
 The steps are:
 
-1. `read` gives the state. If it has files, an earlier call has stopped or is still at work. The call writes these files, and then calls `replace` with the same size and root and no files.
+1. `read` gives the state. If it has files, an earlier call has stopped or is still at work. The call checks these files, writes them, and then calls `replace` with the same size and root and no files.
 2. The old partial files are read, and `appendEntries` checks them and makes the new root and files. If a file is missing, the state is read again. If it has a larger size, the log can have removed the file, and the steps repeat from `read`. Otherwise the file is lost, and the call fails with `TLOG_TILES_MISSING`.
 3. `replace` stores the new size, root and files. If it returns false, the steps repeat from `read`, and the entries go after those that are now in the log. `attempts` limits how often the steps run, whether they repeat from here or from step 2. It is 4 by default and at most 16.
 4. The new files are written to their public paths, and `replace` empties `files` as in step 1.
@@ -797,6 +866,10 @@ The steps are:
 8. `publish` is called with the checkpoint.
 
 The result has `size`, `root`, `checkpoint` and `published`. The entries of the call are the last ones below `size`. `checkpoint` is null if step 5 or step 7 found a larger size. This is a success: the entries are in the log, and the caller must not repeat them because it has no checkpoint. The checkpoint of the larger size covers them. The call that stored that size signs it, unless a still larger one is stored by then. If that call has stopped, a call without entries signs the present state. `published` is false if `checkpoint` is null, and if `publish` returned false. The result of the `replace` that empties `files` is not used: if it fails, a later call writes the same bytes again.
+
+The check in step 1 comes before the first write and reads no other file. Each path must be that of a file of this tree and occur once, and each length must fit. Each full tile is compared with its hash in the tile above, and each entry with its leaf hash. If the partial tiles of all levels are among the files, they are compared with the root. If a comparison fails, the call gives one of the `TLOG_TILES` errors above and writes nothing. If two files do not fit, the error names the lower one, and either of them can be the wrong one. If the root does not fit, no file is named. The state then stays as it is, and every call fails until the file in the stored state is right again. Without this check a damaged full file would be published without an error, because step 2 reads only the last files.
+
+The state that this function stores has each new full file together with the tile above it, so these are always compared. A comparison is left out if one of its files is not among `files`. Two cases remain. An old hash in a partial tile above level 0 can be wrong, if the partial tile of another level is not a new file. Step 2 then fails, but the tile is already at its public path, and the state normally no longer has it. A store that keeps only some of the files can lose more comparisons, and a wrong full file can then be published without an error. `checkLogFiles` looks at all files.
 
 Without `previousKey`, the checkpoint has one signature line, the ML-DSA-87 log signature of section 4. `sign` gets the section 3 input and returns the signature or a promise. The time comes from `clock()`, which is called after the `read` of step 5. A signature that does not verify is not published.
 
@@ -821,9 +894,9 @@ A caller that repeats a call whose entries are in the state adds them twice, unl
 `repeat: { previous }` in `settings` repeats the call with the same entries. After step 1, the call compares the state with `previous`:
 
 - If they are equal, the call continues with step 2. Its `replace` and the earlier one start from the same state, so at most one of them writes.
-- If they are not equal, the earlier `replace` can no longer write. The call reads the entries from `previous.size` on, and checks their bytes and `previous.root` against the root of the state. If they are the entries of the call, they are not added again. The call continues with step 5, and `size` and `root` are those at the end of the entries. If they are not, the call continues with step 2 and adds the entries after the present state. A file that is missing here is handled as in step 2, and `entries` stays `UNKNOWN` until the entries are compared.
+- If they are not equal, the earlier `replace` can no longer write. The call reads the entries from `previous.size` on, and checks their bytes and `previous.root` against the root of the state. In a full bundle that can be split into 256 entries, a wrong entry that is not of the call does not matter. The call does not report it; `checkLogFiles` checks all entries. A partial bundle is checked as a whole, because the next append needs it. If they are the entries of the call, they are not added again. The call continues with step 5, and `size` and `root` are those at the end of the entries. If they are not, the call continues with step 2 and adds the entries after the present state. A file that is missing here is handled as in step 2, and `entries` stays `UNKNOWN` until the entries are compared.
 
-If a state does not continue the tree of `previous`, the call fails with `TLOG_COMMIT_READ`. If a call with `repeat` ends with `UNKNOWN`, the caller repeats it with the `previous` of the new error, which can be another state. Only an error for a wrong form of `repeat` has no `previous`; the caller then keeps the one that it has. `repeat` without entries is refused.
+If a state does not continue the tree of `previous`, the call fails with `TLOG_COMMIT_READ`. If a call with `repeat` ends with `UNKNOWN`, the caller repeats it with the `previous` of the new error, which can be another state. Only an error for a wrong form of `repeat`, or for one that cannot be read, has no `previous`; the caller then keeps the one that it has. `repeat` without entries is refused.
 
 Let a caller repeat a call in this way until an answer is not `UNKNOWN`, and let none of the calls stop without an answer. If `replace` compares and writes in one step and the store never returns to an older state, these calls together add the entries at most once. After a success or `COMMITTED` they are in the log, and after `NOT_COMMITTED` these calls have not added them and no late write will.
 
@@ -847,12 +920,28 @@ One limit remains. The call compares bytes at one place. If another call has add
 | `TLOG_COMMIT_RECORD` | `record` failed, or returned a value other than true. The state was not written. |
 | `TLOG_COMMIT_READ` | `read` or `readFile` failed, or `read` gave a state of the wrong form. With `repeat`, also a state that does not continue the tree of `previous`. In steps 5 and 7, and in the read after a missing file, also a smaller size, or another root of the same size. |
 | `TLOG_COMMIT_FILE` | `writeFile` did not return true. The error has the `path`. |
-| `TLOG_COMMIT_CLOCK` | `clock()` gave no positive integer of seconds. |
+| `TLOG_COMMIT_CLOCK` | `clock()` failed, or gave no positive integer of seconds. |
 | `TLOG_COMMIT_SIGNER` | `sign` of one of the keys failed. |
 | `TLOG_COMMIT_SIGNATURE` | The signature of one of the keys does not verify. |
-| `TLOG_COMMIT_PUBLISH` | `publish` failed, or returned a value other than true or false. |
+| `TLOG_COMMIT_PUBLISH` | `publish` failed, or returned a value other than true or false. If it threw, `cause` is the thrown value. |
 
-No error includes the error of the store or the signer. Entries of the wrong form fail before the first call of the store. The `index` of a bad entry is then its place in the call.
+Only `TLOG_COMMIT_PUBLISH` gives the caller what its callback threw. The property `cause` is this value itself, also if it is undefined, and it is not read or changed. If `publish` returned a wrong value, there is no `cause`. No error includes what `read`, `readFile`, `replace`, `writeFile`, `record`, `clock` or a signer threw.
+
+If `publish` uses `publishCheckpoint` with `readTile`, the `cause` can be `TLOG_PUBLISH_FORK`, or `TLOG_PUBLISH_ROOT` for a fork of the same size. The log has then signed two trees that contradict each other. The state and the files of the new one are already stored, so every later append continues this tree, and a call without entries signs it again. The operator therefore makes no further append, also none without entries, until a person has found out which tree is right. This is an exception to the rule that a call without entries finishes the work after an error.
+
+Not every fork is found in this call:
+
+- If the new tree is smaller than the published one, the published checkpoint is kept, nothing is compared, and `published` is false.
+- The same happens if the new tree is larger and its checkpoint has no quorum, but the published one has one, or gets one when the time of a witness line is reached (see the last row of the table for `publishCheckpoint` below).
+- Without `readTile`, a larger tree is never compared.
+
+A fork of the same size always fails with `TLOG_PUBLISH_ROOT`. In all other cases a larger one fails with `TLOG_PUBLISH_FORK` if the tiles can be read and match the root of the new tree. Otherwise the error is `TLOG_PUBLISH_TILE`, which says nothing about a fork.
+
+A witness that keeps its rules and has signed the published tree refuses the larger fork with status 422, because the consistency proof does not lead from its root. If the quorum needs this witness, it is never met. `publishCheckpoint` then gives `published: false` each time and reports no fork. The operator therefore looks at the `witnesses` of `collectWitnessLines` (section 7). That function takes the old size from the 409 of the witness, so status 422 is a sign of a fork, or of a fault of the witness. A witness that has signed a larger tree than the new one answers 409 with this size, and the result is `WITNESS_AHEAD` without a comparison. If the log has no checkpoint of that size, this is a sign of a fork or of a restored state. In both cases the operator makes no further append, and keeps the signed checkpoint, the published one, and the state and files of the log. If the quorum is met without this witness, the call of `publishCheckpoint` with the witness lines finds the fork, if it has `readTile`. The same rule holds after its error.
+
+The `evidence` of `TLOG_PUBLISH_FORK` holds a checkpoint that the log signed and did not publish. The operator keeps it, because no other place has to have this checkpoint. A copy in an ordinary log file can make it public. `cause` is an enumerable property, so a program that writes the whole error can write the checkpoint too. `TLOG_PUBLISH_ROOT` has no `evidence`: the checkpoint that `publish` got and the published one show the fork.
+
+Entries of the wrong form fail before the first call of the store. The `index` of a bad entry is then its place in the call.
 
 The store must meet these conditions:
 
@@ -882,6 +971,8 @@ The tlog-commit-previous-key vectors contain 34 cases of `previousKey`. In twelv
 
 The tlog-commit-repeat vectors contain 36 cases of `repeat`, and their answers include `previous`. In twelve the first write took effect, did not, or takes effect later, with and without another append, also in an empty log. Five have other or equal entries at the place, nine fail before the call has found whether the entries are in the log, three fail after this, one has two writes without a result, and three have a state that does not continue `previous`. Three show what a caller gets without `repeat`: entries that are in the log twice, or not at all. Python derives the same results with its own model. In 5,000 random orders, with late writes and other appends, it checks the property above for each series of calls. The signatures are ML-DSA-87.
 
+The entry-file-faults vectors contain 16 cases of a repeated append, two cases of reading entries and seven cases of encoding a subtree request at 1,048,575, 1,048,576 and 1,048,577 bytes. The append cases cover damage inside and outside the repeated range, full and partial bundles at sizes 512 and 511, and repetition after repair. The public reader checks foreign entries in both the listed full bundle and a full replacement for a partial one. At the limit and one byte above it, a request has characters of one byte, characters of two bytes, or a line of the proof. Python derives the append answers and store events, the paths and indexes of the damaged entries, and the request byte lengths. It verifies seven ML-DSA-87 checkpoints and checks which outcomes change when full bundles are checked in full, partial bundles are checked only in range, or the encoder byte limit is dropped.
+
 The tlog-commit-record vectors contain 24 cases of `record`. In three no call stops, and in eight `record` fails, also while the answer is open. In ten the process starts again after a stop, a success or a late write, also in an empty log. Two have a stop in a repeated call: with `record` the entries are in the log once, and without it twice. In the last one the first process has not stopped, and the entries are in the log twice. Python derives the same results with its own model. In 5,000 random orders two processes stop at any operation and start again, and it checks the property above for each one. The signatures are ML-DSA-87.
 
 The tlog-commit-late-signature vectors contain 24 cases of the read in step 7, which their steps name. The other corpora of `commitAppend`, except tlog-commit-removed-file, do not name it, and there it follows the last signature at once. In sixteen cases one key signs, in six both keys, and in two a call with `repeat` or `record` has found its entries in the log. The larger state is only stored, signed or published before the signature is complete, or it is stored after step 7. In one case three appends in a row are overtaken, and in another one the call that stored the larger state stops. In the others the state is the same, the read fails or gives another tree, a signer fails, or a call stops before the read. Python derives the same results with its own model. In 5,000 random orders with slow signers, faults and stops, it checks that no larger state was stored when the last signature of a released checkpoint was complete. It also shows that 200 appends that always overlap publish no checkpoint, and that 200 appends in turn publish 200. The signatures are ML-DSA-87.
@@ -908,7 +999,7 @@ The largest tree is that of the largest checkpoint, or of the state if the state
 2. For each other smaller size, the root is computed from the hash tiles of the largest tree and compared. If the state has the largest tree, the files in the state are used in place of the public ones, since they can still be unwritten.
 3. For `BEHIND`, the partial files at the size of `next` are checked against its root, as `appendEntries` does. An append can then continue from `next`. A log that removes files by the size of its published checkpoint still has them.
 
-A missing or wrong file gives the `TLOG_TILES` errors above, and there is no result. The full files that these steps do not need are not read. `checkLogFiles`, described below, checks them.
+If a file of step 2 cannot be read, is missing or is wrong, the other sizes are still compared. A conflict among them gives `INCONSISTENT`, and `conflicts` then does not say that the tree with the fault agrees. Without a conflict the call fails with the first fault in the order of `notes`, with the state last: `TLOG_RESTORE_READ` or one of the `TLOG_TILES` errors above, and there is no result. A read that failed is not repeated in the call. A fault in step 3 fails the call in the same way. The full files that these steps do not need are not read. `checkLogFiles`, described below, checks them.
 
 A state that was never signed can be from another tree, or its files can be missing. If the checkpoints agree with each other, the log can drop this state: it repeats the call with null as `state` and continues from `next`. In `replace`, `previous` is then still the stored state. If an item of `conflicts` has `evidence`, the log key has signed two trees, and no state repairs that.
 
@@ -924,7 +1015,7 @@ Entries that were stored in a lost state and not signed are lost with it, and th
 | `TLOG_RESTORE_STATE` | The state has the wrong form. |
 | `TLOG_RESTORE_NOTE` | A checkpoint cannot be read or has no valid line of a listed log key. The error has the place as `note` and the code as `fault`. |
 | `TLOG_RESTORE_ORIGIN` | The checkpoint at `note` has another origin than the first one. |
-| `TLOG_RESTORE_READ` | `readFile` failed. The error has the `path`. |
+| `TLOG_RESTORE_READ` | `readFile` failed, and no conflict was found. The error has the `path`. |
 
 The tlog-restore vectors contain 68 cases with trees of 0 to 600 entries. They cover each result, states without files at their public paths, one or two forks among the state and the checkpoints, each fault of the partial files, faulty checkpoints and states of the wrong form. The tlog-restore-same-size vectors contain 5 cases with two roots of one smaller size, with and without the files. The tlog-restore-null-state vectors contain 2 cases for the second call without the state. The tlog-restore-removed-files vectors, described below, contain 8 cases. ML-DSA-44 and Ed25519 lines come from the tlog-policy vectors, and the new signatures are ML-DSA-87. Python rebuilds the files and derives the same results with its own model. It also runs 5,000 random orders of appends, stops, copies and restores, and checks the property above in each one.
 
@@ -956,7 +1047,7 @@ A damaged full entry bundle does not stop an append, because an append needs onl
 
 No append may run during the check, and no file may be removed. If the state still has files that were not written, a call of `commitAppend` without entries writes them first. The function does not read the partial files of earlier sizes. They are the first part of a full file, and a log can remove them.
 
-The function keeps no list of files. It holds one entry bundle and a few tiles for each level. Each file of a good log is read once. Below a tile that is missing or wrong, files are read again, once or more for each such level. If the partial tiles do not give the root, good files are read again too: first the files directly below each partial tile, and if that does not help, all files below them. Other work can run between two files. If `signal` is given and aborts, the call fails before the next read. It does not end a read that has begun.
+The function keeps no list of files. It holds one entry bundle and a few tiles for each level. Each file of a good log is read once. Below a tile that is missing or wrong, files are read again, once or more for each such level. If the partial tiles do not give the root, good files are read again too: first the files directly below each partial tile, and if that does not help, up to all files below them. Other work can run between two files. If `signal` is given and aborts, the call fails before the next read. It does not end a read that has begun.
 
 | Code | Fault |
 |---|---|
@@ -989,6 +1080,10 @@ The tlog-restore-removed-files vectors contain 8 cases of `checkLogState` with c
 
 The tlog-commit-removed-file vectors contain 36 cases of the read after a missing file, which their steps name. In the other corpora of `commitAppend` it follows the missing file at once. In eighteen cases it finds a larger state, for calls with and without entries, with `repeat` and with `record`. Some of these calls then have no attempt left, stop, or miss another file. In eleven cases it finds none, because the file is lost, or because the read fails or gives a state that does not continue the first one. In the other seven a call stops before this read, a file is removed after it was read or is written again, or a file has another fault. Python derives the same results with its own model. In 3,000 random orders the log removes files between the operations. No call reports a missing file, and each checkpoint from the published one on can be continued. The signatures are ML-DSA-87.
 
+The tlog-commit-publish-cause vectors contain 59 cases, in most of which a callback fails. In 34 the error has a `cause`: 16 with a value that `publish` throws, and 18 with an error of `publishCheckpoint`. The values are an error, a frozen one, one with own members, an object without a prototype, a text, an empty text, 0, true, null and undefined. Nine of these 18 have a fork with evidence, also in later calls with and without entries and after `repeat`. In the others `publish` gives a wrong or a right answer, or another callback fails and there is no `cause`. Python derives the members of each error, the stored state and the published checkpoint with its own model. All signatures are ML-DSA-87.
+
+The tlog-callback-faults vectors contain 87 cases of calls that fail before a checkpoint is signed: 77 of `commitAppend` and 10 of `appendEntries`. In 24 the settings are wrong or a getter of one throws, in 35 an entry or the array of the entries is wrong or cannot be read, in 10 the `files` of the stored state are wrong, and in 18 the clock throws or gives no time. Of the calls, 32 have `repeat`. Python derives the members of each error and the calls of the store with its own model. Thirteen controls each change one rule of the model and change exactly the expected cases. No case has a signature.
+
 ### Publishing the checkpoint with its witness lines
 
 A log signs a checkpoint first and gets the witness lines later. A client that applies a policy needs both. If the log replaces its public checkpoint by each new one that it signs, the client gets a note without witness lines, also when the tree has not changed. If two processes each add the line of another witness, the later write removes the line of the earlier one.
@@ -1003,11 +1098,11 @@ The new note is checked with `verifyCheckpointPolicy` before the store is read, 
 |---|---|
 | There is no stored note | The new note is written, also without a quorum. |
 | Smaller size | The stored note is kept. |
-| Same size and root | The lines of both notes are joined and the result is written. |
+| Same size and root | The lines of both notes are joined and the result is written. If lines are left out, one of the two notes can be used instead, as described below. |
 | Same size and another root | The call fails with `TLOG_PUBLISH_ROOT`. |
 | Larger size | The new note is written if it satisfies the policy, or if the stored note does not and will not later. Otherwise the stored note is kept. |
 
-A witness line can have a time that is a little after the clock. It is not counted yet, but its time can be reached between the read and the write. The stored note can then satisfy the policy without a new write. For the last row, all lines of the stored note therefore count, whatever their time. The new note must satisfy the policy at the present time.
+A witness line can have a time that is a little after the clock. It is not counted yet, but its time can be reached between the read and the write. The stored note can then satisfy the policy without a new write. For the last row, each line of the stored note therefore counts if the clock can still reach its time: `clock()` gives at most 2^53 - 1, and `maxFutureSkew` is added. A later line never counts. The new note must satisfy the policy at the present time.
 
 Until a quorum is first reached, lines can therefore collect in the public checkpoint one after the other, and clients read a checkpoint that does not satisfy the policy. After that, a larger checkpoint is published only when it satisfies the policy, and its lines collect in the notes of the log: `collectWitnessLines` with `keepLines` continues from an earlier result (section 7). If the quorum is `none`, the first one satisfies it.
 
@@ -1016,16 +1111,18 @@ A witness line covers the origin, size, root and its own time, and no log line. 
 1. Each listed key has one line, the one with the later time. A witness line after `clock()` plus `maxFutureSkew` is not counted, so it is used only if there is no other line, and the earlier one if both are after this limit.
 2. An Ed25519 log signature covers extension lines and has no time. The new line is used. If the notes have different extension lines, the result has the extension lines and the log lines of the new note only. The witness lines of both are still joined.
 3. The lines of keys that the policy does not list are kept from both notes, or from the new one only if the extension lines differ. If both notes have a line with one name and key ID, the one of the note that is being published is used. These lines are not verified.
-4. The order is log lines, witness lines, each in policy order, and then the other lines. A line that would exceed 64 signature lines or 1,048,576 bytes is left out, so the lines of listed keys come first. If a joined note loses the quorum of the stored one in this way, the stored note is kept.
+4. The order is log lines, witness lines, each in policy order, and then the other lines. A line that would exceed 64 signature lines or 1,048,576 bytes is left out, so the lines of listed keys come first. Without a line that the quorum needs, the joined note can lose the quorum that the stored or the given note has.
 
-The result is `{ checkpoint, published, quorumMet }`. `checkpoint` is the text that is stored at the end, and `quorumMet` says whether it satisfies the policy. `published` is false if the stored note was kept because of its size or its quorum. If the joined note is equal to the stored one, nothing is written and `published` is true.
+If the joined note does not satisfy the policy at the present time, or has lost the only log line that counts, it is compared with the stored note and the given one. The note that satisfies the policy at the earliest time is used. At equal times the joined note comes before the stored one, and the stored one before the given one. If none of the three can satisfy the policy at a time that the clock can reach, the joined note is used, or the stored one if the joined note has no log line that counts. If the given note is written, the lines that only the stored one had are lost. The lines of both notes could together satisfy the policy when none of the three notes does. This is not looked for. One call of `collectWitnessLines` for all witnesses does look for such lines (section 7).
 
-If `replace` returns false, the steps repeat from `read`, so the lines of two processes are both kept. `attempts` limits the calls of `replace`. It is 4 by default and at most 16. A call can be repeated after each of these errors:
+The result is `{ checkpoint, published, quorumMet }`. `checkpoint` is the text that is stored at the end, and `quorumMet` says whether it satisfies the policy. `published` is false if the stored note was kept because of its size or its quorum. If the note to be written is equal to the stored one, nothing is written and `published` is true.
+
+If `replace` returns false, the steps repeat from `read`, so the lines of two processes are joined by the rules above. `attempts` limits the calls of `replace`. It is 4 by default and at most 16. A call can be repeated after each of these errors:
 
 | Code | Fault |
 |---|---|
 | `TLOG_PUBLISH_SETTINGS` | A setting or a method of the store is missing or has the wrong form. |
-| `TLOG_PUBLISH_CLOCK` | `clock()` gave no time in seconds. |
+| `TLOG_PUBLISH_CLOCK` | `clock()` failed, or gave no time in seconds. |
 | `TLOG_PUBLISH_READ` | `read` failed, or gave a value other than text or null. |
 | `TLOG_PUBLISH_STORED` | The stored note has the wrong form, a line of a listed key that does not verify, or no valid line of a listed log key. |
 | `TLOG_PUBLISH_ORIGIN` | The stored note is of another log. |
@@ -1037,7 +1134,7 @@ If `replace` returns false, the steps repeat from `read`, so the lines of two pr
 
 `publishCheckpoint` never replaces a stored note with a fault, because its size and quorum are then not known. The stored note must not be deleted, and `read` must not return null for it: a smaller checkpoint could then be published. A person repairs it with the steps below. A policy that no longer lists the log key of the stored note has the same effect. A log that changes its key therefore lists both keys at least until a checkpoint with a line of the new key is published, and as long as it signs with both (section 5).
 
-The rule holds only if everything that writes the public checkpoint uses this function with one store and one policy, and the clock does not go back. It does not consider the age of a line, so a client with a `maxAge` can refuse a note that was accepted before.
+The rule holds only if everything that writes the public checkpoint uses this function with one store, one policy and one `maxFutureSkew`, and the clock does not go back. It does not consider the age of a line, so a client with a `maxAge` can refuse a note that was accepted before.
 
 The check that a larger checkpoint is consistent with the stored one needs hash tiles, so it is made only if the caller gives `readTile(path)`. `commitAppend` signs only consistent trees as long as the log has one state store, and checks the state after each restore. Without `readTile`, if the log and enough witnesses sign another larger tree, it is published. `compareCheckpoints` shows this fork to a client that has the earlier checkpoint.
 
@@ -1046,13 +1143,14 @@ With `readTile`, a larger checkpoint that would be written is first compared wit
 - Tiles are read only for this comparison. A stored checkpoint that is kept for its size or its quorum is not compared, so a fork is not found then. It is found when a checkpoint of the fork would be written.
 - A stored checkpoint of size zero is consistent with every tree and needs no tile. If its root is not the root of the empty tree, it is a fork. Without `readTile` such a checkpoint is replaced.
 - After `replace` returned false, the new stored checkpoint is compared only if its size or root is another one.
-- `clock()` is read again after the tiles, and both notes are checked at this time. The result therefore describes the time of the write. If the clock went back and the new note has lost its quorum, the stored note can be kept.
+- `clock()` is read again after the tiles, and both notes are checked at this time. `quorumMet` therefore describes this last reading of the clock before the write. If the clock went back and the new note has lost its quorum, the stored note can be kept.
 - The tiles are read one after the other, and each is copied when it is given. A reader can therefore use one buffer for all. A comparison needs at most 5 tiles for a tree of fewer than 2^24 entries, and at most 15 for any size. If they come from the network, their requests follow each other. A tile needs two requests if the log has removed the partial tile and the reader then asks for the full one, as that of `createTileReader` does. `compareCheckpoints` and `compareWitnessViews` ask for all tiles of a comparison at once.
 - The function sets no time limit for `readTile`. A caller that needs one gives a reader that fails when its own signal fires. No other tile is then read, nothing is written, and the call fails with `TLOG_PUBLISH_TILE`.
+- A log can remove a partial tile while a slower call still compares its older checkpoint. That call then fails with `TLOG_PUBLISH_TILE` and writes nothing. A new call with the present checkpoint of the log succeeds.
 
 Every published checkpoint is then consistent with all earlier ones, if every writer gives `readTile`, all use one store, and `replace` writes only if the stored text is still `previous`. There is one exception. A checkpoint of size zero whose root is not that of the empty tree can be published as the first one, and again at this size with more lines. `compareCheckpoints` gives `INCONSISTENT` for it, and a larger checkpoint then fails with `TLOG_PUBLISH_FORK`. `commitAppend` calls `publish` after it has written all files of the new size, so its `readFile` can be this `readTile`.
 
-A log can use the two functions together. `publish` of `commitAppend` calls `publishCheckpoint` and returns its `published`. The log then gives the `checkpoint` of `commitAppend` to `collectWitnessLines`, and publishes the result with `publishCheckpoint`. If the quorum is not met, it stores the `note` of the result and gives it to `collectWitnessLines` again with `keepLines: true`. If a step fails, a call of `commitAppend` without entries gives a new checkpoint to continue from.
+A log can use the two functions together. `publish` of `commitAppend` calls `publishCheckpoint` and returns its `published`. The log then gives the `checkpoint` of `commitAppend` to `collectWitnessLines`, and publishes the result with `publishCheckpoint`. If the quorum is not met, it stores the `note` of the result and gives it to `collectWitnessLines` again with `keepLines: true`. If a step fails, a call of `commitAppend` without entries gives a new checkpoint to continue from, except after `TLOG_PUBLISH_FORK` or `TLOG_PUBLISH_ROOT`, or if the result of a witness is a sign of a fork.
 
 The tlog-publish vectors contain 72 cases with a fixed order of the store operations. They cover each row of the first table, lines with earlier, later and future times, two collectors, changed extension lines, lines that do not fit, unusable notes and faults of the store. ML-DSA-44 and Ed25519 lines come from the tlog-policy vectors, and the new signatures are ML-DSA-87. Python derives the same results with its own model. It also runs 5,000 random orders with faults and checks the rule after each write.
 
@@ -1145,7 +1243,7 @@ The witness-faults vectors contain 56 pairs. They cover both faults alone and to
 
 A log can show one tree to some witnesses and another tree to others. Each checkpoint can then be consistent with the one that a monitor has stored, although the two are not consistent with each other. The pinned `tlog-witness` text says that some logs need monitors to coordinate directly with witnesses, and each witness SHOULD serve a recent checkpoint of every log that it cosigned.
 
-`compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew, maxAge, readTile, signal, compareSignal })` requests these checkpoints and compares all of them with the stored checkpoint and with each other. `prefixes` is a `Map` from a witness name in the policy to its monitoring prefix. The URL in a policy is not used, because the `tlog-policy` text recommends the submission prefix there. An empty map, or a name that is not a witness of the policy, fails as `WITNESS_VIEWS_SETTINGS`. Each address gets one GET, even if it serves several witnesses. Redirects are not followed. `clock` returns the time in seconds and is read for each response. `signal` is required and ends the open requests, and the views received so far are still compared. It does not end a tile read.
+`compareWitnessViews(storedNote, policy, { prefixes, clock, maxFutureSkew, maxAge, readTile, signal, compareSignal })` requests these checkpoints and compares all of them with the stored checkpoint and with each other. `prefixes` is a `Map` from a witness name in the policy to its monitoring prefix. The URL in a policy is not used, because the `tlog-policy` text recommends the submission prefix there. An empty map, or a name that is not a witness of the policy, fails as `WITNESS_VIEWS_SETTINGS`. Each address gets one GET, even if it serves several witnesses. Redirects are not followed. `clock` returns the time in seconds. It is read for each 404 and each 200 with a body that is UTF-8 and within the limit, and again for the policy result of a `CONSISTENT` answer. If it fails or gives a wrong value, the views are still compared, because the comparison needs no time. A fork gives `INCONSISTENT`; otherwise the call fails with `WITNESS_VIEWS_CLOCK`. `signal` is required and ends the open requests, and the views received so far are still compared. It does not end a tile read.
 
 The three results are defined by this component:
 
@@ -1163,10 +1261,11 @@ The result lists every witness of the policy with one code, and with the size an
 |---|---|
 | `VALID` | The log lines and the line of this witness verify and are within the time limits. |
 | `WITNESS_NO_PREFIX` | The caller gave no prefix for this witness. |
-| `WITNESS_NO_CHECKPOINT` | The answer is 404. The witness, or anyone between, can hide a view in this way, so the result is at most `INCOMPLETE`. A caller that knows that a witness does not serve the log leaves its prefix out. |
+| `WITNESS_NO_CHECKPOINT` | The answer is 404. The witness, or anyone between, can hide a view in this way, so the result is never `CONSISTENT`. A caller that knows that a witness does not serve the log leaves its prefix out. |
 | `WITNESS_NETWORK`, `WITNESS_ABORTED` | The exchange failed below HTTP, or the signal fired first. |
 | `MONITOR_HTTP_STATUS`, `MONITOR_RESPONSE`, `MONITOR_ORIGIN` | Another status, a body that is not a checkpoint within the monitor limits, or a checkpoint of another log. |
 | `MONITOR_LOG_SIGNATURE` | No listed log key signed the checkpoint, or a log line is not acceptable to `getMonitorCheckpoint`. |
+| `WITNESS_VIEWS_CLOCK` | The clock failed at this response, so the times of the log lines and the line of this witness were not checked. The view takes part in the comparison. A 404, a body that is not a checkpoint, another log or a missing log signature keeps its own code. |
 | `MONITOR_WITNESS_SIGNATURE`, `MONITOR_WITNESS_TIME`, `MONITOR_STALE` | The line of this witness is missing or does not verify, has the time zero or a time in the future, or is older than `maxAge`. |
 
 A view is compared if its origin is right and a listed log key signed it, by the rule of `compareCheckpoints`. A bad witness line does not remove it. The log signed the checkpoint in any case, so the view can prove a fork, but it does not show what the witness holds.
@@ -1177,11 +1276,13 @@ Checkpoints of one size are compared by root, without tiles. The others are comp
 
 With good tiles, each checkpoint is compared only with those of the next larger size. A checkpoint of size zero is not compared. If each larger size has one root, the number of comparisons is at most one less than the number of different checkpoints. If a size above zero has several roots, it is the sum, over each two neighbouring sizes above zero, of the product of their numbers of roots. If the tiles of every checkpoint are wrong, all pairs are compared. The work then grows with the square of the number of checkpoints: 64 witnesses and the stored checkpoint give 2,080 pairs. Other work of the process gets a turn after each pair. A caller that does not trust the log to serve good tiles limits the number of witnesses in one call, or makes the call in a thread of its own.
 
-`compareSignal` is an optional `AbortSignal` that ends the comparison. It is looked at before each pair. The evidence found until then is returned with `INCONSISTENT`; without evidence the result is `INCOMPLETE`. Two roots of one size are found before the first pair, so they give `INCONSISTENT` also if the signal has fired at the start. The checkpoints that were not compared to the end are listed in `unverified` with `WITNESS_ABORTED`, unless they already have a code there. If all pairs were compared before it fires, it changes nothing. It does not end the requests, and it does not end a call of `readTile` that has started. `signal` does not end the comparison, because one witness that does not answer could then hide a fork between two others.
+`compareSignal` is an optional `AbortSignal` that ends the comparison. It is looked at before each pair. The evidence found until then is returned with `INCONSISTENT`; without evidence the result is `INCOMPLETE`, or the call fails if the clock failed. Two roots of one size are found before the first pair, so they give `INCONSISTENT` also if the signal has fired at the start. The checkpoints that were not compared to the end are listed in `unverified` with `WITNESS_ABORTED`, unless they already have a code there. If all pairs were compared before it fires, it changes nothing. It does not end the requests, and it does not end a call of `readTile` that has started. `signal` does not end the comparison, because one witness that does not answer could then hide a fork between two others.
 
 Each item of `evidence` has `sources`, the two origins of the notes, and `evidence` for `verifyInconsistency`. A source is the name of a witness as octets, or null for the stored checkpoint. If several sources have the same size and root, the first one stands for them, with the stored checkpoint before the witnesses in policy order. If the result is `CONSISTENT`, `newest` is the largest checkpoint with its source and its policy result. `maxAge` is not applied to the stored checkpoint. The rule above decides whether it replaces the stored one: only if it is larger and the policy result is `MET`. The function stores nothing and sends no report.
 
 The witness-views vectors contain 61 cases with loopback witnesses. They include two views that fork from each other while both agree with the stored checkpoint, stale and damaged witness lines alone and in a fork, 404 from one witness and from all, wrong tiles for the middle one of three checkpoints, two roots among three views of one size, one address for two witnesses, 65 signature lines on each side of the evidence, a view over the byte limit of the policy check, a signal after the first response and a stored checkpoint of size zero. Python derives each request, witness code, tile read, item of evidence and result. New signatures are ML-DSA-87; the Ed25519 and ML-DSA-44 lines come from earlier vectors.
+
+The evidence-after-fault vectors contain 67 cases of `checkWitnessState`, `checkLogState` and `compareWitnessViews`. In all but two a file, a tile or the clock fails, or a log key is listed twice. They have a fork before the fault, after it or not at all, two different faults in both orders, and a path that two comparisons need. Python derives each outcome, and it changes one rule at a time and checks which cases change. All lines and signatures come from earlier vectors.
 
 The time-limits vectors contain 257 calls of 11 functions of sections 4, 7 and 9 that take `maxFutureSkew` or `maxAge`. Each limit has one call at its last second and one a second later. `maxFutureSkew` is 0, 29 or 31 seconds or is not given, and `maxAge` is 0, 86,399 or 86,401 seconds or is not given. One line decides each result: a log line, a line of the witness that is asked, or a line of another witness. Python derives each result from the times in the lines. It also uses 30 seconds or one day at one place at a time and checks which calls change. All lines and signatures come from earlier vectors.
 

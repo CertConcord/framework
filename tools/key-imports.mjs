@@ -1,7 +1,11 @@
 // Where the reference code may import a public key directly. Every other module uses publicFromDER,
-// publicFromJWK or certificateFromDER of core.mjs, which check the encoding of an EC point first.
+// publicFromJWK or certificateFromDER of core.mjs, which check the form of an EC or RSA key first.
+// publicForComparison omits the check of the numbers of an RSA key, and uncheckedKey of a certificate
+// every check, so their uses are listed too.
 // Tests, fixtures, demonstrations, vector generators and the mirrored components are not read.
 const held = 'the public half of a private key that the caller holds',
+  compared =
+    'the key of a configured record, which verifies nothing and is compared with checked keys',
   allowed = [
     ['core.mjs', 'class Certificate extends crypto.X509Certificate', 'the shared check'],
     [
@@ -10,6 +14,13 @@ const held = 'the public half of a private key that the caller holds',
       'after the shared check',
     ],
     ['core.mjs', "createPublicKey({ key, format: 'jwk' })", 'the shared import of a JWK'],
+    ['authority-history.mjs', 'publicForComparison(record.publicKeyDER)', compared],
+    ['retained-authorities.mjs', 'publicForComparison(record.publicKeyDER)', compared],
+    [
+      'pki.mjs',
+      'certificateFromDER(root.raw).uncheckedKey',
+      'only to find the root whose key verifies a signature; the root is then checked',
+    ],
     ['acme.mjs', 'createPublicKey(key)', held],
     ['acme.mjs', 'createPublicKey(newKey)', held],
     ['acme.mjs', 'createPublicKey(this.privateKey)', held],
@@ -33,9 +44,9 @@ const held = 'the public half of a private key that the caller holds',
     /(^|[/-])(test|fixtures?|vectors?|demo|example|child|concurrency|check|corpus|semantics)[-.]|\.test\.mjs$|^(vendor|fuzz|dist)\//,
   // A call, or any other use of the name that could pass the import on.
   direct =
-    /\bcreatePublicKey\((?:[^()]|\([^()]*\))*\)|\bcreatePublicKey\b|\bclass\s+\w+\s+extends\s+(?:\w+\.)?X509Certificate\b|(?<!instanceof\s+)\bX509Certificate\b/g,
-  // An import declaration that gives one of the two names another one.
-  renamed = /\b(?:createPublicKey|X509Certificate)\s+as\s+\w+/g,
+    /\b(?:createPublicKey|publicForComparison)\((?:[^()]|\([^()]*\))*\)|\bcreatePublicKey\b|(?<!export const )\bpublicForComparison\b|\bcertificateFromDER\([^()]*\)\.uncheckedKey\b|(?<!\bget )\buncheckedKey\b|\bclass\s+\w+\s+extends\s+(?:\w+\.)?X509Certificate\b|(?<!instanceof\s+)\bX509Certificate\b/g,
+  // An import declaration that gives one of these names another one.
+  renamed = /\b(?:createPublicKey|publicForComparison|X509Certificate)\s+as\s+\w+/g,
   // Other import declarations and comments use nothing.
   silent = /^import\s[^;]*;|\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm;
 

@@ -105,6 +105,8 @@
     "vectors/tlog-commit-previous-key.json": "8636cb0ca592f0da09ebb821538c0cdeeaeafcbb752d1565d1559c3977c9dc6a",
     "vectors/tlog-commit-repeat.json": "1d1d13c80e1bed127c9cb57dc78ada5334aa8c2cd21a2cf390512f2ca74c2cea",
     "vectors/tlog-commit-record.json": "48d303bbf37e45fb0281e93bbfa6183abe6d947f444f86a02d5e997ec8482e87",
+    "vectors/tlog-commit-publish-cause.json": "a9ccfac7efab21f5a3d08030d047a0638173f0f8271551ad5eca0dad942f37c1",
+    "vectors/tlog-callback-faults.json": "236eada43a7b1180075b5cf8d8bab086e950823772e1254a2f0e8aadd8bea8cc",
     "vectors/tlog-commit-removed-file.json": "bf7d7656ba15cdf68a07f50930eae0fe69d4c1c5996ab1b99cc246eae60455b0",
     "vectors/tlog-commit-late-signature.json": "f4458821c5798a7d08ccdf106d8dd26ee3074f6823533276c699f71ccea1c1af",
     "vectors/tlog-publish.json": "24be3ac933c348b7ddc255f82f3d3de04ef1ef2d69bd81d8e3b18d97568a537f",
@@ -133,6 +135,10 @@
     "vectors/add-checkpoint-commit.json": "38a1603a83c5124f0f3811d4c02c4fd009dff8e0e00c356841761c37c97173fc",
     "vectors/witness-faults.json": "bf63a4f0c2f697acc0059b4fd74ff80319dc70d3ff9c037ab22dc31e5230aa80",
     "vectors/commit-then-sign.json": "64d188d5cba5c2b5427908a743dbe6efeca7b43c49f9b29a5800177b8b88bb83",
-    "vectors/tlog-files.json": "3679cb8f0f2d76b3fedf965611a793d7b9f00fd4685e4830c700cf940ee85412"
+    "vectors/tlog-files.json": "3679cb8f0f2d76b3fedf965611a793d7b9f00fd4685e4830c700cf940ee85412",
+    "vectors/tlog-proof-renewal.json": "e5e75e31fa84f9118b887b34f2c40a1d7c08252d7373617babe74277935a9835",
+    "vectors/line-limit-quorum.json": "86a8c3766727bcb6860b0357f24ecb99d6782c87fe92a84c1875d159e25213f7",
+    "vectors/evidence-after-fault.json": "c2921a0e4fe6eb5b113a79496207171ed357ceb10367940dea5ac55da127c72e",
+    "vectors/entry-file-faults.json": "9a5558e8cd5f5be6baa4100c54c93ecd00c9e8f74b4a845f767ce3b9d7d87602"
   }
 }

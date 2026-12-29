@@ -74,6 +74,143 @@
       },
       "since": "Draft 01 snapshot: stricter certificates and x5chain, and text that is not UTF-8",
       "heldBy": "reference/pqc-issuer-certificate-headers.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-issuer-check-order.json",
+      "array": "/cases",
+      "id": "pqc-issuer-check-order-device-key-curve-text",
+      "earlier": {
+        "expected": {
+          "overall": "UNSUPPORTED",
+          "reason": "MDOC_DEVICE_KEY_UNSUPPORTED"
+        }
+      },
+      "now": {
+        "expected": {
+          "overall": "INVALID",
+          "reason": "MDOC_PQC_AUTHENTICATION_REQUIRED"
+        }
+      },
+      "since": "Draft 01 snapshot: classical holder keys and a post-quantum profile",
+      "heldBy": "reference/pqc-issuer-check-order.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-mso-extensions.json",
+      "array": "/cases",
+      "id": "pqc-mso-extension-after-device-key-type",
+      "earlier": {
+        "expected": {
+          "overall": "UNSUPPORTED",
+          "reason": "MDOC_DEVICE_KEY_UNSUPPORTED"
+        }
+      },
+      "now": {
+        "expected": {
+          "overall": "INVALID",
+          "reason": "MDOC_PQC_AUTHENTICATION_REQUIRED"
+        },
+        "holder": {
+          "overall": "INVALID",
+          "reason": "MDOC_HOLDER_PQC_REQUIRED"
+        }
+      },
+      "since": "Draft 01 snapshot: classical holder keys and a post-quantum profile",
+      "heldBy": "reference/pqc-mso-extensions.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-refused-credentials.json",
+      "array": "/cases",
+      "id": "pqc-refused-credential-signer-ml-dsa-44",
+      "earlier": {
+        "expected": {
+          "overall": "INVALID",
+          "reason": "MDOC_ISSUER_KEY"
+        }
+      },
+      "now": {
+        "expected": {
+          "overall": "INVALID",
+          "reason": "MDOC_ISSUER_ALGORITHM_MISMATCH"
+        }
+      },
+      "since": "Draft 01 snapshot: certificate keys of another algorithm",
+      "heldBy": "reference/pqc-refused-credentials.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-value-forms.json",
+      "array": "/cases",
+      "id": "pqc-value-form-issuer-key-ed25519",
+      "earlier": {
+        "expected": {
+          "overall": "UNSUPPORTED",
+          "reason": "MDOC_ISSUER_KEY_UNSUPPORTED"
+        }
+      },
+      "now": {
+        "expected": {
+          "overall": "INVALID",
+          "reason": "MDOC_ISSUER_ALGORITHM_MISMATCH"
+        }
+      },
+      "since": "Draft 01 snapshot: certificate keys of another algorithm",
+      "heldBy": "reference/pqc-value-forms.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-value-forms.json",
+      "array": "/cases",
+      "id": "pqc-value-form-issuer-key-p384",
+      "earlier": {
+        "expected": {
+          "overall": "UNSUPPORTED",
+          "reason": "MDOC_ISSUER_KEY_UNSUPPORTED"
+        }
+      },
+      "now": {
+        "expected": {
+          "overall": "INVALID",
+          "reason": "MDOC_ISSUER_ALGORITHM_MISMATCH"
+        }
+      },
+      "since": "Draft 01 snapshot: certificate keys of another algorithm",
+      "heldBy": "reference/pqc-value-forms.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-value-forms.json",
+      "array": "/cases",
+      "id": "pqc-value-form-issuer-key-p384-complete",
+      "earlier": {
+        "expected": {
+          "overall": "UNSUPPORTED",
+          "reason": "MDOC_ISSUER_KEY_UNSUPPORTED"
+        }
+      },
+      "now": {
+        "expected": {
+          "overall": "INVALID",
+          "reason": "MDOC_ISSUER_ALGORITHM_MISMATCH"
+        }
+      },
+      "since": "Draft 01 snapshot: certificate keys of another algorithm",
+      "heldBy": "reference/pqc-value-forms.test.mjs"
+    },
+    {
+      "file": "vectors/pqc-value-forms.json",
+      "array": "/cases",
+      "id": "pqc-value-form-issuer-key-rsa",
+      "earlier": {
+        "expected": {
+          "overall": "UNSUPPORTED",
+          "reason": "MDOC_ISSUER_KEY_UNSUPPORTED"
+        }
+      },
+      "now": {
+        "expected": {
+          "overall": "INVALID",
+          "reason": "MDOC_ISSUER_ALGORITHM_MISMATCH"
+        }
+      },
+      "since": "Draft 01 snapshot: certificate keys of another algorithm",
+      "heldBy": "reference/pqc-value-forms.test.mjs"
     }
   ]
 }

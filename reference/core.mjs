@@ -277,19 +277,16 @@ export function relativeOidText(node) {
   return arcText(node);
 }
 function arcText(node) {
-  const a = [];
-  let n = 0n,
-    open = false;
-  for (const v of node.value) {
-    requireThat(!(n === 0n && v === 128 && !open), 'OID_NONMINIMAL');
-    n = (n << 7n) | BigInt(v & 127);
-    open = !!(v & 128);
-    if (!open) {
-      a.push(n);
-      n = 0n;
-    }
+  const a = [],
+    { value } = node;
+  let start = 0;
+  for (let i = 0; i < value.length; i++) {
+    requireThat(i !== start || value[i] !== 128, 'OID_NONMINIMAL');
+    if (value[i] & 128) continue;
+    a.push(arcValue(value, start, i + 1));
+    start = i + 1;
   }
-  requireThat(!open && a.length > 0, 'BAD_OID');
+  requireThat(start === value.length && a.length > 0, 'BAD_OID');
   if (node.tag === 6) {
     const first = a.shift();
     a.unshift(
@@ -299,11 +296,30 @@ function arcText(node) {
   }
   return a.join('.');
 }
+// The length of a number is the sender's choice, before any signature is checked. A BigInt that grows
+// by one octet at a time takes quadratic time, and one conversion does not.
+const unsigned = (bytes) => BigInt(`0x${Buffer.from(bytes).toString('hex') || '0'}`);
+// The seven low bits of each octet, the most significant first.
+function arcValue(value, start, end) {
+  if (end - start === 1) return BigInt(value[start]);
+  const octets = Buffer.alloc(Math.ceil(((end - start) * 7) / 8));
+  let at = octets.length,
+    bits = 0,
+    count = 0;
+  for (let i = end - 1; i >= start; i--) {
+    bits |= (value[i] & 127) << count;
+    count += 7;
+    if (count < 8) continue;
+    octets[--at] = bits & 255;
+    bits >>= 8;
+    count -= 8;
+  }
+  if (count) octets[--at] = bits;
+  return unsigned(octets);
+}
 export const intValue = (node) => {
   requireThat(node.tag === 2 && !(node.value[0] & 128), 'EXPECTED_UINT');
-  let n = 0n;
-  for (const v of node.value) n = (n << 8n) | BigInt(v);
-  return n;
+  return unsigned(node.value);
 };
 export const ALG = Object.freeze({
   'ml-dsa-65': { oid: '2.16.840.1.101.3.4.3.18', hash: null, signatureLength: 3309 },
@@ -469,8 +485,42 @@ function requirePointForm(spki, code) {
     code,
   );
 }
-/** Import one DER SubjectPublicKeyInfo. Native import ignores bytes after it, so check them here. */
-export function publicFromDER(value, code = 'PUBLIC_KEY_ENCODING') {
+// The algorithms whose key native import reads as an RSA key: rsaEncryption (RFC 3279 section 2.3.1),
+// id-RSASSA-PSS (RFC 4055 section 3.1) and rsa of X.500.
+const rsaEncryption = '1.2.840.113549.1.1.1',
+  rsaAlgorithms = new Set([rsaEncryption, '1.2.840.113549.1.1.10', '2.5.8.1.1']);
+// RFC 8017 appendix A.1.1: the key is one RSAPublicKey, the modulus and the public exponent. Native
+// import accepts a modulus of zero, any exponent, unused bits and bytes after the key, so all of it
+// is checked here. The exponent is odd, at least 3 and less than the modulus, as section 3.1 of
+// RFC 8017 requires. Without `usable` only the encoding is checked. Returns whether this is an RSA key.
+function requireRSAForm(spki, code, usable = true) {
+  const [algorithm, key] = spki?.children ?? [],
+    [id, parameters] = algorithm?.children ?? [],
+    name = id?.tag === 6 ? oidText(id) : undefined;
+  if (!rsaAlgorithms.has(name)) return false;
+  requireThat(key?.tag === 3 && key.value[0] === 0, code);
+  // Native import reads the parameters of an RSASSA-PSS key and ignores the others.
+  requireThat(
+    name !== rsaEncryption || !parameters || (parameters.tag === 5 && !parameters.value.length),
+    code,
+  );
+  let modulus, exponent;
+  try {
+    const { tag, children } = parseDER(key.value.subarray(1));
+    requireThat(tag === 0x30 && children.length === 2, code);
+    [modulus, exponent] = children.map(intValue);
+  } catch {
+    throw new ProtocolError(code);
+  }
+  requireThat(!usable || (exponent >= 3n && exponent % 2n === 1n && exponent < modulus), code);
+  return true;
+}
+/** Refuse a key that native import reads as an RSA key when requireRSAForm did not know its algorithm. */
+function requireKnownRSA(key, checked, code) {
+  requireThat(checked || !['rsa', 'rsa-pss'].includes(key.asymmetricKeyType), code);
+  return key;
+}
+function importSPKI(value, code, usable) {
   let spki;
   try {
     spki = parseDER(value);
@@ -478,23 +528,40 @@ export function publicFromDER(value, code = 'PUBLIC_KEY_ENCODING') {
     throw new ProtocolError('PUBLIC_KEY_ENCODING');
   }
   requirePointForm(spki, code);
-  return crypto.createPublicKey({ key: value, type: 'spki', format: 'der' });
+  const checked = requireRSAForm(spki, code, usable);
+  return requireKnownRSA(
+    crypto.createPublicKey({ key: value, type: 'spki', format: 'der' }),
+    checked,
+    code,
+  );
 }
+/** Import one DER SubjectPublicKeyInfo. Native import ignores bytes after it, so check them here. */
+export const publicFromDER = (value, code = 'PUBLIC_KEY_ENCODING') => importSPKI(value, code, true);
+/**
+ * Import the key of a configured record that is only compared with a key that publicFromDER has read.
+ * An RSA key with a modulus of zero or an unusable exponent equals none of those, so its record has no
+ * effect and does not make the others unusable. Its encoding is checked, because native import would
+ * read another encoding of a usable key as that key. A key that verifies a signature is read with
+ * publicFromDER.
+ */
+export const publicForComparison = (value) => importSPKI(value, 'PUBLIC_KEY_ENCODING', false);
 /** Import one public JWK. Its two coordinates cannot name the point at infinity. */
 export const publicFromJWK = (key) => crypto.createPublicKey({ key, format: 'jwk' });
 class Certificate extends crypto.X509Certificate {
   get publicKey() {
-    const fields = parseDER(this.raw).children[0].children;
-    requirePointForm(fields[fields[0].tag === 0xa0 ? 6 : 5], 'CERTIFICATE_SPKI');
-    return super.publicKey;
+    const fields = parseDER(this.raw).children[0].children,
+      spki = fields[fields[0].tag === 0xa0 ? 6 : 5];
+    requirePointForm(spki, 'CERTIFICATE_SPKI');
+    const checked = requireRSAForm(spki, 'CERTIFICATE_SPKI');
+    return requireKnownRSA(super.publicKey, checked, 'CERTIFICATE_SPKI');
   }
-  /** The key without the check of its point, only to find the root whose key verifies a signature. */
+  /** The key without the checks of its form, only to find the root whose key verifies a signature. */
   get uncheckedKey() {
     return super.publicKey;
   }
 }
 /**
- * An X509Certificate that checks the point of an EC key when the key is read, as publicFromDER does.
+ * An X509Certificate that checks the form of an EC or RSA key when the key is read, as publicFromDER does.
  * The encoding of the certificate is not checked before that.
  */
 export const certificateFromDER = (raw) => new Certificate(raw);

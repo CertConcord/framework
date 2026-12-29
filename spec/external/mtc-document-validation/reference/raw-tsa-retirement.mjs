@@ -1,9 +1,10 @@
-import {certificate, classicalEntry, digest, formFault, noRevocationAvailable, OID, slhDsaForbiddenUsage, slhDsaKeySet, x509Verified}
+import {certificate, certificateKey, classicalEntry, digest, formFault, noRevocationAvailable, OID, slhDsaForbiddenUsage, slhDsaKeySet, x509Verified}
   from './cert-der.mjs';
 import {parseCrl, combineBaseAndDelta, freshestUris, admitCrlSigner, assertCrlSignerAki, crlReadKey, assertRolloverOrder, assertSameCrlIssuer} from './crl-der.mjs';
 import {carriedDelegates, parseOcsp, ocspSignedBy, admitOcspSigner, assertOcspSigningUsage, responderStatusByCrl, laterRevocation, mayBeBackdated,
   ocspCertificates, RESPONDER_KEY_CERTIFICATES} from './ocsp-der.mjs';
 import {DerError, bitString, one} from './der.mjs';
+import {compositePublicKey} from './composite-mldsa.mjs';
 import {assessRawTimestampHeld} from './raw-timestamp.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
 
@@ -229,7 +230,26 @@ function retirement(input, hold) {
     .sort((a, b) => severity(a) - severity(b) || a.revocationTime - b.revocationTime || (a.reasonCode ?? -1) - (b.reasonCode ?? -1))[0];
 }
 
-const faultyForm = der => { try { return formFault(certificate(der)) !== null; } catch (error) { if (error instanceof DerError) return false; throw error; } };
+// The marks of a carried certificate, from one parse: form, a version or cA form fault; unreadable, a certificate that
+// certificate() cannot read, or whose key certificateKey refuses as CERT_MALFORMED (a key that certificate() marks, or one of an
+// implemented algorithm that cannot be decoded, such as a point off its curve), or whose composite key of a supported
+// combination does not decode (compositePublicKey refuses it with any code but the unsupported one): its key can show nothing
+// about the response.
+const marksOf = der => {
+  let cert;
+  try { cert = certificate(der); } catch (error) { if (error instanceof DerError) return {form: false, unreadable: true}; throw error; }
+  let unreadable = false;
+  try { certificateKey(cert, 'UNSUPPORTED'); }
+  catch (error) {
+    if (!(error instanceof DerError)) throw error;
+    unreadable = error.code === 'CERT_MALFORMED';
+    if (!unreadable) {
+      try { compositePublicKey(cert.spkiDer, 'UNSUPPORTED'); }
+      catch (failure) { if (!(failure instanceof DerError)) throw failure; unreadable = failure.code !== 'UNSUPPORTED'; }
+    }
+  }
+  return {form: formFault(cert) !== null, unreadable};
+};
 
 const SEVERITY = ['REJECTED', 'UNSUPPORTED', 'INDETERMINATE', 'BOUNDED_PRE_REVOCATION_CLAIM'];
 const severity = ({decision, reasons}) => reasons[0] === 'TSA_KEY_COMPROMISE' ? -1 : SEVERITY.indexOf(decision);
@@ -288,11 +308,18 @@ const OCSP_CODES = {OCSP_TARGET_NOT_FOUND: 'TSA_OCSP_TARGET_NOT_FOUND',
 // slhDsaSigner: the admitted rollover signer when slhDsaRollover admits its SLH-DSA key, else null.
 function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = undefined, slhDsaCa = null,
   slhDsaSigner = null, responderCrl = null) {
+  // Every delegate this call tries reads the same responder CRL: crlReading keeps the part of that reading which does not
+  // depend on the delegate (crl-der.mjs parseCrl), and keyMemo the judgement of each same-key certificate
+  // (ocsp-der.mjs sameKeyCertificates), for this call only. Each delegate still gets its own distribution point, its own
+  // serial and its own errors in their order. The certificates of the response are read once, by the first delegate, and
+  // given to every delegate as the same buffers, so that keyMemo keeps the parse of each.
+  const crlReading = new Map(), keyMemo = new Map();
+  let keyCertificates = null;
   const statusOfDelegate = (responder, delegateIssuer, producedAt, admitted) => {
     if (delegateIssuer === ocspSigner) assertCrlSignerAki(responderCrl.der, ocspSigner);
     const crl = responderStatusByCrl({crl: {der: responderCrl.der, distributionPoint: responderCrl.distributionPoint,
       compromiseMode: 'use-invalidity-date'}, responder, issuer: delegateIssuer, producedAt, tsaPath: {slhDsaCa: admitted},
-      keyCertificates: [...responderCrl.keyCertificates, ...ocspCertificates(ocspDer)]});
+      keyCertificates: keyCertificates ??= [...responderCrl.keyCertificates, ...ocspCertificates(ocspDer)], crlReading, keyMemo});
     if (crl.thisUpdate > responderCrl.knownAt) throw new DerError('TSA_CRL_NOT_YET_KNOWN');
     return laterRevocation(crl);
   };
@@ -340,13 +367,18 @@ function selectOcsp(ocspDer, target, issuer, ocspSigner = null, ocspSignerDer = 
   }
   const caKeys = [issuer.spkiDer, ...(ocspSigner ? [ocspSigner.spkiDer] : [])];
   const caKey = der => { try { return caKeys.some(k => certificate(der).spkiDer.equals(k)); } catch { return false; } };
-  const carried = carriedDelegates(ocspDer, der => caKey(der) ? {error: 'RESPONDER_CA_KEY'} : {...attempt(der), form: faultyForm(der)},
-    x => x.response);
+  const carried = carriedDelegates(ocspDer, der => caKey(der) ? {error: 'RESPONDER_CA_KEY'} :
+    {...attempt(der), ...marksOf(der)}, x => x.response);
+  // The certificates of a response are outside its signature. A carried certificate whose key cannot be read takes no part in
+  // the choice when another carried certificate gave a response or a verified result, so that it neither stands beside that
+  // result nor hides its RESPONDER_REVOKED or RESPONDER_HELD; alone, its own refusal stands.
+  const readable = carried.outcomes.filter(x => !x.unreadable);
+  const outcomes = readable.some(x => x.response || x.verified) ? readable : carried.outcomes;
   // A carried certificate with a version or cA form fault takes no part in the choice when
   // another carried certificate that signs the response is there; its listing still counts through the others' responder CRL.
   const counts = x => x.response || x.verified || !signerError(x.error);
-  const right = carried.outcomes.filter(x => !x.form && counts(x));
-  const delegated = right.length ? carried.outcomes.filter(x => !x.form) : carried.outcomes;
+  const right = outcomes.filter(x => !x.form && counts(x));
+  const delegated = right.length ? outcomes.filter(x => !x.form) : outcomes;
   const selected = delegated.filter(x => x.response);
   if (selected.length === 1 && !delegated.some(x => x.verified)) return selected[0].response;
   const verified = delegated.filter(x => x.error && (x.verified || !signerError(x.error)));

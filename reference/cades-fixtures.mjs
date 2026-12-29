@@ -298,18 +298,21 @@ export function fixture({
     extensions = [],
   } = {}) => {
     const time = utcTime ? utc : p.generalizedTime;
-    const revoked = entries.map((e) =>
-      c.seq(
-        c.integer(e.serial ?? signer.cert.serial),
-        time(e.revokedAt ?? epoch),
-        c.seq(
-          p.extension('2.5.29.21', c.der(10, Buffer.from([e.reason ?? 1]))),
-          ...(e.invalidityDate === undefined
-            ? []
-            : [p.extension('2.5.29.24', p.generalizedTime(e.invalidityDate))]),
-        ),
-      ),
-    );
+    // With the reason null the entry has no reason code.
+    const revoked = entries.map((e) => {
+      const { serial = signer.cert.serial, revokedAt = epoch, reason = 1, invalidityDate } = e;
+      const extensions = [
+        ...(reason === null ? [] : [p.extension('2.5.29.21', c.der(10, Buffer.from([reason])))]),
+        ...(invalidityDate === undefined
+          ? []
+          : [p.extension('2.5.29.24', p.generalizedTime(invalidityDate))]),
+      ];
+      return c.seq(
+        c.integer(serial),
+        time(revokedAt),
+        ...(extensions.length ? [c.seq(...extensions)] : []),
+      );
+    });
     const tbs = c.seq(
       c.integer(1),
       alg(O.es256),

@@ -1,6 +1,6 @@
-import {createHash, createPublicKey, verify} from 'node:crypto';
+import {createHash, verify} from 'node:crypto';
 import {TextDecoder, types} from 'node:util';
-import {MTC_ALGORITHMS, verifyNoted, classicalEntry} from './cert-der.mjs';
+import {MTC_ALGORITHMS, subjectPublicKey, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {jsonObjectEnd} from './record-entry.mjs';
 
 const DOMAIN = Buffer.from('MTC-DV-AUTHORITY-HISTORY-v1\0', 'ascii');
@@ -75,7 +75,7 @@ function parseRecord(raw) {
 function admittedKey(derBase64) {
   const der = strictBase64(derBase64);
   let key;
-  try {key = createPublicKey({key:der, format:'der', type:'spki'});}
+  try {key = subjectPublicKey(der);}
   catch {error('AUTHORITY_KEY');}
   // Ed25519, ML-DSA-44, ML-DSA-65 or ML-DSA-87 in canonical DER (section 4 table).
   if (!Object.hasOwn(MTC_ALGORITHMS, key.asymmetricKeyType) ||

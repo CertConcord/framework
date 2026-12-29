@@ -25,10 +25,10 @@ import {
   sha512,
   equal,
 } from './core.mjs';
-import { equivalentPublicKey } from './authority-history.mjs';
+import { publicKeyIdentity } from './authority-history.mjs';
 import { algID, OID, parseCertificate } from './pki.mjs';
 import { POST_QUANTUM_SUBSET, postQuantumSubsetKey } from './post-quantum-subset.mjs';
-import { requireStatusDecision } from './status-result.mjs';
+import { saysRevoked, statusSource } from './status-result.mjs';
 import { reportingFaults } from './no-revocation.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
 import {
@@ -56,8 +56,9 @@ import {
   evaluateTimestampToken,
   markingFailure,
   notingRevocation,
+  timestampKeyInDoubt,
+  timestampStatusQuery,
   timestampTokenInfo,
-  unevaluatedRevocationQuery,
 } from './timestamp.mjs';
 
 // A classical token under the post-quantum subset, an intact token outside the selected
@@ -80,9 +81,15 @@ function timestampLayer(token, options, { subsetFailures, layers, known }, hold)
   layers.push(revocableLayer(info, publicKey, profileFailure, revocation));
   return info;
 }
+// Read when a key is in doubt, and once for each layer.
+function keyIdentity(publicKey) {
+  let identity;
+  return () => (identity ??= publicKey ? publicKeyIdentity(publicKey) : UNREADABLE);
+}
+const UNREADABLE = 'unreadable';
 const revocableLayer = (info, publicKey, profileFailure, revocation) => ({
   revocation,
-  publicKey,
+  key: keyIdentity(publicKey),
   poeUpperBound: info.poeUpperBound,
   // Coverage needs only a post-quantum TSA key inside the selected profile; the subset selection
   // is a separate relying-party choice.
@@ -91,25 +98,27 @@ const revocableLayer = (info, publicKey, profileFailure, revocation) => ({
       ? timestampUpperMicros(info)
       : undefined,
 });
-// The earliest bound that `bound` gives among the layers after `index`. Under RFC 4998
-// section 5.3 each layer covers every earlier layer and the data, and accuracy intervals may
-// overlap, so a later layer can carry an earlier upper bound than the layer before it. Every
-// later layer that qualifies is therefore a cover, and the earliest bound is the one proven.
-function earliestAfter(layers, index, bound) {
-  let earliest;
-  for (const layer of layers.slice(index + 1)) {
-    const value = bound(layer);
-    if (value !== undefined && (earliest === undefined || value < earliest)) earliest = value;
-  }
+// For each layer the earliest bound that `bound` gives among it and the later ones, so that the
+// element after a layer is what covers it. Under RFC 4998 section 5.3 each layer covers every
+// earlier layer and the data, and accuracy intervals may overlap, so a later layer can carry an
+// earlier upper bound than the layer before it. Every later layer that qualifies is therefore a
+// cover, and the earliest bound is the one proven.
+function earliestFrom(layers, bound) {
+  const earliest = Array(layers.length + 1).fill(undefined);
+  for (let index = layers.length - 1; index >= 0; index--)
+    earliest[index] = earlier(bound(layers[index]), earliest[index + 1]);
   return earliest;
 }
-// Layers whose key cannot be read may be under the same one.
-const mayBeSameKey = (a, b) => !a || !b || equivalentPublicKey(a, b);
+const earlier = (a, b) => (b === undefined || a < b ? a : b);
 /**
  * What the CRLs inside the tokens of one record show. A later layer covers the whole earlier token,
  * its CRLs included. Returns `judged`, with { failure, revokedAt } for each layer; `proves`, the
- * layers that prove something; and `existedBy`, the earliest upper bound in seconds among these, or
- * Infinity.
+ * layers that prove something; `existedBy`, the earliest upper bound in seconds among these, or
+ * Infinity; and `cover`, the earliest exact one of a post-quantum layer among them, or undefined.
+ *
+ * The CRLs in a token are read for its own TSA certificate only. When one lists the certificate of
+ * another layer, that entry is not used: the relying party has to give it with `status` or
+ * `revokedAt`.
  *
  * A layer proves something when no CRL of the record puts its key in doubt, or when a later layer
  * that proves something is from before that. The layers are therefore read from the last one to the
@@ -117,74 +126,192 @@ const mayBeSameKey = (a, b) => !a || !b || equivalentPublicKey(a, b);
  * never proves anything for itself, and two of them never prove each other. For a doubt a CRL counts
  * with any later post-quantum layer; for its own token only one that proves something covers it.
  *
+ * The status source of the relying party counts in the same way. It is asked for the time by which a
+ * layer is proven to have existed, and a layer whose key it knows to be revoked by then proves
+ * nothing and has that failure, also in `status`. A revocation concerns the key, so what one source
+ * knows counts for every layer under that key, whichever certificate and source that layer has.
+ *
  * `at` selects what is known at another time, when only a layer with an upper bound by then proves
- * something, and `doubts` has further keys that are in doubt, as { publicKey, from }.
+ * something. `doubts` has what else knows something about a key, as { publicKey, from, against }:
+ * `from(at)` is the time from which a CRL puts it in doubt, and `against` that of statusSource.
+ * `knowledgeTime` is the time for these without `at`.
  */
-function judgedLayers(layers, { at, doubts = [] } = {}) {
-  const proves = new Set(),
-    judged = [],
-    existedBy = () => Math.min(...[...proves].map((layer) => layer.poeUpperBound)),
-    judge = (index, qualifies) =>
-      layers[index].revocation({
-        at,
-        existedBy,
-        cover: earliestAfter(layers, index, (later) =>
-          qualifies(later) ? later.postQuantumCover : undefined,
-        ),
-      }),
-    inDoubt = [
-      ...doubts,
-      ...layers.map(({ publicKey }, index) => ({
-        publicKey,
-        from: judge(index, () => true).keyAtRiskFrom,
-      })),
-    ].filter(({ from }) => from !== undefined);
-  for (const [index, layer] of [...layers.entries()].reverse()) {
-    const from = Math.min(
-      ...inDoubt.filter((key) => mayBeSameKey(key.publicKey, layer.publicKey)).map((d) => d.from),
-    );
-    judged[index] = judge(index, (later) => proves.has(later));
-    // Without accuracy a layer has no upper bound.
-    if (layer.poeUpperBound <= (at ?? Number.MAX_VALUE) && (from === Infinity || existedBy() < from))
-      proves.add(layer);
+function judgedLayers(layers, { at, doubts = [], knowledgeTime } = {}) {
+  // The earliest time from which each key is in doubt. A key that cannot be read may be any of them.
+  const inDoubt = new Map(),
+    doubt = (key, from) => inDoubt.set(key, Math.min(from, inDoubt.get(key) ?? Infinity)),
+    doubtFrom = (key) =>
+      key === UNREADABLE
+        ? Math.min(...inDoubt.values())
+        : Math.min(...[key, UNREADABLE].map((known) => inDoubt.get(known) ?? Infinity));
+  // The status sources of the layers and of `doubts`, each with its key. One counts for every other
+  // layer under that key, also when both are for the same certificate.
+  const sources = new Map(),
+    // The key of a certificate is read once.
+    certified = new Map();
+  for (const { key, status } of layers) {
+    if (!status) continue;
+    const id = status.certificate.toString('base64');
+    if (!certified.has(id)) certified.set(id, key);
+    sources.set(status.against, certified.get(id));
   }
-  return { judged, proves, existedBy: existedBy() };
+  for (const { publicKey, from, against } of doubts) {
+    const key = keyIdentity(publicKey),
+      doubtedFrom = from?.(at ?? knowledgeTime);
+    if (doubtedFrom !== undefined) doubt(key(), doubtedFrom);
+    if (against && !sources.has(against)) sources.set(against, key);
+  }
+  const elsewhere = (own, time) => {
+    let failure;
+    for (const [against, key] of sources) {
+      if (against === own || !sameKey(key(), sources.get(own)())) continue;
+      const known = against(time, at);
+      if (known?.overall === 'INVALID') return known;
+      failure ??= known;
+    }
+    return failure;
+  };
+  // Without accuracy a layer has no upper bound.
+  const statusFailures = (layer) => {
+    if (!layer.status) return [];
+    const { revokedBy, against } = layer.status,
+      later = elsewhere(against, existedBy);
+    return [
+      revokedBy(existedBy, at),
+      elsewhere(against, layer.poeUpperBound),
+      later?.overall === 'INVALID'
+        ? new VerificationError('TSA_REVOKED_NO_POE', 'INDETERMINATE', 'time')
+        : later,
+    ].filter(Boolean);
+  };
+  const covers = earliestFrom(layers, (layer) => layer.postQuantumCover);
+  for (const [index, layer] of layers.entries()) {
+    const { keyAtRiskFrom } = layer.revocation({ at, cover: covers[index + 1] });
+    if (keyAtRiskFrom !== undefined) doubt(layer.key(), keyAtRiskFrom);
+  }
+  const proves = new Set(),
+    judged = [];
+  let existedBy = Infinity,
+    cover;
+  for (const [index, layer] of [...layers.entries()].reverse()) {
+    const shown = layer.revocation({ at, existedBy: () => existedBy, cover }),
+      status = statusFailures(layer);
+    judged[index] = { ...shown, failure: worst([shown.failure, ...status]), status };
+    const from = inDoubt.size ? doubtFrom(layer.key()) : Infinity,
+      doubted = from !== Infinity && !(existedBy < from);
+    if (doubted) judged[index].doubted = true;
+    if (layer.poeUpperBound <= (at ?? Number.MAX_VALUE) && !doubted && !status.length) {
+      proves.add(layer);
+      existedBy = Math.min(existedBy, layer.poeUpperBound);
+      cover = earlier(layer.postQuantumCover, cover);
+    }
+  }
+  return { judged, proves, existedBy, cover };
 }
+/** Whether two keys are the same. One that cannot be read may be any key. */
+const sameKey = (a, b) => a === b || a === UNREADABLE || b === UNREADABLE;
+const worst = (failures) =>
+  ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']
+    .map((overall) => failuresWith(overall, failures)[0])
+    .find(Boolean);
 /**
  * For a caller with a token inside the data of the record, at a time of what is known and with
- * further `doubts`: `existedBy(time, doubts)`, the earliest bound in seconds that the record proves,
- * or Infinity; and `firstFailure(time, doubts)`, what the CRLs show against the first timestamp.
+ * further `doubts`: `provenBy(time, doubts)` gives { existedBy, coverMicros }, which are `existedBy`
+ * and `cover` of judgedLayers; and `firstFailure(time, doubts)` what the CRLs show against the first
+ * timestamp. `firstRevoked(time, doubts)` is the revocation that the status sources know then against
+ * the key of the first timestamp, at its upper bound or by the time by which it is proven, and
+ * `firstDoubted(time, doubts)` whether a CRL puts that key in doubt and nothing proves the timestamp
+ * from before that.
  */
 const atAnotherTime = (layers) => {
   // A layer inside one that is known by then is known too, also when its own upper bound is later.
-  const known = (time) =>
-    layers.filter(
-      (_, index) => earliestAfter(layers, index - 1, (layer) => layer.poeUpperBound) <= time,
-    );
-  return {
-    existedBy: (time, doubts) => judgedLayers(known(time), { at: time, doubts }).existedBy,
-    firstFailure: (time, doubts) =>
+  const bounds = earliestFrom(layers, (layer) => layer.poeUpperBound),
+    known = (time) => layers.filter((_, index) => bounds[index] <= time),
+    first = (time, doubts) =>
       judgedLayers([layers[0], ...known(time).filter((layer) => layer !== layers[0])], {
         at: time,
         doubts,
-      }).judged[0].failure,
+      }).judged[0];
+  const revocation = (judged) =>
+    worst(
+      judged
+        .flatMap(({ status }) => status)
+        .filter((failure) => saysRevoked(failure, 'ERS_TSA_STATUS')),
+    );
+  return {
+    provenBy(time, doubts) {
+      const { existedBy, cover } = judgedLayers(known(time), { at: time, doubts });
+      return { existedBy, coverMicros: cover };
+    },
+    firstFailure: (time, doubts) => first(time, doubts).failure,
+    firstRevoked: (time, doubts) => revocation([first(time, doubts)]),
+    firstDoubted: (time, doubts) => first(time, doubts).doubted === true,
   };
+};
+/**
+ * What a layer tells other records and tokens: its status source, and with `from(at)` the time from
+ * which a CRL in its token puts the key in doubt, as far as the record is known at `at`.
+ */
+const toldByLayer = (layers, layer, publicKey) => ({
+  publicKey,
+  ...layer.status,
+  from(at) {
+    const read = layers.filter((other) => other.revocation),
+      bounds = earliestFrom(read, (other) => other.poeUpperBound),
+      known = read.filter((_, index) => bounds[index] <= at),
+      index = known.indexOf(layer);
+    if (index < 0) return undefined;
+    const cover = earliestFrom(known, (other) => other.postQuantumCover)[index + 1];
+    return layer.revocation({ at, cover }).keyAtRiskFrom;
+  },
+});
+/**
+ * The same for a token that is refused after it was read, for example because its own CRL lists its
+ * certificate, or because it has no accuracy. Its time is then the one in the token. An RSA signature
+ * over a digest that cannot be computed was not verified. What cannot be read tells nothing.
+ */
+const toldByRefused = (token, trust, policy, knowledgeTime) => {
+  const read = (evaluate) => {
+    try {
+      return evaluate();
+    } catch {
+      return undefined;
+    }
+  };
+  const { publicKey, notBefore } =
+      read(() => parseCertificate(trust.certificate, { deferUnsupported: true })) ?? {},
+    info = read(() => timestampTokenInfo(token, trust));
+  // Nothing can be said about a key that cannot be compared.
+  if (!publicKey || !info) return [];
+  const query = timestampStatusQuery(trust.certificate, info, token, knowledgeTime),
+    { postQuantumSubset } = trust;
+  return [
+    {
+      publicKey,
+      ...statusSource(trust.status, query, 'ERS_TSA_STATUS', { notBefore, postQuantumSubset }),
+      from: (at) =>
+        query.stateTime <= at
+          ? read(() => timestampKeyInDoubt(token, trust, { at, policy })?.from)
+          : undefined,
+    },
+  ];
 };
 const failuresWith = (overall, failures) =>
   failures.filter((error) => error && verificationOutcome(error).overall === overall);
 const layerFailures = (layers, options) =>
   judgedLayers(layers, options).judged.map(({ failure }) => failure);
-// A walk that stops at a later layer still reports an INVALID result first; a collected
-// layer result outranks an INDETERMINATE one. After a complete walk the later layers cover the
-// CRLs of the earlier ones.
+// A walk that stops at a later layer still reports an INVALID result first, also one that a CRL
+// shows in the layers before; a collected layer result outranks an INDETERMINATE one. After a
+// complete walk the later layers cover the CRLs of the earlier ones.
 function collectedWalk(walk, { subsetFailures, layers }) {
   let value;
   try {
     value = walk();
   } catch (error) {
-    throw subsetFailures.length && verificationOutcome(error).overall === 'INDETERMINATE'
-      ? subsetFailures[0]
-      : error;
+    const { overall } = verificationOutcome(error);
+    if (overall === 'INVALID') throw error;
+    const [invalid] = failuresWith('INVALID', layerFailures(layers));
+    throw invalid ?? (overall === 'INDETERMINATE' ? (subsetFailures[0] ?? error) : error);
   }
   const [invalid] = failuresWith('INVALID', layerFailures(layers));
   if (invalid) throw invalid;
@@ -528,7 +655,11 @@ function ersIntegrity(raw, data, trust, hold) {
   };
 }
 
-/** Authenticate only the original complete-data proof at its exact upper bound. */
+/**
+ * Authenticate only the original complete-data proof at its exact upper bound. What became known later,
+ * a revocation of the TSA key included, is not in the result; verifyERSPreservation answers for a later
+ * time.
+ */
 export function verifyERSOriginalProof(raw, data, policy, hold) {
   return evaluateERSOriginalProof(raw, data, policy, hold).result;
 }
@@ -538,7 +669,7 @@ export function verifyERSOriginalProof(raw, data, policy, hold) {
  * counts at a later time without any other layer. The time is before the end of its TSA
  * certificate, its `validUntil`, its `revokedAt`, the end of its hash algorithm and a revocation
  * that a CRL in the token shows by then, and a classical signature counts under the deadlines and
- * the coverage source of the relying party. `existedBy` and `firstFailure` are as for
+ * the coverage source of the relying party. `provenBy` and `firstFailure` are as for
  * evaluateERSPreservation, for the first timestamp alone.
  */
 export function evaluateERSOriginalProof(raw, data, policy, hold) {
@@ -620,23 +751,13 @@ function originalProof(
           P < cert.notAfter,
         'ERS_TIMESTAMP_INTERVAL',
       );
-      try {
-        requireStatusDecision(
-          trust.status,
-          {
-            certificate: trust.certificate,
-            genTime: info.genTime,
-            stateTime: P,
-            knowledgeTime: P,
-            ...unevaluatedRevocationQuery(info, token),
-          },
-          'ERS_TSA_STATUS',
-          'time',
-          { postQuantumSubset: trust.postQuantumSubset },
-        );
-      } catch (error) {
-        failures.push(error);
-      }
+      const query = timestampStatusQuery(trust.certificate, info, token, P);
+      layers[0].status = statusSource(trust.status, query, 'ERS_TSA_STATUS', {
+        notBefore: cert.notBefore,
+        postQuantumSubset: trust.postQuantumSubset,
+      });
+      const refused = layers[0].status.atBound();
+      if (refused) failures.push(refused);
       if (revoked) failures.push(revoked);
       const validUntil = Math.min(cert.notAfter, trust.validUntil, trust.revokedAt ?? Infinity);
       for (const [condition, code] of [
@@ -703,18 +824,30 @@ export function verifyERSPreservation(raw, data, policy, hold) {
  * that are inside the selected profile, and that prove something, see judgedLayers. Every layer
  * covers the data, so that bound is post-quantum proof of existence of the data and of every
  * signature value inside it. It is undefined when no such layer exists. Also returned are
- * `existedBy` and `firstFailure` of atAnotherTime. `doubts` has keys that a CRL outside the record
- * puts in doubt, as { publicKey, from }.
+ * the functions of atAnotherTime. `doubts` has what is known outside the record about the keys,
+ * see judgedLayers. `registered` is a list that gets what each layer tells about its key, also
+ * when the record fails.
  */
-export function evaluateERSPreservation(raw, data, policy, hold, doubts) {
-  return verifyPreservation(walkERS, raw, data, policy, hold, doubts);
+export function evaluateERSPreservation(raw, data, policy, hold, doubts, registered) {
+  return verifyPreservation(walkERS, raw, data, policy, hold, doubts, registered);
 }
 
-function verifyPreservation(walk, raw, data, policy, hold, doubts) {
+/** The result of evaluateERSPreservation, when something proves the data. */
+export function requireProof(result) {
+  if (result.proofOfExistenceUpperBound < Infinity) return result;
+  return markingFailure(
+    () => result.unevaluatedRevocation,
+    () => {
+      throw new VerificationError('TSA_REVOKED_NO_POE', 'INDETERMINATE', 'time');
+    },
+  );
+}
+
+function verifyPreservation(walk, raw, data, policy, hold, doubts, registered) {
   const carried = carriedRevocation();
   return carried.keep(() =>
     reportingFaults(hold, (hold) =>
-      preservationResult(walk, raw, data, policy, carried, hold, doubts),
+      preservationResult(walk, raw, data, policy, carried, hold, doubts, registered),
     ),
   );
 }
@@ -727,6 +860,7 @@ function preservationResult(
   carried,
   hold,
   doubts,
+  registered,
 ) {
   const deadline = (v) => Number.isSafeInteger(v) && v > 0;
   requireThat(
@@ -741,6 +875,7 @@ function preservationResult(
   const failures = [],
     layers = [];
   let verified,
+    judgement,
     walked = false;
   try {
     verified = walk(raw, data, (token, binding, place) => {
@@ -756,50 +891,54 @@ function preservationResult(
           typeof trust.status === 'function',
         'ERS_TSA_TRUST_REQUIRED',
       );
-      const { info, subsetFailure, profileFailure, revocation } = carried.evaluate(
-          place,
-          token,
-          () =>
-            evaluateTimestampToken(
-              token,
-              { ...trust, ...binding, at, maxFutureSkew: 0 },
-              { collectProfileFailure: true, known: { policy: s2 } },
-              hold,
-            ),
-        ),
-        cert = parseCertificate(trust.certificate);
-      Object.assign(layer, revocableLayer(info, cert.publicKey, profileFailure, revocation));
-      layer.profileFailure = profileFailure;
-      layer.classical = subsetFailure;
-      requireThat(
-        Number.isFinite(info.accuracy) && info.accuracy >= 0 && Number.isFinite(info.poeUpperBound),
-        'ERS_ACCURACY_REQUIRED',
-      );
-      requireThat(
-        info.poeLowerBound >= cert.notBefore &&
-          info.poeUpperBound < cert.notAfter &&
-          info.poeUpperBound <= at,
-        'ERS_TIMESTAMP_INTERVAL',
-      );
-      try {
-        requireStatusDecision(
-          trust.status,
-          {
-            certificate: trust.certificate,
-            genTime: info.genTime,
-            stateTime: info.poeUpperBound,
-            knowledgeTime: at,
-            ...unevaluatedRevocationQuery(info, token),
-          },
-          'ERS_TSA_STATUS',
-          'time',
-          { postQuantumSubset: trust.postQuantumSubset },
+      const read = () => {
+        const { info, subsetFailure, profileFailure, revocation } = carried.evaluate(
+            place,
+            token,
+            () =>
+              evaluateTimestampToken(
+                token,
+                { ...trust, ...binding, at, maxFutureSkew: 0 },
+                { collectProfileFailure: true, known: { policy: s2 } },
+                hold,
+              ),
+          ),
+          cert = parseCertificate(trust.certificate);
+        Object.assign(layer, revocableLayer(info, cert.publicKey, profileFailure, revocation));
+        layer.profileFailure = profileFailure;
+        layer.classical = subsetFailure;
+        requireThat(
+          Number.isFinite(info.accuracy) &&
+            info.accuracy >= 0 &&
+            Number.isFinite(info.poeUpperBound),
+          'ERS_ACCURACY_REQUIRED',
         );
+        requireThat(
+          info.poeLowerBound >= cert.notBefore &&
+            info.poeUpperBound < cert.notAfter &&
+            info.poeUpperBound <= at,
+          'ERS_TIMESTAMP_INTERVAL',
+        );
+        return { info, cert, subsetFailure, profileFailure };
+      };
+      let evaluated;
+      try {
+        evaluated = read();
       } catch (error) {
-        // Continue checking the remaining signed tokens and protection intervals.
-        // Missing status cannot conceal an independently provable invalid record.
-        failures.push(error);
+        registered?.push(...toldByRefused(token, trust, s2, at));
+        throw error;
       }
+      const { info, cert, subsetFailure, profileFailure } = evaluated,
+        query = timestampStatusQuery(trust.certificate, info, token, at);
+      layer.status = statusSource(trust.status, query, 'ERS_TSA_STATUS', {
+        notBefore: cert.notBefore,
+        postQuantumSubset: trust.postQuantumSubset,
+      });
+      registered?.push(toldByLayer(layers, layer, cert.publicKey));
+      // Continue checking the remaining signed tokens and protection intervals.
+      // Missing status cannot conceal an independently provable invalid record.
+      const refused = layer.status.atBound();
+      if (refused) failures.push(refused);
       const validUntil = Math.min(cert.notAfter, trust.validUntil, trust.revokedAt ?? Infinity);
       requireThat(info.poeUpperBound < validUntil, 'ERS_TIMESTAMP_LIFETIME');
       // A layer under the subset whose TSA key is ML-DSA-65 or ML-DSA-87 and that is inside
@@ -818,9 +957,13 @@ function preservationResult(
     walked = true;
     // Coverage by a later layer can be what makes a CRL count. Its reason comes before the one of
     // the lifetimes.
-    const [revoked] = failuresWith('INVALID', layerFailures(layers, { doubts }));
+    judgement = judgedLayers(layers, { doubts, knowledgeTime: at });
+    const [revoked] = failuresWith(
+      'INVALID',
+      judgement.judged.map(({ failure }) => failure),
+    );
     if (revoked) throw revoked;
-    const revokedAt = judgedLayers(layers, { doubts }).judged.map((judged) => judged.revokedAt);
+    const revokedAt = judgement.judged.map((judged) => judged.revokedAt);
     // The selected component's rules take exact signed microseconds, not rounded bounds.
     assertPreservationLifetimesMicros(
       verified.records.map((r, index) => ({
@@ -854,11 +997,13 @@ function preservationResult(
     failures.unshift(missing ? new VerificationError(error.code, 'INDETERMINATE', 'time') : error);
   }
   // A walk that stops leaves the coverage of the earlier layers undetermined. What is INVALID
-  // without it stays INVALID.
-  const { judged, proves, existedBy } = judgedLayers(
-      layers.filter((layer) => layer.revocation),
-      { doubts },
-    ),
+  // without it is reported, although the layers that were not read could leave it open.
+  const { judged, proves, existedBy } =
+      judgement ??
+      judgedLayers(
+        layers.filter((layer) => layer.revocation),
+        { doubts, knowledgeTime: at },
+      ),
     shown = judged.map(({ failure }) => failure);
   failures.push(...(walked ? shown.filter(Boolean) : failuresWith('INVALID', shown)));
   // A classical layer that a later post-quantum layer covers does not fail the preservation
@@ -868,10 +1013,10 @@ function preservationResult(
   // later layer, before that layer is verified, leaves the earlier layer's coverage
   // undetermined; the stop decides. A layer under a key in doubt covers nothing unless it is proven
   // itself.
-  const coveredAt = (index) =>
-    earliestAfter(layers, index, (layer) =>
+  const covered = earliestFrom(layers, (layer) =>
       layer.postQuantum && proves.has(layer) ? layer.poeUpperBound : undefined,
-    );
+    ),
+    coveredAt = (index) => covered[index + 1];
   for (const [index, layer] of layers.entries()) {
     if (layer.profileFailure) failures.push(layer.profileFailure);
     const undetermined = !walked && index < layers.length - 1;
@@ -882,10 +1027,10 @@ function preservationResult(
   // layer, which covers its signature value, has an exact upper bound before the deadline, or
   // the relying party's coverage source shows one. The cover is the earliest exact bound among
   // all later post-quantum layers. Evaluated once the walk has completed.
-  const postQuantumCover = (index) =>
-    earliestAfter(layers, index, (layer) =>
+  const postQuantumCovers = earliestFrom(layers, (layer) =>
       proves.has(layer) ? layer.postQuantumCover : undefined,
-    );
+    ),
+    postQuantumCover = (index) => postQuantumCovers[index + 1];
   const unsupportedAlgorithm = walked ? classicalAlgorithmFailure(layers) : undefined;
   if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
   else if (
@@ -914,16 +1059,13 @@ function preservationResult(
   // With no classical layer every verified layer counts, and each covers the data under RFC
   // 4998 section 5.3. Accuracy intervals may overlap, so a renewal can carry an earlier upper
   // bound than the first layer; the earliest bound is the one proven. When a CRL outside the record
-  // puts every key in doubt, its caller judges the bound.
+  // puts every key in doubt, nothing is, and the bound is Infinity: see requireProof.
   const result = {
     chains,
     timestamps: records.length,
     integrity: 'VALID',
     preservation: 'VALID',
-    proofOfExistenceUpperBound:
-      lastClassical < 0
-        ? Math.min(...(proves.size ? [existedBy] : records.map((record) => record.poeUpperBound)))
-        : coveredAt(lastClassical),
+    proofOfExistenceUpperBound: lastClassical < 0 ? existedBy : coveredAt(lastClassical),
     latestRenewalUpperBound: records.at(-1).poeUpperBound,
     verifiedAt: at,
     ...renewalOrderField(verified.renewalOrders),

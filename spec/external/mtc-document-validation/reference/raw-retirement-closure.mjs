@@ -1,7 +1,7 @@
-import {createHash,createPublicKey,verify} from 'node:crypto';
+import {createHash, verify} from 'node:crypto';
 import {TextDecoder,types} from 'node:util';
 import {assessPublishedHead} from './raw-publication-witness.mjs';
-import {MTC_ALGORITHMS, verifyNoted, classicalEntry} from './cert-der.mjs';
+import {MTC_ALGORITHMS, subjectPublicKey, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {assessRawErs,compareEvidenceRecords} from './raw-ers.mjs';
 import {children,one} from './der.mjs';
 
@@ -72,7 +72,7 @@ function base64(value){
 function key(value){
   const der=base64(value);
   let parsed;
-  try{parsed=createPublicKey({key:der,format:'der',type:'spki'});}
+  try{parsed=subjectPublicKey(der);}
   catch{fail('RETIREMENT_KEY');}
   // Ed25519, ML-DSA-44, ML-DSA-65 or ML-DSA-87 in canonical DER (section 4 table).
   if(!Object.hasOwn(MTC_ALGORITHMS,parsed.asymmetricKeyType)||

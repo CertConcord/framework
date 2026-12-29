@@ -9,9 +9,18 @@ function base64url(value) {
   return bytes;
 }
 
+// Only zero survives every decimal shift. For other coefficients, count the trailing zeros.
+function exactInteger(whole, fraction = '', exponent = '0') {
+  const digits = whole + fraction;
+  let end = digits.length;
+  while (end > 0 && digits[end - 1] === '0') end--;
+  // The comparison bound is at most the input size. An exponent too large for an exact double is farther away.
+  return end === 0 || Number(exponent) >= fraction.length - (digits.length - end);
+}
+
 // JSON.parse keeps the last duplicate member. A signed token must not let one
 // participant interpret a different member from the one selected here.
-function uniqueJson(bytes) {
+function uniqueJson(bytes, exactStatusNumbers = false) {
   // Keep a byte order mark, so that the grammar below refuses it.
   const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
   let at = 0;
@@ -69,10 +78,14 @@ function uniqueJson(bytes) {
       }
     }
     if (source[at] === '"') return string();
-    const literal = /^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(source.slice(at));
+    const literal = /^(?:true|false|null|-?(0|[1-9][0-9]*)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?)/.exec(source.slice(at));
     insist(literal);
-    at += literal[0].length;
-    return JSON.parse(literal[0]);
+    const [token, whole, fraction, exponent] = literal;
+    at += token.length;
+    const parsed = JSON.parse(token);
+    if (exactStatusNumbers === true && Number.isInteger(parsed) && (fraction !== undefined || exponent !== undefined))
+      insist(exactInteger(whole, fraction, exponent));
+    return parsed;
   }
   const result = value(0);
   space();
@@ -80,8 +93,19 @@ function uniqueJson(bytes) {
   return result;
 }
 
-// Shared strict parsing for the explicitly selected historical status JWS verifier.
+// Shared strict parsing for the explicitly selected historical status JWS verifier, which reads numbers as before.
 export { base64url, uniqueJson };
+
+const statusJson = bytes => uniqueJson(bytes, true);
+
+function readToken(evidence) {
+  const parts = evidence.split('.');
+  insist(parts.length === 3);
+  const header = statusJson(base64url(parts[0]));
+  insist(object(header) && typeof header.alg === 'string' && header.typ === 'statuslist+jwt' &&
+    !Object.hasOwn(header, 'crit') && !Object.hasOwn(header, 'b64'));
+  return { parts, algorithm: header.alg };
+}
 
 const jwtFormat = {
   admit(evidence) {
@@ -89,15 +113,12 @@ const jwtFormat = {
     return evidence;
   },
   open(evidence, verified, selected) {
-    const parts = evidence.split('.');
-    insist(parts.length === 3);
-    const header = uniqueJson(base64url(parts[0]));
-    insist(object(header) && header.alg === selected.name &&
-      header.typ === 'statuslist+jwt' && !Object.hasOwn(header, 'crit') &&
-      !Object.hasOwn(header, 'b64'));
+    const { parts, algorithm } = readToken(evidence);
+    insist(algorithm === selected.name);
     verified(Buffer.from(parts[0] + '.' + parts[1]), base64url(parts[2]));
-    return uniqueJson(base64url(parts[1]));
+    return statusJson(base64url(parts[1]));
   },
+  algorithm: evidence => readToken(evidence).algorithm,
   entry: statusListIndex,
   statusTypes: true,
   value({ status_list: list }, index, widths) {

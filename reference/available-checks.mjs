@@ -40,7 +40,7 @@ import {
   requireAuthority,
   AuthorityError,
   statusAuthorityQueries,
-  copyRevocationProbe,
+  copyQueryMarks,
 } from './authority-history.mjs';
 import { snapshotIssuanceScope, issuanceAuthorityScope } from './enrollment-scope.mjs';
 import {
@@ -61,7 +61,7 @@ import { faultHold } from './no-revocation.mjs';
 
 export function protectedAuthorityResolver(resolver) {
   return typeof resolver === 'function'
-    ? (query) => resolver(copyRevocationProbe(query, snapshotTrust(query)))
+    ? (query) => resolver(copyQueryMarks(query, snapshotTrust(query)))
     : resolver;
 }
 

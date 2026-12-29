@@ -1,0 +1,386 @@
+{
+ "scope": "Facts about revoked TSA certificates in unusual JSON forms. revocationsJson is the JSON text of the list of facts, so that each number keeps the form that it has. The certificates, records, tokens and roots are those of timestamp-certificate-revoked.json, and the evidence of each case is that of its case no-facts. No key and no signature was made, no certificate was revoked, and no TSA took part. The rules belong to this component.",
+ "issuedByTsa": false,
+ "timesAreSynthetic": true,
+ "signaturesMadeForThisVector": false,
+ "cases": [
+  {
+   "id": "certificate-null",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":null,\"revokedAt\":\"2027-01-01T00:00:00Z\"}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "certificate-a-number",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":1,\"revokedAt\":\"2027-01-01T00:00:00Z\"}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "certificate-true",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":true,\"revokedAt\":\"2027-01-01T00:00:00Z\"}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "reason-4.0",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":4.0}]",
+   "expected": "counts"
+  },
+  {
+   "id": "reason-4e0",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":4e0}]",
+   "expected": "counts"
+  },
+  {
+   "id": "reason-minus-0.0",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":-0.0}]",
+   "expected": "counts"
+  },
+  {
+   "id": "reason-1.0",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":1.0}]",
+   "expected": "not-renewed-before-revocation"
+  },
+  {
+   "id": "reason-4-and-a-digit-below-the-precision",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":4.00000000000000001}]",
+   "expected": "counts"
+  },
+  {
+   "id": "reason-4.5",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":4.5}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "reason-null",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":null}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "reason-the-text-4",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":\"4\"}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "reason-true",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":true}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "reason-1e400",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":1e400}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "reason-7.0",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":7.0}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "year-0000",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"0000-01-01T00:00:00Z\"}]",
+   "expected": "not-renewed-before-revocation"
+  },
+  {
+   "id": "year-0000-superseded",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"0000-01-01T00:00:00Z\",\"reason\":4}]",
+   "expected": "token-after-revocation"
+  },
+  {
+   "id": "year-0000-leap-day",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"0000-02-29T00:00:00Z\"}]",
+   "expected": "not-renewed-before-revocation"
+  },
+  {
+   "id": "year-0000-no-such-day",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"0000-02-30T00:00:00Z\"}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "year-0001",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"0001-01-01T00:00:00Z\"}]",
+   "expected": "not-renewed-before-revocation"
+  },
+  {
+   "id": "hour-24",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T24:00:00Z\"}]",
+   "expected": "revocation-form"
+  },
+  {
+   "id": "invalidity-date-in-the-year-0000",
+   "validationTime": "2027-09-01T00:00:00Z",
+   "evidence": {
+    "record": "operation",
+    "root": "root",
+    "trusted": [
+     "root"
+    ],
+    "chain": [
+     {
+      "token": "operation"
+     }
+    ]
+   },
+   "revocationsJson": "[{\"certificate\":\"first\",\"revokedAt\":\"2027-01-01T00:00:00Z\",\"reason\":4,\"invalidityDate\":\"0000-01-01T00:00:00Z\"}]",
+   "expected": "token-after-revocation"
+  }
+ ]
+}

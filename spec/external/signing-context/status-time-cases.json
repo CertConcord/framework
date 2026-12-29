@@ -1,0 +1,4481 @@
+{
+ "description": "The answer of the authenticator to a status request while it has no time, and what the browser does with it: before the first dispatch, for a later lookup, for an event between the check and the sign request, and with an authenticator that follows the earlier text.",
+ "note": "The clocks, the signatures and the challenges are synthetic. The members of a step of cases are explained in tools/twoclockcases.mjs. The cases of authenticator have the form of host-cases.json.",
+ "baseOrigin": "https://sign.example",
+ "retention": 600,
+ "baseRequest": {
+  "rpId": "sign.example",
+  "credentialId": "credential-A",
+  "keyHandle": "key-handle-A",
+  "tbs": "tbs-01"
+ },
+ "cases": [
+  {
+   "id": "check-without-time-then-signed-once",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "check-without-time-twice",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "check-without-time-and-the-browser-stops",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "interrupted": true,
+     "expect": "retry-later"
+    },
+    {
+     "action": "reload",
+     "expect": "reloaded"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "check-without-time-then-a-fresh-challenge",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "challenge-mismatch"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "check-without-time-then-another-input",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "expect": "input-mismatch"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "check-without-time-then-another-origin",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "origin-denied"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "check-without-time-sets-no-deadline",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1600,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 2199,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 2200,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "browser-loses-its-time-during-the-check",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "beforeCheckAnswer": [
+      {
+       "action": "clockUnavailable",
+       "clock": "browser"
+      }
+     ],
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "browser-passes-its-period-during-the-check",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "beforeCheckAnswer": [
+      {
+       "action": "advance",
+       "clock": "browser",
+       "now": 9000
+      }
+     ],
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 9599,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 9600,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "neither-has-time-and-the-browser-recovers-first",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "browser",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "neither-has-time-and-the-authenticator-recovers-first",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "browser",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "check-without-time-comes-before-the-deadline-of-the-browser",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 9007199254740392,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "deadline-unrepresentable"
+    },
+    {
+     "action": "sign",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "the-result-of-another-client-is-found-later",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "foreign-result"
+    },
+    {
+     "action": "sign",
+     "expect": "spent"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "the-result-for-another-input-is-found-later",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "foreign-result"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "a-spent-operation-without-time",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5600,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5600,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "spent"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "a-result-that-is-erased-while-there-is-no-time",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5600,
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5600,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "reset-then-another-origin",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "reset",
+     "expect": "reset"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "foreign-result"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "reset-after-the-deadline-of-the-browser",
+   "rule": "check",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1600,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "reset",
+     "expect": "reset"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "foreign-result"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "unresolved-and-the-status-request-gets-eleven",
+   "rule": "status",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "requestLost": true,
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unresolved"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "unresolved"
+    },
+    {
+     "action": "sign",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unresolved"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "unresolved"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "unresolved-with-a-result-and-the-status-request-gets-eleven",
+   "rule": "status",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "answer": null,
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unresolved"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "unresolved-and-the-deadline-is-reached-during-the-status-request",
+   "rule": "status",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "answer": null,
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "beforeAnswer": [
+      {
+       "action": "advance",
+       "clock": "browser",
+       "now": 1600
+      }
+     ],
+     "expect": "unknown"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "completed-and-the-status-request-gets-eleven",
+   "rule": "status",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "retry-later"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "time-is-lost-after-the-check",
+   "rule": "gap",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "beforeSign": [
+      {
+       "action": "clockUnavailable",
+       "clock": "authenticator"
+      }
+     ],
+     "expect": "retry-later"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "sign",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "time-is-lost-after-the-check-and-the-browser-stops",
+   "rule": "gap",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "interrupted": true,
+     "beforeSign": [
+      {
+       "action": "clockUnavailable",
+       "clock": "authenticator"
+      }
+     ],
+     "expect": "unresolved"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unresolved"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "unresolved"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "another-client-signs-after-the-check",
+   "rule": "gap",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "beforeSign": [
+      {
+       "action": "otherClient"
+      }
+     ],
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "another-client-signs-after-the-check-and-the-answer-is-lost",
+   "rule": "gap",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "beforeSign": [
+      {
+       "action": "otherClient"
+      }
+     ],
+     "answer": null,
+     "expect": "unresolved"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "another-client-signs-another-input-after-the-check",
+   "rule": "gap",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "beforeSign": [
+      {
+       "action": "otherClient",
+       "requestPatch": {
+        "tbs": "tbs-02"
+       }
+      }
+     ],
+     "expect": "spent"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "another-client-signs-another-input-and-the-answer-is-lost",
+   "rule": "gap",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "beforeSign": [
+      {
+       "action": "otherClient",
+       "requestPatch": {
+        "tbs": "tbs-02"
+       }
+      }
+     ],
+     "answer": null,
+     "expect": "unresolved"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-02"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "spent"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "another-client-signs-and-time-is-lost",
+   "rule": "gap",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "beforeSign": [
+      {
+       "action": "otherClient"
+      },
+      {
+       "action": "clockUnavailable",
+       "clock": "authenticator"
+      }
+     ],
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "foreign-result"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-first-request-with-the-authenticator-without-time",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-first-request-with-no-time",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "browser",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-signed-once",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-twice",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-status",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-another-input",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "expect": "input-mismatch"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-added-arguments",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       1
+      ]
+     },
+     "expect": "input-mismatch"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-another-origin",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "origin-denied"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-another-key",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "keyHandle": "key-handle-B"
+     },
+     "expect": "scope-mismatch"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-another-credential",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "credentialId": "credential-B"
+     },
+     "expect": "scope-mismatch"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-a-new-challenge",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "challenge-mismatch"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-reload",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "reload",
+     "expect": "reloaded"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-reset",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "reset",
+     "expect": "reset"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "unknown-binding"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "earlier-text-later-then-another-client-signs",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "otherClient",
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "sign",
+     "expect": "foreign-result"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-but-not-stored",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "interrupted": true,
+     "checkAnswer": "a12009",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "unresolved"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "unresolved"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unresolved"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "earlier-text-later-after-the-browser-deadline-passed",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "beforeAnswer": [
+      {
+       "action": "advance",
+       "clock": "browser",
+       "now": 1600
+      }
+     ],
+     "checkAnswer": "a12009",
+     "expect": "spent"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "earlier-text-later-one-second-before-the-browser-deadline",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "beforeAnswer": [
+      {
+       "action": "advance",
+       "clock": "browser",
+       "now": 1599
+      }
+     ],
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-while-the-browser-loses-its-time",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "beforeAnswer": [
+      {
+       "action": "clockUnavailable",
+       "clock": "browser"
+      }
+     ],
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-deadline-from-the-second-dispatch-at-1600",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1500,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1600,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-deadline-from-the-second-dispatch-at-2099",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1500,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 2099,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-deadline-from-the-second-dispatch-at-2100",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1500,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 2100,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-another-client-was-first-and-time-returns-before-the-request",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "beforeSign": [
+      {
+       "action": "clockRecovered",
+       "clock": "authenticator",
+       "now": 5000
+      }
+     ],
+     "checkAnswer": "a12009",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-another-client-was-first-and-time-returns-after-the-request",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "foreign-result"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-another-client-signed-another-input",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "spent"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "spent"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-authenticator-deadline-not-representable-and-no-time",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 9007199254740392,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 9007199254740392,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "unresolved"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "earlier-text-recovery-of-the-browser-does-not-help-the-authenticator",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "browser",
+     "now": 1001,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-rp-keeps-the-challenge-after-later",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "rpIssue",
+     "challenge": "01010101010101010101010101010101",
+     "expect": "rp-issued"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "rpVerify",
+     "expect": "no-response"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "rpVerify",
+     "expect": "rp-accepted"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-rp-closed-the-challenge-and-gives-a-new-one",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "rpIssue",
+     "challenge": "01010101010101010101010101010101",
+     "expect": "rp-issued"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "rpClose",
+     "expect": "rp-closed"
+    },
+    {
+     "action": "rpIssue",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "rp-issued"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "challenge-mismatch"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "earlier-text-rp-closed-the-challenge-and-the-old-one-is-sent",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "rpIssue",
+     "challenge": "01010101010101010101010101010101",
+     "expect": "rp-issued"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "rpClose",
+     "expect": "rp-closed"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "rpVerify",
+     "expect": "rp-rejected"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-rp-starts-another-operation",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "rpIssue",
+     "challenge": "01010101010101010101010101010101",
+     "expect": "rp-issued"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "rpClose",
+     "expect": "rp-closed"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "rpIssue",
+     "alias": "two",
+     "challenge": "04040404040404040404040404040404",
+     "expect": "rp-issued"
+    },
+    {
+     "action": "reserve",
+     "alias": "two",
+     "requestChallenge": "04040404040404040404040404040404",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "alias": "two",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "rpVerify",
+     "alias": "two",
+     "expect": "rp-accepted"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-later-then-another-rp-id",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "rpId": "other.example"
+     },
+     "expect": "scope-mismatch"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-reserved-with-arguments-then-the-same-arguments",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "requestPatch": {
+      "args": [
+       1,
+       2
+      ]
+     },
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       1,
+       2
+      ]
+     },
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       1,
+       2
+      ]
+     },
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01:args=0102"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-reserved-with-arguments-then-other-arguments",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "requestPatch": {
+      "args": [
+       1,
+       2
+      ]
+     },
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       1,
+       2
+      ]
+     },
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       1,
+       3
+      ]
+     },
+     "expect": "input-mismatch"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "earlier-text-reserved-with-arguments-then-no-arguments",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "requestPatch": {
+      "args": [
+       1,
+       2
+      ]
+     },
+     "expect": "reserved"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       1,
+       2
+      ]
+     },
+     "checkAnswer": "a12009",
+     "expect": "retry-later"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {},
+     "expect": "input-mismatch"
+    }
+   ],
+   "keyUses": 0
+  },
+  {
+   "id": "earlier-text-another-client-signed-with-arguments",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "requestPatch": {
+      "args": [
+       1
+      ]
+     },
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-another-client-signed-with-another-key",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "requestPatch": {
+      "keyHandle": "key-handle-B"
+     },
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "checkAnswer": "a12009",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-another-client-signed-another-input-and-the-answer-is-lost",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "answer": null,
+     "checkAnswer": "a12009",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-02"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-reset-then-another-origin-while-the-authenticator-has-no-time",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "reset",
+     "expect": "reset"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "callerOrigin": "https://other.sign.example",
+     "beforeSign": [
+      {
+       "action": "clockRecovered",
+       "clock": "authenticator",
+       "now": 5000
+      }
+     ],
+     "checkAnswer": "a12009",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-tombstone-comes-before-the-comparison-of-the-input",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "answer": "a2064178095001010101010101010101010101010101",
+     "checkAnswer": "a12009",
+     "expect": "completed",
+     "exposes": "x"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5600,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "spent"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "spent"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-reset-then-another-origin-and-the-answer-eleven-is-lost",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "reset",
+     "expect": "reset"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "callerOrigin": "https://other.sign.example",
+     "answer": null,
+     "checkAnswer": "a12009",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "callerOrigin": "https://other.sign.example",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-reset-then-another-input-and-the-answer-ten-is-lost",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "reset",
+     "expect": "reset"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "callerOrigin": "https://other.sign.example",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "callerOrigin": "https://other.sign.example",
+     "answer": null,
+     "checkAnswer": "a12009",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "callerOrigin": "https://other.sign.example",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "callerOrigin": "https://other.sign.example",
+     "expect": "spent"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "callerOrigin": "https://other.sign.example",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-reset-after-the-browser-deadline-gives-the-result-again",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1600,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    },
+    {
+     "action": "reset",
+     "expect": "reset"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "beforeSign": [
+      {
+       "action": "clockRecovered",
+       "clock": "authenticator",
+       "now": 5000
+      }
+     ],
+     "checkAnswer": "a12009",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-01"
+    }
+   ],
+   "keyUses": 1
+  },
+  {
+   "id": "earlier-text-collision-after-a-status-gave-the-result-of-another-input",
+   "rule": "earlier-text",
+   "steps": [
+    {
+     "action": "advance",
+     "clock": "browser",
+     "now": 1000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "advance",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "time-advanced"
+    },
+    {
+     "action": "reserve",
+     "requestChallenge": "01010101010101010101010101010101",
+     "expect": "reserved"
+    },
+    {
+     "action": "otherClient",
+     "requestPatch": {
+      "tbs": "tbs-02"
+     },
+     "expect": "other-client-signed"
+    },
+    {
+     "action": "clockUnavailable",
+     "clock": "authenticator",
+     "expect": "clock-unavailable"
+    },
+    {
+     "action": "sign",
+     "answer": null,
+     "checkAnswer": "a12009",
+     "expect": "unresolved"
+    },
+    {
+     "action": "clockRecovered",
+     "clock": "authenticator",
+     "now": 5000,
+     "expect": "clock-recovered"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "completed",
+     "exposes": "sig:key-handle-A:tbs-02"
+    },
+    {
+     "action": "sign",
+     "challenge": "02020202020202020202020202020202",
+     "expect": "spent"
+    },
+    {
+     "action": "status",
+     "challenge": "03030303030303030303030303030303",
+     "expect": "unknown"
+    }
+   ],
+   "keyUses": 1
+  }
+ ],
+ "authenticator": {
+  "format": "synthetic-host-mapping-v1",
+  "amendedBoundary": {
+   "requester": "rp:sign.example",
+   "requesterAuthenticated": true,
+   "origin": "https://sign.example",
+   "credentialId": "credential-A",
+   "op": "00112233445566778899aabbccddeeff",
+   "kh": "key-handle-A",
+   "tbs": "tbs-01",
+   "attestedKeyRetentions": [
+    {
+     "requester": "rp:sign.example",
+     "credentialId": "credential-A",
+     "kh": "key-handle-A",
+     "retention": 600,
+     "verified": true
+    },
+    {
+     "requester": "rp:sign.example",
+     "credentialId": "credential-B",
+     "kh": "key-handle-B",
+     "retention": 30,
+     "verified": true
+    }
+   ]
+  },
+  "cases": [
+   {
+    "id": "status-of-a-held-record",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "sign",
+      "expect": "completed"
+     },
+     {
+      "action": "status",
+      "expect": "completed:sig:key-handle-A:tbs-01"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "clockRecovered",
+      "now": 100,
+      "expect": "clock-recovered"
+     },
+     {
+      "action": "status",
+      "expect": "completed:sig:key-handle-A:tbs-01"
+     }
+    ],
+    "invocations": 1
+   },
+   {
+    "id": "status-of-an-operation-without-a-record",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "status",
+      "expect": "unknown"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "clockRecovered",
+      "now": 100,
+      "expect": "clock-recovered"
+     },
+     {
+      "action": "status",
+      "expect": "unknown"
+     }
+    ],
+    "invocations": 0
+   },
+   {
+    "id": "status-of-a-spent-operation",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "sign",
+      "expect": "completed"
+     },
+     {
+      "action": "advance",
+      "now": 700,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "status",
+      "expect": "unknown"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "clockRecovered",
+      "now": 700,
+      "expect": "clock-recovered"
+     },
+     {
+      "action": "status",
+      "expect": "unknown"
+     }
+    ],
+    "invocations": 1
+   },
+   {
+    "id": "status-while-the-deadline-is-reached",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "sign",
+      "expect": "completed"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "advance",
+      "now": 699,
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "advance",
+      "now": 700,
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "clockRecovered",
+      "now": 700,
+      "expect": "clock-recovered"
+     },
+     {
+      "action": "status",
+      "expect": "unknown"
+     }
+    ],
+    "invocations": 1
+   },
+   {
+    "id": "status-of-another-requester",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "sign",
+      "expect": "completed"
+     },
+     {
+      "action": "status",
+      "requestPatch": {
+       "requester": "rp:other.example"
+      },
+      "expect": "unknown"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "requestPatch": {
+       "requester": "rp:other.example"
+      },
+      "expect": "clock-unavailable"
+     }
+    ],
+    "invocations": 1
+   },
+   {
+    "id": "status-of-another-credential",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "sign",
+      "expect": "completed"
+     },
+     {
+      "action": "status",
+      "requestPatch": {
+       "credentialId": "credential-B"
+      },
+      "expect": "unknown"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "requestPatch": {
+       "credentialId": "credential-B"
+      },
+      "expect": "clock-unavailable"
+     }
+    ],
+    "invocations": 1
+   },
+   {
+    "id": "status-without-a-valid-identifier",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "status",
+      "requestPatch": {
+       "op": "00"
+      },
+      "expect": "unknown"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "requestPatch": {
+       "op": "00"
+      },
+      "expect": "unknown"
+     }
+    ],
+    "invocations": 0
+   },
+   {
+    "id": "status-without-an-authenticated-requester",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "sign",
+      "expect": "completed"
+     },
+     {
+      "action": "status",
+      "requestPatch": {
+       "requesterAuthenticated": false
+      },
+      "expect": "unknown"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "requestPatch": {
+       "requesterAuthenticated": false
+      },
+      "expect": "unknown"
+     }
+    ],
+    "invocations": 1
+   },
+   {
+    "id": "status-without-time-changes-nothing",
+    "kind": "boundary",
+    "steps": [
+     {
+      "action": "advance",
+      "now": 100,
+      "expect": "time-advanced"
+     },
+     {
+      "action": "clockUnavailable",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "sign",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "status",
+      "expect": "clock-unavailable"
+     },
+     {
+      "action": "clockRecovered",
+      "now": 100,
+      "expect": "clock-recovered"
+     },
+     {
+      "action": "status",
+      "expect": "unknown"
+     },
+     {
+      "action": "sign",
+      "expect": "completed"
+     },
+     {
+      "action": "status",
+      "expect": "completed:sig:key-handle-A:tbs-01"
+     }
+    ],
+    "invocations": 1
+   }
+  ]
+ }
+}

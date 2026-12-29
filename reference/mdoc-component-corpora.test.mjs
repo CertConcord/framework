@@ -66,10 +66,39 @@ const names = (issuer) => (context) =>
   context.issuer === issuer &&
   new X509Certificate(context.certificate).keyUsage?.includes(DOCUMENT_SIGNING);
 
+/**
+ * The cases of a file of the component with the results that hold now. The component keeps the first
+ * result in the file and lists a later one in superseded.json. An entry that names no case of the
+ * file, a repeated identifier, or an earlier result that differs from the file fails.
+ */
+const supersededEntries = JSON.parse(
+  readFileSync(new URL('../spec/external/mdoc-signing/superseded.json', import.meta.url)),
+).entries;
+const current = (file, cases) => {
+  const entries = supersededEntries.filter((entry) => entry.file === `vectors/${file}.json`),
+    results = new Map(),
+    replaced = new Set();
+  for (const entry of cases) {
+    assert(!results.has(entry.id), 'Repeated case: ' + entry.id);
+    results.set(entry.id, entry);
+  }
+  for (const { array, id, earlier, now } of entries) {
+    assert.equal(array, '/cases', id);
+    assert(results.has(id), id);
+    assert(!replaced.has(id), 'Repeated replacement: ' + id);
+    replaced.add(id);
+    for (const [name, value] of Object.entries(earlier))
+      assert.deepEqual(results.get(id)[name], value, id);
+    if (Object.hasOwn(now, 'expected'))
+      results.set(id, { ...results.get(id), expected: now.expected });
+  }
+  return [...results.values()];
+};
+
 let replayed = 0;
 for (const file of ['pqc-certificate-extensions', 'pqc-certificate-key-usage']) {
   const { base, trust, cases } = read(file);
-  for (const entry of cases) {
+  for (const entry of current(file, cases)) {
     // The Framework entry takes its status token under the document signer. A result that
     // rests on a separate status certificate belongs to the component alone.
     if (entry.expected.reason?.startsWith('MDOC_STATUS_')) continue;
@@ -88,7 +117,7 @@ for (const file of ['pqc-certificate-extensions', 'pqc-certificate-key-usage']) 
 }
 
 const headers = read('pqc-issuer-certificate-headers');
-for (const entry of headers.cases) {
+for (const entry of current('pqc-issuer-certificate-headers', headers.cases)) {
   replayed++;
   test('Framework v3 entry replays pqc-issuer-certificate-headers: ' + entry.id, () => {
     const actual = evaluate(
@@ -109,8 +138,24 @@ for (const entry of headers.cases) {
 }
 
 for (const file of ['pqc-issuer-items', 'pqc-mso-extensions']) {
-  const { base, trust, cases } = read(file);
-  for (const entry of cases) {
+  const { base, trust, cases } = read(file),
+    revised = current(file, cases);
+  if (file === 'pqc-mso-extensions')
+    test('a superseded result preserves the original case inputs', () => {
+      const id = 'pqc-mso-extension-after-device-key-type',
+        original = cases.find((entry) => entry.id === id),
+        replacement = supersededEntries.find(
+          (entry) => entry.file === `vectors/${file}.json` && entry.id === id,
+        );
+      assert.deepEqual(
+        revised.find((entry) => entry.id === id),
+        {
+          ...original,
+          expected: replacement.now.expected,
+        },
+      );
+    });
+  for (const entry of revised) {
     replayed++;
     test(`Framework v3 entry replays ${file}: ${entry.id}`, () => {
       const actual = evaluate(
@@ -160,6 +205,86 @@ for (const entry of order.cases) {
   });
 }
 
+// Cases without a status token for this entry. They count here only when the component decides them at
+// the issuer certificate, its path or the credential, which come before the status.
+const laterChecks =
+  /^MDOC_(STATUS_|DOCUMENT_|ISSUER_AUTHORIZATION$|DEVICE_NAMESPACES_|HOLDER_MAC_)/;
+// Framework reads both the pinned and carried certificates before the component, using DER only.
+const readFirst = {
+  'pqc-unsupported-order': {
+    'pqc-unsupported-order-issuer-key': ['INVALID', 'MDOC_CERTIFICATE'],
+  },
+  'pqc-certificate-keys': {
+    'pqc-certificate-key-issuer-unknown-complete': ['INVALID', 'MDOC_CERTIFICATE'],
+  },
+  'pqc-certificate-forms': {
+    'pqc-certificate-form-time-start-length': ['INVALID', 'DER_NONMINIMAL'],
+    'pqc-certificate-form-time-end-length': ['INVALID', 'DER_NONMINIMAL'],
+    'pqc-certificate-form-algorithm-leaf-signed-other': ['INVALID', 'DER_NONMINIMAL'],
+    'pqc-certificate-form-algorithm-leaf-signed-44': ['INVALID', 'DER_NONMINIMAL'],
+    'pqc-certificate-form-algorithm-leaf-signed-65': ['INVALID', 'DER_NONMINIMAL'],
+    'pqc-certificate-form-algorithm-leaf-signed-87': ['INVALID', 'DER_NONMINIMAL'],
+    'pqc-certificate-form-algorithm-leaf-signed-ml-dsa': ['INVALID', 'DER_NONMINIMAL'],
+    'pqc-certificate-form-algorithm-leaf-signed-sequence': ['INVALID', 'DER_NONMINIMAL'],
+    'pqc-certificate-form-algorithm-intermediate-signed': ['INVALID', 'DER_NONMINIMAL'],
+  },
+  'pqc-certificate-times': {
+    'pqc-certificate-time-issuer-start': ['INVALID', 'DER_TIME_CHARACTER'],
+    'pqc-certificate-time-intermediate-start': ['INVALID', 'DER_TIME_CHARACTER'],
+    'pqc-certificate-time-issuer-end': ['INVALID', 'DER_TIME_CHARACTER'],
+    'pqc-certificate-time-intermediate-end': ['INVALID', 'DER_TIME_CHARACTER'],
+  },
+};
+const holderKeyTypes = read('pqc-holder-key-types');
+const issuerPathCounts = {
+  'pqc-holder-key-types': { same: 22, readFirst: 0 },
+  'pqc-unsupported-order': { same: 10, readFirst: 1 },
+  'pqc-certificate-keys': { same: 26, readFirst: 1 },
+  'pqc-certificate-forms': { same: 49, readFirst: 9 },
+  'pqc-certificate-times': { same: 2, readFirst: 4 },
+};
+assert(Object.keys(readFirst).every((file) => Object.hasOwn(issuerPathCounts, file)));
+for (const [file, counts] of Object.entries(issuerPathCounts))
+  test('Framework v3 entry replays the issuer path of ' + file, () => {
+    const {
+        base,
+        certificates = {},
+        cases,
+      } = file === 'pqc-holder-key-types' ? holderKeyTypes : read(file),
+      rest = holderKeyTypes,
+      named = readFirst[file] ?? {},
+      remaining = new Set(Object.keys(named)),
+      seen = { same: 0, readFirst: 0 };
+    for (const entry of current(file, cases)) {
+      const { overall, reason } = entry.expected;
+      if (!['credential', undefined].includes(entry.entry)) continue;
+      if (overall === 'VALID' || laterChecks.test(reason)) continue;
+      const input = { ...rest.base, signature: rest.cases[0].signature, ...base, ...entry },
+        at = entry.at ?? base.at,
+        { authorizations, ...actual } = evaluate(
+          {
+            ...input,
+            certificate: certificates[input.certificate] ?? input.certificate,
+            trustAnchorCertificate: certificates[input.trustAnchor] ?? input.trustAnchor,
+            stateTime: at,
+            knowledgeTime: at,
+          },
+          () => true,
+        );
+      assert.equal(authorizations, 0, entry.id);
+      if (Object.hasOwn(named, entry.id)) {
+        remaining.delete(entry.id);
+        assert.deepEqual([actual.overall, actual.reason], named[entry.id], entry.id);
+        seen.readFirst++;
+      } else {
+        assert.deepEqual(actual, { overall, reason }, entry.id);
+        seen.same++;
+      }
+    }
+    assert.deepEqual([...remaining], []);
+    assert.deepEqual(seen, counts);
+  });
+
 // ISO identity presentations use the component's direct issuer entry.
 test('the direct issuer entry keeps UNSUPPORTED apart from INVALID in Framework results', () => {
   const direct = (certificate, credential, stateTime) => {
@@ -184,6 +309,31 @@ test('the direct issuer entry keeps UNSUPPORTED apart from INVALID in Framework 
         entry.id,
       );
   }
+  // An issuer key that the component does not implement, under the algorithm of ML-DSA-65.
+  const refused = read('pqc-refused-credentials'),
+    signer = current('pqc-refused-credentials', refused.cases).find(
+      (entry) => entry.id === 'pqc-refused-credential-signer-ml-dsa-44',
+    ),
+    certificate = refused.certificates[signer.certificate];
+  assert.deepEqual(signer.expected, {
+    overall: 'INVALID',
+    reason: 'MDOC_ISSUER_ALGORITHM_MISMATCH',
+  });
+  assert.deepEqual(direct(certificate, signer.credential, refused.base.stateTime), signer.expected);
+  assert.deepEqual(
+    evaluate(
+      {
+        ...holderKeyTypes.base,
+        ...refused.base,
+        signature: holderKeyTypes.cases[0].signature,
+        credential: signer.credential,
+        certificate,
+        trustAnchorCertificate: refused.certificates[signer.trustAnchorCertificate],
+      },
+      () => true,
+    ),
+    { ...signer.expected, authorizations: 0 },
+  );
   // The component refuses an array that holds one certificate since it wrote these cases. Its
   // later corpus lists each result that changed, with the earlier one.
   const { superseded } = read('pqc-certificate-encoding');

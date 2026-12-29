@@ -1,14 +1,19 @@
 import { H, sha512, spki, parseDER, equal, requireThat, fields, dcbor } from './core.mjs';
 import { snapshotIssuanceScope, issuanceAuthorityScope } from './enrollment-scope.mjs';
 import { requireAuthorities } from './control-authority.mjs';
-import { AuthorityError, lowerBoundQuery, statusAuthorityQueries } from './authority-history.mjs';
+import {
+  AuthorityError,
+  existenceProbe,
+  lowerBoundQuery,
+  statusAuthorityQueries,
+} from './authority-history.mjs';
 import { parseCertificate, RRA } from './pki.mjs';
 import { readControl, evaluateStatus } from './state.mjs';
 import { evidenceLeaf } from './evidence-plan.mjs';
 import {
   evaluateTimestampToken,
   notingRevocation,
-  unevaluatedRevocationQuery,
+  timestampStatusQuery,
 } from './timestamp.mjs';
 import {
   evaluationPhase,
@@ -18,7 +23,7 @@ import {
   verificationOutcome,
   VerificationError,
 } from './verification-result.mjs';
-import { requireStatusDecision } from './status-result.mjs';
+import { statusSource } from './status-result.mjs';
 import { reportingFaults } from './no-revocation.mjs';
 import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import {
@@ -233,6 +238,13 @@ export function verifyOrganizationAuthorizationBinding(
   return authorization;
 }
 
+/** The scope in which the authorities of a document are asked about. */
+export const documentAuthorityScope = (sim, trust) => ({
+  trustDomainID: sim.trustDomainID,
+  profileID: sim.profileID,
+  issuerID: trust.issuanceScope?.issuerID,
+  representation: trust.issuanceScope?.representation,
+});
 export function verifyDocumentEvidence(input, trust, evaluation) {
   // The package verifier passes its own `hold`: it reports a TSA certificate that contradicts
   // itself about revocation after the certificate status that it reads at the proven time.
@@ -269,12 +281,7 @@ function documentEvidence(
   const authorityQueries = [],
     authorityFailures = [],
     unavailable = [],
-    scope = {
-      trustDomainID: sim.trustDomainID,
-      profileID: sim.profileID,
-      issuerID: trust.issuanceScope?.issuerID,
-      representation: trust.issuanceScope?.representation,
-    };
+    scope = documentAuthorityScope(sim, trust);
   let registration;
   if (format === 'CMS')
     registration = verifyRegistrationBinding(values.RegistrationAuthorization, values.Certificate, {
@@ -428,9 +435,18 @@ function documentEvidence(
       });
     // With the relying party's coverage source.
     if (revoked && verificationOutcome(revoked).overall === 'INVALID') throw revoked;
+    // A preserved document gives with `keyDoubtedFrom` the time from which a CRL in another token puts
+    // the key in doubt.
+    const { keyDoubtedFrom } = trust.timestamp,
+      unproven =
+        keyDoubtedFrom !== undefined &&
+        !(earliestProof(existedWithout ?? ((proof) => [proof.upperBound])) < keyDoubtedFrom)
+          ? new VerificationError('TSA_REVOKED_NO_POE', 'INDETERMINATE', 'time')
+          : undefined;
     heldFailure =
       subsetFailure ??
       revoked ??
+      unproven ??
       (bounded
         ? undefined
         : new VerificationError('DOCUMENT_TIMESTAMP_ACCURACY_REQUIRED', 'INDETERMINATE', 'time'));
@@ -446,7 +462,7 @@ function documentEvidence(
     // puts the key in doubt, a bound under that key proves nothing here either. The caller
     // raises this result after every other one, where the package would otherwise be VALID.
     const provenBy =
-      existedWithout && keyAtRiskFrom !== undefined
+      existedWithout && (keyAtRiskFrom ?? keyDoubtedFrom) !== undefined
         ? earliestProof(existedWithout)
         : existedBy();
     if (knowledgeTime >= tsa.notAfter && !(provenBy < tsa.notAfter)) {
@@ -475,25 +491,28 @@ function documentEvidence(
     }
     // The status callback answers for one time. A hold at genTime can be lifted before the
     // bound, so without a bound it is not asked.
-    if (bounded)
-      try {
-        requireStatusDecision(
-          trust.timestamp.status,
-          {
-            certificate: trust.timestamp.certificate,
-            genTime: timeResult.genTime,
-            stateTime: timeResult.poeUpperBound,
-            knowledgeTime,
-            ...unevaluatedRevocationQuery(timeResult, values.DocumentTimestamp),
-          },
-          'DOCUMENT_TIMESTAMP_STATUS',
-          'time',
-          { postQuantumSubset: trust.timestamp.postQuantumSubset },
-        );
-      } catch (error) {
-        evaluated(evaluation, 'time', error.overall, error.code);
-        authorityFailures.push(error);
+    // Both sources are asked again for the time by which other evidence proves this token.
+    const provenUntil = Math.min(
+      existedWithout ? earliestProof(existedWithout) : existedBy(),
+      knowledgeTime,
+    );
+    if (bounded) {
+      const failure = statusSource(
+        trust.timestamp.status,
+        timestampStatusQuery(
+          trust.timestamp.certificate,
+          timeResult,
+          values.DocumentTimestamp,
+          knowledgeTime,
+        ),
+        'DOCUMENT_TIMESTAMP_STATUS',
+        { postQuantumSubset: trust.timestamp.postQuantumSubset },
+      ).revokedBy(provenUntil);
+      if (failure) {
+        evaluated(evaluation, 'time', failure.overall, failure.code);
+        authorityFailures.push(failure);
       }
+    }
     stateTime = bounded ? upper : Math.max(upper, receipt.executedAt);
     for (const time of bounded ? [lower, upper] : [upper])
       authorityQueries.push({
@@ -503,6 +522,8 @@ function documentEvidence(
         stateTime: time,
         knowledgeTime,
       });
+    if (bounded && provenUntil > upper)
+      authorityQueries.push(existenceProbe(authorityQueries.at(-1), provenUntil));
     requireThat(
       receipt.executedAt <= stateTime &&
         sim.issuedAt <= stateTime &&

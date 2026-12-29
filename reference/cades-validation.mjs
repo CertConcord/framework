@@ -1,6 +1,12 @@
 import { isIP } from 'node:net';
 import { domainToASCII, domainToUnicode } from 'node:url';
 import {
+  existenceProbe,
+  isAgainstKey,
+  isOrdinaryEnd,
+  publicKeyIdentity,
+} from './authority-history.mjs';
+import {
   certificateFromDER,
   parseDER,
   oidText,
@@ -427,17 +433,18 @@ function certificateUsage(cert, purpose) {
   }
 }
 
-function authority(policy, cert, role, stateTime, knowledgeTime) {
+function authority(policy, cert, role, stateTime, knowledgeTime, probe = false) {
   if (typeof policy.authorityResolver !== 'function')
     return outcome('INDETERMINATE', 'CADES_AUTHORITY_RESOLVER_REQUIRED');
   try {
-    const decision = policy.authorityResolver({
+    const query = {
       certificate: Buffer.from(cert.raw),
       role,
       scope: { ...policy.scope, trustDomainID: Buffer.from(policy.scope.trustDomainID) },
       stateTime,
       knowledgeTime,
-    });
+    };
+    const decision = policy.authorityResolver(probe ? existenceProbe(query, stateTime) : query);
     if (
       !decision ||
       decision.then ||
@@ -871,22 +878,49 @@ function parseCRL(raw, issuer) {
 
 /** Selected direct-root PKI and full-CRL validation; embedded objects are never trust anchors. */
 export function validateCAdESMaterial(input) {
-  return validateMaterial(input);
+  const { keyFailures, ...material } = validateMaterial(input);
+  return Object.freeze(material);
+}
+const keyIdentityOf = (raw) => {
+  try {
+    const { publicKey } = parseCertificate(raw, { deferUnsupported: true });
+    return publicKey && publicKeyIdentity(publicKey);
+  } catch {
+    return undefined; // Refused where the certificate itself is evaluated.
+  }
+};
+/**
+ * What the material shows against the key of a TSA certificate through its other certificates, for the
+ * same bound and proof of existence. A revocation because of the key concerns every token under it,
+ * whichever certificate it names.
+ */
+function otherCertificateFailures(input) {
+  const key = keyIdentityOf(input.certificate);
+  if (!key) return [];
+  return unique([
+    ...(input.certificates ?? []),
+    ...(input.policy?.currentMaterial?.certificates ?? []),
+    ...(input.otherCertificates ?? []),
+  ])
+    .filter((raw) => !equal(raw, input.certificate) && keyIdentityOf(raw) === key)
+    .flatMap((certificate) => validateMaterial({ ...input, certificate }, true).keyFailures);
 }
 
-function validateMaterial({
-  certificate: raw,
-  certificates = [],
-  crls = [],
-  knownCRLs = [],
-  purpose,
-  stateTime,
-  knowledgeTime,
-  evidenceTime,
-  signatureEvidenceTime,
-  policy = {},
-}) {
+function validateMaterial(input, keyOnly = false) {
+  let {
+    certificate: raw,
+    certificates = [],
+    crls = [],
+    knownCRLs = [],
+    purpose,
+    stateTime,
+    knowledgeTime,
+    evidenceTime,
+    signatureEvidenceTime,
+    policy = {},
+  } = input;
   const checks = [],
+    keyFailures = [],
     usedCertificates = [],
     usedCRLs = [];
   let validUntil, rootValidUntil, leaf, root;
@@ -898,7 +932,43 @@ function validateMaterial({
       return undefined;
     }
   };
+  // What concerns the key of the TSA and not only this certificate.
+  const concernsKey = (check) => {
+    checks.push(check);
+    keyFailures.push(check);
+  };
+  // A certificate can be refused before its path is known. What the authority says about the key of a TSA
+  // counts also then. Of another certificate for the key only that is used, and not whether it is
+  // appointed itself.
+  let askedTSA = false;
+  const askTSA = (whole) => {
+    if (purpose !== 'TSA' || askedTSA) return;
+    askedTSA = true;
+    const note = (check) => {
+      if (isAgainstKey(check)) concernsKey(check);
+      else if (whole) checks.push(check);
+    };
+    note(authority(policy, { raw }, 'TIMESTAMP_AUTHORITY', stateTime, knowledgeTime));
+    // The holder of a revoked key chooses the time in a token. The key therefore must not be known to
+    // be revoked by the time at which other evidence proves this token.
+    const provenBy = signatureEvidenceTime ?? knowledgeTime;
+    if (!(provenBy > stateTime)) return;
+    const { overall, reason } = authority(
+      policy,
+      { raw },
+      'TIMESTAMP_AUTHORITY',
+      provenBy,
+      knowledgeTime,
+      true,
+    );
+    if (overall === 'VALID' || isOrdinaryEnd({ overall, reason })) return;
+    if (overall !== 'INVALID') note(outcome(overall, reason));
+    else if (!keyOnly || isAgainstKey({ overall, reason }))
+      concernsKey(outcome('INDETERMINATE', 'CADES_TSA_REVOKED_NO_POE'));
+  };
   const finish = () => {
+    if (validInput && keyOnly) askTSA(false);
+    if (purpose === 'TSA' && !keyOnly && leaf) checks.push(...otherCertificateFailures(input));
     // Last, whatever stopped the evaluation, so that a revocation found above is reported first.
     for (const [cert, role] of [
       [leaf, purpose === 'TSA' ? 'TSA' : 'TARGET'],
@@ -920,9 +990,11 @@ function validateMaterial({
       usedCertificates: unique(usedCertificates),
       usedCRLs: unique(usedCRLs),
       checks,
+      keyFailures,
     });
   };
-  const validInput = capture(() => {
+  let validInput = false;
+  validInput = capture(() => {
     requireThat(
       ['SIGNER', 'TSA'].includes(purpose) &&
         instant(stateTime) &&
@@ -1030,8 +1102,7 @@ function validateMaterial({
   within(root, 'CADES_ROOT_TIME');
   const issuerCheck = authority(policy, root, 'ISSUER', stateTime, knowledgeTime);
   checks.push(issuerCheck);
-  if (purpose === 'TSA')
-    checks.push(authority(policy, leaf, 'TIMESTAMP_AUTHORITY', stateTime, knowledgeTime));
+  askTSA(!keyOnly);
   capture(() => {
     rootValidUntil = protectionDeadline(policy, root);
     validUntil = Math.min(protectionDeadline(policy, leaf), rootValidUntil);
@@ -1095,6 +1166,9 @@ function validateMaterial({
     const authenticity = decisions.get(record);
     const entry = record.revoked.get(leaf.serial.toString());
     if (entry) {
+      // Superseded, for example, says nothing about another certificate of the same key.
+      const keyRisk = !(entry.reasonPresent && [0, 3, 4, 5].includes(entry.reason));
+      if (keyOnly && !keyRisk) continue;
       const revokedAtUse = entry.effectiveTime <= stateTime;
       // RFC 3161 section 4 distinguishes an absent reason from explicit 0.
       // EN 319 102-1 past validation may recover an old token only with a
@@ -1102,10 +1176,10 @@ function validateMaterial({
       // evidenceTime and the token's own asserted genTime do not supply it.
       const unprovenTSA =
         purpose === 'TSA' &&
-        !(entry.reasonPresent && [0, 3, 4, 5].includes(entry.reason)) &&
+        keyRisk &&
         !(signatureEvidenceTime !== undefined && signatureEvidenceTime < entry.effectiveTime);
       if (revokedAtUse || unprovenTSA) {
-        if (authenticity.overall !== 'VALID') checks.push(authenticity);
+        if (authenticity.overall !== 'VALID') concernsKey(authenticity);
         else if (revokedAtUse) {
           // A later complete snapshot proves absence at thisUpdate, not the
           // release instant. Hold-release acceptance is outside this profile.
@@ -1133,11 +1207,11 @@ function validateMaterial({
           if (unselectedHoldRelease)
             checks.push(outcome('UNSUPPORTED', 'CADES_CRL_HOLD_RELEASE_UNSUPPORTED'));
           else revoked = true;
-        } else checks.push(outcome('INDETERMINATE', 'CADES_TSA_REVOKED_NO_POE'));
+        } else concernsKey(outcome('INDETERMINATE', 'CADES_TSA_REVOKED_NO_POE'));
       }
     }
   }
-  if (revoked) checks.push(outcome('INVALID', 'CADES_CERTIFICATE_REVOKED'));
+  if (revoked) concernsKey(outcome('INVALID', 'CADES_CERTIFICATE_REVOKED'));
   // RFC 9608 noRevAvail (2.5.29.56): the issuer provides no revocation information for this
   // certificate, so a CRL that omits it cannot show it unrevoked. A shown revocation decides.
   else if (leaf.extensions.has('2.5.29.56'))

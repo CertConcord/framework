@@ -33,7 +33,9 @@ const keys = {
   differentModulus: c.spki(crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey),
   unrelatedEC: c.spki(crypto.generateKeyPairSync('ec', { namedCurve: 'prime256v1' }).publicKey),
 };
-const status = name => ({ authorityID: c.keyID(c.publicFromDER(keys[name])), trustDomainID: domain,
+// The native import, because publicFromDER refuses three of these keys.
+const imported = der => crypto.createPublicKey({ key: der, type: 'spki', format: 'der' });
+const status = name => ({ authorityID: c.keyID(imported(keys[name])), trustDomainID: domain,
   scope: 'AUTHORITY', status: 'GOOD', publishedAt: t, nextUpdate: t + 500 });
 const record = name => ({ mode: 'RAW_KEY', publicKeyDER: keys[name], knownAt: t,
   validFrom: t, validUntil: t + 1000, roles: [role], scopes: [scope], status: status(name) });
@@ -62,8 +64,8 @@ for (const [target, source] of [['pss256', 'rsa'], ['rsa', 'pss256']]) {
   const addFor = (id, change, reason) => add(target + '/' + id, target, source, change, reason);
   addFor('both-good', config => { config.authorities[1].status = status(source); }, 'AUTHORITY_ADMITTED');
   addFor('exact-revoked', config => { revoke(config.authorities[0]); });
-  addFor('target-unselected', config => { config.authorities.shift(); }, 'AUTHORITY_MISSING');
-  addFor('target-future-known', config => { config.authorities[0].knownAt = t + 81; }, 'AUTHORITY_NOT_YET_KNOWN');
+  addFor('target-unselected', config => { config.authorities.shift(); });
+  addFor('target-future-known', config => { config.authorities[0].knownAt = t + 81; });
   addFor('source-future-known', config => { config.authorities[1].knownAt = t + 81; }, 'AUTHORITY_ADMITTED');
   addFor('source-known-at-boundary', config => { config.authorities[1].knownAt = t + 80; });
   addFor('source-wrong-status-key', config => { config.authorities[1].status.authorityID = status(target).authorityID; }, 'AUTHORITY_ADMITTED');
@@ -124,7 +126,7 @@ const sign = (hash, padding, saltLength) => crypto.sign(hash, message,
 const corpus = { schemaVersion: 1,
   description: 'Fresh synthetic generic RAW_KEY policy inputs. Status and appointments are assumed authenticated by the caller. These vectors do not add an RSA signature profile or production assurance.',
   keys: Object.fromEntries(Object.entries(keys).map(([id, der]) => {
-    const key = c.publicFromDER(der); assert.deepEqual(c.spki(key), der);
+    const key = imported(der); assert.deepEqual(c.spki(key), der);
     return [id, { der: der.toString('base64'), bytes: der.length, sha256: c.sha256(der).toString('hex'),
       keyID: c.keyID(key).toString('hex'), nativeType: key.asymmetricKeyType }];
   })),

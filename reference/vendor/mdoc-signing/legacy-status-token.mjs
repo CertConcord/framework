@@ -1,6 +1,7 @@
 import { createHash, verify, X509Certificate } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 import { base64url, uniqueJson } from './pq-status-token.mjs';
+import { certificateActiveAt } from './certificate-extensions.mjs';
 import { isP256 } from './key-relation.mjs';
 import { intrinsicUint8View, isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
 
@@ -47,8 +48,7 @@ export function verifyLegacyStatusToken({ evidence, reference, certificate, stat
       !Object.hasOwn(claims, 'aud'));
     if (Object.hasOwn(claims, 'nbf'))
       insist(safeTime(claims.nbf) && claims.nbf < claims.exp && claims.nbf <= knowledgeTime);
-    insist(signer.validFromDate.getTime() / 1000 <= claims.iat &&
-      claims.iat < signer.validToDate.getTime() / 1000);
+    insist(certificateActiveAt(signer, claims.iat));
     insist(record(claims.status_list) && Object.keys(claims.status_list).length === 2 &&
       claims.status_list.bits === 1);
     const compressed = base64url(claims.status_list.lst);

@@ -1,8 +1,8 @@
-import {createHash, createPublicKey, verify} from 'node:crypto';
+import {createHash, verify} from 'node:crypto';
 import {DerError, children, content, expect, one, oid, positiveInteger, raw, smallInteger} from './der.mjs';
 import {MTC_ISSUANCE_OPEN, mtcProofForm} from './raw-mtc-issuance.mjs';
 import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
-  signerConstraints, verifyNoted, classicalEntry, formFault} from './cert-der.mjs';
+  signerConstraints, subjectPublicKey, verifyNoted, classicalEntry, formFault} from './cert-der.mjs';
 import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {archiveAuthorities, assessRawTimestampToken, assessRawTimestampTokenHeld, selectTimestampAuthority,
   tokenImprintAlgorithm} from './raw-timestamp.mjs';
@@ -771,8 +771,10 @@ function cadesSignatureHeld({signedDataDer, documentDer, certificateDer, mtcPoli
     // The signer's algorithm follows the signing certificate's key: Ed25519
     // (RFC 8419) or ML-DSA-44/87 (RFC 9882), parameters absent.
     // A key the platform cannot parse is outside the algorithm table.
+    // A key certificate() marks (keyFault) is outside the table too, before a key object exists.
+    if (cert.keyFault) fail('CADES_ALGORITHM');
     let key;
-    try { key = createPublicKey({key: cert.spkiDer, format: 'der', type: 'spki'}); }
+    try { key = subjectPublicKey(cert.spkiDer); }
     catch { fail('CADES_ALGORITHM'); }
     const signerAlgorithm = MTC_ALGORITHMS[key.asymmetricKeyType];
     if (!signerAlgorithm) fail('CADES_ALGORITHM');

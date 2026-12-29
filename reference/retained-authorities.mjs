@@ -1,11 +1,12 @@
 import {
-  D, H, dcbor, decodeCBOR, equal, keyID, publicFromDER, verify, sha512,
+  D, H, dcbor, decodeCBOR, equal, keyID, publicFromDER, publicForComparison, verify, sha512,
   requireThat, fields, b64u,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import {
   createAuthorityResolver, authorityStatus, AuthorityError, requireAuthority, equivalentPublicKey,
-  revocationProbe,
+  copyQueryMarks, existenceProbe, isLowerBoundQuery, isOrdinaryEnd, isRevocationProbe, lowerBoundQuery,
+  markHistoryFailure, revocationProbe,
 } from './authority-history.mjs';
 import { evaluateTimestampToken, parseTimestampRequest } from './timestamp.mjs';
 import { reportingConstraints, reportingFaults } from './no-revocation.mjs';
@@ -64,7 +65,9 @@ function snapshotQuery(input) {
     Object.defineProperty(scope, key, { value: detached, enumerable: descriptor.enumerable });
   }
   query.scope = scope;
-  return query;
+  // Before copyQueryMarks: a caller that passes a probe on as a new object keeps this field.
+  return queryValue(input, 'revocationProbe') === true
+    ? existenceProbe(query, query.stateTime) : query;
 }
 
 const outcome = (error) => {
@@ -144,7 +147,8 @@ function publicationAuthority(resolver, publication, trustDomainID, published, k
   if (!certificate || !Object.hasOwn(certificate, 'value') || !isUint8Array(certificate.value)) unresolved();
   const query = { certificate: Buffer.from(certificate.value), role: 'TIMESTAMP_AUTHORITY',
     scope: { trustDomainID: Buffer.from(trustDomainID) }, stateTime: published, knowledgeTime };
-  for (const selected of published < knowledgeTime ? [query, revocationProbe(query, knowledgeTime)] : [query]) {
+  const probe = revocationProbe({ ...query, revocationProbe: true }, knowledgeTime);
+  for (const selected of published < knowledgeTime ? [query, probe] : [query]) {
     try { requireAuthority(resolver, selected); }
     catch (error) {
       // An established failure returned by the resolver (revocation, role, or a history that
@@ -206,7 +210,7 @@ export function authenticateRetainedAuthorityEntry({ trustDomainID, governance, 
     createAuthorityResolver({ trustDomainID, authorities: manifest.authorities });
     for (const record of manifest.authorities) {
       const publicKey = record.mode === 'CERTIFICATE'
-        ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER);
+        ? parseCertificate(record.certificate).publicKey : publicForComparison(record.publicKeyDER);
       const status = authorityStatus(record.status, { authorityID: keyID(publicKey), trustDomainID,
         stateTime: published, knowledgeTime: published });
       requireThat(status.overall !== 'INVALID' || status.reason === 'AUTHORITY_REVOKED', 'HISTORY_STATUS_BINDING');
@@ -234,10 +238,11 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
   rootPolicy(initial);
   return Object.freeze((input) => {
     try {
-      const query = snapshotQuery(input);
+      const query = copyQueryMarks(input, snapshotQuery(input));
       requireThat(query.stateTime <= query.knowledgeTime &&
         query.knowledgeTime <= validationTime, 'HISTORY_TIME');
       let previous, selected, atState;
+      const states = [], laterStates = [];
       const appointments = new Map();
       const incidents = new Map();
       const incidentKeys = new Map();
@@ -246,12 +251,19 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
       // authenticated all the same, because a withdrawal they carry must not pass unnoticed.
       const laterIncidents = new Map();
       const laterStatus = new Map();
-      for (const entry of retained) {
+      // Whether one of these statements withdraws the key by the state time.
+      const withdrawn = (statuses, key) => [...statuses].some(([id, status]) =>
+        equivalentPublicKey(incidentKeys.get(id), key) &&
+        Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime);
+      const requested = () => query.certificate ? parseCertificate(query.certificate).publicKey : publicFromDER(query.publicKeyDER);
+      // What the checkpoints before the present one say.
+      let established = new Map();
+      const read = (entry) => {
         const checkpoint = authenticateRetainedAuthorityEntry({ trustDomainID: domain,
           governance: initial, algorithmDeadlines: deadlines, entry, previous, validationTime,
           knowledgeTime: query.knowledgeTime, verifyPublication, publicationAuthorityResolver,
           includeLater: query.knowledgeTime === validationTime });
-        if (!checkpoint) break;
+        if (!checkpoint) return false;
         const { manifest } = entry, { published } = checkpoint;
         const later = published > query.knowledgeTime;
         const records = manifest.authorities.map((record) => {
@@ -260,7 +272,7 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
           if (!later && !appointments.has(appointmentHash)) appointments.set(appointmentHash, Math.ceil(published));
           const admittedAt = appointments.get(appointmentHash);
           const publicKey = record.mode === 'CERTIFICATE'
-            ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER);
+            ? parseCertificate(record.certificate).publicKey : publicForComparison(record.publicKeyDER);
           const authorityID = keyID(publicKey), id = b64u(authorityID);
           requireThat(status && equal(status.authorityID, authorityID) && equal(status.trustDomainID, domain) &&
             status.publishedAt <= published && status.nextUpdate <= manifest.coverageUntil,
@@ -286,51 +298,96 @@ export function createRetainedAuthorityResolver({ trustDomainID, governance, his
         });
         if (later) {
           previous = checkpoint;
-          continue;
+          return true;
         }
         selected = { manifest, records };
+        states.push(selected);
         // Select appointments at the operation time; use subsequently learned status below.
         if (published <= query.stateTime) atState = selected;
+        else laterStates.push(selected);
         previous = checkpoint;
+        established = new Map(incidents);
+        return true;
+      };
+      try {
+        for (const entry of retained) if (!read(entry)) break;
+      } catch (error) {
+        // A checkpoint that cannot be used does not hide a compromise that an earlier one has established,
+        // and by itself it says nothing about the key.
+        let requestedKey;
+        try { requestedKey = requested(); } catch { /* The failure of the history is reported. */ }
+        if (requestedKey && withdrawn(established, requestedKey)) fail('INVALID', 'AUTHORITY_REVOKED');
+        return markHistoryFailure(outcome(error));
       }
       if (!selected) fail('INDETERMINATE', 'HISTORY_MISSING');
-      const requestedKey = query.certificate ? parseCertificate(query.certificate).publicKey : publicFromDER(query.publicKeyDER);
+      const requestedKey = requested();
       // A compromise of the queried key, under this or any equivalent encoding (including the
       // RSA family and EC point encodings), authenticated by K and effective by stateTime is an
       // established failure for every query. It is decided before coverage, admission and
       // appointment, and as negative evidence it never admits an unselected encoding.
-      const withdrawn = (statuses) => [...statuses].some(([id, status]) =>
-        equivalentPublicKey(incidentKeys.get(id), requestedKey) &&
-        Math.min(status.effectiveTime, status.compromiseStart ?? Infinity) <= query.stateTime);
-      if (withdrawn(incidents)) fail('INVALID', 'AUTHORITY_REVOKED');
+      if (withdrawn(incidents, requestedKey)) fail('INVALID', 'AUTHORITY_REVOKED');
       // No authenticated history covers the operation time: the evidence is incomplete.
       if (!atState) fail('INDETERMINATE', 'HISTORY_NOT_COVERING_STATE_TIME');
       const requestedID = keyID(requestedKey);
       const recordKeyID = (record) => keyID(record.mode === 'CERTIFICATE'
-        ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER));
+        ? parseCertificate(record.certificate).publicKey : publicForComparison(record.publicKeyDER));
+      // Each appointment is evaluated with its latest authenticated status statement: its
+      // status, critical list, publication time and lifetime. The earliest incident decides
+      // only the effective-time revocation above.
+      const appointed = ({ records }) => createAuthorityResolver({ trustDomainID: domain,
+        authorities: records.map((record) => {
+          const publicKey = record.mode === 'CERTIFICATE'
+            ? parseCertificate(record.certificate).publicKey : publicForComparison(record.publicKeyDER);
+          return { ...record, status: currentStatus.get(b64u(keyID(publicKey))) };
+        }) })(query);
+      // A later checkpoint that does not appoint a TSA any more or only for a later time, or that
+      // appoints nobody because it cannot be used, ends the appointment and revokes nothing. The
+      // incidents of every checkpoint have been read above. Without a usable checkpoint the latest
+      // status of the key still has to be good.
+      const probe = query.role === 'TIMESTAMP_AUTHORITY' && isRevocationProbe(query);
+      const ended = (result) => {
+        if (!probe || !['AUTHORITY_MISSING', 'AUTHORITY_ROLE', 'AUTHORITY_SCOPE', 'AUTHORITY_CONFIGURATION',
+          'AUTHORITY_NOT_YET_VALID', 'HISTORY_AUTHORITY_NOT_YET_ADMITTED'].includes(result.reason) ||
+          !states.some(({ records }) => records.some((record) => equal(recordKeyID(record), requestedID))))
+          return result;
+        const status = result.reason === 'AUTHORITY_CONFIGURATION'
+          ? authorityStatus(currentStatus.get(b64u(requestedID)), { authorityID: requestedID,
+            trustDomainID: domain, stateTime: query.stateTime, knowledgeTime: query.knowledgeTime })
+          : undefined;
+        return status && status.overall !== 'VALID' ? status
+          : { ...result, overall: 'INVALID', reason: 'AUTHORITY_EXPIRED' };
+      };
+      // The end of an appointment answers the second question about a TSA only when the history
+      // covers the knowledge time and no later entry has a withdrawal.
+      const settled = (result) => {
+        if ((result.overall === 'INVALID' && !(probe && isOrdinaryEnd(result))) ||
+            result.overall === 'UNSUPPORTED') return result;
+        // The caller holds an authenticated withdrawal that was published after K.
+        if (withdrawn(laterIncidents, requestedKey)) fail('INDETERMINATE', 'AUTHORITY_STATUS_NOT_YET_KNOWN');
+        if (query.knowledgeTime >= selected.manifest.coverageUntil)
+          fail('INDETERMINATE', 'HISTORY_KNOWLEDGE_COVERAGE');
+        return result;
+      };
+      const judged = () => {
+        try { return appointed(atState); } catch (error) { return outcome(error); }
+      };
+      // The unknown state time of a lower-bound query can be after a later checkpoint that
+      // appoints the authority.
+      const openLater = () => isLowerBoundQuery(query) && laterStates.some((state) => {
+        const { overall, reason } = appointed(state);
+        return reason === 'AUTHORITY_NOT_YET_VALID' || (overall !== 'INVALID' && reason !== 'AUTHORITY_MISSING');
+      });
       // Covering history that admits the key only in a later checkpoint establishes that
       // it was not yet admitted at the operation time.
       if (!atState.records.some((record) => equal(recordKeyID(record), requestedID)) &&
         selected.records.some((record) => equal(recordKeyID(record), requestedID)))
-        fail('INVALID', 'HISTORY_AUTHORITY_NOT_YET_ADMITTED');
-      // Each appointment is evaluated with its latest authenticated status statement: its
-      // status, critical list, publication time and lifetime. The earliest incident decides
-      // only the effective-time revocation above.
-      const historicalRecords = atState.records.map((record) => {
-        const publicKey = record.mode === 'CERTIFICATE'
-          ? parseCertificate(record.certificate).publicKey : publicFromDER(record.publicKeyDER);
-        return { ...record, status: currentStatus.get(b64u(keyID(publicKey))) };
-      });
-      const resolve = createAuthorityResolver({ trustDomainID: domain, authorities: historicalRecords });
-      const result = resolve(query);
+        return settled(ended({ overall: 'INVALID',
+          reason: openLater() ? 'AUTHORITY_NOT_YET_VALID' : 'HISTORY_AUTHORITY_NOT_YET_ADMITTED' }));
+      const result = ended(judged());
+      if (result.overall === 'INVALID' && openLater()) fail('INVALID', 'AUTHORITY_NOT_YET_VALID');
       // An established INVALID, then a required UNSUPPORTED capability, outranks missing
       // knowledge coverage (trust-core).
-      if (result.overall === 'INVALID' || result.overall === 'UNSUPPORTED') return result;
-      // The caller holds an authenticated withdrawal that was published after K.
-      if (withdrawn(laterIncidents)) fail('INDETERMINATE', 'AUTHORITY_STATUS_NOT_YET_KNOWN');
-      if (query.knowledgeTime >= selected.manifest.coverageUntil)
-        fail('INDETERMINATE', 'HISTORY_KNOWLEDGE_COVERAGE');
-      return result;
+      return settled(result);
     } catch (error) { return outcome(error); }
   });
 }
@@ -441,16 +498,29 @@ export class ArchiveRenewalCoordinator {
         const { info: time, subsetFailure, revocation } = evaluateTimestampToken(token,
           { ...this.timestampTrust, ...parsed, at: this.clock(), maxFutureSkew: 0 }, undefined, hold);
         if (subsetFailure) throw subsetFailure;
-        requireAuthority(this.timestampTrust.authorityResolver, {
-          certificate: this.timestampTrust.certificate, role: 'TIMESTAMP_AUTHORITY',
-          scope: { trustDomainID: this.timestampTrust.trustDomainID, purpose: 'ARCHIVE_PRESERVATION' },
-          stateTime: time.poeUpperBound, knowledgeTime: this.clock(),
-        });
-        requireThat(Number.isFinite(time.poeUpperBound) && time.poeUpperBound < request.protectionDeadline,
-          'ARCHIVE_RENEWAL_LATE');
+        // Without accuracy the bound is not known, but it is not before genTime. What fails there
+        // fails for every accuracy. The authority can still be open there, so lateness comes first.
+        const bounded = time.accuracy !== undefined,
+          stateTime = bounded ? time.poeUpperBound : time.genTime,
+          requireInTime = () => requireThat(
+            Number.isFinite(stateTime) && stateTime < request.protectionDeadline,
+            'ARCHIVE_RENEWAL_LATE'),
+          query = {
+            certificate: this.timestampTrust.certificate, role: 'TIMESTAMP_AUTHORITY',
+            scope: { trustDomainID: this.timestampTrust.trustDomainID, purpose: 'ARCHIVE_PRESERVATION' },
+            stateTime, knowledgeTime: this.clock(),
+          };
+        if (!bounded) requireInTime();
+        requireAuthority(this.timestampTrust.authorityResolver, bounded ? query : lowerBoundQuery(query));
+        requireInTime();
+        if (!bounded) fail('INDETERMINATE', 'TSA_ACCURACY_REQUIRED');
         // INDETERMINATE: what is INVALID has been raised with the token.
         const { failure } = revocation();
         if (failure) throw failure;
+        // The record does not contain this token yet, so nothing shows when it existed.
+        if (query.knowledgeTime > stateTime)
+          requireAuthority(this.timestampTrust.authorityResolver,
+            existenceProbe(query, query.knowledgeTime));
         return time;
       });
       const publication = copy(this.buildPublication(copy(request), Buffer.from(token)));

@@ -265,6 +265,24 @@ for (const [name, payload, accepted] of [
   ['xref', 'xref', 'xre'],
   ['startxref', 'startxref', 'startXref'],
   ['the name /xref', '<< /xref 1 >>', '<< /xreg 1 >>'],
+  // Some readers take #xx in a keyword for the byte with that value, as in a name.
+  ['a header with an escaped o', '5 0 #6fbj', '5 0 #6ebj'],
+  ['a header with an escaped o in capitals', '5 0 #6Fbj', '5 0 #6Ebj'],
+  ['a header with an o behind its number sign', '5 0 #6fbj', '5 0 x6fbj'],
+  ['a header with an escaped b', '5 0 o#62j', '5 0 o#61j'],
+  ['a header with an escaped j', '5 0 ob#6a', '5 0 ob#6b'],
+  ['a header with an escaped j in capitals', '5 0 ob#6A', '5 0 ob#6B'],
+  ['a header with obj escaped', '5 0 #6f#62#6A', '5 0 #6f_#62#6A'],
+  ['a header with an escaped o after the generation', '5 0#6fbj', '5 _#6fbj'],
+  ['a header with a comment before an escaped o', '5 0 %x\n#6fbj', '5 0 %x #6fbj'],
+  ['a header after an escaped digit', '#62obj', '#6cobj'],
+  ['a header after a number sign', '5 #6obj', '5 #_obj'],
+  ['an escaped endobj', '#65ndobj', '#66ndobj'],
+  ['an endobj with an escaped last letter', 'endob#6A', 'endob#6B'],
+  ['an escaped endstream', 'end#73#74ream', 'end#73#73ream'],
+  ['an escaped trailer', 'tr#61i#6Cer', 'tr#61i#6Der'],
+  ['an escaped xref', '#78ref', '#79ref'],
+  ['a trailer with one more number sign', '#74#72#61#69#6c#65#72', '#74#72#61#69##6c#65#72'],
 ])
   test(`${name} in the content of an appended revision is not supported`, async () => {
     assert.equal(await judged(dssRevision(signed, {}, certificate(accepted))), VALID);
@@ -294,6 +312,31 @@ for (const [name, build] of [
     assert.equal(await judged(build(OTHER)), VALID);
     assert.equal(await judged(build(HEADER)), HIDDEN);
   });
+
+test('a number sign in an ordinary name of the content is accepted', async () => {
+  for (const text of ['/A#20B', '<< /A#20B 5 /C#2FD 0 >>', '/Obj#65ct 5', '5 0 /#6fbject#20B'])
+    assert.equal(await judged(dssRevision(signed, {}, certificate(text))), VALID, text);
+});
+
+// Some readers look into the data of a stream when they cannot read its dictionary. An appended
+// stream therefore has no key besides Length and Filter, and a null DecodeParms. Do not loosen this.
+test('an appended stream has no other key in its dictionary', async () => {
+  for (const [filter, expected] of [
+    ['', VALID],
+    [' /DecodeParms null', VALID],
+    [' /A 1', 'UNSUPPORTED/PADES_DSS_STREAM_EXTENSION_UNSUPPORTED'],
+    [' /A null', 'UNSUPPORTED/PADES_DSS_STREAM_EXTENSION_UNSUPPORTED'],
+    [' /A 7 0 R', 'UNSUPPORTED/PADES_DSS_STREAM_EXTENSION_UNSUPPORTED'],
+    [' /A 7.0 0 R', 'UNSUPPORTED/PADES_DSS_STREAM_EXTENSION_UNSUPPORTED'],
+    [' /DecodeParms 7.0 0 R', 'INVALID/PADES_DSS_DECODE_PARAMETERS'],
+    [' /Filter 7.0 0 R', 'UNSUPPORTED/PADES_DSS_FILTER_UNSUPPORTED'],
+  ])
+    assert.equal(
+      await judged(dssRevision(signed, {}, certificate(), { filter })),
+      expected,
+      filter,
+    );
+});
 
 test('the content of a compressed stream is looked at in its compressed bytes', async () => {
   const bytes = deflateSync(certificate(`${HEADER} `.repeat(8)));

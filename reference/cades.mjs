@@ -364,6 +364,7 @@ function materialFor(
       knowledgeTime: times.knowledgeTime,
       ...(covered ? { evidenceTime: covered.time } : {}),
       ...(purpose === 'TSA' && coverage ? { signatureEvidenceTime: coverage.time } : {}),
+      otherCertificates: copy(parsed.certificates.filter((b) => b[0] === 0x30)),
       policy: copy(policy),
     });
     if (purpose === 'SIGNER') {

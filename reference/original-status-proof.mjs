@@ -65,7 +65,8 @@ export function originalStatusContext(format, originalBytes, trust) {
 
 /** Admit the selected exact CMS proof under H knowledge and preserve its chain through K. */
 // A path constraint of a TSA certificate is reported after the status at H, or noted with `hold`.
-// `askingOnce` is a coverageAskedOnce that is shared with the other checks of one verification.
+// `askingOnce` is a coverageAskedOnce that is shared with the other checks of one verification, and
+// `known` what verifyStatusPreservation takes for its other records.
 export function verifyOriginalStatusProof(
   context,
   selection,
@@ -73,6 +74,7 @@ export function verifyOriginalStatusProof(
   K,
   hold,
   askingOnce = coverageAskedOnce(),
+  known,
 ) {
   need(
     selection &&
@@ -92,6 +94,7 @@ export function verifyOriginalStatusProof(
     typeof preservation?.resolveTimestamp === 'function'
       ? {
           ...preservation,
+          known,
           resolveTimestamp(token) {
             const selected = preservation.resolveTimestamp(token);
             if (typeof selected?.status !== 'function') return selected;

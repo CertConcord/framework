@@ -237,25 +237,41 @@ const newlinesOnly = (raw, start, end) => raw.subarray(start, end).every(newline
 // More bytes than the whitespace of ISO 32000-1, because some readers separate tokens at them too:
 // all control characters, the two other spaces of Latin-1, and the signs and the point of a number.
 const separator = (byte) => byte <= 32 || [43, 45, 46, 127, 133, 160].includes(byte);
+// Some readers take #xx in a keyword for the byte with that value, as in a name.
+const spelled = (letter) => {
+  const [high, low] = letter.charCodeAt(0).toString(16);
+  return `(?:${letter}|#${high}[${low}${low.toUpperCase()}])`;
+};
+const FILE_KEYWORD = new RegExp(
+  ['endobj', 'endstream', 'trailer', 'xref']
+    .map((word) => [...word].map(spelled).join(''))
+    .join('|'),
+  'g',
+);
+const ESCAPED = new Map([...'obj'].map((letter) => [letter.charCodeAt(0).toString(16), letter]));
 /**
  * Whether these bytes contain a digit, any separators or comments, and `obj`, or a file keyword, at
- * an offset that is not one of the revision's own. The states are followed together, so the time is
- * linear in the length.
+ * an offset that is not one of the revision's own. A letter can also be written as #xx. The states
+ * are followed together, so the time is linear in the length.
  */
 function hiddenObject(raw, start, end, own) {
   const bytes = raw.subarray(start, end);
-  for (const keyword of ['endobj', 'endstream', 'trailer', 'xref'])
-    for (let at = bytes.indexOf(keyword); at !== -1; at = bytes.indexOf(keyword, at + 1))
-      if (!own.has(start + at)) return true;
+  for (const { index } of bytes.toString('latin1').matchAll(FILE_KEYWORD))
+    if (!own.has(start + index)) return true;
   // After a digit: separators only, in a comment, and in the word.
   const GAP = 1,
     COMMENT = 2,
     O = 4,
     OB = 8;
-  let states = 0;
+  let states = 0,
+    earlier = [0, 0]; // the states before the last two bytes
   for (let at = 0; at < bytes.length; at++) {
     const byte = bytes[at];
     if (byte === 106 && states & OB && !own.has(start + at - 2)) return true;
+    const letter =
+        bytes[at - 2] === 35 && ESCAPED.get(bytes.toString('latin1', at - 1, at + 1).toLowerCase()),
+      before = earlier[0];
+    if (letter === 'j' && before & OB) return true;
     let next = states & COMMENT;
     if (byte >= 48 && byte <= 57) next |= GAP;
     else if (newline(byte)) next = states & (GAP | COMMENT) ? GAP : 0;
@@ -263,6 +279,9 @@ function hiddenObject(raw, start, end, own) {
     else if (byte === 37 && states & GAP) next |= COMMENT;
     else if (byte === 111 && states & GAP) next |= O;
     else if (byte === 98 && states & O) next |= OB;
+    if (letter === 'o' && before & GAP) next |= O;
+    if (letter === 'b' && before & O) next |= OB;
+    earlier = [earlier[1], states];
     states = next;
   }
   return false;

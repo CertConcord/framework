@@ -21421,6 +21421,1846 @@
       "id": "tlog-files-65537-two-tiles-with-their-bundles",
       "expected": "FAULTY",
       "vector": "vectors/tlog-files.json"
+    },
+    {
+      "id": "tlog-proof-renewal-mldsa44-same-tree",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-mldsa44-next-size",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-mldsa44-larger",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-mldsa44-another-first-entry",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-mldsa44-old-policy-has-only-the-new-key",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-ed25519-same-tree",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-ed25519-next-size",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-ed25519-larger",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-ed25519-another-first-entry",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-ed25519-old-policy-has-only-the-new-key",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-new-policy-needs-only-an-mldsa44-line",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-both-log-keys-and-only-the-old-mldsa44-line",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-both-log-keys-and-only-the-old-line",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-1-to-1-entry-0",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-1-to-2-entry-0",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-2-to-3-entry-0",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-2-to-3-entry-1",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-3-to-5-entry-2",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-5-to-5-entry-3",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-255-to-256-entry-254",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-256-to-256-entry-255",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-256-to-257-entry-0",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-256-to-257-entry-255",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-257-to-512-entry-256",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-300-to-70000-entry-0",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-300-to-70000-entry-255",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-300-to-70000-entry-256",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-300-to-70000-entry-299",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-65535-to-65536-entry-65534",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-65536-to-65537-entry-65535",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-65537-to-70000-entry-65536",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-70000-to-70000-entry-69999",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-largest-sizes-first-entry",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-largest-sizes-last-entry",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-one-buffer-for-all-tiles",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-extra-data",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-extra-data-of-zero-bytes",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-old-file-with-both-lines",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-new-checkpoint-with-both-lines",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-witness-times-of-both-files",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-maximum-age-is-for-the-new-checkpoint",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-new-witness-line-at-the-maximum-age",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-old-line-is-damaged",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-old-file-without-its-quorum",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-old-proof-is-damaged",
+      "expected": "TLOG_PROOF_INCLUSION",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-another-leaf",
+      "expected": "TLOG_PROOF_INCLUSION",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-new-line-is-damaged",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-new-checkpoint-with-only-the-old-line",
+      "expected": "TLOG_POLICY_LOG_SIGNATURE_REQUIRED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-new-checkpoint-without-its-quorum",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-new-checkpoint-with-another-witness",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-new-witness-line-above-the-maximum-age",
+      "expected": "TLOG_POLICY_QUORUM_NOT_MET",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-one-entry-less",
+      "expected": "TLOG_PROOF_RENEWAL_SIZE",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-smaller-and-another-tree",
+      "expected": "TLOG_PROOF_RENEWAL_SIZE",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-another-log-with-the-same-tree",
+      "expected": "TLOG_PROOF_RENEWAL_ORIGIN",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-another-log-with-a-smaller-tree",
+      "expected": "TLOG_PROOF_RENEWAL_ORIGIN",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-another-log-with-a-larger-tree",
+      "expected": "TLOG_PROOF_RENEWAL_ORIGIN",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-fork-in-the-entry",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-fork-in-another-entry",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-fork-with-the-same-size",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-fork-with-the-same-size-in-another-entry",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-fork-with-both-lines",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-fork-with-three-levels",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-fork-in-the-last-entry-of-the-old-tree",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-change-after-the-old-tree",
+      "expected": "RENEWED",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-fork-with-one-buffer-for-all-tiles",
+      "expected": "TLOG_PROOF_RENEWAL_FORK",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-fails",
+      "expected": "TLOG_PROOF_RENEWAL_TILE",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-fails-for-the-old-tree",
+      "expected": "TLOG_PROOF_RENEWAL_TILE",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-fails-for-the-entry",
+      "expected": "TLOG_PROOF_RENEWAL_TILE",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-fails-with-the-same-size",
+      "expected": "TLOG_PROOF_RENEWAL_TILE",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-absent",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-absent-for-the-old-tree",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-absent-for-the-entry",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-absent-with-the-same-size",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-cut",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-cut-for-the-old-tree",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-cut-for-the-entry",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-cut-with-the-same-size",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-flip",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-flip-for-the-old-tree",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-flip-for-the-entry",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-flip-with-the-same-size",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tiles-of-the-old-tree-in-a-fork",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-proof-renewal-tile-flip-in-a-fork",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/tlog-proof-renewal.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-error",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-frozen-error",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-error-with-own-members",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-object-without-prototype",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-text",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-empty-text",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-zero",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-true",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-null",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-undefined",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-rejects-with-error",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-rejects-with-undefined",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-after-no-entries",
+      "expected": "TLOG_COMMIT_PUBLISH_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-undefined-after-no-entries",
+      "expected": "TLOG_COMMIT_PUBLISH_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-throws-at-the-first-append",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-one",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-text-true",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-undefined",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-null",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-object",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-promise-of-one",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-one-after-no-entries",
+      "expected": "TLOG_COMMIT_PUBLISH_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-true",
+      "expected": "PUBLISHED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-returns-false",
+      "expected": "KEPT",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-no-published-checkpoint",
+      "expected": "PUBLISHED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-published-checkpoint-of-the-log",
+      "expected": "PUBLISHED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-published-checkpoint-is-larger",
+      "expected": "KEPT",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-fork",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-fork-in-the-last-entry",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-fork-of-the-same-size",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-fork-over-two-tiles",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-fork-found-without-entries",
+      "expected": "TLOG_COMMIT_PUBLISH_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-tile-is-missing",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-tile-cannot-be-read",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-tile-is-changed",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-published-checkpoint-cannot-be-read",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-published-checkpoint-is-damaged",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-published-checkpoint-of-another-log",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-checkpoint-cannot-be-written",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-clock-of-publish-throws",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-fork-and-no-entries",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED_AND_TLOG_COMMIT_PUBLISH_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-fork-and-more-entries",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED_AND_TLOG_COMMIT_PUBLISH_COMMITTED_AND_TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-fork-without-tiles",
+      "expected": "PUBLISHED_AND_PUBLISHED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-repeat-finds-a-fork",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-repeat-adds-and-finds-a-fork",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-repeat-and-publish-throws",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-record-and-a-fork",
+      "expected": "TLOG_COMMIT_PUBLISH_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-read-throws",
+      "expected": "TLOG_COMMIT_READ_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-readFile-throws",
+      "expected": "TLOG_COMMIT_READ_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-record-throws",
+      "expected": "TLOG_COMMIT_RECORD_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-replace-throws",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-writeFile-throws",
+      "expected": "TLOG_COMMIT_FILE_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-sign-throws",
+      "expected": "TLOG_COMMIT_SIGNER_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-clock-throws",
+      "expected": "TLOG_COMMIT_CLOCK_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-clock-throws-frozen-error",
+      "expected": "TLOG_COMMIT_CLOCK_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-clock-throws-text",
+      "expected": "TLOG_COMMIT_CLOCK_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-clock-throws-null",
+      "expected": "TLOG_COMMIT_CLOCK_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-clock-throws-undefined",
+      "expected": "TLOG_COMMIT_CLOCK_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-commit-publish-cause-clock-throws-after-no-entries",
+      "expected": "TLOG_COMMIT_CLOCK_NOT_COMMITTED",
+      "vector": "vectors/tlog-commit-publish-cause.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-origin",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-public-key-with-repeat-of-nothing",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-sign-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-clock",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-attempts-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-previous-key",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-record-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-origin-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-sign-without-entries",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-getter-of-repeat-without-entries",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-origin",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-public-key-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-sign",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-clock-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-attempts-zero",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-attempts-too-many-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-attempts-fraction",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-previous-key-null",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-previous-key-same-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-record-true",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-wrong-record-null-with-repeat",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-settings-null",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-settings-undefined",
+      "expected": "TLOG_COMMIT_SETTINGS",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-first",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-last-with-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-only-with-repeat-of-nothing",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-first-of-large-tree",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-last-with-earlier-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-throws-null",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-throws-undefined-with-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-getter-throws-object",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-text-first",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-null-last-with-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-number",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-proxy",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-object-with-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-too-long-first",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-too-long-last-with-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-hole-first",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-hole-last-with-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entry-transferred-with-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entries-two-bad",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-entries-two-bad-with-repeat",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-array-proxy",
+      "expected": "TLOG_TILES_INPUT",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-array-proxy-with-repeat",
+      "expected": "TLOG_TILES_INPUT",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-array-is-text",
+      "expected": "TLOG_TILES_INPUT",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-array-is-array-like-with-repeat",
+      "expected": "TLOG_TILES_INPUT",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-array-is-undefined",
+      "expected": "TLOG_TILES_INPUT",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-getter-first",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-getter-last",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-getter-last-of-small-tree",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-text",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-too-long-last",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-hole-first",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entry-transferred",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-entries-two-bad",
+      "expected": "TLOG_TILES_ENTRIES",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-array-proxy",
+      "expected": "TLOG_TILES_INPUT",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-tiles-array-is-null",
+      "expected": "TLOG_TILES_INPUT",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-hole-first",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-hole-last-with-repeat",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-hole-in-empty-state-with-repeat",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-proxy",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-proxy-with-repeat",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-path-number-without-entries",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-path-undefined-with-repeat",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-path-null",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-path-string-object-with-repeat",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-files-path-bytes",
+      "expected": "TLOG_COMMIT_READ",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-error",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-frozen-error-with-repeat",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-error-with-own-members-with-repeat",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-text-without-entries",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-zero-without-entries",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-null-with-repeat",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-undefined-after-many-entries",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-throws-object",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-rejects",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-rejects-without-entries",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-resolves-with-repeat",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-resolves-without-entries",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-thenable-with-repeat",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-zero",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-negative",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-fraction-without-entries",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-text",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "tlog-callback-faults-clock-gives-undefined",
+      "expected": "TLOG_COMMIT_CLOCK",
+      "vector": "vectors/tlog-callback-faults.json"
+    },
+    {
+      "id": "line-limit-quorum-two-needed-lines-for-two-places",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-three-lines-for-three-places",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-one-witness-instead-of-a-group",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-quorum-is-one-witness",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-free-places-are-used-in-policy-order",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-groups-in-a-group",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-two-of-three",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-group-order-decides",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-a-quorum-that-is-met-changes-nothing",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-no-quorum-is-needed",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-all-lines-do-not-meet-the-quorum",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-smallest-set-does-not-fit",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-no-free-place",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-a-line-in-the-checkpoint-costs-nothing",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-a-line-in-the-checkpoint-and-a-new-one-against-two",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-a-line-in-the-checkpoint-and-a-new-one-meet-the-quorum",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-a-replaced-line-costs-nothing",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-time-of-a-line-is-reached",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-time-of-a-line-is-not-reached",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-time-is-reached-at-the-last-reading",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-time-is-not-reached-at-the-last-reading",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-time-is-reached-at-an-earlier-reading",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-bytes-for-one-line",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-fewest-lines",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-fewest-bytes",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-fewest-bytes-fit-exactly",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-one-byte-less-than-the-fewest",
+      "expected": "QUORUM_NOT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-fewer-bytes-of-two-single-lines",
+      "expected": "QUORUM_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-given-note-has-the-quorum",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-joined-note-has-space",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-stored-note-has-the-quorum",
+      "expected": "KEPT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-only-the-joined-note-has-the-quorum",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-joined-note-is-first-of-three-now",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-stored-note-is-first-of-two-now",
+      "expected": "KEPT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-given-note-is-earlier",
+      "expected": "PUBLISHED_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-stored-note-is-earlier",
+      "expected": "KEPT_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-stored-note-is-first-of-two-later",
+      "expected": "KEPT_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-given-note-has-it-now-and-the-stored-later",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-joined-note-is-first-of-two-later",
+      "expected": "PUBLISHED_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-joined-note-is-first-of-all-later",
+      "expected": "PUBLISHED_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-no-note-has-the-quorum",
+      "expected": "PUBLISHED_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-lines-of-both-notes-would-have-the-quorum",
+      "expected": "PUBLISHED_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-bytes-and-the-given-note",
+      "expected": "PUBLISHED_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-bytes-and-the-stored-note",
+      "expected": "KEPT_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-given-note-after-a-lost-write",
+      "expected": "PUBLISHED_MET_AND_PUBLISHED_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-the-stored-note-after-a-lost-write",
+      "expected": "KEPT_MET_AND_PUBLISHED_MET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "line-limit-quorum-two-of-four",
+      "expected": "PUBLISHED_UNMET",
+      "vector": "vectors/line-limit-quorum.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-throw-before-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-throw-without-a-fork",
+      "expected": "WITNESS_RESTORE_READ",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-missing-before-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-missing-without-a-fork",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-flip-before-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-flip-without-a-fork",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-cut-before-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-cut-without-a-fork",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-fault-after-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-fault-between-two-forks",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-fault-of-the-tree-of-the-record",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-fork-of-the-record",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-failed-read-is-not-repeated",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-failed-read-of-all-trees",
+      "expected": "WITNESS_RESTORE_READ",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-the-first-of-two-faults",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-the-first-of-two-other-faults",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-the-fault-of-the-record-is-last",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-two-forks-and-one-has-a-fault",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-fault-and-the-record-is-current",
+      "expected": "WITNESS_RESTORE_READ",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-log-key-is-listed-twice",
+      "expected": "BEHIND",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-log-keys-are-listed-twice",
+      "expected": "BEHIND",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-witness-ed25519-log-key-is-listed-twice",
+      "expected": "BEHIND",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-throw-before-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-throw-without-a-fork",
+      "expected": "TLOG_RESTORE_READ",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-missing-before-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-missing-without-a-fork",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-flip-before-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-flip-without-a-fork",
+      "expected": "TLOG_TILES_ROOT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-cut-before-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-cut-without-a-fork",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-fault-after-the-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-fault-of-the-tree-of-the-state",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-fork-of-the-state",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-the-state-is-the-largest-tree",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-fault-and-the-state-is-current",
+      "expected": "TLOG_RESTORE_READ",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-failed-read-is-not-repeated",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-failed-read-of-all-trees",
+      "expected": "TLOG_RESTORE_READ",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-the-first-of-two-faults",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-the-first-of-two-other-faults",
+      "expected": "TLOG_TILES_MISSING",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-log-the-fault-of-the-state-is-last",
+      "expected": "TLOG_TILES_LENGTH",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-the-clock-fails-at-a-404",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-no-fork-and-the-clock-fails-at-a-404",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-the-clock-throws",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-the-clock-promise",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-the-clock-negative",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-of-another-size",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-of-another-size-and-a-tile-fails",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-between-two-views",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-with-the-view-before-the-fault",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-with-the-view-after-the-fault",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-no-fork-and-the-clock-fails-once",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-no-fork-of-another-size",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-no-fork-and-a-tile-fails",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-an-answer-that-is-no-checkpoint",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-no-fork-and-an-answer-that-is-no-checkpoint",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-a-checkpoint-of-another-log",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-no-fork-and-a-checkpoint-of-another-log",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-a-view-that-the-log-did-not-sign",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-no-fork-and-a-view-that-the-log-did-not-sign",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-a-view-that-the-log-did-not-sign-is-no-fork",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-a-witness-line-that-is-damaged",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-another-status",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-a-lost-connection",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-at-one-address-of-two-witnesses",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-the-clock-fails-at-the-last-reading",
+      "expected": "WITNESS_VIEWS_CLOCK",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-fork-and-a-body-that-is-not-utf-8",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "evidence-after-fault-views-the-last-reading-is-not-needed-for-a-fork",
+      "expected": "INCONSISTENT",
+      "vector": "vectors/evidence-after-fault.json"
+    },
+    {
+      "id": "entry-file-faults-full-before",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_UNSIGNED_303_AND_PUBLISHED_513",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-full-after",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_UNSIGNED_303_AND_PUBLISHED_513",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-full-both-sides",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_UNSIGNED_303_AND_PUBLISHED_513",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-full-adjacent",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_UNSIGNED_303_AND_PUBLISHED_513",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-own-first",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_ENTRY_HASH_UNKNOWN_AND_PUBLISHED_513_AND_UNSIGNED_303",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-own-middle",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_ENTRY_HASH_UNKNOWN_AND_PUBLISHED_513_AND_UNSIGNED_303",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-own-last",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_ENTRY_HASH_UNKNOWN_AND_PUBLISHED_513_AND_UNSIGNED_303",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-two-bundles-full-fault",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_UNSIGNED_514_AND_PUBLISHED_517",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-two-bundles-partial-fault",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_ENTRY_HASH_UNKNOWN_AND_PUBLISHED_517_AND_UNSIGNED_514",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-ends-at-512",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_PUBLISHED_512_AND_PUBLISHED_512",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-ends-at-511",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_ENTRY_HASH_UNKNOWN_AND_PUBLISHED_511_AND_PUBLISHED_511",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-foreign-length",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_ENTRIES_UNKNOWN_AND_PUBLISHED_513_AND_UNSIGNED_303",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-wrong-tile",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_ROOT_UNKNOWN_AND_PUBLISHED_513",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-wrong-tile-of-the-entries",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_ROOT_UNKNOWN_AND_PUBLISHED_515",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-missing-bundle",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_TLOG_TILES_MISSING_UNKNOWN_AND_PUBLISHED_513",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-different-entries",
+      "expected": "TLOG_COMMIT_STORE_UNKNOWN_AND_PUBLISHED_516_AND_PUBLISHED_513",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-public-full",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-public-full-for-partial",
+      "expected": "TLOG_TILES_ENTRY_HASH",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-subtree-1048575",
+      "expected": "VALID",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-subtree-1048576",
+      "expected": "VALID",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-subtree-1048577",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-subtree-two-byte-characters-1048576",
+      "expected": "VALID",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-subtree-two-byte-characters-1048577",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-subtree-proof-1048576",
+      "expected": "VALID",
+      "vector": "vectors/entry-file-faults.json"
+    },
+    {
+      "id": "entry-file-faults-subtree-proof-1048577",
+      "expected": "SUBTREE_REQUEST",
+      "vector": "vectors/entry-file-faults.json"
     }
   ]
 }

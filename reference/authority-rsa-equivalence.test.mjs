@@ -13,7 +13,13 @@ const unpack = row => {
   return c.decodeCBOR(raw);
 };
 const getCase = id => { const row = corpus.cases.find(row => row.id === id); assert(row); return row; };
-const material = id => c.publicFromDER(Buffer.from(corpus.keys[id].der, 'base64'));
+// The native import for the three keys that publicFromDER refuses.
+const material = id => {
+  const key = Buffer.from(corpus.keys[id].der, 'base64');
+  if (!['zeroExponent', 'zeroModulus', 'zeroBoth'].includes(id)) return c.publicFromDER(key);
+  assert.throws(() => c.publicFromDER(key), { code: 'PUBLIC_KEY_ENCODING' });
+  return crypto.createPublicKey({ key, type: 'spki', format: 'der' });
+};
 
 test('RSA authority corpus preserves distinct original SPKI identities and mathematical controls', () => {
   assert.equal(corpus.schemaVersion, 1);

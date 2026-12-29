@@ -105,6 +105,12 @@
     "vectors/pqc-path-constraints.json": "be4678536c1321b87ab69552838d96ae19638e04f7d15ee30f3ecfbcf868f1c3",
     "vectors/pqc-extension-forms.json": "124fa7543ed2a3401f768f81ed7384f0fe13fb8cffee059ad51dec96fa549555",
     "vectors/pqc-closed-forms.json": "9d94a29f4d436ea32e25d72ff2ab3e8d716ea96548cfc81b78c45ed6f0cb2a77",
-    "vectors/pqc-value-forms.json": "7cd690e5d07a948064e7a129bc4d558642b0c939ad71e45ee31e03c7b2bc33ad"
+    "vectors/pqc-value-forms.json": "7cd690e5d07a948064e7a129bc4d558642b0c939ad71e45ee31e03c7b2bc33ad",
+    "vectors/pqc-certificate-keys.json": "c318821d81f12cd71905ed6ae9c52c2a4dd9716646f1969aee7d2d22d0d7b651",
+    "vectors/pqc-certificate-times.json": "b8ae1c924322b516d3f2eb5ba70b9bae68c043ac3686843ef9358ef5bdf3a2be",
+    "vectors/pqc-issuer-check-order.json": "959e574d67c69f1124546937620109228cdbfe16e1ab0ce2bcffe27b01e372ab",
+    "vectors/pqc-certificate-forms.json": "04a1cb6a9481352c5279574679c7502bb2d240b07a9c7b7b4e19f94f00fbb61b",
+    "vectors/pqc-holder-key-types.json": "cf5cbd013767bab5cb4ac60abc54b194083ff55333128df0eefb55cd327613e4",
+    "vectors/pqc-unsupported-order.json": "43648c9f77e9a0f505a9e03c7a05695e59be23fa5836241c26b4ef7e8d9af780"
   }
 }

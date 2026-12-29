@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateKeyPairSync } from 'node:crypto';
+import { KeyObject, createPublicKey, generateKeyPairSync } from 'node:crypto';
 import { createServer } from 'node:http';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import {
+  evaluateERSPreservation,
   createERS,
   createXMLERS,
   renewERS,
@@ -15,13 +16,20 @@ import {
   verifyXMLERS,
   verifyXMLERSPreservation,
 } from './archive.mjs';
-import { createAuthorityResolver } from './authority-history.mjs';
+import {
+  createAuthorityResolver,
+  equivalentPublicKey,
+  isRevocationProbe,
+  publicKeyIdentity,
+} from './authority-history.mjs';
+import { coverageAskedOnce } from './classical-deadline.mjs';
 import { runDemo } from './demo.mjs';
 import { documentTimestampImprint } from './document-evidence.mjs';
 import { crlAuthority, crlIssuer } from './embedded-crl-fixtures.mjs';
 import { createEvidencePackage, evidenceLeaf } from './evidence-plan.mjs';
 import { createIndependentOrganizationHistoryFixture } from './fixtures-history-independent.mjs';
 import { verifyPreservedDocument } from './historical-validation.mjs';
+import { runPasskeyDemo } from './passkey-demo.mjs';
 import {
   ArchivePublicationStore,
   ArchiveRenewalCoordinator,
@@ -51,17 +59,25 @@ const VALID = 'VALID',
   ENDED = 'INVALID/ERS_FINAL_PROTECTION_EXPIRED',
   NO_ACCURACY = 'INDETERMINATE/ERS_ACCURACY_REQUIRED',
   NAME = 'UNSUPPORTED/TSA_SIGNATURE_PROFILE_NOT_SELECTED',
-  ALGORITHM = 'UNSUPPORTED/CMS_SIGNATURE_ALGORITHM_UNSUPPORTED';
+  ALGORITHM = 'UNSUPPORTED/CMS_SIGNATURE_ALGORITHM_UNSUPPORTED',
+  EXPIRED = 'INDETERMINATE/DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE',
+  DECISION = 'INVALID/CLASSICAL_COVERAGE_DECISION';
 
 const shown = ({ overall, reason }) => (overall === 'VALID' ? VALID : `${overall}/${reason}`);
-/** `VALID`, or the outcome and the reason of what `run` returns or raises. */
+/**
+ * `VALID`, or the outcome and the reason of what `run` returns or raises. A value without an
+ * `overall` is the result of a record, the content of a token or a publication.
+ */
 async function outcome(run) {
+  let value;
   try {
-    const value = await run();
-    return value?.overall ? shown(value) : VALID;
+    value = await run();
   } catch (error) {
     return shown(verificationOutcome(error));
   }
+  if (value?.overall) return shown(value);
+  assert(value?.integrity === 'VALID' || value?.genTime || value?.publication, 'no known result');
+  return VALID;
 }
 const authority = (options) => crlAuthority({ notBefore: T - 600, notAfter: END, ...options }),
   /** A CRL of the TSA's issuer with this entry for the TSA certificate. */
@@ -233,8 +249,8 @@ test('one token and a one-layer record, DER and XML alike', async (t) => {
     ],
     ['no reason, invalidity after', [own({ ...doubt, invalidity: T + 1 })], NO_POE],
     ['no reason, invalidity at the token', [own({ ...doubt, invalidity: T })], REVOKED],
-    ['reason 1, revokedAt at the token', [own(doubt)], REVOKED, {}, { revokedAt: T }],
-    ['reason 1, revokedAt after it', [own(doubt)], NO_POE, {}, { revokedAt: T + 1 }],
+    ['no reason, revokedAt at the token', [own(doubt)], REVOKED, {}, { revokedAt: T }],
+    ['no reason, revokedAt after it', [own(doubt)], NO_POE, {}, { revokedAt: T + 1 }],
     ['reason 4, revokedAt at the token', [own(late)], REVOKED, {}, { revokedAt: T }],
     ['reason 4, revokedAt after it', [own(late)], VALID, {}, { revokedAt: T + 1 }],
     ['CRL at the token, revokedAt later', [own(early)], REVOKED, {}, { revokedAt: T + 100 }],
@@ -506,14 +522,278 @@ test('what a coverage source and a later timestamp show about a classical CRL', 
       });
     for (const asked of runs) assert.deepEqual([asked.length, new Set(asked).size], [2, 2]);
   });
+  await t.test('a source that gives the same object with another bound', async () => {
+    const crls = [superseded(T), superseded(T + 1, T + 201)];
+    for (const [bounds, expected] of [
+      [[DEADLINE, T + 10], ENDED],
+      [[T + 10, DEADLINE], REVOKED],
+    ])
+      await check([{ tsa: classical, at: T, crls }], expected, () => {
+        const answer = {};
+        let asked = 0;
+        return {
+          at: DEADLINE,
+          classicalCoverage() {
+            answer.coverUpperBound = bounds[asked++];
+            return answer;
+          },
+        };
+      });
+  });
+  await t.test('an answer that is no decision is refused', () =>
+    check([{ tsa: classical, at: T, crls: [superseded(T)] }], DECISION, () => ({
+      at: DEADLINE,
+      classicalCoverage: () => ({ coverUpperBound: 'soon' }),
+    })),
+  );
+});
+
+test('a policy keeps the methods of its class when its source is asked once', () => {
+  class Policy {
+    classicalCoverage = () => undefined;
+    own = 1;
+    resolveTimestamp() {
+      return 'trust';
+    }
+  }
+  const policy = new Policy(),
+    once = coverageAskedOnce()(policy);
+  assert.notEqual(once.classicalCoverage, policy.classicalCoverage);
+  assert.deepEqual([once.own, once.resolveTimestamp()], [1, 'trust']);
+  // The source can be an accessor of the class.
+  class Computed extends Policy {
+    constructor() {
+      super();
+      delete this.classicalCoverage;
+    }
+    get classicalCoverage() {
+      return () => ({ coverUpperBound: T });
+    }
+  }
+  const computed = coverageAskedOnce()(new Computed());
+  assert.deepEqual(computed.classicalCoverage({ role: 'TSA_REVOCATION_LIST' }), {
+    coverUpperBound: T,
+  });
+  assert.equal(computed.resolveTimestamp(), 'trust');
+});
+
+test('keys are grouped as equivalentPublicKey compares them', () => {
+  const pair = (type, options) => generateKeyPairSync(type, options).publicKey,
+    read = (der) => createPublicKey({ key: der, format: 'der', type: 'spki' }),
+    [rsa, otherRSA] = [0, 1].map(() => pair('rsa', { modulusLength: 2048 })),
+    [ec, otherEC] = [0, 1].map(() => generateKeyPairSync('ec', { namedCurve: 'P-256' })),
+    [, bits] = c.parseDER(c.spki(rsa)).children,
+    certified = (key, compressed) =>
+      p.parseCertificate(authority({ key, compressed }).certificate).publicKey,
+    otherPoint = (key) => {
+      const [algorithm, bits] = c.parseDER(c.spki(key)).children,
+        point = Buffer.from(bits.value.subarray(1, 34));
+      // Compressed, with the other sign.
+      point[0] = 2 + (bits.value.at(-1) & 1 ? 0 : 1);
+      return read(c.seq(algorithm.raw, c.der(3, Buffer.concat([Buffer.alloc(1), point]))));
+    },
+    // The groups of keys that are one key each.
+    groups = [
+      [
+        rsa,
+        // The same modulus and exponent under id-RSASSA-PSS, and without the NULL parameters.
+        read(c.seq(c.seq(c.oid('1.2.840.113549.1.1.10')), bits.raw)),
+        read(c.seq(c.seq(c.oid('1.2.840.113549.1.1.1')), bits.raw)),
+      ],
+      [otherRSA],
+      [certified(ec, false), certified(ec, true)],
+      [certified(otherEC, true)],
+      // The other point with the same first coordinate.
+      [otherPoint(otherEC.publicKey)],
+      [pair('ec', { namedCurve: 'P-384' })],
+      [pair('ed25519')],
+      [pair('ed25519')],
+      [pair('ml-dsa-65')],
+      [pair('ml-dsa-87')],
+    ],
+    keys = groups.flatMap((group, index) => group.map((key) => [key, index]));
+  for (const [left, a] of keys)
+    for (const [right, b] of keys) {
+      assert.equal(publicKeyIdentity(left) === publicKeyIdentity(right), a === b);
+      assert.equal(equivalentPublicKey(left, right), a === b);
+    }
+});
+
+test('a record of many layers reads the key of each layer once', async (t) => {
+  const keys = [0, 1].map(() => generateKeyPairSync('rsa', { modulusLength: 2048 })),
+    tsas = keys.map((key, index) => authority({ issuer, serial: 40 + index, key })),
+    count = async (length, { revoked = true } = {}) => {
+      const layers = Array.from({ length }, (_, index) => ({
+          tsa: tsas[index % 2],
+          at: T + index,
+          crls: revoked && [listed(tsas[index % 2], { revokedAt: T + 400 })],
+        })),
+        record = await recordOf(formats.DER, layers),
+        exported = t.mock.method(Object.getPrototypeOf(keys[0].publicKey), 'export'),
+        compared = t.mock.method(KeyObject.prototype, 'equals');
+      assert.equal(
+        await outcome(() => verifyERSPreservation(record, data, policyFor(tsas))),
+        revoked ? NO_POE : VALID,
+      );
+      const calls = [exported.mock.callCount(), compared.mock.callCount()];
+      exported.mock.restore();
+      compared.mock.restore();
+      return calls;
+    };
+  // Not the square of the number of layers. The keys of the certificates are not exported before.
+  assert.deepEqual(await count(6), [6, 0]);
+  assert.deepEqual(await count(18), [18, 0]);
+  // Without a revocation only the keys of two different certificates are compared.
+  assert.deepEqual(await count(6, { revoked: false }), [2, 0]);
+  assert.deepEqual(await count(18, { revoked: false }), [2, 0]);
+});
+
+test('a walk that stops reports what is INVALID in the layers before', async (t) => {
+  // The CRL of the first layer is classical, so it counts after the deadline only with the second.
+  const classical = authority({ issuer: crlIssuer('ed25519') }),
+    tsaName = c.der(0x82, Buffer.from('tsa.example.test')),
+    crls = (revokedAt) => [listed(classical, { reason: 4, revokedAt })],
+    unsupported = { tsa: inProfile(classical), at: T + 90, tsaName },
+    NAMED = 'UNSUPPORTED/TSA_NAME_UNSUPPORTED';
+  for (const [label, layers, expected, at = DEADLINE] of [
+    ['revoked at the first token', [T, T + 50], REVOKED],
+    ['revoked later', [T + 1, T + 50], NAMED],
+    ['without a layer that covers the CRL', [T], NAMED],
+    ['before the deadline the CRL needs no cover', [T], REVOKED, NOW],
+  ])
+    await t.test(label, async () => {
+      const [revokedAt, second] = layers,
+        list = [
+          { tsa: classical, at: T, crls: crls(revokedAt) },
+          ...(second ? [{ tsa: classical, at: second }] : []),
+          unsupported,
+        ];
+      for (const [format, functions] of Object.entries(formats)) {
+        const record = await recordOf(functions, list);
+        assert.equal(
+          await outcome(() => functions[2](record, data, { ...classical.trust, at })),
+          expected,
+          format,
+        );
+      }
+    });
+});
+
+test('a fault that stops the walk comes before the CRLs', async () => {
+  // The CRL of the first layer is classical, so it counts after the deadline by the second one.
+  const tsa = authority({ issuer: crlIssuer('ed25519') }),
+    revoked = { tsa, at: T, crls: [listed(tsa, { reason: 4, revokedAt: T })] },
+    // A token for other data.
+    misplaced = {
+      tsa: (options) => (_, hashOID) =>
+        tsa.issue(c.sha512(Buffer.from('other')), { ...options, hashOID }),
+    };
+  assert.equal(
+    await outcome(async () =>
+      verifyERS(
+        await recordOf(formats.DER, [revoked, { tsa, at: T + 50 }, { tsa: misplaced, at: T + 90 }]),
+        data,
+        { ...tsa.trust, at: DEADLINE },
+      ),
+    ),
+    'INVALID/TSA_REQUEST_BINDING',
+  );
+});
+
+test('a layer outside the profile comes before a later one that gives no result', async () => {
+  const outside = authority(),
+    selected = inProfile(outside),
+    trust = { ...outside.trust, at: NOW, signatureProfile: undefined },
+    OUTSIDE = 'UNSUPPORTED/TSA_SIGNATURE_PROFILE_NOT_SELECTED';
+  for (const [layers, expected] of [
+    [[selected, selected], 'INDETERMINATE/TSA_ACCURACY_REQUIRED'],
+    [[outside, selected], OUTSIDE],
+  ])
+    for (const [format, functions] of Object.entries(formats)) {
+      const record = await recordOf(functions, [
+        { tsa: layers[0], at: T },
+        // Without accuracy it is not shown to be from before the revocation.
+        { tsa: layers[1], at: T + 50, accuracy: null },
+      ]);
+      assert.equal(
+        await outcome(() => functions[2](record, data, { ...trust, revokedAt: T + 400 })),
+        expected,
+        format,
+      );
+    }
+});
+
+test('a layer covers a classical CRL of an earlier one', async (t) => {
+  // The CRLs of this issuer are classical and need a cover after the deadline.
+  const classicalIssuer = crlIssuer('ed25519'),
+    [first, second] = [51, 52].map((serial) => authority({ issuer: classicalIssuer, serial })),
+    other = authority({ issuer, serial: 53 }),
+    revoked = { tsa: first, at: T, crls: [listed(first, { reason: 4, revokedAt: T })] },
+    doubt = { revokedAt: T + 60 },
+    UNPROVEN = 'INDETERMINATE/TSA_REVOCATION_AUTHENTICITY_UNPROVEN';
+  for (const [label, layers, expected] of [
+    ['another key', [revoked, { tsa: other, at: T + 50 }], REVOKED],
+    // Nothing covers the second CRL, so it puts no key in doubt.
+    [
+      'its own CRL is not covered',
+      [revoked, { tsa: second, at: T + 50, crls: [listed(second, doubt)] }],
+      REVOKED,
+    ],
+    ['without a cover', [revoked], UNPROVEN],
+  ])
+    await t.test(label, async () => {
+      const tsas = layers.map(({ tsa }) => tsa);
+      assert.equal(
+        await outcome(async () =>
+          verifyERSPreservation(
+            await recordOf(formats.DER, layers),
+            data,
+            policyFor(tsas, { at: DEADLINE }),
+          ),
+        ),
+        expected,
+      );
+    });
+});
+
+test('what a record proves is judged at each time with the keys in doubt then', async () => {
+  // The CRL of a document timestamp under the key of A is known at K only.
+  const doubts = [{ publicKey: A.key.publicKey, from: () => T + 14 }],
+    evaluated = async (layers) =>
+      evaluateERSPreservation(
+        await recordOf(
+          formats.DER,
+          layers.map(([name, at]) => ({ tsa: tsas[name], at: T + at })),
+        ),
+        data,
+        policyFor(Object.values(tsas), { at: K }),
+        undefined,
+        doubts,
+      ),
+    bound = (at) => ({ existedBy: T + at, coverMicros: BigInt(T + at) * 1_000_000n }),
+    nothing = { existedBy: Infinity, coverMicros: undefined };
+  const alone = await evaluated([['A', 12]]);
+  assert.deepEqual(alone.provenBy(H, []), bound(12));
+  assert.deepEqual(alone.provenBy(K, doubts), nothing);
+  assert.deepEqual(alone.provenBy(H, doubts), nothing);
+  const renewed = await evaluated([
+    ['A', 12],
+    ['C', 15],
+  ]);
+  assert.deepEqual(renewed.provenBy(H, []), bound(12));
+  assert.deepEqual(renewed.provenBy(K, doubts), bound(15));
+  assert.deepEqual(renewed.provenBy(T + 14, doubts), nothing);
 });
 
 test('an archive renewal reports lateness and the authority first', async (t) => {
   const imprint = c.sha512(data),
     deadline = T + 4,
     granted = () => ({ overall: 'VALID', reason: 'AUTHORITY_VALID' }),
-    revoked = () => ({ overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
-  async function renew(tsa, crls, { time, resolver, clockAfter }) {
+    refused = (reason) => () => ({ overall: 'INVALID', reason }),
+    revoked = refused('AUTHORITY_REVOKED'),
+    LATE = 'INVALID/ARCHIVE_RENEWAL_LATE',
+    WITHOUT = 'INDETERMINATE/TSA_ACCURACY_REQUIRED';
+  async function renew(tsa, crls, { time, resolver, clockAfter, accuracy }) {
     const journal = new Journal();
     let clock = T + 1;
     try {
@@ -530,7 +810,7 @@ test('an archive renewal reports lateness and the authority first', async (t) =>
         },
         requestTimestamp: async () => {
           clock = clockAfter;
-          return tsa.issue(imprint, { at: time, nonce: 9n, crls });
+          return tsa.issue(imprint, { at: time, nonce: 9n, crls, accuracy });
         },
         buildPublication: (saved, evidenceRecord) => ({
           archiveID: saved.archiveID,
@@ -564,10 +844,137 @@ test('an archive renewal reports lateness and the authority first', async (t) =>
         crls = [listed(tsa, entry, { thisUpdate: T + 3 })];
       for (const [time, resolver, expected] of [
         [deadline - 1, granted, result],
-        [deadline, granted, 'INVALID/ARCHIVE_RENEWAL_LATE'],
+        [deadline, granted, LATE],
         [deadline - 1, revoked, 'INVALID/AUTHORITY_REVOKED'],
       ])
         assert.equal(await renew(tsa, crls, { time, resolver, clockAfter }), expected);
+    });
+  // Without accuracy the bound is not known, but it is not before the time of the token. What fails
+  // there fails for every accuracy.
+  const early = refused('AUTHORITY_NOT_YET_VALID');
+  for (const [label, time, resolver, bounded, unbounded] of [
+    ['a second before the deadline', deadline - 1, granted, VALID, WITHOUT],
+    ['at the deadline', deadline, granted, LATE, LATE],
+    ['the authority is revoked', deadline - 1, revoked, 'INVALID/AUTHORITY_REVOKED'],
+    [
+      'the authority has ended',
+      deadline - 1,
+      refused('AUTHORITY_EXPIRED'),
+      'INVALID/AUTHORITY_EXPIRED',
+    ],
+    // The authority can begin before the bound.
+    [
+      'the authority begins later',
+      deadline - 1,
+      early,
+      'INVALID/AUTHORITY_NOT_YET_VALID',
+      'INDETERMINATE/AUTHORITY_NOT_YET_VALID',
+    ],
+    [
+      'late, and the authority begins later',
+      deadline,
+      early,
+      'INVALID/AUTHORITY_NOT_YET_VALID',
+      LATE,
+    ],
+  ])
+    await t.test(`the time of the token, ${label}`, async () => {
+      for (const [accuracy, expected] of [
+        [0, bounded],
+        [null, unbounded ?? bounded],
+      ]) {
+        const asked = [],
+          probed = [],
+          result = await renew(authority(), undefined, {
+            time,
+            accuracy,
+            clockAfter: T + 9,
+            resolver(query) {
+              (query.revocationProbe ? probed : asked).push(query.stateTime);
+              return resolver(query);
+            },
+          });
+        assert.equal(result, expected);
+        assert(asked.every((at) => at === time));
+        // A renewal that is accepted is asked about once more, for the time of the renewal.
+        assert.deepEqual(probed, expected === VALID ? [T + 9] : []);
+      }
+    });
+  // The time of the token is between two terms of the authority.
+  const terms = (query) => {
+    const { trustDomainID } = query.scope,
+      { publicKey } = p.parseCertificate(query.certificate),
+      term = (validFrom, validUntil) => ({
+        mode: 'RAW_KEY',
+        publicKeyDER: c.spki(publicKey),
+        roles: ['TIMESTAMP_AUTHORITY'],
+        scopes: [{ trustDomainID }],
+        knownAt: T,
+        validFrom,
+        validUntil,
+        status: {
+          authorityID: c.keyID(publicKey),
+          trustDomainID,
+          scope: 'AUTHORITY',
+          status: 'GOOD',
+          publishedAt: T,
+          nextUpdate: T + 100,
+        },
+      });
+    return createAuthorityResolver({
+      trustDomainID,
+      authorities: [term(T - 100, deadline - 2), term(deadline + 2, T + 100)],
+    })(query);
+  };
+  for (const [accuracy, expected] of [
+    [0, 'INVALID/AUTHORITY_EXPIRED'],
+    [null, 'INDETERMINATE/AUTHORITY_NOT_YET_VALID'],
+  ])
+    await t.test(`a term that starts later, accuracy ${accuracy}`, async () =>
+      assert.equal(
+        await renew(authority(), undefined, {
+          time: deadline - 1,
+          accuracy,
+          clockAfter: T + 9,
+          resolver: terms,
+        }),
+        expected,
+      ),
+    );
+  // With accuracy it is the upper bound of the token that counts, not its time.
+  for (const [label, time, resolver, expected] of [
+    ['the bound is before the deadline', deadline - 2, granted, VALID],
+    ['the bound is at the deadline', deadline - 1, granted, LATE],
+    [
+      'the authority is revoked at the bound',
+      deadline - 2,
+      ({ stateTime }) => (stateTime < deadline - 1 ? granted() : revoked()),
+      'INVALID/AUTHORITY_REVOKED',
+    ],
+  ])
+    await t.test(`an accuracy of one second, ${label}`, async () =>
+      assert.equal(
+        await renew(authority(), undefined, { time, accuracy: 1, clockAfter: T + 9, resolver }),
+        expected,
+      ),
+    );
+  const tsa = authority(),
+    at = (accuracy, entry) =>
+      renew(tsa, entry && [listed(tsa, entry, { thisUpdate: T + 3 })], {
+        time: T + 3,
+        resolver: ({ stateTime }) =>
+          Number.isFinite(stateTime) ? granted() : { overall: 'INVALID', reason: 'AUTHORITY_TIME' },
+        clockAfter: T + 9,
+        accuracy,
+      });
+  for (const [label, entry, bounded, unbounded] of [
+    ['no CRL', undefined, VALID, WITHOUT],
+    ['a later doubt', { revokedAt: T + 100 }, NO_POE, WITHOUT],
+    ['revoked at the token', { reason: 4, revokedAt: T + 3 }, REVOKED, REVOKED],
+  ])
+    await t.test(`accuracy, ${label}`, async () => {
+      assert.equal(await at(0, entry), bounded);
+      assert.equal(await at(null, entry), unbounded);
     });
 });
 
@@ -678,14 +1085,15 @@ const H = T + 16,
   K = T + 20;
 /**
  * verifyPreservedDocument over these bytes and a DER record of these layers, each
- * [name, time after T, CRL entry, thisUpdate of that CRL].
+ * [name, time after T, CRL entry, thisUpdate of that CRL, accuracy in seconds].
  */
 async function preservedResult(originalBytes, archives, { trustAt, authorityResolver }) {
   const evidenceRecord = await recordOf(
     formats.DER,
-    archives.map(([name, at, entry, thisUpdate = T + 15]) => ({
+    archives.map(([name, at, entry, thisUpdate = T + 15, accuracy]) => ({
       tsa: tsas[name],
       at: T + at,
+      accuracy,
       crls: entry && [listed(tsas[name], entry, { thisUpdate })],
     })),
     originalBytes,
@@ -769,6 +1177,64 @@ test('what a preserved record shows at the historical knowledge time', async (t)
     });
 });
 
+test('a classical signature of the document is covered by what is known at each time', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: T * 1000 });
+  const r = await runPasskeyDemo({ algorithm: -9 }),
+    { authorityResolver } = r.packageTrust,
+    trust = { ...r.packageTrust, classicalDeadlines: { 'ecdsa-p256': T + 14 } },
+    doubt = { revokedAt: T + 19 },
+    UNCOVERED = 'INDETERMINATE/CLASSICAL_DEADLINE_NO_POE';
+  // The CRL is known at H. A layer from after H proves the second one only at K.
+  for (const [label, archives, atH, atK = VALID] of [
+    [
+      'no doubt',
+      [
+        ['B', 12],
+        ['C', 18],
+      ],
+      VALID,
+    ],
+    [
+      'the proof comes after H',
+      [
+        ['B', 12],
+        ['B', 13, doubt],
+        ['C', 18],
+      ],
+      UNCOVERED,
+    ],
+    [
+      'the proof comes at H',
+      [
+        ['B', 12],
+        ['B', 13, doubt],
+        ['C', 16],
+      ],
+      VALID,
+    ],
+    [
+      'the CRL comes after H',
+      [
+        ['B', 12],
+        ['B', 13, doubt, H + 1],
+        ['C', 18],
+      ],
+      VALID,
+    ],
+    ['nothing is known at H', [['B', 17]], UNCOVERED, UNCOVERED],
+  ])
+    await t.test(label, async () => {
+      const result = await preservedResult(c.dcbor(r.bundle), archives, {
+        trustAt: () => trust,
+        authorityResolver,
+      });
+      assert.deepEqual([result.historicalAuthorization, result.currentAdmissibility].map(shown), [
+        atH,
+        atK,
+      ]);
+    });
+});
+
 // The demo that makes the document package serves on the loopback address.
 const loopbackRefused = await new Promise((resolve) => {
   const server = createServer();
@@ -798,9 +1264,13 @@ test('the document timestamp of a preserved document', needsLoopback, async (t) 
         timestamp: { ...A.trust, status: () => true },
         authorityResolver,
       });
-      /** `documentCRL` is the CRL of the document timestamp, or undefined. */
-      const preserved = (documentCRL, archives) => {
-        const token = A.issue(imprint, { at: U, crls: documentCRL && [documentCRL] }),
+      /**
+       * `documentCRL` is the CRL of the document timestamp, or undefined. `own` is the relying
+       * party's bound for it and `tsa` the authority that made it. `asked` gets the times for which
+       * the authority of the status is looked up, and `probed` those for which a revocation is.
+       */
+      const preserved = (documentCRL, archives, { own, tsa = A, asked = [], probed = [] } = {}) => {
+        const token = tsa.issue(imprint, { at: U, crls: documentCRL && [documentCRL] }),
           originalBytes = c.dcbor(
             createEvidencePackage(
               r.bundle.plan.profile,
@@ -809,7 +1279,26 @@ test('the document timestamp of a preserved document', needsLoopback, async (t) 
               ),
             ),
           );
-        return preservedResult(originalBytes, archives, { trustAt, authorityResolver });
+        const resolver = appoint(r.trust.authorityResolver, r.trust.trustDomainID, tsa.certificate);
+        return preservedResult(originalBytes, archives, {
+          trustAt: (knowledgeTime) => {
+            const trust = trustAt(knowledgeTime);
+            return {
+              ...trust,
+              timestamp: {
+                ...trust.timestamp,
+                ...tsa.trust,
+                ...(own && { proofOfExistence: { token, upperBound: own } }),
+              },
+              authorityResolver: resolver,
+            };
+          },
+          authorityResolver(query) {
+            if (query.role === 'STATUS_AUTHORITY')
+              (isRevocationProbe(query) ? probed : asked).push(query.stateTime);
+            return resolver(query);
+          },
+        });
       };
       const doc = (entry, options) => listed(A, entry, { thisUpdate: T + 15, ...options }),
         doubt = { revokedAt: T + 14 };
@@ -845,6 +1334,13 @@ test('the document timestamp of a preserved document', needsLoopback, async (t) 
           VALID,
           NO_POE,
         ],
+        [
+          'the CRL of the archive timestamp is issued after H',
+          undefined,
+          [['A', 12, doubt, H + 1]],
+          VALID,
+          NO_POE,
+        ],
         // The record fails at K, so only its first timestamp can carry the proof at H.
         [
           'the first timestamp still counts at H',
@@ -870,6 +1366,157 @@ test('the document timestamp of a preserved document', needsLoopback, async (t) 
           assert.deepEqual(
             [result.historicalAuthorization, result.currentAdmissibility].map(shown),
             [atH, atK],
+          );
+          // What is VALID at H alone does not make the result VALID.
+          assert.equal(
+            result.overall === 'VALID',
+            [atH, atK, shown(result.preservation)].every((x) => x === VALID),
+          );
+        });
+      // With its own proof of the document timestamp the relying party can use that token. The
+      // archive timestamps under the same key still have to be proven by another one.
+      for (const [label, archives, bytes, atH, preservation = VALID, bounds = [12]] of [
+        ['an archive timestamp under the key', [['A', 12]], NO_POE, NO_POE, NO_POE],
+        [
+          'two of them',
+          [
+            ['A', 12],
+            ['T', 15],
+          ],
+          NO_POE,
+          NO_POE,
+          NO_POE,
+        ],
+        ['one under another key', [['C', 12]], VALID, VALID],
+        [
+          'another key before the doubt',
+          [
+            ['A', 12],
+            ['C', 13],
+          ],
+          VALID,
+          VALID,
+        ],
+        // Then only that later timestamp proves the bytes, and the status authority has to hold
+        // there too.
+        [
+          'another key at the doubt',
+          [
+            ['A', 12],
+            ['C', 14],
+          ],
+          VALID,
+          VALID,
+          VALID,
+          [12, 14],
+        ],
+        // The bound of the first timestamp is T + 14, and the one of the second is before it.
+        [
+          'a later one with an earlier bound',
+          [
+            ['C', 12, undefined, undefined, 2],
+            ['B', 13],
+          ],
+          VALID,
+          VALID,
+          VALID,
+          [14],
+        ],
+        // The status says that it was published after this first timestamp. Only the later one
+        // proves the bytes.
+        [
+          'a timestamp from before the status',
+          [
+            ['A', -5],
+            ['C', 14],
+          ],
+          VALID,
+          'INVALID/HISTORICAL_STATUS_PROOF_TIME',
+          VALID,
+          [],
+        ],
+        [
+          'another key after H',
+          [
+            ['A', 12],
+            ['C', 17],
+          ],
+          NO_POE,
+          NO_POE,
+        ],
+        // The record fails at K. What is known at H decides the time of the proof there.
+        [
+          'another key, itself in doubt from what is known after H',
+          [['C', 12, { revokedAt: T + 19 }, H + 1]],
+          VALID,
+          VALID,
+          'INVALID/ERS_FINAL_PROTECTION_EXPIRED',
+        ],
+      ])
+        await t.test(`own proof of the document timestamp, ${label}`, async () => {
+          const asked = [],
+            probed = [],
+            result = await preserved(doc(doubt), archives, { own: T + 13, asked, probed });
+          assert.deepEqual(
+            [
+              result.preservation,
+              result.historicalBytesVisibility,
+              result.historicalAuthorization,
+              result.currentAdmissibility,
+            ].map(shown),
+            [preservation, bytes, atH, VALID],
+          );
+          if (bytes !== VALID) return;
+          const among = (times) => [12, 13, 14].filter((at) => times.includes(T + at));
+          assert.deepEqual(among(asked), bounds);
+          if (atH === VALID) assert.deepEqual(among(probed), bounds.slice(-1));
+        });
+      // The certificate of this TSA ends at T + 13, so its token needs a proof from before that.
+      const ending = authority({ issuer, serial: 81, notAfter: T + 13 }),
+        later = { revokedAt: T + 19 };
+      for (const [label, archives, expected] of [
+        [
+          'proven after H',
+          [
+            ['A', 12],
+            ['A', 13, later],
+            ['C', 17],
+          ],
+          EXPIRED,
+        ],
+        [
+          'proven before H',
+          [
+            ['A', 12],
+            ['A', 13, later],
+            ['C', 15],
+          ],
+          VALID,
+        ],
+        [
+          'another key first',
+          [
+            ['B', 12],
+            ['A', 13, later],
+            ['C', 17],
+          ],
+          VALID,
+        ],
+        [
+          'no doubt',
+          [
+            ['A', 12],
+            ['A', 13],
+            ['C', 17],
+          ],
+          VALID,
+        ],
+      ])
+        await t.test(`the end of the TSA certificate at H, ${label}`, async () => {
+          const result = await preserved(undefined, archives, { tsa: ending });
+          assert.deepEqual(
+            [result.historicalAuthorization, result.currentAdmissibility].map(shown),
+            [expected, VALID],
           );
         });
       ran = true;

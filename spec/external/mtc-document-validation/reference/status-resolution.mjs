@@ -3,7 +3,7 @@ import {capturePremises, captureHead, headObservation, laterHeadEntries, witness
 import {isHold, mtcStatusForHistory, statementTime, statusForHistory} from './raw-status.mjs';
 import {carriedDelegates, ocspCertificates, ocspSignedBy} from './ocsp-der.mjs';
 import {snapshotMtcBuffer} from './raw-mtc-native-bytes.mjs';
-import {certificate, checkClassicalCoverage, checkClassicalDeadlines, classicalEntry, formFault} from './cert-der.mjs';
+import {certificate, checkClassicalCoverage, checkClassicalDeadlines, classicalEntry, formFault, spkiKeyFault, validityTimes} from './cert-der.mjs';
 import {DerError} from './der.mjs';
 import {crlIssuerField, issuerNaming} from './crl-der.mjs';
 
@@ -44,7 +44,12 @@ function captureStream(value) {
 
 // The SubjectPublicKeyInfo of a certificate, or null when it does not parse.
 const faultyForm = der => { try { return formFault(certificate(der)) !== null; } catch (error) { if (error instanceof DerError) return false; throw error; } };
-const spkiOf = der => { try { return new X509Certificate(der).publicKey.export({format: 'der', type: 'spki'}); } catch { return null; } };
+// A key that certificate() would mark (keyFault), and a certificate whose outer DER or SubjectPublicKeyInfo cannot be read
+// strictly, give null too, before any key object exists.
+const spkiOf = der => {
+  if (spkiKeyFault(der)) return null;
+  try { return new X509Certificate(der).publicKey.export({format: 'der', type: 'spki'}); } catch { return null; }
+};
 
 // Reasons of a CA attempt that say only that the CA did not sign the record, or may not sign OCSP.
 const SIGNER_REASONS = new Set(['OCSP_RESPONDER_ID_MISMATCH', 'OCSP_SIGNER_CERT_TIME', 'OCSP_SIGNER_PRIVATE_KEY_USAGE', 'OCSP_SIGNATURE_INVALID',
@@ -311,7 +316,10 @@ function resolveStatusHistory_unchecked(input, classical) {
   const resolutionHead = captureHead(input.resolutionHead);
   const laterInput = input.laterHeads === undefined ? [] : input.laterHeads;
   const publicationPolicy = capturePublicationPolicy(input.publicationPolicy);
-  if (!Buffer.isBuffer(input.targetDer) || !Buffer.isBuffer(input.issuerDer) ||
+  // The target is read from the input once: every later use is of this copy.
+  const suppliedTarget = input.targetDer;
+  const targetDer = Buffer.isBuffer(suppliedTarget) ? Buffer.from(suppliedTarget) : suppliedTarget;
+  if (!Buffer.isBuffer(targetDer) || !Buffer.isBuffer(input.issuerDer) ||
       !Array.isArray(laterInput) || !instant(evaluatedAt) || !publicationPolicy ||
       (mtcPolicy !== undefined && relative !== undefined) ||
       (input.crlIssuerDer !== undefined && (stream.crlIssuerSha256 === undefined || !Buffer.isBuffer(input.crlIssuerDer))) ||
@@ -322,10 +330,12 @@ function resolveStatusHistory_unchecked(input, classical) {
     fail('HISTORY_INPUT');
   const laterHeads = [];
   for (let i = 0, n = laterInput.length; i < n; i++) laterHeads.push(captureHead(laterInput[i]));
-  const targetCert = new X509Certificate(input.targetDer);
-  const context = {stream, targetDer: Buffer.from(input.targetDer),
-    targetNotBefore: Math.floor(targetCert.validFromDate.getTime() / 1000),
-    targetNotAfter: Math.floor(targetCert.validToDate.getTime() / 1000),
+  // The platform still reads the target first, as before; its times come from this component (cert-der.mjs validityTimes),
+  // since a platform date of a time it cannot read is not the same on every version.
+  const targetTimes = validityTimes(targetDer, new X509Certificate(targetDer));
+  const context = {stream, targetDer,
+    targetNotBefore: targetTimes.notBefore,
+    targetNotAfter: targetTimes.notAfter,
     issuerDer: Buffer.from(input.issuerDer), mtcPolicy, relative, classical,
     ...(stream.crlIssuerSha256 === undefined || !Buffer.isBuffer(input.crlIssuerDer) ? {} : {crlIssuerDer: Buffer.from(input.crlIssuerDer)}),
     ...(input.crlIssuerProof === undefined ? {} : {crlIssuerProof: {mtcPolicy: input.crlIssuerProof?.mtcPolicy,

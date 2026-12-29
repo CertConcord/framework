@@ -233,7 +233,13 @@ for (const [label, format, type, demo] of variants)
               assert.equal(result.preservation.overall, overall);
               assert.equal(result.historicalAuthorization.overall, overall);
               assert.equal(result.historicalAuthorization.reason, reason);
-              assert.equal(result.currentAdmissibility.overall, 'VALID');
+              // The document timestamp has the same TSA certificate. What is said against its key counts
+              // there too, and that its status cannot be told is reported for the archive timestamp.
+              assert.equal(
+                result.currentAdmissibility.overall,
+                overall === 'INVALID' ? 'INVALID' : 'VALID',
+              );
+              if (overall === 'INVALID') assert.equal(result.currentAdmissibility.reason, reason);
             },
           );
         for (const overall of ['INVALID', 'INDETERMINATE', 'UNSUPPORTED'])

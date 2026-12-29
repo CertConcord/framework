@@ -1,8 +1,8 @@
 // CertConcord application-profile claims over a selected original-byte set.
 // This does not prove physical custody, clock truth or source completeness.
-import {createHash, createPublicKey, verify} from 'node:crypto';
+import {createHash, verify} from 'node:crypto';
 import {TextDecoder, types} from 'node:util';
-import {MTC_ALGORITHMS, verifyNoted, reportClassical} from './cert-der.mjs';
+import {MTC_ALGORITHMS, subjectPublicKey, verifyNoted, reportClassical} from './cert-der.mjs';
 import {jsonObjectEnd} from './record-entry.mjs';
 
 const HANDOFF_DOMAIN = Buffer.from('MTC-DV-TRANSFER-HANDOFF-v1\0', 'ascii');
@@ -46,7 +46,7 @@ function publicKey(value) {
     fail('TRANSFER_POLICY');
   const der = Buffer.from(value, 'base64');
   let parsed;
-  try { parsed = createPublicKey({key: der, format: 'der', type: 'spki'}); }
+  try { parsed = subjectPublicKey(der); }
   catch { fail('TRANSFER_POLICY'); }
   // A participant key is Ed25519, ML-DSA-44 or ML-DSA-87 in canonical DER (section 4).
   if (!Object.hasOwn(MTC_ALGORITHMS, parsed.asymmetricKeyType) ||

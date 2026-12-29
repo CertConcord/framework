@@ -78,7 +78,7 @@ function classifyTimestampSignature({ selected, external, certificate, subset = 
 // with the same pinned certificate, issuer key and trusted issuer name. Without a configured
 // name, the pinned certificate's own issuer name is the trusted name; the issuer key still
 // has to verify the certificate signature. Trust is never relaxed.
-// Returns { failure, info, revocation }. For TSA_SIGNATURE_PROFILE_NOT_SELECTED, info is the TSTInfo
+// Returns { failure, info }. For TSA_SIGNATURE_PROFILE_NOT_SELECTED, info is the TSTInfo
 // that the external verifier read under that trust.
 function outsideSelectedProfile(error, token, options, known, hold) {
   const { certificate, issuerKey, certReq, trustedIssuerName } = options;
@@ -471,14 +471,19 @@ export function timestampKeyInDoubt(token, trust, known) {
 }
 
 /**
- * The status query field for a verified token: copies of the revocation records that the token
- * carries. This verifier uses only the CRLs among them that list the certificate of the TSA. Empty
- * when `info` has no such mark.
+ * The query to the status source of a TSA about the upper bound of a verified token, or about its own
+ * time without accuracy. `unevaluatedRevocation` has copies of the revocation records that the token
+ * carries, if any. This verifier uses only the CRLs among them that list the certificate of the TSA.
  */
-export function unevaluatedRevocationQuery(info, token) {
-  return info.unevaluatedRevocation
-    ? { unevaluatedRevocation: carriedRevocationRecords(token) }
-    : {};
+export function timestampStatusQuery(certificate, info, token, knowledgeTime) {
+  const unevaluatedRevocation = carriedRevocationRecords(token);
+  return {
+    certificate,
+    genTime: info.genTime,
+    stateTime: info.poeUpperBound ?? info.genTime,
+    knowledgeTime,
+    ...(unevaluatedRevocation ? { unevaluatedRevocation } : {}),
+  };
 }
 
 /**

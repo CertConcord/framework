@@ -186,13 +186,20 @@ export function crlAskedOnce(coverage) {
     if (query.role !== 'TSA_REVOCATION_LIST') return coverage(query);
     const key = query.signatureHash + ':' + query.deadline;
     if (!answers.has(key)) {
-      // A source that fails gives no coverage.
+      // A source that fails gives no coverage. The value is kept and not the object of the source,
+      // which can change later; what is not a decision is refused each time.
       let answer;
       try {
         answer = coverage(query);
       } catch {
         answer = undefined;
       }
+      if (answer !== undefined)
+        try {
+          answer = Object.freeze({ coverUpperBound: coverageBound(answer) });
+        } catch {
+          answer = null;
+        }
       answers.set(key, answer);
     }
     return answers.get(key);
@@ -210,7 +217,11 @@ export function coverageAskedOnce() {
     // A malformed source is refused where it is read.
     if (typeof source !== 'function') return policy;
     if (!sources.has(source)) sources.set(source, crlAskedOnce(source));
-    return { ...policy, classicalCoverage: sources.get(source) };
+    // The methods of an instance stay on this copy. A caller that spreads it loses them.
+    return Object.create(
+      Object.getPrototypeOf(policy),
+      Object.getOwnPropertyDescriptors({ ...policy, classicalCoverage: sources.get(source) }),
+    );
   };
 }
 
@@ -288,7 +299,9 @@ function externalCoverage(policy, query) {
     // A failing coverage source supplies no proof of existence.
     return undefined;
   }
-  if (decision === undefined) return undefined;
+  return decision === undefined ? undefined : coverageBound(decision);
+}
+function coverageBound(decision) {
   // As strict as the configuration: exactly one own key, symbols included, and the bound an
   // own enumerable data property, read from its descriptor so that no getter runs.
   requireThat(

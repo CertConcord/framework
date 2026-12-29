@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
-import { AuthorityError, createAuthorityResolver, requireAuthority, revocationProbe } from './authority-history.mjs';
+import { AuthorityError, createAuthorityResolver, lowerBoundQuery, requireAuthority, revocationProbe } from './authority-history.mjs';
 import { requireAuthorities } from './control-authority.mjs';
 
 function fixture() {
@@ -180,6 +180,44 @@ test('raw key admission has an explicit lifecycle independent of a wrapping cert
   assert.equal(resolve({ ...f.query, stateTime: 1800001500, knowledgeTime: 1800001500 }).overall, 'VALID');
   assert.equal(resolve({ ...f.query, stateTime: 1800002000, knowledgeTime: 1800002000 }).reason, 'AUTHORITY_EXPIRED');
   assert.throws(() => f.resolver([{ ...raw, validUntil: undefined }]), /UNSUPPORTED_TYPE|CONFIGURATION/);
+});
+
+test('an ended term is open for a lower bound when a known term starts later', () => {
+  const f = fixture(), start = 1800000000, { certificate, ...rest } = f.record;
+  // The certificate of the fixture ends at 1000. The second one begins at 200.
+  const renewed = p.issueCertificate({ publicKey: f.key.publicKey, serial: 3, issuer: p.name('Synthetic governance'),
+    subject: p.name('Renewed authority certificate'), profileID: 'CERTCONCORD-EVIDENCE-SIGN-v1',
+    notBefore: start + 200, notAfter: start + 1000 }, f.root.privateKey);
+  const certified = (from, until, certificate) => ({ ...rest, certificate, validFrom: start + from, validUntil: start + until });
+  const term = (from, until, changes = {}) => ({ ...rest, mode: 'RAW_KEY', publicKeyDER: c.spki(f.key.publicKey),
+    validFrom: start + from, validUntil: start + until, ...changes });
+  const later = term(200, 300), OPEN = 'INDETERMINATE AUTHORITY_NOT_YET_VALID';
+  for (const [label, records, at, ordinary, lowerBound = ordinary, asked = certificate] of [
+    ['later term after its certificate', [term(0, 100), certified(1100, 1200, certificate)], 150, 'INVALID AUTHORITY_EXPIRED'],
+    ['later certificate in a term', [term(0, 100), certified(0, 300, renewed)], 150, 'INVALID AUTHORITY_EXPIRED', OPEN, renewed],
+    ['later term of a certificate', [term(0, 100), certified(250, 300, renewed)], 220, 'INVALID AUTHORITY_EXPIRED', OPEN, renewed],
+    ['in the gap', [term(0, 100), later], 150, 'INVALID AUTHORITY_EXPIRED', OPEN],
+    ['in the later term', [term(0, 100), later], 200, 'VALID'],
+    ['after both', [term(0, 100), later], 300, 'INVALID AUTHORITY_EXPIRED'],
+    ['one term', [term(0, 100)], 150, 'INVALID AUTHORITY_EXPIRED'],
+    ['later term of another role', [term(0, 100), term(200, 300, { roles: ['ISSUER'] })], 150, 'INVALID AUTHORITY_EXPIRED'],
+    ['later term of another scope', [term(0, 100),
+      term(200, 300, { scopes: [{ ...f.query.scope, profileID: 'CERTCONCORD-ORG-SEAL-v1' }] })], 150, 'INVALID AUTHORITY_EXPIRED'],
+    ['later term not known', [term(0, 100), term(200, 300, { knownAt: start + 1000 })], 150, 'INVALID AUTHORITY_EXPIRED'],
+    ['algorithm ended', [term(0, 180, { algorithmValidUntil: start + 100 }), later], 150, 'INVALID AUTHORITY_ALGORITHM_EXPIRED', OPEN],
+    ['algorithm ended in the later term too', [term(0, 100), term(200, 300, { algorithmValidUntil: start + 200 })], 150,
+      'INVALID AUTHORITY_EXPIRED'],
+    ['revoked in the gap', [term(0, 100), term(200, 300, { status: { ...f.record.status, status: 'REVOKED',
+      effectiveTime: start + 120 } })], 150, 'INVALID AUTHORITY_REVOKED'],
+  ]) {
+    const resolve = f.resolver(records), query = () => ({ certificate: asked, role: f.query.role,
+      scope: f.query.scope, stateTime: start + at, knowledgeTime: start + 900 });
+    const outcome = (value) => {
+      try { return requireAuthority(resolve, value).overall; } catch (error) { return `${error.overall} ${error.code}`; }
+    };
+    assert.equal(outcome(query()), ordinary, label);
+    assert.equal(outcome(lowerBoundQuery(query())), lowerBound, `${label}, lower bound`);
+  }
 });
 
 test('known key compromise survives a different certificate wrapping the same key', () => {

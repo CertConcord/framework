@@ -221,7 +221,9 @@ test('native mdoc uses the signed proof bound without relaxing public whole seco
     // post-quantum time evidence before the tier A deadline (S2).
     assert.deepEqual([result.overall, result.reason], ['INDETERMINATE', 'CLASSICAL_DEADLINE_NO_POE']);
     const center = BigInt(second) * 1000000n - 1000n;
-    assert.deepEqual(endpoints, [intervalBound(center - width, -1), intervalBound(center + width, 1)]);
+    const upper = intervalBound(center + width, 1);
+    // The last one asks for a revocation by the knowledge time.
+    assert.deepEqual(endpoints, [intervalBound(center - width, -1), upper, ...(upper < K ? [K] : [])]);
   }
   assert.equal(verify(K, plus).reason, 'DOCUMENT_TIMESTAMP_INTERVAL');
   assert.equal(verify(D, exact, certificate(D)).reason, 'DOCUMENT_TIMESTAMP_INTERVAL');

@@ -1,0 +1,720 @@
+{
+ "description": "How the checks of a certificate chain are called: with an import of an SLH-DSA key that fails at given calls, for a credentials/info request in chain mode and in other modes, and for a self-issued certificate alone.",
+ "note": "The certificates are those of chain-cases.json and slh-dsa-chain-cases.json. The members of a case are explained in tools/chaincallcases.mjs. The certificates given here are signed with a published test key: they are for tests only and prove nothing about an issuer.",
+ "certificates": {
+  "self-signed": {
+   "der": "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"
+  },
+  "self-issued-named-ml-dsa-65": {
+   "der": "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"
+  }
+ },
+ "cases": [
+  {
+   "id": "issuer-below-the-last-element",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root",
+    "root-self-signed"
+   ],
+   "fails": [],
+   "expect": "chain-consistent",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "issuer-below-the-last-element-first-import-fails",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root",
+    "root-self-signed"
+   ],
+   "fails": [
+    1
+   ],
+   "expect": "chain-unsupported",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "issuer-below-the-last-element-only-a-second-import-would-fail",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root",
+    "root-self-signed"
+   ],
+   "fails": [
+    2
+   ],
+   "expect": "chain-consistent",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "self-signed-last-element",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-root-shake-128s",
+    "root-shake-128s"
+   ],
+   "fails": [],
+   "expect": "chain-consistent",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "self-signed-last-element-first-import-fails",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-root-shake-128s",
+    "root-shake-128s"
+   ],
+   "fails": [
+    1
+   ],
+   "expect": "chain-unsupported",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "self-signed-last-element-only-a-second-import-would-fail",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-root-shake-128s",
+    "root-shake-128s"
+   ],
+   "fails": [
+    2
+   ],
+   "expect": "chain-consistent",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "self-signed-last-element-only-a-third-import-would-fail",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-root-shake-128s",
+    "root-shake-128s"
+   ],
+   "fails": [
+    3
+   ],
+   "expect": "chain-consistent",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "self-signed-last-element-only-a-fourth-import-would-fail",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-root-shake-128s",
+    "root-shake-128s"
+   ],
+   "fails": [
+    4
+   ],
+   "expect": "chain-consistent",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "last-element-that-is-not-self-signed",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root"
+   ],
+   "fails": [],
+   "expect": "chain-consistent",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "last-element-that-is-not-self-signed-first-import-fails",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root"
+   ],
+   "fails": [
+    1
+   ],
+   "expect": "chain-unsupported",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "last-element-that-is-not-self-signed-only-a-second-import-would-fail",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root"
+   ],
+   "fails": [
+    2
+   ],
+   "expect": "chain-consistent",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "invalid-signature",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s-context-x",
+    "slh-ca-sha2-128s-by-root",
+    "root-self-signed"
+   ],
+   "fails": [],
+   "expect": "chain-signature-invalid",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-signature-invalid"
+  },
+  {
+   "id": "invalid-signature-only-a-second-import-would-fail",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s-context-x",
+    "slh-ca-sha2-128s-by-root",
+    "root-self-signed"
+   ],
+   "fails": [
+    2
+   ],
+   "expect": "chain-signature-invalid",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-signature-invalid"
+  },
+  {
+   "id": "no-slh-dsa-key",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-root",
+    "root-self-signed"
+   ],
+   "fails": [
+    1
+   ],
+   "expect": "chain-consistent",
+   "imports": [],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "last-element-with-an-ml-dsa-key",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s"
+   ],
+   "fails": [
+    1
+   ],
+   "expect": "chain-consistent",
+   "imports": [],
+   "unfailed": "chain-consistent"
+  },
+  {
+   "id": "validity-first-import-fails",
+   "rule": "import",
+   "check": "chain-validity",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root",
+    "root-self-signed"
+   ],
+   "now": 1767225600,
+   "fails": [
+    1
+   ],
+   "expect": "chain-unsupported",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-valid-at-time"
+  },
+  {
+   "id": "validity-only-a-second-import-would-fail",
+   "rule": "import",
+   "check": "chain-validity",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root",
+    "root-self-signed"
+   ],
+   "now": 1767225600,
+   "fails": [
+    2
+   ],
+   "expect": "chain-valid-at-time",
+   "imports": [
+    2
+   ],
+   "unfailed": "chain-valid-at-time"
+  },
+  {
+   "id": "listed-issuers-first-import-fails",
+   "rule": "import",
+   "check": "listed-issuers",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root",
+    "root-self-signed"
+   ],
+   "fails": [
+    1
+   ],
+   "expect": "chain-unsupported",
+   "imports": [
+    2
+   ],
+   "unfailed": "document-malformed"
+  },
+  {
+   "id": "two-issuers-with-slh-dsa-keys",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root",
+    "root-shake-128s"
+   ],
+   "fails": [],
+   "expect": "chain-algorithm-mismatch",
+   "imports": [
+    2,
+    3
+   ],
+   "unfailed": "chain-algorithm-mismatch"
+  },
+  {
+   "id": "two-issuers-with-slh-dsa-keys-second-import-fails",
+   "rule": "import",
+   "check": "chain",
+   "chain": [
+    "ee-by-ca1",
+    "ca1-by-slh-sha2-128s",
+    "slh-ca-sha2-128s-by-root",
+    "root-shake-128s"
+   ],
+   "fails": [
+    2
+   ],
+   "expect": "chain-unsupported",
+   "imports": [
+    2,
+    3
+   ],
+   "unfailed": "chain-algorithm-mismatch"
+  },
+  {
+   "id": "chain-mode-absent",
+   "rule": "mode",
+   "check": "chain",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-null",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": null,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-number",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": 7,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-empty",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": "",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-unknown",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": "x",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-upper-case",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": "Chain",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-single",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": "single",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-none",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": "none",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-array",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": [],
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-array-with-the-mode",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": [
+    "chain"
+   ],
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-object",
+   "rule": "mode",
+   "check": "chain",
+   "certificates": {},
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-single-and-a-disabled-key",
+   "rule": "place",
+   "check": "chain",
+   "certificates": "single",
+   "status": "disabled",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-chain-and-a-disabled-key",
+   "rule": "place",
+   "check": "chain",
+   "certificates": "chain",
+   "status": "disabled",
+   "expect": "key-disabled"
+  },
+  {
+   "id": "chain-mode-single-and-no-response",
+   "rule": "place",
+   "check": "chain",
+   "certificates": "single",
+   "response": null,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-absent",
+   "rule": "mode",
+   "check": "chain-validity",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-null",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": null,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-number",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": 7,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-empty",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": "",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-unknown",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": "x",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-upper-case",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": "Chain",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-single",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": "single",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-none",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": "none",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-array",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": [],
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-array-with-the-mode",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": [
+    "chain"
+   ],
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-object",
+   "rule": "mode",
+   "check": "chain-validity",
+   "certificates": {},
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-single-and-a-disabled-key",
+   "rule": "place",
+   "check": "chain-validity",
+   "certificates": "single",
+   "status": "disabled",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-validity-mode-chain-and-a-disabled-key",
+   "rule": "place",
+   "check": "chain-validity",
+   "certificates": "chain",
+   "status": "disabled",
+   "expect": "key-disabled"
+  },
+  {
+   "id": "chain-validity-mode-single-and-no-response",
+   "rule": "place",
+   "check": "chain-validity",
+   "certificates": "single",
+   "response": null,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-absent",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-null",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": null,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-number",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": 7,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-empty",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": "",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-unknown",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": "x",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-upper-case",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": "Chain",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-single",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": "single",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-none",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": "none",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-array",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": [],
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-array-with-the-mode",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": [
+    "chain"
+   ],
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-object",
+   "rule": "mode",
+   "check": "listed-issuers",
+   "certificates": {},
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-single-and-a-disabled-key",
+   "rule": "place",
+   "check": "listed-issuers",
+   "certificates": "single",
+   "status": "disabled",
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "listed-issuers-mode-chain-and-a-disabled-key",
+   "rule": "place",
+   "check": "listed-issuers",
+   "certificates": "chain",
+   "status": "disabled",
+   "expect": "key-disabled"
+  },
+  {
+   "id": "listed-issuers-mode-single-and-no-response",
+   "rule": "place",
+   "check": "listed-issuers",
+   "certificates": "single",
+   "response": null,
+   "expect": "chain-not-requested"
+  },
+  {
+   "id": "chain-mode-chain",
+   "rule": "place",
+   "check": "chain",
+   "certificates": "chain",
+   "expect": "chain-consistent"
+  },
+  {
+   "id": "chain-validity-mode-chain-without-a-time",
+   "rule": "place",
+   "check": "chain-validity",
+   "certificates": "chain",
+   "expect": "time-unavailable"
+  },
+  {
+   "id": "listed-issuers-mode-chain-without-a-document",
+   "rule": "place",
+   "check": "listed-issuers",
+   "certificates": "chain",
+   "expect": "document-malformed"
+  },
+  {
+   "id": "self-signed-only-element",
+   "rule": "last",
+   "check": "chain",
+   "chain": [
+    "self-signed"
+   ],
+   "certificates": "chain",
+   "expect": "chain-consistent"
+  },
+  {
+   "id": "self-issued-only-element-named-ml-dsa-65",
+   "rule": "last",
+   "check": "chain",
+   "chain": [
+    "self-issued-named-ml-dsa-65"
+   ],
+   "certificates": "chain",
+   "expect": "chain-unsupported"
+  }
+ ]
+}

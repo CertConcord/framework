@@ -2,19 +2,25 @@
 
 It answers "are these bytes and signatures right" and nothing about certificate
 paths, status, authorization, signed claims or time. read_all returns a report with
-the IDs of all rules that fail; a rule does not hide the ones after it. Rule IDs:
+the IDs of the rules that fail; a form that cannot be read hides only what is in it. Rule IDs:
 
 CBOR  received bytes           ENC   what this reader encodes
 CRED  IssuerSigned map         ICOSE issuerAuth form       IALG  issuerAuth algorithm
-ICERT x5chain and x5t          ICRIT malformed crit        ICAP  crit is not supported
+ICERT x5chain form             ICRIT malformed crit        ICAP  crit is not supported
 ISIG  issuer signature         MSO   MSO members           TYPE  document type
 MEXT  unselected MSO member    DTAB  digest tables         ITEM  issuer items
 DIGEST item digest             FULL  nothing withheld      DKEY  holder key
+BIND  certificate not signed   MMEM  a member of the MSO   IMEM  a member of an item
+IEXT  unselected item member   IKEY  another issuer key    IPIN  another certificate
+IPLC  two x5chain               IHASH x5t                   IHALG x5t of another hash
+MVER  version of the MSO       MVTY  type of the version   MALG  digest algorithm
+MATY  type of the digest alg   IATY  type of issuer alg    SATY  type of document alg
 CKEY  document key             SCOSE document COSE form    SALG  document algorithm
 SSIG  document signature       SHDR  protected header      SDIG  digest payload
 STBS  document signature input HCOSE holder COSE form      HNS   device namespaces
 HEXT  unselected device data   HTR   session transcript    HSIG  holder signature
 HGRANT, HAPP holder approval   OID   OpenID4VP request values
+DCLS  classical holder key without a profile   DPRO  holder key that the profile does not permit
 """
 import atexit
 import hashlib
@@ -31,6 +37,9 @@ SIG_LEN = {'ml-dsa-65': 3309, 'ml-dsa-87': 4627}
 PUB_LEN = {'ml-dsa-65': 1952, 'ml-dsa-87': 2592}
 PROFILE_SET = {'MDOC-SIGNING-PERSON-PQ-v3': 'ml-dsa-65', 'MDOC-SIGNING-PERSON-PQ87-v1': 'ml-dsa-87'}
 LAST_ID = (1 << 31) - 1
+P256 = bytes.fromhex('301306072a8648ce3d020106082a8648ce3d030107')  # AlgorithmIdentifier, RFC 5480 section 2.1.1
+REQUIRED = {'version', 'digestAlgorithm', 'docType', 'valueDigests', 'deviceKeyInfo', 'validityInfo'}
+ITEM_MEMBERS = {'digestID', 'random', 'elementIdentifier', 'elementValue'}
 MAX_BYTES, MAX_ITEMS, MAX_DEPTH = 8 * 1024 * 1024, 100000, 31
 
 
@@ -251,10 +260,11 @@ class Report:
             return None
 
 
-def algorithm(report, header, rule, name):
+def algorithm(report, header, rule, name, form=None):
     """Sections 3 and 7: alg is an integer or a text, and the one of the parameter set of the key."""
     alg = header.get(1)
-    report.check(is_int(alg) or isinstance(alg, str), rule, 'alg missing or of a wrong type')
+    if not report.check(is_int(alg) or isinstance(alg, str), form or rule, 'alg missing or of a wrong type'):
+        return False
     return report.check(is_int(alg) and name is not None and ALG_SET.get(alg) == name, rule,
                         'alg is not that of the key')
 
@@ -268,9 +278,9 @@ def protected_map(data, rule):
 
 # ---------------------------------------------------------------- Credential, sections 3 and 4
 
-def read_credential(report, credential, certificate, profile_set, approval, doc_type, partial):
-    """With profile_set None: the low-level issuer authentication of section 3, which selects no
-    profile, needs no signing namespace and accepts an unbound certificate."""
+def read_credential(report, credential, certificate, profile_set, approval, doc_type, partial, bound):
+    """With profile_set None: the low-level issuer authentication of section 3, which selects no profile
+    and needs no signing namespace. It accepts an unbound certificate, as holder authentication alone does."""
     # Section 3, first paragraph: exactly two members. The map is closed.
     outer = decode(credential)
     need(isinstance(outer, dict) and set(outer) == {'nameSpaces', 'issuerAuth'}, 'CRED', 'members')
@@ -286,11 +296,21 @@ def read_credential(report, credential, certificate, profile_set, approval, doc_
     report.check(all(label in (1, 2, 33, 34) or label in named for label in header), 'ICOSE', 'protected label')
     issuer = Key('cert', certificate)
     report.facts['issuer'] = issuer
-    algorithm(report, header, 'IALG', issuer.type)
-    report.check(profile_set in (None, issuer.type), 'IALG', 'issuer key is not of the profile')
+    if issuer.type in PUB_LEN:
+        algorithm(report, header, 'IALG', issuer.type, 'IATY')
+        report.check(profile_set in (None, issuer.type), 'IALG', 'issuer key is not of the profile')
+    elif P256 in issuer.spki:  # only for v2, which this reader does not read; it does not verify ES256
+        algorithm(report, header, 'IALG', None, 'IATY')
+        report.check(header.get(1) != -7, 'IKEY', 'issuer key is not an ML-DSA key of this draft')
+    else:  # section 3: -49 and -50 prove a wrong signature; otherwise the key is not implemented and nothing is verified
+        alg = header.get(1)
+        if report.check(is_int(alg) or isinstance(alg, str), 'IATY', 'alg missing or of a wrong type'):
+            if report.check(not is_int(alg) or alg not in ALG_SET, 'IALG', 'alg is not that of the key'):
+                report.check(False, 'IKEY', 'issuer key is not an ML-DSA key of this draft')
     report.run(check_critical, header)
-    check_certificate_header(report, header, unprotected, certificate, profile_set is not None)
-    report.check(issuer.verify(signature1(protected, payload), signature), 'ISIG', 'issuer signature')
+    check_certificate_header(report, header, unprotected, certificate, bound and profile_set is not None)
+    if issuer.type in PUB_LEN:
+        report.check(issuer.verify(signature1(protected, payload), signature), 'ISIG', 'issuer signature')
 
     # Section 3: the payload is MobileSecurityObjectBytes, a tag-24 item; "The MSO selects ...".
     wrapped = decode(payload)
@@ -299,16 +319,20 @@ def read_credential(report, credential, certificate, profile_set, approval, doc_
     mso = decode(wrapped.value)
     need(isinstance(mso, dict), 'MSO', 'not a map')
     report.facts['mso'] = mso
-    report.check(mso.get('version') == '1.0', 'MSO', 'version')
-    report.check(mso.get('digestAlgorithm') == 'SHA-256', 'MSO', 'digest algorithm')
-    if report.check(isinstance(mso.get('docType'), str), 'MSO', 'docType'):
+    check_members(report, mso)
+    if report.check(isinstance(mso.get('version'), str) and mso['version'], 'MVTY', 'version'):
+        report.check(mso['version'] == '1.0', 'MVER', 'version')
+    if 'digestAlgorithm' in mso and report.check(
+            isinstance(mso['digestAlgorithm'], str) and mso['digestAlgorithm'], 'MATY', 'digest algorithm'):
+        report.check(mso['digestAlgorithm'] == 'SHA-256', 'MALG', 'digest algorithm')
+    if 'docType' in mso and report.check(isinstance(mso['docType'], str) and mso['docType'], 'TYPE', 'docType'):
         # Section 1: the application selects the exact document type.
         report.check(doc_type in (None, mso['docType']), 'TYPE', 'not the selected document type')
     report.check(isinstance(mso.get('validityInfo'), dict), 'MSO', 'validityInfo')
     report.run(check_device_key, mso, profile_set)
     report.run(check_digest_tables, mso)
     report.run(check_items, outer['nameSpaces'], mso, partial)
-    if profile_set is not None:
+    if profile_set is not None and 'values' in report.facts:
         report.run(check_signing_key, profile_set)
     report.run(check_extensions, mso, approval)
 
@@ -328,17 +352,62 @@ def check_certificate_header(report, header, unprotected, certificate, bound):
     """Section 3: x5chain in one bucket, bytes for one certificate and an array for two to eight, leaf
     first; the leaf is the pinned certificate and the issuer signature covers x5chain or x5t."""
     places = [bucket[33] for bucket in (header, unprotected) if 33 in bucket]
-    if report.check(len(places) == 1, 'ICERT', 'x5chain in no bucket or in both'):
+    if report.check(places != [], 'ICERT', 'no x5chain') and report.check(len(places) == 1, 'IPLC', 'x5chain in both buckets'):
         chain = [places[0]] if isinstance(places[0], bytes) else places[0]
         report.check(isinstance(chain, list) and 1 <= len(chain) <= 8 and
-                     all(isinstance(entry, bytes) for entry in chain) and
+                     all(isinstance(entry, bytes) and entry for entry in chain) and
                      not (isinstance(places[0], list) and len(chain) == 1), 'ICERT', 'x5chain form')
-        report.check(isinstance(chain, list) and chain[:1] == [certificate], 'ICERT',
+        report.check(isinstance(chain, list) and chain[:1] == [certificate], 'IPIN',
                      'leaf is not the pinned certificate')
     if bound:
-        report.check(34 in header or 33 in header, 'ICERT', 'certificate not bound by the signature')
-    if 34 in header:
-        report.check(header[34] == [-16, sha256(certificate)], 'ICERT', 'x5t')
+        report.check(34 in header or 33 in header, 'BIND', 'certificate not bound by the signature')
+    if 34 in header:  # over the leaf that was received, whether or not it is the pinned one
+        leaf = chain[0] if len(places) == 1 and isinstance(chain, list) and chain[:1] and isinstance(chain[0], bytes) else certificate
+        name = header[34][0] if isinstance(header[34], list) and len(header[34]) == 2 and isinstance(header[34][1], bytes) else None
+        if (is_int(name) or isinstance(name, str)) and name != -16:
+            report.check(False, 'IHALG', 'x5t of another hash algorithm')
+        else:
+            report.check(header[34] == [-16, sha256(leaf)], 'IHASH', 'x5t')
+
+
+def members(value, required):
+    """A map that has the required members and no label other than a text."""
+    return isinstance(value, dict) and set(required) <= set(value) and all(isinstance(label, str) for label in value)
+
+
+def texts_of(value):
+    return {label for label in value if isinstance(label, str)}
+
+
+def texts(value):
+    return isinstance(value, list) and value != [] and all(isinstance(entry, str) for entry in value)
+
+
+def check_members(report, mso):
+    """Section 3, "Malformed maps stay INVALID": the maps of the MSO, and the forms of the two optional
+    members of deviceKeyInfo, whether this profile selects them or not. A malformed one is not MEXT too."""
+    malformed = report.facts['malformed'] = set()
+    report.check(members(mso, REQUIRED - {'version'}), 'MMEM', 'MSO')  # version: MVTY
+    if 'validityInfo' in mso:
+        report.check(members(mso['validityInfo'], {'signed', 'validFrom', 'validUntil'}), 'MMEM', 'validityInfo')
+    info = mso.get('deviceKeyInfo')
+    if 'deviceKeyInfo' in mso:
+        report.check(members(info, {'deviceKey'}), 'MMEM', 'deviceKeyInfo')
+    if isinstance(info, dict) and 'keyAuthorizations' in info:
+        grant = info['keyAuthorizations']
+        good = members(grant, ()) and grant != {}
+        if good and 'nameSpaces' in grant:
+            good = texts(grant['nameSpaces'])
+        if good and 'dataElements' in grant:
+            elements = grant['dataElements']
+            good = members(elements, ()) and elements != {} and all(map(texts, elements.values())) and \
+                not set(elements) & set(grant.get('nameSpaces', []))
+        if not report.check(good, 'MMEM', 'keyAuthorizations'):
+            malformed.add('keyAuthorizations')
+    if isinstance(info, dict) and 'keyInfo' in info:
+        if not report.check(isinstance(info['keyInfo'], dict) and
+                            not any(isinstance(label, str) for label in info['keyInfo']), 'MMEM', 'keyInfo'):
+            malformed.add('keyInfo')
 
 
 def check_device_key(report, mso, profile_set):
@@ -347,6 +416,15 @@ def check_device_key(report, mso, profile_set):
     need(isinstance(info, dict) and isinstance(info.get('deviceKey'), dict), 'MSO', 'deviceKeyInfo')
     key = info['deviceKey']
     alg, public = key.get(3), key.get(-1)
+    if is_int(key.get(1)):  # section 4: without a profile a classical key is not implemented, with one it is not permitted
+        curve = public if is_int(public) and abs(public) < 1 << 53 or isinstance(public, str) and public else None
+        other = key[1] in (1, 3) or key[1] == 2 and curve not in (None, 1)
+        need(not other, 'DPRO' if profile_set else 'DCLS', 'OKP, RSA or another curve')
+        p256 = set(key) == {1, -1, -2, -3} and key[1] == 2 and curve == 1 and all(
+            isinstance(key[label], bytes) and len(key[label]) == 32 for label in (-2, -3))
+        size = PUB_LEN.get(ALG_SET.get(alg)) if is_int(alg) else None
+        whole = set(key) == {1, 3, -1} and key[1] == 7 and size and isinstance(public, bytes) and len(public) == size
+        need(not (profile_set and (p256 or whole and ALG_SET[alg] != profile_set)), 'DPRO', 'P-256 or the other set')
     need(set(key) == {1, 3, -1} and is_int(key[1]) and key[1] == 7, 'DKEY', 'members')
     name = profile_set or (ALG_SET.get(alg) if is_int(alg) else None)
     need(is_int(alg) and name is not None and ALG_SET.get(alg) == name, 'DKEY', 'alg')
@@ -357,8 +435,7 @@ def check_device_key(report, mso, profile_set):
 def check_extensions(report, mso, approval):
     """Section 3, "This profile selects none of them": no further member of the MSO, deviceKeyInfo or
     validityInfo. Section 6, "The issuer must grant the element": one exact grant, only by option."""
-    known = {'version', 'digestAlgorithm', 'docType', 'valueDigests', 'deviceKeyInfo', 'validityInfo'}
-    report.check(set(mso) <= known | {'status'}, 'MEXT', 'another MSO member')  # status is outside
+    report.check(texts_of(mso) <= REQUIRED | {'status'}, 'MEXT', 'another MSO member')  # status is outside
     others = dict(mso['deviceKeyInfo']) if isinstance(mso.get('deviceKeyInfo'), dict) else {}
     others.pop('deviceKey', None)
     if approval and others.get('keyAuthorizations') == {'dataElements': {DEVICE_NS: ['document_approval']}}:
@@ -366,9 +443,9 @@ def check_extensions(report, mso, approval):
         report.facts['grant'] = True
     dates = mso.get('validityInfo')
     report.check(not isinstance(dates, dict) or
-                 set(dates) <= {'signed', 'validFrom', 'validUntil', 'expectedUpdate'},
+                 texts_of(dates) <= {'signed', 'validFrom', 'validUntil', 'expectedUpdate'},
                  'MEXT', 'validityInfo member that is not selected')
-    report.check(not others, 'MEXT', 'deviceKeyInfo member that is not selected')
+    report.check(texts_of(others) <= report.facts['malformed'], 'MEXT', 'deviceKeyInfo member that is not selected')
 
 
 def check_digest_tables(report, mso):
@@ -390,43 +467,58 @@ def check_items(report, namespaces, mso, partial):
     digests = digests if isinstance(digests, dict) else {}
     need(isinstance(namespaces, dict) and namespaces, 'ITEM', 'nameSpaces')
     report.check(partial or set(namespaces) == set(digests), 'FULL', 'namespaces differ')
-    values, salts = {}, set()
+    values, salts, unread = {}, set(), set()
+    report.facts.update(values=values, unread=unread)
     for name, items in namespaces.items():
-        need(isinstance(name, str) and name and isinstance(items, list) and items, 'ITEM', 'namespace')
+        if not report.check(isinstance(name, str) and name and isinstance(items, list) and items, 'ITEM', 'namespace'):
+            unread.add(name)
+            continue
         table = digests.get(name)
         table = table if isinstance(table, dict) else {}
         seen, claims = set(), values.setdefault(name, {})
-        for tagged in items:
-            need(isinstance(tagged, Tag) and tagged.number == 24 and isinstance(tagged.value, bytes),
-                 'ITEM', 'not a tag-24 item')
-            item = decode(tagged.value)
-            need(isinstance(item, dict), 'ITEM', 'not a map')
-            # Before the member rules: "UNSUPPORTED follows every other check", section 3.
-            number = item.get('digestID')
-            report.check(is_int(number) and table.get(number) == sha256(tagged.raw), 'DIGEST', f'item {number}')
-            need(set(item) ==
-                 {'digestID', 'random', 'elementIdentifier', 'elementValue'}, 'ITEM', 'members')
-            salt, element = item['random'], item['elementIdentifier']
-            need(is_int(number) and 0 <= number <= LAST_ID, 'ITEM', 'digestID')
-            need(isinstance(salt, bytes) and len(salt) >= 16, 'ITEM', 'random')
-            need(isinstance(element, str) and element, 'ITEM', 'elementIdentifier')
-            need(number not in seen and element not in claims and salt not in salts, 'ITEM', 'repeated')
-            seen.add(number)
-            salts.add(salt)
-            claims[element] = item['elementValue']
-        report.check(partial or seen == set(table), 'FULL', f'digest IDs of {name}')
-    report.facts['values'] = values
+        # An item that cannot be read hides only its own values. Its place in the list still counts. A document key
+        # that is missing beside it is not reported, because the item can be that key.
+        if all([report.run(check_item, tagged, table, seen, claims, salts) for tagged in items]):
+            report.check(partial or seen == set(table), 'FULL', f'digest IDs of {name}')
+        else:
+            unread.add(name)
+            report.check(partial or len(items) >= len(table), 'FULL', f'number of items of {name}')
+
+
+def check_item(report, tagged, table, seen, claims, salts):
+    need(isinstance(tagged, Tag) and tagged.number == 24 and isinstance(tagged.value, bytes),
+         'ITEM', 'not a tag-24 item')
+    item = decode(tagged.value)
+    need(isinstance(item, dict), 'IMEM', 'not a map')
+    # Before the member rules: "UNSUPPORTED follows every other check", section 3.
+    number = item.get('digestID')
+    report.check(is_int(number) and table.get(number) == sha256(tagged.raw), 'DIGEST', f'item {number}')
+    need(members(item, ITEM_MEMBERS), 'IMEM', 'members')
+    report.check(set(item) == ITEM_MEMBERS, 'IEXT', 'item member that is not selected')
+    salt, element = item['random'], item['elementIdentifier']
+    need(is_int(number) and 0 <= number <= LAST_ID, 'ITEM', 'digestID')
+    need(isinstance(salt, bytes) and len(salt) >= 16, 'ITEM', 'random')
+    need(isinstance(element, str) and element, 'ITEM', 'elementIdentifier')
+    need(number not in seen and element not in claims and salt not in salts, 'ITEM', 'repeated')
+    seen.add(number)
+    salts.add(salt)
+    claims[element] = item['elementValue']
+    return True
 
 
 def check_signing_key(report, profile_set):
     """Section 4, elements signing_key and signing_key_id; section 1, the row "Document key"."""
-    claims = report.facts.get('values', {}).get(SIGNER_NS)
+    unread = SIGNER_NS in report.facts.get('unread', ())
+    claims = report.facts.get('values', {}).get(SIGNER_NS, {} if unread else None)
     need(claims is not None, 'CKEY', 'no signing namespace')
+    if unread and 'signing_key' not in claims:
+        return
     spki = claims.get('signing_key')
     need(isinstance(spki, bytes), 'CKEY', 'signing_key')
     key = Key('spki', spki)
     need(key.type in PUB_LEN and key.spki == spki, 'CKEY', 'signing_key is not an ML-DSA DER SPKI')
-    report.check(claims.get('signing_key_id') == sha512(spki), 'CKEY', 'signing_key_id')
+    if not unread or 'signing_key_id' in claims:
+        report.check(claims.get('signing_key_id') == sha512(spki), 'CKEY', 'signing_key_id')
     report.check(profile_set == 'ml-dsa-65' or key.type == profile_set, 'CKEY', 'parameter set')
     report.facts['document_key'] = key
 
@@ -464,7 +556,7 @@ def read_document_signature(report, signature, document, credential, key, envelo
     signed = payload if envelope else document
     received = signature1(protected, signed)
     report.facts['document_input'] = received
-    if not algorithm(report, header, 'SALG', key.type):
+    if not algorithm(report, header, 'SALG', key.type, 'SATY'):
         return
     report.check(key.verify(received, value), 'SSIG', 'document signature')
     built = expected_header(SET_ALG[key.type], credential, envelope, extra)
@@ -505,7 +597,8 @@ def read_device_signed(report, device_signed, transcript, approval):
     header = protected_map(protected, 'HCOSE')
     need(unprotected == {} and payload is None and isinstance(value, bytes), 'HCOSE', 'member values')
     holder = report.facts.get('holder')
-    need(holder is not None and isinstance(mso.get('docType'), str), 'DKEY', 'no usable holder key')
+    need(holder is not None and isinstance(mso.get('docType'), str),
+         next((rule for rule in ('DCLS', 'DPRO') if rule in report.failed), 'DKEY'), 'no usable holder key')
     if algorithm(report, header, 'HCOSE', holder.type):
         report.check(protected == encode({1: SET_ALG[holder.type]}), 'HCOSE', 'protected header')
         payload = device_authentication(transcript, mso['docType'], namespaces.raw)
@@ -527,6 +620,8 @@ def check_approval(report, elements, key_info, selected):
         return
     report.check(isinstance(key_info, dict) and 'keyAuthorizations' in key_info, 'HGRANT', 'no grant')  # its form: MEXT
     signed = report.facts.get('document_input')
+    if signed is None and 'document_key' not in report.facts and SIGNER_NS in report.facts.get('unread', ()):
+        return  # the document signature was not read, because the item with its key cannot be read
     report.check(signed is not None and element['document_approval'] == sha512(signed),
                  'HAPP', 'value is not the digest of the document signature input')
 
@@ -558,14 +653,18 @@ def openid4vp_transcript(request):
 # ---------------------------------------------------------------- One presentation
 
 def read_all(credential, certificate, profile, signature=None, document=None, device_signed=None,
-             transcript=None, envelope=False, approval=False, extra=None, doc_type=SIGNER_NS, partial=False):
-    """profile None: the low-level issuer authentication, for a credential alone."""
+             transcript=None, envelope=False, approval=False, extra=None, doc_type=SIGNER_NS, partial=False,
+             bound=True):
+    """profile None: the low-level issuer authentication, for a credential alone. bound False: holder
+    authentication alone."""
     report = Report()
     report.run(read_credential, credential, certificate, PROFILE_SET[profile] if profile else None,
-               approval, doc_type, partial)
+               approval, doc_type, partial, bound)
     if signature is not None:
         key = report.facts.get('document_key')
-        if report.check(key is not None, 'CKEY', 'no usable document key'):
+        if key is None:  # a credential with a failed rule has that rule only; low-level authentication finds no key
+            report.check(report.failed != [], 'CKEY', 'no document key for the signature')
+        else:
             report.run(read_document_signature, signature, document, credential, key, envelope, extra)
     if device_signed is not None:
         report.run(read_device_signed, device_signed, transcript, approval)

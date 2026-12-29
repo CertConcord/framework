@@ -106,6 +106,27 @@
       "heldBy": "extension-value-cases.json"
     },
     {
+      "file": "cases.json",
+      "array": "/cases",
+      "id": "authorization-details-renewal-keeps-dtbsr-digest",
+      "earlier": {
+        "steps": [
+          {"action": "renew", "newRef": "grant-01-renewed", "hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="], "expect": "renewal-declined"},
+          {"action": "renew", "newRef": "grant-01-renewed", "hashes": ["LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="], "expect": "renewed"},
+          {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "reserved"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "renew", "newRef": "grant-01-renewed", "hashes": ["NzPNl3/46xi5hzV+Is7Zn0YJfzHssjnoeK5jdg6D5NU="], "expect": "renewal-declined"},
+          {"action": "renew", "newRef": "grant-01-renewed", "hashes": ["LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="], "expect": "renewal-declined"},
+          {"action": "submit", "requestPatch": {"authorizationRef": "grant-01-renewed"}, "expect": "unauthorized"}
+        ]
+      },
+      "since": "Draft 01: the renewal of an authorization and members of an approval object",
+      "heldBy": "renewal-and-form-cases.json"
+    },
+    {
       "file": "certificate-der-cases.json",
       "array": "/cases",
       "id": "serial-00ff-as-00FF",
@@ -1455,6 +1476,559 @@
       "heldBy": "certificate-fields-cases.json"
     },
     {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "another-client-signed-another-input",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"tbs": "tbs-02"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "spent"},
+          {"action": "sign", "expect": "spent"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"tbs": "tbs-02"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "retry-later"},
+          {"action": "sign", "expect": "retry-later"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "challenge-mismatch"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "another-client-signed-another-input-and-the-answer-is-lost",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"tbs": "tbs-02"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "answer": null, "expect": "unresolved"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "completed", "exposes": "sig:key-handle-A:tbs-02"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"tbs": "tbs-02"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "answer": null, "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "challenge-mismatch"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "another-client-signed-with-another-key",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"keyHandle": "key-handle-B"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"keyHandle": "key-handle-B"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "retry-later"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "another-client-signed-with-arguments",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"args": [1]}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"args": [1]}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "retry-later"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "another-client-was-first-and-time-returns-before-the-request",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "beforeSign": [{"action": "clockRecovered", "clock": "authenticator", "now": 5000}], "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "beforeSign": [{"action": "clockRecovered", "clock": "authenticator", "now": 5000}], "expect": "retry-later"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "authenticator-deadline-not-representable-and-no-time",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "advance", "clock": "authenticator", "now": 9007199254740392, "expect": "time-advanced"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "unresolved"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 9007199254740392, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "unresolved"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "advance", "clock": "authenticator", "now": 9007199254740392, "expect": "time-advanced"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 9007199254740392, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "unresolved"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "check-answered-with-eleven",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "checkAnswer": "a1200b", "expect": "check-failed"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "checkAnswer": "a1200b", "expect": "retry-later"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "collision-after-a-status-gave-the-result-of-another-input",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"tbs": "tbs-02"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "answer": null, "expect": "unresolved"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "completed", "exposes": "sig:key-handle-A:tbs-02"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "spent"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"tbs": "tbs-02"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "answer": null, "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "challenge-mismatch"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "first-request-with-no-time",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "clockUnavailable", "clock": "browser", "expect": "clock-unavailable"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "clock": "browser", "now": 1000, "expect": "clock-recovered"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "clockUnavailable", "clock": "browser", "expect": "clock-unavailable"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "browser", "now": 1000, "expect": "clock-recovered"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "later-after-the-browser-deadline-passed",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "beforeAnswer": [{"action": "advance", "clock": "browser", "now": 1600}], "expect": "spent"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "spent"}
+        ],
+        "keyUses": 0
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "beforeAnswer": [{"action": "advance", "clock": "browser", "now": 1600}], "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ],
+        "keyUses": 1
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "later-but-not-stored",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "interrupted": true, "expect": "unresolved"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "unresolved"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "unresolved"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unresolved"}
+        ],
+        "keyUses": 0
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "interrupted": true, "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ],
+        "keyUses": 1
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "later-while-the-browser-loses-its-time",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "beforeAnswer": [{"action": "clockUnavailable", "clock": "browser"}], "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "clock": "browser", "now": 1000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "beforeAnswer": [{"action": "clockUnavailable", "clock": "browser"}], "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "clockRecovered", "clock": "browser", "now": 1000, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "reset-after-the-browser-deadline-gives-the-result-again",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "advance", "clock": "browser", "now": 1600, "expect": "time-advanced"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "beforeSign": [{"action": "clockRecovered", "clock": "authenticator", "now": 5000}], "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "advance", "clock": "browser", "now": 1600, "expect": "time-advanced"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "beforeSign": [{"action": "clockRecovered", "clock": "authenticator", "now": 5000}], "expect": "retry-later"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "expect": "unknown"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "reset-then-another-input-and-the-answer-ten-is-lost",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "expect": "reserved"},
+          {"action": "sign", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "answer": null, "expect": "unresolved"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "expect": "spent"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "expect": "unknown"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "expect": "reserved"},
+          {"action": "sign", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "answer": null, "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "expect": "unknown"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "expect": "challenge-mismatch"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "requestPatch": {"tbs": "tbs-02"}, "callerOrigin": "https://other.sign.example", "expect": "unknown"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "reset-then-another-origin-and-the-answer-eleven-is-lost",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "callerOrigin": "https://other.sign.example", "expect": "reserved"},
+          {"action": "sign", "callerOrigin": "https://other.sign.example", "answer": null, "expect": "unresolved"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "callerOrigin": "https://other.sign.example", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "callerOrigin": "https://other.sign.example", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "callerOrigin": "https://other.sign.example", "expect": "reserved"},
+          {"action": "sign", "callerOrigin": "https://other.sign.example", "answer": null, "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5000, "expect": "clock-recovered"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "callerOrigin": "https://other.sign.example", "expect": "unknown"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "callerOrigin": "https://other.sign.example", "expect": "challenge-mismatch"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "reset-then-another-origin-while-the-authenticator-has-no-time",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "callerOrigin": "https://other.sign.example", "expect": "reserved"},
+          {"action": "sign", "callerOrigin": "https://other.sign.example", "beforeSign": [{"action": "clockRecovered", "clock": "authenticator", "now": 5000}], "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "callerOrigin": "https://other.sign.example", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "sign", "expect": "completed", "exposes": "sig:key-handle-A:tbs-01"},
+          {"action": "reset", "expect": "reset"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "callerOrigin": "https://other.sign.example", "expect": "reserved"},
+          {"action": "sign", "callerOrigin": "https://other.sign.example", "beforeSign": [{"action": "clockRecovered", "clock": "authenticator", "now": 5000}], "expect": "retry-later"},
+          {"action": "status", "challenge": "03030303030303030303030303030303", "callerOrigin": "https://other.sign.example", "expect": "unknown"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "two-clock-cases.json",
+      "array": "/cases",
+      "id": "tombstone-comes-before-the-comparison-of-the-input",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"tbs": "tbs-02"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "answer": "a2064178095001010101010101010101010101010101", "expect": "completed", "exposes": "x"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5600, "expect": "clock-recovered"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "spent"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "clock": "browser", "now": 1000, "expect": "time-advanced"},
+          {"action": "advance", "clock": "authenticator", "now": 5000, "expect": "time-advanced"},
+          {"action": "reserve", "requestChallenge": "01010101010101010101010101010101", "expect": "reserved"},
+          {"action": "otherClient", "requestPatch": {"tbs": "tbs-02"}, "expect": "other-client-signed"},
+          {"action": "clockUnavailable", "clock": "authenticator", "expect": "clock-unavailable"},
+          {"action": "sign", "answer": "a2064178095001010101010101010101010101010101", "expect": "retry-later"},
+          {"action": "clockRecovered", "clock": "authenticator", "now": 5600, "expect": "clock-recovered"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "challenge-mismatch"},
+          {"action": "sign", "challenge": "02020202020202020202020202020202", "expect": "challenge-mismatch"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
       "file": "validity-cases.json",
       "array": "/cases",
       "id": "csc-fields-match",
@@ -1548,6 +2122,912 @@
       },
       "since": "Draft 01: names and statements in a credential response",
       "heldBy": "reply-names-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-deadline-seen-then-earlier-times",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "advance", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "advance", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-far-reading",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 1000000000000, "expect": "time-advanced"},
+          {"action": "advance", "now": 200, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-unavailable"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 1000000000000, "expect": "clock-recovered"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "completed"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 1000000000000, "expect": "time-advanced"},
+          {"action": "advance", "now": 200, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-unavailable"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 1000000000000, "expect": "clock-recovered"},
+          {"action": "sign", "requestPatch": {"op": "102132435465768798a9bacbdcedfe0f"}, "expect": "completed"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-first-sign-refused-then-signed-once",
+      "earlier": {
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 0, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-later-reading-does-not-recover",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 99, "expect": "clock-unavailable"},
+          {"action": "advance", "now": 200, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 99, "expect": "clock-unavailable"},
+          {"action": "advance", "now": 200, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-no-time-keeps-the-latest",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 200, "expect": "time-advanced"},
+          {"action": "advance", "now": "9", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 200, "expect": "time-advanced"},
+          {"action": "advance", "now": "9", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 199, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 200, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-one-before-the-deadline-then-earlier",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 699, "expect": "time-advanced"},
+          {"action": "advance", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 699, "expect": "time-advanced"},
+          {"action": "advance", "now": 650, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-reads-beyond-the-range",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-reads-fraction",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-reads-minus-one",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": -1, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-reads-null",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": null, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": null, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-reads-regression",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-reads-text",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": "650", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": "650", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-reads-true",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": true, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": true, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-recovery-reads-beyond-the-range",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 9007199254740992, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-recovery-reads-fraction",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 650.5, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-recovery-reads-minus-one",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": -1, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-recovery-reads-null",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": null, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": null, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-recovery-reads-regression",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-recovery-reads-text",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": "650", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": "650", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-recovery-reads-true",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": true, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": true, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-refusals-of-a-first-sign-come-first",
+      "earlier": {
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "requestPatch": {"requesterAuthenticated": false}, "expect": "denied"},
+          {"action": "sign", "requestPatch": {"op": "0011"}, "expect": "invalid-op"},
+          {"action": "sign", "requestPatch": {"args": "a0"}, "expect": "invalid-args"},
+          {"action": "sign", "requestPatch": {"kh": "key-handle-B"}, "expect": "invalid-retention"},
+          {"action": "status", "requestPatch": {"requesterAuthenticated": false}, "expect": "unknown"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "requestPatch": {"requesterAuthenticated": false}, "expect": "denied"},
+          {"action": "sign", "requestPatch": {"op": "0011"}, "expect": "invalid-op"},
+          {"action": "sign", "requestPatch": {"args": "a0"}, "expect": "invalid-args"},
+          {"action": "sign", "requestPatch": {"kh": "key-handle-B"}, "expect": "invalid-retention"},
+          {"action": "status", "requestPatch": {"requesterAuthenticated": false}, "expect": "unknown"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-refused-recovery-keeps-the-latest",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 98, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 98, "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 99, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-spent-comes-first",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "advance", "now": 700, "expect": "time-advanced"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-unavailable-advance-to-699",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 699, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 698, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 699, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 698, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-unavailable-advance-to-700",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 700, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 699, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-unavailable-advance-to-701",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 701, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 701, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 701, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "op-spent"},
+          {"action": "clockRecovered", "now": 700, "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 701, "expect": "clock-recovered"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "sign", "expect": "op-spent"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-unknown-while-unavailable-then-the-same-result",
+      "earlier": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "advance", "now": 100, "expect": "time-advanced"},
+          {"action": "sign", "expect": "completed"},
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 100, "expect": "clock-recovered"},
+          {"action": "status", "expect": "completed:sig:key-handle-A:tbs-01"},
+          {"action": "sign", "expect": "completed"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
+    },
+    {
+      "file": "webauthn-time-cases.json",
+      "array": "/authenticator/cases",
+      "id": "authenticator-unrepresentable-deadline-while-unavailable",
+      "earlier": {
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 9007199254740392, "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "deadline-unrepresentable"},
+          {"action": "status", "expect": "unknown"},
+          {"action": "clockRecovered", "now": 9007199254740392, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "deadline-unrepresentable"}
+        ]
+      },
+      "now": {
+        "steps": [
+          {"action": "clockUnavailable", "expect": "clock-unavailable"},
+          {"action": "advance", "now": 9007199254740392, "expect": "clock-unavailable"},
+          {"action": "sign", "expect": "deadline-unrepresentable"},
+          {"action": "status", "expect": "clock-unavailable"},
+          {"action": "clockRecovered", "now": 9007199254740392, "expect": "clock-recovered"},
+          {"action": "sign", "expect": "deadline-unrepresentable"}
+        ]
+      },
+      "since": "Draft 01: a status request while the authenticator has no time",
+      "heldBy": "status-time-cases.json"
     }
   ]
 }

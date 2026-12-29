@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as c from './core.mjs';
+import { trustAnchorID } from './pki.mjs';
 import { fixtureKey } from './classical-fixtures.mjs';
 
 test('draft 03 domain has fixed bytes and rejects another domain revision', () => {
@@ -102,4 +103,64 @@ test('RFC3394 AES256KW known answer and KWP round trip', () => {
     w[0] ^= 1;
     assert.throws(() => c.unwrapAES(k, w, padded));
   }
+});
+
+test('long integers and OID arcs have the value of an octet by octet conversion', () => {
+  const fold = (bytes, bits) =>
+      bytes.reduce((n, v) => (n << BigInt(bits)) | BigInt(v & (2 ** bits - 1)), 0n),
+    integerOf = (value) => c.intValue({ tag: 2, value });
+  for (const value of [[], [0], [1], [127], [0, 128], [0, 255, 255], [1, 0], [0, 0, 1]])
+    assert.equal(integerOf(Buffer.from(value)), fold(value, 8), String(value));
+  assert.throws(() => integerOf(Buffer.from([128])), { code: 'EXPECTED_UINT' });
+  for (let length = 1; length <= 40; length++)
+    for (const first of [0, 1, 127]) {
+      const value = Buffer.concat([Buffer.from([first]), c.random(length)]);
+      assert.equal(integerOf(value), fold([...value], 8));
+      assert.equal(integerOf(new Uint8Array(value)), fold([...value], 8));
+    }
+  const arc = (length, first, fill = () => c.random(1)[0]) =>
+    Array.from({ length }, (_, i) => {
+      const octet = i === 0 ? first : fill();
+      return i === length - 1 ? octet & 127 : octet | 128;
+    });
+  for (let length = 1; length <= 40; length++)
+    for (const first of [1, 64, 127, 129, 255])
+      for (const fill of [undefined, () => 0, () => 127]) {
+        const arcs = [arc(length, first, fill), arc(1, 5), arc(length, first, fill)],
+          value = Buffer.from(arcs.flat());
+        assert.equal(
+          c.relativeOidText({ tag: 13, value }),
+          arcs.map((octets) => fold(octets, 7)).join('.'),
+        );
+      }
+  assert.equal(c.oidText({ tag: 6, value: Buffer.from([0x88, 0x37]) }), '2.999');
+  for (const [value, code] of [
+    [[], 'BAD_OID'],
+    [[42, 129], 'BAD_OID'],
+    [[42, 129, 129], 'BAD_OID'],
+    [[128], 'OID_NONMINIMAL'],
+    [[42, 128, 1], 'OID_NONMINIMAL'],
+    [[128, 129], 'OID_NONMINIMAL'],
+  ])
+    assert.throws(() => c.relativeOidText({ tag: 13, value: Buffer.from(value) }), { code });
+  assert.equal(c.relativeOidText({ tag: 13, value: Buffer.from([129, 128, 0]) }), '16384');
+});
+
+test('the time to read a long OID arc does not grow with the square of its length', () => {
+  const value = Buffer.alloc(1024 * 1024, 0xff),
+    started = performance.now();
+  value[value.length - 1] = 0x7f;
+  assert.equal(c.relativeOidText({ tag: 13, value }).length, 2_209_570);
+  assert(performance.now() - started < 20_000);
+});
+
+test('the text of a trust anchor ID is limited before it is encoded', () => {
+  const longest = Array(32).fill('127').join('.');
+  assert.equal(longest.length, 127);
+  assert.deepEqual(trustAnchorID(longest), Buffer.alloc(32, 127));
+  assert.equal(trustAnchorID(String(2n ** 224n - 1n)).length, 32);
+  const started = performance.now();
+  for (const id of [longest + '.1', longest + '7', String(2n ** 224n), '0'.repeat(127), '9'.repeat(2_000_000)])
+    assert.throws(() => trustAnchorID(id), { code: 'TRUST_ANCHOR_ID' });
+  assert(performance.now() - started < 10_000);
 });

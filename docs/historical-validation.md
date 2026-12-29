@@ -14,6 +14,22 @@ visibility INDETERMINATE, while independently invalid original mathematics remai
 INVALID. Typed INVALID and UNSUPPORTED failures of a supplied initial proof retain
 their outcome and reason, even when a later TSA status callback returns GOOD.
 Absent proof and unavailable trust remain distinct INDETERMINATE outcomes.
+
+A revocation of a TSA key [that the relying party has registered](timestamp-time.md#when-the-relying-party-registers-a-revocation)
+counts as follows. P is the time in the first archive timestamp. When its key is
+known at the current knowledge time K to be revoked, and no later timestamp under
+another key proves it from before that, P is no proof and `historicalAuthorization`
+is not VALID, although the revocation was not known at H. The document timestamp is
+judged for `historicalAuthorization` as it was known at H, and for
+`currentAdmissibility` as it is known at K. So a revocation of its key that became
+known after H leaves `historicalAuthorization` as it was when P is not later than H.
+The view at H uses the callbacks of `historicalTrust`, the `authorityResolver` of the call
+and what the two evidence records say. What a callback of `currentTrust` says is known at
+K only: it can take P away, and it does not count for the document timestamp at H. A revocation that only a CRL from after H
+shows leaves `historicalAuthorization` as it was too. An
+[organization history](organization-history.md#preservation-and-limitations) is not VALID
+in either view then.
+
 Signed `publishedAt` and `iat` fields alone cannot establish that the
 status bytes were available by H. The earlier document timestamp excludes those
 refreshable leaves. A later full-package archive cannot backfill an earlier history
@@ -63,11 +79,17 @@ carries the same token:
   layer is not VALID. A renewal that came too late after H does not change the
   historical result.
 
+The view at H uses what is known at H, with one limit. When the evidence record fails at K, only the
+first archive timestamp is judged at H, without the later ones. The view at H then lacks what a later
+timestamp had proven by H, and also a CRL in it that was known by H. It can therefore be worse or
+better than with an earlier K. The overall result is not VALID then, because `preservation` is not.
+
 When a CRL puts the key of the document timestamp in doubt, the same proof is used, also for the end
 of the TSA certificate, but only from
 archive timestamps [that prove something without that key](timestamp-time.md#evidence-that-the-token-existed-before-the-revocation).
 The CRLs inside the first archive timestamp are judged at H too, so a revocation that is known
-by then is also in `historicalBytesVisibility`.
+by then is also in `historicalBytesVisibility`. When only a later archive timestamp proves the
+original bytes at H, the authority of the original status has to hold at the bound of that one too.
 
 Without it the result is `INDETERMINATE/DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE`. When
 another reason decides the overall result, the `time` dimension can be absent, so its
@@ -108,10 +130,19 @@ at K does not fill a missing initial-TSA status interval at H.
 
 The status authority is checked independently at S using H knowledge. Only after
 the complete original is admitted under H and the supplemental proof passes is
-the additional B = min(P, Ps) query admitted, also with H knowledge. This permits ordinary status-role retirement after Ps but no
-later than P when the earlier proof and all other requirements pass. A later
-supplemental proof cannot move the bound past P. Neither endpoint establishes an
-exact signing instant or continuous role authorization between the endpoints.
+it asked again, also with H knowledge, at min(P, Ps). When a CRL puts the key of
+the first archive timestamp in doubt and only a later one proves the original
+bytes at H, it is also asked at the bound of that one, or at Ps if Ps is
+earlier. When that later timestamp has the earlier bound, only the bound of the
+first one is used. B is the time of the last of these queries, also when an
+earlier one fails with another error, so it does not show that the last query
+was made. It is min(P, Ps) when there
+is one, and it can be later than P when there are two, but it is never later
+than Ps. This permits ordinary status-role retirement after Ps, also when it is
+before the bound of the original bytes, when the earlier proof and all other
+requirements pass. A later supplemental proof cannot move B past the bound of
+the original bytes. No query establishes an exact signing instant or continuous
+role authorization between the times.
 The complete original still requires P <= H and its own TSA admission under H;
 a supplemental status proof cannot make an unproven original historically visible.
 
@@ -127,12 +158,12 @@ the latter retains the shared `ORG_PROTECTION_DEADLINE_MISSING` reason.
 
 When selected, `originalStatusProof` reports the proof outcome and, on success,
 `proofOfExistenceUpperBound` Ps. `originalStatusAdmission` records each matching
-status-authority evaluation with S, H, B (null if no bound was admitted), and
-separate `proof` and `authority` outcomes. The SDK may request the same status
-authority more than once. The proof outcome participates in overall acceptance
-even when an unsupported context produces no matching authority query. The
-existing preservation, historical-authorization and current-admissibility results
-remain separate.
+status-authority evaluation with S, H, B (null if no further query was
+admitted), and separate `proof` and `authority` outcomes. The SDK may request
+the same status authority more than once. The proof outcome participates in
+overall acceptance even when an unsupported context produces no matching
+authority query. The existing preservation, historical-authorization and
+current-admissibility results remain separate.
 
 For an authenticated original status, S is checked independently even when the
 selected proof is unavailable or invalid. A rejected proof does not invent B or
@@ -247,7 +278,11 @@ verified with as `certificate`. Authority for that TSA comes only from
 `publicationAuthorityResolver`, a TIMESTAMP_AUTHORITY resolver configured outside
 the retained history: the resolver must admit the certificate in the trust
 domain at `poeUpperBound`, and a revocation probe at the knowledge time must obtain
-a status that does not report it revoked. The history cannot appoint, extend or replace that TSA, and a
+a status that does not report it revoked. The probe is asked only when `poeUpperBound` is
+before the knowledge time and the first answer admits the TSA. It is the same query with
+`revocationProbe: true` and the later `stateTime`, as
+[for other timestamps](timestamp-time.md#when-the-relying-party-registers-a-revocation).
+The history cannot appoint, extend or replace that TSA, and a
 publication pin only selects the token's certificate. The callback receives the
 validation time as `at`; how it bounds the token's time against it is the
 caller's responsibility, and a refusal by the callback stands. The callback also

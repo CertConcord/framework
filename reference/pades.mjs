@@ -223,6 +223,7 @@ function materialFor(
       knowledgeTime: times.knowledgeTime,
       ...(covered ? { evidenceTime: covered.time } : {}),
       ...(signatureEvidenceTime !== undefined ? { signatureEvidenceTime } : {}),
+      otherCertificates: copy(current.certificates),
       policy: copy(policy),
     });
     if (purpose === 'SIGNER') {

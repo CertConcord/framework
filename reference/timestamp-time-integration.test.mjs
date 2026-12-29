@@ -93,7 +93,13 @@ for (const format of ['DER', 'XML']) {
     assert.equal(result.preservation, 'VALID');
     assert(result.proofOfExistenceUpperBound >= f.epoch + 0.002);
     assert.notEqual(result.proofOfExistenceUpperBound, f.epoch + 0.001 + 0.001);
-    assert.equal(f.queries.at(-1).stateTime, result.proofOfExistenceUpperBound);
+    assert.deepEqual(
+      f.queries.map((q) => [q.stateTime, q.revocationProbe]),
+      [
+        [result.proofOfExistenceUpperBound, undefined],
+        [f.preservation.at, true],
+      ],
+    );
     if (format === 'DER')
       assert.equal(
         a.verifyERSOriginalProof(record, data, f.preservation).proofOfExistenceUpperBound,
@@ -226,10 +232,15 @@ test('complete DOCUMENT authority and status queries use authenticated outward e
       assert.notEqual(info.poeLowerBound, info.genTime - info.accuracy);
       assert.deepEqual(
         queries.map((q) => q.stateTime),
-        [info.poeLowerBound, info.poeUpperBound],
+        [info.poeLowerBound, info.poeUpperBound, epoch + 1],
       );
-      assert.equal(f.queries.at(-1).stateTime, info.poeUpperBound);
-      assert.equal(f.queries.at(-1).knowledgeTime, epoch + 1);
+      assert.deepEqual(
+        f.queries.map((q) => [q.stateTime, q.knowledgeTime]),
+        [
+          [info.poeUpperBound, epoch + 1],
+          [epoch + 1, epoch + 1],
+        ],
+      );
       const future = run({ knowledgeTime: epoch });
       assert.equal(future.overall, 'INVALID');
       assert.equal(future.reason, 'TSA_TIME_OR_REVOCATION');

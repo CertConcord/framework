@@ -94,6 +94,25 @@ unsupported, or malformed status from another encoding. Status callbacks
 receive the original record's KeyID and the operation's unchanged role, scope,
 state time, and knowledge time; raw status remains bound to that record's KeyID
 and trust domain. Existing exact-KeyID negative decisions retain their precedence.
+A `TIMESTAMP_AUTHORITY` query with `revocationProbe: true` asks whether a TSA key was
+revoked by a time at which a token [is proven to have existed](timestamp-time.md#when-the-relying-party-registers-a-revocation).
+A resolver that gives the status of the key at the `stateTime` of the query needs no special
+case. For this question `createAuthorityResolver` looks at the status of every known
+appointment of the same identity, role and scope, also of one that has ended or has not
+started, and reports one that is not good before the end or the start of an appointment.
+A callback that answers `INVALID` with `AUTHORITY_EXPIRED` or `AUTHORITY_ALGORITHM_EXPIRED`
+says that the appointment or the algorithm has ended, which is no such status.
+When no appointment has the role or the scope, it reports the status of those that it has
+first. It does not report that several appointments of the TSA overlap, and no `INDETERMINATE`
+with `AUTHORITY_STATUS_STALE` for one when another one of the same identity, role and scope
+has a good status. To the other certificates and encodings of a key it carries
+`AUTHORITY_REVOKED` alone. Any other reason in the status of a record counts for every
+appointment of the same identity, role and scope, and for no other one. For another role
+`revocationProbe` changes nothing. A later checkpoint of a retained history
+that no longer appoints the TSA answers it with `INVALID/AUTHORITY_EXPIRED`, because it
+revokes nothing. That answer needs a history that covers the knowledge time and has no
+withdrawal that is published later. When the later checkpoint cannot be used, the latest
+status of the key has to be good as well.
 The [fixed generic-policy vectors](../reference/vectors/direct-authority-key-incidents.json)
 use explicit synthetic P-256 selections; they do not change the governed
 pure ML-DSA-87 profile or authorize an alternative encoding by themselves.

@@ -1,0 +1,227 @@
+{
+ "description": "An approval object is only of an OAuth authorization, an operation ID in the authenticator data has to be the one of the request, and ceremony evidence needs a registered signing key.",
+ "note": "core and hosts are vectors of the models of cases.json and host-cases.json, with the base values of these files.",
+ "core": [
+  {
+   "id": "credentials-authorize-with-an-approval-object",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ]
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    },
+    {
+     "action": "lookup",
+     "expect": "unknown"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "credentials-authorize-with-an-approval-object-of-the-short-type",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "type": "credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ]
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    },
+    {
+     "action": "lookup",
+     "expect": "unknown"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "credentials-authorize-with-hashes-and-an-approval-object",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": [
+     "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+    ],
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ]
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    },
+    {
+     "action": "lookup",
+     "expect": "unknown"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "credentials-authorize-with-hashes-only",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "hashes": [
+     "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+    ]
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "expect": "unresolved"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "credentials-authorize-with-an-approval-object-for-another-service",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ],
+    "locations": [
+     "https://other.example/csc/v2"
+    ]
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    },
+    {
+     "action": "lookup",
+     "expect": "unknown"
+    }
+   ],
+   "invocations": 0
+  }
+ ],
+ "hosts": [
+  {
+   "id": "operation-id-only-in-the-outcome",
+   "kind": "outcome",
+   "outcomePatch": {
+    "authDataOp": "00112233445566778899aabbccddeeff"
+   },
+   "expect": "operation-mismatch"
+  },
+  {
+   "id": "operation-id-null-only-in-the-outcome",
+   "kind": "outcome",
+   "outcomePatch": {
+    "authDataOp": null
+   },
+   "expect": "operation-mismatch"
+  },
+  {
+   "id": "operation-id-only-in-the-outcome-without-user-presence",
+   "kind": "outcome",
+   "outcomePatch": {
+    "authDataOp": "00112233445566778899aabbccddeeff",
+    "flags": {
+     "up": false,
+     "uv": true
+    }
+   },
+   "expect": "policy-unmet"
+  },
+  {
+   "id": "ceremony-result-with-an-operation-id-of-its-own",
+   "kind": "ceremony",
+   "steps": [
+    {
+     "action": "begin",
+     "challenge": "op-01",
+     "expect": "unresolved"
+    },
+    {
+     "action": "deliver",
+     "challenge": "op-01",
+     "outcomePatch": {
+      "authDataOp": "00112233445566778899aabbccddeeff"
+     },
+     "expect": "operation-mismatch"
+    },
+    {
+     "action": "lookup",
+     "challenge": "op-01",
+     "expect": "unresolved"
+    },
+    {
+     "action": "deliver",
+     "challenge": "op-01",
+     "expect": "completed"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "ceremony-evidence-without-a-registered-key",
+   "kind": "claim",
+   "host": "v6",
+   "claim": "ceremony-evidence",
+   "hostPatch": {
+    "signingKeyRegistered": false
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "completed-ceremony-and-a-result-with-an-operation-id-of-its-own",
+   "kind": "ceremony",
+   "steps": [
+    {
+     "action": "begin",
+     "challenge": "op-01",
+     "expect": "unresolved"
+    },
+    {
+     "action": "deliver",
+     "challenge": "op-01",
+     "expect": "completed"
+    },
+    {
+     "action": "deliver",
+     "challenge": "op-01",
+     "outcomePatch": {
+      "authDataOp": "00112233445566778899aabbccddeeff"
+     },
+     "expect": "operation-mismatch"
+    },
+    {
+     "action": "lookup",
+     "challenge": "op-01",
+     "expect": "completed"
+    }
+   ],
+   "invocations": 1
+  }
+ ]
+}

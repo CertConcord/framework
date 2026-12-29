@@ -5,7 +5,7 @@ import { BASE_PROFILE, HOLDER_APPROVAL_ELEMENT, HOLDER_APPROVAL_NAMESPACE, SIGNI
   SIGNING_NAMESPACE, certifiedKeys, isLegacyClassicalProfile, isDeferredMissingStatusFailure, prepareDocumentSignature,
   NOT_CHECKED, refuseHolderApproval, requireCheckStated, selectCredentialCheck,
   verifyIssuerSigned, verifyIssuerSignedDeferred, verifyIssuerSignedForApproval,
-  reportConstraintLast, verifySignedDocumentPart } from './base.mjs';
+  reportConstraintLast, requireProfileDeviceKey, verifySignedDocumentPart } from './base.mjs';
 import { requireThat, validationFailure } from './errors.mjs';
 import { isP256 } from './key-relation.mjs';
 import { isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
@@ -127,7 +127,7 @@ function holderAuthentication(deviceSigned, credential, options, knowledgeTime, 
   const sessionTranscript = options.sessionTranscript;
   requireThat(isNativeBuffer(sessionTranscript), 'MDOC_SESSION_TRANSCRIPT');
   const retainedTranscript = nativeUint8Copy(boundedCborView(sessionTranscript));
-  const { issuerKey, certificate, at, docType = SIGNING_DOCTYPE,
+  const { issuerKey, certificate, at, docType = SIGNING_DOCTYPE, namespace = SIGNING_NAMESPACE,
     profileID = BASE_PROFILE, allowLegacyClassical = false, classicalDeadlines, classicalCoverage,
     historicalS2, holderApproval } = options;
   refuseHolderApproval(holderApproval);
@@ -142,9 +142,11 @@ function holderAuthentication(deviceSigned, credential, options, knowledgeTime, 
     verifyIssuerSignedForApproval(retainedCredential, { issuerKey, certificate, at, docType }) :
     historicalS2 === 'DEFERRED_V2' ?
     verifyIssuerSignedDeferred(retainedCredential, { issuerKey, certificate, at, docType }) :
-    verifyIssuerSigned(retainedCredential,
-      { issuerKey, certificate, at, docType, classicalDeadlines: deadlines, classicalCoverage: coverage });
-  requireThat(facts.claims.get(SIGNING_NAMESPACE)?.get('profile_id') === profileID, 'MDOC_HOLDER_PROFILE');
+    requireProfileDeviceKey(pqProfile, 'MDOC_HOLDER_PQC_REQUIRED', () => verifyIssuerSigned(retainedCredential,
+      { issuerKey, certificate, at, docType, classicalDeadlines: deadlines, classicalCoverage: coverage }));
+  const claims = facts.claims.get(namespace);
+  requireThat(claims instanceof Map, namespace === SIGNING_NAMESPACE ? 'MDOC_HOLDER_PROFILE' : 'MDOC_SIGNING_NAMESPACE');
+  requireThat(claims.get('profile_id') === profileID, 'MDOC_HOLDER_PROFILE');
   requireThat(pqProfile || (allowLegacyClassical === true && isLegacyClassicalProfile(profileID)),
     'MDOC_HOLDER_PROFILE_UNSUPPORTED', 'UNSUPPORTED');
   if (pqProfile) requireThat(facts.issuerAlgorithm === pqProfile.algorithm &&
@@ -240,6 +242,7 @@ function presentedSignedDocument(document, signature, credential, deviceSigned, 
         certificate: selectedOptions.certificate,
         at: selectedOptions.stateTime, sessionTranscript: retainedTranscript,
         docType: selectedOptions.docType ?? SIGNING_DOCTYPE,
+        namespace: selectedOptions.namespace,
         profileID: selectedOptions.profileID ?? BASE_PROFILE,
       }, undefined, approved ? {} : undefined);
     } catch (holderError) {
@@ -258,6 +261,7 @@ function presentedSignedDocument(document, signature, credential, deviceSigned, 
     certificate: signed.certificateBytes,
     at: selectedOptions.stateTime, sessionTranscript: retainedTranscript,
     docType: selectedOptions.docType ?? SIGNING_DOCTYPE,
+    namespace: selectedOptions.namespace,
     profileID: selectedOptions.profileID ?? BASE_PROFILE,
     allowLegacyClassical: selectedOptions.allowLegacyClassical,
     classicalDeadlines: selectedOptions.classicalDeadlines,

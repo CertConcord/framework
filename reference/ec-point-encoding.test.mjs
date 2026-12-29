@@ -54,7 +54,10 @@ const SPKI = 'INVALID/CERTIFICATE_SPKI',
     'an mdoc certificate': ['VALID/', SPKI],
     'the certificate of an mdoc signing document': ['VALID/', 'INVALID/MDOC_CERTIFICATE'],
     'the certificate of an mdoc whose structure is read': ['VALID/', 'INVALID/MDOC_CERTIFICATE'],
+    'the key of an mdoc issuer': ['VALID/', 'INVALID/MDOC_ISSUER_KEY'],
     'the key of an mdoc document signature': ['VALID/', 'INVALID/MDOC_DOCUMENT_KEY'],
+    'the key of an mdoc document signature, passkey': ['VALID/', 'INVALID/MDOC_DOCUMENT_KEY'],
+    'the key that is to sign an mdoc document': ['VALID/', 'INVALID/MDOC_DOCUMENT_KEY'],
     'the signing key in an mdoc credential': ['VALID/', 'INVALID/MDOC_DOCUMENT_KEY'],
     'a JWK': ['VALID/', MALFORMED],
     'a COSE key': ['VALID/', MALFORMED],
@@ -142,6 +145,8 @@ test('A trust root that cannot be read does not hide a fault of the issuer certi
   const expected = [
     'UNSUPPORTED/MDOC_ISSUER_KEY_UNSUPPORTED',
     'INVALID/X5C_NO_REVOCATION_CONFLICT',
+    'INVALID/MDOC_ISSUER_PIN',
+    'INVALID/MDOC_ISSUER_PIN',
   ];
   assert.deepEqual(child('the available checks'), [
     Object.fromEntries(
@@ -161,6 +166,7 @@ for (const entry of [
   'the inspection of an RFC 3161 token',
   'the key in retained activation evidence',
   'the key of an mdoc document signature',
+  'the key of an mdoc document signature, passkey',
 ])
   test(`EC point encoding: ${entry}, with its own signature`, () =>
     assert.deepEqual(child(entry, 'its own signature'), entries[entry]));
@@ -335,6 +341,11 @@ test('Public key imports outside the shared functions are reported', () => {
     'class Other extends X509Certificate {}',
     'const load = createPublicKey;',
     'const Native = X509Certificate;',
+    'publicForComparison(raw)',
+    'const load = publicForComparison;',
+    'certificateFromDER(raw).uncheckedKey',
+    'const { uncheckedKey } = certificate;',
+    "import { publicForComparison as load } from './core.mjs';",
     "import { createPublicKey as load } from 'node:crypto';",
     "import { X509Certificate as Native } from 'node:crypto';",
     "import {\n  sign,\n  createPublicKey as load,\n} from 'node:crypto';",
@@ -345,12 +356,15 @@ test('Public key imports outside the shared functions are reported', () => {
     'publicFromDER(raw)',
     'certificateFromDER(raw).publicKey',
     "import { X509Certificate, createPublicKey } from 'node:crypto';",
+    "import { publicFromDER, publicForComparison } from './core.mjs';",
     'value instanceof X509Certificate',
     "import { createHash as hash, X509Certificate } from 'node:crypto';",
   ])
     assert.deepEqual(faults(source), [], source);
   assert.equal(faults('createPublicKey(this.privateKey)', 'issuance.mjs').length, 0);
   assert.equal(faults('createPublicKey(this.privateKey)', 'other.mjs').length, 1);
+  assert.equal(faults('certificateFromDER(root.raw).uncheckedKey', 'pki.mjs').length, 0);
+  assert.equal(faults('certificateFromDER(leaf.raw).uncheckedKey', 'pki.mjs').length, 1);
   assert.deepEqual(faults('createPublicKey(raw)', 'module.test.mjs'), []);
   assert(
     directKeyImports([]).includes(

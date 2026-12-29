@@ -1,5 +1,5 @@
 import {
-  ProtocolError, requireThat, fields, statusLifetimeAdmitted, dcbor, decodeCBOR, equal, keyID, publicFromDER, parseDER, intValue,
+  ProtocolError, requireThat, fields, statusLifetimeAdmitted, dcbor, decodeCBOR, equal, keyID, publicFromDER, publicForComparison, parseDER, intValue,
 } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
 import { isPromise, isProxy } from 'node:util/types';
@@ -42,6 +42,27 @@ export function equivalentPublicKey(left, right) {
   if (!isRSA(left) || !isRSA(right)) return false;
   const a = rsaPublicMaterial(left), b = rsaPublicMaterial(right);
   return a !== null && b !== null && equal(a, b);
+}
+
+/**
+ * A string that is the same for two keys when equivalentPublicKey holds, so that many keys can be
+ * grouped without comparing each with each. An exported EC key keeps the form of its point, so the
+ * coordinates are taken. The exception is an EC key on a curve that JWK does not name: its two point
+ * forms give two strings. The verifiers that compare the timestamps of several TSA certificates
+ * refuse such a key. verifyERS and verifyXMLERS accept it, but take one certificate.
+ */
+export function publicKeyIdentity(key) {
+  const type = key.asymmetricKeyType;
+  if (type === 'rsa' || type === 'rsa-pss') {
+    const material = rsaPublicMaterial(key);
+    if (material !== null) return 'rsa:' + material.toString('hex');
+  }
+  if (type === 'ec')
+    try {
+      const { crv, x, y } = key.export({ format: 'jwk' });
+      return ['ec', crv, x, y].join(':');
+    } catch { /* The curve has no name in JWK. */ }
+  return key.export({ type: 'spki', format: 'der' }).toString('hex');
 }
 
 /** Evaluate an already authenticated status statement; this function does not authenticate it. */
@@ -109,7 +130,7 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
       publicKey = certificate.publicKey;
     } else {
       requireThat(Buffer.isBuffer(record.publicKeyDER) && !record.certificate, 'AUTHORITY_RAW_KEY');
-      publicKey = publicFromDER(record.publicKeyDER);
+      publicKey = publicForComparison(record.publicKeyDER);
     }
     if (record.algorithmValidUntil !== undefined)
       requireThat(time(record.algorithmValidUntil), 'AUTHORITY_ALGORITHM_DEADLINE');
@@ -117,7 +138,8 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
       status: typeof status === 'function' ? status : status === undefined ? undefined : copy(status) };
   });
   return Object.freeze((query) => {
-    const { certificate, publicKeyDER, role, scope, stateTime, knowledgeTime } = query ?? {};
+    const { certificate, publicKeyDER, role, scope, stateTime, knowledgeTime, revocationProbe } =
+      query ?? {};
     if (!instant(stateTime) || !instant(knowledgeTime) || stateTime > knowledgeTime)
       return result('INVALID', 'AUTHORITY_TIME');
     if (!validScope(scope) || !equal(scope.trustDomainID, domain))
@@ -167,29 +189,55 @@ export function createAuthorityResolver({ trustDomainID, authorities }) {
     if (!identities.length) return result('INDETERMINATE', 'AUTHORITY_MISSING');
     const known = identities.filter((r) => r.knownAt <= knowledgeTime);
     if (!known.length) return result('INDETERMINATE', 'AUTHORITY_NOT_YET_KNOWN');
+    // The second question about a TSA is about the status of its key. A status that is not good or
+    // cannot be told is therefore reported before what the appointments say. The answer that an
+    // appointment or an algorithm has ended is no such status.
+    const probe = revocationProbe === true && role === 'TIMESTAMP_AUTHORITY';
+    const unsettled = (decisions) => probe
+      ? ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']
+        .map((overall) => decisions.find((decision) =>
+          decision.overall === overall && !isOrdinaryEnd(decision)))
+        .find(Boolean)
+      : undefined;
     const roles = known.filter((r) => r.roles.includes(role));
-    if (!roles.length) return result('INVALID', 'AUTHORITY_ROLE');
+    if (!roles.length) return unsettled(known.map(statusFor)) ?? result('INVALID', 'AUTHORITY_ROLE');
     const scoped = roles.filter((r) => r.scopes.some((grant) =>
       Object.entries(grant).every(([key, value]) => Object.hasOwn(scope, key) && same(value, scope[key]))));
-    if (!scoped.length) return result('INVALID', 'AUTHORITY_SCOPE');
-    const active = scoped.filter((r) => stateTime >= r.validFrom && stateTime < r.validUntil &&
-      (!r.parsed || (stateTime >= r.parsed.notBefore && stateTime <= r.parsed.notAfter)));
-    if (!active.length && scoped.every((r) => stateTime < Math.max(r.validFrom, r.parsed?.notBefore ?? 0)))
+    if (!scoped.length) return unsettled(roles.map(statusFor)) ?? result('INVALID', 'AUTHORITY_SCOPE');
+    // For that question a good status of one appointment replaces a stale one of another. Any other
+    // status counts, also that of an appointment that has ended or has not started.
+    const good = probe && scoped.map(statusFor).find(({ overall }) => overall === 'VALID');
+    const keyStatus = (r) => {
+      const decision = statusFor(r);
+      return good && decision.overall === 'INDETERMINATE' && decision.reason === 'AUTHORITY_STATUS_STALE'
+        ? good : decision;
+    };
+    const doubt = unsettled(scoped.map(keyStatus));
+    if (doubt) return doubt;
+    const startOf = (r) => Math.max(r.validFrom, r.parsed?.notBefore ?? 0);
+    const holds = (r, at) => at >= startOf(r) && at < r.validUntil && (!r.parsed || at <= r.parsed.notAfter);
+    // The unknown state time of a lower-bound query can lie in a term that starts later.
+    const ended = (reason) => result('INVALID', lowerBoundQueries.has(query) && scoped.some((r) =>
+      startOf(r) > stateTime && holds(r, startOf(r)) && startOf(r) < (r.algorithmValidUntil ?? Infinity))
+      ? 'AUTHORITY_NOT_YET_VALID' : reason);
+    const active = scoped.filter((r) => holds(r, stateTime));
+    if (!active.length && scoped.every((r) => stateTime < startOf(r)))
       return result('INVALID', 'AUTHORITY_NOT_YET_VALID');
-    if (!active.length) return result('INVALID', 'AUTHORITY_EXPIRED');
+    if (!active.length) return ended('AUTHORITY_EXPIRED');
     const outcomes = active.map((record) => {
       if (record.algorithmValidUntil !== undefined && stateTime >= record.algorithmValidUntil)
-        return result('INVALID', 'AUTHORITY_ALGORITHM_EXPIRED');
-      const outcome = statusFor(record);
+        return ended('AUTHORITY_ALGORITHM_EXPIRED');
+      const outcome = keyStatus(record);
       return outcome.overall === 'VALID'
         ? result('VALID', 'AUTHORITY_ADMITTED', { role, mode: record.mode, coverageUntil: outcome.coverageUntil })
         : outcome;
     });
     // Several active appointments conflict, but an established INVALID or a required
-    // UNSUPPORTED capability among them still takes precedence (trust-core).
+    // UNSUPPORTED capability among them still takes precedence (trust-core). Which of them applies
+    // makes no difference for the status of the key.
     return outcomes.find((outcome) => outcome.overall === 'INVALID') ??
       outcomes.find((outcome) => outcome.overall === 'UNSUPPORTED') ??
-      (active.length > 1 ? result('INDETERMINATE', 'AUTHORITY_CONFLICT') : outcomes[0]);
+      (active.length > 1 && !probe ? result('INDETERMINATE', 'AUTHORITY_CONFLICT') : outcomes[0]);
   });
 }
 
@@ -219,27 +267,71 @@ export function statusAuthorityQueries(certificate, scope, publishedAt, knowledg
 const revocationProbes = new WeakSet();
 const probeExpiry = Object.freeze(['AUTHORITY_EXPIRED', 'AUTHORITY_ALGORITHM_EXPIRED']);
 export const isRevocationProbe = (query) => revocationProbes.has(query);
+// Every token under a key in doubt is in doubt, because the holder of the key chooses the time in it.
+// These probes ask whether a TSA key was known to be revoked at the time by which other evidence proves
+// that the token existed. A token that existed before the revocation is not concerned, so the
+// probe leaves it unproven and not INVALID.
+const existenceProbes = new WeakSet();
+/** A probe of the authority of a TSA at the time by which its token is proven to have existed. */
+export function existenceProbe(query, existedBy) {
+  const probe = revocationProbe({ ...query, revocationProbe: true }, existedBy);
+  existenceProbes.add(probe);
+  return probe;
+}
+/** Whether an answer to a probe says only that an appointment or a deadline has ended. */
+export const isOrdinaryEnd = ({ overall, reason }) =>
+  overall === 'INVALID' && probeExpiry.includes(reason);
+// What an answer says about the appointment of one certificate and not about its key.
+const appointmentReasons = Object.freeze({
+  INVALID: [...probeExpiry, 'AUTHORITY_NOT_YET_VALID', 'AUTHORITY_ROLE', 'AUTHORITY_SCOPE',
+    'HISTORY_AUTHORITY_NOT_YET_ADMITTED'],
+  INDETERMINATE: ['AUTHORITY_MISSING', 'AUTHORITY_NOT_YET_KNOWN'],
+});
+/**
+ * Whether an answer about one certificate says something against its key, for a token under another
+ * certificate of the key: that the key is revoked, or that its status cannot be told.
+ */
+export const isAgainstKey = ({ overall, reason }) =>
+  overall !== 'VALID' && !appointmentReasons[overall]?.includes(reason);
+// An INVALID answer of a retained history that says that the history itself is not usable, for example
+// because a checkpoint in it is not authentic or contradicts an earlier one. It says nothing about the key
+// that was asked about. Only the implementation that reads a history can tell, so the answer is marked,
+// and a decision of any other source never is.
+const historyFailures = new WeakSet();
+/** Mark an answer, or the error made from it, as a failure of the history itself. */
+export function markHistoryFailure(answer) {
+  historyFailures.add(answer);
+  return answer;
+}
+export const isHistoryFailure = (answer) => historyFailures.has(answer);
+/** The error keeps the mark of the answer that it reports. */
+export const keepHistoryFailure = (answer, error) =>
+  isHistoryFailure(answer) ? markHistoryFailure(error) : error;
 /** A revocation probe for the same authority at a later existence bound. */
 export function revocationProbe(query, stateTime) {
   const probe = { ...query, stateTime };
   revocationProbes.add(probe);
   return probe;
 }
-/** Keep the probe role on a defensive copy of a probe query. */
-export function copyRevocationProbe(query, copy) {
-  if (revocationProbes.has(query) && copy && typeof copy === 'object') revocationProbes.add(copy);
+/** A defensive copy of a marked query stays a revocation probe or a lower-bound query. */
+export function copyQueryMarks(query, copy) {
+  if (copy && typeof copy === 'object')
+    for (const marked of [revocationProbes, existenceProbes, lowerBoundQueries])
+      if (marked.has(query)) marked.add(copy);
   return copy;
 }
 
 // The stateTime of a lower-bound query is the earliest time the unknown state time can have.
-// Revocation, expiry, role and scope failures there hold at every later time. An appointment
-// that is not yet valid there may still begin before the state time, so that alone is open.
+// Revocation, role and scope failures there hold at every later time, and so does expiry when no
+// known term with the role and the scope starts later. An appointment that is not yet valid there
+// may still begin before the state time, so that alone is open.
 const lowerBoundQueries = new WeakSet();
 /** Mark a query whose stateTime is only a lower bound of the state time. */
 export function lowerBoundQuery(query) {
   lowerBoundQueries.add(query);
   return query;
 }
+export const isLowerBoundQuery = (query) => lowerBoundQueries.has(query);
 
 function validateRecordFields(record) {
   fields(record, ['mode', 'knownAt', 'validFrom', 'validUntil', 'roles', 'scopes'],
@@ -318,6 +410,10 @@ export function requireAuthority(resolver, query) {
     const described = Object.getOwnPropertyDescriptor(outcome, 'reason');
     const reason = described && Object.hasOwn(described, 'value') &&
       typeof described.value === 'string' && described.value.length ? described.value : undefined;
+    if (existenceProbes.has(query) && decision.value === 'INVALID' && !probeExpiry.includes(reason))
+      throw new AuthorityError(result('INDETERMINATE', 'TSA_REVOKED_NO_POE'));
+    if (existenceProbes.has(query) && decision.value === 'UNSUPPORTED')
+      throw new AuthorityError(result('UNSUPPORTED', reason ?? 'AUTHORITY_DECISION_MISSING'));
     if (decision.value === 'INVALID' && reason === 'AUTHORITY_REVOKED')
       throw new AuthorityError(result('INVALID', 'AUTHORITY_REVOKED'));
     // The probe passes on an obtained status that records no revocation at the bound, or on
@@ -341,7 +437,8 @@ export function requireAuthority(resolver, query) {
     const reason = described && Object.hasOwn(described, 'value') &&
       typeof described.value === 'string' ? described.value : 'AUTHORITY_DECISION_MISSING';
     const open = lowerBound && decision.value === 'INVALID' && reason === 'AUTHORITY_NOT_YET_VALID';
-    throw new AuthorityError(result(open ? 'INDETERMINATE' : decision.value, reason));
+    throw keepHistoryFailure(outcome,
+      new AuthorityError(result(open ? 'INDETERMINATE' : decision.value, reason)));
   }
   return outcome;
 }

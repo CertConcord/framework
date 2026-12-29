@@ -16,7 +16,7 @@ import {
 import { parseCertificate, validateCertificate, verifyCMS } from './pki.mjs';
 import { readControl, evaluateStatus } from './state.mjs';
 import { inspectEvidencePackage } from './evidence-plan.mjs';
-import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
+import { evaluateERSOriginalProof, evaluateERSPreservation } from './archive.mjs';
 import { verifyStatusPreservation } from './status-preservation.mjs';
 import { failureMark } from './timestamp.mjs';
 import { constraintsOnly, faultHold } from './no-revocation.mjs';
@@ -801,13 +801,18 @@ function createHistoryVerifier(options, onAdmission, publications) {
   return Object.freeze({
     verify(input) {
       const checks = new Checks();
-      let original, knowledge, protection, proof, initialProof;
+      let original, knowledge, protection, proof, initialProof, layers;
       // A preserved statement can be verified more than once; its place is reported once.
       const carriedStatus = new Map();
       // Path constraints of the TSA certificates of preserved statements. They are reported with the
       // current view, the only one that reads such statements, after what the statements show.
       const statusFaults = faultHold(),
         proofFaults = faultHold();
+      // What the timestamps in every record of this verification tell about their keys. A revocation
+      // concerns the key, so it counts in all records. It is collected before anything is judged or
+      // retained.
+      const known = { registered: [] };
+      let unproven;
       // Whether an observation, by its semantic hash, is not retained. One that says that something
       // is good is not when a timestamp that dates it has a TSA certificate with a path constraint:
       // the result is refused, so it must not decide a later one. A revocation is retained. The
@@ -816,8 +821,8 @@ function createHistoryVerifier(options, onAdmission, publications) {
         withheld = (hash) => places.get(hash.toString('hex')) === true,
         place = (hash, { status, constrained = false, original }) => {
           const id = hash.toString('hex'),
-            refused = constrained || (original && proofFaults.faults.length > 0);
-          places.set(id, refused && status !== 'REVOKED' && places.get(id) !== false);
+            refused = constrained || (original && (proofFaults.faults.length > 0 || unproven));
+          places.set(id, Boolean(refused) && status !== 'REVOKED' && places.get(id) !== false);
         },
         placeTargets = (observations) => {
           for (const { semanticHash } of observations) place(semanticHash, { original: true });
@@ -836,6 +841,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
         previous = { knowledge: lastKnowledge, retained: retainedKnowledge.size };
       const statusPreservation = {
         place,
+        known,
         hold: constraintsOnly(statusFaults.hold),
         hashValidUntil: preservation.hashValidUntil,
         resolveTimestamp: timestampResolver,
@@ -895,7 +901,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
           const bound = preservation.dataValidUntil ?? protection.validUntil;
           need(integer(bound) && bound > 0, 'ORG_HISTORY_PROTECTION_POLICY');
           requireRecord();
-          return verifyERSOriginalProof(
+          const evaluated = evaluateERSOriginalProof(
             input.evidenceRecord,
             input.originalBytes,
             {
@@ -905,22 +911,61 @@ function createHistoryVerifier(options, onAdmission, publications) {
             },
             constraintsOnly(proofFaults.hold),
           );
+          layers = evaluated;
+          return evaluated.result;
         });
       // The bound of the first timestamp still serves to find a revocation.
       if (proofFaults.faults.length)
         checks.absorb('original-proof', 'time', verificationOutcome(proofFaults.faults[0]));
+      if (knowledge)
+        for (const { cms, evidenceRecord } of [
+          ...knowledge.statusMaterial,
+          ...knowledge.certificateStatusMaterial,
+        ].filter((member) => Buffer.isBuffer(member?.evidenceRecord)))
+          try {
+            evaluateERSPreservation(
+              evidenceRecord,
+              cms,
+              {
+                hashValidUntil: preservation.hashValidUntil,
+                resolveTimestamp: timestampResolver,
+                dataValidUntil: Number.MAX_SAFE_INTEGER,
+                at: knowledge.knowledgeTime,
+              },
+              undefined,
+              undefined,
+              known.registered,
+            );
+          } catch {
+            // Reported where the statement is verified.
+          }
       const archiveChecks = new Checks();
       if (original && knowledge && protection)
         proof = archiveChecks.add('preservation', 'time', () => {
           const bound = preservation.dataValidUntil ?? protection.validUntil;
           need(integer(bound) && bound > 0, 'ORG_HISTORY_PROTECTION_POLICY');
           requireRecord();
-          return verifyERSPreservation(input.evidenceRecord, input.originalBytes, {
-            ...preservation,
-            dataValidUntil: Math.min(bound, protection.validUntil),
-            resolveTimestamp: timestampResolver,
-            at: knowledge.knowledgeTime,
-          });
+          const evaluated = evaluateERSPreservation(
+            input.evidenceRecord,
+            input.originalBytes,
+            {
+              ...preservation,
+              dataValidUntil: Math.min(bound, protection.validUntil),
+              resolveTimestamp: timestampResolver,
+              at: knowledge.knowledgeTime,
+            },
+            undefined,
+            [...known.registered],
+            known.registered,
+          );
+          layers = evaluated;
+          // The bound of the first timestamp is the time of every original object.
+          need(
+            !evaluated.firstDoubted(knowledge.knowledgeTime, known.registered),
+            'TSA_REVOKED_NO_POE',
+            'INDETERMINATE',
+          );
+          return evaluated.result;
         });
       else {
         // A supplied record that is not a nonempty byte string fails at every knowledge time.
@@ -939,6 +984,18 @@ function createHistoryVerifier(options, onAdmission, publications) {
             : { overall: 'INDETERMINATE', reason: 'ORG_HISTORY_PROOF_UNAVAILABLE' },
         );
       }
+      // The bound of the first timestamp is the time in it. When its key is known to be revoked or in
+      // doubt, and nothing proves the timestamp from before that, the bound proves nothing. It still
+      // serves to find a revocation.
+      if (initialProof && knowledge?.knowledgeTime >= initialProof.proofOfExistenceUpperBound) {
+        const about = [knowledge.knowledgeTime, known.registered];
+        unproven =
+          layers.firstRevoked(...about) ??
+          (layers.firstDoubted(...about)
+            ? new VerificationError('TSA_REVOKED_NO_POE', 'INDETERMINATE', 'time')
+            : undefined);
+      }
+      if (unproven) checks.absorb('original-proof', 'time', verificationOutcome(unproven));
       const recordMark = proof ? proof.unevaluatedRevocation : archiveChecks.unevaluatedRevocation;
       const preserved = archiveChecks.result('ORG_HISTORY_PRESERVED', {
         ...proof,
@@ -1198,7 +1255,7 @@ function createHistoryVerifier(options, onAdmission, publications) {
       return checks.result('ORG_HISTORY_VALID', {
         purpose: 'RETAINED_EVIDENCE_VERIFICATION',
         operationTime: A ?? null,
-        proofOfExistenceUpperBound: P ?? null,
+        proofOfExistenceUpperBound: unproven ? null : (P ?? null),
         knowledgeTime: K ?? null,
         historicalAuthorization,
         currentAdmissibility,

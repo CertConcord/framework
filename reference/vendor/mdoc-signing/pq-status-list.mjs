@@ -1,7 +1,8 @@
 import { createPublicKey, verify, X509Certificate } from 'node:crypto';
 import { inflateSync } from 'node:zlib';
 import { intrinsicUint8View, isNativeBuffer, nativeUint8Copy } from './native-bytes.mjs';
-import { certificateRolesHold, hasUnprocessedConstraint, hasUnsupportedCriticalExtension } from './certificate-extensions.mjs';
+import { certificateActiveAt as activeAt, certificateKeyIs, certificatePublicKey, certificateRolesHold, certificateSignatureHolds,
+  certificateValidity, hasUnprocessedConstraint, hasUnsupportedCriticalExtension, subjectPublicKeyInfo } from './certificate-extensions.mjs';
 import { selectParameterSet } from './profiles.mjs';
 
 // Rules shared by the selected status token formats. An entry module owns its encoding.
@@ -22,9 +23,6 @@ const STATUS_SIGNING_EKU = '1.3.6.1.5.5.7.3.45';
 const DOCUMENT_SIGNING_EKU = '1.0.18013.5.1.2';
 const MAX_CERTIFICATE_BYTES = 8 * 1024 * 1024;
 const MAX_PUBLIC_KEY_BYTES = 4096;
-const activeAt = (certificate, time) =>
-  certificate.validFromDate.getTime() / 1000 <= time &&
-  time < certificate.validToDate.getTime() / 1000;
 function selectedCertificate(value) {
   insist(isNativeBuffer(value));
   const view = intrinsicUint8View(value);
@@ -61,9 +59,13 @@ export function statusListValue(compressed, index, bits) {
 }
 const verifiedBy = (certificate, selected) => (signed, signature) => {
   insist(signature.length === selected.signatureLength);
-  const key = certificate.publicKey;
-  insist(key.asymmetricKeyType === selected.keyType && verify(null, signed, key, signature));
+  const key = certificatePublicKey(certificate);
+  insist(key?.asymmetricKeyType === selected.keyType && verify(null, signed, key, signature));
 };
+
+// A token that names ML-DSA-65 or ML-DSA-87 was not signed with a key of another algorithm.
+const refuseSelectedAlgorithm = algorithm =>
+  insist(!['ML-DSA-65', 'ML-DSA-87'].some(name => [name, selectParameterSet(name).algorithm].includes(algorithm)));
 
 // This synchronous single-token evaluation selects mathematics and historical
 // coverage. A separate status signer requires an explicit external policy.
@@ -72,26 +74,31 @@ const verifiedBy = (certificate, selected) => (signed, signature) => {
 //   open(evidence, verified, selected) checks the headers against the selected
 //                            parameter set, passes the signed bytes and the signature
 //                            to verified, then returns the claims under their JWT names
+//   algorithm(evidence)      returns the algorithm that the token names, after the other checks of the headers
 //   entry(reference)         returns the checked list entry that the reference names
 //   value(claims, entry, widths) returns the Status Type value of that entry in the
 //                            authenticated list; widths are the admitted bits values
 //   statusTypes              true when the caller may select the registered Status Types
-//   certificateChain(evidence, selected) optionally returns the certificates that the token names,
+//   certificateChain(evidence) optionally returns the certificates that the token names,
 //                            leaf first; a format without it refuses certificateSource
 //   referenceTrustPoint      true when a certificate in the reference may be the trust point
 export function evaluateStatusToken(format, request, options) {
-  const found = { documentUnsupported: false, constrained: false }, result = judgeStatusToken(format, request, options, found);
-  // The authority of the token holds without the document certificates, so a proved revocation stands. Nothing else does.
-  if (found.documentUnsupported && result.status !== 'REVOKED') return decision('UNSUPPORTED');
+  const found = { documentExtension: false, documentKey: false, constrained: false, tokenTimes: undefined };
+  let result = judgeStatusToken(format, request, options, found);
+  // The authority of the token holds without the document certificates, so a proved revocation stands. A key that is not
+  // implemented also leaves every other fault, but a critical extension that is not processed hides it.
+  if ((found.documentExtension && result.status !== 'REVOKED') || (found.documentKey && result.overall !== 'INVALID')) result = decision('UNSUPPORTED');
   // A constraint that is not critical does not replace a proved fault. The member keeps the status without the constraint,
   // so that a complete entry can still find a fault that it checks later. It is not a result.
-  return found.constrained && ['VALID', 'INDETERMINATE'].includes(result.overall) ?
-    { ...decision('UNSUPPORTED', result.algorithm), unprocessedConstraint: result.status } : result;
+  else if (found.constrained && ['VALID', 'INDETERMINATE'].includes(result.overall))
+    result = { ...decision('UNSUPPORTED', result.algorithm), unprocessedConstraint: result.status };
+  return found.tokenTimes ? { ...result, tokenTimes: found.tokenTimes } : result;
 }
 function judgeStatusToken(format, request, options, found) {
   try {
-    const { selectedURI, statusTypes } = options;
+    const { selectedURI, statusTypes, reportTokenTimes } = options;
     insist(statusTypes === undefined || (statusTypes === 'REGISTERED' && format.statusTypes === true));
+    insist(reportTokenTimes === undefined || reportTokenTimes === true);
     const { evidence: suppliedEvidence, reference, stateTime, knowledgeTime, statusAlgorithm, statusReference } = request;
     // The WG10 text fixes one bit for a list that the MSO names, whatever the caller selects.
     insist(statusReference === undefined || statusReference === 'MSO');
@@ -141,10 +148,12 @@ function judgeStatusToken(format, request, options, found) {
       else {
         insist(certificateSource === 'x5chain' && statusCertificate === undefined &&
           format.certificateChain !== undefined);
-        const named = format.certificateChain(evidence, selected).map(selectedCertificate);
+        const named = format.certificateChain(evidence).map(selectedCertificate);
         statusLeaf = named[0];
         if (named.length > 1) {
-          format.open(evidence, verifiedBy(statusLeaf.certificate, selected), selected);
+          if (certificatePublicKey(statusLeaf.certificate))
+            format.open(evidence, verifiedBy(statusLeaf.certificate, selected), selected);
+          else refuseSelectedAlgorithm(format.algorithm(evidence));
           return decision('UNSUPPORTED');
         }
       }
@@ -160,9 +169,9 @@ function judgeStatusToken(format, request, options, found) {
       const statusCert = statusLeaf.certificate;
       const issuerCert = intermediate?.certificate ?? rootCert;
       const statusIssuerCert = statusTrustPoint?.certificate ?? issuerCert;
-      const rootKey = rootCert.publicKey.export({ type: 'spki', format: 'der' });
-      const documentKey = documentCert.publicKey.export({ type: 'spki', format: 'der' });
-      const statusKey = statusCert.publicKey.export({ type: 'spki', format: 'der' });
+      const rootKey = subjectPublicKeyInfo(rootCert);
+      const documentKey = subjectPublicKeyInfo(documentCert);
+      const statusKey = subjectPublicKeyInfo(statusCert);
       insist(!rootKey.equals(documentKey) && !rootKey.equals(statusKey));
       if (intermediate) {
         insist(selectedDocumentKey && selectedHolderKey);
@@ -172,32 +181,32 @@ function judgeStatusToken(format, request, options, found) {
           selectedCertificate(certificateChain[1])];
         insist(selectedChain[0].bytes.equals(documentLeaf.bytes) &&
           selectedChain[1].bytes.equals(intermediate.bytes));
-        insist(issuerCert.publicKey.asymmetricKeyType === selected.keyType &&
+        insist(certificateKeyIs(issuerCert, selected.keyType) &&
           issuerCert.ca && issuerCert.issuer === rootCert.subject &&
-          issuerCert.verify(rootCert.publicKey) && activeAt(issuerCert, stateTime));
-        const intermediateKey = issuerCert.publicKey.export({ type: 'spki', format: 'der' });
+          certificateSignatureHolds(issuerCert, rootCert) && activeAt(issuerCert, stateTime));
+        const intermediateKey = subjectPublicKeyInfo(issuerCert);
         insist(!rootKey.equals(intermediateKey) && !intermediateKey.equals(documentKey) &&
           !intermediateKey.equals(statusKey));
       }
       if (statusTrustPoint) {
         // A trust point with the key of a selected CA must be that exact certificate.
-        const trustPointKey = statusIssuerCert.publicKey.export({ type: 'spki', format: 'der' });
+        const trustPointKey = subjectPublicKeyInfo(statusIssuerCert);
         insist([root, ...(intermediate ? [intermediate] : [])].every(ca =>
-          !trustPointKey.equals(ca.certificate.publicKey.export({ type: 'spki', format: 'der' })) ||
+          !trustPointKey.equals(subjectPublicKeyInfo(ca.certificate)) ||
           statusTrustPoint.bytes.equals(ca.bytes)));
-        insist(statusIssuerCert.publicKey.asymmetricKeyType === selected.keyType && statusIssuerCert.ca &&
+        insist(certificateKeyIs(statusIssuerCert, selected.keyType) && statusIssuerCert.ca &&
           ![documentKey, statusKey, selectedDocumentKey, selectedHolderKey].some(key =>
             key && trustPointKey.equals(key)));
       }
-      insist(rootCert.publicKey.asymmetricKeyType === selected.keyType && rootCert.ca &&
-        rootCert.subject === rootCert.issuer && rootCert.verify(rootCert.publicKey) &&
-        documentCert.publicKey.asymmetricKeyType === selected.keyType && !documentCert.ca &&
-        documentCert.issuer === issuerCert.subject && documentCert.verify(issuerCert.publicKey) &&
+      insist(certificateKeyIs(rootCert, selected.keyType) && rootCert.ca &&
+        rootCert.subject === rootCert.issuer && certificateSignatureHolds(rootCert, rootCert) &&
+        certificateKeyIs(documentCert, selected.keyType) && !documentCert.ca &&
+        documentCert.issuer === issuerCert.subject && certificateSignatureHolds(documentCert, issuerCert) &&
         activeAt(rootCert, stateTime) && activeAt(documentCert, stateTime) &&
         documentCert.keyUsage.includes(DOCUMENT_SIGNING_EKU) &&
         !documentCert.keyUsage.includes(STATUS_SIGNING_EKU) &&
-        statusCert.publicKey.asymmetricKeyType === selected.keyType && !statusCert.ca &&
-        statusCert.issuer === statusIssuerCert.subject && statusCert.verify(statusIssuerCert.publicKey) &&
+        certificateKeyIs(statusCert, selected.keyType) && !statusCert.ca &&
+        statusCert.issuer === statusIssuerCert.subject && certificateSignatureHolds(statusCert, statusIssuerCert) &&
         statusCert.keyUsage.includes(STATUS_SIGNING_EKU) &&
         !statusCert.keyUsage.includes(DOCUMENT_SIGNING_EKU) &&
         !statusKey.equals(documentKey));
@@ -217,6 +226,17 @@ function judgeStatusToken(format, request, options, found) {
       .map(path => path.filter(Boolean).map(value => value.bytes));
     insist(paths.every(certificateRolesHold));
     found.constrained = paths.some(hasUnprocessedConstraint);
+    const signers = external ? [external.statusLeaf, ...(external.statusTrustPoint ? [external.statusTrustPoint] :
+      [external.intermediate, external.root].filter(Boolean))] : [statusLeaf];
+    const unsupported = values => !values.every(value => certificatePublicKey(value.certificate));
+    if (unsupported([statusLeaf])) {
+      // Nothing in the token is authenticated, so only the certificates and the header can show a fault.
+      // In the default mode the certificate can have ended, because the token can be an old one. It cannot start later.
+      insist(external ? [external.root, external.intermediate, ...signers].filter(Boolean).every(value =>
+        activeAt(value.certificate, knowledgeTime)) : certificateValidity(statusLeaf.certificate).notBefore <= knowledgeTime);
+      refuseSelectedAlgorithm(format.algorithm(evidence));
+      return decision('UNSUPPORTED');
+    }
     const claims = format.open(evidence, verifiedBy(statusLeaf.certificate, selected), selected);
     insist(object(claims) && claims.iss === selectedIssuer && claims.sub === selectedURI &&
       safeTime(claims.iat) && safeTime(claims.exp) && claims.exp > claims.iat &&
@@ -245,9 +265,14 @@ function judgeStatusToken(format, request, options, found) {
         activeAt(external.statusLeaf.certificate, claims.iat) &&
         activeAt(external.statusLeaf.certificate, knowledgeTime));
     }
+    if (reportTokenTimes === true) {
+      const { iat, exp, ttl } = claims;
+      found.tokenTimes = { iat, exp, ttl, ...(Object.hasOwn(claims, 'nbf') ? { nbf: claims.nbf } : {}) };
+    }
     // The last path is the one of the status signer. In the default mode it is the only one.
-    if (hasUnsupportedCriticalExtension(paths.at(-1))) return decision('UNSUPPORTED');
-    found.documentUnsupported = paths.some(hasUnsupportedCriticalExtension);
+    if (hasUnsupportedCriticalExtension(paths.at(-1)) || unsupported(signers)) return decision('UNSUPPORTED');
+    found.documentExtension = paths.some(hasUnsupportedCriticalExtension);
+    found.documentKey = external !== undefined && unsupported([external.documentLeaf, external.root, external.intermediate].filter(Boolean));
     if (external) {
       insist(external.authorize.call(external.receiver, {
         documentIssuer: external.documentIssuer, statusIssuer: external.statusIssuer,

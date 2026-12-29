@@ -1,6 +1,6 @@
-import {X509Certificate, createHash, verify} from 'node:crypto';
+import {ECDH, X509Certificate, createHash, createPublicKey, verify} from 'node:crypto';
 import {types} from 'node:util';
-import {DerError, bitString, children, content, expect, extensions, heldTime,
+import {DerError, bitString, children, content, expect, extensions, encodedTime, heldTime,
   one, oid, positiveInteger, raw, sevenBit, sevenBitFault} from './der.mjs';
 import {ISSUER_EXTENSIONS, SUBJECT_EXTENSIONS, pinnedLink, subjectPolicies} from './pinned-constraints.mjs';
 import {compositeAlgorithm, compositeKeyUsageAllowed, compositePublicKey, compositeVerify,
@@ -49,10 +49,10 @@ const slhDsaKey = key => typeof key?.asymmetricKeyType === 'string' && key.asymm
 // keyAgreement, encipherOnly; decipherOnly in the second byte).
 export const slhDsaForbiddenUsage = bits => (bits[0] & 0x39) !== 0 || ((bits[1] ?? 0) & 0x80) !== 0;
 
-// Classical signature deadlines (PQ-first S2, seconds since the epoch). A classical signature verified for a
+// Classical signature deadlines (PQ-first S2: profile.md, Classical signatures; seconds since the epoch). A classical signature verified for a
 // conclusion counts at a state time before its algorithm's deadline. At or after the deadline it counts only
 // when the caller's classicalCoverage callback shows post-quantum evidence of the signature bound strictly
-// before the deadline. Each algorithm has a tier, as in the Framework S2 tiers: tier A (Ed25519, ECDSA P-256)
+// before the deadline. Each algorithm has a tier: tier A (Ed25519, ECDSA P-256)
 // defaults to 2026-12-02T00:00:00Z and tier B (ECDSA P-384 and P-521, RSA of any length) to
 // 2027-03-15T00:00:00Z. A relying party configures other deadlines per evaluation through classicalDeadlines,
 // whose keys must be keys of CLASSICAL_DEADLINES and whose values must be non-negative safe integers (otherwise
@@ -159,7 +159,7 @@ export function noteComposite(algorithm, role, signature, certificate) {
 }
 // The composite key of a certificate, or null when its key is not in the composite arc. A combination outside the
 // supported set is the caller's unsupported code; a key of a supported combination that does not decode exactly is
-// CERT_MALFORMED (the rule of certificateKey).
+// CERT_MALFORMED, or the DER code of its traditional part when that part cannot be read as DER.
 export const compositeCertificateKey = (cert, unsupported) => compositePublicKey(cert.spkiDer, unsupported);
 // Thrown as a plain error, so that each caller of x509Verified maps it to its own unsupported code.
 const COMPOSITE_UNSUPPORTED = 'composite ML-DSA combination not supported';
@@ -188,9 +188,10 @@ export function x509Verified(role, cert, issuer, {admitSlhDsa = false} = {}) {
     if (ok) noteComposite(composite.algorithm, role, signature.bytes, issuer);
     return ok;
   }
-  assertClassicalSupported(issuer.x509.publicKey);
-  const ok = cert.x509.verify(issuer.x509.publicKey);
-  if (ok) noteClassical(issuer.x509.publicKey, role, bitString(children(one(cert.encoded, 0x30))[2]).bytes, issuer);
+  const issuerKey = certificatePublicKey(issuer);
+  assertClassicalSupported(issuerKey);
+  const ok = cert.x509.verify(issuerKey);
+  if (ok) noteClassical(issuerKey, role, bitString(children(one(cert.encoded, 0x30))[2]).bytes, issuer);
   return ok;
 }
 // A certificate whose issuer key is one of SLH_DSA_SETS: null for any other issuer key, which takes the general path.
@@ -216,7 +217,7 @@ function slhDsaVerified(cert, issuer) {
   if (usage && slhDsaForbiddenUsage(bitString(one(usage.value, 0x03)).bytes)) bad('ISSUER_USAGE_UNPROVEN');
   const signature = bitString(parts[2]);
   if (namedSet !== set || signature.unused !== 0) return false;
-  return verify(null, raw(parts[0]), issuer.x509.publicKey, signature.bytes);
+  return verify(null, raw(parts[0]), certificatePublicKey(issuer), signature.bytes);
 }
 // The SLH_DSA_SETS entry of a certificate whose key is one of the eight sets under its exact RFC 9909 section 5
 // identifier, or null for any other key.
@@ -458,7 +459,9 @@ const IMPLEMENTED_CURVES = new Set(['1.2.840.10045.3.1.7', '1.3.132.0.34', '1.3.
 // RSA, EC on P-256, P-384 or P-521) that cannot be decoded is CERT_MALFORMED; any other key is the caller's
 // unsupported-algorithm code. No OpenSSL decoding error leaves an entry because of a certificate key.
 export function certificateKey(cert, unsupported) {
-  try { return cert.x509.publicKey; }
+  if (cert.keyFault) bad('CERT_MALFORMED');
+  let key;
+  try { key = cert.x509.publicKey; }
   catch {
     let implemented = false;
     try {
@@ -470,10 +473,46 @@ export function certificateKey(cert, unsupported) {
     } catch {}
     bad(implemented ? 'CERT_MALFORMED' : unsupported);
   }
+  return rsaIdentifierChecked(key, cert.spkiDer, unsupported);
 }
 const algorithmOid = node => {
   try { const [first] = children(node); return first?.tag === 0x06 ? oid(first) : null; } catch { return null; }
 };
+
+// The validity of a certificate as the status history uses it, in seconds, from the two validity times. Of the rest of the
+// certificate only the DER structure down to the validity is walked; no other field is read or refused (a wrong
+// privateKeyUsagePeriod, or anything else certificate() refuses, leaves it as it is). For each time:
+// - a time read in its strict form (encodedTime) is that time;
+// - a time with an octet above 0x7f is its held time (der.mjs heldTime, bit 7 cleared), as certificate() reads it, so that the
+//   target is held (profile section P1.2.20); one that even then cannot be read is NaN;
+// - any other time (a form encodedTime does not support, or a structure that cannot be walked) is the platform's (platform, an
+//   X509Certificate of the same bytes): its date when its text is a date, else NaN. Whether the platform reads the time is
+//   judged by its text, never by its date, which differs between Node.js versions for a time it cannot read. The platform is
+//   only asked in this last case.
+// A NaN leaves the history input unreadable where the history uses that time.
+export function validityTimes(bytes, platform) {
+  const fallback = (text, date) => {
+    if (!platform) return NaN;
+    const t = text();
+    return Number.isNaN(Date.parse(t)) ? NaN : Math.floor(date().getTime() / 1000);
+  };
+  let validity = null;
+  try {
+    const tbs = children(expect(children(one(Buffer.from(bytes), 0x30))[0], 0x30));
+    validity = children(expect(tbs[tbs[0]?.tag === 0xa0 ? 4 : 3], 0x30));
+    if (validity.length !== 2) validity = null;
+  } catch {}
+  const time = (i, text, date) => {
+    if (!validity) return fallback(text, date);
+    try { return encodedTime(validity[i]); }
+    catch (error) {
+      if (!sevenBitFault(error)) return fallback(text, date);
+      try { return heldTime(validity[i]).time; } catch { return NaN; }
+    }
+  };
+  return {notBefore: time(0, () => platform.validFrom, () => platform.validFromDate),
+    notAfter: time(1, () => platform.validTo, () => platform.validToDate)};
+}
 
 export function certificate(bytes) {
   const encoded = Buffer.from(bytes);
@@ -552,6 +591,8 @@ export function certificate(bytes) {
   const keyOid = algorithmOid(spki[0]);
   if (keyOid === KEY_OID.ed25519 && keyFields.length !== 1) bad('CERT_MALFORMED');
   if (keyOid === KEY_OID.ec && (keyFields.length !== 2 || keyFields[1].tag !== 0x06)) bad('CERT_MALFORMED');
+  const keyFault = keyOid === KEY_OID.ec ? ecPointFault(oid(keyFields[1]), publicKeyBits.bytes)
+    : RSA_KEY_OIDS.has(keyOid) ? rsaKeyFault(publicKeyBits.bytes) : null;
   // RFC 10073 section 6: a supported composite ML-DSA identifier has no parameters, in the SubjectPublicKeyInfo and
   // in the signature fields, which then name the same algorithm (RFC 5280 section 4.1.1.2). Section 5.2: a composite
   // key's keyUsage, when present, allows a signature use and no encryption or key agreement use.
@@ -567,7 +608,137 @@ export function certificate(bytes) {
   return {encoded, sha256: digest(encoded), serial, issuer, subject,
     publicKeyBits: publicKeyBits.bytes, spkiDer: raw(spkiValue),
     validFrom, validUntil,
-    extensions: ext, x509, versionFault: formMark, timeFault: timeMark};
+    extensions: ext, x509, versionFault: formMark, timeFault: timeMark, keyFault};
+}
+
+// The point of an id-ecPublicKey key (RFC 5480 section 2.2; the point at infinity is no valid key, SEC 1 version 2.0 section
+// 3.2.2): on P-256, P-384 and P-521 the uncompressed form, 04 and both coordinates of L octets, or the compressed form, 02 or 03
+// and x; on another named curve a value that is not empty and whose first octet is not 00 (the point at infinity and any value
+// that begins as it does). Returns
+// 'ec-point' or null. certificate() marks the fault (keyFault) and does not refuse it, so that a reading which never uses the
+// key, such as the status of the certificate, still decides; certificatePublicKey refuses it before the key is used.
+const EC_POINT_OCTETS = {'1.2.840.10045.3.1.7': 32, '1.3.132.0.34': 48, '1.3.132.0.35': 66};
+function ecPointFault(curve, point) {
+  const size = EC_POINT_OCTETS[curve];
+  if (size === undefined) return point.length === 0 || point[0] === 0 ? 'ec-point' : null;
+  const form = point[0];
+  return (form === 4 && point.length === 1 + 2 * size) || ((form === 2 || form === 3) && point.length === 1 + size) ? null : 'ec-point';
+}
+
+// The key mark of a certificate's DER read from its SubjectPublicKeyInfo alone, for a reading that does not parse the
+// certificate with certificate(): 'ec-point' or 'rsa-key' as certificate() would mark it, 'unread' when the certificate's outer DER, its
+// SubjectPublicKeyInfo (two fields, a BIT STRING without unused bits) or an EC key's parameters (exactly a named curve OID)
+// cannot be read strictly, else null.
+export function spkiKeyFault(certificateDer) {
+  try {
+    const outer = children(one(Buffer.from(certificateDer), 0x30)), [tbsNode] = outer;
+    if (outer.length !== 3 || tbsNode?.tag !== 0x30) return 'unread';
+    const tbs = children(tbsNode), spkiNode = tbs[tbs[0]?.tag === 0xa0 ? 6 : 5];
+    if (spkiNode?.tag !== 0x30) return 'unread';
+    const spki = children(spkiNode), [algorithmNode, keyBits] = spki;
+    if (spki.length !== 2 || algorithmNode?.tag !== 0x30 || keyBits?.tag !== 0x03) return 'unread';
+    const bits = content(keyBits);
+    if (bits.length === 0 || bits[0] !== 0) return 'unread';
+    const fields = children(algorithmNode);
+    if (fields[0]?.tag !== 0x06) return 'unread';
+    if (RSA_KEY_OIDS.has(oid(fields[0]))) return rsaKeyFault(bits.subarray(1));
+    if (oid(fields[0]) !== KEY_OID.ec) return null;
+    if (fields.length !== 2 || fields[1].tag !== 0x06) return 'unread';
+    return ecPointFault(oid(fields[1]), bits.subarray(1));
+  } catch (error) { if (error instanceof DerError) return 'unread'; throw error; }
+}
+
+// Whether a candidate whose key certificate() marked holds the same EC point as a responder's key: only the hybrid form (06 or
+// 07 and both coordinates) on P-256, P-384 or P-521, with the same AlgorithmIdentifier bytes, against an uncompressed key with
+// the same x and y, or a compressed key with the same x and the parity of y. The prefix bit of the hybrid octet is not read.
+// No key object is made; the key is used for nothing else.
+export function samePointMarked(candidate, responder) {
+  if (!candidate.keyFault || responder.keyFault) return false;
+  const point = cert => {
+    const [algorithm, key] = children(one(cert.spkiDer, 0x30));
+    const fields = children(algorithm);
+    return {algorithm: raw(algorithm), curve: fields[1]?.tag === 0x06 ? oid(fields[1]) : null, bytes: bitString(key).bytes};
+  };
+  const a = point(candidate), b = point(responder);
+  const size = EC_POINT_OCTETS[a.curve];
+  if (size === undefined || !a.algorithm.equals(b.algorithm)) return false;
+  if ((a.bytes[0] !== 6 && a.bytes[0] !== 7) || a.bytes.length !== 1 + 2 * size) return false;
+  const x = a.bytes.subarray(1, 1 + size), y = a.bytes.subarray(1 + size);
+  if (b.bytes[0] === 4 && b.bytes.length === 1 + 2 * size) return x.equals(b.bytes.subarray(1, 1 + size)) && y.equals(b.bytes.subarray(1 + size));
+  if ((b.bytes[0] === 2 || b.bytes[0] === 3) && b.bytes.length === 1 + size)
+    return x.equals(b.bytes.subarray(1)) && (y[size - 1] & 1) === b.bytes[0] - 2;
+  return false;
+}
+
+// The key of a certificate for a signature check: CERT_MALFORMED for a key that certificate() marked (keyFault), before any
+// key object exists. Every reading of a certificate's key goes through this function or certificateKey.
+export function certificatePublicKey(cert) {
+  if (cert.keyFault) bad('CERT_MALFORMED');
+  return rsaIdentifierChecked(cert.x509.publicKey, cert.spkiDer, CLASSICAL_ALGORITHM_UNSUPPORTED);
+}
+
+// A text that is the same for two certificates that hold the same public key: for an EC key the curve and both coordinates,
+// whatever form the point has, the hybrid form (06 or 07, as in samePointMarked) on P-256, P-384 and P-521 included; for every
+// other key the bits of its SubjectPublicKeyInfo, so that one RSAPublicKey under several identifiers is one key. An EC key that
+// the platform does not read is compared by its bits. null for any other key that certificate() marked, which is not compared.
+export function publicKeyIdentity(cert) {
+  const bits = cert.publicKeyBits, [algorithm] = children(one(cert.spkiDer, 0x30)), fields = children(algorithm);
+  const curve = algorithmOid(algorithm) === KEY_OID.ec && fields[1]?.tag === 0x06 ? oid(fields[1]) : null, size = EC_POINT_OCTETS[curve];
+  if (size !== undefined && [4, 6, 7].includes(bits[0]) && bits.length === 1 + 2 * size) return `${curve} 04${bits.subarray(1).toString('hex')}`;
+  if (cert.keyFault) return null;
+  if (curve !== null) {
+    try {
+      const {namedCurve} = certificatePublicKey(cert).asymmetricKeyDetails;
+      return `${curve} ${ECDH.convertKey(bits, namedCurve, undefined, 'hex', 'uncompressed')}`;
+    } catch {}
+  }
+  return bits.toString('hex');
+}
+
+// RSA public keys (RFC 8017 section 3.1, RFC 4055 section 1.2). A key is RSA under rsaEncryption, id-RSASSA-PSS or the X.500
+// identifier 2.5.8.1.1, which the platform also reads as RSA; their parameters are not read (profile section P6.1). A key the
+// platform reads as RSA under any other identifier is an algorithm this profile does not know. The RSAPublicKey is a
+// SEQUENCE of two positive INTEGERs in their shortest form and nothing more, the modulus n and the public exponent e, where e
+// is odd, at least 3 and less than n. These rules do not make a short modulus safe: no modulus length is required here.
+const RSA_KEY_OIDS = new Set(['1.2.840.113549.1.1.1', '1.2.840.113549.1.1.10', '2.5.8.1.1']);
+// 'rsa-key' when the RSAPublicKey of a key under one of those identifiers breaks a rule, else null. key: the BIT STRING's
+// bytes. Read without a key object.
+function rsaKeyFault(key) {
+  try {
+    const parts = children(one(key, 0x30));
+    if (parts.length !== 2) return 'rsa-key';
+    const n = BigInt(`0x${positiveInteger(parts[0])}`), e = BigInt(`0x${positiveInteger(parts[1])}`);
+    return e % 2n === 1n && e >= 3n && e < n ? null : 'rsa-key';
+  } catch (error) { if (error instanceof DerError) return 'rsa-key'; throw error; }
+}
+// A key that the platform reads as RSA under an identifier other than those three is unsupported. No such identifier is known
+// to reach this check today; it stays so that a platform that reads one more cannot bring in an unchecked key.
+function rsaIdentifierChecked(key, spkiDer, unsupported) {
+  if (key.asymmetricKeyType !== 'rsa' && key.asymmetricKeyType !== 'rsa-pss') return key;
+  const [algorithmNode] = children(one(Buffer.from(spkiDer), 0x30));
+  if (!RSA_KEY_OIDS.has(algorithmOid(algorithmNode))) bad(unsupported);
+  return key;
+}
+// Every key import of a SubjectPublicKeyInfo outside a certificate: the platform's key, after the RSA rules above. A key under
+// one of the RSA identifiers in a SubjectPublicKeyInfo of two DER fields is checked before the platform reads it, so that a key
+// that breaks the rules throws CERT_MALFORMED whatever the platform would say. A key the platform reads as RSA under another
+// identifier throws unsupported, and one whose DER this reader cannot walk throws that DER error. The caller maps a throw to its
+// own code as it maps the platform's refusal.
+export function subjectPublicKey(spkiDer, unsupported = CLASSICAL_ALGORITHM_UNSUPPORTED) {
+  let fields = null, unreadable = null;
+  try { fields = children(one(Buffer.from(spkiDer), 0x30)); } catch (error) { if (!(error instanceof DerError)) throw error; unreadable = error; }
+  if (fields?.length === 2 && RSA_KEY_OIDS.has(algorithmOid(fields[0]))) {
+    let bits;
+    try { bits = bitString(fields[1]); } catch (error) { if (error instanceof DerError) bad('CERT_MALFORMED'); throw error; }
+    if (bits.unused !== 0 || rsaKeyFault(bits.bytes)) bad('CERT_MALFORMED');
+  }
+  const key = createPublicKey({key: spkiDer, format: 'der', type: 'spki'});
+  if (key.asymmetricKeyType === 'rsa' || key.asymmetricKeyType === 'rsa-pss') {
+    // A SubjectPublicKeyInfo the platform reads as RSA but whose DER this reader cannot walk keeps that DER error.
+    if (unreadable) throw unreadable;
+    if (fields.length !== 2 || !RSA_KEY_OIDS.has(algorithmOid(fields[0]))) bad(unsupported);
+  }
+  return key;
 }
 
 // RFC 5280 section 4.2: a certificate whose key this draft relies on is rejected when it marks
@@ -604,7 +775,7 @@ const DOCUMENT_SIGNING = '1.3.6.1.5.5.7.3.36';
 // a certificate that asserts cA, so its own code stays first.
 export function notCaKeyUsage(cert, bits) {
   let type = null;
-  try { type = cert.x509.publicKey.asymmetricKeyType; } catch {}
+  try { type = certificatePublicKey(cert).asymmetricKeyType; } catch {}
   const mlDsa = typeof type === 'string' && type.startsWith('ml-dsa');
   return (mlDsa && ((bits[0] & 0x39) !== 0 || ((bits[1] ?? 0) & 0x80) !== 0)) || (bits[0] & 0x04) !== 0;
 }

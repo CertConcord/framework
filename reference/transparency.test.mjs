@@ -128,6 +128,23 @@ test('subtree requests have one selected witness and published checkpoints retai
     journal.close();
   }
 });
+test('subtree request encoding caps the complete request at 1 MiB', () => {
+  const signer = {
+      ...classicalFixtureKey('ed25519'),
+      name: 'witness.example/subtree',
+      scheme: 'ed25519-cosign',
+    },
+    root = treeHash([Buffer.from('one')]),
+    body = t.checkpointBody('log.example/subtree', 1, root),
+    checkpoint = (text) => text + '\n' + t.noteSignature(text, signer),
+    encode = (text) =>
+      t.subtreeRequest({ start: 0, end: 1, root, proof: [], checkpoint: checkpoint(text) }),
+    limit = 1048576,
+    extension = 'x'.repeat(limit - Buffer.byteLength(encode(body)) - 1);
+  assert.equal(Buffer.byteLength(encode(body + extension + '\n')), limit);
+  assert.throws(() => encode(body + extension + 'x\n'), { code: 'SUBTREE_REQUEST' });
+});
+
 test('RRA ML-DSA-87 C2SP transport extension has a distinct key identifier and signature', () => {
   const signer = {
       ...generate('ml-dsa-87'),

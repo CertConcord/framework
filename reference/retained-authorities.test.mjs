@@ -4,11 +4,12 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { createPublicKey, generateKeyPairSync } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as c from './core.mjs';
 import * as p from './pki.mjs';
 import { Journal } from './state.mjs';
-import { createAuthorityResolver, requireAuthority } from './authority-history.mjs';
+import { createAuthorityResolver, existenceProbe, lowerBoundQuery, requireAuthority, isHistoryFailure } from './authority-history.mjs';
 import { TimestampAuthority, timestampRequest, tokenFromResponse, verifyTimestampToken } from './timestamp.mjs';
 import { createRetainedAuthorityResolver, authenticateRetainedAuthorityEntry, manifestPublicationImprint, ArchivePublicationStore, ArchiveRenewalCoordinator } from './retained-authorities.mjs';
 
@@ -86,6 +87,58 @@ test('retained history denies the reserved role while preserving coverage and in
     status: 'REVOKED', effectiveTime: f.start + 5 } };
   const revoked = f.snapshot({ records: [revokedRecord] });
   assert.equal(f.resolver([revoked])(reserved).reason, 'AUTHORITY_REVOKED');
+});
+
+test('retained history ignores a record with an RSA key that cannot be used', (t) => {
+  const f = fixture(t),
+    exported = c.spki(generateKeyPairSync('rsa', { modulusLength: 2048 }).publicKey),
+    [algorithm, key] = c.parseDER(exported).children,
+    [modulus] = c.parseDER(key.value.subarray(1)).children,
+    withExponent = (exponent) => c.seq(algorithm.raw, c.bit(c.seq(modulus.raw, c.integer(exponent)))),
+    { certificate, ...common } = f.record,
+    record = (publicKeyDER) => ({ ...common, mode: 'RAW_KEY', publicKeyDER, status: { ...f.record.status,
+      authorityID: c.keyID(createPublicKey({ key: publicKeyDER, type: 'spki', format: 'der' })) } }),
+    algorithmDeadlines = { ...f.configuration.algorithmDeadlines, rsa: f.start + 1500 },
+    history = [f.snapshot({ records: [record(withExponent(0)), record(withExponent(3)), f.record] })],
+    ask = (publicKeyDER) => {
+      const { overall, reason } = f.resolver(history, { algorithmDeadlines })(
+        { ...f.query, certificate: undefined, publicKeyDER });
+      return `${overall}/${reason}`;
+    };
+  assert.equal(authenticateRetainedAuthorityEntry({ ...f.configuration, algorithmDeadlines,
+    entry: history[0], knowledgeTime: f.start + 20, strictRecords: true }).serial, 0);
+  assert.equal(f.resolver(history, { algorithmDeadlines })(f.query).overall, 'VALID');
+  assert.equal(ask(withExponent(3)), 'VALID/AUTHORITY_ADMITTED');
+  assert.equal(ask(withExponent(5)), 'INDETERMINATE/AUTHORITY_MISSING');
+  assert.equal(ask(withExponent(0)), 'INVALID/PUBLIC_KEY_ENCODING');
+  // With a record in a wrong encoding, no query of the history has another result.
+  const unusedBit = Buffer.from(withExponent(3)),
+    at = unusedBit.indexOf(c.parseDER(unusedBit).children[1].value);
+  unusedBit[at] = 1;
+  const status = { ...f.record.status, authorityID: c.keyID(createPublicKey({
+      key: unusedBit, type: 'spki', format: 'der' })) },
+    broken = [f.snapshot({ records: [f.record, { ...common, mode: 'RAW_KEY', publicKeyDER: unusedBit, status }] })];
+  assert.deepEqual(f.resolver(broken, { algorithmDeadlines })(f.query),
+    { overall: 'INVALID', reason: 'PUBLIC_KEY_ENCODING' });
+  const certified = (publicKeyDER) => {
+    const [tbs, signatureAlgorithm] = c.parseDER(f.certificate).children,
+      changed = c.seq(...tbs.children.map((field, i) => (i === 6 ? publicKeyDER : field.raw))),
+      raw = c.seq(changed, signatureAlgorithm.raw, c.bit(c.sign(changed, f.root.privateKey)));
+    return f.resolver([f.snapshot({ records: [f.record, { ...f.record, certificate: raw, status: { ...f.record.status,
+      authorityID: c.keyID(createPublicKey({ key: publicKeyDER, type: 'spki', format: 'der' })) } }] })],
+    { algorithmDeadlines })(f.query);
+  };
+  assert.equal(certified(withExponent(3)).overall, 'VALID');
+  assert.deepEqual(certified(withExponent(0)), { overall: 'INVALID', reason: 'CERTIFICATE_SPKI' });
+  // The key of a governance root is read as one that verifies a signature, also when it signed nothing.
+  const governed = (publicKeyDER) => {
+    const { roots: [root] } = f.configuration.governance;
+    return f.resolver([f.snapshot()], { algorithmDeadlines,
+      governance: { threshold: 1, roots: [root, { ...root, publicKeyDER }] } });
+  };
+  assert.equal(governed(withExponent(3))(f.query).overall, 'VALID');
+  for (const refused of [withExponent(0), withExponent(1), unusedBit])
+    assert.throws(() => governed(refused), { code: 'PUBLIC_KEY_ENCODING' });
 });
 
 test('retained history rejects an authenticated manifest with an unlisted security member', (t) => {
@@ -320,6 +373,46 @@ test('the publication TSA needs an external authority decision, not a pin', (t) 
   assert.deepEqual(f.resolver([selfAppointed], { publicationAuthorityResolver: undefined })(f.query), unresolved);
 });
 
+test('the second question about the publication TSA is one about its key', (t) => {
+  const f = fixture(t), entry = f.snapshot(), { trustDomainID, start } = f,
+    query = { ...f.query, knowledgeTime: start + 190 },
+    unresolved = { overall: 'INDETERMINATE', reason: 'HISTORY_PUBLICATION_AUTHORITY_UNRESOLVED' },
+    { certificate } = f.tsaTrust,
+    appointment = { ...f.record, certificate, roles: ['TIMESTAMP_AUTHORITY'],
+      status: { ...f.record.status, authorityID: c.keyID(p.parseCertificate(certificate).publicKey) } },
+    ask = (publicationAuthorityResolver) => f.resolver([entry], { publicationAuthorityResolver })(query),
+    appointed = (changes) =>
+      ask(createAuthorityResolver({ trustDomainID, authorities: [{ ...appointment, ...changes }] })),
+    compromised = (reason) => ({ status: ({ stateTime }) => stateTime > start
+      ? { overall: 'INVALID', reason } : appointment.status });
+  // The end of the appointment does not hide what its status says.
+  for (const validUntil of [start + 190, start + 191]) {
+    assert.equal(appointed({ validUntil }).overall, 'VALID');
+    assert.deepEqual(appointed({ validUntil, ...compromised('TSA_KEY_COMPROMISED') }), unresolved);
+    assert.deepEqual(appointed({ validUntil, ...compromised('AUTHORITY_REVOKED') }),
+      { overall: 'INVALID', reason: 'AUTHORITY_REVOKED' });
+    // It is out of date for the second question only.
+    assert.deepEqual(appointed({ validUntil, status: ({ stateTime }) =>
+      ({ ...appointment.status, ...(stateTime > start ? { nextUpdate: start + 190 } : {}) }) }), unresolved);
+  }
+  const asked = [];
+  ask((question) => { asked.push([question.stateTime, question.revocationProbe]); return { overall: 'VALID' }; });
+  assert.deepEqual(asked, [[start, undefined], [start + 190, true]]);
+  // Another retained history, of which a later checkpoint does not appoint the TSA any more.
+  const first = f.snapshot({ records: [appointment] }),
+    later = { ...appointment.status, publishedAt: start + 100, nextUpdate: start + 300 };
+  for (const [records, expected] of [
+    [[{ ...appointment, status: later }], 'VALID'],
+    [[{ ...f.record, status: { ...f.record.status, publishedAt: start + 100, nextUpdate: start + 300 } }], 'VALID'],
+    [[{ ...appointment, roles: ['PERMIT_AUTHORITY'], status: later }], 'VALID'],
+    [[{ ...appointment, validFrom: start + 195, status: later }], 'VALID'],
+    [[{ ...appointment, roles: ['PERMIT_AUTHORITY'],
+      status: { ...later, status: 'REVOKED', effectiveTime: start + 120 } }], 'INVALID'],
+  ])
+    assert.equal(ask(f.resolver([first, f.snapshot({ previous: first, published: start + 100, records })])).overall,
+      expected, JSON.stringify(records[0].roles));
+});
+
 test('retained RTM and RFC3161 evidence support offline role history and late compromise', (t) => {
   const f = fixture(t), first = f.snapshot();
   const incident = { ...f.record, status: { ...f.record.status, status: 'REVOKED',
@@ -369,6 +462,111 @@ test('lost renewal responses reconcile the exact retained timestamp without anot
 
 
 
+test('a checkpoint that cannot be used does not hide a compromise that an earlier one established', (t) => {
+  const f = fixture(t), other = c.generate('ml-dsa-87'), { certificate, ...raw } = f.record,
+    someone = { ...raw, mode: 'RAW_KEY', publicKeyDER: c.spki(other.publicKey),
+      status: { ...f.record.status, authorityID: c.keyID(other.publicKey) } },
+    query = { ...f.query, knowledgeTime: f.start + 190 },
+    withdrawn = { ...f.record, status: { ...f.record.status, status: 'REVOKED', publishedAt: f.start + 100,
+      effectiveTime: f.start + 100, compromiseStart: f.start } },
+    // Its statement about the other key is older than the one before.
+    earlier = { ...someone, status: { ...someone.status, publishedAt: someone.status.publishedAt - 1 } },
+    first = f.snapshot({ records: [f.record, someone] }),
+    ask = (checkpoints, changes) => {
+      const history = [first];
+      for (const [i, records] of checkpoints.entries())
+        history.push(f.snapshot({ previous: history[i], published: f.start + 100 + i * 50, records }));
+      const answer = f.resolver(history)({ ...query, ...changes });
+      return [answer.reason, isHistoryFailure(answer)];
+    },
+    ROLLBACK = ['HISTORY_STATUS_ROLLBACK', true], REVOKED = ['AUTHORITY_REVOKED', false];
+  assert.deepEqual(ask([]), ['AUTHORITY_ADMITTED', false]);
+  assert.deepEqual(ask([[f.record, earlier]]), ROLLBACK);
+  assert.deepEqual(ask([[withdrawn, someone]]), REVOKED);
+  assert.deepEqual(ask([[withdrawn, someone], [withdrawn, earlier]]), REVOKED);
+  // The checkpoint that cannot be used does not establish one itself.
+  assert.deepEqual(ask([[withdrawn, earlier]]), ROLLBACK);
+  // The compromise is of another key, or later than the time in the query.
+  assert.deepEqual(ask([[f.record, { ...withdrawn, ...someone, status: { ...withdrawn.status,
+    authorityID: someone.status.authorityID } }], [f.record, earlier]]), ROLLBACK);
+  assert.deepEqual(ask([[{ ...withdrawn, status: { ...withdrawn.status, compromiseStart: query.stateTime + 1 } },
+    someone], [withdrawn, someone]]), ['HISTORY_STATUS_CONFLICT', true]);
+  // The failure of the history is reported for a key that cannot be read, too.
+  assert.deepEqual(ask([[f.record, earlier]], { certificate: Buffer.from('no certificate') }), ROLLBACK);
+});
+
+test('a TSA that is no longer appointed later is not a revoked one', (t) => {
+  const f = fixture(t), at = f.start + 150,
+    query = { ...f.query, role: 'TIMESTAMP_AUTHORITY', stateTime: f.start + 10, knowledgeTime: f.start + 190 },
+    known = query,
+    tsa = { ...f.record, roles: ['TIMESTAMP_AUTHORITY'], status: { ...f.record.status, nextUpdate: f.start + 200 } },
+    later = { ...tsa.status, publishedAt: f.start + 100, nextUpdate: f.start + 300 },
+    other = c.generate('ml-dsa-87'),
+    someone = { ...tsa, mode: 'RAW_KEY', publicKeyDER: c.spki(other.publicKey),
+      status: { ...later, authorityID: c.keyID(other.publicKey) } };
+  delete someone.certificate;
+  const first = f.snapshot({ records: [tsa] }),
+    ask = (records, last, { lastAt = 180, knowledge = 190, admitted = true } = {}) => {
+      const history = [first, f.snapshot({ previous: first, published: f.start + 100, records })];
+      if (last) history.push(f.snapshot({ previous: history[1], published: f.start + lastAt, records: last }));
+      // An entry after K is read when K is the validation time, within the skew the caller accepts.
+      const query = { ...known, knowledgeTime: f.start + knowledge },
+        ahead = { validationTime: query.knowledgeTime, verifyPublication: (input) =>
+          f.configuration.verifyPublication({ ...input, at: input.at + 10 }) },
+        resolver = f.resolver(history, lastAt > knowledge ? ahead : {}), plain = resolver({ ...query, stateTime: at });
+      if (admitted) assert.equal(requireAuthority(resolver, query).overall, 'VALID');
+      try {
+        return [plain.reason, requireAuthority(resolver, existenceProbe(query, at)).reason];
+      } catch (error) {
+        return [plain.reason, `${error.overall}/${error.code}`];
+      }
+    },
+    proven = 'AUTHORITY_REVOCATION_NOT_KNOWN';
+  assert.deepEqual(ask([{ ...tsa, status: later }]), ['AUTHORITY_ADMITTED', proven]);
+  assert.deepEqual(ask([someone]), ['AUTHORITY_MISSING', proven]);
+  assert.deepEqual(ask([{ ...tsa, roles: ['PERMIT_AUTHORITY'], status: later }]), ['AUTHORITY_ROLE', proven]);
+  assert.deepEqual(ask([{ ...tsa, scopes: [{ ...tsa.scopes[0], profileID: 'another' }], status: later }]),
+    ['AUTHORITY_SCOPE', proven]);
+  assert.deepEqual(ask([{ ...tsa, validFrom: f.start + 170, status: later }]), ['AUTHORITY_NOT_YET_VALID', proven]);
+  assert.deepEqual(ask([someone], [{ ...tsa, status: { ...later, publishedAt: f.start + 180 } }]),
+    ['HISTORY_AUTHORITY_NOT_YET_ADMITTED', proven]);
+  // Nobody is appointed by a checkpoint that cannot be used.
+  assert.deepEqual(ask([{ ...tsa, scopes: [{ trustDomainID: c.random() }], status: later }]),
+    ['AUTHORITY_CONFIGURATION', proven]);
+  // The end of an appointment tells nothing when the latest status of the key is not a good one.
+  for (const [change, reason] of [
+    [{ nextUpdate: f.start + 180 }, 'AUTHORITY_STATUS_STALE'],
+    [{ status: 'UNKNOWN' }, 'AUTHORITY_STATUS_UNKNOWN'],
+  ])
+    assert.deepEqual(
+      ask([{ ...tsa, scopes: [{ trustDomainID: c.random() }], status: { ...later, ...change } }],
+        undefined, { admitted: false })[1],
+      'INDETERMINATE/' + reason);
+  // Nor when the history does not cover the knowledge time, or has a withdrawal that is published later.
+  for (const [knowledge, expected] of [[299, proven], [300, 'INDETERMINATE/HISTORY_KNOWLEDGE_COVERAGE']])
+    assert.deepEqual(ask([someone], undefined, { knowledge, admitted: false })[1], expected);
+  const published = { ...later, publishedAt: f.start + 195 };
+  for (const [status, expected] of [[published, proven],
+    [{ ...published, status: 'REVOKED', effectiveTime: f.start + 120 },
+      'INDETERMINATE/AUTHORITY_STATUS_NOT_YET_KNOWN']])
+    for (const records of [[someone], [{ ...tsa, validFrom: f.start + 170, status: later }]])
+      assert.deepEqual(ask(records, [{ ...tsa, status }], { lastAt: 195, admitted: false })[1], expected);
+  // A caller can pass the question on in an object of its own.
+  const next = f.snapshot({ previous: first, published: f.start + 100, records: [someone] });
+  assert.deepEqual(f.resolver([first, next])({ ...existenceProbe(query, at) }),
+    { overall: 'INVALID', reason: 'AUTHORITY_EXPIRED' });
+  // A revocation counts also when the appointment has ended.
+  const revoked = { ...later, status: 'REVOKED', effectiveTime: f.start + 120 };
+  for (const change of [{}, { roles: ['PERMIT_AUTHORITY'] }, { validFrom: f.start + 170 }])
+    assert.deepEqual(ask([{ ...tsa, ...change, status: revoked }]),
+      ['AUTHORITY_REVOKED', 'INDETERMINATE/TSA_REVOKED_NO_POE']);
+  // One that was never appointed stays unknown.
+  const never = f.resolver([f.snapshot({ records: [{ ...someone,
+    status: { ...someone.status, publishedAt: f.start, nextUpdate: f.start + 200 } }] })]);
+  assert.throws(() => requireAuthority(never, existenceProbe(query, at)),
+    { overall: 'INDETERMINATE', code: 'AUTHORITY_MISSING' });
+});
+
 test('archive renewal rejects malformed authority decisions and reconciles retained tokens without another TSA execution', async (t) => {
   const f = fixture(t);
   const cases = [
@@ -415,9 +613,10 @@ test('archive renewal rejects malformed authority decisions and reconciles retai
       assert.deepEqual(c.dcbor(store.read(name)), c.dcbor(recovered), name);
       assert.deepEqual(recovered.publication.previousHash, original.digest);
       assert.deepEqual(recovered.publication.evidenceRecord, token);
-      assert.equal(queries.length, 2);
+      assert.equal(queries.length, 3);
       assert.equal(queries[1].stateTime, f.start);
       assert.equal(queries[1].knowledgeTime, f.start + 200);
+      assert.deepEqual(queries[2], { ...queries[1], stateTime: f.start + 200, revocationProbe: true });
       assert.deepEqual(c.dcbor(await coordinator.renew(request)), c.dcbor(recovered), name);
       assert.deepEqual([calls, builds, validations, hooks], [1, 1, 1, 0], name);
     } finally { journal.close(); }
@@ -730,6 +929,48 @@ test('covering history that admits a key only later establishes that it was not 
   assert.deepEqual(f.resolver([first, rotation])(query),
     { overall: 'INVALID', reason: 'HISTORY_AUTHORITY_NOT_YET_ADMITTED' });
   assert.equal(f.resolver([first, rotation])({ ...query, stateTime: f.start + 55 }).overall, 'VALID');
+});
+
+test('a later checkpoint keeps an authority open for a lower bound', (t) => {
+  const f = fixture(t), key = c.generate('ml-dsa-87'), scope = { trustDomainID: f.trustDomainID };
+  const term = (from, until) => ({ mode: 'RAW_KEY', publicKeyDER: c.spki(key.publicKey), knownAt: f.start + from,
+    validFrom: f.start + from, validUntil: f.start + until, roles: ['PERMIT_AUTHORITY'], scopes: [scope],
+    status: { ...f.record.status, authorityID: c.keyID(key.publicKey), publishedAt: f.start + from,
+      nextUpdate: f.start + from + 200 } });
+  const query = { role: 'PERMIT_AUTHORITY', scope, publicKeyDER: c.spki(key.publicKey),
+    stateTime: f.start + 30, knowledgeTime: f.start + 60 };
+  const OPEN = 'INDETERMINATE AUTHORITY_NOT_YET_VALID';
+  for (const [label, before, after, ordinary, lowerBound] of [
+    ['not ended, with a later term', [term(0, 1000)], [term(50, 1000)], 'VALID', 'VALID'],
+    ['ended, and no longer listed', [term(0, 20)], [], 'INVALID AUTHORITY_EXPIRED', 'INVALID AUTHORITY_EXPIRED'],
+    ['ended, with a later term of another role', [term(0, 20)], [{ ...term(50, 1000), roles: ['ISSUER'] }],
+      'INVALID AUTHORITY_EXPIRED', 'INVALID AUTHORITY_EXPIRED'],
+    ['admitted later', [], [term(50, 1000)], 'INVALID HISTORY_AUTHORITY_NOT_YET_ADMITTED', OPEN],
+    ['ended, with a later term', [term(0, 20)], [term(50, 1000)], 'INVALID AUTHORITY_EXPIRED', OPEN],
+    ['ended', [term(0, 20)], [term(0, 20)], 'INVALID AUTHORITY_EXPIRED', 'INVALID AUTHORITY_EXPIRED'],
+  ]) {
+    const first = f.snapshot({ records: [f.record, ...before] }),
+      resolve = f.resolver([first, f.snapshot({ previous: first, published: f.start + 50, records: [f.record, ...after] })]);
+    const outcome = (asked) => {
+      try { return requireAuthority(resolve, asked).overall; } catch (error) { return `${error.overall} ${error.code}`; }
+    };
+    assert.equal(outcome({ ...query }), ordinary, label);
+    assert.equal(outcome(lowerBoundQuery({ ...query })), lowerBound, `${label}, lower bound`);
+    if (lowerBound === OPEN) assert.equal(outcome({ ...query, stateTime: f.start + 55 }), 'VALID', label);
+  }
+  // The checkpoint with the later term is not the last one.
+  const first = f.snapshot({ records: [f.record, term(0, 20)] }),
+    second = f.snapshot({ previous: first, published: f.start + 40, records: [f.record, term(40, 1000)] }),
+    last = f.snapshot({ previous: second, published: f.start + 50, records: [f.record] });
+  // An appointment that is not listed at the time of the query and listed again later.
+  const listed = f.snapshot({ records: [f.record, term(0, 1000)] }),
+    without = f.snapshot({ previous: listed, published: f.start + 20, records: [f.record] }),
+    again = f.snapshot({ previous: without, published: f.start + 50, records: [f.record, term(0, 1000)] });
+  for (const history of [[first, second, last], [listed, without, again]])
+    assert.throws(() => requireAuthority(f.resolver(history), lowerBoundQuery({ ...query })),
+      { overall: 'INDETERMINATE', code: 'AUTHORITY_NOT_YET_VALID' });
+  assert.throws(() => requireAuthority(f.resolver([listed, without, again]), { ...query }),
+    { overall: 'INVALID', code: 'HISTORY_AUTHORITY_NOT_YET_ADMITTED' });
 });
 
 test('later authority rotation retains the earlier appointment and requires fresh old-key status', (t) => {

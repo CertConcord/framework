@@ -1,6 +1,6 @@
 import { ALG, keyID } from './core.mjs';
 import { parseCertificate } from './pki.mjs';
-import { verifyERSOriginalProof, verifyERSPreservation } from './archive.mjs';
+import { evaluateERSOriginalProof, evaluateERSPreservation } from './archive.mjs';
 import { coverageAskedOnce } from './classical-deadline.mjs';
 import { reportingConstraints } from './no-revocation.mjs';
 import { failureMark, markingFailure } from './timestamp.mjs';
@@ -18,7 +18,9 @@ const need = (ok, reason, overall = 'INVALID') => {
 // bound of the first timestamp and, when tokens of the record carry revocation records, the list that
 // verifyERSPreservation reports. An error carries that list too. A path
 // constraint of a TSA certificate is reported after every other check, or noted with `hold`, so that
-// the caller still reads a revocation.
+// the caller still reads a revocation. A verification with more than one record passes
+// `preservation.known`, with `doubts` and `registered` for evaluateERSPreservation: a revocation
+// concerns the key of a TSA in every record.
 export function verifyStatusPreservation(
   member,
   publishedAt,
@@ -60,17 +62,27 @@ export function verifyStatusPreservation(
     (error) => failureMark(error) ?? first?.unevaluatedRevocation,
     () =>
       reportingConstraints(hold, (hold) => {
-        first = verifyERSOriginalProof(member.evidenceRecord, member.cms, policy, hold);
+        const { doubts = [], registered = [] } = preservation.known ?? {};
+        first = evaluateERSOriginalProof(member.evidenceRecord, member.cms, policy, hold).result;
         const proofTime = first.proofOfExistenceUpperBound;
         need(
           integer(publishedAt) && publishedAt <= proofTime && proofTime <= K,
           prefix + '_PROOF_TIME',
         );
-        const { unevaluatedRevocation } = verifyERSPreservation(
-          member.evidenceRecord,
-          member.cms,
-          { ...policy, at: K },
-          hold,
+        const { result, ...judged } = evaluateERSPreservation(
+            member.evidenceRecord,
+            member.cms,
+            { ...policy, at: K },
+            hold,
+            [...doubts, ...registered],
+            registered,
+          ),
+          { unevaluatedRevocation } = result;
+        // The bound of the first timestamp is the time in it.
+        need(
+          !judged.firstDoubted(K, [...doubts, ...registered]),
+          'TSA_REVOKED_NO_POE',
+          'INDETERMINATE',
         );
         return { proofTime, unevaluatedRevocation };
       }),

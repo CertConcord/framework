@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { requireThat } from './core.mjs';
 import { OID, parseCertificate } from './pki.mjs';
 import { verifyExternalCMS } from './external-cms.mjs';
-import { evaluateTimestampToken, unevaluatedRevocationQuery } from './timestamp.mjs';
+import { evaluateTimestampToken, timestampStatusQuery } from './timestamp.mjs';
 import { evaluateERSPreservation } from './archive.mjs';
-import { requireStatusDecision } from './status-result.mjs';
+import { keyDoubt, keyDoubtedFrom, statusSource } from './status-result.mjs';
 import { constraintsOnly, reportingFaults } from './no-revocation.mjs';
 import { postQuantumSubsetKey } from './post-quantum-subset.mjs';
 import { VerificationError, verificationOutcome } from './verification-result.mjs';
@@ -89,7 +89,7 @@ function classicalCMSResult(
       certificate,
     },
   ];
-  let cover, timestampInfo, timestampExpired;
+  let cover, timestampInfo, timestampExpired, timestampKey;
   const collect = (check) => {
     try {
       return check();
@@ -124,31 +124,29 @@ function classicalCMSResult(
         hold,
       );
       if (subsetFailure) failures.push(subsetFailure);
+      const tsa = parseCertificate(trust.certificate);
       // The record does not contain this token, so nothing here shows when the token existed.
       const { failure: revoked } = revocation();
       if (revoked) failures.push(revoked);
       if (info.accuracy === undefined)
         throw new VerificationError('SIGNATURE_TIMESTAMP_ACCURACY_REQUIRED', 'INDETERMINATE', 'time');
-      const tsa = parseCertificate(trust.certificate);
       requireThat(
         info.poeUpperBound <= at &&
           tsa.notBefore <= info.poeLowerBound &&
           tsa.notAfter > info.poeUpperBound,
         'SIGNATURE_TIMESTAMP_INTERVAL',
       );
-      requireStatusDecision(
-        trust.status,
-        {
-          certificate: trust.certificate,
-          genTime: info.genTime,
-          stateTime: info.poeUpperBound,
-          knowledgeTime: at,
-          ...unevaluatedRevocationQuery(info, token),
-        },
-        'SIGNATURE_TIMESTAMP_STATUS',
-        'time',
-        { postQuantumSubset: trust.postQuantumSubset },
-      );
+      const query = timestampStatusQuery(trust.certificate, info, token, at),
+        source = statusSource(trust.status, query, 'SIGNATURE_TIMESTAMP_STATUS', {
+          notBefore: tsa.notBefore,
+          postQuantumSubset: trust.postQuantumSubset,
+        }),
+        refused = source.atBound();
+      // What its source knows about the key counts for the evidence record, also when it is refused.
+      timestampKey = { publicKey: tsa.publicKey, ...source };
+      if (refused) throw refused;
+      const unproven = source.revokedBy(at);
+      if (unproven) failures.push(unproven);
       // The record does not contain this token, so nothing here shows that the token existed
       // before its TSA certificate ended. Raised last; a caller that relies on the record alone
       // stops passing the token.
@@ -169,6 +167,7 @@ function classicalCMSResult(
         });
       else if (postQuantumSubsetKey(tsa.publicKey)) cover = timestampUpperMicros(info);
     });
+  const registered = [];
   let preservation;
   if (evidenceRecord !== undefined)
     collect(() => {
@@ -178,10 +177,25 @@ function classicalCMSResult(
         cms,
         { ...evidenceRecord.policy, ...deadlinePolicy, at },
         constraintsOnly(hold),
+        timestampKey ? [timestampKey] : undefined,
+        registered,
       );
       preservation = evaluated.result;
       cover = earlier(cover, evaluated.postQuantumCoverMicros);
     });
+  // A revocation concerns the key, whichever source or CRL of the record knows it.
+  if (timestampInfo) {
+    const { publicKey } = timestampKey,
+      later = keyDoubt(registered, publicKey, at, at),
+      unproven = new VerificationError('TSA_REVOKED_NO_POE', 'INDETERMINATE', 'time');
+    failures.push(
+      ...[
+        keyDoubt(registered, publicKey, timestampInfo.poeUpperBound, at),
+        later?.overall === 'INVALID' ? unproven : later,
+        at >= (keyDoubtedFrom(registered, publicKey, at) ?? Infinity) ? unproven : undefined,
+      ].filter(Boolean),
+    );
+  }
   const unsupportedAlgorithm = classicalAlgorithmFailure(signatures);
   if (unsupportedAlgorithm) failures.push(unsupportedAlgorithm);
   for (const overall of ['INVALID', 'UNSUPPORTED', 'INDETERMINATE']) {

@@ -1,0 +1,584 @@
+{
+ "description": "Signature qualifiers of an approval object, renewals of authorizations that no submission can use, a default above the maximum, and operations without the fields that name them.",
+ "note": "core and hosts are vectors of the models of cases.json and host-cases.json, with the base values of these files.",
+ "core": [
+  {
+   "id": "approval-object-with-a-signature-qualifier-that-is-a-number",
+   "authorizationPatch": {
+    "grant": "oauth2/authorize:credential",
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ],
+    "signatureQualifier": 1
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-object-with-a-signature-qualifier-that-is-null",
+   "authorizationPatch": {
+    "grant": "oauth2/authorize:credential",
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ],
+    "signatureQualifier": null
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-object-with-a-signature-qualifier-that-is-true",
+   "authorizationPatch": {
+    "grant": "oauth2/authorize:credential",
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ],
+    "signatureQualifier": true
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-object-with-a-signature-qualifier-that-is-text",
+   "authorizationPatch": {
+    "grant": "oauth2/authorize:credential",
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ],
+    "signatureQualifier": "eu_eidas_aes"
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-an-approval-object",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ]
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-digests-and-no-type",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ]
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-a-type-beside-hashes",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "type": "https://cloudsignatureconsortium.org/2025/credential"
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-a-signature-qualifier",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "signatureQualifier": "eu_eidas_qes"
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-two-signatures",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "numSignatures": 2
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-no-credential",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "credentialID": null
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-two-hashes",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "hashes": [
+     "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=",
+     "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+    ]
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-no-hashes",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "hashes": null
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-only-a-location-beside-hashes",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "locations": [
+     "https://sign.example/csc/v2"
+    ]
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-only-other-entries-beside-hashes",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "otherDetails": [
+     {
+      "type": "account_information"
+     }
+    ]
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-an-empty-list-of-hashes",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "hashes": []
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-a-credential-that-is-a-number",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "credentialID": 1
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "renewal-of-an-authorization-with-a-digest-that-is-not-canonical",
+   "authorizationPatch": {
+    "grant": "credentials/authorize",
+    "hashes": [
+     "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ"
+    ]
+   },
+   "steps": [
+    {
+     "action": "renew",
+     "newRef": "grant-02",
+     "expect": "renewal-declined"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "default-validity-period-above-the-maximum-with-a-period-in-the-request",
+   "capabilityPatch": {
+    "defaultValidityPeriod": 60001,
+    "maxValidityPeriod": 60000
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "requestPatch": {
+      "validity_period": 60000
+     },
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "default-validity-period-equal-to-the-maximum",
+   "capabilityPatch": {
+    "defaultValidityPeriod": 60000,
+    "maxValidityPeriod": 60000
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "maximum-validity-period-that-cannot-be-compared",
+   "capabilityPatch": {
+    "maxValidityPeriod": {
+     "valueOf": 1,
+     "toString": 1
+    }
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "requestPatch": {
+      "validity_period": 60000
+     },
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  }
+ ],
+ "hosts": [
+  {
+   "id": "no-rpId-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "rpId": null
+   },
+   "outcomePatch": {
+    "rpId": null
+   },
+   "expect": "scope-mismatch"
+  },
+  {
+   "id": "empty-rpId-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "rpId": ""
+   },
+   "outcomePatch": {
+    "rpId": ""
+   },
+   "expect": "scope-mismatch"
+  },
+  {
+   "id": "no-origin-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "origin": null
+   },
+   "outcomePatch": {
+    "origin": null
+   },
+   "expect": "scope-mismatch"
+  },
+  {
+   "id": "empty-origin-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "origin": ""
+   },
+   "outcomePatch": {
+    "origin": ""
+   },
+   "expect": "scope-mismatch"
+  },
+  {
+   "id": "no-challenge-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "challenge": null
+   },
+   "outcomePatch": {
+    "challenge": null
+   },
+   "expect": "operation-mismatch"
+  },
+  {
+   "id": "empty-challenge-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "challenge": ""
+   },
+   "outcomePatch": {
+    "challenge": ""
+   },
+   "expect": "operation-mismatch"
+  },
+  {
+   "id": "no-credentialId-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "credentialId": null
+   },
+   "outcomePatch": {
+    "credentialId": null
+   },
+   "expect": "credential-mismatch"
+  },
+  {
+   "id": "empty-credentialId-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "credentialId": ""
+   },
+   "outcomePatch": {
+    "credentialId": ""
+   },
+   "expect": "credential-mismatch"
+  },
+  {
+   "id": "no-keyHandle-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "keyHandle": null
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": null,
+     "tbs": "tbs-01"
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "empty-keyHandle-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "keyHandle": ""
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "",
+     "tbs": "tbs-01"
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "no-tbs-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "tbs": null
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": null
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "empty-tbs-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "tbs": ""
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": ""
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "rpId-that-is-a-number-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "rpId": 1
+   },
+   "outcomePatch": {
+    "rpId": 1
+   },
+   "expect": "scope-mismatch"
+  },
+  {
+   "id": "tbs-that-is-a-number-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "tbs": 1
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": 1
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "ceremony-with-an-empty-operation-id-stays-unresolved",
+   "kind": "ceremony",
+   "operationPatch": {
+    "operationId": ""
+   },
+   "outcomePatch": {
+    "authDataOp": ""
+   },
+   "steps": [
+    {
+     "action": "begin",
+     "challenge": "op-01",
+     "expect": "unresolved"
+    },
+    {
+     "action": "deliver",
+     "challenge": "op-01",
+     "expect": "operation-mismatch"
+    },
+    {
+     "action": "lookup",
+     "challenge": "op-01",
+     "expect": "unresolved"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "ceremony-with-a-valid-operation-id-completes",
+   "kind": "ceremony",
+   "operationPatch": {
+    "operationId": "01010101010101010101010101010101"
+   },
+   "outcomePatch": {
+    "authDataOp": "01010101010101010101010101010101"
+   },
+   "steps": [
+    {
+     "action": "begin",
+     "challenge": "op-01",
+     "expect": "unresolved"
+    },
+    {
+     "action": "deliver",
+     "challenge": "op-01",
+     "expect": "completed"
+    },
+    {
+     "action": "lookup",
+     "challenge": "op-01",
+     "expect": "completed"
+    }
+   ],
+   "invocations": 1
+  }
+ ]
+}

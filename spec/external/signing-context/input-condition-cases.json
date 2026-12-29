@@ -1,0 +1,1649 @@
+{
+ "description": "Vectors for conditions of the models that the earlier vectors did not test: most give a value that the model refuses, the others one that must pass.",
+ "note": "core, hosts, origin and remote are vectors of the models of cases.json, host-cases.json, origin-cases.json and remote-cases.json, with the base values of these files.",
+ "core": [
+  {
+   "id": "client-id-not-of-the-profile",
+   "steps": [
+    {
+     "action": "submit",
+     "requestPatch": {
+      "clientData": "operation-01"
+     },
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "repeated-request-with-hashes-not-base64",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "submit",
+     "requestPatch": {
+      "hashes": [
+       "!!"
+      ]
+     },
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "empty-owner-on-both-sides",
+   "authorizationPatch": {
+    "owner": ""
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "callerPatch": {
+      "owner": ""
+     },
+     "expect": "unauthorized"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "service-algorithms-as-one-string",
+   "serviceInfoPatch": {
+    "signAlgorithms": {
+     "algos": "1.2.840.113549.1.1.1 1.2.840.113549.1.1.10"
+    }
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "service-methods-as-one-string",
+   "serviceInfoPatch": {
+    "methods": "signatures/signHash signatures/signPolling"
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-digests-not-an-array",
+   "authorizationPatch": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": {},
+    "grant": "oauth2/authorize:credential"
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-digests-with-null",
+   "authorizationPatch": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     null
+    ],
+    "grant": "oauth2/authorize:credential"
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-digests-with-a-hash-that-is-no-string",
+   "authorizationPatch": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": 7
+     }
+    ],
+    "grant": "oauth2/authorize:credential"
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-other-details-not-an-array",
+   "authorizationPatch": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ],
+    "otherDetails": {},
+    "grant": "oauth2/authorize:credential"
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-other-details-with-null",
+   "authorizationPatch": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ],
+    "otherDetails": [
+     null
+    ],
+    "grant": "oauth2/authorize:credential"
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "approval-locations-with-a-value-that-is-no-string",
+   "authorizationPatch": {
+    "type": "https://cloudsignatureconsortium.org/2025/credential",
+    "hashes": null,
+    "documentDigests": [
+     {
+      "hash": "LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ="
+     }
+    ],
+    "locations": [
+     "https://sign.example/csc/v2",
+     7
+    ],
+    "grant": "oauth2/authorize:credential"
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "dispatch-with-another-client-id",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "effectiveRequestPatch": {
+      "clientData": "sc1:AQECAwQFBgcICQoLDA0ODw"
+     },
+     "expect": "boundary-mismatch"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "result-for-another-client-id",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "expect": "unresolved"
+    },
+    {
+     "action": "complete",
+     "result": "synthetic-signature-01",
+     "authenticated": true,
+     "resultBindingPatch": {
+      "clientData": "sc1:AQECAwQFBgcICQoLDA0ODw"
+     },
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "result-for-hashes-empty",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "expect": "unresolved"
+    },
+    {
+     "action": "complete",
+     "result": "synthetic-signature-01",
+     "authenticated": true,
+     "resultBindingPatch": {
+      "hashes": []
+     },
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "result-for-hashes-null",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "expect": "unresolved"
+    },
+    {
+     "action": "complete",
+     "result": "synthetic-signature-01",
+     "authenticated": true,
+     "resultBindingPatch": {
+      "hashes": null
+     },
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "result-for-hashes-not-base64",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "expect": "unresolved"
+    },
+    {
+     "action": "complete",
+     "result": "synthetic-signature-01",
+     "authenticated": true,
+     "resultBindingPatch": {
+      "hashes": [
+       "!!"
+      ]
+     },
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "result-that-names-the-same-key",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "expect": "unresolved"
+    },
+    {
+     "action": "complete",
+     "result": "synthetic-signature-01",
+     "authenticated": true,
+     "resultSelectionPatch": {
+      "keyIdentity": "key-version-01"
+     },
+     "expect": "completed"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "result-with-the-signature-in-an-array",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "expect": "unresolved"
+    },
+    {
+     "action": "complete",
+     "result": "synthetic-signature-01",
+     "authenticated": true,
+     "signatureBytesHex": [
+      "ab"
+     ],
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "result-before-the-submission",
+   "steps": [
+    {
+     "action": "complete",
+     "result": "synthetic-signature-01",
+     "authenticated": true,
+     "expect": "invalid-transition"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "cancel-before-the-submission",
+   "steps": [
+    {
+     "action": "cancel",
+     "expect": "unknown"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "lookup-in-another-authorization-mode",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "lookup",
+     "callerPatch": {
+      "authorizationMode": "other-mode"
+     },
+     "expect": "unknown"
+    },
+    {
+     "action": "lookup",
+     "expect": "reserved"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "repeated-request-with-an-authorization-never-issued",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "submit",
+     "requestPatch": {
+      "authorizationRef": "grant-never-issued"
+     },
+     "expect": "collision"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "dispatch-with-an-authorization-never-issued",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "effectiveRequestPatch": {
+      "authorizationRef": "grant-never-issued"
+     },
+     "expect": "boundary-mismatch"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "result-for-an-authorization-never-issued",
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "reserved"
+    },
+    {
+     "action": "dispatch",
+     "expect": "unresolved"
+    },
+    {
+     "action": "complete",
+     "result": "synthetic-signature-01",
+     "authenticated": true,
+     "resultBindingPatch": {
+      "authorizationRef": "grant-never-issued"
+     },
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "authorized-hash-not-base64",
+   "authorizationPatch": {
+    "hashes": [
+     "!!"
+    ]
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unauthorized"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "service-without-an-algorithm-list",
+   "serviceInfoPatch": {
+    "signAlgorithms": null
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "service-without-an-algorithm-list-and-a-request-with-parameters",
+   "serviceInfoPatch": {
+    "signAlgorithms": null
+   },
+   "steps": [
+    {
+     "action": "submit",
+     "requestPatch": {
+      "signAlgo": "1.2.840.113549.1.1.10",
+      "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+     },
+     "expect": "unsupported"
+    }
+   ],
+   "invocations": 0,
+   "authorizationPatch": {
+    "signAlgo": "1.2.840.113549.1.1.10",
+    "signAlgoParams": "MDSgDzANBglghkgBZQMEAgEFAKEcMBoGCSqGSIb3DQEBCDANBglghkgBZQMEAgEFAKIDAgEg"
+   }
+  }
+ ],
+ "hosts": [
+  {
+   "id": "fixed-key-policy-without-a-verified-assertion",
+   "kind": "claim",
+   "host": "v6",
+   "claim": "fixed-key-policy",
+   "hostPatch": {
+    "assertionVerified": false
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "origin-recovery-without-a-verified-assertion",
+   "kind": "claim",
+   "host": "v6b",
+   "claim": "same-client-origin-recovery",
+   "hostPatch": {
+    "assertionVerified": false
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "usages-as-a-string",
+   "kind": "claim",
+   "host": "rck",
+   "claim": "raw-signing",
+   "hostPatch": {
+    "usages": "sign"
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "operation-recovery-without-the-sign-usage",
+   "kind": "claim",
+   "host": "rckaVerified",
+   "claim": "same-operation-recovery",
+   "hostPatch": {
+    "usages": [
+     "verify"
+    ]
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "operation-recovery-with-an-empty-key-id",
+   "kind": "claim",
+   "host": "rckaVerified",
+   "claim": "same-operation-recovery",
+   "hostPatch": {
+    "keyId": ""
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "operation-recovery-without-a-status-lookup",
+   "kind": "claim",
+   "host": "rckaVerified",
+   "claim": "same-operation-recovery",
+   "hostPatch": {
+    "statusLookup": false
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "operation-recovery-with-a-fractional-retention",
+   "kind": "claim",
+   "host": "rckaVerified",
+   "claim": "same-operation-recovery",
+   "hostPatch": {
+    "operationRetention": 1.5
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "origin-recovery-with-null-rpid-on-both-sides",
+   "kind": "claim",
+   "host": "v6b",
+   "claim": "same-client-origin-recovery",
+   "hostPatch": {
+    "selectedRpId": null,
+    "attestedKeyRetentions": [
+     {
+      "rpId": null,
+      "credentialId": "credential-A",
+      "keyHandle": "key-handle-A",
+      "retention": 600,
+      "verified": true
+     }
+    ]
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "origin-recovery-with-empty-rpid-on-both-sides",
+   "kind": "claim",
+   "host": "v6b",
+   "claim": "same-client-origin-recovery",
+   "hostPatch": {
+    "selectedRpId": "",
+    "attestedKeyRetentions": [
+     {
+      "rpId": "",
+      "credentialId": "credential-A",
+      "keyHandle": "key-handle-A",
+      "retention": 600,
+      "verified": true
+     }
+    ]
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "origin-recovery-with-null-credentialid-on-both-sides",
+   "kind": "claim",
+   "host": "v6b",
+   "claim": "same-client-origin-recovery",
+   "hostPatch": {
+    "selectedCredentialId": null,
+    "attestedKeyRetentions": [
+     {
+      "rpId": "sign.example",
+      "credentialId": null,
+      "keyHandle": "key-handle-A",
+      "retention": 600,
+      "verified": true
+     }
+    ]
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "origin-recovery-with-empty-credentialid-on-both-sides",
+   "kind": "claim",
+   "host": "v6b",
+   "claim": "same-client-origin-recovery",
+   "hostPatch": {
+    "selectedCredentialId": "",
+    "attestedKeyRetentions": [
+     {
+      "rpId": "sign.example",
+      "credentialId": "",
+      "keyHandle": "key-handle-A",
+      "retention": 600,
+      "verified": true
+     }
+    ]
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "origin-recovery-with-null-keyhandle-on-both-sides",
+   "kind": "claim",
+   "host": "v6b",
+   "claim": "same-client-origin-recovery",
+   "hostPatch": {
+    "selectedKeyHandle": null,
+    "attestedKeyRetentions": [
+     {
+      "rpId": "sign.example",
+      "credentialId": "credential-A",
+      "keyHandle": null,
+      "retention": 600,
+      "verified": true
+     }
+    ]
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "origin-recovery-with-empty-keyhandle-on-both-sides",
+   "kind": "claim",
+   "host": "v6b",
+   "claim": "same-client-origin-recovery",
+   "hostPatch": {
+    "selectedKeyHandle": "",
+    "attestedKeyRetentions": [
+     {
+      "rpId": "sign.example",
+      "credentialId": "credential-A",
+      "keyHandle": "",
+      "retention": 600,
+      "verified": true
+     }
+    ]
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "origin-recovery-with-attestations-null",
+   "kind": "claim",
+   "host": "v6b",
+   "claim": "same-client-origin-recovery",
+   "hostPatch": {
+    "attestedKeyRetentions": null
+   },
+   "expect": "rejected"
+  },
+  {
+   "id": "arguments-above-one-octet-in-the-outcome",
+   "kind": "outcome",
+   "operationPatch": {
+    "args": [
+     0
+    ]
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "args": [
+      256
+     ],
+     "rawArgsBindingVerified": true,
+     "authenticatedArgs": [
+      0
+     ]
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "arguments-above-one-octet-in-the-operation",
+   "kind": "outcome",
+   "operationPatch": {
+    "args": [
+     256
+    ]
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "args": [
+      0
+     ],
+     "rawArgsBindingVerified": true,
+     "authenticatedArgs": [
+      0
+     ]
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "arguments-negative-in-the-outcome",
+   "kind": "outcome",
+   "operationPatch": {
+    "args": [
+     255
+    ]
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "args": [
+      -1
+     ],
+     "rawArgsBindingVerified": true,
+     "authenticatedArgs": [
+      255
+     ]
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "arguments-fractional-in-the-outcome",
+   "kind": "outcome",
+   "operationPatch": {
+    "args": [
+     1
+    ]
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "args": [
+      1.5
+     ],
+     "rawArgsBindingVerified": true,
+     "authenticatedArgs": [
+      1
+     ]
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "arguments-empty-on-both-sides",
+   "kind": "outcome",
+   "operationPatch": {
+    "args": []
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "args": [],
+     "rawArgsBindingVerified": true,
+     "authenticatedArgs": []
+    }
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "authenticated-arguments-without-their-verification",
+   "kind": "outcome",
+   "operationPatch": {
+    "args": [
+     160
+    ]
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "args": [
+      160
+     ],
+     "rawArgsBindingVerified": false,
+     "authenticatedArgs": [
+      160
+     ]
+    }
+   },
+   "expect": "args-binding-unproven"
+  },
+  {
+   "id": "authenticated-arguments-above-one-octet",
+   "kind": "outcome",
+   "operationPatch": {
+    "args": [
+     0
+    ]
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "args": [
+      0
+     ],
+     "rawArgsBindingVerified": true,
+     "authenticatedArgs": [
+      256
+     ]
+    }
+   },
+   "expect": "args-binding-unproven"
+  },
+  {
+   "id": "no-arguments-and-a-verification-that-names-none",
+   "kind": "outcome",
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "rawArgsBindingVerified": true
+    }
+   },
+   "expect": "linked"
+  },
+  {
+   "id": "no-arguments-and-unverified-ones-in-the-outcome",
+   "kind": "outcome",
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "authenticatedArgs": [
+      160
+     ]
+    }
+   },
+   "expect": "linked"
+  },
+  {
+   "id": "signature-empty-in-both-places",
+   "kind": "outcome",
+   "outcomePatch": {
+    "authDataSig": "",
+    "clientSig": ""
+   },
+   "expect": "signature-not-authenticated"
+  },
+  {
+   "id": "signature-a-number-in-both-places",
+   "kind": "outcome",
+   "outcomePatch": {
+    "authDataSig": 7,
+    "clientSig": 7
+   },
+   "expect": "signature-not-authenticated"
+  },
+  {
+   "id": "user-not-verified-and-not-required",
+   "kind": "outcome",
+   "operationPatch": {
+    "keyPolicy": {
+     "uv": false
+    }
+   },
+   "outcomePatch": {
+    "flags": {
+     "up": true,
+     "uv": false
+    }
+   },
+   "expect": "linked"
+  },
+  {
+   "id": "authenticator-arguments-empty",
+   "kind": "boundary",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": []
+     },
+     "expect": "invalid-args"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "authenticator-arguments-above-one-octet",
+   "kind": "boundary",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       256
+      ]
+     },
+     "expect": "invalid-args"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "authenticator-arguments-negative",
+   "kind": "boundary",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       -1
+      ]
+     },
+     "expect": "invalid-args"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "authenticator-arguments-fractional",
+   "kind": "boundary",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "args": [
+       1.5
+      ]
+     },
+     "expect": "invalid-args"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "authenticator-operation-id-in-an-array",
+   "kind": "boundary",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "op": [
+       "00112233445566778899aabbccddeeff"
+      ]
+     },
+     "expect": "invalid-op"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "authenticator-requester-empty",
+   "kind": "boundary",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "requester": ""
+     },
+     "expect": "denied"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "authenticator-credentialid-empty",
+   "kind": "boundary",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "credentialId": ""
+     },
+     "expect": "denied"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "authenticator-attestations-null",
+   "kind": "boundary",
+   "attestedKeyRetentions": null,
+   "steps": [
+    {
+     "action": "sign",
+     "expect": "invalid-retention"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "authenticator-retention-fractional",
+   "kind": "boundary",
+   "attestedKeyRetentions": [
+    {
+     "requester": "rp:sign.example",
+     "credentialId": "credential-A",
+     "kh": "key-handle-A",
+     "retention": 1.5,
+     "verified": true
+    }
+   ],
+   "steps": [
+    {
+     "action": "sign",
+     "expect": "invalid-retention"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "ceremony-result-for-an-unknown-challenge",
+   "kind": "ceremony",
+   "steps": [
+    {
+     "action": "deliver",
+     "challenge": "op-02",
+     "expect": "unknown"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "outcome-without-the-verified-input",
+   "kind": "outcome",
+   "outcomePatch": {
+    "verifiedWith": null
+   },
+   "expect": "input-mismatch"
+  },
+  {
+   "id": "outcome-without-flags",
+   "kind": "outcome",
+   "outcomePatch": {
+    "flags": null
+   },
+   "expect": "policy-unmet"
+  },
+  {
+   "id": "arguments-with-the-highest-octet",
+   "kind": "outcome",
+   "operationPatch": {
+    "args": [
+     161,
+     3,
+     56,
+     255
+    ]
+   },
+   "outcomePatch": {
+    "verifiedWith": {
+     "keyHandle": "key-handle-A",
+     "tbs": "tbs-01",
+     "args": [
+      161,
+      3,
+      56,
+      255
+     ],
+     "rawArgsBindingVerified": true,
+     "authenticatedArgs": [
+      161,
+      3,
+      56,
+      255
+     ]
+    }
+   },
+   "expect": "linked"
+  }
+ ],
+ "origin": [
+  {
+   "id": "reservation-arguments-empty",
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "requestPatch": {
+      "args": []
+     },
+     "expect": "invalid-reservation"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-arguments-above-one-octet",
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "requestPatch": {
+      "args": [
+       256
+      ]
+     },
+     "expect": "invalid-reservation"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-arguments-negative",
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "requestPatch": {
+      "args": [
+       -1
+      ]
+     },
+     "expect": "invalid-reservation"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-arguments-fractional",
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "requestPatch": {
+      "args": [
+       1.5
+      ]
+     },
+     "expect": "invalid-reservation"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-arguments-as-a-string",
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "requestPatch": {
+      "args": "ab"
+     },
+     "expect": "invalid-reservation"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-challenge-in-an-array",
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": [
+      "00112233445566778899aabbccddeeff"
+     ],
+     "expect": "invalid-reservation"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-retention-zero",
+   "attestedKeyRetentions": [
+    {
+     "rpId": "sign.example",
+     "credentialId": "credential-A",
+     "keyHandle": "key-handle-A",
+     "retention": 0,
+     "verified": true
+    }
+   ],
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "expect": "invalid-retention"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-retention-fractional",
+   "attestedKeyRetentions": [
+    {
+     "rpId": "sign.example",
+     "credentialId": "credential-A",
+     "keyHandle": "key-handle-A",
+     "retention": 1.5,
+     "verified": true
+    }
+   ],
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "expect": "invalid-retention"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-attestations-null",
+   "attestedKeyRetentions": null,
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "expect": "invalid-retention"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "signing-arguments-above-one-octet",
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "requestPatch": {
+      "args": [
+       0
+      ]
+     },
+     "expect": "reserved"
+    },
+    {
+     "action": "sign",
+     "alias": "one",
+     "requestPatch": {
+      "args": [
+       256
+      ]
+     },
+     "expect": "input-mismatch"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-arguments-with-the-highest-octet",
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "requestPatch": {
+      "args": [
+       161,
+       3,
+       56,
+       255
+      ]
+     },
+     "expect": "reserved"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-retention-one-second",
+   "attestedKeyRetentions": [
+    {
+     "rpId": "sign.example",
+     "credentialId": "credential-A",
+     "keyHandle": "key-handle-A",
+     "retention": 1,
+     "verified": true
+    }
+   ],
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "expect": "reserved"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "reservation-retention-highest",
+   "attestedKeyRetentions": [
+    {
+     "rpId": "sign.example",
+     "credentialId": "credential-A",
+     "keyHandle": "key-handle-A",
+     "retention": 4294967295,
+     "verified": true
+    }
+   ],
+   "steps": [
+    {
+     "action": "reserve",
+     "alias": "one",
+     "requestChallenge": "00112233445566778899aabbccddeeff",
+     "expect": "reserved"
+    }
+   ],
+   "invocations": 0
+  }
+ ],
+ "remote": [
+  {
+   "id": "operation-id-in-an-array",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "operationId": [
+       "00112233445566778899aabbccddeeff"
+      ]
+     },
+     "expect": "invalid-request"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "data-above-one-octet",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "data": [
+       256
+      ]
+     },
+     "expect": "invalid-request"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "data-negative",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "data": [
+       -1
+      ]
+     },
+     "expect": "invalid-request"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "data-fractional",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "data": [
+       1.5
+      ]
+     },
+     "expect": "invalid-request"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "data-as-a-string",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "data": "ab"
+     },
+     "expect": "invalid-request"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "algorithm-null",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "algorithm": null
+     },
+     "expect": "invalid-request"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "algorithm-with-an-empty-name",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "algorithm": {
+       "name": ""
+      }
+     },
+     "expect": "invalid-request"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "algorithm-with-the-name-in-an-array",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "algorithm": {
+       "name": [
+        "RSA-PSS"
+       ]
+      }
+     },
+     "expect": "invalid-request"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "resolved-key-with-an-empty-provider",
+   "steps": [
+    {
+     "action": "changeSelection",
+     "selectionPatch": {
+      "provider": ""
+     },
+     "expect": "selection-changed"
+    },
+    {
+     "action": "sign",
+     "expect": "key-changed"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "fractional-retention",
+   "operationRetention": 1.5,
+   "steps": [
+    {
+     "action": "sign",
+     "expect": "invalid-retention"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "same-operation-under-another-key-id-of-the-same-key",
+   "steps": [
+    {
+     "action": "sign",
+     "exposes": true,
+     "expect": "completed"
+    },
+    {
+     "action": "changeSelection",
+     "selectionPatch": {
+      "keyId": "platform-key-2"
+     },
+     "expect": "selection-changed"
+    },
+    {
+     "action": "sign",
+     "requestPatch": {
+      "keyId": "platform-key-2"
+     },
+     "expect": "op-collision"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "outcome-whose-signature-is-no-digest",
+   "steps": [
+    {
+     "action": "sign",
+     "outcomeEvidencePatch": {
+      "signature": "signature-01"
+     },
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "outcome-whose-signature-is-in-an-array",
+   "steps": [
+    {
+     "action": "sign",
+     "outcomeEvidencePatch": {
+      "signature": [
+       "0000000000000000000000000000000000000000000000000000000000000000"
+      ]
+     },
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "outcome-with-data-above-one-octet",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "data": [
+       0
+      ]
+     },
+     "outcomeEvidencePatch": {
+      "data": [
+       256
+      ]
+     },
+     "expect": "outcome-mismatch"
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "resolved-key-with-the-provider-in-an-array",
+   "steps": [
+    {
+     "action": "changeSelection",
+     "selectionPatch": {
+      "provider": [
+       "provider-A"
+      ]
+     },
+     "expect": "selection-changed"
+    },
+    {
+     "action": "sign",
+     "expect": "key-changed"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "resolved-key-with-the-key-identity-in-an-array",
+   "steps": [
+    {
+     "action": "changeSelection",
+     "selectionPatch": {
+      "keyIdentity": [
+       "key-version-1"
+      ]
+     },
+     "expect": "selection-changed"
+    },
+    {
+     "action": "sign",
+     "expect": "key-changed"
+    }
+   ],
+   "invocations": 0
+  },
+  {
+   "id": "data-with-the-highest-octet",
+   "steps": [
+    {
+     "action": "sign",
+     "requestPatch": {
+      "data": [
+       255
+      ]
+     },
+     "expect": "completed",
+     "exposes": true
+    }
+   ],
+   "invocations": 1
+  },
+  {
+   "id": "retention-one-second",
+   "operationRetention": 1,
+   "steps": [
+    {
+     "action": "sign",
+     "expect": "completed",
+     "exposes": true
+    }
+   ],
+   "invocations": 1
+  }
+ ]
+}

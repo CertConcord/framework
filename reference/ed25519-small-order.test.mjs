@@ -12,6 +12,7 @@ import { verifyX5C } from './openid.mjs';
 import { createVerifier } from './sdk/index.mjs';
 import { createEvidencePackage } from './evidence-plan.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
+import { withIssuerCertificate } from './mdoc-issuer-fixtures.mjs';
 import { generalizedTime, parseCertificate } from './pki.mjs';
 import { issueOCSP, ocspRequest, verifyCRL, verifyOCSP } from './revocation.mjs';
 import { checkSignature } from './signature-algorithms.mjs';
@@ -517,32 +518,41 @@ test('mdoc package: such a signature does not hide a root that contradicts itsel
   await runFoundationDemo({ onComplete: (value) => ({ bundle, trust } = value) });
   // RFC 9608 forbids noRevAvail in a CA certificate. The root is the relying party's own.
   const noRevocation = seq(oid('2.5.29.56'), octet(der(5, Buffer.alloc(0)))),
-    incomplete = createEvidencePackage(
-      bundle.plan.profile,
-      bundle.objects.filter(({ type }) => type !== 'CredentialStatusList'),
-    ),
-    judge = (value, x, extra) => {
+    withoutStatus = bundle.objects.filter(({ type }) => type !== 'CredentialStatusList'),
+    incomplete = (objects) => createEvidencePackage(bundle.plan.profile, objects),
+    carried = (certificate) => incomplete(withIssuerCertificate(withoutStatus, certificate)),
+    judge = (packageWith, x, extra) => {
+      const issuerCertificate = leafOf(x);
       const { overall, reason } = createVerifier({
         format: 'MDOC',
         trust: {
           ...trust,
-          issuerCertificate: leafOf(x),
+          issuerCertificate,
           issuerRoots: [new X509Certificate(rootOf(x, extra))],
         },
-      }).verify(c.dcbor(value));
+      }).verify(c.dcbor(packageWith(issuerCertificate)));
       return `${overall}/${reason}`;
     };
   // Without the contradiction the Ed25519 key of the issuer decides, so nothing else is INVALID.
   for (const x of [fixedSignature, onlyKey, onlyR, normal])
-    assert.equal(judge(incomplete, inputs[x], []), 'UNSUPPORTED/MDOC_ISSUER_KEY_UNSUPPORTED', x);
+    assert.equal(judge(carried, inputs[x], []), 'UNSUPPORTED/MDOC_ISSUER_KEY_UNSUPPORTED', x);
   for (const x of [fixedSignature, onlyKey, onlyR, normal])
     assert.equal(
-      judge(incomplete, inputs[x], [noRevocation]),
+      judge(carried, inputs[x], [noRevocation]),
       'INVALID/X5C_NO_REVOCATION_CONFLICT',
       x,
     );
+  // A credential that carries another certificate than the configured one is wrong in any case.
+  assert.equal(
+    judge(() => incomplete(withoutStatus), inputs[normal], []),
+    'INVALID/MDOC_ISSUER_PIN',
+  );
+  assert.equal(
+    judge(() => incomplete(withoutStatus), inputs[normal], [noRevocation]),
+    'INVALID/MDOC_ISSUER_PIN',
+  );
   for (const small of [fixedSignature, onlyKey, onlyR])
-    assert.equal(judge(bundle, inputs[small], [noRevocation]), 'INVALID/X5C_TRUST', small);
+    assert.equal(judge(() => bundle, inputs[small], [noRevocation]), 'INVALID/X5C_TRUST', small);
 });
 
 test('the 14 encodings of the points of small order, and only those, are refused', () => {

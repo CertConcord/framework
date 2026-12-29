@@ -29,6 +29,7 @@ import { runDemo } from './demo.mjs';
 import { createEvidencePackage } from './evidence-plan.mjs';
 import { runFoundationDemo } from './foundation-demo.mjs';
 import { inspectIssuerSigned, issueMdoc, verifyIssuerSigned } from './mdoc.mjs';
+import { withIssuerCertificate } from './mdoc-issuer-fixtures.mjs';
 import { issueIACA, issueMdocCertificate, validateMdocCertificate } from './mdoc-pki.mjs';
 import { MDOC_SIGNING_V3_PROFILE, evaluateMdocSigningDocument } from './mdoc-signing-pq.mjs';
 import { verifyX5C } from './openid.mjs';
@@ -41,7 +42,8 @@ import * as pades from './pades.mjs';
 import * as padesFixtures from './pades-fixtures.mjs';
 import { issueCRL, issueOCSP, ocspRequest, verifyCRL, verifyOCSP } from './revocation.mjs';
 import { createVerifier } from './sdk/index.mjs';
-import { prepareMdocDocument, verifyMdocDocument } from './signer-mdoc.mjs';
+import { PASSKEY_SIGN_PROFILE } from './raw-signing.mjs';
+import { DEVICE_SIGN_PROFILE, prepareMdocDocument, verifyMdocDocument } from './signer-mdoc.mjs';
 import { snapshotTrust } from './sdk/trust-snapshot.mjs';
 import { readControl } from './state.mjs';
 import { issuerIdentity } from './status-list-fixtures.mjs';
@@ -69,6 +71,7 @@ const [, , selected, variant = 'P-256'] = process.argv,
 const replacementAlgorithm = seq(oid('1.2.840.10045.2.1'), oid(curves[curve])),
   replacement = seq(replacementAlgorithm, bit(Buffer.alloc(1)));
 
+const nativeKey = (key) => createPublicKey({ key, format: 'der', type: 'spki' });
 /**
  * An ECDSA signature with SHA-256 for the point at infinity on P-256. The term with the public key
  * then falls away, so r is the first coordinate of e * G and s is 1, and no private key is needed.
@@ -444,12 +447,12 @@ function identityCredential(issuer, original, used) {
   auth[1].set(33, used);
   return encode(signed);
 }
-function issuerSigned(replace) {
+function issuerSigned(replace, replaceKey) {
   const { root, issuer, original } = mdocIdentity(),
     used = replace ? certificate(original, root) : original;
   return verifyIssuerSigned(identityCredential(issuer, original, used), {
     // The key that the caller has pinned, so only the certificate is refused.
-    issuerKey: issuer.publicKey,
+    issuerKey: replaceKey ? nativeKey(replacement) : issuer.publicKey,
     certificate: used,
     docType: identityType,
     // After the issuance above, which reads the clock.
@@ -487,13 +490,14 @@ function signedDocument(replace) {
 }
 
 /** A retained ES256 document signature, with a key that the caller gives. */
-function documentSignature(replace) {
-  const [saved] = vector('./vectors/mdoc-legacy-document-frozen.json').cases,
-    native = (key) => createPublicKey({ key, format: 'der', type: 'spki' }),
+const documentSignature = (profileID) => (replace) => {
+  const saved = vector('./vectors/mdoc-legacy-document-frozen.json').cases.find(
+      (item) => item.profileID === profileID,
+    ),
     document = hex(saved.document),
     options = {
       credential: hex(saved.credential),
-      publicKey: native(hex(saved.publicKeySPKI)),
+      publicKey: nativeKey(hex(saved.publicKeySPKI)),
       context: { ...saved.context, trustDomainID: hex(saved.context.trustDomainID) },
       simHash: hex(saved.simHash),
       policyHash: hex(saved.policyHash),
@@ -504,10 +508,10 @@ function documentSignature(replace) {
     signed[3] = derToP1363(
       signatureForInfinity(verifyMdocDocument(hex(saved.normal), document, options).tbs),
     );
-  verifyMdocDocument(encode(signed), document, { ...options, publicKey: native(replacement) });
-}
+  verifyMdocDocument(encode(signed), document, { ...options, publicKey: nativeKey(replacement) });
+};
 /** The check of a credential before a document is signed. */
-function signingCredential(replace) {
+function signingCredential(replace, replaceKey) {
   const issuer = issuerIdentity(),
     { publicKey } = c.generate('ml-dsa-65'),
     signingKey = replace ? replacement : c.spki(publicKey),
@@ -535,7 +539,7 @@ function signingCredential(replace) {
     });
   prepareMdocDocument(Buffer.from('document'), {
     credential,
-    publicKey,
+    publicKey: replaceKey ? nativeKey(replacement) : publicKey,
     context: { profileID: 'CERTCONCORD-PERSON-SIGN-v1' },
     simHash: Buffer.alloc(64, 2),
     policyHash: Buffer.alloc(64, 3),
@@ -702,7 +706,7 @@ const entries = {
   'the key in retained activation evidence': retainedActivation,
   'the issuer certificate in retained mdoc activation evidence': mdocActivation,
   'the key of an organization approver': organization,
-  'the x5chain of an mdoc': issuerSigned,
+  'the x5chain of an mdoc': (replace) => issuerSigned(replace),
   'an mdoc certificate': (replace) => {
     const { root, original } = mdocIdentity();
     validateMdocCertificate(replace ? certificate(original, root) : original, {
@@ -721,8 +725,11 @@ const entries = {
       docType: identityType,
     });
   },
-  'the key of an mdoc document signature': documentSignature,
-  'the signing key in an mdoc credential': signingCredential,
+  'the key of an mdoc issuer': (replace) => issuerSigned(false, replace),
+  'the key of an mdoc document signature': documentSignature(DEVICE_SIGN_PROFILE),
+  'the key of an mdoc document signature, passkey': documentSignature(PASSKEY_SIGN_PROFILE),
+  'the key that is to sign an mdoc document': (replace) => signingCredential(false, replace),
+  'the signing key in an mdoc credential': (replace) => signingCredential(replace),
   'a JWK': (replace) => {
     const { crv, kty, x, y } = classicalFixtureKey('ec').publicKey.export({ format: 'jwk' }),
       zero = c.b64u(Buffer.alloc(32));
@@ -878,23 +885,25 @@ async function availableChecks() {
         ),
       );
     }),
-    incomplete = c.dcbor(
-      createEvidencePackage(
-        bundle.plan.profile,
-        bundle.objects.filter(({ type }) => type !== 'CredentialStatusList'),
-      ),
-    ),
+    objects = bundle.objects.filter(({ type }) => type !== 'CredentialStatusList'),
+    incomplete = (values) => c.dcbor(createEvidencePackage(bundle.plan.profile, values)),
     results = {};
   for (const [kind, change] of Object.entries(unreadableRoots))
     for (const [place, roots] of Object.entries({
       first: [change(root, top), root],
       last: [root, change(root, top)],
     }))
-      results[`${kind}, ${place}`] = [plain, contradiction].map((issuerCertificate) => {
+      results[`${kind}, ${place}`] = [
+        [plain, withIssuerCertificate(objects, plain)],
+        [contradiction, withIssuerCertificate(objects, contradiction)],
+        // The credential carries the certificate of the demonstration.
+        [plain, objects],
+        [contradiction, objects],
+      ].map(([issuerCertificate, values]) => {
         const { overall, reason } = createVerifier({
           format: 'MDOC',
           trust: { ...trust, issuerCertificate, issuerRoots: native(roots) },
-        }).verify(incomplete);
+        }).verify(incomplete(values));
         return `${overall}/${reason}`;
       });
   return results;

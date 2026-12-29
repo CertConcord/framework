@@ -109,10 +109,16 @@ function trust(row, bounds) {
         status(query) {
           assert.deepEqual(query.certificate, leaf);
           assert.equal(query.knowledgeTime, knowledgeTime);
-          assert.equal(index, bounds.length);
           const upper = query.stateTime;
-          assert.equal(upper, query.genTime + 1);
-          bounds.push(upper);
+          // The second question is for the time by which the token is proven to have existed.
+          if (query.revocationProbe) {
+            assert.equal(bounds.length, timestampSigners.length);
+            assert.equal(upper, bounds[index + 1] ?? knowledgeTime);
+          } else {
+            assert.equal(index, bounds.length);
+            assert.equal(upper, query.genTime + 1);
+            bounds.push(upper);
+          }
           for (const t of [upper - 2, upper]) checkCertificate(leaf, t, 'CERTCONCORD-TSA-v1');
           const name = row.status[index];
           if (name === null) return { overall: 'INDETERMINATE', reason: 'TSA_STATUS_MISSING' };

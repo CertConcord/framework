@@ -15,7 +15,7 @@ import {
   verifyXMLERS,
   verifyXMLERSPreservation,
 } from './archive.mjs';
-import { createAuthorityResolver } from './authority-history.mjs';
+import { createAuthorityResolver, isRevocationProbe } from './authority-history.mjs';
 import { verifyClassicalCMS } from './classical-cms.mjs';
 import { classicalDeadlinePolicy } from './classical-deadline.mjs';
 import { runDemo } from './demo.mjs';
@@ -66,14 +66,23 @@ const VALID = 'VALID',
   SUBSET = 'UNSUPPORTED/PQ_SUBSET_CLASSICAL_TIMESTAMP';
 
 const shown = ({ overall, reason }) => (overall === 'VALID' ? VALID : `${overall}/${reason}`);
-/** `VALID`, or the outcome and the reason of what `run` returns or raises. */
+/**
+ * `VALID`, or the outcome and the reason of what `run` returns or raises. A value without an
+ * `overall` is the result of a record, the content of a token or a publication.
+ */
 async function outcome(run) {
+  let value;
   try {
-    const value = await run();
-    return value?.overall ? shown(value) : VALID;
+    value = await run();
   } catch (error) {
     return shown(verificationOutcome(error));
   }
+  if (value?.overall) return shown(value);
+  // The value of requestTimestamp is the token.
+  const known =
+    value?.integrity === 'VALID' || value?.genTime || value?.publication || Buffer.isBuffer(value);
+  assert(known, 'no known result');
+  return VALID;
 }
 const authority = (options) => crlAuthority({ notBefore: T - 600, notAfter: END, ...options }),
   /** A CRL of the TSA's issuer with this entry for the TSA certificate. */
@@ -817,7 +826,9 @@ for (const [format, run] of Object.entries({ CMS: runDemo, MDOC: runFoundationDe
           [{ revokedAt: T + 14 }, [[other, T + 14]], NO_POE],
           [{ revokedAt: T + 14 }, [[tsa, T + 12]], NO_POE],
           [{ revokedAt: T + 14 }, [[twin, T + 12]], NO_POE],
-          [{ revokedAt: T + 14 }, [[twin, T + 12]], VALID, VALID, T + 13],
+          // The relying party proves the document timestamp, but not the whole bytes.
+          [{ revokedAt: T + 14 }, [[twin, T + 12]], NO_POE, VALID, T + 13],
+          [{ revokedAt: T + 14 }, [[other, T + 12]], VALID, VALID, T + 13],
           [{ revokedAt: T + 14 }, [[twin, T + 12]], NO_POE, NO_POE, T + 14],
           // The relying party's proof is later than H.
           [{ revokedAt: T + 19 }, [[twin, T + 12]], NO_POE, VALID, T + 18],
@@ -899,17 +910,18 @@ for (const [format, run] of Object.entries({ CMS: runDemo, MDOC: runFoundationDe
         // the key in doubt does not show that the token is from before that end either.
         const short = setting(authority({ issuer, serial: 25, key: tsa.key, notAfter: T + 13 })),
           EXPIRED = 'INDETERMINATE/DOCUMENT_TIMESTAMP_TSA_EXPIRED_NO_POE';
-        for (const [entry, archive, proof, expected] of [
+        for (const [entry, archive, proof, expected, atK = expected] of [
           [undefined, twin, undefined, VALID],
           [{ revokedAt: T + 14 }, other, undefined, VALID],
           [{ revokedAt: T + 14 }, twin, undefined, NO_POE],
           [{ revokedAt: T + 14 }, twin, T + 13, EXPIRED],
-          [{ revokedAt: T + 14 }, twin, T + 12, VALID],
+          [{ revokedAt: T + 14 }, twin, T + 12, NO_POE, VALID],
+          [{ revokedAt: T + 14 }, other, T + 12, VALID],
         ]) {
           const result = await preserved(entry, [[archive, T + 12]], { from: short, proof });
           assert.deepEqual(
             [result.historicalAuthorization, result.currentAdmissibility].map(shown),
-            [expected, expected],
+            [expected, atK],
           );
         }
         // The relying party's proof of other token bytes is not used.
@@ -1048,6 +1060,114 @@ for (const [format, run] of Object.entries({ CMS: runDemo, MDOC: runFoundationDe
           if (visibility) assert.equal(shown(result.historicalBytesVisibility), visibility, label);
           if (bound) assert.equal(result.preservation.proofOfExistenceUpperBound, bound, label);
         }
+        // The proof fails here and not in the record. The result names the records all the same.
+        {
+          const elsewhere = { serial: 5, revokedAt: T + 14 },
+            result = await preserved({ revokedAt: T + 14 }, [[twin, T + 12, elsewhere]]);
+          assert.equal(shown(result.preservation), NO_POE);
+          for (const part of ['originalProof', 'preservation'])
+            assert.deepEqual(
+              result[part].unevaluatedRevocation,
+              [{ chain: 0, timestamp: 0, crls: 1, ocsp: 0, other: 0 }],
+              part,
+            );
+        }
+        // A CRL in the document timestamp of the current bytes is known at K only. It changes
+        // neither what proves the original bytes at H nor when they existed.
+        for (const [entry, archives, listing, proof, preservation, times] of [
+          [
+            { revokedAt: T + 14 },
+            [
+              [twin, T + 12],
+              [other, T + 14],
+            ],
+            other,
+            T + 13,
+            NO_POE,
+            [T + 12, T + 14],
+          ],
+          [
+            { revokedAt: T + 14 },
+            [
+              [twin, T + 12],
+              [other, T + 14],
+              [classicallyListed, T + 15],
+            ],
+            other,
+            T + 13,
+            VALID,
+            [T + 12, T + 14],
+          ],
+          // Only the evidence record shows that the document timestamp is from before the doubt.
+          [{ revokedAt: T + 19 }, [[other, T + 12]], other, undefined, NO_POE, [T + 12]],
+          // The second archive timestamp proves the first one at H, and the third at K.
+          [
+            undefined,
+            [
+              [other, T + 12, { revokedAt: T + 18 }],
+              [tsa, T + 13],
+              [classicallyListed, T + 17],
+            ],
+            tsa,
+            undefined,
+            VALID,
+            [T + 12],
+          ],
+        ]) {
+          const from = setting(tsa),
+            asked = [],
+            result = await preserved(entry, archives, {
+              proof,
+              current: [setting(listing), { revokedAt: T + 14 }],
+              from: {
+                ...from,
+                authorityResolver(query) {
+                  if (query.role === 'STATUS_AUTHORITY' && query.knowledgeTime === H)
+                    asked.push(query.stateTime);
+                  return from.authorityResolver(query);
+                },
+              },
+            });
+          assert.deepEqual(
+            [
+              result.preservation,
+              result.historicalBytesVisibility,
+              result.historicalAuthorization,
+            ].map(shown),
+            [preservation, VALID, VALID],
+          );
+          if (format === 'CMS')
+            assert.deepEqual([...new Set(asked.filter((time) => time > T))].sort(), times);
+        }
+        // Nor does it change what covers a classical signature in the original bytes. The document
+        // timestamp there is classical too, so only the evidence record covers it, at H by its
+        // first timestamp.
+        for (const [first, current, expected] of [
+          [T + 12, undefined, VALID],
+          [T + 12, [setting(tsa), { revokedAt: T + 14 }], VALID],
+          [T + 14, undefined, 'INDETERMINATE/CLASSICAL_DEADLINE_NO_POE'],
+        ]) {
+          const result = await preserved(
+            undefined,
+            [
+              [twin, first],
+              [other, T + 15],
+            ],
+            {
+              from: rsaSetting,
+              current,
+              coverage: { classicalDeadlines: { 'ecdsa-p256': T + 14 } },
+            },
+          );
+          assert.deepEqual(
+            [
+              result.preservation,
+              result.historicalBytesVisibility,
+              result.historicalAuthorization,
+            ].map(shown),
+            [VALID, VALID, expected],
+          );
+        }
         // What the CRL in the first archive timestamp shows is judged at H too.
         for (const [archives, visibility, preservation = VALID] of [
           [[[other, T + 12, { reason: 4, revokedAt: T + 13 }]], VALID, ENDED],
@@ -1126,29 +1246,76 @@ for (const [format, run] of Object.entries({ CMS: runDemo, MDOC: runFoundationDe
               },
             },
             deadlines = { [p.OID.sha512]: END, [p.OID.sha256]: END },
+            /** The proof of the status by one token of `archive`. */
+            statusProof = (archive, options, changes) => async (originalBytes, trust) => {
+              const context = originalStatusContext(format, originalBytes, trust),
+                signer = p.parseCertificate(context.certificate);
+              return {
+                evidenceRecord: await createERS(context.cms, { tsa: archive.tsa(options) }),
+                preservationPolicy: policyFor([archive], { at: K, ...changes }),
+                protectionTrust: {
+                  keyDeadlines: { [c.keyID(signer.publicKey).toString('hex')]: END },
+                  algorithmDeadlines: { [c.ALG['ml-dsa-65'].oid]: END, [signer.algorithm]: END },
+                  hashDeadlines: deadlines,
+                },
+              };
+            },
             result = await preserved(undefined, [[classicallyListed, T + 12, listing]], {
               coverage,
-              async status(originalBytes, trust) {
-                const context = originalStatusContext(format, originalBytes, trust),
-                  signer = p.parseCertificate(context.certificate);
-                return {
-                  evidenceRecord: await createERS(context.cms, {
-                    tsa: classicallyListed.tsa({
-                      at: T + 12,
-                      crls: [listed(classicallyListed, listing, { thisUpdate: T + 15 })],
-                    }),
-                  }),
-                  preservationPolicy: policyFor([classicallyListed], { at: K, ...coverage }),
-                  protectionTrust: {
-                    keyDeadlines: { [c.keyID(signer.publicKey).toString('hex')]: END },
-                    algorithmDeadlines: { [c.ALG['ml-dsa-65'].oid]: END, [signer.algorithm]: END },
-                    hashDeadlines: deadlines,
-                  },
-                };
-              },
+              status: statusProof(
+                classicallyListed,
+                {
+                  at: T + 12,
+                  crls: [listed(classicallyListed, listing, { thisUpdate: T + 15 })],
+                },
+                coverage,
+              ),
             });
           assert.deepEqual([result, result.originalStatusProof].map(shown), [VALID, VALID]);
           assert.deepEqual(asked, ['TSA_REVOCATION_LIST']);
+          // The archive timestamp that is not in doubt gives the later bound. The authority of the
+          // status has to hold there and at the bound of the first one, but not later than the
+          // status is proven by its own record.
+          for (const [first, second, proven, expected, times, probe] of [
+            [T + 12, T + 14, T + 15, VALID, [T + 12, T + 14], T + 14],
+            [T + 12, T + 14, T + 13, VALID, [T + 12, T + 13], T + 13],
+            [T + 12, T + 14, T + 11, VALID, [T + 11], T + 11],
+            [T - 5, T + 14, T + 11, 'INVALID/HISTORICAL_STATUS_PROOF_TIME', []],
+          ]) {
+            const from = setting(tsa),
+              queries = [],
+              late = await preserved(
+                { revokedAt: T + 14 },
+                [
+                  [twin, first],
+                  [other, second],
+                ],
+                {
+                  proof: T + 13,
+                  status: statusProof(other, { at: proven }),
+                  from: {
+                    ...from,
+                    authorityResolver(query) {
+                      if (query.role === 'STATUS_AUTHORITY' && query.knowledgeTime === H)
+                        queries.push([isRevocationProbe(query), query.stateTime]);
+                      return from.authorityResolver(query);
+                    },
+                  },
+                },
+              ),
+              later = (probes) =>
+                queries.filter(([is, time]) => is === probes && time > T).map(([, time]) => time);
+            assert.deepEqual(
+              [late.historicalBytesVisibility, late.historicalAuthorization].map(shown),
+              [VALID, expected],
+            );
+            assert.deepEqual([...new Set(later(false))], times);
+            assert.deepEqual(
+              [...new Set(late.originalStatusAdmission.map(({ B }) => B))],
+              [probe ?? null],
+            );
+            if (probe) assert.deepEqual([...new Set(later(true))], [probe]);
+          }
         }
         // A status that is not known at H does not hide what the CRL shows.
         const unknown = await preserved(
@@ -1240,7 +1407,8 @@ test('the publication timestamps of an organization history', async (t) => {
     [undefined, VALID, undefined, f.K + 1],
     [{ revokedAt: f.K + 1 }, NO_POE],
     [{ reason: 6, revokedAt: published }, HOLD],
-    // A publication that is later than the knowledge time is left out, whatever its CRL shows.
+    // A publication that is later than the knowledge time is left out, unless its CRL shows that
+    // the token is not from before a revocation.
     [undefined, UNPUBLISHED, undefined, undefined, { at: f.K + 1 }],
     [{ reason: 6, revokedAt: published }, UNPUBLISHED, undefined, undefined, { at: f.K + 1 }],
     [{ reason: 4, revokedAt: published }, REVOKED, undefined, undefined, { at: f.K + 1 }],

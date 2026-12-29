@@ -72,6 +72,8 @@ export interface AuthorityQuery {
   };
   stateTime: number;
   knowledgeTime: number;
+  /** As for the status of a timestamp authority, in a TIMESTAMP_AUTHORITY query. */
+  revocationProbe?: true;
 }
 export interface AuthorityDecision {
   overall: 'VALID' | 'INVALID' | 'INDETERMINATE' | 'UNSUPPORTED';
@@ -91,7 +93,7 @@ export interface TimestampStatusDecision extends AuthorityDecision {
 /**
  * Copies of the revocation records in SignedData.crls of an EXTERNAL-RFC3161 token. No signature of
  * the token covers them: a good record here proves nothing. This verifier uses only a CRL that lists
- * the TSA certificate of the token.
+ * the TSA certificate of the token. The status decision still has to read the others.
  */
 export interface CarriedRevocationRecords {
   crls: Buffer[];
@@ -124,11 +126,18 @@ export interface CommonTrust {
     certificate: Buffer;
     issuerKey: KeyObject;
     policy: string;
+    /** In Unix seconds. A token whose upper bound is not before it is INVALID TSA_TIME_OR_REVOCATION. */
+    revokedAt?: number;
     status: (input: {
       certificate: Buffer;
       genTime: number;
       stateTime: number;
       knowledgeTime: number;
+      /**
+       * Set on the second question about a token: whether the key was revoked by `stateTime`, which is
+       * then the time by which the token is proven to have existed, or the knowledge time.
+       */
+      revocationProbe?: true;
       unevaluatedRevocation?: CarriedRevocationRecords;
     }) => boolean | TimestampStatusDecision;
     /**
@@ -273,7 +282,10 @@ export interface VerificationResult {
   readonly dimensions: Readonly<
     Partial<Record<VerificationDimension, VerificationDimensionResult>>
   >;
-  /** Present when the document timestamp carries revocation records that were not evaluated. */
+  /**
+   * Present when the document timestamp carries revocation records. They are not evaluated, except
+   * for a CRL that lists the TSA certificate of the token.
+   */
   readonly timestampUnevaluatedRevocation?: UnevaluatedRevocationCounts;
   [detail: string]: unknown;
 }
@@ -409,6 +421,11 @@ export type OrganizationHistoryTimestampTrust = {
     genTime: number;
     stateTime: number;
     knowledgeTime: number;
+    /**
+     * Set on the second question about a token: whether the key was revoked by `stateTime`, which is
+     * then the time by which the token is proven to have existed, or the knowledge time.
+     */
+    revocationProbe?: true;
     unevaluatedRevocation?: CarriedRevocationRecords;
   }) => boolean | TimestampStatusDecision;
   /**
@@ -436,9 +453,10 @@ export interface OrganizationHistoryResult extends VerificationResult {
   readonly preservation: VerificationResult;
   readonly originalProtectionDeadline?: number;
   /**
-   * Timestamps that carry revocation records that were not evaluated. `chain` and `timestamp`
-   * count from zero within an evidence record; `index` is the position in `statusMaterial` or
-   * `certificateStatusMaterial`; `serial` is that of the manifest that the token publishes.
+   * Timestamps that carry revocation records. They are not evaluated, except for a CRL that lists
+   * the TSA certificate of its token. `chain` and `timestamp` count from zero within an evidence
+   * record; `index` is the position in `statusMaterial` or `certificateStatusMaterial`; `serial` is
+   * that of the manifest that the token publishes.
    */
   readonly unevaluatedRevocation?: readonly (UnevaluatedRevocationCounts &
     (

@@ -148,7 +148,30 @@ test('a document timestamp without accuracy does not hide an established failure
             CertificateStatus: r.statusFor(leaf(r.bundle, 'Certificate'), changes),
           },
         }),
-        revoked = (effectiveTime) => ({ status: 'REVOKED', effectiveTime });
+        revoked = (effectiveTime) => ({ status: 'REVOKED', effectiveTime }),
+        organizationTerms = (...terms) => {
+          const { trustDomainID } = r.trust,
+            key = p.parseCertificate(r.organizationAuthority.certificate).publicKey,
+            own = createAuthorityResolver({
+              trustDomainID,
+              authorities: terms.map(([validFrom, validUntil]) => ({
+                mode: 'RAW_KEY',
+                publicKeyDER: c.spki(key),
+                roles: ['ORGANIZATION_AUTHORITY'],
+                scopes: [{ trustDomainID }],
+                knownAt: START,
+                validFrom,
+                validUntil,
+                status: good(c.keyID(key), trustDomainID, START),
+              })),
+            });
+          return {
+            trust: {
+              authorityResolver: (query) =>
+                (query.role === 'ORGANIZATION_AUTHORITY' ? own : f.trust.authorityResolver)(query),
+            },
+          };
+        };
       assert.equal(verify({}, f.stated), 'VALID');
       f.statusQueries.length = 0;
       assert.equal(verify(), REQUIRED);
@@ -235,6 +258,16 @@ test('a document timestamp without accuracy does not hide an established failure
           'organization authority appointed after genTime',
           decide('ORGANIZATION_AUTHORITY', 'INVALID', 'AUTHORITY_NOT_YET_VALID'),
           REQUIRED,
+        ],
+        [
+          'organization authority with a later term',
+          organizationTerms([START - 60, genTime], [genTime + 5, START + 3600]),
+          REQUIRED,
+        ],
+        [
+          'organization authority with ended terms',
+          organizationTerms([START - 60, START - 30], [START - 20, genTime]),
+          'INVALID AUTHORITY_EXPIRED',
         ],
         // Other missing information keeps the timestamp's own reason.
         [

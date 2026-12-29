@@ -68,6 +68,7 @@ test('original CMS status proof derives its identity and preserves historical bo
         const initial = await createERS(context.cms, { tsa: oldTSA.issue });
         clock = P;
         const whole = await createERS(originalBytes, { tsa: r.timestamp.issue });
+        const wholeByAnother = await createERS(originalBytes, { tsa: newTSA.issue });
         clock = P + 1;
         const laterInitial = await createERS(context.cms, { tsa: oldTSA.issue });
         clock = D - 1;
@@ -407,15 +408,16 @@ test('original CMS status proof derives its identity and preserves historical bo
             assert.equal(result.historicalBytesVisibility.reason, reason);
             assert.ok(admissions(result).every((a) => a.B === null));
           });
-        await t.test('rejected complete-package TSA under H prevents constructing B', () => {
+        const rejectedUnderH = (tsa, evidenceRecord) => {
           const Hlater = H + 1;
           const { result, queries } = run({
             options: {
+              evidenceRecord,
               historicalKnowledgeTime: Hlater,
               preservationPolicy: {
                 ...packagePolicy,
                 resolveTimestamp: () => ({
-                  ...r.timestamp.trust,
+                  ...tsa.trust,
                   validUntil: K + 1000,
                   status: ({ knowledgeTime }) =>
                     knowledgeTime === Hlater
@@ -427,6 +429,18 @@ test('original CMS status proof derives its identity and preserves historical bo
           });
           assert.equal(result.originalProof.overall, 'VALID');
           assert.equal(result.historicalBytesVisibility.reason, 'AUTHORITY_REVOKED');
+          return { result, queries, Hlater };
+        };
+        await t.test('a TSA rejected under H is rejected for the document timestamp too', () => {
+          // The document timestamp and the archive timestamp have one certificate. The package is
+          // refused at its timestamp, before a status authority is selected.
+          const { result } = rejectedUnderH(r.timestamp, whole);
+          assert.equal(result.historicalAuthorization.overall, 'INVALID');
+          assert.equal(result.historicalAuthorization.reason, 'AUTHORITY_REVOKED');
+          assert.deepEqual(result.originalStatusAdmission, []);
+        });
+        await t.test('rejected complete-package TSA under H prevents constructing B', () => {
+          const { result, queries, Hlater } = rejectedUnderH(newTSA, wholeByAnother);
           assert.ok(admissions(result).every((a) => a.B === null));
           assert.ok(
             queries.some(
@@ -452,12 +466,19 @@ test('original CMS status proof derives its identity and preserves historical bo
           assert.equal(result.historicalAuthorization.overall, 'INDETERMINATE');
           assert.ok(admissions(result).every((a) => a.B === null));
           assert.deepEqual(
-            calls.map((q) => [q.stateTime, q.knowledgeTime]),
+            calls.map((q) => [q.stateTime, q.knowledgeTime, q.revocationProbe]),
             [
-              [Ps, Ps],
-              [Ps, K],
-              [D - 1, K],
-              [Ps, H],
+              [Ps, Ps, undefined],
+              [Ps, K, undefined],
+              [D - 1, K, undefined],
+              // Whether a key was revoked before its token is proven to have existed.
+              [K, K, true],
+              [D - 1, K, true],
+              [Ps, H, undefined],
+              // The same as known at H, where the renewal is not made yet.
+              [Ps, H, undefined],
+              [H, H, true],
+              [H, H, true],
             ],
           );
         });

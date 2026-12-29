@@ -1,9 +1,9 @@
-import {createHash, createPublicKey, verify} from 'node:crypto';
+import {createHash, verify} from 'node:crypto';
 import {DerError} from './der.mjs';
 import {MTC_ISSUANCE_OPEN} from './raw-mtc-issuance.mjs';
 import {RESPONDER_KEY_CERTIFICATE_UNDECIDED} from './raw-status.mjs';
 import {MTC_ALGORITHMS, assertSignerCovered, assertSignerStarted, assertTimestampDelay, certificate, privateKeyUsagePeriod,
-  signerConstraints, verifyNoted, classicalEntry} from './cert-der.mjs';
+  signerConstraints, subjectPublicKey, verifyNoted, classicalEntry} from './cert-der.mjs';
 import {assessMtcSignerIssuance, captureMtcSignerRelative} from './raw-mtc-relative.mjs';
 import {archiveAuthorities, assessRawTimestampToken, assessRawTimestampTokenHeld, selectTimestampAuthority,
   tokenImprintAlgorithm} from './raw-timestamp.mjs';
@@ -203,8 +203,10 @@ function jadesSignature({jwsJson, certificateDer, mtcPolicy, relative, timestamp
     // Reported, not decided: the caller compares notAfter with the signing time's proven upper bound.
     const keyUsagePeriod = privateKeyUsagePeriod(cert);
     // A key the platform cannot parse is outside the algorithm table.
+    // A key certificate() marks (keyFault) is outside the table too, before a key object exists.
+    if (cert.keyFault) fail('JADES_ALGORITHM');
     let key;
-    try { key = createPublicKey({key: cert.spkiDer, format: 'der', type: 'spki'}); }
+    try { key = subjectPublicKey(cert.spkiDer); }
     catch { fail('JADES_ALGORITHM'); }
     // alg is mandatory (RFC 7515 section 4.1.1) and the key must be in the table.
     if (typeof header.alg !== 'string') fail('JADES_ALGORITHM');

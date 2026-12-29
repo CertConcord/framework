@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: security-${{ github.ref }}
+  group: security-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   dependencies:

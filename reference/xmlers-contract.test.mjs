@@ -185,11 +185,29 @@ test('XMLERS preservation retains the original proof across TSA and hash renewal
   });
   assert.deepEqual(
     queries.map((q) => [q.genTime, q.stateTime, q.knowledgeTime]),
-    [0, 100, 200].map((offset) => [start + offset, start + offset, start + 1000]),
+    [
+      ...[0, 100, 200].map((offset) => [start + offset, start + offset, start + 1000]),
+      // For the time of the next timestamp, and for the last one the knowledge time. The last two have one
+      // key, so the source of each is asked about both.
+      ...[
+        [100, 1000],
+        [200, 1000],
+        [100, 200],
+        [0, 100],
+      ].map(([offset, proven]) => [start + offset, start + proven, start + 1000]),
+    ],
   );
   assert.deepEqual(
-    queries.map((q) => q.certificate),
-    [old.trust.certificate, next.trust.certificate, next.trust.certificate],
+    queries.map((q) => [q.certificate, q.revocationProbe]),
+    [
+      [old.trust.certificate, undefined],
+      [next.trust.certificate, undefined],
+      [next.trust.certificate, undefined],
+      [next.trust.certificate, true],
+      [next.trust.certificate, true],
+      [next.trust.certificate, true],
+      [old.trust.certificate, true],
+    ],
   );
   assert.equal(
     a.verifyXMLERS(first, data, { ...old.trust, at: policy.at }).preservation,

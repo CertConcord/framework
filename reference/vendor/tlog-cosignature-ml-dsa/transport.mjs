@@ -183,7 +183,9 @@ function requestContext(value) {
 }
 export function encodeSubtreeRequest(value) {
   const q = requestContext(value);
-  return `subtree ${q.start} ${q.end}\n${q.root.toString('base64')}\n${q.proof.map(hash => hash.toString('base64') + '\n').join('')}\n${q.checkpoint}`;
+  const text = `subtree ${q.start} ${q.end}\n${q.root.toString('base64')}\n${q.proof.map(hash => hash.toString('base64') + '\n').join('')}\n${q.checkpoint}`;
+  requireValue(Buffer.byteLength(text) <= 1048576, 'SUBTREE_REQUEST');
+  return text;
 }
 export function parseSubtreeRequest(text) {
   requireValue(typeof text === 'string' && Buffer.byteLength(text) <= 1048576 && !text.includes('\r'), 'SUBTREE_REQUEST');

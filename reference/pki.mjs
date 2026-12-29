@@ -58,7 +58,11 @@ export const algID = (name) => seq(oid(ALG[name]?.oid ?? name));
 export const name = (cn) => seq(set(seq(oid('2.5.4.3'), der(12, Buffer.from(cn)))));
 // TrustAnchorID limits apply to RELATIVE-OID content, excluding tag and length.
 export function trustAnchorID(id) {
-  requireThat(typeof id === 'string' && /^[0-9]+(?:\.[0-9]+)*$/.test(id), 'TRUST_ANCHOR_ID');
+  // The longest text of 32 octets is 32 arcs of three digits. A longer one is not encoded.
+  requireThat(
+    typeof id === 'string' && id.length <= 127 && /^[0-9]+(?:\.[0-9]+)*$/.test(id),
+    'TRUST_ANCHOR_ID',
+  );
   const encoded = parseDER(oid(id, true));
   requireThat(
     encoded.value.length >= 1 && encoded.value.length <= 32 && relativeOidText(encoded) === id,

@@ -1,0 +1,134 @@
+{
+ "format": "original-signature-tsa-two-delegates-cases-v1",
+ "description": "For each response of raw-signature-tsa-two-delegates.json under a signature entry of CA A: the signature TSA status, the failure (decision/code or none) and the latest record time, with no archive entry (none) and with an archive entry of the CA named by unused that no archive timestamp uses (unused).",
+ "rows": [
+  {
+   "id": "delegates-about-b-delegate-of-a-first-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-about-b-delegate-of-a-first-unused",
+   "expected": "UNREAD_RECORD INDETERMINATE/TSA_OCSP_RESPONDER latest 1795743520"
+  },
+  {
+   "id": "delegates-about-b-delegate-of-a-last-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-about-b-delegate-of-a-last-unused",
+   "expected": "UNREAD_RECORD INDETERMINATE/TSA_OCSP_RESPONDER latest 1795743520"
+  },
+  {
+   "id": "delegates-about-b-marked-delegate-of-b-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-about-b-marked-delegate-of-b-unused",
+   "expected": "UNREAD_RECORD INDETERMINATE/CERT_MALFORMED latest null"
+  },
+  {
+   "id": "delegates-about-b2-name-form-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-about-b2-name-form-unused",
+   "expected": "UNREAD_RECORD INDETERMINATE/RESPONDER_NAME_FORM_UNSUPPORTED latest 1795743520"
+  },
+  {
+   "id": "delegates-about-other-ca-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-about-other-ca-unused",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-a-good-b-revoked-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest 1795743520"
+  },
+  {
+   "id": "delegates-a-good-b-revoked-unused",
+   "expected": "REVOKED REJECTED/SIGNATURE_TSA_REVOKED latest 1795743520"
+  },
+  {
+   "id": "delegates-b-revoked-a-good-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest 1795743520"
+  },
+  {
+   "id": "delegates-b-revoked-a-good-unused",
+   "expected": "REVOKED REJECTED/SIGNATURE_TSA_REVOKED latest 1795743520"
+  },
+  {
+   "id": "delegates-a-revoked-b-good-none",
+   "expected": "REVOKED REJECTED/SIGNATURE_TSA_REVOKED latest 1795743520"
+  },
+  {
+   "id": "delegates-a-revoked-b-good-unused",
+   "expected": "REVOKED REJECTED/SIGNATURE_TSA_REVOKED latest 1795743520"
+  },
+  {
+   "id": "delegates-a-revoked-earlier-b-later-none",
+   "expected": "REVOKED REJECTED/SIGNATURE_TSA_REVOKED latest 1795743520"
+  },
+  {
+   "id": "delegates-a-revoked-earlier-b-later-unused",
+   "expected": "REVOKED REJECTED/SIGNATURE_TSA_REVOKED latest 1795743520"
+  },
+  {
+   "id": "delegates-a-revoked-later-b-earlier-none",
+   "expected": "REVOKED_AFTER none latest 1795743520"
+  },
+  {
+   "id": "delegates-a-revoked-later-b-earlier-unused",
+   "expected": "REVOKED REJECTED/SIGNATURE_TSA_REVOKED latest 1795743520"
+  },
+  {
+   "id": "delegates-a-good-b-two-delegates-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest 1795743520"
+  },
+  {
+   "id": "delegates-a-good-b-two-delegates-unused",
+   "expected": "UNREAD_RECORD INDETERMINATE/TSA_OCSP_RESPONDER latest 1795743520"
+  },
+  {
+   "id": "delegates-a-two-delegates-b-good-none",
+   "expected": "UNREAD_RECORD INDETERMINATE/TSA_OCSP_RESPONDER latest 1795743520"
+  },
+  {
+   "id": "delegates-a-two-delegates-b-good-unused",
+   "expected": "UNREAD_RECORD INDETERMINATE/TSA_OCSP_RESPONDER latest 1795743520"
+  },
+  {
+   "id": "delegates-crl-b-hold-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-crl-b-hold-unused",
+   "expected": "HELD INDETERMINATE/SIGNATURE_TSA_ON_HOLD latest 1795743520"
+  },
+  {
+   "id": "delegates-crl-b-key-compromise-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-crl-b-key-compromise-unused",
+   "expected": "REVOKED REJECTED/SIGNATURE_TSA_REVOKED latest 1795743520"
+  },
+  {
+   "id": "delegates-crl-b-ca-compromise-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-crl-b-ca-compromise-unused",
+   "expected": "UNSUPPORTED_RECORD UNSUPPORTED/ARCHIVE_TSA_REASON_UNSUPPORTED latest 1795743520"
+  },
+  {
+   "id": "delegates-crl-b-key-compromise-later-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "delegates-crl-b-key-compromise-later-unused",
+   "expected": "COMPROMISED INDETERMINATE/SIGNATURE_TSA_COMPROMISED latest 1795743520"
+  }
+ ]
+}

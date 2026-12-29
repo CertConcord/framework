@@ -1,7 +1,7 @@
-import {createHash,createPublicKey,verify} from 'node:crypto';
+import {createHash, verify} from 'node:crypto';
 import {TextDecoder,types} from 'node:util';
 import {verifyMtcLogConsistencyProof} from './raw-mtc-log-consistency.mjs';
-import {MTC_ALGORITHMS, verifyNoted, classicalEntry} from './cert-der.mjs';
+import {MTC_ALGORITHMS, subjectPublicKey, verifyNoted, classicalEntry} from './cert-der.mjs';
 
 const HEAD_DOMAIN=Buffer.from('MTC-DV-PUBLICATION-HEAD-v1\0','ascii');
 const MONITOR_DOMAIN=Buffer.from('MTC-DV-PUBLICATION-MONITOR-v1\0','ascii');
@@ -37,7 +37,7 @@ function strictBase64(value,code){
 function key(value){
   const der=strictBase64(value,'PUBLICATION_KEY');
   let parsed;
-  try{parsed=createPublicKey({key:der,format:'der',type:'spki'});}
+  try{parsed=subjectPublicKey(der);}
   catch{fail('PUBLICATION_KEY');}
   // Ed25519, ML-DSA-44 or ML-DSA-87 in canonical DER (section 4 table).
   if(!Object.hasOwn(MTC_ALGORITHMS,parsed.asymmetricKeyType)||

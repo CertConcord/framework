@@ -1,0 +1,787 @@
+{
+ "format": "original-signature-tsa-unused-entry-cases-v2",
+ "description": "The result of each row of reference/signature-tsa-unused-entry-run.mjs: for FORMAT-RECORD-ENTRY, the document RECORD of raw-signature-tsa-unused-entry.json with an archive entry of the signature TSA that no archive timestamp uses under the CA certificate ENTRY of issuers (none: no such entry); for chain rows, chainTsaStatus with the entries that CHAIN of the runner names (signature status/archive statuses, failure, latestRecordAt). ENTRY own-time and new-time are own and new with a time fault in their notAfter (the runner's TIME_ENTRIES); evaluation rows give the new-ocsp-other-responder document under new evaluated at its latest record time and one second before it.",
+ "corpus": "vectors/raw-signature-tsa-unused-entry.json",
+ "rows": [
+  {
+   "id": "cades-old-crl-none",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-crl-own",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-crl-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-crl-unreadable",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-crl-marked",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-ocsp-none",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-ocsp-own",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-ocsp-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-ocsp-unreadable",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-ocsp-marked",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-new-crl-none",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-crl-own",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-crl-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-new-crl-unreadable",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-crl-marked",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-ocsp-none",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-ocsp-own",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-ocsp-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-new-ocsp-unreadable",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-ocsp-marked",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-ocsp-other-responder-none",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-ocsp-other-responder-own",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-ocsp-other-responder-new",
+   "expected": "INDETERMINATE/OCSP_RESPONDER_ID_MISMATCH"
+  },
+  {
+   "id": "cades-new-ocsp-other-responder-unreadable",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "cades-new-ocsp-other-responder-marked",
+   "expected": "CADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-old-crl-none",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-crl-own",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-crl-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-crl-unreadable",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-crl-marked",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-ocsp-none",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-ocsp-own",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-ocsp-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-ocsp-unreadable",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-ocsp-marked",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-new-crl-none",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-crl-own",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-crl-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-new-crl-unreadable",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-crl-marked",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-ocsp-none",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-ocsp-own",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-ocsp-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-new-ocsp-unreadable",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-ocsp-marked",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-ocsp-other-responder-none",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-ocsp-other-responder-own",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-ocsp-other-responder-new",
+   "expected": "INDETERMINATE/OCSP_RESPONDER_ID_MISMATCH"
+  },
+  {
+   "id": "pades-new-ocsp-other-responder-unreadable",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "pades-new-ocsp-other-responder-marked",
+   "expected": "PADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-old-crl-none",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-crl-own",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-crl-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-crl-unreadable",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-crl-marked",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-ocsp-none",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-ocsp-own",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-ocsp-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-ocsp-unreadable",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-ocsp-marked",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-new-crl-none",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-crl-own",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-crl-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-new-crl-unreadable",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-crl-marked",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-ocsp-none",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-ocsp-own",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-ocsp-new",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-new-ocsp-unreadable",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-ocsp-marked",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-ocsp-other-responder-none",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-ocsp-other-responder-own",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-ocsp-other-responder-new",
+   "expected": "INDETERMINATE/OCSP_RESPONDER_ID_MISMATCH"
+  },
+  {
+   "id": "jades-new-ocsp-other-responder-unreadable",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "jades-new-ocsp-other-responder-marked",
+   "expected": "JADES_LTA_BOUND_CLAIMS"
+  },
+  {
+   "id": "chain-old-crl-own",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-old-crl-no-crl-sign",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/CRL_SIGNING_KEY_USAGE latest 1795985527"
+  },
+  {
+   "id": "chain-old-crl-other-validity",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-old-ocsp-own",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-old-ocsp-no-crl-sign",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-old-ocsp-other-validity",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-marked-signature-none",
+   "expected": "UNREAD_RECORD/- INDETERMINATE/CERT_MALFORMED latest null"
+  },
+  {
+   "id": "chain-marked-signature-old-crl",
+   "expected": "UNREAD_RECORD/- INDETERMINATE/CERT_MALFORMED latest null"
+  },
+  {
+   "id": "chain-marked-signature-new-crl",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-two-entries-used-first-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-two-entries-unused-first-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-two-entries-used-first-old-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-two-entries-unused-first-old-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-two-entries-used-first-new-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-two-entries-unused-first-new-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-unreadable-signature-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/- none latest null"
+  },
+  {
+   "id": "chain-unreadable-signature-old-crl",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/- none latest null"
+  },
+  {
+   "id": "chain-unreadable-signature-new-crl",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-unreadable-signature-with-signer-none",
+   "expected": "THROWN DER_MALFORMED"
+  },
+  {
+   "id": "chain-unreadable-signature-unreadable-first-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/- none latest null"
+  },
+  {
+   "id": "chain-unreadable-signature-with-signer-new-crl",
+   "expected": "THROWN DER_MALFORMED"
+  },
+  {
+   "id": "chain-unreadable-signature-unreadable-first-new-crl",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-unreadable-used-used-first-new-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-unreadable-used-unused-first-new-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-unreadable-used-used-first-new-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-unreadable-used-unused-first-new-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-unreadable-used-used-first-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-unreadable-used-unused-first-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-signature-used-own-none",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-signature-used-own-unused-new-none",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-signature-used-own-slh-option-none",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-signature-used-own-slh-option-unused-new-none",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-signature-used-own-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-signature-used-own-unused-new-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-signature-used-own-slh-option-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-signature-used-own-slh-option-unused-new-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-signer-used-new-unused-own-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-signer-used-new-unused-own-old-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-unused-own-short-retirement-rsa-good",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/- none latest 1795814640"
+  },
+  {
+   "id": "chain-retirement-rsa-good",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/- none latest 1795814640"
+  },
+  {
+   "id": "chain-unreadable-used-with-signer-none",
+   "expected": "THROWN DER_MALFORMED"
+  },
+  {
+   "id": "chain-unreadable-used-unreadable-signature-none",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "chain-unreadable-used-marked-signature-none",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/CERT_MALFORMED latest null"
+  },
+  {
+   "id": "chain-unreadable-used-with-signer-new-crl",
+   "expected": "THROWN DER_MALFORMED"
+  },
+  {
+   "id": "chain-unreadable-used-unreadable-signature-new-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-unreadable-used-marked-signature-new-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-two-used-new-crl",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/NOT_REVOKED_IN_EVIDENCE,REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-early-old-crl",
+   "expected": "REVOKED_AFTER/- none latest 1795985527"
+  },
+  {
+   "id": "chain-early-unused-no-crl-sign-old-crl",
+   "expected": "REVOKED_AFTER/- none latest 1795985527"
+  },
+  {
+   "id": "chain-early-used-no-crl-sign-old-crl",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/CRL_SIGNING_KEY_USAGE latest 1795985527"
+  },
+  {
+   "id": "chain-early-used-no-crl-sign-unused-own-old-crl",
+   "expected": "REVOKED_AFTER/REVOKED_AFTER none latest 1795985527"
+  },
+  {
+   "id": "chain-unused-no-crl-sign-old-crl",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-used-new-unused-own-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-used-new-unused-own-slh-option-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-used-new-unused-own-old-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-used-new-unused-own-slh-option-old-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-own-time-none",
+   "expected": "UNREAD_RECORD/- INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-used-own-own-time-none",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-new-time-none",
+   "expected": "UNREAD_RECORD/- INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-used-own-new-time-none",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-own-time-old-crl",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-used-own-own-time-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-new-time-old-crl",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-used-own-new-time-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-own-time-new-crl",
+   "expected": "UNREAD_RECORD/- INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-used-own-own-time-new-crl",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-new-time-new-crl",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-time-used-own-new-time-new-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-time-own-time-old-ocsp",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-used-own-own-time-old-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-new-time-old-ocsp",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-used-own-new-time-old-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985527"
+  },
+  {
+   "id": "chain-time-own-time-new-ocsp",
+   "expected": "UNREAD_RECORD/- INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-used-own-own-time-new-ocsp",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "chain-time-new-time-new-ocsp",
+   "expected": "REVOKED/- REJECTED/SIGNATURE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "chain-time-used-own-new-time-new-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1795985127"
+  },
+  {
+   "id": "cades-old-crl-own-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-crl-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-ocsp-own-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-old-ocsp-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-new-crl-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "cades-new-crl-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-new-ocsp-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "cades-new-ocsp-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "cades-new-ocsp-other-responder-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "cades-new-ocsp-other-responder-new-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "pades-old-crl-own-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-crl-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-ocsp-own-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-old-ocsp-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-new-crl-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "pades-new-crl-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-new-ocsp-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "pades-new-ocsp-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "pades-new-ocsp-other-responder-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "pades-new-ocsp-other-responder-new-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "jades-old-crl-own-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-crl-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-ocsp-own-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-old-ocsp-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-new-crl-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "jades-new-crl-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-new-ocsp-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "jades-new-ocsp-new-time",
+   "expected": "REJECTED/SIGNATURE_TSA_REVOKED"
+  },
+  {
+   "id": "jades-new-ocsp-other-responder-own-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "jades-new-ocsp-other-responder-new-time",
+   "expected": "INDETERMINATE/DER_MALFORMED"
+  },
+  {
+   "id": "evaluation-cades-new-ocsp-other-responder-new-at",
+   "expected": "INDETERMINATE/OCSP_RESPONDER_ID_MISMATCH"
+  },
+  {
+   "id": "evaluation-cades-new-ocsp-other-responder-new-before",
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "evaluation-pades-new-ocsp-other-responder-new-at",
+   "expected": "INDETERMINATE/OCSP_RESPONDER_ID_MISMATCH"
+  },
+  {
+   "id": "evaluation-pades-new-ocsp-other-responder-new-before",
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "evaluation-jades-new-ocsp-other-responder-new-at",
+   "expected": "INDETERMINATE/OCSP_RESPONDER_ID_MISMATCH"
+  },
+  {
+   "id": "evaluation-jades-new-ocsp-other-responder-new-before",
+   "expected": "REJECTED/CADES_LT_EVALUATION_TIME"
+  },
+  {
+   "id": "rollover-signer-signature-old-crl",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "rollover-signer-signature-unused-own-old-crl",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1796515200"
+  },
+  {
+   "id": "rollover-signer-signature-old-ocsp",
+   "expected": "NOT_REVOKED_IN_EVIDENCE/NOT_REVOKED_IN_EVIDENCE none latest null"
+  },
+  {
+   "id": "rollover-signer-signature-unused-own-old-ocsp",
+   "expected": "REVOKED/REVOKED REJECTED/ARCHIVE_TSA_REVOKED latest 1796515200"
+  },
+  {
+   "id": "rollover-time-mark-signature-slh-option-unused",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "rollover-time-mark-signature-unused",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "rollover-time-mark-signature-slh-option",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  },
+  {
+   "id": "rollover-time-mark-signature",
+   "expected": "UNREAD_RECORD/UNREAD_RECORD INDETERMINATE/DER_MALFORMED latest null"
+  }
+ ]
+}

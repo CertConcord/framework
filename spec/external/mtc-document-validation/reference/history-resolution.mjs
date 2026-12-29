@@ -1,6 +1,5 @@
-import {classicalEntry} from './cert-der.mjs';
+import {classicalEntry, subjectPublicKey} from './cert-der.mjs';
 import {TextDecoder} from 'node:util';
-import {createPublicKey} from 'node:crypto';
 import {applyAuthorityRecord, assessRawAuthorityHistory, parseAuthorityEntry,
   rotationKeyMap} from './raw-authority-history.mjs';
 import {assessPublishedHead} from './raw-publication-witness.mjs';
@@ -192,7 +191,7 @@ function resolveAuthorityHistory_unchecked(input) {
     // A stream continues under its key state at the end of the resolution head, and later heads
     // follow rotations under the same rule as section 3.3.
     const requirement = authorityPolicy.requirements.find(r => streamKey({profileId: authorityPolicy.profileId, ...r}) === streamKey(stream));
-    const spki = value => createPublicKey({key: Buffer.from(value, 'base64'), format: 'der', type: 'spki'});
+    const spki = value => subjectPublicKey(Buffer.from(value, 'base64'));
     stream.state = {key: spki(claim.currentKeySpkiBase64), retired: claim.retiredKeySpkiBase64s.map(spki),
       effectiveFrom: claim.effectiveFrom, rotationAllowed: requirement.rotationAllowed,
       rotationKeySha256s: requirement.rotationKeySha256s, allowedAlgorithms: requirement.allowedAlgorithms};

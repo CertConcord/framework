@@ -1,4 +1,5 @@
 import { types } from 'node:util';
+import { markHistoryFailure } from './authority-history.mjs';
 import {
   dcbor,
   decodeCBOR,
@@ -607,11 +608,12 @@ function verifierOptions(state, readKnowledge) {
         const pin = selectTimestamp(token, selected.archive);
         return {
           ...pin,
-          status: ({ certificate, stateTime, knowledgeTime }) =>
+          status: ({ certificate, stateTime, knowledgeTime, revocationProbe }) =>
             resolve({
               certificate,
               stateTime,
               knowledgeTime,
+              ...(revocationProbe ? { revocationProbe } : {}),
               role: 'TIMESTAMP_AUTHORITY',
               scope: { trustDomainID: config.trust.trustDomainID },
             }),
@@ -729,7 +731,7 @@ class RetainedHistory {
       const serial = node.manifest.serial,
         id = node.checkpoint.hash.toString('hex');
       if (serials.has(serial) && serials.get(serial) !== id)
-        return { overall: 'INVALID', reason: 'HISTORY_FORK' };
+        return markHistoryFailure({ overall: 'INVALID', reason: 'HISTORY_FORK' });
       serials.set(serial, id);
       for (const record of node.manifest.authorities) {
         const status = record.status,
@@ -740,13 +742,13 @@ class RetainedHistory {
           (status.publishedAt < previous.publishedAt ||
             (status.publishedAt === previous.publishedAt && !equal(dcbor(status), dcbor(previous))))
         )
-          return {
+          return markHistoryFailure({
             overall: 'INVALID',
             reason:
               status.publishedAt < previous.publishedAt
                 ? 'HISTORY_STATUS_ROLLBACK'
                 : 'HISTORY_STATUS_CONFLICT',
-          };
+          });
         statuses.set(key, status);
         if (
           key === requested &&

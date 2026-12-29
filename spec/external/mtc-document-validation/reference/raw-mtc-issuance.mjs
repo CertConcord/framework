@@ -1,6 +1,6 @@
-import {createHash, createPublicKey, verify} from 'node:crypto';
+import {createHash, verify} from 'node:crypto';
 import {DerError, bitString, children, expect, one, positiveInteger, raw} from './der.mjs';
-import {MTC_ALGORITHMS, certificate, formFault, verifyNoted, reportClassical} from './cert-der.mjs';
+import {MTC_ALGORITHMS, certificate, formFault, subjectPublicKey, verifyNoted, reportClassical} from './cert-der.mjs';
 
 // A bounded certificate-signature check for the selected MTC 07, 08 and 09
 // wire definitions. It does not perform PKIX path, status,
@@ -227,7 +227,7 @@ export function admittedPolicy(policy, representation = 'standalone') {
     const available = !limited || (BigInt(keyNotBefore) <= BigInt(keyStateTime) && BigInt(keyStateTime) <= BigInt(keyNotAfter));
     const spki = Buffer.from(publicKeySpkiBase64, 'base64');
     let key;
-    try { key = createPublicKey({key: spki, format: 'der', type: 'spki'}); }
+    try { key = subjectPublicKey(spki); }
     catch { fail('MTC_POLICY'); }
     // The SPKI must be the canonical encoding without parameters.
     if (!Object.hasOwn(MTC_SIGNATURE_LENGTHS, key.asymmetricKeyType) ||

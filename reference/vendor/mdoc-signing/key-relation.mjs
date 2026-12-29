@@ -1,7 +1,8 @@
 import {createPublicKey,timingSafeEqual} from 'node:crypto';
 import {requireThat} from './errors.mjs';
 // The point at infinity is not a public key. The runtime imports an elliptic curve key with this point, but cannot encode
-// it. A key from outside is checked here before any other use. The
+// it. A certificate key, the claim signing_key and an elliptic curve key object of the caller are checked here before a
+// signature is verified with them. An entry that takes only ML-DSA keys refuses the key by its type instead, and the
 // caller of documentKeyRelation has already checked the two keys that it gives.
 export function hasPublicPoint(key) {
   try { (key.type==='private' ? createPublicKey(key) : key).export({format:'der',type:'spki'}); return true; }
